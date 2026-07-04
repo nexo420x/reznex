@@ -248,6 +248,7 @@ function LibrarySection() {
 // ─── Articles ─────────────────────────────────────────────────────────────────
 
 type Article = {
+  id: string;
   tag: string;
   title: string;
   desc: string;
@@ -256,22 +257,25 @@ type Article = {
 
 const ARTICLES: Article[] = [
   {
-    tag: "Ghid",
-    title: "Cum să alegi microcontrollerul potrivit pentru proiectul tău",
-    desc: "ESP32, STM32 sau Arduino? Comparăm arhitecturi, consum și ecosisteme.",
-    time: "8 min",
+    id: "choose-microcontroller",
+    tag: "Hardware & IoT",
+    title: "Cum alegi microcontrolerul potrivit pentru proiectul tău în 2026",
+    desc: "Un ghid decizional complet de la arhitecturi pe 8 biți până la nuclee ARM moderne. Cum echilibrezi consumul de energie, pinii disponibili și perifericele hardware.",
+    time: "9 min",
   },
   {
-    tag: "Tutorial",
-    title: "Introducere în PCB Design cu KiCad 8",
-    desc: "De la schemă la fabricație: tot ce trebuie să știi pentru primul tău PCB.",
+    id: "breadboard-to-pcb",
+    tag: "Electronică",
+    title: "De la Breadboard la PCB: Reguli de aur în designul circuitelor",
+    desc: "Ghid practic exhaustiv despre transformarea unui prototip instabil de pe breadboard într-un PCB profesional. Evită traseele subțiri, zgomotul electromagnetic și erorile de fabrică.",
     time: "12 min",
   },
   {
-    tag: "Comparativ",
-    title: "ESP32 vs ESP8266 — Ce alegi în 2025?",
-    desc: "Benchmark complet, consum energetic și compatibilitate cu Home Assistant.",
-    time: "6 min",
+    id: "esp32-vs-raspberrypi",
+    tag: "Embedded",
+    title: "ESP32 vs Raspberry Pi: Ce alegi pentru ecosistemul tău?",
+    desc: "Analiză profundă între calculatoarele pe un singur cip (SBC) și microcontrolerele embedded în contextul tehnologiilor actuale.",
+    time: "10 min",
   },
 ];
 
@@ -286,8 +290,8 @@ function ArticlesSection() {
               Ultimele articole
             </h2>
           </div>
-          <a href="/articole" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-900 transition-colors">
-            Toate articolele <ArrowRight size={14} />
+          <a href="/articles" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-900 transition-colors">
+            Toate articolele
           </a>
         </div>
 
@@ -295,7 +299,7 @@ function ArticlesSection() {
           {ARTICLES.map((a) => (
             <a
               key={a.title}
-              href="#"
+              href="/articles"
               className="bg-white rounded-[20px] border border-black/[0.08] p-6 hover:shadow-[0_4px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-200 group cursor-pointer block"
             >
               <span className="inline-block px-2.5 py-0.5 bg-gray-100 text-gray-600 text-[11px] font-medium rounded-full mb-4">
@@ -307,7 +311,6 @@ function ArticlesSection() {
               <p className="text-xs text-gray-400 leading-relaxed mb-6">{a.desc}</p>
               <div className="flex items-center justify-between text-xs text-gray-400">
                 <span>{a.time} lectură</span>
-                <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform text-gray-300 group-hover:text-gray-500" />
               </div>
             </a>
           ))}
@@ -346,23 +349,30 @@ function CTASection() {
 // ─── Footer ───────────────────────────────────────────────────────────────────
 
 function Footer() {
-  const links = ["Despre", "Contact", "GitHub", "Discord", "Confidențialitate", "Termeni"];
+  const footerLinks = [
+    { label: "Despre", href: "/despre" },
+    { label: "Proiecte", href: "/projects" },
+    { label: "Resurse", href: "/resurse" },
+    { label: "Contact", href: "/contact" },
+    { label: "Confidențialitate", href: "/privacy" },
+    { label: "Termeni", href: "/termeni" }
+  ];
 
   return (
     <footer className="border-t border-black/[0.06] py-12 px-4 sm:px-6 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
           <img
-              src="/logo.png"
-  alt="Reznex"
-  width={220}
-  height={60}
-  className="h-18 w-auto"
+            src="/logo.png"
+            alt="Reznex"
+            width={230}
+            height={60}
+            className="h-18 w-auto"
           />
           <div className="flex flex-wrap gap-x-6 gap-y-2.5">
-            {links.map((l) => (
-              <a key={l} href="#" className="text-sm text-gray-400 hover:text-gray-700 transition-colors">
-                {l}
+            {footerLinks.map((link) => (
+              <a key={link.href} href={link.href} className="text-sm text-gray-400 hover:text-gray-700 transition-colors">
+                {link.label}
               </a>
             ))}
           </div>

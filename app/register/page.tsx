@@ -232,11 +232,11 @@ export default function RegisterPage() {
               />
               <span>
                 Accept{" "}
-                <a href="#" className="font-medium text-gray-900 underline decoration-gray-300 hover:text-gray-700">
+                <a href="/terms" className="font-medium text-gray-900 underline decoration-gray-300 hover:text-gray-700">
                   Termenii
                 </a>{" "}
                 și{" "}
-                <a href="#" className="font-medium text-gray-900 underline decoration-gray-300 hover:text-gray-700">
+                <a href="/privacy" className="font-medium text-gray-900 underline decoration-gray-300 hover:text-gray-700">
                   Politica de confidențialitate
                 </a>
               </span>

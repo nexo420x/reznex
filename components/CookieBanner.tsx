@@ -58,9 +58,9 @@ export default function CookieBanner() {
 
       <div className="text-[11px] text-gray-400">
         Navigând pe site, ești de acord cu{" "}
-        <Link href="/termeni" className="underline hover:text-gray-900">Termenii</Link>
+        <Link href="/terms" className="underline hover:text-gray-900">Termenii</Link>
         {" "}și{" "}
-        <Link href="/confidentialitate" className="underline hover:text-gray-900">Politica de Confidențialitate</Link>.
+        <Link href="/privacy" className="underline hover:text-gray-900">Politica de Confidențialitate</Link>.
       </div>
 
       <div className="flex items-center gap-2 justify-end pt-1">

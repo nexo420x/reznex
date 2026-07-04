@@ -153,11 +153,11 @@ export default function LoginPage() {
           {/* Disclaimer */}
           <p className="mt-6 text-center text-xs leading-relaxed text-gray-400">
             Prin autentificare accepți{" "}
-            <a href="#" className="underline decoration-gray-300 hover:text-gray-600">
+            <a href="/terms" className="underline decoration-gray-300 hover:text-gray-600">
               Termenii
             </a>{" "}
             și{" "}
-            <a href="#" className="underline decoration-gray-300 hover:text-gray-600">
+            <a href="/privacy" className="underline decoration-gray-300 hover:text-gray-600">
               Politica de confidențialitate
             </a>
             .
