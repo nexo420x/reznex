@@ -13,6 +13,9 @@ const [confirmPassword, setConfirmPassword] = useState("");
 const [loading, setLoading] = useState(false);
 const [error, setError] = useState("");
 const [success, setSuccess] = useState("");
+const [usernameStatus, setUsernameStatus] = useState<
+  "idle" | "checking" | "taken" | "available"
+>("idle");
 const handleRegister = async () => {
   setError("");
   setSuccess("");
@@ -21,6 +24,10 @@ const handleRegister = async () => {
     setError("Parolele nu coincid.");
     return;
   }
+  if (usernameStatus === "taken") {
+  setError("Acest username este deja folosit.");
+  return;
+}
 
   setLoading(true);
 
@@ -74,8 +81,48 @@ const handleRegister = async () => {
   placeholder="ex: maker_ionescu"
   icon={User}
   value={username}
-  onChange={(e) => setUsername(e.target.value)}
+ onChange={(e) => {
+  const value = e.target.value;
+  setUsername(value);
+
+  if (value.length < 3) {
+    setUsernameStatus("idle");
+    return;
+  }
+
+  setUsernameStatus("checking");
+
+  supabase
+    .from("profiles")
+    .select("username")
+    .eq("username", value)
+    .maybeSingle()
+    .then(({ data }) => {
+      if (data) {
+        setUsernameStatus("taken");
+      } else {
+        setUsernameStatus("available");
+      }
+    });
+}}
 />
+{usernameStatus === "checking" && (
+  <p className="text-sm text-gray-500 mt-1">
+    Se verifică username-ul...
+  </p>
+)}
+
+{usernameStatus === "available" && (
+  <p className="text-sm text-green-600 mt-1">
+    Username disponibil
+  </p>
+)}
+
+{usernameStatus === "taken" && (
+  <p className="text-sm text-red-600 mt-1">
+    Username deja folosit
+  </p>
+)}
 
             <FormField
   id="email"
