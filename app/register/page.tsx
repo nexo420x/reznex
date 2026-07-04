@@ -14,9 +14,21 @@ const [loading, setLoading] = useState(false);
 const [error, setError] = useState("");
 const [success, setSuccess] = useState("");
 const [usernameStatus, setUsernameStatus] = useState<
+
+
   "idle" | "checking" | "taken" | "available"
->("idle");
+>("idle"); const handleGoogleLogin = async () => {
+  await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: "https://reznex.ro/auth/callback",
+    },
+  });
+};
+
 const handleRegister = async () => {
+  
+  
   setError("");
   setSuccess("");
 
@@ -42,10 +54,11 @@ const handleRegister = async () => {
   },
 });
 
+
   setLoading(false);
 
-  if (error) {
-  const msg = error.message.toLowerCase();
+ if (error) {
+  const msg = error.message?.toLowerCase?.() || "";
 
   if (msg.includes("user already registered")) {
     setError("Există deja un cont cu acest email. Autentifică-te sau resetează parola.");
@@ -221,9 +234,10 @@ const handleRegister = async () => {
 
           {/* Google */}
           <button
-            type="button"
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-300 hover:shadow-md"
-          >
+  type="button"
+  onClick={handleGoogleLogin}
+  className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-300 hover:shadow-md"
+>
             <GoogleIcon />
             Continuă cu Google
           </button>
