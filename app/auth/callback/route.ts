@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { EmailOtpType } from "@supabase/supabase-js";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  
-  // Detectăm tipul fluxului direct din parametrii trimiși de Supabase
-  const type = url.searchParams.get("type"); // Poate fi 'recovery', 'signup', etc.
+  const token_hash = url.searchParams.get("token_hash");
+  const type = url.searchParams.get("type") as EmailOtpType | null;
   
   // Stabilim destinația corectă:
-  // Dacă e 'recovery' (resetare), merge la reset-password. 
-  // Dacă e confirmare email (signup), îl trimitem la noua pagină premium /auth/confirmed.
   let next = url.searchParams.get("next");
   if (!next) {
     next = type === "recovery" ? "/auth/reset-password" : "/auth/confirmed";
@@ -19,10 +17,10 @@ export async function GET(request: Request) {
   
   const origin = url.origin;
 
-  if (code) {
+  // Dacă avem fie un code, fie un token_hash, procesăm autentificarea
+  if (code || token_hash) {
     const cookieStore = await cookies();
 
-    // Creăm un client Supabase dedicat pentru server care știe să scrie cookie-uri
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -37,28 +35,40 @@ export async function GET(request: Request) {
                 cookieStore.set(name, value, options)
               );
             } catch {
-              // Server Component-ul a fost randat dinamic, ignorăm erorile de setare a cookie-urilor dacă există middleware
+              // Ignorăm erorile în Server Components randate dinamic
             }
           },
         },
       }
     );
 
-    // Schimbăm codul cu o sesiune și o salvăm automagical în cookie-uri
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    let authError = null;
 
-    if (error) {
-      console.error("Auth callback error:", error);
+    if (code) {
+      // Cazul standard (ex: OAuth / Google / unele fluxuri clasice)
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      authError = error;
+    } else if (token_hash && type) {
+      // Cazul securizat pentru Email Templates (ex: Reset Password cu token_hash)
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash,
+        type,
+      });
+      authError = error;
+    }
+
+    if (authError) {
+      console.error("Auth callback error:", authError);
       return NextResponse.redirect(`${origin}/login?error=callback_failed`);
     }
 
     // Dacă utilizatorul doar își confirmă contul (nu e recovery/resetare),
-    // îl deconectăm pe server pentru a preveni logarea automată și a-i cere un login curat.
+    // îl deconectăm pe server pentru a preveni logarea automată.
     if (type !== "recovery") {
       await supabase.auth.signOut();
     }
   }
 
-  // Acum utilizatorul ajunge exact unde trebuie, fără să fie logat forțat pe homepage
+  // Utilizatorul ajunge securizat la destinație (ex: /auth/reset-password) cu sesiunea activă în cookie-uri
   return NextResponse.redirect(`${origin}${next}`);
 }

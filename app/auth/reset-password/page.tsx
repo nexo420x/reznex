@@ -15,29 +15,36 @@ export default function ResetPasswordPage() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
-
-    const checkSession = async () => {
-      // Sesiunea de recovery a fost deja creată de /auth/callback (server-side, cookie-based).
-      // Aici doar o citim - nu mai facem niciun exchange de cod în client.
-      const { data, error: sessionError } = await supabase.auth.getSession();
-
-      if (!mounted) return;
-
-      if (sessionError || !data.session) {
-        setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
+    // 1. Verificăm mai întâi dacă există deja o sesiune validă în memorie
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setReady(true);
         setChecking(false);
-        return;
       }
+    });
 
-      setReady(true);
-      setChecking(false);
-    };
+    // 2. Ascultăm evenimentul nativ de recuperare parolă declanșat de link-ul din email
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY" || session) {
+        setReady(true);
+        setChecking(false);
+      }
+    });
 
-    checkSession();
+    // 3. Adăugăm un mic timeout de siguranță: dacă după 3 secunde nu s-a detectat nicio sesiune, afișăm eroarea
+    const safetyTimeout = setTimeout(() => {
+      setChecking((stillChecking) => {
+        if (stillChecking) {
+          setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
+          return false;
+        }
+        return stillChecking;
+      });
+    }, 3000);
 
     return () => {
-      mounted = false;
+      subscription.unsubscribe();
+      clearTimeout(safetyTimeout);
     };
   }, []);
 
@@ -77,6 +84,7 @@ export default function ResetPasswordPage() {
     setPassword("");
     setConfirm("");
 
+    // Opțional: Deconectăm utilizatorul după resetare pentru a-l forța să treacă prin pagina de Login normală
     await supabase.auth.signOut();
   };
 
