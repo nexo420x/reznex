@@ -32,14 +32,15 @@ const handleRegister = async () => {
   setLoading(true);
 
   const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        username,
-      },
+  email,
+  password,
+  options: {
+    data: {
+      username,
     },
-  });
+    emailRedirectTo: "https://reznex.ro/auth/email-confirmed",
+  },
+});
 
   setLoading(false);
 
