@@ -31,6 +31,16 @@ const handleRegister = async () => {
   
   setError("");
   setSuccess("");
+  const { data: existingEmail } = await supabase
+  .from("profiles")
+  .select("email")
+  .eq("email", email)
+  .maybeSingle();
+
+if (existingEmail) {
+  setError("Acest email este deja asociat unui cont Reznex.");
+  return;
+}
 
   if (password !== confirmPassword) {
     setError("Parolele nu coincid.");
@@ -44,6 +54,7 @@ const handleRegister = async () => {
   setLoading(true);
 
   const { error } = await supabase.auth.signUp({
+    
   email,
   password,
   options: {
@@ -53,7 +64,11 @@ const handleRegister = async () => {
     emailRedirectTo: "https://reznex.ro/auth/email-confirmed",
   },
 });
-
+await supabase.from("profiles").insert({
+  id: (await supabase.auth.getUser()).data.user?.id,
+  username,
+  email,
+});
 
   setLoading(false);
 
