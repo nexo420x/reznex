@@ -107,10 +107,10 @@ function Hero() {
                 <ArrowRight size={15} />
               </a>
               <a
-                href="/projects"
+                href="/despre"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-700 text-sm font-medium rounded-[14px] border border-black/[0.1] hover:bg-gray-50 transition-colors"
               >
-                Publică un proiect
+                Despre Reznex
               </a>
             </div>
           </div>

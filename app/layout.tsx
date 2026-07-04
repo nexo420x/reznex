@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import CookieBanner from "../components/CookieBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,6 +24,9 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           {children}
+          
+          {/* BANNER COOKIE CONFORM GDPR */}
+          <CookieBanner />
         </AuthProvider>
       </body>
     </html>
