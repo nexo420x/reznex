@@ -44,9 +44,16 @@ const handleRegister = async () => {
   setLoading(false);
 
   if (error) {
-    setError(error.message);
+  const msg = error.message.toLowerCase();
+
+  if (msg.includes("user already registered")) {
+    setError("Există deja un cont cu acest email. Autentifică-te sau resetează parola.");
     return;
   }
+
+  setError(error.message);
+  return;
+}
 
   setSuccess(
     "Cont creat cu succes! Verifică emailul pentru confirmare."
