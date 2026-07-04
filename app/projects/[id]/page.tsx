@@ -3,7 +3,7 @@
 /**
  * app/projects/[id]/page.tsx
  * ─────────────────────────────────────────────────────────────────────────
- * Pagina dedicată unui singur proiect (/projects/UUID_PROIECT).
+ * Pagina dedicată unui single proiect (/projects/UUID_PROIECT).
  * Citește automat proiectul din Supabase pe baza id-ului din URL.
  *
  * Vizibilă pentru toată lumea (ca și lista de proiecte) — nu cere
@@ -113,6 +113,7 @@ export default function ProjectPage() {
   const params = useParams<{ id: string }>();
 
   const [project, setProject] = useState<any>(null);
+  const [authorProfile, setAuthorProfile] = useState<any>(null); // State nou pentru profilul autorului
   const [isLoading, setIsLoading] = useState(true);
   const [errored, setErrored] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
@@ -125,6 +126,7 @@ export default function ProjectPage() {
     async function fetchProject() {
       setIsLoading(true);
       // Proiectul e public — nicio verificare de autentificare la citire.
+      // Lăsăm select-ul original neschimbat pentru a nu strica logica sau RLS-ul.
       const { data, error } = await supabase
         .from("projects")
         .select("*")
@@ -134,10 +136,25 @@ export default function ProjectPage() {
       if (!active) return;
       if (error || !data) {
         setErrored(true);
-      } else {
-        setProject(data);
+        setIsLoading(false);
+        return;
       }
+
+      setProject(data);
       setIsLoading(false);
+
+      // Pasul 2 (Separat și Sigur): Dacă avem user_id, căutăm profilul lui fără să blocăm proiectul
+      if (data.user_id) {
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("id", data.user_id)
+          .single();
+        
+        if (active && profileData) {
+          setAuthorProfile(profileData);
+        }
+      }
     }
 
     if (params?.id) fetchProject();
@@ -150,14 +167,18 @@ export default function ProjectPage() {
     notFound();
   }
 
+  // Prioritizăm username-ul din tabela profiles, apoi fallback-urile originale
   const creatorLabel: string | null = project
-    ? project.creator_name ||
+    ? authorProfile?.username ||
+      project.creator_name ||
       project.author_name ||
       project.user_email ||
       (typeof project.user_id === "string"
         ? `Maker #${project.user_id.slice(0, 6)}`
         : null)
     : null;
+
+  const avatarUrl: string | null = authorProfile?.avatar_url || null;
 
   const createdAt =
     project?.created_at &&
@@ -311,11 +332,22 @@ export default function ProjectPage() {
                   {project.title}
                 </h1>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-500">
+                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-500">
                   {creatorLabel && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <User className="h-4 w-4" />
-                      {creatorLabel}
+                    <span className="inline-flex items-center gap-2.5">
+                      {avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img 
+                          src={avatarUrl} 
+                          alt={creatorLabel} 
+                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 shadow-sm"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 ring-2 ring-gray-100 shadow-sm">
+                          <User className="h-4 w-4 text-gray-400" />
+                        </div>
+                      )}
+                      <span className="font-semibold text-gray-800 text-[14px]">{creatorLabel}</span>
                     </span>
                   )}
                   {createdAt && (

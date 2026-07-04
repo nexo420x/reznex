@@ -5,16 +5,17 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { 
-  Menu, X, LogOut, LogIn, UserPlus, 
-  FolderCode, BookOpen, Cpu, FileText, ChevronRight 
+  Menu, X, LogOut, LogIn, UserPlus, User,
+  FolderCode, BookOpen, Cpu, FileText, ChevronRight, PhoneCall 
 } from "lucide-react";
 
-// Definim linkurile cu rute reale și iconițe asociate pentru un plus de stil pe mobil
+// Definim linkurile cu rute reale și iconițe asociate incluzând noua secțiune Contact
 const NAV_LINKS = [
   { name: "Proiecte", href: "/projects", icon: FolderCode },
   { name: "Bibliotecă", href: "/biblioteca", icon: BookOpen },
   { name: "Resurse", href: "/resurse", icon: Cpu },
   { name: "Articole", href: "/articole", icon: FileText },
+  { name: "Contact", href: "/contact", icon: PhoneCall },
 ];
 
 export default function Navbar() {
@@ -69,7 +70,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1 bg-gray-50 p-1 rounded-xl border border-gray-200/50">
+            <div className="hidden md:flex items-center gap-1 bg-gray-50/70 p-1 rounded-xl border border-gray-200/50">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.name}
@@ -101,17 +102,22 @@ export default function Navbar() {
                   </Link>
                 </>
               ) : (
-                <div className="flex items-center gap-4 bg-gray-50 border border-gray-200/60 pl-4 pr-1.5 py-1.5 rounded-xl">
-                  <span className="text-xs font-medium text-gray-500 max-w-[140px] truncate">
-                    {user.email}
-                  </span>
+                <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/60 p-1.5 rounded-xl">
+                  {/* Buton redirect către Contul Meu */}
+                  <Link
+                    href="/account"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 rounded-lg hover:border-gray-300 hover:text-gray-900 shadow-sm transition-all max-w-[180px]"
+                  >
+                    <User className="h-3.5 w-3.5 text-gray-400" />
+                    <span className="truncate">{user.email}</span>
+                  </Link>
 
                   <button
                     onClick={handleLogout}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-100 hover:text-red-600 shadow-sm transition-all"
+                    className="inline-flex items-center justify-center h-8 w-8 text-gray-500 hover:text-red-600 bg-white border border-gray-200 hover:border-red-100 rounded-lg shadow-sm transition-all hover:bg-red-50"
+                    title="Deconectare"
                   >
                     <LogOut className="h-3.5 w-3.5" />
-                    Ieșire
                   </button>
                 </div>
               )}
@@ -185,11 +191,19 @@ export default function Navbar() {
                   </Link>
                 </div>
               ) : (
-                <div className="bg-gray-50 rounded-xl p-4 space-y-3 border border-gray-100">
-                  <div className="flex flex-col pl-1">
-                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Cont activ</span>
-                    <span className="text-sm font-semibold text-gray-700 truncate">{user.email}</span>
-                  </div>
+                <div className="space-y-2">
+                  {/* Link cont utilizator pe mobil */}
+                  <Link
+                    href="/account"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-gray-700 bg-gray-50 border border-gray-100 rounded-xl hover:bg-gray-100/70 transition-colors"
+                  >
+                    <span className="flex items-center gap-3 truncate">
+                      <User className="h-4 w-4 text-gray-400 shrink-0" />
+                      <span className="truncate">{user.email} (Contul meu)</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-gray-400 shrink-0" />
+                  </Link>
 
                   <button
                     onClick={handleLogout}
