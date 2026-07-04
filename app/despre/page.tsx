@@ -41,7 +41,7 @@ export default function AboutPage() {
             <div className="relative mx-auto mb-8 h-56 w-56 sm:h-60 sm:w-60">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/petru.jpeg"
+                src="/petru.png"
                 alt="Petru Hârjabă"
                 className="h-full w-full rounded-full border-4 border-white bg-gray-50 object-cover shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition duration-500 hover:scale-[1.02]"
               />
