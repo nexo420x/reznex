@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Schimbă cu domeniul tău oficial când îl pui live (ex: https://reznex.ro)
+  
   const baseUrl = "https://reznex.ro"; 
   const currentDate = new Date();
 
@@ -10,13 +10,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}`,
       lastModified: currentDate,
       changeFrequency: "daily",
-      priority: 1.0, // Pagina principală are prioritate maximă
+      priority: 1.0, 
     },
     {
       url: `${baseUrl}/articole`,
       lastModified: currentDate,
       changeFrequency: "daily",
-      priority: 0.9, // Indexul de articole se schimbă des, prioritate mare
+      priority: 0.9, 
     },
     {
       url: `${baseUrl}/resurse`,
@@ -46,13 +46,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/register`,
       lastModified: currentDate,
       changeFrequency: "monthly",
-      priority: 0.5, // Paginile de utilitate/cont au prioritate mai mică pentru indexare
+      priority: 0.5, 
     },
     {
       url: `${baseUrl}/termeni`,
       lastModified: currentDate,
       changeFrequency: "monthly",
-      priority: 0.3, // Paginile legale au prioritate minimă SEO, dar trebuie să existe
+      priority: 0.3, 
     },
     {
       url: `${baseUrl}/privacy`,
