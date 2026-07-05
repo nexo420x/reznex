@@ -149,7 +149,7 @@ export default async function AdminDashboard() {
 
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
                 <span className="reznex-shimmer-text">Hello, {displayName}!</span>{' '}
-                <span className="inline-block">✨</span>
+                <span className="inline-block"></span>
               </h1>
 
               <p className="max-w-md text-sm font-medium text-slate-400">
