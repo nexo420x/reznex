@@ -23,10 +23,9 @@ export default function ForgotPasswordPage() {
 
     
    const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-  // Am adăugat www. și am scos parametrul redundant de la final
-  redirectTo: `https://www.reznex.ro/auth/callback`,
+  // Îi spunem clar: mergi la callback, iar după callback deschide reset-password
+  redirectTo: `https://www.reznex.ro/auth/callback?next=/auth/reset-password`,
 });
-
     setLoading(false);
 
     if (authError) {
