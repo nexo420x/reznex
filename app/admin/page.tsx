@@ -17,34 +17,59 @@ import {
 export default async function AdminDashboard() {
   const supabase = await createClient();
 
-  // 1. Obținem profilul administratorului curent
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('username')
-    .eq('id', user?.id)
-    .single();
+  // --- Inițializări sigure (Fallbacks) ---
+  let displayName = 'Petru';
+  let userCount = 0;
+  let projectCount = 0;
+  let adminCount = 0;
+  let recentUsers: any[] = [];
 
-  // 2. Extragere statistici reale în paralel
-  const [
-    { count: userCount },
-    { count: projectCount },
-    { count: adminCount },
-    { data: recentUsers }
-  ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('projects').select('*', { count: 'exact', head: true }),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin'),
-    // Luăm ultimii 5 utilizatori înregistrați pentru tabelul de activitate recentă
-    supabase.from('profiles').select('id, username, role, created_at').order('created_at', { ascending: false }).limit(5)
-  ]);
+  // 1. Obținem profilul administratorului curent în siguranță
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    if (authData?.user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', authData.user.id)
+        .single();
+      
+      if (profile?.username) {
+        displayName = profile.username;
+      }
+    }
+  } catch (err) {
+    console.error('Eroare la preluarea profilului admin:', err);
+  }
 
-  const displayName = profile?.username || 'Petru';
+  // 2. Extragere statistici reale în paralel, protejate împotriva crash-urilor
+  try {
+    const [resUsers, resProjects, resAdmins, resRecent] = await Promise.all([
+      supabase.from('profiles').select('*', { count: 'exact', head: true }),
+      supabase.from('projects').select('*', { count: 'exact', head: true }),
+      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin'),
+      supabase.from('profiles').select('id, username, role, created_at').order('created_at', { ascending: false }).limit(5)
+    ]);
+
+    if (!resUsers.error) userCount = resUsers.count || 0;
+    if (!resProjects.error) projectCount = resProjects.count || 0;
+    if (!resAdmins.error) adminCount = resAdmins.count || 0;
+    if (!resRecent.error) recentUsers = resRecent.data || [];
+
+    // Logăm erorile în consolă doar pentru monitorizare (nu blochează pagina)
+    if (resUsers.error) console.error("Eroare tabela profiles (count):", resUsers.error);
+    if (resProjects.error) console.error("Eroare tabela projects (count):", resProjects.error);
+    if (resAdmins.error) console.error("Eroare tabela profiles (admin count):", resAdmins.error);
+    if (resRecent.error) console.error("Eroare tabela profiles (recent):", resRecent.error);
+
+  } catch (err) {
+    console.error('Eroare critică la încărcarea statisticilor în paralel:', err);
+  }
 
   const stats = [
-    { name: 'Utilizatori înscriși', value: userCount || 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', ring: 'ring-blue-100' },
-    { name: 'Proiecte active', value: projectCount || 0, icon: FolderKanban, color: 'text-indigo-600', bg: 'bg-indigo-50', ring: 'ring-indigo-100' },
-    { name: 'Echipa Admin', value: adminCount || 0, icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50', ring: 'ring-emerald-100' },
+    { name: 'Utilizatori înscriși', value: userCount, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', ring: 'ring-blue-100' },
+    { name: 'Proiecte active', value: projectCount, icon: FolderKanban, color: 'text-indigo-600', bg: 'bg-indigo-50', ring: 'ring-indigo-100' },
+    { name: 'Echipa Admin', value: adminCount, icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50', ring: 'ring-emerald-100' },
   ];
 
   const today = new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -196,48 +221,54 @@ export default async function AdminDashboard() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  <th className="py-3 px-6">Username</th>
-                  <th className="py-3 px-6">Rol</th>
-                  <th className="py-3 px-6">Dată Înscriere</th>
-                  <th className="py-3 px-6 text-right">Acțiuni</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50 text-sm text-gray-700">
-                {recentUsers && recentUsers.map((u) => (
-                  <tr key={u.id} className="group transition-colors hover:bg-gray-50/60">
-                    <td className="flex items-center gap-3 py-4 px-6 font-medium text-gray-900">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-100 to-violet-50 text-xs font-bold text-indigo-600 ring-1 ring-indigo-100">
-                        {u.username?.[0]?.toUpperCase() || 'U'}
-                      </div>
-                      {u.username || 'Utilizator anonim'}
-                    </td>
-                    <td className="py-4 px-6">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        u.role === 'admin'
-                          ? 'border border-purple-100 bg-purple-50 text-purple-700'
-                          : 'bg-gray-100 text-gray-700'
-                      }`}>
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6 text-xs text-gray-400">
-                      {new Date(u.created_at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </td>
-                    <td className="space-x-1 py-4 px-6 text-right opacity-0 transition-opacity group-hover:opacity-100">
-                      <button title="Schimbă rol" className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-indigo-50 hover:text-indigo-600">
-                        <UserCheck size={16} />
-                      </button>
-                      <button title="Restricționează" className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-rose-50 hover:text-rose-600">
-                        <UserX size={16} />
-                      </button>
-                    </td>
+            {recentUsers.length === 0 ? (
+              <div className="p-12 text-center text-sm text-gray-400 font-medium">
+                Nu s-au găsit înregistrări sau conexiunea la tabelul de profiluri este inactivă.
+              </div>
+            ) : (
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <th className="py-3 px-6">Username</th>
+                    <th className="py-3 px-6">Rol</th>
+                    <th className="py-3 px-6">Dată Înscriere</th>
+                    <th className="py-3 px-6 text-right">Acțiuni</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-50 text-sm text-gray-700">
+                  {recentUsers.map((u) => (
+                    <tr key={u.id} className="group transition-colors hover:bg-gray-50/60">
+                      <td className="flex items-center gap-3 py-4 px-6 font-medium text-gray-900">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-100 to-violet-50 text-xs font-bold text-indigo-600 ring-1 ring-indigo-100">
+                          {u.username?.[0]?.toUpperCase() || 'U'}
+                        </div>
+                        {u.username || 'Utilizator anonim'}
+                      </td>
+                      <td className="py-4 px-6">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          u.role === 'admin'
+                            ? 'border border-purple-100 bg-purple-50 text-purple-700'
+                            : 'bg-gray-100 text-gray-700'
+                        }`}>
+                          {u.role || 'user'}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6 text-xs text-gray-400">
+                        {u.created_at ? new Date(u.created_at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                      </td>
+                      <td className="space-x-1 py-4 px-6 text-right opacity-0 transition-opacity group-hover:opacity-100">
+                        <button title="Schimbă rol" className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-indigo-50 hover:text-indigo-600">
+                          <UserCheck size={16} />
+                        </button>
+                        <button title="Restricționează" className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-rose-50 hover:text-rose-600">
+                          <UserX size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
