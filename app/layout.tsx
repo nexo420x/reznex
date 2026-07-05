@@ -9,9 +9,22 @@ const inter = Inter({
   display: "swap",
 });
 
+// Metadatele corecte, optimizate pentru comunitatea de hardware și electronică
 export const metadata: Metadata = {
-  title: "Reznex",
-  description: "Comunitatea makerilor din România",
+  title: "Reznex | Comunitatea Makerilor din România",
+  description: "Locul de întâlnire pentru pasionații de electronică, Arduino, Raspberry Pi, ESP32, automatizări și proiecte DIY. Împărtășește-ți creațiile și colaborează cu alți makeri.",
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Reznex | Comunitatea Makerilor din România",
+    description: "Locul de întâlnire pentru pasionații de electronică, Arduino, Raspberry Pi, ESP32, automatizări și proiecte DIY.",
+    url: "https://www.reznex.ro",
+    siteName: "Reznex",
+    locale: "ro_RO",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
