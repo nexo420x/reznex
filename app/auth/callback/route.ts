@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-// TREBUIE să fie identic cu cel din lib/supabase.ts
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
 
 export async function GET(request: Request) {
@@ -14,8 +13,8 @@ export async function GET(request: Request) {
   const origin = url.origin;
 
   let nextPath = "/";
-  if (type === "recovery" || url.searchParams.get("next")?.includes("/account")) {
-    nextPath = "/account";
+  if (type === "recovery" || url.searchParams.get("next")?.includes("/auth/reset-password")) {
+    nextPath = "/auth/reset-password";
   }
 
   if (code || token_hash) {
