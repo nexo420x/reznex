@@ -2,9 +2,6 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-// Dezactivează complet caching-ul Next.js pe acest endpoint
-export const dynamic = "force-dynamic";
-
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
 
 export async function GET(request: Request) {
@@ -37,14 +34,13 @@ export async function GET(request: Request) {
                 cookieStore.set(name, value, {
                   ...options,
                   domain: COOKIE_DOMAIN,
-                  httpOnly: true,
                   secure: process.env.NODE_ENV === "production",
                   sameSite: "lax",
                   path: "/",
                 })
               );
             } catch {
-              // Ignorăm în server components dinamice
+              // Ignorăm în server components
             }
           },
         },
