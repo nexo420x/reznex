@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import { User, Mail, Lock, Camera, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 
@@ -24,6 +24,9 @@ export default function AccountPage() {
   const [passwordMessage, setPasswordMessage] = useState({ text: "", isError: false });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Inițializăm clientul Supabase în interiorul componentei
+  const supabase = createClient();
 
   // 1. Încărcăm datele utilizatorului la mount
   useEffect(() => {
