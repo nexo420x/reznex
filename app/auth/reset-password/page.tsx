@@ -17,42 +17,53 @@ export default function ResetPasswordPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const isVerified = urlParams.get("verified") === "true";
+    let mounted = true;
 
-    if (isVerified) {
-      setReady(true);
-    }
-
-    const checkSession = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      const { data } = await supabase.auth.getSession();
-
-      if (data.session) {
+    const initializeAuth = async () => {
+      // 1. Verificăm mai întâi dacă există deja o sesiune validă salvată
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session && mounted) {
         setReady(true);
         setChecking(false);
-      } else if (!isVerified) {
-        setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
-        setChecking(false);
-      } else {
-        setChecking(false);
+        return;
       }
+
+      // 2. Dacă nu e gata instant, ascultăm schimbarea stării (declanșată de scrierea cookie-ului din callback)
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, currentSession) => {
+        if (!mounted) return;
+
+        if (currentSession || event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+          setReady(true);
+          setChecking(false);
+        } else {
+          // Oferim o scurtă fereastră de grație pentru ca procesul asincron să nu dea erori false
+          const timer = setTimeout(() => {
+            if (mounted && !ready) {
+              setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou din pagina de login.");
+              setChecking(false);
+            }
+          }, 1500);
+          return () => clearTimeout(timer);
+        }
+      });
+
+      return subscription;
     };
 
-    checkSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        setReady(true);
-        setChecking(false);
-      }
+    let authSubscription: { unsubscribe: () => void } | null = null;
+    
+    initializeAuth().then((sub) => {
+      if (sub) authSubscription = sub;
     });
 
     return () => {
-      subscription.unsubscribe();
+      mounted = false;
+      if (authSubscription) {
+        authSubscription.unsubscribe();
+      }
     };
-  }, []);
+  }, [ready]);
 
   const handleUpdate = async () => {
     setError("");
@@ -81,12 +92,7 @@ export default function ResetPasswordPage() {
 
     if (updateError) {
       setLoading(false);
-      if (updateError.message.includes("session missing")) {
-        setError("Sincronizare în curs. Te rugăm să mai apeși o dată pe buton.");
-        await supabase.auth.getSession();
-      } else {
-        setError(updateError.message);
-      }
+      setError(updateError.message);
       return;
     }
 
@@ -95,6 +101,7 @@ export default function ResetPasswordPage() {
     setPassword("");
     setConfirm("");
 
+    // Opțional: deconectăm sesiunea curentă de recuperare după succes
     await supabase.auth.signOut();
   };
 
