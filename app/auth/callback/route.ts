@@ -9,14 +9,8 @@ export async function GET(request: Request) {
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   
-  // STRUCTURA TA: Corectăm destinația implicită către /auth/reset-password
-  let next = url.searchParams.get("next");
-  if (!next) {
-    next = type === "recovery" ? "/auth/reset-password?verified=true" : "/auth/confirmed";
-  } else if (next === "/auth/reset-password" && !next.includes("verified=true")) {
-    next = "/auth/reset-password?verified=true";
-  }
-  
+  // SOLUȚIE CONCRETĂ: Indiferent ce vine în URL, forțăm ruta curată din proiectul tău
+  const next = "/auth/reset-password?verified=true";
   const origin = url.origin;
 
   if (code || token_hash) {
@@ -72,5 +66,6 @@ export async function GET(request: Request) {
     }
   }
 
+  // Te va trimite exact la https://www.reznex.ro/auth/reset-password?verified=true
   return NextResponse.redirect(`${origin}${next}`);
 }
