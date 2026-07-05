@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import { Lock, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 
@@ -14,17 +14,17 @@ export default function ResetPasswordPage() {
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const isVerified = urlParams.get("verified") === "true";
 
-    // Dacă serverul a pus flag-ul în URL, afișăm direct formularul pentru a evita flash-urile de eroare
     if (isVerified) {
       setReady(true);
     }
 
     const checkSession = async () => {
-      // Îi oferim browserului un mic moment (500ms) să scrie și să citească cookie-urile sosite de pe server
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const { data } = await supabase.auth.getSession();
@@ -36,8 +36,6 @@ export default function ResetPasswordPage() {
         setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
         setChecking(false);
       } else {
-        // Dacă e verificat de server dar cookie-ul e încă invizibil pe client, nu dăm eroare din prima,
-        // ci așteptăm evenimentul onAuthStateChange sau lăsăm utilizatorul să încerce actualizarea.
         setChecking(false);
       }
     };
@@ -77,17 +75,14 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    // Încercăm actualizarea parolei
     const { error: updateError } = await supabase.auth.updateUser({
       password,
     });
 
     if (updateError) {
       setLoading(false);
-      // Dacă încă zice că sesiunea lipsește, încercăm o ultimă salvare forțată citind sesiunea proaspătă
       if (updateError.message.includes("session missing")) {
         setError("Sincronizare în curs. Te rugăm să mai apeși o dată pe buton.");
-        // Forțăm o re-verificare rapidă a sesiunii în fundal
         await supabase.auth.getSession();
       } else {
         setError(updateError.message);

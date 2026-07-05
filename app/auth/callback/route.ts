@@ -9,8 +9,6 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
   
   const baseUrl = "https://www.reznex.ro";
-  
-  // Îl trimitem direct la reset-password. Flag-ul verified=true îi spune paginii că serverul a procesat cererea
   const next = "/auth/reset-password?verified=true";
 
   if (code || token_hash) {
@@ -33,7 +31,6 @@ export async function GET(request: Request) {
                   secure: true,
                   sameSite: "lax",
                   path: "/",
-                  domain: ".reznex.ro",
                 })
               );
             } catch {
@@ -46,7 +43,6 @@ export async function GET(request: Request) {
 
     let authError = null;
 
-    // Schimbăm codul sau token-ul pe o sesiune activă
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       authError = error;
@@ -60,12 +56,10 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      // Dacă dă eroare, te trimite la login. Adăugăm codul erorii în URL ca să știm exact ce s-a întâmplat
-      return NextResponse.redirect(`${baseUrl}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`);
+      return NextResponse.redirect(
+        `${baseUrl}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`
+      );
     }
-    
-    // AM ȘTERS supabase.auth.signOut() de aici! Odată ce utilizatorul e logat cu succes prin link,
-    // îi păstrăm sesiunea intactă ca să își poată scrie noua parolă.
   }
 
   return NextResponse.redirect(`${baseUrl}${next}`);

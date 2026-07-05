@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import { Mail, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 
@@ -10,6 +10,8 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const supabase = createClient();
 
   const handleReset = async () => {
     if (!email) {
@@ -21,11 +23,10 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `https://www.reznex.ro/auth/callback`,
+    });
     
-   const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-  // Îi spunem clar: mergi la callback, iar după callback deschide reset-password
-  redirectTo: `https://www.reznex.ro/auth/callback?next=/auth/reset-password`,
-});
     setLoading(false);
 
     if (authError) {
