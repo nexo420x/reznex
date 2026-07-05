@@ -9,9 +9,10 @@ export async function GET(request: Request) {
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   
-  // SOLUȚIE CONCRETĂ: Indiferent ce vine în URL, forțăm ruta curată din proiectul tău
   const next = "/auth/reset-password?verified=true";
-  const origin = url.origin;
+  
+  // CORECTURĂ PRODUCȚIE: Folosim fix URL-ul cu care rulează site-ul tău în browser (cu www)
+  const baseUrl = "https://www.reznex.ro";
 
   if (code || token_hash) {
     const cookieStore = await cookies();
@@ -33,6 +34,8 @@ export async function GET(request: Request) {
                   secure: true,
                   sameSite: "lax",
                   path: "/",
+                  // Permite cookie-ului să fie citit atât pe reznex.ro cât și pe www.reznex.ro
+                  domain: ".reznex.ro", 
                 })
               );
             } catch {
@@ -58,7 +61,7 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      return NextResponse.redirect(`${origin}/login?error=link_expired`);
+      return NextResponse.redirect(`${baseUrl}/login?error=link_expired`);
     }
 
     if (type !== "recovery") {
@@ -66,6 +69,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // Te va trimite exact la https://www.reznex.ro/auth/reset-password?verified=true
-  return NextResponse.redirect(`${origin}${next}`);
+  return NextResponse.redirect(`${baseUrl}${next}`);
 }

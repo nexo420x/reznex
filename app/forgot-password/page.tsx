@@ -21,10 +21,11 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
-    // STRUCTURA TA: Callback-ul e la /auth/callback, iar pagina țintă e la /auth/reset-password
-    const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `https://reznex.ro/auth/callback?next=/auth/reset-password`,
-    });
+    
+   const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
+  // Am adăugat www. și am scos parametrul redundant de la final
+  redirectTo: `https://www.reznex.ro/auth/callback`,
+});
 
     setLoading(false);
 
