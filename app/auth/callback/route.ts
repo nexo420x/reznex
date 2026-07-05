@@ -9,11 +9,12 @@ export async function GET(request: Request) {
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   
-  // 1. CORECTURĂ RUTĂ: Ne asigurăm că ruta duce exact unde ai tu pagina (ex: /reset-password)
-  // Adăugăm și un query param `?verified=true` ca pagina să știe că sesiunea e deja creată de server
+  // STRUCTURA TA: Corectăm destinația implicită către /auth/reset-password
   let next = url.searchParams.get("next");
   if (!next) {
-    next = type === "recovery" ? "/reset-password?verified=true" : "/auth/confirmed";
+    next = type === "recovery" ? "/auth/reset-password?verified=true" : "/auth/confirmed";
+  } else if (next === "/auth/reset-password" && !next.includes("verified=true")) {
+    next = "/auth/reset-password?verified=true";
   }
   
   const origin = url.origin;
@@ -32,10 +33,16 @@ export async function GET(request: Request) {
           setAll(cookiesToSet) {
             try {
               cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
+                cookieStore.set(name, value, {
+                  ...options,
+                  httpOnly: true,
+                  secure: true,
+                  sameSite: "lax",
+                  path: "/",
+                })
               );
             } catch {
-              // Ignorăm în Server Components dinamice
+              // Ignorăm în server components dinamice
             }
           },
         },
@@ -57,7 +64,6 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      // Redirecționăm la login cu mesaj clar dacă token-ul a expirat deja între timp
       return NextResponse.redirect(`${origin}/login?error=link_expired`);
     }
 
@@ -66,6 +72,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // Trimitem utilizatorul pe pagina ta curată de resetare
   return NextResponse.redirect(`${origin}${next}`);
 }
