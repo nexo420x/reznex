@@ -41,6 +41,7 @@ import {
   Tag,
   Globe,
   FileText,
+  Pencil,
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -58,8 +59,6 @@ function hasContent(value: unknown): boolean {
 }
 
 // Afișează o imagine și cade elegant pe un placeholder dacă link-ul e stricat
-// (de exemplu proiecte vechi salvate cu blob: URL-uri locale, care nu mai
-// sunt valabile după refresh sau pentru alți utilizatori).
 function ImageWithFallback({
   src,
   alt,
@@ -113,7 +112,8 @@ export default function ProjectPage() {
   const params = useParams<{ id: string }>();
 
   const [project, setProject] = useState<any>(null);
-  const [authorProfile, setAuthorProfile] = useState<any>(null); // State nou pentru profilul autorului
+  const [authorProfile, setAuthorProfile] = useState<any>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null); // Păstrează ID-ul utilizatorului logat
   const [isLoading, setIsLoading] = useState(true);
   const [errored, setErrored] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
@@ -125,8 +125,13 @@ export default function ProjectPage() {
 
     async function fetchProject() {
       setIsLoading(true);
-      // Proiectul e public — nicio verificare de autentificare la citire.
-      // Lăsăm select-ul original neschimbat pentru a nu strica logica sau RLS-ul.
+
+      // Preluăm sesiunea utilizatorului curent
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (active && sessionData?.session?.user) {
+        setCurrentUserId(sessionData.session.user.id);
+      }
+
       const { data, error } = await supabase
         .from("projects")
         .select("*")
@@ -143,7 +148,6 @@ export default function ProjectPage() {
       setProject(data);
       setIsLoading(false);
 
-      // Pasul 2 (Separat și Sigur): Dacă avem user_id, căutăm profilul lui fără să blocăm proiectul
       if (data.user_id) {
         const { data: profileData } = await supabase
           .from("profiles")
@@ -167,7 +171,6 @@ export default function ProjectPage() {
     notFound();
   }
 
-  // Prioritizăm username-ul din tabela profiles, apoi fallback-urile originale
   const creatorLabel: string | null = project
     ? authorProfile?.username ||
       project.creator_name ||
@@ -188,26 +191,13 @@ export default function ProjectPage() {
       year: "numeric",
     });
 
-  const materials: string[] = Array.isArray(project?.materials)
-    ? project.materials
-    : [];
-  const electronicComponents: string[] = Array.isArray(
-    project?.electronic_components
-  )
-    ? project.electronic_components
-    : [];
+  const materials: string[] = Array.isArray(project?.materials) ? project.materials : [];
+  const electronicComponents: string[] = Array.isArray(project?.electronic_components) ? project.electronic_components : [];
   const tools: string[] = Array.isArray(project?.tools) ? project.tools : [];
-  const languages: string[] = Array.isArray(project?.languages)
-    ? project.languages
-    : [];
-  const libraries: string[] = Array.isArray(project?.libraries)
-    ? project.libraries
-    : [];
+  const languages: string[] = Array.isArray(project?.languages) ? project.languages : [];
+  const libraries: string[] = Array.isArray(project?.libraries) ? project.libraries : [];
 
-  // Galerie = image_url (dacă există) + restul din gallery, fără duplicate.
-  const galleryImages: string[] = Array.isArray(project?.gallery)
-    ? project.gallery
-    : [];
+  const galleryImages: string[] = Array.isArray(project?.gallery) ? project.gallery : [];
   const allImages: string[] = project?.image_url
     ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
     : galleryImages;
@@ -226,9 +216,12 @@ export default function ProjectPage() {
       setShowCopied(true);
       setTimeout(() => setShowCopied(false), 1800);
     } catch {
-      // ignorăm erorile de clipboard
+      // ignorăm erorile
     }
   }
+
+  // Verifică dacă utilizatorul logat este deținătorul proiectului
+  const isOwner = currentUserId && project && currentUserId === project.user_id;
 
   return (
     <>
@@ -247,18 +240,9 @@ export default function ProjectPage() {
           {/* Loading skeleton */}
           {isLoading && (
             <div className="flex flex-col gap-6">
-              <div
-                className="h-72 w-full rounded-2xl bg-gray-100"
-                style={{ animation: "skeletonPulse 1.6s ease-in-out infinite" }}
-              />
-              <div
-                className="h-8 w-2/3 rounded bg-gray-100"
-                style={{ animation: "skeletonPulse 1.6s ease-in-out infinite" }}
-              />
-              <div
-                className="h-4 w-1/2 rounded bg-gray-100"
-                style={{ animation: "skeletonPulse 1.6s ease-in-out infinite" }}
-              />
+              <div className="h-72 w-full rounded-2xl bg-gray-100 animate-pulse" />
+              <div className="h-8 w-2/3 rounded bg-gray-100 animate-pulse" />
+              <div className="h-4 w-1/2 rounded bg-gray-100 animate-pulse" />
             </div>
           )}
 
@@ -319,18 +303,32 @@ export default function ProjectPage() {
                 )}
               </div>
 
-              {/* Titlu + meta */}
+              {/* Titlu + Meta + Buton Editare */}
               <div>
-                {hasContent(project.category) && (
-                  <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600">
-                    <Tag className="h-3 w-3" />
-                    {project.category}
-                  </span>
-                )}
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-3">
+                  <div className="flex-1">
+                    {hasContent(project.category) && (
+                      <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600">
+                        <Tag className="h-3 w-3" />
+                        {project.category}
+                      </span>
+                    )}
+                    <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+                      {project.title}
+                    </h1>
+                  </div>
 
-                <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                  {project.title}
-                </h1>
+                  {/* BUTONUL DE EDITARE: Apare doar dacă utilizatorul este proprietarul */}
+                  {isOwner && (
+                    <Link
+                      href={`/projects/${params.id}/edit`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm self-start"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Editează Proiectul
+                    </Link>
+                  )}
+                </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-500">
                   {creatorLabel && (
@@ -525,10 +523,6 @@ export default function ProjectPage() {
         @keyframes projectCardIn {
           from { opacity: 0; transform: translateY(12px); }
           to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes skeletonPulse {
-          0%, 100% { opacity: 0.6; }
-          50% { opacity: 1; }
         }
       `}</style>
     </>

@@ -15,15 +15,23 @@ export default function ResetPasswordPage() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    // 1. Verificăm mai întâi dacă există deja o sesiune validă în memorie
+    // 1. Verificăm dacă URL-ul conține parametrul adăugat de server-ul nostru de callback
+    const urlParams = new URLSearchParams(window.location.search);
+    const isVerified = urlParams.get("verified") === "true";
+
+    // 2. Verificăm dacă există deja o sesiune validă (pusă în cookies de server)
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         setReady(true);
         setChecking(false);
+      } else if (!isVerified) {
+        // Dacă nu are sesiune și nici nu vine din callback-ul de pe server, link-ul e invalid
+        setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
+        setChecking(false);
       }
     });
 
-    // 2. Ascultăm evenimentul nativ de recuperare parolă declanșat de link-ul din email
+    // 3. Ascultăm în continuare modificările stării de auth ca plasă de siguranță pe client
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "PASSWORD_RECOVERY" || session) {
         setReady(true);
@@ -31,16 +39,16 @@ export default function ResetPasswordPage() {
       }
     });
 
-    // 3. Adăugăm un mic timeout de siguranță: dacă după 3 secunde nu s-a detectat nicio sesiune, afișăm eroarea
+    // 4. Timeout de siguranță crescut la 4 secunde în caz de latență a rețelei
     const safetyTimeout = setTimeout(() => {
       setChecking((stillChecking) => {
         if (stillChecking) {
-          setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
+          setError("Sesiunea a expirat sau conexiunea cu baza de date este prea lentă. Încearcă din nou.");
           return false;
         }
         return stillChecking;
       });
-    }, 3000);
+    }, 4000);
 
     return () => {
       subscription.unsubscribe();
@@ -84,7 +92,7 @@ export default function ResetPasswordPage() {
     setPassword("");
     setConfirm("");
 
-    // Opțional: Deconectăm utilizatorul după resetare pentru a-l forța să treacă prin pagina de Login normală
+    // Deconectăm utilizatorul după resetare pentru a-l forța să treacă prin pagina de Login normală
     await supabase.auth.signOut();
   };
 
@@ -169,7 +177,7 @@ export default function ResetPasswordPage() {
                     Se salvează...
                   </>
                 ) : (
-                  "Schimbă parola"
+                  "Schimbă parolă"
                 )}
               </button>
             </div>

@@ -9,15 +9,15 @@ export async function GET(request: Request) {
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   
-  // Stabilim destinația corectă:
+  // 1. CORECTURĂ RUTĂ: Ne asigurăm că ruta duce exact unde ai tu pagina (ex: /reset-password)
+  // Adăugăm și un query param `?verified=true` ca pagina să știe că sesiunea e deja creată de server
   let next = url.searchParams.get("next");
   if (!next) {
-    next = type === "recovery" ? "/auth/reset-password" : "/auth/confirmed";
+    next = type === "recovery" ? "/reset-password?verified=true" : "/auth/confirmed";
   }
   
   const origin = url.origin;
 
-  // Dacă avem fie un code, fie un token_hash, procesăm autentificarea
   if (code || token_hash) {
     const cookieStore = await cookies();
 
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
                 cookieStore.set(name, value, options)
               );
             } catch {
-              // Ignorăm erorile în Server Components randate dinamic
+              // Ignorăm în Server Components dinamice
             }
           },
         },
@@ -45,11 +45,9 @@ export async function GET(request: Request) {
     let authError = null;
 
     if (code) {
-      // Cazul standard (ex: OAuth / Google / unele fluxuri clasice)
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       authError = error;
     } else if (token_hash && type) {
-      // Cazul securizat pentru Email Templates (ex: Reset Password cu token_hash)
       const { error } = await supabase.auth.verifyOtp({
         token_hash,
         type,
@@ -59,16 +57,15 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      return NextResponse.redirect(`${origin}/login?error=callback_failed`);
+      // Redirecționăm la login cu mesaj clar dacă token-ul a expirat deja între timp
+      return NextResponse.redirect(`${origin}/login?error=link_expired`);
     }
 
-    // Dacă utilizatorul doar își confirmă contul (nu e recovery/resetare),
-    // îl deconectăm pe server pentru a preveni logarea automată.
     if (type !== "recovery") {
       await supabase.auth.signOut();
     }
   }
 
-  // Utilizatorul ajunge securizat la destinație (ex: /auth/reset-password) cu sesiunea activă în cookie-uri
+  // Trimitem utilizatorul pe pagina ta curată de resetare
   return NextResponse.redirect(`${origin}${next}`);
 }

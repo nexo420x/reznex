@@ -21,8 +21,9 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
+    // CORECTURĂ: Am schimbat parametrul next din /auth/reset-password în /reset-password
     const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
     });
 
     setLoading(false);
