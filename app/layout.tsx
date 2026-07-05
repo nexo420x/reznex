@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
+import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,6 +38,9 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           {children}
+          
+          {/* ANALYTICS */}
+          <Analytics />
           
           {/* BANNER COOKIE CONFORM GDPR */}
           <CookieBanner />
