@@ -6,6 +6,8 @@ export const supabase = createBrowserClient(
   {
     auth: {
       flowType: "pkce",
+      persistSession: true, // Forțăm browserul să persiste sesiunea local
+      detectSessionInUrl: true, // Ajută clientul să prindă detalii din URL dacă e cazul
     },
   }
 );

@@ -18,43 +18,43 @@ export default function ResetPasswordPage() {
     const urlParams = new URLSearchParams(window.location.search);
     const isVerified = urlParams.get("verified") === "true";
 
+    // Dacă serverul a pus flag-ul în URL, afișăm direct formularul pentru a evita flash-urile de eroare
     if (isVerified) {
       setReady(true);
-      setChecking(false);
     }
 
-    supabase.auth.getSession().then(({ data }) => {
+    const checkSession = async () => {
+      // Îi oferim browserului un mic moment (500ms) să scrie și să citească cookie-urile sosite de pe server
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const { data } = await supabase.auth.getSession();
+
       if (data.session) {
         setReady(true);
         setChecking(false);
       } else if (!isVerified) {
         setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou.");
         setChecking(false);
+      } else {
+        // Dacă e verificat de server dar cookie-ul e încă invizibil pe client, nu dăm eroare din prima,
+        // ci așteptăm evenimentul onAuthStateChange sau lăsăm utilizatorul să încerce actualizarea.
+        setChecking(false);
       }
-    });
+    };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) {
+    checkSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session) {
         setReady(true);
         setChecking(false);
       }
     });
 
-    const safetyTimeout = setTimeout(() => {
-      setChecking((stillChecking) => {
-        if (stillChecking && !isVerified) {
-          setError("Sesiunea a expirat sau conexiunea cu baza de date este prea lentă. Încearcă din nou.");
-          return false;
-        }
-        return false;
-      });
-    }, 4000);
-
-  return () => {
-    subscription.unsubscribe();
-    clearTimeout(safetyTimeout);
-  };
-}, []);
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleUpdate = async () => {
     setError("");
@@ -77,17 +77,25 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.updateUser({
+    // Încercăm actualizarea parolei
+    const { error: updateError } = await supabase.auth.updateUser({
       password,
     });
 
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
+    if (updateError) {
+      setLoading(false);
+      // Dacă încă zice că sesiunea lipsește, încercăm o ultimă salvare forțată citind sesiunea proaspătă
+      if (updateError.message.includes("session missing")) {
+        setError("Sincronizare în curs. Te rugăm să mai apeși o dată pe buton.");
+        // Forțăm o re-verificare rapidă a sesiunii în fundal
+        await supabase.auth.getSession();
+      } else {
+        setError(updateError.message);
+      }
       return;
     }
 
+    setLoading(false);
     setMessage("Parola a fost schimbată cu succes! Acum te poți autentifica.");
     setPassword("");
     setConfirm("");
@@ -125,7 +133,7 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
                 />
               </div>
               <div>
@@ -136,7 +144,7 @@ export default function ResetPasswordPage() {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   disabled={loading}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
                 />
               </div>
               {error && (
