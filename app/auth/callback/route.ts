@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import type { EmailOtpType } from "@supabase/supabase-js";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const token_hash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type") as EmailOtpType | null;
+  const type = url.searchParams.get("type");
   
-  // URL-ul de bază al site-ului tău în producție
   const baseUrl = "https://www.reznex.ro";
   
-  // FORȚĂM destinația finală direct aici. Indiferent unde vrea Supabase să ne trimită,
-  // dacă tipul este 'recovery' (resetare), îl trimitem direct la pagina cu formularul.
+  // Îl trimitem direct la reset-password. Flag-ul verified=true îi spune paginii că serverul a procesat cererea
   const next = "/auth/reset-password?verified=true";
 
   if (code || token_hash) {
@@ -36,7 +33,7 @@ export async function GET(request: Request) {
                   secure: true,
                   sameSite: "lax",
                   path: "/",
-                  domain: ".reznex.ro", // Permite citirea pe ambele variante (cu sau fără www)
+                  domain: ".reznex.ro",
                 })
               );
             } catch {
@@ -49,28 +46,27 @@ export async function GET(request: Request) {
 
     let authError = null;
 
+    // Schimbăm codul sau token-ul pe o sesiune activă
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       authError = error;
     } else if (token_hash && type) {
       const { error } = await supabase.auth.verifyOtp({
         token_hash,
-        type,
+        type: type as any,
       });
       authError = error;
     }
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      return NextResponse.redirect(`${baseUrl}/login?error=link_expired`);
+      // Dacă dă eroare, te trimite la login. Adăugăm codul erorii în URL ca să știm exact ce s-a întâmplat
+      return NextResponse.redirect(`${baseUrl}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`);
     }
-
-    // Dacă utilizatorul nu este pe flux de resetare, îi dăm logout (pentru confirmări simple de email)
-    if (type !== "recovery") {
-      await supabase.auth.signOut();
-    }
+    
+    // AM ȘTERS supabase.auth.signOut() de aici! Odată ce utilizatorul e logat cu succes prin link,
+    // îi păstrăm sesiunea intactă ca să își poată scrie noua parolă.
   }
 
-  // Aici se întâmplă magia: Îl obligăm să meargă la https://www.reznex.ro/auth/reset-password?verified=true
   return NextResponse.redirect(`${baseUrl}${next}`);
 }
