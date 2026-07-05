@@ -8,13 +8,13 @@ export async function GET(request: Request) {
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
   
-  const baseUrl = "https://www.reznex.ro";
-  
-  // Detectăm dinamic unde trebuie trimis utilizatorul:
-  // Dacă tipul acțiunii este resetare de parolă, îl ducem la /account, altfel pe homepage (/)
-  let next = "/";
+  // Preluăm originea direct din request (e.g., http://localhost:3000 sau https://www.reznex.ro)
+  const origin = url.origin;
+
+  // Stabilim unde redirecționăm utilizatorul după ce creăm sesiunea
+  let nextPath = "/";
   if (type === "recovery" || url.searchParams.get("next")?.includes("/account")) {
-    next = "/account";
+    nextPath = "/account";
   }
 
   if (code || token_hash) {
@@ -34,13 +34,13 @@ export async function GET(request: Request) {
                 cookieStore.set(name, value, {
                   ...options,
                   httpOnly: true,
-                  secure: true,
+                  secure: process.env.NODE_ENV === "production",
                   sameSite: "lax",
                   path: "/",
                 })
               );
             } catch {
-              // Ignorăm în server components dinamice
+              // Ignorăm în server components
             }
           },
         },
@@ -62,12 +62,13 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
+      // Redirect relativ în caz de eroare ca să nu pierdem contextul
       return NextResponse.redirect(
-        `${baseUrl}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`
+        `${origin}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`
       );
     }
   }
 
-  // Redirecționare sigură către destinația corectă (/account sau /)
-  return NextResponse.redirect(`${baseUrl}${next}`);
+  // Folosind `origin + nextPath` (URL relativ construit corect), Next.js va injecta cookie-urile în siguranță!
+  return NextResponse.redirect(`${origin}${nextPath}`);
 }
