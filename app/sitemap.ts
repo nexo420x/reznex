@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0, // Pagina principală are prioritate maximă
     },
     {
-      url: `${baseUrl}/articles`,
+      url: `${baseUrl}/articole`,
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 0.9, // Indexul de articole se schimbă des, prioritate mare
@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/despre`,
       lastModified: currentDate,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/contact`,
@@ -55,10 +55,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3, // Paginile legale au prioritate minimă SEO, dar trebuie să existe
     },
     {
-      url: `${baseUrl}/confidentialitate`,
+      url: `${baseUrl}/privacy`,
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/login`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.5,
     },
   ];
 }
