@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [usernameStatus, setUsernameStatus] = useState<StatusType>("idle");
   const [emailStatus, setEmailStatus] = useState<StatusType>("idle");
@@ -68,6 +69,11 @@ export default function RegisterPage() {
 
     if (!username || !email || !password || !confirmPassword) {
       setError("Te rugăm să completezi toate câmpurile.");
+      return;
+    }
+
+    if (!acceptedTerms) {
+      setError("Trebuie să accepți Termenii și Politica de confidențialitate.");
       return;
     }
 
@@ -228,6 +234,8 @@ export default function RegisterPage() {
                 id="accept-terms"
                 type="checkbox"
                 required
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-gray-900 accent-gray-900"
               />
               <span>
@@ -248,7 +256,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={handleRegister}
-              disabled={loading || usernameStatus === "taken" || emailStatus === "taken"}
+              disabled={loading || usernameStatus === "taken" || emailStatus === "taken" || !acceptedTerms}
               className="mt-1 w-full rounded-xl bg-gray-900 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-gray-800 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Se creează contul..." : "Creează cont"}
