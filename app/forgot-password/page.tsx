@@ -23,8 +23,10 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
+    // Am schimbat URL-ul ca să adauge parametrul next=/account.
+    // Astfel, după ce Supabase validează link-ul în callback, te va duce direct la pagina de schimbare parolă.
     const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `https://www.reznex.ro/auth/callback`,
+      redirectTo: `https://www.reznex.ro/auth/callback?next=/account`,
     });
     
     setLoading(false);
@@ -40,7 +42,7 @@ export default function ForgotPasswordPage() {
     }
 
     setMessage(
-      "Dacă există un cont asociat acestei adrese de email, vei primi în câteva minute un email cu instrucțiunile pentru resetarea parolei."
+      "Dacă există un cont asociat această adrese de email, vei primi în câteva minute un email cu instrucțiunile pentru resetarea parolei."
     );
   };
 

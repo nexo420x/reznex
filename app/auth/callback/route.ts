@@ -9,7 +9,13 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
   
   const baseUrl = "https://www.reznex.ro";
-  const next = "/auth/reset-password?verified=true";
+  
+  // Detectăm dinamic unde trebuie trimis utilizatorul:
+  // Dacă tipul acțiunii este resetare de parolă, îl ducem la /account, altfel pe homepage (/)
+  let next = "/";
+  if (type === "recovery" || url.searchParams.get("next")?.includes("/account")) {
+    next = "/account";
+  }
 
   if (code || token_hash) {
     const cookieStore = await cookies();
@@ -62,5 +68,6 @@ export async function GET(request: Request) {
     }
   }
 
+  // Redirecționare sigură către destinația corectă (/account sau /)
   return NextResponse.redirect(`${baseUrl}${next}`);
 }
