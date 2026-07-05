@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+// Dezactivează complet caching-ul Next.js pe acest endpoint
+export const dynamic = "force-dynamic";
+
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
 
 export async function GET(request: Request) {
@@ -41,7 +44,7 @@ export async function GET(request: Request) {
                 })
               );
             } catch {
-              // Ignorăm în server components
+              // Ignorăm în server components dinamice
             }
           },
         },
