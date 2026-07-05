@@ -104,10 +104,10 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Email principal</p>
                     <a 
-                      href="mailto:reznex.contact@gmail.com" 
+                      href="mailto:contact@reznex.ro" 
                       className="mt-0.5 block text-sm font-semibold text-gray-900 hover:text-gray-600 transition-colors break-all"
                     >
-                      reznex.contact@gmail.com
+                      contact@reznex.ro
                     </a>
                   </div>
                 </div>
