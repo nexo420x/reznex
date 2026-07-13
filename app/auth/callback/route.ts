@@ -12,8 +12,11 @@ export async function GET(request: Request) {
 
   const origin = url.origin;
 
-  let nextPath = "/";
-  if (type === "recovery" || url.searchParams.get("next")?.includes("/auth/reset-password")) {
+  // Corecție dinamică: Citim parametrul 'next' primit în URL. Dacă lipsește, mergem pe prima pagină '/'
+  let nextPath = url.searchParams.get("next") || "/";
+
+  // Siguranță suplimentară în caz că Supabase folosește fluxul direct de tip recovery
+  if (type === "recovery") {
     nextPath = "/auth/reset-password";
   }
 
