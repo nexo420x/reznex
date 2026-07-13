@@ -140,7 +140,7 @@ export default function AboutPage() {
                   Ideea din spatele Reznex a apărut dintr-o observație simplă: în spațiul digital actual există foarte puține comunități moderne dedicate pasionaților de electronică, electricitate, rețelistică și discipline conexe. Cei mai mulți dintre noi suntem nevoiți să căutăm informații răspândite pe forumuri vechi, neschimbate de zeci de ani, sau pe grupuri de social media unde discuțiile se pierd rapid și sunt greu de urmărit.
                 </p>
                 <p>
-                  Mi-am dorit să schimb acest lucru. Am vuat să creez un loc modern, intuitiv și prietenos unde oamenii care împărtășesc aceleași interese să se poată aduna fără bariere. Un spațiu unde poți să-ți publici documentația proiectelor, să arăți codul sursă, să enumeri materialele folosite și să primești feedback constructiv.
+                  Mi-am dorit să schimb acest lucru. Am dorit să creez un loc modern, intuitiv și prietenos unde oamenii care împărtășesc aceleași interese să se poată aduna fără bariere. Un spațiu unde poți să-ți publici documentația proiectelor, să arăți codul sursă, să enumeri materialele folosite și să primești feedback constructiv.
                 </p>
                 <p className="font-medium text-gray-950">
                   Reznex nu este doar o platformă tehnică. Este o comunitate construită special pentru oamenii care creează.
