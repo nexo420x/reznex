@@ -5,12 +5,11 @@ import {
   Menu, X, ArrowRight, ChevronRight,
   Cpu, Wifi, Zap, Layers, BookOpen, CircuitBoard, FolderOpen, Wrench,
 } from "lucide-react";
-import image from "next/image";
+import Image from "next/image";
 import Navbar from "@/src/components/Navbar";
+import DiscordModal from "@/src/components/DiscordModal";
 
 const NAV_LINKS = ["Proiecte", "Bibliotecă", "Resurse", "Articole"];
-
-
 
 // ─── Hero Cards (decorative UI composition) ───────────────────────────────────
 
@@ -290,7 +289,7 @@ function ArticlesSection() {
               Ultimele articole
             </h2>
           </div>
-          <a href="/articles" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-900 transition-colors">
+          <a href="/articole" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-900 transition-colors">
             Toate articolele
           </a>
         </div>
@@ -299,7 +298,7 @@ function ArticlesSection() {
           {ARTICLES.map((a) => (
             <a
               key={a.title}
-              href="/articles"
+              href="/articole"
               className="bg-white rounded-[20px] border border-black/[0.08] p-6 hover:shadow-[0_4px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-200 group cursor-pointer block"
             >
               <span className="inline-block px-2.5 py-0.5 bg-gray-100 text-gray-600 text-[11px] font-medium rounded-full mb-4">
@@ -320,22 +319,68 @@ function ArticlesSection() {
   );
 }
 
+// ─── Discord Community Section (MODIFICATĂ COMPLET: LIGHT GLASS & STREET-TECH) ───
+
+function DiscordSection() {
+  return (
+    <section className="py-12 px-4 sm:px-6 bg-white">
+      <div className="max-w-7xl mx-auto">
+        {/* Light Liquid Glass Container */}
+        <div className="relative w-full overflow-hidden rounded-[28px] border border-black/[0.06] bg-gradient-to-br from-white/90 to-gray-50/50 px-8 py-14 shadow-[0_20px_50px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md">
+          
+          {/* Accent fluid super discret de lumină */}
+          <div className="absolute -top-24 -right-24 w-80 h-80 bg-gray-100 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-10 max-w-5xl mx-auto">
+            
+            <div className="space-y-4 max-w-xl">
+              {/* Text Stil Street-Tech / Radical Typography în loc de Logo */}
+              <div className="tracking-tighter font-black text-3xl sm:text-4xl text-gray-900 uppercase select-none italic leading-none">
+                <span className="bg-gray-900 text-white px-2 py-0.5 rounded-md not-italic mr-1.5 shadow-sm">DIS</span>
+                <span>CORD_</span>
+                <span className="text-gray-400 underline decoration-wavy decoration-1 underline-offset-4">REZNEX</span>
+              </div>
+              
+              <p className="text-sm text-gray-500 leading-relaxed pt-1">
+                Comunitatea makerilor din România se strânge la o cafea virtuală. Întreabă, împărtășește scheme hardware sau scrie cod alături de noi.
+              </p>
+            </div>
+            
+            <div className="w-full md:w-auto flex-shrink-0">
+              <a
+                href="https://discord.gg/Uq762at3Sb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex w-full md:w-auto items-center justify-center gap-2 rounded-[14px] bg-gray-900 text-white px-6 py-3.5 text-sm font-semibold shadow-[0_8px_20px_rgba(0,0,0,0.1)] transition-all duration-200 hover:bg-gray-800 hover:scale-[1.01]"
+              >
+                Intră pe server
+                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ─── CTA ──────────────────────────────────────────────────────────────────────
 
 function CTASection() {
   return (
-    <section className="py-20 px-4 sm:px-6 bg-white">
+    <section className="py-16 px-4 sm:px-6 bg-white">
       <div className="max-w-3xl mx-auto">
-        <div className="bg-gray-950 rounded-[20px] px-8 py-16 sm:py-20 text-center">
-          <h2 className="text-3xl sm:text-[38px] font-semibold text-white tracking-tight leading-tight mb-5">
+        <div className="bg-gray-50 border border-black/[0.05] rounded-[20px] px-8 py-16 text-center">
+          <h2 className="text-3xl font-semibold text-gray-950 tracking-tight leading-tight mb-4">
             Ai construit ceva interesant?
           </h2>
-          <p className="text-gray-400 text-base leading-relaxed mb-10 max-w-md mx-auto">
+          <p className="text-gray-500 text-sm leading-relaxed mb-8 max-w-md mx-auto">
             Publică primul tău proiect pe Reznex și contribuie la platforma makerilor din România.
           </p>
           <a
             href="/projects"
-            className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-gray-900 text-sm font-semibold rounded-[14px] hover:bg-gray-100 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white text-sm font-semibold rounded-[12px] hover:bg-gray-800 transition-colors"
           >
             Publică un proiect
             <ArrowRight size={15} />
@@ -355,20 +400,21 @@ function Footer() {
     { label: "Resurse", href: "/resurse" },
     { label: "Contact", href: "/contact" },
     { label: "Confidențialitate", href: "/privacy" },
-    { label: "Termeni", href: "/termeni" }
+    { label: "Termeni", href: "/terms" }
   ];
 
   return (
     <footer className="border-t border-black/[0.06] py-12 px-4 sm:px-6 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-          <img
-            src="/logo.png"
-            alt="Reznex"
-            width={230}
-            height={60}
-            className="h-18 w-auto"
-          />
+          <div className="relative w-44 h-11">
+            <Image
+              src="/logo.png"
+              alt="Reznex"
+              fill
+              className="object-contain"
+            />
+          </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2.5">
             {footerLinks.map((link) => (
               <a key={link.href} href={link.href} className="text-sm text-gray-400 hover:text-gray-700 transition-colors">
@@ -396,9 +442,11 @@ export default function App() {
         <FeaturesSection />
         <LibrarySection />
         <ArticlesSection />
+        <DiscordSection />
         <CTASection />
       </main>
       <Footer />
+      <DiscordModal />
     </div>
   );
 }
