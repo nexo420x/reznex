@@ -12,8 +12,8 @@
  *
  * Afișează toate câmpurile opționale disponibile în formularul de
  * publicare: categorie, dificultate, durată, materiale, componente
- * electronice, unelte, limbaje, biblioteci, cod sursă, linkuri și galerie
- * de imagini. Fiecare secțiune apare doar dacă există date completate.
+ * electronice, unelte, limbaje, biblioteci, cod sursă, scheme de conectare,
+ * tabele customizate și galerie de imagini.
  *
  * NU modifică formularul de publicare, autentificarea, baza de date sau RLS.
  * ─────────────────────────────────────────────────────────────────────────
@@ -39,9 +39,11 @@ import {
   Check,
   ImageOff,
   Tag,
-  Globe,
-  FileText,
   Pencil,
+  Network,
+  TableProperties,
+  FileArchive,
+  Download,
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -202,12 +204,10 @@ export default function ProjectPage() {
     ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
     : galleryImages;
 
-  const links = project?.links || {};
-  const hasLinks =
-    hasContent(links.github) ||
-    hasContent(links.youtube) ||
-    hasContent(links.website) ||
-    hasContent(links.docs);
+  // Tabele personalizate create de utilizator (structură flexibilă JSON)
+  const customTables = Array.isArray(project?.custom_tables) ? project.custom_tables : [];
+  // Fișiere atașate/dependințe arhive
+  const attachments = Array.isArray(project?.attachments) ? project.attachments : [];
 
   async function handleCopyCode() {
     if (!project?.code) return;
@@ -468,35 +468,155 @@ export default function ProjectPage() {
                 </section>
               )}
 
-              {/* Linkuri */}
-              {hasLinks && (
+              {/* Secțiune Schemă de Conectare / Diagramă */}
+              {hasContent(project.diagram_url) && (
                 <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 text-base font-semibold text-gray-900">
-                    Linkuri
+                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Network className="h-4 w-4 text-blue-500" />
+                    Schemă de Conectare / Diagramă
                   </h2>
-                  <div className="flex flex-wrap gap-3">
-                    {hasContent(links.website) && (
-                      <a
-                        href={links.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                      >
-                        <Globe className="h-4 w-4" />
-                        Website
-                      </a>
-                    )}
-                    {hasContent(links.docs) && (
-                      <a
-                        href={links.docs}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                      >
-                        <FileText className="h-4 w-4" />
-                        Documentație
-                      </a>
-                    )}
+                  <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-6 flex justify-center">
+                    <img
+                      src={project.diagram_url}
+                      alt="Schemă conectare electronică"
+                      className="max-h-[500px] w-full h-auto rounded-xl object-contain shadow-sm transition duration-300 hover:scale-[1.01]"
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* Secțiune Tabele Optionale Customizate */}
+              {hasContent(project.custom_tables) && (
+                <section className="border-t border-gray-100 pt-8 space-y-8">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                      <TableProperties className="h-4 w-4 text-emerald-500" />
+                      Tabele Specificații și Conexiuni
+                    </h2>
+                    <span className="text-xs text-gray-400 sm:hidden">
+                      Glisează ecranul lateral pentru a vedea tot tabelul ↔
+                    </span>
+                  </div>
+
+                  {/* Redăm tabelul indiferent dacă este salvat ca obiect unic sau listă de tabele */}
+                  {(Array.isArray(project.custom_tables)
+                    ? project.custom_tables
+                    : [project.custom_tables]
+                  ).map((table: any, tIdx: number) => {
+                    // Normalizăm structura (suport pentru .headers, .columns sau mapare directă pe obiect)
+                    const headers: string[] = Array.isArray(table?.headers)
+                      ? table.headers
+                      : Array.isArray(table?.columns)
+                      ? table.columns
+                      : [];
+
+                    const rows: any[] = Array.isArray(table?.rows) ? table.rows : [];
+
+                    if (headers.length === 0) return null;
+
+                    return (
+                      <div key={tIdx} className="space-y-2.5">
+                        {table.title && (
+                          <h3 className="text-sm font-semibold text-gray-700 px-1">
+                            {table.title}
+                          </h3>
+                        )}
+                        
+                        {/* Container cu scroll lateral pe Mobile și umbră fină pe Desktop */}
+                        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm scrollbar-thin scrollbar-thumb-gray-200">
+                          <table className="w-full text-left text-sm border-collapse">
+                            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
+                              <tr>
+                                {headers.slice(0, 50).map((header: string, hIdx: number) => (
+                                  <th 
+                                    key={hIdx} 
+                                    className="px-4 py-3.5 font-bold whitespace-nowrap bg-gray-50/90"
+                                  >
+                                    {header}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                              {rows.map((row: any, rIdx: number) => {
+                                // Determinăm dacă rândul este un Array sau un Obiect
+                                const isArrayRow = Array.isArray(row);
+
+                                return (
+                                  <tr key={rIdx} className="hover:bg-gray-50/50 transition-colors">
+                                    {headers.slice(0, 50).map((header: string, cIdx: number) => {
+                                      // Dacă e array, accesăm după index, dacă e obiect, după numele coloanei
+                                      const cellValue = isArrayRow ? row[cIdx] : row[header];
+
+                                      return (
+                                        <td 
+                                          key={cIdx} 
+                                          className="px-4 py-3 text-gray-900 min-w-[120px] max-w-sm break-words whitespace-normal text-[13px] leading-relaxed"
+                                        >
+                                          {cellValue !== undefined && cellValue !== null && cellValue !== "" ? (
+                                            cellValue
+                                          ) : (
+                                            <span className="text-gray-300 font-mono">—</span>
+                                          )}
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </section>
+              )}
+
+              {/* Secțiune Fișiere și Dependințe Descărcabile (.ZIP, .RAR, .BIN) */}
+              {attachments.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <FileArchive className="h-4 w-4 text-amber-500" />
+                    Dependințe și Fișiere Descărcabile
+                  </h2>
+                  <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <table className="w-full text-left text-sm text-gray-500">
+                      <thead className="bg-gray-50 text-xs uppercase text-gray-700 border-b border-gray-200">
+                        <tr>
+                          <th className="px-6 py-3 font-semibold">Nume Fișier</th>
+                          <th className="px-6 py-3 font-semibold">Dimensiune</th>
+                          <th className="px-6 py-3 text-right font-semibold">Acțiune</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {attachments.map((file: any, index: number) => (
+                          <tr key={index} className="hover:bg-gray-50/70 transition-colors">
+                            <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-2">
+                              <div className="p-1.5 bg-amber-50 text-amber-700 rounded-md">
+                                <FileArchive className="h-4 w-4" />
+                              </div>
+                              <span className="truncate max-w-xs sm:max-w-md">{file.name}</span>
+                            </td>
+                            <td className="px-6 py-4 text-gray-500 font-mono text-xs">
+                              {file.size || "N/A"}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <a
+                                href={file.url}
+                                download
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-gray-800"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                Descărcare
+                              </a>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </section>
               )}

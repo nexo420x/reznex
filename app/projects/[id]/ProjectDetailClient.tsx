@@ -1,0 +1,575 @@
+"use client";
+
+/**
+ * projects/[id]/ProjectDetailClient.tsx
+ * ─────────────────────────────────────────────────────────────────────────
+ * Componentă client separată pentru a gestiona stările, efectele și 
+ * interactivitatea (lightbox, copy code, tabele JSONB custom).
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import Navbar from "@/src/components/Navbar";
+import {
+  ArrowLeft,
+  User,
+  CalendarDays,
+  Gauge,
+  Clock,
+  Wrench,
+  Cpu,
+  Languages,
+  Library,
+  Code2,
+  Copy,
+  Check,
+  ImageOff,
+  Tag,
+  Pencil,
+  Network,
+  TableProperties,
+  FileArchive,
+  Download,
+} from "lucide-react";
+
+const DIFFICULTY_STYLES: Record<string, string> = {
+  Începător: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Intermediar: "bg-amber-50 text-amber-700 border-amber-200",
+  Avansat: "bg-rose-50 text-rose-700 border-rose-200",
+};
+
+function hasContent(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === "string") return value.trim().length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "object") return Object.keys(value).length > 0;
+  return true;
+}
+
+function ImageWithFallback({
+  src,
+  alt,
+  className,
+  onClick,
+}: {
+  src?: string | null;
+  alt: string;
+  className?: string;
+  onClick?: () => void;
+}) {
+  const [broken, setBroken] = useState(false);
+
+  if (!src || broken) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gray-50 text-gray-300">
+        <ImageOff className="h-8 w-8" />
+        <span className="text-sm font-medium">Fără imagine</span>
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onClick={onClick}
+      onError={() => setBroken(true)}
+    />
+  );
+}
+
+function ChipRow({ items }: { items: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((item, i) => (
+        <span
+          key={`${item}-${i}`}
+          className="rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-sm font-medium text-gray-700"
+        >
+          {item}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export default function ProjectDetailClient({ projectId }: { projectId: string }) {
+  const [project, setProject] = useState<any>(null);
+  const [authorProfile, setAuthorProfile] = useState<any>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showCopied, setShowCopied] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchProject() {
+      setIsLoading(true);
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (active && sessionData?.session?.user) {
+        setCurrentUserId(sessionData.session.user.id);
+      }
+
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("id", projectId)
+        .single();
+
+      if (!active) return;
+      if (error || !data) {
+        setIsLoading(false);
+        return;
+      }
+
+      setProject(data);
+      setIsLoading(false);
+
+      if (data.user_id) {
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("id", data.user_id)
+          .single();
+        
+        if (active && profileData) {
+          setAuthorProfile(profileData);
+        }
+      }
+    }
+
+    if (projectId) fetchProject();
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
+
+  const creatorLabel: string | null = project
+    ? authorProfile?.username ||
+      project.creator_name ||
+      project.author_name ||
+      project.user_email ||
+      (typeof project.user_id === "string"
+        ? `Maker #${project.user_id.slice(0, 6)}`
+        : null)
+    : null;
+
+  const avatarUrl: string | null = authorProfile?.avatar_url || null;
+
+  const createdAt =
+    project?.created_at &&
+    new Date(project.created_at).toLocaleDateString("ro-RO", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+  const materials: string[] = Array.isArray(project?.materials) ? project.materials : [];
+  const electronicComponents: string[] = Array.isArray(project?.electronic_components) ? project.electronic_components : [];
+  const tools: string[] = Array.isArray(project?.tools) ? project.tools : [];
+  const languages: string[] = Array.isArray(project?.languages) ? project.languages : [];
+  const libraries: string[] = Array.isArray(project?.libraries) ? project.libraries : [];
+
+  const galleryImages: string[] = Array.isArray(project?.gallery) ? project.gallery : [];
+  const allImages: string[] = project?.image_url
+    ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
+    : galleryImages;
+
+  const attachments = Array.isArray(project?.attachments) ? project.attachments : [];
+
+  async function handleCopyCode() {
+    if (!project?.code) return;
+    try {
+      await navigator.clipboard.writeText(project.code);
+      setShowCopied(true);
+      setTimeout(() => setShowCopied(false), 1800);
+    } catch {
+      // Ignorat în mod silențios
+    }
+  }
+
+  const isOwner = currentUserId && project && currentUserId === project.user_id;
+
+  return (
+    <>
+      <Navbar />
+
+      <main className="min-h-screen bg-white">
+        <div className="mx-auto max-w-4xl px-6 py-14 lg:px-8">
+          <Link
+            href="/projects"
+            className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-gray-900"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Toate proiectele
+          </Link>
+
+          {isLoading && (
+            <div className="flex flex-col gap-6">
+              <div className="h-72 w-full rounded-2xl bg-gray-100 animate-pulse" />
+              <div className="h-8 w-2/3 rounded bg-gray-100 animate-pulse" />
+              <div className="h-4 w-1/2 rounded bg-gray-100 animate-pulse" />
+            </div>
+          )}
+
+          {!isLoading && project && (
+            <article
+              style={{ animation: "projectCardIn 0.5s ease-out both" }}
+              className="flex flex-col gap-10"
+            >
+              <div>
+                <div className="relative h-72 w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 sm:h-96">
+                  <button
+                    type="button"
+                    onClick={() => allImages.length > 0 && setLightboxOpen(true)}
+                    className="block h-full w-full"
+                  >
+                    <ImageWithFallback
+                      src={allImages[activeImage]}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
+                    />
+                  </button>
+
+                  {project.difficulty && (
+                    <span
+                      className={`absolute right-4 top-4 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm ${
+                        DIFFICULTY_STYLES[project.difficulty] ||
+                        "border-gray-200 bg-white/90 text-gray-700"
+                      }`}
+                    >
+                      <Gauge className="h-3 w-3" />
+                      {project.difficulty}
+                    </span>
+                  )}
+                </div>
+
+                {allImages.length > 1 && (
+                  <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+                    {allImages.map((img, i) => (
+                      <button
+                        key={img + i}
+                        type="button"
+                        onClick={() => setActiveImage(i)}
+                        className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                          i === activeImage
+                            ? "border-gray-900"
+                            : "border-transparent opacity-70 hover:opacity-100"
+                        }`}
+                      >
+                        <ImageWithFallback
+                          src={img}
+                          alt={`Miniatură ${i + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-3">
+                  <div className="flex-1">
+                    {hasContent(project.category) && (
+                      <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600">
+                        <Tag className="h-3 w-3" />
+                        {project.category}
+                      </span>
+                    )}
+                    <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+                      {project.title}
+                    </h1>
+                  </div>
+
+                  {isOwner && (
+                    <Link
+                      href={`/projects/${projectId}/edit`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm self-start"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Editează Proiectul
+                    </Link>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-500">
+                  {creatorLabel && (
+                    <span className="inline-flex items-center gap-2.5">
+                      {avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img 
+                          src={avatarUrl} 
+                          alt={creatorLabel} 
+                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 shadow-sm"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 ring-2 ring-gray-100 shadow-sm">
+                          <User className="h-4 w-4 text-gray-400" />
+                        </div>
+                      )}
+                      <span className="font-semibold text-gray-800 text-[14px]">{creatorLabel}</span>
+                    </span>
+                  )}
+                  {createdAt && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays className="h-4 w-4" />
+                      {createdAt}
+                    </span>
+                  )}
+                  {hasContent(project.duration) && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-4 w-4" />
+                      {project.duration}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {hasContent(project.description) && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 text-base font-semibold text-gray-900">
+                    Descriere
+                  </h2>
+                  <p className="whitespace-pre-line text-[15px] leading-relaxed text-gray-600">
+                    {project.description}
+                  </p>
+                </section>
+              )}
+
+              {materials.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Wrench className="h-4 w-4 text-gray-400" />
+                    Materiale &amp; ustensile
+                  </h2>
+                  <ChipRow items={materials} />
+                </section>
+              )}
+
+              {electronicComponents.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Cpu className="h-4 w-4 text-gray-400" />
+                    Componente electronice
+                  </h2>
+                  <ChipRow items={electronicComponents} />
+                </section>
+              )}
+
+              {tools.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Wrench className="h-4 w-4 text-gray-400" />
+                    Unelte
+                  </h2>
+                  <ChipRow items={tools} />
+                </section>
+              )}
+
+              {languages.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Languages className="h-4 w-4 text-gray-400" />
+                    Limbaje
+                  </h2>
+                  <ChipRow items={languages} />
+                </section>
+              )}
+
+              {libraries.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Library className="h-4 w-4 text-gray-400" />
+                    Biblioteci
+                  </h2>
+                  <ChipRow items={libraries} />
+                </section>
+              )}
+
+              {hasContent(project.code) && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Code2 className="h-4 w-4 text-gray-400" />
+                    Cod sursă
+                  </h2>
+                  <div className="overflow-hidden rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-between bg-gray-900 px-4 py-2.5">
+                      <span className="text-xs font-medium text-gray-400">
+                        cod sursă
+                      </span>
+                      <button
+                        onClick={handleCopyCode}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-200 transition hover:bg-gray-700"
+                      >
+                        {showCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            Copiat
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="max-h-[480px] overflow-auto bg-gray-950 px-4 py-4">
+                      <code className="font-mono text-[13px] leading-relaxed text-gray-100">
+                        {project.code}
+                      </code>
+                    </pre>
+                  </div>
+                </section>
+              )}
+
+              {hasContent(project.diagram_url) && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <Network className="h-4 w-4 text-blue-500" />
+                    Schemă de Conectare / Diagramă
+                  </h2>
+                  <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-4 flex justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.diagram_url}
+                      alt="Schemă conectare electronică"
+                      className="max-h-[500px] rounded-xl object-contain shadow-sm transition hover:scale-[1.01]"
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* Randare Tabel Specificații / Conexiuni din coloana jsonb 'custom_tables' */}
+              {project?.custom_tables && 
+               typeof project.custom_tables === "object" && 
+               Array.isArray(project.custom_tables.rows) && 
+               project.custom_tables.rows.length > 0 && (
+                <section className="border-t border-gray-100 pt-8 space-y-4">
+                  <h2 className="mb-1 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <TableProperties className="h-4 w-4 text-emerald-500" />
+                    Tabel Specificații și Conexiuni
+                  </h2>
+                  
+                  <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm bg-white">
+                    <table className="w-full text-left text-sm text-gray-600">
+                      <thead className="bg-gray-50 text-xs uppercase text-gray-700 border-b border-gray-200">
+                        <tr>
+                          {Array.isArray(project.custom_tables.columns) && 
+                            project.custom_tables.columns.map((col: any, hIdx: number) => (
+                              <th key={hIdx} className="px-4 py-3 font-semibold whitespace-nowrap">
+                                {typeof col === 'string' ? col : (col.name || col.title || `Coloana ${hIdx + 1}`)}
+                              </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {project.custom_tables.rows.map((row: any, rIdx: number) => (
+                          <tr key={rIdx} className="hover:bg-gray-50/50 transition-colors">
+                            {Array.isArray(row) ? (
+                              row.map((cell: any, cIdx: number) => (
+                                <td key={cIdx} className="px-4 py-3 text-gray-900 max-w-xs truncate">
+                                  {cell}
+                                </td>
+                              ))
+                            ) : (
+                              Array.isArray(project.custom_tables.columns) && 
+                              project.custom_tables.columns.map((col: any, cIdx: number) => {
+                                const key = typeof col === 'string' ? col : (col.key || col.name);
+                                return (
+                                  <td key={cIdx} className="px-4 py-3 text-gray-900 max-w-xs truncate">
+                                    {row[key] !== undefined ? String(row[key]) : ""}
+                                  </td>
+                                );
+                              })
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {attachments.length > 0 && (
+                <section className="border-t border-gray-100 pt-8">
+                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
+                    <FileArchive className="h-4 w-4 text-amber-500" />
+                    Dependințe și Fișiere Descărcabile
+                  </h2>
+                  <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <table className="w-full text-left text-sm text-gray-500">
+                      <thead className="bg-gray-50 text-xs uppercase text-gray-700 border-b border-gray-200">
+                        <tr>
+                          <th className="px-6 py-3 font-semibold">Nume Fișier</th>
+                          <th className="px-6 py-3 font-semibold">Dimensiune</th>
+                          <th className="px-6 py-3 text-right font-semibold">Acțiune</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {attachments.map((file: any, index: number) => (
+                          <tr key={index} className="hover:bg-gray-50/70 transition-colors">
+                            <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-2">
+                              <div className="p-1.5 bg-amber-50 text-amber-700 rounded-md">
+                                <FileArchive className="h-4 w-4" />
+                              </div>
+                              <span className="truncate max-w-xs sm:max-w-md">{file.name}</span>
+                            </td>
+                            <td className="px-6 py-4 text-gray-500 font-mono text-xs">
+                              {file.size || "N/A"}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <a
+                                href={file.url}
+                                download
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-gray-800"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                Descărcare
+                              </a>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+            </article>
+          )}
+        </div>
+      </main>
+
+      {lightboxOpen && allImages.length > 0 && (
+        <div
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-6 cursor-zoom-out"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={allImages[activeImage]}
+            alt="Imagine mărită"
+            className="max-h-full max-w-full rounded-lg object-contain animate-fadeIn"
+          />
+        </div>
+      )}
+
+      <style>{`
+        @keyframes projectCardIn {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+    </>
+  );
+}

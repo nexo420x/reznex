@@ -28,6 +28,10 @@ import {
   CalendarDays,
   ImageOff,
   Tag,
+  FileCode,
+  Table,
+  Trash2,
+  Paperclip
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -55,6 +59,12 @@ type UploadedImage = {
   file: File;
 };
 
+type UploadedFile = {
+  id: string;
+  name: string;
+  file: File;
+};
+
 type ProjectLinks = {
   github?: string;
   youtube?: string;
@@ -66,20 +76,17 @@ type FormErrors = {
   title?: string;
   description?: string;
   images?: string;
+  diagram?: string;
+  attachments?: string;
   submit?: string;
 };
 
 // Bucket-ul din Supabase Storage folosit pentru imaginile proiectelor.
-// Trebuie creat manual în dashboard (Storage → New bucket → "project-images",
-// marcat ca Public) — vezi nota de la finalul fișierului.
-// Dacă bucket-ul nu există, upload-ul eșuează cu eroarea "Bucket not found".
 const IMAGES_BUCKET = "project-images";
-
 const MAX_IMAGE_SIZE_MB = 8;
+const MAX_FILE_SIZE_MB = 150; // Limita pentru fișierele .zip/.rar
 
 // Afișează o imagine și cade elegant pe un placeholder dacă link-ul e stricat
-// (de exemplu proiecte vechi salvate cu blob: URL-uri locale, care nu mai
-// sunt valabile după refresh sau pentru alți utilizatori).
 function ImageWithFallback({
   src,
   alt,
@@ -110,17 +117,41 @@ export default function ProjectsPage() {
   const { user } = useAuth();
   const isAuthenticated = !!user;
   const [isLoading, setIsLoading] = useState(true);
+  const [projects, setProjects] = useState<any[]>([]);
 
-  const fetchProjects = useCallback(async () => {
+ const fetchProjects = useCallback(async () => {
     setIsLoading(true);
-    // Proiectele sunt publice — orice vizitator (autentificat sau nu)
-    // poate să le vadă. Doar publicarea unui proiect nou cere autentificare.
+    
+    // Încercăm să aducem proiectele împreună cu username-ul din profil
     const { data, error } = await supabase
       .from("projects")
-      .select("*")
+      .select(`
+        *,
+        profiles!projects_user_id_fkey (
+          username
+        )
+      `)
       .order("created_at", { ascending: false });
 
-    if (!error) setProjects(data || []);
+    if (error) {
+      console.warn("A apărut o problemă la JOIN, încercăm fallback simplu...", error.message);
+      
+      // FALLBACK DE SIGURANȚĂ: Dacă JOIN-ul dă eroare, tragem doar proiectele simple
+      // Astfel ne asigurăm că proiectele APAR pe site instant, indiferent de situație!
+      const { data: fallbackData, error: fallbackError } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!fallbackError) {
+        setProjects(fallbackData || []);
+      } else {
+        console.error("Eroare critică la preluarea proiectelor:", fallbackError.message);
+      }
+    } else {
+      setProjects(data || []);
+    }
+    
     setIsLoading(false);
   }, []);
 
@@ -128,7 +159,6 @@ export default function ProjectsPage() {
   const [query, setQuery] = useState("");
   const [showForm, setShowForm] = useState(false);
   const placeholderCards = useMemo(() => Array.from({ length: 6 }), []);
-  const [projects, setProjects] = useState<any[]>([]);
   const hasProjects = projects.length > 0;
 
   useEffect(() => {
@@ -195,7 +225,7 @@ export default function ProjectsPage() {
         </section>
 
         <div className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
-          {/* Guest CTA card — proiectele sunt publice, dar publicarea cere cont */}
+          {/* Guest CTA card */}
           {!isAuthenticated && (
             <div className="mb-14 flex flex-col items-start justify-between gap-6 rounded-2xl border border-gray-200 bg-gray-50 p-8 shadow-sm sm:flex-row sm:items-center">
               <div>
@@ -237,17 +267,18 @@ export default function ProjectsPage() {
             </div>
           )}
 
-          {/* Search + filters — vizibile pentru toată lumea */}
+          {/* Search + filters */}
           <div className="mb-10 flex flex-col gap-4">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Caută proiecte după nume, componentă sau tehnologie..."
-                className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm outline-none transition focus:border-gray-400"
-              />
+             <input
+  type="text"
+  value={query}
+  onChange={(e) => setQuery(e.target.value)}
+  placeholder="Caută proiecte după nume, componentă sau tehnologie..."
+  className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm outline-none transition focus:border-gray-400"
+  suppressHydrationWarning // <--- ADAUGĂ LINIA ACEASTA
+/>
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -318,7 +349,7 @@ export default function ProjectsPage() {
             </div>
           )}
 
-          {/* Empty state: există proiecte, dar niciunul nu se potrivește căutării */}
+          {/* Empty state: nu se potrivește căutării */}
           {!isLoading && hasProjects && !hasFilteredProjects && (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-24 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50">
@@ -333,7 +364,7 @@ export default function ProjectsPage() {
             </div>
           )}
 
-          {/* Projects grid — vizibil pentru toată lumea */}
+          {/* Projects grid */}
           {!isLoading && hasFilteredProjects && (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredProjects.map((project, index) => (
@@ -377,13 +408,14 @@ const DIFFICULTY_STYLES: Record<string, string> = {
 function ProjectCard({ project, index }: { project: any; index: number }) {
   const [showCode, setShowCode] = useState(false);
 
+// Extragem username-ul din tabelul profiles asociat sau punem o alternativă curată
   const creatorLabel: string =
+    project.profiles?.username ||
     project.creator_name ||
     project.author_name ||
-    project.user_email ||
     (typeof project.user_id === "string"
       ? `Maker #${project.user_id.slice(0, 6)}`
-      : "Maker necunoscut");
+      : "Maker");
 
   const createdAt = project.created_at
     ? new Date(project.created_at).toLocaleDateString("ro-RO", {
@@ -401,7 +433,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
   const code: string | undefined = project.code;
 
   return (
-    <Link href={`/projects/${project.id}`} className="block">
+    <Link href={`/projects/${project.id}`} className="block h-full">
       <article
         style={{
           animation: "projectCardIn 0.5s ease-out both",
@@ -409,7 +441,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
         }}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gray-200/70"
       >
-        {/* Image / difficulty badge */}
+        {/* Imagine de copertă cu tag-uri */}
         <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gray-50">
           <ImageWithFallback
             src={project.image_url}
@@ -437,64 +469,70 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
           )}
         </div>
 
-        {/* Body */}
-        <div className="flex flex-1 flex-col gap-4 p-5">
-          <div>
-            <h3 className="text-base font-semibold leading-snug text-gray-900">
-              {project.title}
-            </h3>
-            <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-gray-500">
-              {project.description}
-            </p>
-          </div>
-
-          {/* Meta row: creator + date */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-400">
-            <span className="inline-flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5" />
-              {creatorLabel}
-            </span>
-            {createdAt && (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-3.5 w-3.5" />
-                {createdAt}
-              </span>
-            )}
-            {duration && (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5" />
-                {duration}
-              </span>
-            )}
-          </div>
-
-          {/* Materials chips */}
-          {materials.length > 0 && (
+        {/* Conținutul text al cartonașului */}
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div className="space-y-3">
             <div>
-              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-400">
-                <Wrench className="h-3.5 w-3.5" />
-                Materiale &amp; ustensile
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {materials.map((material, i) => (
-                  <span
-                    key={`${material}-${i}`}
-                    className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600"
-                  >
-                    {material}
-                  </span>
-                ))}
-              </div>
+              <h3 className="text-base font-bold leading-snug text-gray-900 group-hover:text-blue-600 transition-colors">
+                {project.title}
+              </h3>
+              {/* min-h asigurat pentru ca descrierile scurte să nu deformeze cardul */}
+              <p className="mt-2 line-clamp-3 min-h-[60px] text-sm leading-relaxed text-gray-500">
+                {project.description}
+              </p>
             </div>
-          )}
 
-          {/* Source code accordion */}
+            {/* Metadate Autor, Dată, Timp */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-gray-400 border-t border-gray-50 pt-3">
+              <span className="inline-flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5 text-gray-400" />
+                {creatorLabel}
+              </span>
+              {createdAt && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5 text-gray-400" />
+                  {createdAt}
+                </span>
+              )}
+              {duration && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-gray-400" />
+                  {duration}
+                </span>
+              )}
+            </div>
+
+            {/* Secțiunea de Materiale */}
+            {materials.length > 0 && (
+              <div className="pt-1">
+                <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-400">
+                  <Wrench className="h-3.5 w-3.5" />
+                  Materiale &amp; ustensile
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {materials.slice(0, 3).map((material, i) => (
+                    <span
+                      key={`${material}-${i}`}
+                      className="rounded-md border border-gray-100 bg-gray-50/50 px-2 py-0.5 text-xs font-medium text-gray-600"
+                    >
+                      {material}
+                    </span>
+                  ))}
+                  {materials.length > 3 && (
+                    <span className="text-[11px] font-bold text-gray-400 self-center">
+                      +{materials.length - 3} mai multe
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Secțiunea de Cod — Întotdeauna împinsă în jos */}
           {code && (
             <div
-              className="mt-auto overflow-hidden rounded-xl border border-gray-200"
+              className="mt-5 overflow-hidden rounded-xl border border-gray-150 shadow-sm"
               onClick={(e) => {
-                // Nu naviga către pagina de detaliu când userul doar
-                // deschide/închide previzualizarea codului din card.
                 e.preventDefault();
                 e.stopPropagation();
               }}
@@ -502,14 +540,14 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
               <button
                 type="button"
                 onClick={() => setShowCode((v) => !v)}
-                className="flex w-full items-center justify-between gap-2 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-100"
+                className="flex w-full items-center justify-between gap-2 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-100"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Code2 className="h-3.5 w-3.5" />
+                  <Code2 className="h-3.5 w-3.5 text-gray-500" />
                   {showCode ? "Ascunde codul" : "Arată codul"}
                 </span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                  className={`h-3.5 w-3.5 text-gray-400 transition-transform duration-300 ${
                     showCode ? "rotate-180" : ""
                   }`}
                 />
@@ -569,7 +607,7 @@ function ProjectCardSkeleton() {
 }
 
 // ------------------------------------------------------------------------
-// CHIP INPUT — reutilizat pentru materiale, componente, unelte, limbaje, biblioteci
+// CHIP INPUT
 // ------------------------------------------------------------------------
 
 function ChipListInput({
@@ -661,9 +699,7 @@ function NewProjectForm({
   const [duration, setDuration] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [materials, setMaterials] = useState<string[]>([]);
-  const [electronicComponents, setElectronicComponents] = useState<string[]>(
-    []
-  );
+  const [electronicComponents, setElectronicComponents] = useState<string[]>([]);
   const [tools, setTools] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [libraries, setLibraries] = useState<string[]>([]);
@@ -671,11 +707,25 @@ function NewProjectForm({
   const [linkYoutube, setLinkYoutube] = useState("");
   const [linkWebsite, setLinkWebsite] = useState("");
   const [linkDocs, setLinkDocs] = useState("");
+
+  // DIAGRAME ȘI ATAȘAMENTE
+  const [diagram, setDiagram] = useState<UploadedImage | null>(null);
+  const [attachments, setAttachments] = useState<UploadedFile[]>([]);
+
+  // TABELE CUSTOM DINAMICE
+  const [tableColumns, setTableColumns] = useState<string[]>(["Nume Componentă", "Valoare / Model"]);
+  const [tableRows, setTableRows] = useState<Record<string, string>[]>([
+    { "Nume Componentă": "", "Valoare / Model": "" }
+  ]);
+  const [newColName, setNewColName] = useState("");
+
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const diagramInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
   const descriptionMax = 220;
 
   function addFiles(fileList: FileList | null) {
@@ -715,6 +765,80 @@ function NewProjectForm({
     setImages((prev) => prev.filter((img) => img.id !== id));
   }
 
+  function handleDiagramChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+      setErrors(prev => ({ ...prev, diagram: `Diagrama depășește limita de ${MAX_IMAGE_SIZE_MB}MB.` }));
+      return;
+    }
+    setDiagram({
+      id: `diagram-${Date.now()}`,
+      url: URL.createObjectURL(file),
+      name: file.name,
+      file
+    });
+    setErrors(prev => ({ ...prev, diagram: undefined }));
+  }
+
+  function handleAttachmentsChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const fileList = e.target.files;
+    if (!fileList) return;
+    const next: UploadedFile[] = [];
+    let tooLarge = false;
+
+    Array.from(fileList).forEach(file => {
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        tooLarge = true;
+      } else {
+        next.push({
+          id: `attach-${file.name}-${Date.now()}`,
+          name: file.name,
+          file
+        });
+      }
+    });
+
+    if (next.length > 0) {
+      setAttachments(prev => [...prev, ...next]);
+    }
+    if (tooLarge) {
+      setErrors(prev => ({ ...prev, attachments: `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.` }));
+    }
+  }
+
+  function addColumn() {
+    const name = newColName.trim();
+    if (!name) return;
+    if (tableColumns.includes(name)) return;
+    setTableColumns(prev => [...prev, name]);
+    setTableRows(prev => prev.map(row => ({ ...row, [name]: "" })));
+    setNewColName("");
+  }
+
+  function removeColumn(colName: string) {
+    setTableColumns(prev => prev.filter(c => c !== colName));
+    setTableRows(prev => prev.map(row => {
+      const copy = { ...row };
+      delete copy[colName];
+      return copy;
+    }));
+  }
+
+  function addRow() {
+    const newRow: Record<string, string> = {};
+    tableColumns.forEach(col => { newRow[col] = ""; });
+    setTableRows(prev => [...prev, newRow]);
+  }
+
+  function updateRowValue(rowIndex: number, colName: string, val: string) {
+    setTableRows(prev => prev.map((row, idx) => idx === rowIndex ? { ...row, [colName]: val } : row));
+  }
+
+  function removeRow(rowIndex: number) {
+    setTableRows(prev => prev.filter((_, idx) => idx !== rowIndex));
+  }
+
   function validate(): boolean {
     const next: FormErrors = {};
     if (!title.trim()) next.title = "Titlul proiectului este obligatoriu.";
@@ -745,12 +869,11 @@ function NewProjectForm({
         return;
       }
 
-      // Urcă fiecare imagine în Supabase Storage și adună URL-urile publice.
-      // Necesită bucket-ul "project-images" (public) — vezi nota din final.
+      // 1. Upload Galerie Imagini
       const uploadedUrls: string[] = [];
       for (const img of images) {
         const extension = img.file.name.split(".").pop() || "jpg";
-        const path = `${user.id}/${Date.now()}-${Math.random()
+        const path = `${user.id}/gallery-${Date.now()}-${Math.random()
           .toString(36)
           .slice(2)}.${extension}`;
 
@@ -767,7 +890,7 @@ function NewProjectForm({
           setErrors((prev) => ({
             ...prev,
             submit: isMissingBucket
-              ? `Bucket-ul de Storage "${IMAGES_BUCKET}" nu există încă în Supabase. Creează-l din Dashboard → Storage → New bucket (nume exact "${IMAGES_BUCKET}", marcat Public), apoi încearcă din nou.`
+              ? `Bucket-ul de Storage "${IMAGES_BUCKET}" nu există în Supabase. Creează-l din Dashboard.`
               : `Încărcarea imaginii "${img.name}" a eșuat: ${uploadError.message}`,
           }));
           return;
@@ -780,11 +903,40 @@ function NewProjectForm({
         uploadedUrls.push(publicUrlData.publicUrl);
       }
 
+      // 2. Upload Diagramă Schemă
+      let diagramUrl = null;
+      if (diagram) {
+        const ext = diagram.file.name.split(".").pop() || "jpg";
+        const path = `${user.id}/diagram-${Date.now()}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from(IMAGES_BUCKET).upload(path, diagram.file);
+        if (!uploadError) {
+          const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
+          diagramUrl = data.publicUrl;
+        }
+      }
+
+      // 3. Upload Atașamente (.zip/.rar etc.)
+      const uploadedAttachments: { name: string; url: string }[] = [];
+      for (const att of attachments) {
+        const ext = att.file.name.split(".").pop() || "zip";
+        const path = `${user.id}/files-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from(IMAGES_BUCKET).upload(path, att.file);
+        if (!uploadError) {
+          const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
+          uploadedAttachments.push({ name: att.name, url: data.publicUrl });
+        }
+      }
+
       const links: ProjectLinks = {
         github: linkGithub.trim() || undefined,
         youtube: linkYoutube.trim() || undefined,
         website: linkWebsite.trim() || undefined,
         docs: linkDocs.trim() || undefined,
+      };
+
+      const cleanedCustomTable = {
+        columns: tableColumns,
+        rows: tableRows.filter(row => Object.values(row).some(val => val.trim() !== ""))
       };
 
       const { error } = await supabase.from("projects").insert({
@@ -803,6 +955,9 @@ function NewProjectForm({
         libraries,
         links,
         code: code.trim() || null,
+        diagram_url: diagramUrl,
+        custom_tables: cleanedCustomTable,
+        attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null
       });
 
       if (error) {
@@ -816,6 +971,8 @@ function NewProjectForm({
       setSubmitted(true);
       onProjectCreated();
       onCancel();
+    } catch (err: any) {
+      setErrors((prev) => ({ ...prev, submit: `Eroare neprevăzută: ${err.message}` }));
     } finally {
       setIsSubmitting(false);
     }
@@ -830,19 +987,16 @@ function NewProjectForm({
         <h2 className="text-xl font-semibold text-gray-900">Proiect nou</h2>
         <p className="mt-2 text-sm leading-relaxed text-gray-500">
           Completează detaliile proiectului tău. Câmpurile marcate cu{" "}
-          <span className="text-gray-900">*</span> sunt obligatorii, restul
-          sunt opționale — apar pe pagina proiectului doar dacă le completezi.
+          <span className="text-gray-900">*</span> sunt obligatorii.
         </p>
       </div>
 
       <div className="flex flex-col gap-10">
-        {/* Images */}
+        {/* Galerie Imagini */}
         <div>
           <FieldLabel required>Imagini proiect</FieldLabel>
           <p className="mb-3 text-sm text-gray-500">
-            Adaugă cel puțin o imagine. Prima imagine devine imaginea
-            principală, restul apar în galerie. Poți trage și plasa fișiere
-            direct aici.
+            Adaugă cel puțin o imagine a proiectului. Prima devine coperta.
           </p>
 
           <div
@@ -871,9 +1025,6 @@ function NewProjectForm({
             <p className="mt-4 text-sm font-medium text-gray-900">
               Trage imaginile aici sau apasă pentru a le selecta
             </p>
-            <p className="mt-1 text-xs text-gray-400">
-              PNG, JPG sau WEBP — poți adăuga mai multe imagini
-            </p>
             <input
               ref={fileInputRef}
               type="file"
@@ -889,7 +1040,7 @@ function NewProjectForm({
           )}
 
           {images.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {images.map((img, i) => (
                 <div
                   key={img.id}
@@ -913,7 +1064,6 @@ function NewProjectForm({
                       removeImage(img.id);
                     }}
                     className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-700 opacity-0 shadow-sm transition group-hover:opacity-100 hover:bg-white"
-                    aria-label="Elimină imaginea"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -923,7 +1073,7 @@ function NewProjectForm({
           )}
         </div>
 
-        {/* Title */}
+        {/* Titlu și Descriere */}
         <div>
           <FieldLabel required htmlFor="project-title">
             Titlu proiect
@@ -932,22 +1082,12 @@ function NewProjectForm({
             id="project-title"
             type="text"
             value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (e.target.value.trim())
-                setErrors((prev) => ({ ...prev, title: undefined }));
-            }}
-            placeholder="ex: Stație meteo cu ESP32 și senzor BME280"
-            className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400 ${
-              errors.title ? "border-red-300" : "border-gray-200"
-            }`}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="ex: Stație meteo cu ESP32"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
           />
-          {errors.title && (
-            <p className="mt-2 text-sm text-red-600">{errors.title}</p>
-          )}
         </div>
 
-        {/* Description */}
         <div>
           <FieldLabel required htmlFor="project-description">
             Descriere scurtă
@@ -956,84 +1096,175 @@ function NewProjectForm({
             id="project-description"
             value={description}
             maxLength={descriptionMax}
-            onChange={(e) => {
-              setDescription(e.target.value);
-              if (e.target.value.trim())
-                setErrors((prev) => ({ ...prev, description: undefined }));
-            }}
+            onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            placeholder="Descrie pe scurt ce face proiectul și ce probleme rezolvă."
-            className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400 ${
-              errors.description ? "border-red-300" : "border-gray-200"
-            }`}
+            placeholder="Descrie pe scurt ce face proiectul."
+            className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
           />
-          <div className="mt-2 flex items-center justify-between">
-            {errors.description ? (
-              <p className="text-sm text-red-600">{errors.description}</p>
-            ) : (
-              <span />
+        </div>
+
+        <div className="h-px bg-gray-100" />
+
+        {/* DIAGRAMĂ SCHEMĂ ELECTRONICĂ */}
+        <div>
+          <FieldLabel icon={CircuitBoard}>Schemă Electronică / Diagramă</FieldLabel>
+          <p className="mb-3 text-xs text-gray-500">Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).</p>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => diagramInputRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              <ImagePlus className="h-4 w-4" />
+              Alege Diagramă
+            </button>
+            <input ref={diagramInputRef} type="file" accept="image/*" className="hidden" onChange={handleDiagramChange} />
+            {diagram && <span className="text-sm text-gray-600 truncate max-w-xs">✓ {diagram.name}</span>}
+          </div>
+          {diagram && (
+            <div className="mt-3 relative w-40 aspect-video rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={diagram.url} alt="Diagram preview" className="h-full w-full object-cover" />
+              <button type="button" onClick={() => setDiagram(null)} className="absolute right-1 top-1 bg-white/90 p-1 rounded-full"><X className="h-3 w-3" /></button>
+            </div>
+          )}
+        </div>
+
+        {/* GENERATOR TABELE CUSTOM */}
+        <div>
+          <FieldLabel icon={Table}>Tabel Date Specificații (Până la 50 de coloane)</FieldLabel>
+          <p className="mb-3 text-xs text-gray-500">Creează un tabel structurat pentru pini, consumuri sau mapări custom.</p>
+          
+          <div className="flex gap-2 mb-4 max-w-md">
+            <input
+              type="text"
+              value={newColName}
+              onChange={(e) => setNewColName(e.target.value)}
+              placeholder="Nume coloană nouă (ex: Tensiune, Pin)"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
+            />
+            <button type="button" onClick={addColumn} className="rounded-xl bg-gray-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-gray-800 shrink-0 shadow-sm transition">
+              + Coloană
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-gray-200 bg-gray-50">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-100/80">
+                  {tableColumns.map(col => (
+                    <th key={col} className="p-3 font-semibold text-gray-800 min-w-[160px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate">{col}</span>
+                        <button type="button" onClick={() => removeColumn(col)} className="text-gray-400 hover:text-red-500 transition p-0.5" title="Șterge coloana">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </th>
+                  ))}
+                  <th className="p-3 w-12 bg-gray-100/50"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {tableRows.map((row, rowIndex) => (
+                  <tr key={rowIndex} className="border-b border-gray-100 bg-white last:border-0 hover:bg-gray-50/50 transition">
+                    {tableColumns.map(col => (
+                      <td key={col} className="p-2">
+                        <input
+                          type="text"
+                          value={row[col] || ""}
+                          onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
+                          placeholder="Adaugă valoare..."
+                          className="w-full border border-gray-200 rounded-lg bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400/80 shadow-sm outline-none transition focus:border-gray-400 focus:bg-white"
+                        />
+                      </td>
+                    ))}
+                    <td className="p-2 text-center">
+                      <button type="button" onClick={() => removeRow(rowIndex)} className="text-gray-400 hover:text-red-500 transition p-1.5 rounded-lg hover:bg-red-50" title="Șterge rândul">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" onClick={addRow} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gray-900 underline underline-offset-4 hover:text-gray-600 transition">
+            + Adaugă rând nou
+          </button>
+        </div>
+
+        {/* ATAȘAMENTE ARHIVĂ */}
+        <div>
+          <FieldLabel icon={Paperclip}>Atașamente cod complet / Arhivă proiect</FieldLabel>
+          <p className="mb-3 text-xs text-gray-500">Poți încarcă fișiere Gerber, cod complet zipuit sau designuri 3D (Max. 150MB).</p>
+          <div className="flex flex-col items-start gap-2">
+            <button
+              type="button"
+              onClick={() => attachmentInputRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+            >
+              <FileCode className="h-4 w-4 text-gray-400" />
+              Atașează fișiere (.zip, .rar)
+            </button>
+            <input ref={attachmentInputRef} type="file" multiple className="hidden" onChange={handleAttachmentsChange} />
+
+            {attachments.length > 0 && (
+              <div className="mt-2 w-full max-w-md divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white p-2">
+                {attachments.map(att => (
+                  <div key={att.id} className="flex items-center justify-between py-1.5 px-2 text-xs text-gray-600">
+                    <span className="truncate max-w-[280px]">🗂 {att.name}</span>
+                    <button type="button" onClick={() => setAttachments(p => p.filter(x => x.id !== att.id))} className="text-gray-400 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
+                  </div>
+                ))}
+              </div>
             )}
-            <span className="text-xs text-gray-400">
-              {description.length}/{descriptionMax}
-            </span>
           </div>
         </div>
 
         <div className="h-px bg-gray-100" />
 
-        <p className="-mb-4 text-xs font-medium uppercase tracking-wide text-gray-400">
-          Detalii opționale
-        </p>
-
-        {/* Category + difficulty + duration */}
+        {/* Categoriile, Dificultatea și detaliile din codul original */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
           <div>
             <FieldLabel icon={Tag}>Categorie</FieldLabel>
             <div className="flex flex-wrap gap-2">
-              {FORM_CATEGORIES.map((cat) => {
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(active ? null : cat)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                      active
-                        ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                    }`}
-                  >
-                    {active && <Check className="h-3.5 w-3.5" />}
-                    {cat}
-                  </button>
-                );
-              })}
+              {FORM_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(category === cat ? null : cat)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
+                    category === cat
+                      ? "border-gray-900 bg-gray-900 text-white"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  {category === cat && <Check className="h-3.5 w-3.5" />}
+                  {cat}
+                </button>
+              ))}
             </div>
           </div>
 
           <div>
             <FieldLabel icon={Gauge}>Dificultate</FieldLabel>
             <div className="flex flex-wrap gap-2">
-              {DIFFICULTIES.map((level) => {
-                const active = difficulty === level;
-                return (
-                  <button
-                    key={level}
-                    type="button"
-                    onClick={() =>
-                      setDifficulty(active ? null : (level as Difficulty))
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                      active
-                        ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                    }`}
-                  >
-                    {active && <Check className="h-3.5 w-3.5" />}
-                    {level}
-                  </button>
-                );
-              })}
+              {DIFFICULTIES.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => setDifficulty(difficulty === level ? null : level)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
+                    difficulty === level
+                      ? "border-gray-900 bg-gray-900 text-white"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  {difficulty === level && <Check className="h-3.5 w-3.5" />}
+                  {level}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -1047,69 +1278,51 @@ function NewProjectForm({
             type="text"
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
-            placeholder="ex: 3 ore, un weekend, 2 săptămâni"
-            className="w-full max-w-sm rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
+            placeholder="ex: 3 ore, un weekend"
+            className="w-full max-w-sm rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
           />
         </div>
 
-        {/* Materials */}
         <div>
           <FieldLabel icon={Wrench}>Ustensile și materiale folosite</FieldLabel>
           <ChipListInput
             values={materials}
             onAdd={(v) => setMaterials((prev) => [...prev, v])}
             onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
-            placeholder="ex: breadboard, fire jumper, letcon..."
+            placeholder="ex: breadboard, fire jumper..."
           />
         </div>
 
-        {/* Electronic components */}
         <div>
           <FieldLabel icon={Cpu}>Componente electronice</FieldLabel>
           <ChipListInput
             values={electronicComponents}
             onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
-            onRemove={(i) =>
-              setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))
-            }
-            placeholder="ex: ESP32, BME280, OLED..."
+            onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
+            placeholder="ex: ESP32, BME280..."
           />
         </div>
 
-        {/* Tools */}
-        <div>
-          <FieldLabel icon={Wrench}>Unelte</FieldLabel>
-          <ChipListInput
-            values={tools}
-            onAdd={(v) => setTools((prev) => [...prev, v])}
-            onRemove={(i) => setTools((prev) => prev.filter((_, idx) => idx !== i))}
-            placeholder="ex: multimetru, imprimantă 3D..."
-          />
-        </div>
-
-        {/* Languages */}
         <div>
           <FieldLabel icon={Languages}>Limbaje</FieldLabel>
           <ChipListInput
             values={languages}
             onAdd={(v) => setLanguages((prev) => [...prev, v])}
             onRemove={(i) => setLanguages((prev) => prev.filter((_, idx) => idx !== i))}
-            placeholder="ex: C++, Python, MicroPython..."
+            placeholder="ex: C++, MicroPython..."
           />
         </div>
 
-        {/* Libraries */}
         <div>
           <FieldLabel icon={Library}>Biblioteci</FieldLabel>
           <ChipListInput
             values={libraries}
             onAdd={(v) => setLibraries((prev) => [...prev, v])}
             onRemove={(i) => setLibraries((prev) => prev.filter((_, idx) => idx !== i))}
-            placeholder="ex: Adafruit_BME280, WiFi.h..."
+            placeholder="ex: WiFi.h, Wire.h..."
           />
         </div>
 
-        {/* Links */}
         <div>
           <FieldLabel icon={Link2}>Linkuri</FieldLabel>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1118,49 +1331,33 @@ function NewProjectForm({
               value={linkGithub}
               onChange={(e) => setLinkGithub(e.target.value)}
               placeholder="Link GitHub"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
             />
             <input
               type="url"
               value={linkYoutube}
               onChange={(e) => setLinkYoutube(e.target.value)}
               placeholder="Link YouTube"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
-            />
-            <input
-              type="url"
-              value={linkWebsite}
-              onChange={(e) => setLinkWebsite(e.target.value)}
-              placeholder="Website"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
-            />
-            <input
-              type="url"
-              value={linkDocs}
-              onChange={(e) => setLinkDocs(e.target.value)}
-              placeholder="Documentație"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
             />
           </div>
         </div>
 
-        {/* Code */}
         <div>
           <FieldLabel icon={Code2} htmlFor="project-code">
-            Cod sursă
+            Cod sursă (Opțional)
           </FieldLabel>
           <textarea
             id="project-code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             rows={6}
-            placeholder="// Lipește aici codul sursă al proiectului (opțional)"
-            className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
+            placeholder="// Lipește aici o secvență rapidă de cod..."
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-900 outline-none transition focus:border-gray-400"
           />
         </div>
       </div>
 
-      {/* Actions */}
       <div className="mt-10 flex flex-col-reverse items-center gap-3 border-t border-gray-100 pt-8 sm:flex-row sm:justify-end">
         {errors.submit && (
           <span className="mr-auto text-sm font-medium text-red-600">
@@ -1186,7 +1383,7 @@ function NewProjectForm({
           disabled={isSubmitting}
           className="w-full rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-gray-800 hover:shadow-md disabled:opacity-60 sm:w-auto"
         >
-          {isSubmitting ? "Se publică..." : "Publică proiect"}
+          {isSubmitting ? "Se salvează datele tehnice..." : "Publică proiect"}
         </button>
       </div>
     </form>
@@ -1211,72 +1408,7 @@ function FieldLabel({
     >
       {Icon && <Icon className="h-4 w-4 text-gray-400" />}
       {children}
-      {required && <span className="text-gray-900">*</span>}
-      {!required && (
-        <span className="ml-1 text-xs font-normal text-gray-400">
-          (opțional)
-        </span>
-      )}
+      {required && <span className="text-red-500">*</span>}
     </label>
   );
 }
-
-/**
- * ─────────────────────────────────────────────────────────────────────────
- * CE TREBUIE PREGĂTIT ÎN SUPABASE ÎNAINTE SĂ FUNCȚIONEZE COMPLET
- * ─────────────────────────────────────────────────────────────────────────
- * 1. RLS pe tabela "projects": SELECT public (pentru toată lumea), dar
- *    INSERT permis doar pentru utilizatori autentificați. Exemplu:
- *
- *      create policy "Proiectele sunt publice"
- *        on projects for select
- *        using (true);
- *
- *      create policy "Doar userii autentificați pot publica"
- *        on projects for insert
- *        with check (auth.uid() = user_id);
- *
- * 2. Coloane noi pe tabela "projects" (dacă nu există deja):
- *
- *      alter table projects
- *        add column if not exists category text,
- *        add column if not exists gallery text[],
- *        add column if not exists electronic_components text[],
- *        add column if not exists tools text[],
- *        add column if not exists languages text[],
- *        add column if not exists libraries text[],
- *        add column if not exists links jsonb;
- *
- * 3. Bucket-ul de Storage "project-images" — ACEASTA E CAUZA ERORII
- *    "Bucket not found" pe care ai primit-o. Bucket-ul nu se creează
- *    automat, trebuie creat o singură dată, manual:
- *
- *    Varianta UI (recomandată):
- *      Dashboard → Storage → "New bucket" → nume EXACT "project-images"
- *      → "Public bucket" = ON → Create.
- *
- *    Varianta SQL (în SQL editor):
- *
- *      insert into storage.buckets (id, name, public)
- *      values ('project-images', 'project-images', true)
- *      on conflict (id) do nothing;
- *
- *      create policy "Citire publică imagini proiecte"
- *        on storage.objects for select
- *        using (bucket_id = 'project-images');
- *
- *      create policy "Upload doar pentru useri autentificați"
- *        on storage.objects for insert
- *        to authenticated
- *        with check (bucket_id = 'project-images');
- *
- * 4. Proiectele publicate ÎNAINTE de acest fix au imaginea salvată ca
- *    "blob:..." — un link local, valabil doar în browser-ul care a creat-o
- *    în momentul publicării. Aceste linkuri nu mai pot fi recuperate din
- *    cod; de-asta nu apar imaginile la proiectele vechi. Pagina acum
- *    afișează un placeholder elegant în loc de imagine spartă, dar
- *    singura reparare reală e republicarea acelor proiecte (sau
- *    actualizarea manuală a coloanei image_url din Supabase cu un link
- *    valid) după ce bucket-ul e creat.
- * ─────────────────────────────────────────────────────────────────────────
- */

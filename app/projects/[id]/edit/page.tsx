@@ -10,7 +10,7 @@
  * ─────────────────────────────────────────────────────────────────────────
  */
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -30,6 +30,9 @@ import {
   Link2,
   Check,
   Tag,
+  Paperclip,
+  Trash2,
+  Table,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -73,11 +76,25 @@ type FormErrors = {
   title?: string;
   description?: string;
   images?: string;
+  diagram?: string;
+  attachments?: string;
   submit?: string;
 };
 
+// Structură pentru fișierele atașate
+type AttachmentItem = {
+  id: string;
+  name: string;
+  size: string;
+  url?: string; // existent în storage
+  file?: File;  // nou adăugat local
+  isNew: boolean;
+};
+
 const IMAGES_BUCKET = "project-images";
+const ATTACHMENTS_BUCKET = "project-attachments";
 const MAX_IMAGE_SIZE_MB = 8;
+const MAX_FILE_SIZE_MB = 25;
 
 export default function EditProjectPage() {
   const params = useParams<{ id: string }>();
@@ -105,12 +122,30 @@ export default function EditProjectPage() {
   const [linkWebsite, setLinkWebsite] = useState("");
   const [linkDocs, setLinkDocs] = useState("");
 
+  // SCHEMA ELECTRONICĂ (Nou)
+  const [diagramUrl, setDiagramUrl] = useState<string | null>(null);
+  const [diagramFile, setDiagramFile] = useState<File | null>(null);
+  const [diagramPreview, setDiagramPreview] = useState<string | null>(null);
+
+  // TABEL DATE SPECIFICAȚII (Nou)
+  const [tableColumns, setTableColumns] = useState<string[]>(["Nume Componentă", "Valoare / Model"]);
+  const [tableRows, setTableRows] = useState<Record<string, string>[]>([
+    { "Nume Componentă": "", "Valoare / Model": "" },
+    { "Nume Componentă": "", "Valoare / Model": "" },
+  ]);
+  const [newColName, setNewColName] = useState("");
+
+  // ATAȘAMENTE COD COMPLET / ARHIVĂ (Nou)
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [success, setSuccess] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const diagramInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
   const descriptionMax = 220;
 
   // Încărcarea datelor inițiale ale proiectului
@@ -170,12 +205,146 @@ export default function EditProjectPage() {
         isNew: false,
       }));
       setImages(initialImages);
+
+      // Încărcare Diagramă Electronică
+      if (project.diagram_url) {
+        setDiagramUrl(project.diagram_url);
+        setDiagramPreview(project.diagram_url);
+      }
+
+      // Încărcare Tabel Custom
+      if (project.custom_tables) {
+        const customData = project.custom_tables as { columns?: string[]; rows?: Record<string, string>[] };
+        if (customData?.columns && customData?.rows) {
+          setTableColumns(customData.columns);
+          setTableRows(customData.rows);
+        }
+      }
+
+      // Încărcare Atașamente
+      if (Array.isArray(project.attachments)) {
+        const mappedAttachments: AttachmentItem[] = project.attachments.map((att: any, idx: number) => ({
+          id: `existing-att-${idx}-${Date.now()}`,
+          name: att.name,
+          size: att.size || "Unknown size",
+          url: att.url,
+          isNew: false,
+        }));
+        setAttachments(mappedAttachments);
+      }
       
       setIsLoading(false);
     }
 
     loadProject();
   }, [params.id]);
+
+  // Funcții pentru manipulare Tabel Custom
+  const addColumn = () => {
+    const col = newColName.trim();
+    if (!col) return;
+    if (tableColumns.includes(col)) {
+      alert("Această coloană există deja.");
+      return;
+    }
+    setTableColumns(prev => [...prev, col]);
+    setTableRows(prev => prev.map(row => ({ ...row, [col]: "" })));
+    setNewColName("");
+  };
+
+  const removeColumn = (col: string) => {
+    setTableColumns(prev => prev.filter(c => c !== col));
+    setTableRows(prev => prev.map(row => {
+      const updated = { ...row };
+      delete updated[col];
+      return updated;
+    }));
+  };
+
+  const addRow = () => {
+    const newRow: Record<string, string> = {};
+    tableColumns.forEach(col => {
+      newRow[col] = "";
+    });
+    setTableRows(prev => [...prev, newRow]);
+  };
+
+  const removeRow = (index: number) => {
+    setTableRows(prev => prev.filter((_, idx) => idx !== index));
+  };
+
+  const updateRowValue = (rowIndex: number, col: string, val: string) => {
+    setTableRows(prev => prev.map((row, idx) => {
+      if (idx === rowIndex) {
+        return { ...row, [col]: val };
+      }
+      return row;
+    }));
+  };
+
+  // Gestionare selecție Diagramă
+  const handleDiagramSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+      setErrors(prev => ({ ...prev, diagram: `Imaginea depășește limita de ${MAX_IMAGE_SIZE_MB}MB.` }));
+      return;
+    }
+
+    setErrors(prev => ({ ...prev, diagram: undefined }));
+    setDiagramFile(file);
+    setDiagramPreview(URL.createObjectURL(file));
+  };
+
+  const removeDiagram = () => {
+    setDiagramFile(null);
+    setDiagramPreview(null);
+    setDiagramUrl(null);
+  };
+
+  // Gestionare selecție Atașamente (Arhive / Fișiere)
+  const handleAttachmentSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const currentAttachments: AttachmentItem[] = [];
+    let tooLarge = false;
+
+    Array.from(files).forEach(file => {
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        tooLarge = true;
+        return;
+      }
+
+      const sizeKB = file.size / 1024;
+      const sizeStr = sizeKB > 1024 
+        ? `${(sizeKB / 1024).toFixed(1)} MB` 
+        : `${sizeKB.toFixed(0)} KB`;
+
+      currentAttachments.push({
+        id: `new-att-${file.name}-${file.size}-${Date.now()}`,
+        name: file.name,
+        size: sizeStr,
+        file: file,
+        isNew: true,
+      });
+    });
+
+    if (currentAttachments.length > 0) {
+      setAttachments(prev => [...prev, ...currentAttachments]);
+    }
+
+    if (tooLarge) {
+      setErrors(prev => ({ ...prev, attachments: `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.` }));
+    } else {
+      setErrors(prev => ({ ...prev, attachments: undefined }));
+    }
+  };
+
+  const removeAttachment = (id: string) => {
+    setAttachments(prev => prev.filter(att => att.id !== id));
+  };
 
   // Funcție pentru adăugarea fișierelor noi (la fel ca în NewProjectForm)
   function addFiles(fileList: FileList | null) {
@@ -233,14 +402,12 @@ export default function EditProjectPage() {
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
+      // 1. ÎNCĂRCARE IMAGINI GALERIE
       const finalUrls: string[] = [];
-
       for (const img of images) {
         if (!img.isNew) {
-          // Păstrăm URL-ul imaginii deja existente
           finalUrls.push(img.url);
         } else {
-          // Urcăm imaginile proaspăt adăugate
           const extension = img.file.name.split(".").pop() || "jpg";
           const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
 
@@ -257,6 +424,7 @@ export default function EditProjectPage() {
               ...prev,
               submit: `Încărcarea imaginii "${img.name}" a eșuat: ${uploadError.message}`,
             }));
+            setIsSubmitting(false);
             return;
           }
 
@@ -268,11 +436,83 @@ export default function EditProjectPage() {
         }
       }
 
+      // 2. ÎNCĂRCARE SCHEMĂ ELECTRONICĂ (Nou)
+      let finalDiagramUrl = diagramUrl;
+      if (diagramFile) {
+        const ext = diagramFile.name.split(".").pop() || "jpg";
+        const path = `${user.id}/diagrams/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from(IMAGES_BUCKET)
+          .upload(path, diagramFile, {
+            contentType: diagramFile.type,
+            cacheControl: "3600",
+            upsert: false,
+          });
+
+        if (uploadError) {
+          setErrors(prev => ({ ...prev, submit: `Încărcarea diagramei a eșuat: ${uploadError.message}` }));
+          setIsSubmitting(false);
+          return;
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from(IMAGES_BUCKET)
+          .getPublicUrl(path);
+
+        finalDiagramUrl = publicUrlData.publicUrl;
+      }
+
+      // 3. ÎNCĂRCARE ATAȘAMENTE FIȘIERE (Nou)
+      const finalAttachments: { name: string; size: string; url: string }[] = [];
+      for (const att of attachments) {
+        if (!att.isNew && att.url) {
+          finalAttachments.push({
+            name: att.name,
+            size: att.size,
+            url: att.url,
+          });
+        } else if (att.file) {
+          const path = `${user.id}/attachments/${Date.now()}-${att.file.name}`;
+          const { error: uploadError } = await supabase.storage
+            .from(ATTACHMENTS_BUCKET)
+            .upload(path, att.file, {
+              cacheControl: "3600",
+              upsert: false,
+            });
+
+          if (uploadError) {
+            setErrors(prev => ({ ...prev, submit: `Încărcarea atașamentului "${att.name}" a eșuat: ${uploadError.message}` }));
+            setIsSubmitting(false);
+            return;
+          }
+
+          const { data: publicUrlData } = supabase.storage
+            .from(ATTACHMENTS_BUCKET)
+            .getPublicUrl(path);
+
+          finalAttachments.push({
+            name: att.name,
+            size: att.size,
+            url: publicUrlData.publicUrl,
+          });
+        }
+      }
+
       const links: ProjectLinks = {
         github: linkGithub.trim() || undefined,
         youtube: linkYoutube.trim() || undefined,
         website: linkWebsite.trim() || undefined,
         docs: linkDocs.trim() || undefined,
+      };
+
+      // Pregătire date tabel custom
+      const filteredRows = tableRows.filter(row => 
+        Object.values(row).some(val => val.trim() !== "")
+      );
+      const customTablesData = {
+        columns: tableColumns,
+        rows: filteredRows
       };
 
       // Trimitem acțiunea de UPDATE în loc de INSERT
@@ -293,20 +533,26 @@ export default function EditProjectPage() {
           libraries,
           links,
           code: code.trim() || null,
+          diagram_url: finalDiagramUrl,
+          custom_tables: customTablesData,
+          attachments: finalAttachments,
         })
         .eq("id", params.id);
 
-      setTimeout(() => {
-  // window.location.href face un hard-refresh complet, golind cache-ul local 
-  // al rutei și forțând componenta de detalii să ruleze din nou useEffect/fetch
-  window.location.href = `/projects/${params.id}`;
-}, 800);
+      if (error) {
+        setErrors((prev) => ({ ...prev, submit: `Salvarea datelor a eșuat: ${error.message}` }));
+        setIsSubmitting(false);
+        return;
+      }
+
       setSuccess(true);
-      // Redirecționăm înapoi la pagina single a proiectului după succes
+      
       setTimeout(() => {
-        router.push(`/projects/${params.id}`);
-        router.refresh();
-      }, 1000);
+        // window.location.href face un hard-refresh complet, golind cache-ul local 
+        // al rutei și forțând componenta de detalii să ruleze din nou useEffect/fetch
+        window.location.href = `/projects/${params.id}`;
+      }, 800);
+
     } catch (err: any) {
       setErrors((prev) => ({ ...prev, submit: `Eroare neșteptată: ${err.message}` }));
     } finally {
@@ -442,7 +688,7 @@ export default function EditProjectPage() {
                     setTitle(e.target.value);
                     if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: undefined }));
                   }}
-                  className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400 ${
+                  className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400 ${
                     errors.title ? "border-red-300" : "border-gray-200"
                   }`}
                 />
@@ -463,7 +709,7 @@ export default function EditProjectPage() {
                     if (e.target.value.trim()) setErrors((prev) => ({ ...prev, description: undefined }));
                   }}
                   rows={3}
-                  className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400 ${
+                  className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400 ${
                     errors.description ? "border-red-300" : "border-gray-200"
                   }`}
                 />
@@ -472,6 +718,164 @@ export default function EditProjectPage() {
                   <span className="text-xs text-gray-400">
                     {description.length}/{descriptionMax}
                   </span>
+                </div>
+              </div>
+
+              {/* SCHEMA ELECTRONICĂ (Nou) */}
+              <div>
+                <FieldLabel icon={ImagePlus}>Schemă Electronică / Diagramă</FieldLabel>
+                <p className="mb-3 text-xs text-gray-500">Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).</p>
+                
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => diagramInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:text-gray-900"
+                    >
+                      <ImagePlus className="h-4 w-4 text-gray-400" />
+                      Alege Diagramă
+                    </button>
+                    <input
+                      ref={diagramInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleDiagramSelect}
+                    />
+                    {diagramPreview && (
+                      <button
+                        type="button"
+                        onClick={removeDiagram}
+                        className="text-xs font-medium text-red-600 hover:text-red-500 transition"
+                      >
+                        Elimină schema
+                      </button>
+                    )}
+                  </div>
+
+                  {errors.diagram && <p className="text-sm text-red-600">{errors.diagram}</p>}
+
+                  {diagramPreview && (
+                    <div className="relative max-w-lg aspect-video rounded-xl border border-gray-200 bg-gray-50 overflow-hidden group">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={diagramPreview} alt="Diagramă" className="h-full w-full object-contain" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* TABEL DATE SPECIFICAȚII (Nou) */}
+              <div>
+                <FieldLabel icon={Table}>Tabel Date Specificații (Până la 50 de coloane)</FieldLabel>
+                <p className="mb-3 text-xs text-gray-500">Creează un tabel structurat pentru pini, consumuri sau mapări custom.</p>
+                
+                <div className="flex gap-2 mb-4 max-w-md">
+                  <input
+                    type="text"
+                    value={newColName}
+                    onChange={(e) => setNewColName(e.target.value)}
+                    placeholder="Nume coloană nouă (ex: Tensiune, Pin)"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
+                  />
+                  <button type="button" onClick={addColumn} className="rounded-xl bg-gray-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-gray-800 shrink-0 shadow-sm transition">
+                    + Coloană
+                  </button>
+                </div>
+
+                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-gray-50">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-100/80">
+                        {tableColumns.map(col => (
+                          <th key={col} className="p-3 font-semibold text-gray-800 min-w-[160px]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate">{col}</span>
+                              <button type="button" onClick={() => removeColumn(col)} className="text-gray-400 hover:text-red-500 transition p-0.5" title="Șterge coloana">
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </th>
+                        ))}
+                        <th className="p-3 w-12 bg-gray-100/50"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tableRows.map((row, rowIndex) => (
+                        <tr key={rowIndex} className="border-b border-gray-100 bg-white last:border-0 hover:bg-gray-50/50 transition">
+                          {tableColumns.map(col => (
+                            <td key={col} className="p-2">
+                              <input
+                                type="text"
+                                value={row[col] || ""}
+                                onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
+                                placeholder="Adaugă valoare..."
+                                className="w-full border border-gray-200 rounded-lg bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400/80 shadow-sm outline-none transition focus:border-gray-400 focus:bg-white"
+                              />
+                            </td>
+                          ))}
+                          <td className="p-2 text-center">
+                            <button type="button" onClick={() => removeRow(rowIndex)} className="text-gray-400 hover:text-red-500 transition p-1.5 rounded-lg hover:bg-red-50" title="Șterge rândul">
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <button type="button" onClick={addRow} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gray-900 underline underline-offset-4 hover:text-gray-600 transition">
+                  + Adaugă rând nou
+                </button>
+              </div>
+
+              {/* ATAȘAMENTE (Nou) */}
+              <div>
+                <FieldLabel icon={Paperclip}>Atașamente cod complet / Arhivă proiect</FieldLabel>
+                <p className="mb-3 text-xs text-gray-500">Poți încărca fișiere Gerber, cod complet zipuit sau designuri 3D (Max. 25MB).</p>
+                
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => attachmentInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:text-gray-900"
+                    >
+                      <Paperclip className="h-4 w-4 text-gray-400" />
+                      Atașează fișiere (.zip, .rar)
+                    </button>
+                    <input
+                      ref={attachmentInputRef}
+                      type="file"
+                      accept=".zip,.rar,.7z"
+                      multiple
+                      className="hidden"
+                      onChange={handleAttachmentSelect}
+                    />
+                  </div>
+
+                  {errors.attachments && <p className="text-sm text-red-600">{errors.attachments}</p>}
+
+                  {attachments.length > 0 && (
+                    <div className="grid grid-cols-1 gap-2 max-w-xl">
+                      {attachments.map(att => (
+                        <div key={att.id} className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 shadow-xs">
+                          <div className="flex items-center gap-2 truncate">
+                            <Paperclip className="h-4 w-4 text-gray-400 shrink-0" />
+                            <span className="text-sm font-medium text-gray-900 truncate">{att.name}</span>
+                            <span className="text-xs text-gray-400">({att.size})</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeAttachment(att.id)}
+                            className="text-gray-400 hover:text-red-500 transition p-1"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -541,7 +945,8 @@ export default function EditProjectPage() {
                   type="text"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  className="w-full max-w-sm rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                  placeholder="ex: 3 ore, 2 zile"
+                  className="w-full max-w-sm rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                 />
               </div>
 
@@ -605,28 +1010,28 @@ export default function EditProjectPage() {
                     value={linkGithub}
                     onChange={(e) => setLinkGithub(e.target.value)}
                     placeholder="Link GitHub"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                   />
                   <input
                     type="url"
                     value={linkYoutube}
                     onChange={(e) => setLinkYoutube(e.target.value)}
                     placeholder="Link YouTube"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                   />
                   <input
                     type="url"
                     value={linkWebsite}
                     onChange={(e) => setLinkWebsite(e.target.value)}
                     placeholder="Website"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                   />
                   <input
                     type="url"
                     value={linkDocs}
                     onChange={(e) => setLinkDocs(e.target.value)}
                     placeholder="Documentație"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                   />
                 </div>
               </div>
@@ -641,7 +1046,7 @@ export default function EditProjectPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   rows={6}
-                  className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-900 outline-none transition focus:border-gray-400"
+                  className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
                 />
               </div>
             </div>
