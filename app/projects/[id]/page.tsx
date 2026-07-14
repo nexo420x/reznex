@@ -44,6 +44,8 @@ import {
   TableProperties,
   FileArchive,
   Download,
+  AlertTriangle, 
+  X,             
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -121,6 +123,11 @@ export default function ProjectPage() {
   const [showCopied, setShowCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState("Malware / Virus");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reporterEmail, setReporterEmail] = useState("");
+  const [isReporting, setIsReporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -219,7 +226,60 @@ export default function ProjectPage() {
       // ignorăm erorile
     }
   }
+const handleSendReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsReporting(true);
 
+    try {
+      // 1. Încercăm să salvăm și în Supabase (opțional, dacă există tabela)
+      try {
+        await supabase.from("project_reports").insert({
+          project_id: project.id,
+          project_title: project.title,
+          reporter_email: reporterEmail,
+          reason: reportReason,
+          details: reportDetails,
+        });
+      } catch (supabaseErr) {
+        console.warn("Supabase insert skipped:", supabaseErr);
+      }
+
+      // 2. Trimitem direct în fundal către API-ul tău existent /api/contact
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: `Raportor Reznex (${reporterEmail})`, // Se mapează pe ${name} din email
+          email: reporterEmail,                        // Adresa de reply a userului
+          subject: `Raport Proiect: ${project.title}`,  // Se mapează pe ${subject}
+          message: `
+            PROIECT RAPORTAT: ${project.title} (ID: ${project.id})
+            MOTIV RAPORT: ${reportReason}
+            
+            DETALII RAPORT:
+            "${reportDetails}"
+            
+            Trimis de: ${reporterEmail}
+          `.trim(),                                    // Se mapează pe ${message} și este redat în HTML
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Eroare la serverul de email.");
+      }
+
+      alert("Raportul a fost trimis cu succes! Îl vom analiza în cel mai scurt timp.");
+      setShowReportModal(false);
+      setReportDetails("");
+      setReporterEmail("");
+    } catch (err: any) {
+      alert(`Eroare la trimiterea raportului: ${err.message}`);
+    } finally {
+      setIsReporting(false);
+    }
+  };
   // Verifică dacă utilizatorul logat este deținătorul proiectului
   const isOwner = currentUserId && project && currentUserId === project.user_id;
 
@@ -622,6 +682,102 @@ export default function ProjectPage() {
               )}
             </article>
           )}
+          {/* Buton discret pentru raportare proiect */}
+              <div className="mt-6 flex justify-center border-t border-gray-100 pt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowReportModal(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-600 transition-colors"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Raportează acest proiect
+                </button>
+              </div>
+
+              {/* Modalul modern de Raportare */}
+              {showReportModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                  {/* Fundal semi-transparent cu blur */}
+                  <div 
+                    className="fixed inset-0 bg-gray-900/60 backdrop-blur-xs transition-opacity" 
+                    onClick={() => setShowReportModal(false)} 
+                  />
+                  
+                  {/* Conținutul modalului */}
+                  <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-xl border border-gray-100 z-10 transition-all">
+                    <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                      <h3 className="text-base font-semibold text-gray-950 flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-red-500" />
+                        Raportează Proiectul
+                      </h3>
+                      <button 
+                        type="button"
+                        onClick={() => setShowReportModal(false)} 
+                        className="text-gray-400 hover:text-gray-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleSendReport} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Email-ul tău</label>
+                        <input
+                          type="email"
+                          required
+                          value={reporterEmail}
+                          onChange={(e) => setReporterEmail(e.target.value)}
+                          placeholder="nume@exemplu.com"
+                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-gray-400"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Motivul raportării</label>
+                        <select
+                          value={reportReason}
+                          onChange={(e) => setReportReason(e.target.value)}
+                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none bg-white focus:border-gray-400"
+                        >
+                          <option value="Malware / Virus">Malware / Virus / Fișier suspect</option>
+                          <option value="Spam / Conținut fals">Spam / Conținut fals</option>
+                          <option value="Drepturi de autor / Furt">Drepturi de autor / Furt de proiect</option>
+                          <option value="Limbaj inadecvat">Limbaj neadecvat</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Detalii suplimentare</label>
+                        <textarea
+                          required
+                          rows={4}
+                          value={reportDetails}
+                          onChange={(e) => setReportDetails(e.target.value)}
+                          placeholder="Te rugăm să descrii problema cât mai clar posibil..."
+                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none resize-none focus:border-gray-400"
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowReportModal(false)}
+                          className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                        >
+                          Anulează
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isReporting}
+                          className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                          {isReporting ? "Se trimite..." : "Trimite Raport"}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
         </div>
       </main>
 

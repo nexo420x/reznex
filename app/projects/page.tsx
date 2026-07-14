@@ -866,10 +866,80 @@ function NewProjectForm({
           ...prev,
           submit: "Trebuie să fii autentificat pentru a publica un proiect.",
         }));
+        setIsSubmitting(false);
         return;
       }
 
+      // =========================================================================
+      // 🛡️ FILTRUL ANTIVIRUS - SCANARE INAINTE DE SALVARE / UPLOAD
+      // =========================================================================
+
+      // 1. Scanare imagini din galerie
+      for (const img of images) {
+        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși imaginea: ${img.name}...` }));
+        
+        const scanData = new FormData();
+        scanData.append("file", img.file);
+
+        const res = await fetch("/api/scan", { method: "POST", body: scanData });
+        const result = await res.json();
+
+        if (!res.ok || result.safe === false) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
+          }));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      // 2. Scanare diagramă electronică
+      if (diagram) {
+        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși diagrama: ${diagram.name}...` }));
+
+        const scanData = new FormData();
+        scanData.append("file", diagram.file);
+
+        const res = await fetch("/api/scan", { method: "POST", body: scanData });
+        const result = await res.json();
+
+        if (!res.ok || result.safe === false) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: `⚠️ Securitate: Diagrama electronică "${diagram.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
+          }));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      // 3. Scanare fișiere atașate
+      for (const att of attachments) {
+        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși atașamentul: ${att.name}...` }));
+
+        const scanData = new FormData();
+        scanData.append("file", att.file);
+
+        const res = await fetch("/api/scan", { method: "POST", body: scanData });
+        const result = await res.json();
+
+        if (!res.ok || result.safe === false) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! Motiv: ${result.message || "Fișier nesigur."}`,
+          }));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      // =========================================================================
+      // 🚀 INCEPERE UPLOAD (Fișierele sunt curate)
+      // =========================================================================
+
       // 1. Upload Galerie Imagini
+      setErrors((prev) => ({ ...prev, submit: "Se încarcă imaginile..." }));
       const uploadedUrls: string[] = [];
       for (const img of images) {
         const extension = img.file.name.split(".").pop() || "jpg";
@@ -893,6 +963,7 @@ function NewProjectForm({
               ? `Bucket-ul de Storage "${IMAGES_BUCKET}" nu există în Supabase. Creează-l din Dashboard.`
               : `Încărcarea imaginii "${img.name}" a eșuat: ${uploadError.message}`,
           }));
+          setIsSubmitting(false);
           return;
         }
 
@@ -965,6 +1036,7 @@ function NewProjectForm({
           ...prev,
           submit: `Publicarea a eșuat: ${error.message}`,
         }));
+        setIsSubmitting(false);
         return;
       }
 

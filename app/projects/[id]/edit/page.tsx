@@ -94,7 +94,7 @@ type AttachmentItem = {
 const IMAGES_BUCKET = "project-images";
 const ATTACHMENTS_BUCKET = "project-attachments";
 const MAX_IMAGE_SIZE_MB = 8;
-const MAX_FILE_SIZE_MB = 25;
+const MAX_FILE_SIZE_MB = 150;
 
 export default function EditProjectPage() {
   const params = useParams<{ id: string }>();
@@ -115,6 +115,7 @@ export default function EditProjectPage() {
   const [tools, setTools] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [libraries, setLibraries] = useState<string[]>([]);
+  const [isScanning, setIsScanning] = useState(false);
   
   // Linkuri distincte
   const [linkGithub, setLinkGithub] = useState("");
@@ -142,7 +143,8 @@ export default function EditProjectPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [success, setSuccess] = useState(false);
-
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false); 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
@@ -346,7 +348,7 @@ export default function EditProjectPage() {
     setAttachments(prev => prev.filter(att => att.id !== id));
   };
 
-  // Funcție pentru adăugarea fișierelor noi (la fel ca în NewProjectForm)
+  // Funcție pentru adăugarea fișierelor noi
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
 
@@ -402,7 +404,80 @@ export default function EditProjectPage() {
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
-      // 1. ÎNCĂRCARE IMAGINI GALERIE
+      // =========================================================================
+      // 🛡️ ZONA DE SCANARE ANTIVIRUS CORECTATĂ (IMAGINI, DIAGRAMĂ, ATAȘAMENTE)
+      // =========================================================================
+
+      // 1. Scanare Imagini Noi din Galerie
+      for (const img of images) {
+        if (img.isNew && img.file) {
+          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși: ${img.name}...` }));
+          
+          const scanData = new FormData();
+          scanData.append("file", img.file);
+
+          const res = await fetch("/api/scan", { method: "POST", body: scanData });
+          const result = await res.json();
+
+          // Corecție logică: dacă safe nu este true sau serverul întoarce o eroare explicită
+          if (!res.ok || result.safe === false) {
+            setErrors((prev) => ({
+              ...prev,
+              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
+            }));
+            setIsSubmitting(false);
+            return;
+          }
+        }
+      }
+
+      // 2. Scanare Diagramă Electronică Nouă
+      if (diagramFile) {
+        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși diagrama: ${diagramFile.name}...` }));
+
+        const scanData = new FormData();
+        scanData.append("file", diagramFile);
+
+        const res = await fetch("/api/scan", { method: "POST", body: scanData });
+        const result = await res.json();
+
+        if (!res.ok || result.safe === false) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: `⚠️ Securitate: Diagrama electronică "${diagramFile.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
+          }));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      // 3. Scanare Atașamente / Arhive Noi
+      for (const att of attachments) {
+        if (att.isNew && att.file) {
+          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși atașamentul: ${att.name}...` }));
+
+          const scanData = new FormData();
+          scanData.append("file", att.file);
+
+          const res = await fetch("/api/scan", { method: "POST", body: scanData });
+          const result = await res.json();
+
+          if (!res.ok || result.safe === false) {
+            setErrors((prev) => ({
+              ...prev,
+              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! Motiv: ${result.message || "Fișier nesigur."}`,
+            }));
+            setIsSubmitting(false);
+            return;
+          }
+        }
+      }
+
+      // =========================================================================
+      // 🚀 SALVARE DATE ÎN SUPABASE (Dacă toate fișierele sunt sigure)
+      // =========================================================================
+
+      setErrors((prev) => ({ ...prev, submit: "Salvare imagini..." }));
       const finalUrls: string[] = [];
       for (const img of images) {
         if (!img.isNew) {
@@ -436,7 +511,7 @@ export default function EditProjectPage() {
         }
       }
 
-      // 2. ÎNCĂRCARE SCHEMĂ ELECTRONICĂ (Nou)
+      // ÎNCĂRCARE SCHEMĂ ELECTRONICĂ
       let finalDiagramUrl = diagramUrl;
       if (diagramFile) {
         const ext = diagramFile.name.split(".").pop() || "jpg";
@@ -463,7 +538,7 @@ export default function EditProjectPage() {
         finalDiagramUrl = publicUrlData.publicUrl;
       }
 
-      // 3. ÎNCĂRCARE ATAȘAMENTE FIȘIERE (Nou)
+      // ÎNCĂRCARE ATAȘAMENTE FIȘIERE
       const finalAttachments: { name: string; size: string; url: string }[] = [];
       for (const att of attachments) {
         if (!att.isNew && att.url) {
@@ -515,13 +590,13 @@ export default function EditProjectPage() {
         rows: filteredRows
       };
 
-      // Trimitem acțiunea de UPDATE în loc de INSERT
+      // Trimitem acțiunea de UPDATE
       const { error } = await supabase
         .from("projects")
         .update({
           title,
           description,
-          image_url: finalUrls[0] || null, // Prima devine imaginea principală
+          image_url: finalUrls[0] || null,
           gallery: finalUrls,
           category,
           difficulty,
@@ -548,8 +623,6 @@ export default function EditProjectPage() {
       setSuccess(true);
       
       setTimeout(() => {
-        // window.location.href face un hard-refresh complet, golind cache-ul local 
-        // al rutei și forțând componenta de detalii să ruleze din nou useEffect/fetch
         window.location.href = `/projects/${params.id}`;
       }, 800);
 
@@ -559,6 +632,73 @@ export default function EditProjectPage() {
       setIsSubmitting(false);
     }
   }
+
+  const handleDelete = async () => {
+    const confirmDelete = window.confirm(
+      "Sigur vrei să ștergi definitiv acest proiect? Toate fișierele atașate și imaginile vor fi eliminate complet."
+    );
+    if (!confirmDelete) return;
+
+    setIsDeleting(true);
+    setErrors((prev) => ({ ...prev, submit: undefined }));
+
+    try {
+      if (images && images.length > 0) {
+        const imagePathsToDelete = images
+          .filter((img) => !img.isNew)
+          .map((img) => {
+            const parts = img.url.split(`${IMAGES_BUCKET}/`);
+            return parts.length > 1 ? parts[1] : null;
+          })
+          .filter((path): path is string => path !== null);
+
+        if (imagePathsToDelete.length > 0) {
+          await supabase.storage.from(IMAGES_BUCKET).remove(imagePathsToDelete);
+        }
+      }
+
+      if (diagramUrl) {
+        const diagramParts = diagramUrl.split(`${IMAGES_BUCKET}/`);
+        if (diagramParts.length > 1) {
+          await supabase.storage.from(IMAGES_BUCKET).remove([diagramParts[1]]);
+        }
+      }
+
+      if (attachments && attachments.length > 0) {
+        const attachmentPathsToDelete = attachments
+          .filter((att) => !att.isNew && att.url)
+          .map((att) => {
+            const parts = att.url!.split(`${ATTACHMENTS_BUCKET}/`);
+            return parts.length > 1 ? parts[1] : null;
+          })
+          .filter((path): path is string => path !== null);
+
+        if (attachmentPathsToDelete.length > 0) {
+          await supabase.storage.from(ATTACHMENTS_BUCKET).remove(attachmentPathsToDelete);
+        }
+      }
+
+      const { error } = await supabase
+        .from("projects")
+        .delete()
+        .eq("id", params.id);
+
+      if (error) throw error;
+
+      alert("Proiectul a fost șters cu succes!");
+      router.push("/projects");
+      router.refresh();
+
+    } catch (err: any) {
+      console.error("Eroare la ștergerea proiectului:", err.message);
+      setErrors((prev) => ({
+        ...prev,
+        submit: `Nu s-a putut șterge proiectul: ${err.message}`,
+      }));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -721,7 +861,7 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              {/* SCHEMA ELECTRONICĂ (Nou) */}
+              {/* SCHEMA ELECTRONICĂ */}
               <div>
                 <FieldLabel icon={ImagePlus}>Schemă Electronică / Diagramă</FieldLabel>
                 <p className="mb-3 text-xs text-gray-500">Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).</p>
@@ -765,7 +905,7 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              {/* TABEL DATE SPECIFICAȚII (Nou) */}
+              {/* TABEL DATE SPECIFICAȚII */}
               <div>
                 <FieldLabel icon={Table}>Tabel Date Specificații (Până la 50 de coloane)</FieldLabel>
                 <p className="mb-3 text-xs text-gray-500">Creează un tabel structurat pentru pini, consumuri sau mapări custom.</p>
@@ -829,10 +969,10 @@ export default function EditProjectPage() {
                 </button>
               </div>
 
-              {/* ATAȘAMENTE (Nou) */}
+              {/* ATAȘAMENTE */}
               <div>
                 <FieldLabel icon={Paperclip}>Atașamente cod complet / Arhivă proiect</FieldLabel>
-                <p className="mb-3 text-xs text-gray-500">Poți încărca fișiere Gerber, cod complet zipuit sau designuri 3D (Max. 25MB).</p>
+                <p className="mb-3 text-xs text-gray-500">Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max. 150MB).</p>
                 
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
@@ -842,12 +982,11 @@ export default function EditProjectPage() {
                       className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:text-gray-900"
                     >
                       <Paperclip className="h-4 w-4 text-gray-400" />
-                      Atașează fișiere (.zip, .rar)
+                      Atașează fișiere
                     </button>
                     <input
                       ref={attachmentInputRef}
                       type="file"
-                      accept=".zip,.rar,.7z"
                       multiple
                       className="hidden"
                       onChange={handleAttachmentSelect}
@@ -1075,13 +1214,32 @@ export default function EditProjectPage() {
               </button>
             </div>
           </form>
+          {/* Zona de Pericol pentru ștergerea proiectului */}
+          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50/50 p-6 sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-red-900">Zonă de pericol</h3>
+                <p className="mt-1 text-sm text-red-600">
+                  Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale vor fi eliminate definitiv.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50 shrink-0"
+              >
+                <Trash2 className="h-4 w-4" />
+                {isDeleting ? "Se șterge..." : "Șterge definitiv proiectul"}
+              </button>
+            </div>
+          </div>
         </div>
       </main>
     </>
   );
 }
 
-// Sub-componente interne refolosite din fișierul tău principal
 function ChipListInput({
   values,
   onAdd,

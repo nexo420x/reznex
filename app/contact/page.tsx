@@ -162,7 +162,7 @@ export default function ContactPage() {
                       {/* Nume */}
                       <div>
                         <label htmlFor="name" className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
-                          Nume complet
+                          Prenume
                         </label>
                         <input
                           type="text"
