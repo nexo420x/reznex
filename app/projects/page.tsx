@@ -432,8 +432,8 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
     : [];
   const code: string | undefined = project.code;
 
-  return (
-    <Link href={`/projects/${project.id}`} className="block h-full">
+ return (
+    <Link href={`/projects/${project.slug}`} className="block h-full">
       <article
         style={{
           animation: "projectCardIn 0.5s ease-out both",
@@ -1010,26 +1010,37 @@ function NewProjectForm({
         rows: tableRows.filter(row => Object.values(row).some(val => val.trim() !== ""))
       };
 
-      const { error } = await supabase.from("projects").insert({
-        title,
-        description,
-        image_url: uploadedUrls[0] || null,
-        gallery: uploadedUrls,
-        user_id: user.id,
-        category,
-        difficulty,
-        duration: duration.trim() || null,
-        materials,
-        electronic_components: electronicComponents,
-        tools,
-        languages,
-        libraries,
-        links,
-        code: code.trim() || null,
-        diagram_url: diagramUrl,
-        custom_tables: cleanedCustomTable,
-        attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null
-      });
+      // Generăm automat slug-ul din titlu (ex: "Stație Meteo ESP32" -> "statie-meteo-esp32")
+const generatedSlug = title
+  .toLowerCase()
+  .trim()
+  .normalize("NFD") // elimină diacriticele
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z0-9\s-]/g, "") // șterge caracterele speciale
+  .replace(/[\s_]+/g, "-") // înlocuiește spațiile cu cratimă
+  .replace(/^-+|-+$/g, ""); // elimină cratimele de la început/sfârșit
+
+const { error } = await supabase.from("projects").insert({
+  title,
+  description,
+  slug: generatedSlug, // <--- SALVĂM SLUG-UL ÎN BAZA DE DATE!
+  image_url: uploadedUrls[0] || null,
+  gallery: uploadedUrls,
+  user_id: user.id,
+  category,
+  difficulty,
+  duration: duration.trim() || null,
+  materials,
+  electronic_components: electronicComponents,
+  tools,
+  languages,
+  libraries,
+  links,
+  code: code.trim() || null,
+  diagram_url: diagramUrl,
+  custom_tables: cleanedCustomTable,
+  attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null
+});
 
       if (error) {
         setErrors((prev) => ({

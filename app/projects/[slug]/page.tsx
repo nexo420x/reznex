@@ -256,7 +256,7 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
 }
 
 export default function ProjectPage() {
-  const params = useParams<{ id: string }>();
+const params = useParams<{ slug: string }>();
 
   const [project, setProject] = useState<any>(null);
   const [authorProfile, setAuthorProfile] = useState<any>(null);
@@ -285,10 +285,10 @@ export default function ProjectPage() {
       }
 
       const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("id", params.id)
-        .single();
+  .from("projects")
+  .select("*")
+  .eq("slug", params.slug) // Căutăm direct în coloana "slug" folosind valoarea din URL!
+  .single();
 
       if (!active) return;
       if (error || !data) {
@@ -313,11 +313,11 @@ export default function ProjectPage() {
       }
     }
 
-    if (params?.id) fetchProject();
+    if (params?.slug) fetchProject();
     return () => {
       active = false;
     };
-  }, [params.id]);
+  }, [params.slug]);
 
   if (errored) {
     notFound();
@@ -531,7 +531,7 @@ const handleSendReport = async (e: React.FormEvent) => {
                     {/* BUTONUL DE EDITARE: Apare doar dacă utilizatorul este proprietarul */}
                     {isOwner && (
                       <Link
-                        href={`/projects/${params.id}/edit`}
+                        href={`/projects/${params.slug}/edit`}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -1054,7 +1054,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     );
 
     setComments(commentsWithVotes);
-  };
+  }; 
 
   useEffect(() => {
     if (projectId) fetchComments();
