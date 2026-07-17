@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import Image from 'next/image';
+import MaintenanceControls from '@/src/components/MaintenanceControls'; 
 import {
   Users,
   FolderKanban,
@@ -10,7 +11,6 @@ import {
   UserCheck,
   ArrowUpRight,
   Radio,
-  Power,
   Droplets,
 } from 'lucide-react';
 
@@ -269,21 +269,8 @@ export default async function AdminDashboard() {
                 </div>
               </button>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-white p-2 text-slate-500 ring-1 ring-slate-100">
-                    <Power size={17} />
-                  </div>
-                  <div>
-                    <p className="rz-font-body text-sm font-semibold text-slate-800">Mod Mentenanță</p>
-                    <p className="rz-font-body text-xs text-slate-500">Oprește accesul public</p>
-                  </div>
-                </div>
-                <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-                  <input type="checkbox" className="peer sr-only" />
-                  <div className="peer h-6 w-11 rounded-full bg-slate-200 transition-colors after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none" />
-                </label>
-              </div>
+              {/* INJECTARE LOGICĂ DE MENTENANȚĂ ȘI CONTROL PAROLĂ */}
+              <MaintenanceControls />
             </div>
           </div>
 
