@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -159,14 +160,20 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-14">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center transition-transform active:scale-95 shrink-0">
-              <img
-                src="/logo.png"
-                alt="Reznex"
-                className="h-14 w-auto object-contain transition-all"
-                style={{ mixBlendMode: "multiply" }}
-              />
-            </Link>
+          <Link href="/" className="flex items-center justify-center h-20 w-32">
+  <Image
+    src="/logo.png"
+    alt="Reznex"
+    width={175}
+    height={170}
+    priority
+    className="h-32 w-auto object-contain transition-all"
+    style={{
+      mixBlendMode: "multiply",
+      flexShrink: 0,
+    }}
+  />
+</Link>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-1.5 bg-slate-100/50 backdrop-blur-sm p-1.5 rounded-2xl border border-slate-200/50">
