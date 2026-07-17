@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { LayoutDashboard, Users, FolderKanban, Menu, X } from 'lucide-react';
+import Image from 'next/image';
+import { LayoutDashboard, Users, FolderKanban, ShieldAlert, Menu, X } from 'lucide-react';
 
 type AdminSidebarProps = {
   displayName: string;
@@ -15,17 +16,19 @@ const navItems = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { label: 'Utilizatori', href: '/admin/users', icon: Users },
   { label: 'Proiecte', href: '/admin/projects', icon: FolderKanban },
+  { label: 'Audit Logs', href: '/admin/logs', icon: ShieldAlert },
 ];
 
 export default function AdminSidebar({ displayName, initial, role }: AdminSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const isActive = (href: string) =>
     href === '/admin' ? pathname === '/admin' : pathname?.startsWith(href);
 
   const NavList = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <nav className="flex flex-col gap-1 px-3">
+    <nav className="flex flex-col gap-1 px-4">
       {navItems.map((item) => {
         const active = isActive(item.href);
         const Icon = item.icon;
@@ -34,19 +37,23 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+            className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               active
-                ? 'bg-indigo-50 text-indigo-700'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                ? 'bg-slate-900 text-white shadow-sm shadow-slate-900/10'
+                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             <Icon
               size={18}
               strokeWidth={active ? 2 : 1.7}
-              className={active ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'}
+              className={`transition-colors duration-200 ${
+                active ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'
+              }`}
             />
-            <span>{item.label}</span>
-            {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500" />}
+            <span className="tracking-tight">{item.label}</span>
+            {active && (
+              <span className="ml-auto h-1 w-1 rounded-full bg-white/80" />
+            )}
           </Link>
         );
       })}
@@ -54,14 +61,28 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
   );
 
   const UserFooter = () => (
-    <div className="border-t border-slate-100 p-4">
-      <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-sm font-bold text-white">
-          {initial}
+    <div className="p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-3 backdrop-blur-md">
+        <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-tr from-slate-800 to-slate-950 shadow-sm border border-slate-200/50">
+          {!imageError ? (
+            <Image
+              src="/petru.png"
+              alt={displayName}
+              fill
+              sizes="36px"
+              className="object-cover"
+              priority
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <span className="text-xs font-bold tracking-wider text-white">
+              {initial}
+            </span>
+          )}
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
-          <p className="truncate text-xs text-slate-400">{role || 'Administrator'}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-semibold tracking-tight text-slate-800">{displayName}</p>
+          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">{role || 'Administrator'}</p>
         </div>
       </div>
     </div>
@@ -69,38 +90,38 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
 
   return (
     <>
-      {/* Topbar mobil */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-        <span className="rz-font-display bg-gradient-to-r from-slate-900 to-indigo-600 bg-clip-text text-lg font-bold text-transparent">
-          Admin Reznex
+      {/* ─── TOPBAR MOBIL ─── */}
+      <div className="flex items-center justify-between border-b border-slate-100 bg-white/80 backdrop-blur-md px-5 py-3.5 md:hidden sticky top-0 z-40">
+        <span className="rz-font-display bg-gradient-to-r from-slate-950 to-slate-700 bg-clip-text text-base font-bold tracking-tight text-transparent">
+          Reznex <span className="font-medium text-slate-400">ADMIN</span>
         </span>
         <button
           onClick={() => setOpen(true)}
-          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-50"
+          className="rounded-xl border border-slate-200/60 p-2 text-slate-700 transition-all hover:bg-slate-50 active:scale-95"
           aria-label="Deschide meniul"
         >
-          <Menu size={20} />
+          <Menu size={18} />
         </button>
       </div>
 
-      {/* Drawer mobil */}
+      {/* ─── DRAWER MOBIL ─── */}
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-slate-900/25 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-950/20 backdrop-blur-md transition-opacity duration-300"
             onClick={() => setOpen(false)}
           />
-          <div className="relative flex h-full w-72 max-w-[80%] flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-4">
-              <span className="rz-font-display bg-gradient-to-r from-slate-900 to-indigo-600 bg-clip-text text-lg font-bold text-transparent">
-                Admin Reznex
+          <div className="relative flex h-full w-72 max-w-[85%] flex-col bg-white border-r border-slate-100 shadow-[25px_0_50px_-15px_rgba(0,0,0,0.05)]">
+            <div className="flex items-center justify-between px-6 py-5">
+              <span className="rz-font-display bg-gradient-to-r from-slate-950 to-slate-700 bg-clip-text text-base font-bold tracking-tight text-transparent">
+                Reznex <span className="font-medium text-slate-400">ADMIN</span>
               </span>
               <button
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-700"
+                className="rounded-xl p-2 text-slate-400 border border-transparent transition-all hover:bg-slate-50 hover:text-slate-700"
                 aria-label="Închide meniul"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
             <div className="mt-2 flex-1 overflow-y-auto">
@@ -111,11 +132,11 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
         </div>
       )}
 
-      {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex lg:w-72">
-        <div className="px-6 py-6">
-          <span className="rz-font-display bg-gradient-to-r from-slate-900 to-indigo-600 bg-clip-text text-xl font-bold text-transparent">
-            Admin Reznex
+      {/* ─── SIDEBAR DESKTOP ─── */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-100 bg-white md:flex lg:w-72">
+        <div className="px-7 py-6 mb-2">
+          <span className="rz-font-display bg-gradient-to-r from-slate-950 to-slate-700 bg-clip-text text-lg font-bold tracking-tight text-transparent">
+            Reznex <span className="font-medium text-slate-400">ADMIN</span>
           </span>
         </div>
         <div className="flex-1 overflow-y-auto pb-4">

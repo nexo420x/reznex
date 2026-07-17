@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
+import AuthAuditListener from "@/components/AuthAuditListener";
 import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({
@@ -37,6 +38,9 @@ export default function RootLayout({
     <html lang="ro">
       <body className={inter.className}>
         <AuthProvider>
+          {/* RULEAZĂ SILENȚIOS ÎN FUNDAL ȘI ÎNREGISTREAZĂ LOGĂRILE/SCHIMBĂRILE DE PAROLE */}
+          <AuthAuditListener />
+
           {children}
           
           {/* ANALYTICS */}

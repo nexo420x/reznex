@@ -1,156 +1,129 @@
-// app/maintenance-login/page.tsx
-"use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+'use client';
 
-export default function MaintenanceLogin() {
-  const [pass, setPass] = useState("");
-  const [error, setError] = useState(false);
+import { useEffect, useState } from 'react';
+import { createClient } from '@/lib/supabase'; // clientul tău de browser
+import { Power, Save } from 'lucide-react';
+
+export default function MaintenanceControls() {
+  const supabase = createClient();
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pass || loading) return;
-    
-    setError(false);
-    setLoading(true);
-    
-    try {
-      const res = await fetch('/api/maintenance-verify', {
-        method: 'POST',
-        body: JSON.stringify({ pass }),
-      });
-
-      if (res.ok) {
-        router.push('/');
-        router.refresh();
-      } else {
-        setError(true);
+  useEffect(() => {
+    const fetchStatus = async () => {
+      const { data } = await supabase
+        .from('site_settings')
+        .select('maintenance_mode')
+        .eq('id', 'global')
+        .single();
+      if (data) {
+        setMaintenanceMode(data.maintenance_mode);
       }
+    };
+    fetchStatus();
+  }, [supabase]);
+
+  // Helper rapid pentru trimiterea logurilor în baza de date
+  const triggerAuditLog = async (action: string, description: string) => {
+    try {
+      await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, description }),
+      });
     } catch (err) {
-      setError(true);
-    } finally {
-      setLoading(false);
+      console.error("Eroare la trimiterea evenimentului de audit", err);
     }
   };
 
+  const toggleMaintenance = async () => {
+    setLoading(true);
+    const nextState = !maintenanceMode;
+    const { error } = await supabase
+      .from('site_settings')
+      .update({ maintenance_mode: nextState })
+      .eq('id', 'global');
+    
+    if (!error) {
+      setMaintenanceMode(nextState);
+      // SCRUEM ÎN REGISTRUL DE AUDIT
+      await triggerAuditLog(
+        nextState ? 'maintenance_on' : 'maintenance_off',
+        nextState ? 'A activat Modul Mentenanță pe întreg site-ul.' : 'A dezactivat Modul Mentenanță. Site-ul este live.'
+      );
+    } else {
+      alert("Eroare la comutarea mentenanței.");
+    }
+    setLoading(false);
+  };
+
+  const updatePassword = async () => {
+    if (!newPassword) return;
+    setLoading(true);
+    const { error } = await supabase
+      .from('site_settings')
+      .update({ maintenance_password: newPassword })
+      .eq('id', 'global');
+    
+    if (!error) {
+      alert("Parola de deblocare a fost actualizată!");
+      // SCRIEM ÎN REGISTRUL DE AUDIT
+      await triggerAuditLog(
+        'password_change',
+        'A actualizat cheia de securitate (bypass password) pentru mentenanță.'
+      );
+      setNewPassword("");
+    } else {
+      alert("Eroare la actualizarea parolei.");
+    }
+    setLoading(false);
+  };
+
   return (
-    <div style={{ 
-      background: "#090a0f", 
-      minHeight: "100vh", 
-      display: "flex", 
-      alignItems: "center", 
-      justifyContent: "center", 
-      fontFamily: "Inter, system-ui, -apple-system, sans-serif",
-      color: "#f3f4f6",
-      padding: "1.5rem",
-      position: "relative",
-      overflow: "hidden"
-    }}>
-  
-<div style={{
-  pointerEvents: "none",
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: "500px",
-  height: "500px",
-  background: "radial-gradient(circle, rgba(99,102,241,0.08) 0%, rgba(0,0,0,0) 70%)",
-  zIndex: 1
-}} />
-
-      <form 
-        onSubmit={handleVerify} 
-        style={{ 
-          display: "flex", 
-          flexDirection: "column", 
-          gap: "1.25rem", 
-          textAlign: "center", 
-          maxWidth: "400px", 
-          width: "100%", 
-          padding: "2.5rem 2rem",
-          background: "rgba(17, 19, 24, 0.7)",
-          backdropFilter: "blur(16px)",
-          borderRadius: "24px",
-          border: "1px solid rgba(255, 255, 255, 0.06)",
-          boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)",
-          zIndex: 2
-        }}
-      >
-        {/* Branding mini */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "0.5rem" }}>
-          <h1 style={{ 
-            fontSize: "1.25rem", 
-            fontWeight: 700, 
-            letterSpacing: "-0.02em", 
-            margin: 0,
-            background: "linear-gradient(to right, #ffffff, #9ca3af)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent"
-          }}>
-            Reznex
-          </h1>
-          <p style={{ color: "#9ca3af", fontSize: "0.875rem", margin: 0, lineHeight: "1.5" }}>
-            Platforma se află într-o scurtă sesiune de actualizare. Introdu parola daca ai rol de administrator.
-          </p>
-        </div>
-
-        {/* Input securizat */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem", textAlign: "left" }}>
-          <input 
-            type="password" 
-            value={pass} 
-            onChange={e => setPass(e.target.value)} 
-            placeholder="Introduceți cheia de acces..."
-            disabled={loading}
-            style={{ 
-              background: "rgba(255, 255, 255, 0.03)", 
-              border: error ? "1px solid rgba(239, 68, 68, 0.4)" : "1px solid rgba(255, 255, 255, 0.08)", 
-              borderRadius: "12px",
-              padding: "0.875rem 1rem", 
-              color: "#ffffff", 
-              fontSize: "0.95rem",
-              outline: "none",
-              transition: "all 0.2s ease",
-              boxShadow: "inset 0 2px 4px rgba(0,0,0,0.2)"
-            }}
-            onFocus={(e) => {
-              if(!error) e.target.style.border = "1px solid rgba(99, 102, 241, 0.5)";
-            }}
-            onBlur={(e) => {
-              if(!error) e.target.style.border = "1px solid rgba(255, 255, 255, 0.08)";
-            }}
-          />
-          {error && (
-            <p style={{ color: "#f87171", margin: "0.25rem 0 0 0", fontSize: "0.8rem", fontWeight: 500 }}>
-              Cheia de acces introdusă este incorectă.
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-4">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-white p-2 text-slate-500 ring-1 ring-slate-100">
+            <Power size={17} />
+          </div>
+          <div>
+            <p className="rz-font-body text-sm font-semibold text-slate-800">Mod Mentenanță</p>
+            <p className="rz-font-body text-xs text-slate-500">
+              {maintenanceMode ? "Publicul este blocat" : "Site-ul este live pentru toată lumea"}
             </p>
-          )}
+          </div>
         </div>
-
-        {/* Buton Premium */}
         <button 
-          type="submit" 
-          disabled={loading || !pass}
-          style={{ 
-            background: loading ? "#374151" : "#ffffff", 
-            color: "#090a0f", 
-            border: "none", 
-            borderRadius: "12px",
-            padding: "0.875rem", 
-            cursor: pass && !loading ? "pointer" : "not-allowed",
-            fontWeight: 600,
-            fontSize: "0.925rem",
-            transition: "all 0.2s ease",
-            opacity: pass && !loading ? 1 : 0.6,
-            boxShadow: "0 4px 12px rgba(255, 255, 255, 0.1)"
-          }}
+          onClick={toggleMaintenance}
+          disabled={loading}
+          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+            maintenanceMode ? 'bg-indigo-600' : 'bg-slate-200'
+          }`}
         >
-          {loading ? "Se verifică..." : "Deblochează platforma"}
+          <span className={`absolute top-[2px] h-5 w-5 rounded-full bg-white transition-transform ${
+            maintenanceMode ? 'translate-x-5' : 'translate-x-[2px]'
+          }`} />
         </button>
-      </form>
+      </div>
+
+      <div className="flex gap-2">
+        <input 
+          type="text" 
+          placeholder="Noua parolă bypass..." 
+          className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+        <button 
+          onClick={updatePassword}
+          disabled={loading || !newPassword}
+          className="rounded-xl bg-slate-900 p-3 text-white hover:bg-slate-800 disabled:opacity-50 transition-all"
+          title="Salvează parola"
+        >
+          <Save size={17} />
+        </button>
+      </div>
     </div>
   );
 }
