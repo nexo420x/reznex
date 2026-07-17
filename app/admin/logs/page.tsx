@@ -75,7 +75,7 @@ export default async function AuditLogsPage() {
       {/* TABEL REGISTRU */}
       <div className="rz-card rz-rise overflow-hidden rounded-2xl">
         <div className="border-b border-slate-100 p-5 sm:p-6">
-          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">Jurnal Activități</h2>
+          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">AUDIT LOGS</h2>
           <p className="rz-font-body mt-0.5 text-xs text-slate-500">Vizualizezi istoricul acțiunilor recente de infrastructură</p>
         </div>
 
