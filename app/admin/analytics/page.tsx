@@ -78,7 +78,7 @@ export default function SupabaseAnalytics() {
                 <BarChart3 className="h-6 w-6 text-gray-800" />
                 Reznex Nativ Analytics
               </h1>
-              <p className="text-sm text-gray-500 mt-1">Date stocate în siguranță în baza ta de date Supabase.</p>
+              <p className="text-sm text-gray-500 mt-1">Date privind activitatea utilizatorilor pe Reznex.</p>
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-600/20">
               <span className="h-1.5 w-1.5 rounded-full bg-green-600 animate-pulse" />
