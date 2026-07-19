@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
 import AuthAuditListener from "@/components/AuthAuditListener";
 import { Analytics } from "@vercel/analytics/react";
+import AnalyticsTracker from "@/src/components/AnalyticsTracker"; // Importăm tracker-ul pentru Supabase Realtime
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,12 +39,15 @@ export default function RootLayout({
     <html lang="ro">
       <body className={inter.className}>
         <AuthProvider>
+          {/* ÎNREGISTREAZĂ VIZITELE ÎN TIMP REAL ÎN SUPABASE */}
+          <AnalyticsTracker />
+
           {/* RULEAZĂ SILENȚIOS ÎN FUNDAL ȘI ÎNREGISTREAZĂ LOGĂRILE/SCHIMBĂRILE DE PAROLE */}
           <AuthAuditListener />
 
           {children}
           
-          {/* ANALYTICS */}
+          {/* ANALYTICS OFICIAL VERCEL */}
           <Analytics />
           
           {/* BANNER COOKIE CONFORM GDPR */}

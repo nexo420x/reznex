@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import Image from 'next/image';
-import { LayoutDashboard, Users, FolderKanban, ShieldAlert, Menu, X } from 'lucide-react';
+// 💡 Am adăugat icon-ul BarChart3 pentru secțiunea de analize
+import { LayoutDashboard, Users, FolderKanban, ShieldAlert, BarChart3, Menu, X } from 'lucide-react';
 
 type AdminSidebarProps = {
   displayName: string;
@@ -12,8 +13,10 @@ type AdminSidebarProps = {
   role?: string;
 };
 
+// ─── CONFIGURARE REPREZENTARE MENIU ───
 const navItems = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { label: 'Analize Live', href: '/admin/analytics', icon: BarChart3 }, // 👈 Noua pagină din Supabase
   { label: 'Utilizatori', href: '/admin/users', icon: Users },
   { label: 'Proiecte', href: '/admin/projects', icon: FolderKanban },
   { label: 'Audit Logs', href: '/admin/logs', icon: ShieldAlert },
