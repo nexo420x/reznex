@@ -32,40 +32,55 @@ export default function AboutPage() {
       <main className="min-h-screen bg-white text-gray-900 selection:bg-gray-100">
         
         {/* HERO SECTION */}
-        <section 
-          className="relative px-6 pt-20 pb-16 text-center lg:px-8"
-          style={{ animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-        >
-          <div className="mx-auto max-w-[1100px]">
-            {/* Imagine Centrală Mare */}
-            <div className="relative mx-auto mb-8 h-56 w-56 sm:h-60 sm:w-60">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/petru.png"
-                alt="Petru Hârjabă"
-                className="h-full w-full rounded-full border-4 border-white bg-gray-50 object-cover shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition duration-500 hover:scale-[1.02]"
-              />
-            </div>
+<section 
+  className="relative px-6 pt-20 pb-16 text-center lg:px-8"
+  style={{ animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both" }}
+>
+  <div className="mx-auto max-w-[1100px]">
+    {/* Imagine Centrală Mare */}
+    <div className="relative mx-auto mb-8 h-56 w-56 sm:h-60 sm:w-60">
+      <img
+        src="/petru.png"
+        alt="Petru Hârjabă"
+        className="h-full w-full rounded-full border-4 border-white bg-gray-50 object-cover shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition duration-500 hover:scale-[1.02]"
+      />
+    </div>
 
-            {/* Meta & Titluri */}
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Salut! Sunt Petru Hârjabă.
-            </h1>
-            <p className="mt-2 text-base font-medium text-gray-600">
-              Fondator Reznex &amp; Tellnex
-            </p>
-            <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1 text-xs font-medium text-gray-500 ring-1 ring-inset ring-gray-200/60">
-              <span>16 ani</span>
-              <span className="text-gray-300">•</span>
-              <span>România</span>
-            </div>
+    {/* Meta & Titluri */}
+    <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+      Salut! Sunt Petru Hârjabă.
+    </h1>
+    <p className="mt-2 text-base font-medium text-gray-600">
+      Fondator Reznex &amp; Tellnex
+    </p>
 
-            {/* Scurt citat / Manifest */}
-            <p className="mx-auto mt-8 max-w-2xl text-lg font-normal leading-relaxed text-gray-500 sm:text-xl italic px-4">
-              „Construiesc produse digitale pentru comunități și încerc să demonstrez că vârsta nu este o limită atunci când ai pasiune pentru tehnologie.”
-            </p>
-          </div>
-        </section>
+    {/* Buton LinkedIn - Adăugat aici */}
+    <div className="mt-4">
+      <a
+        href="https://www.linkedin.com/in/petru-h%C3%A2rjab%C4%83-319a05393/" 
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition duration-200 hover:bg-gray-50 hover:text-blue-600 hover:border-blue-200"
+      >
+        <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+        </svg>
+        LinkedIn
+      </a>
+    </div>
+
+    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1 text-xs font-medium text-gray-500 ring-1 ring-inset ring-gray-200/60">
+      <span>16 ani</span>
+      <span className="text-gray-300">•</span>
+      <span>România</span>
+    </div>
+
+    {/* Scurt citat / Manifest */}
+    <p className="mx-auto mt-8 max-w-2xl text-lg font-normal leading-relaxed text-gray-500 sm:text-xl italic px-4">
+      „Construiesc produse digitale pentru comunități și încerc să demonstrez că vârsta nu este o limită atunci când ai pasiune pentru tehnologie.”
+    </p>
+  </div>
+</section>
 
         {/* CONTAINER PRINCIPAL (Lățime maximă 1100px) */}
         <div className="mx-auto max-w-[1100px] px-6 lg:px-8">
