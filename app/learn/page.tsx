@@ -64,7 +64,7 @@ const LECTII: LectieIndex[] = [
     timpCitire: "5 min"
   },
   {
-    slug: "rezistenta",
+    slug: "rezistor",
     titlu: "Rezistența Electrică și Divizorul de Tensiune",
     descriere: "Cum controlezi câți electroni trec printr-un fir și cum folosești un divizor de tensiune ca să citești în siguranță un senzor cu pinii sensibili ai unui Arduino.",
     categorie: "Electronică",
@@ -104,7 +104,7 @@ const LECTII: LectieIndex[] = [
     timpCitire: "5 min"
   },
   {
-    slug: "senzor",
+    slug: "senzordht",
     titlu: "Senzorul DHT – Măsurarea Temperaturii și Umidității",
     descriere: "Un ghid pe scurt despre senzorul DHT: cum citește temperatura și umiditatea și cum îl integrezi rapid într-un proiect de monitorizare.",
     categorie: "Electronică",
@@ -265,7 +265,7 @@ export default function LearnIndex() {
                   </div>
 
                   <div className="flex items-center gap-2.5 mb-3 pr-6">
-                    <span style={{ color: stil.culoare }}>{stil.icon}</span>
+                   <span style={{ color: stil?.culoare }}>{stil?.icon}</span>
                     <h2 className="text-lg font-semibold text-[#111827] m-0 leading-snug">
                       {lectie.titlu}
                     </h2>
