@@ -13,17 +13,17 @@ import RegulatorPage from './lectii/Regulator';
 import SenzorPage from './lectii/SenzorDHT';
 import CablajePage from './lectii/Cablaje';
 
-// Aici facem "legătura" între textul din URL (slug) și fișierul fizic .tsx din folderul lectii/
+
 const COMPONENTS_MAP: Record<string, React.ComponentType> = {
+  cablaje: CablajePage,
+  condensator: CondensatorPage,
   dioda: DiodaPage,
+  i2c: I2CPage,
+  regulator: RegulatorPage,
+  releu: ReleuPage,
+  rezistor: RezistorPage,
+  senzordht: SenzorPage,
   tranzistor: TranzistorPage,
-  rezistenta: RezistorPage, // URL-ul va fi /learn/rezistenta
-  condensator: CondensatorPage, // URL-ul va fi /learn/condensator
-    releu: ReleuPage, // URL-ul va fi /learn/releu
-    i2c: I2CPage, // URL-ul va fi /learn/i2c
-    regulator: RegulatorPage, // URL-ul va fi /learn/regulator
-    senzor: SenzorPage, // URL-ul va fi /learn/senzor
-    cablaje: CablajePage, // URL-ul va fi /learn/cablaje
 };
 
 interface PageProps {
@@ -37,7 +37,7 @@ export default function LessonRouter({ params }: PageProps) {
 
   const ActiveLessonComponent = COMPONENTS_MAP[slug];
 
-  // Dacă slug-ul din URL nu există în obiectul COMPONENTS_MAP de mai sus, dă 404
+  // Dacă slug-ul din URL nu există, aruncăm 404
   if (!ActiveLessonComponent) notFound();
 
   return (

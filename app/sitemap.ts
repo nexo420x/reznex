@@ -5,12 +5,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://reznex.ro"; 
   const currentDate = new Date();
 
+  
+  const lectii = [
+    "cablaje", 
+    "condensator", 
+    "dioda", 
+    "i2c", 
+    "regulator", 
+    "releu", 
+    "rezistor", 
+    "senzordht", 
+    "tranzistor"
+  ];
+
+ 
+  const sitemapLectii = lectii.map((slug) => ({
+    url: `${baseUrl}/learn/${slug}`,
+    lastModified: currentDate,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
   return [
     {
       url: `${baseUrl}`,
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0, 
+    },
+    {
+      url: `${baseUrl}/learn`,
+      lastModified: currentDate,
+      changeFrequency: "daily",
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/articole`,
@@ -67,10 +94,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
-  url: 'https://www.reznex.ro/parteneri',
-  lastModified: new Date(),
-  changeFrequency: 'monthly',
-  priority: 0.8,
-},
+      url: 'https://www.reznex.ro/parteneri',
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...sitemapLectii
   ];
 }
