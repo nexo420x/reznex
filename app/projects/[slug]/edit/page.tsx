@@ -1,15 +1,5 @@
 "use client";
 
-/**
- * app/projects/[id]/edit/page.tsx
- * ─────────────────────────────────────────────────────────────────────────
- * Pagina pentru editarea unui proiect existent.
- * Preia datele curente din Supabase și le populează în formular.
- * Păstrează exact același stil vizual și componente din formularul de adăugare.
- * Permite păstrarea imaginilor existente sau adăugarea unora noi.
- * ─────────────────────────────────────────────────────────────────────────
- */
-
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";

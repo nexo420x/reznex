@@ -1,9 +1,0 @@
-{
-  "appId": "com.reznex.app",
-  "appName": "Reznex",
-  "webDir": "out",
-  "server": {
-    "url": "https://reznex.ro",
-    "cleartext": true
-  }
-}
