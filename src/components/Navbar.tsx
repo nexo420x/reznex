@@ -7,13 +7,14 @@ import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, LogOut, UserPlus, User,
-  FolderCode, BookOpen, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake
+  Menu, X, LogOut, UserPlus, User, Home,
+  FolderCode, GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake
 } from "lucide-react";
 
 const NAV_LINKS = [
+  { name: "Acasă", href: "/", icon: Home },
   { name: "Proiecte", href: "/projects", icon: FolderCode },
-  { name: "Bibliotecă", href: "/biblioteca", icon: BookOpen },
+  { name: "Învață", href: "/learn", icon: GraduationCap },
   { name: "Resurse", href: "/resurse", icon: Cpu },
   { name: "Articole", href: "/articole", icon: FileText },
   { name: "Parteneri", href: "/parteneri", icon: Handshake },
@@ -134,6 +135,21 @@ export default function Navbar() {
     };
   }, []);
 
+  // Închide și meniul mobil dacă apeși Escape (nu doar dropdown-ul desktop)
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, []);
+
+  // Închide meniul mobil automat la schimbarea rutei (navigare din altă parte, back button etc.)
+  useEffect(() => {
+    setOpen(false);
+    setMenuOpen(false);
+  }, [pathname]);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setOpen(false);
@@ -183,7 +199,8 @@ export default function Navbar() {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`relative px-4 py-2 text-xs font-bold tracking-wide rounded-xl transition-all duration-300 focus-visible:outline-none ${
+                    aria-current={active ? "page" : undefined}
+                    className={`relative px-4 py-2 text-xs font-bold tracking-wide rounded-xl transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950/20 ${
                       active
                         ? "bg-white text-slate-950 shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-slate-200/30"
                         : "text-slate-600 hover:text-slate-950 hover:bg-white/60"
@@ -220,7 +237,7 @@ export default function Navbar() {
                     onClick={() => setMenuOpen((v) => !v)}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl border border-slate-200/60 bg-slate-50/50 hover:bg-white hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-all focus-visible:outline-none"
+                    className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl border border-slate-200/60 bg-slate-50/50 hover:bg-white hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950/20"
                   >
                     <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={32} className="ring-2 ring-white/80" />
                     <span className="max-w-[110px] truncate text-xs font-bold text-slate-700">
@@ -285,7 +302,7 @@ export default function Navbar() {
               <button
                 onClick={() => setOpen(!open)}
                 className="flex p-2 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-2xl transition-all border border-transparent active:border-slate-200"
-                aria-label="Meniu"
+                aria-label={open ? "Închide meniul" : "Deschide meniul"}
                 aria-expanded={open}
               >
                 {open ? <X size={22} /> : <Menu size={22} />}
@@ -379,6 +396,7 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-between px-3.5 py-3.5 text-sm font-bold rounded-xl transition-all ${
                     active
                       ? "bg-slate-950 text-white shadow-md"
