@@ -5,14 +5,14 @@ import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
 import AuthAuditListener from "@/components/AuthAuditListener";
 import { Analytics } from "@vercel/analytics/react";
-import AnalyticsTracker from "@/src/components/AnalyticsTracker"; // Importăm tracker-ul pentru Supabase Realtime
+import AnalyticsTracker from "@/src/components/AnalyticsTracker"; 
+import { GoogleAnalytics } from '@next/third-parties/google'; // Import oficial
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
 
-// Metadatele corecte, optimizate pentru comunitatea de hardware și electronică
 export const metadata: Metadata = {
   title: "Reznex | Comunitatea Makerilor din România",
   description: "Locul de întâlnire pentru pasionații de electronică, Arduino, Raspberry Pi, ESP32, automatizări și proiecte DIY. Împărtășește-ți creațiile și colaborează cu alți makeri.",
@@ -39,10 +39,10 @@ export default function RootLayout({
     <html lang="ro">
       <body className={inter.className}>
         <AuthProvider>
-          {/* ÎNREGISTREAZĂ VIZITELE ÎN TIMP REAL ÎN SUPABASE */}
+          {/* ANALYTICS SUPABASE (TIMP REAL) */}
           <AnalyticsTracker />
 
-          {/* RULEAZĂ SILENȚIOS ÎN FUNDAL ȘI ÎNREGISTREAZĂ LOGĂRILE/SCHIMBĂRILE DE PAROLE */}
+          {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
           <AuthAuditListener />
 
           {children}
@@ -50,9 +50,12 @@ export default function RootLayout({
           {/* ANALYTICS OFICIAL VERCEL */}
           <Analytics />
           
-          {/* BANNER COOKIE CONFORM GDPR */}
+          {/* BANNER COOKIE */}
           <CookieBanner />
         </AuthProvider>
+
+        {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
+        <GoogleAnalytics gaId="G-LJSVHQP016" />
       </body>
     </html>
   );
