@@ -118,11 +118,36 @@ const LECTII: LectieIndex[] = [
     categorie: "Electronică",
     data: "20 iulie 2026",
     timpCitire: "5 min"
+  },
+  {
+    slug: "microcontroller",
+    titlu: "Microcontrolerul – Creierul Proiectelor Tale",
+    descriere: "Cum funcționează un microcontroler, de ce e esențial în proiectele DIY și cum să-l alegi pe cel potrivit pentru nevoile tale.",
+    categorie: "Electronică",
+    data: "20 iulie 2026",
+    timpCitire: "6 min"
+  },
+  {
+    slug: "esp32",
+    titlu: "ESP32 – Puterea și Versatilitatea în Proiectele IoT",
+    descriere: "Descoperă ESP32, un microcontroler puternic cu Wi-Fi și Bluetooth, ideal pentru proiecte IoT și aplicații inteligente.",
+    categorie: "Electronică",
+    data: "20 iulie 2026",
+    timpCitire: "6 min"
+  },
+  {
+    slug: "spi",
+    titlu: "SPI – Protocolul de Comunicare Serială Rapidă",
+    descriere: "Cum funcționează protocolul SPI, de ce e preferat pentru viteze mari și cum să-l implementezi în proiectele tale.",
+    categorie: "Electronică",
+    data: "20 iulie 2026",
+    timpCitire: "5 min"
   }
 ];
 
 // Culoare + iconiță dedicate fiecărei lecții, în stilul iconițelor colorate
 // folosite deja pe pagina de calculatoare (bold, cu accent de culoare).
+// Cheile trebuie să corespundă exact slug-ului din LECTII.
 const LECTIE_STYLE: Record<string, { culoare: string; icon: React.ReactNode }> = {
   dioda: {
     culoare: "#F59E0B",
@@ -148,7 +173,7 @@ const LECTIE_STYLE: Record<string, { culoare: string; icon: React.ReactNode }> =
       </svg>
     ),
   },
-  rezistenta: {
+  rezistor: {
     culoare: "#8B5CF6",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -200,7 +225,7 @@ const LECTIE_STYLE: Record<string, { culoare: string; icon: React.ReactNode }> =
       </svg>
     ),
   },
-  senzor: {
+  senzordht: {
     culoare: "#EC4899",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -220,6 +245,37 @@ const LECTIE_STYLE: Record<string, { culoare: string; icon: React.ReactNode }> =
       </svg>
     ),
   },
+  microcontroller: {
+    culoare: "#F97316",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="6" y="6" width="12" height="12" rx="1.5" />
+        <path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4" />
+      </svg>
+    ),
+  },
+  esp32: {
+    culoare: "#0EA5E9",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4" y="8" width="10" height="10" rx="1.5" />
+        <path d="M6 21v-3M10 21v-3M18 9a3 3 0 010 6" />
+        <path d="M18 6a6 6 0 010 12" />
+      </svg>
+    ),
+  },
+  spi: {
+    culoare: "#A855F7",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 6h16" />
+        <path d="M4 12h16" />
+        <path d="M4 18h16" />
+        <path d="M8 6l-2 3 2 3" />
+        <path d="M16 12l2 3-2 3" />
+      </svg>
+    ),
+  },
 };
 
 export default function LearnIndex() {
@@ -227,27 +283,27 @@ export default function LearnIndex() {
     <div className="min-h-screen bg-white text-[#1f2937] flex flex-col">
       <Navbar />
 
-      <main className="max-w-5xl w-full mx-auto px-5 sm:px-6 pt-10 sm:pt-16 flex-1 box-border">
+      <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-16 flex-1 box-border">
 
         <div className="flex justify-center mb-4">
-          <div className="inline-flex items-center justify-center border border-[#e5e7eb] rounded-xl p-2.5 text-[#6b7280]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="inline-flex items-center justify-center border border-[#e5e7eb] rounded-xl p-2 sm:p-2.5 text-[#6b7280]">
+            <svg width="18" height="18" className="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
             </svg>
           </div>
         </div>
 
-        <div className="text-center mb-12 sm:mb-14">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] mb-3 tracking-tight">
+        <div className="text-center mb-10 sm:mb-14">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#111827] mb-3 tracking-tight px-2">
             Module de Învățare &amp; Ghiduri
           </h1>
-          <p className="text-[#6b7280] text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+          <p className="text-[#6b7280] text-sm sm:text-lg max-w-xl mx-auto leading-relaxed px-2">
             Explicații clare, pas cu pas, ca să înțelegi cu adevărat electronica din spatele proiectelor tale. Nu doar să copiezi o schemă.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-16 sm:mb-20">
           {LECTII.map((lectie) => {
             const stil = LECTIE_STYLE[lectie.slug];
             return (
@@ -256,26 +312,31 @@ export default function LearnIndex() {
                 href={`/learn/${lectie.slug}`}
                 className="group block no-underline text-inherit"
               >
-                <div className="relative h-full bg-white border border-[#f3f4f6] rounded-2xl p-6 sm:p-7 transition-all duration-200 shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:border-[#e5e7eb]">
+                <div className="relative h-full bg-white border border-[#f3f4f6] rounded-2xl p-5 sm:p-7 transition-all duration-200 shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:border-[#e5e7eb]">
 
-                  <div className="absolute right-6 top-6 sm:right-7 sm:top-7 text-[#d1d5db] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute right-5 top-5 sm:right-7 sm:top-7 text-[#d1d5db] opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block">
                     <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
 
                   <div className="flex items-center gap-2.5 mb-3 pr-6">
-                   <span style={{ color: stil?.culoare }}>{stil?.icon}</span>
-                    <h2 className="text-lg font-semibold text-[#111827] m-0 leading-snug">
+                    <span
+                      className="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg"
+                      style={{ color: stil?.culoare, backgroundColor: `${stil?.culoare}14` }}
+                    >
+                      {stil?.icon}
+                    </span>
+                    <h2 className="text-base sm:text-lg font-semibold text-[#111827] m-0 leading-snug">
                       {lectie.titlu}
                     </h2>
                   </div>
 
-                  <p className="text-[#4b5563] text-[0.95rem] leading-relaxed mb-5 pr-2">
+                  <p className="text-[#4b5563] text-sm sm:text-[0.95rem] leading-relaxed mb-4 sm:mb-5 pr-0 sm:pr-2">
                     {lectie.descriere}
                   </p>
 
-                  <div className="flex items-center justify-between pt-4 border-t border-[#f3f4f6]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#f3f4f6]">
                     <span className="text-xs font-medium text-[#6b7280] bg-[#f9fafb] px-2.5 py-1 rounded-md">
                       {lectie.categorie}
                     </span>

@@ -1,24 +1,25 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  
   const baseUrl = "https://reznex.ro"; 
   const currentDate = new Date();
 
-  
+ 
   const lectii = [
     "cablaje", 
     "condensator", 
     "dioda", 
+    "esp32",
     "i2c", 
+    "microcontroller",
     "regulator", 
     "releu", 
     "rezistor", 
     "senzordht", 
+    "spi",
     "tranzistor"
   ];
 
- 
   const sitemapLectii = lectii.map((slug) => ({
     url: `${baseUrl}/learn/${slug}`,
     lastModified: currentDate,
@@ -70,10 +71,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${baseUrl}/parteneri`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/register`,
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.5, 
+    },
+    {
+      url: `${baseUrl}/login`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.5,
     },
     {
       url: `${baseUrl}/termeni`,
@@ -86,18 +99,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: 'https://www.reznex.ro/parteneri',
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
     },
     ...sitemapLectii
   ];

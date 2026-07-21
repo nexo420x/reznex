@@ -12,6 +12,9 @@ import I2CPage from './lectii/I2C';
 import RegulatorPage from './lectii/Regulator';
 import SenzorPage from './lectii/SenzorDHT';
 import CablajePage from './lectii/Cablaje';
+import MicrocontrollerPage from './lectii/Microcontroller';
+import esp32Page from './lectii/esp32';
+import spiPage from './lectii/spi';
 
 
 const COMPONENTS_MAP: Record<string, React.ComponentType> = {
@@ -24,6 +27,9 @@ const COMPONENTS_MAP: Record<string, React.ComponentType> = {
   rezistor: RezistorPage,
   senzordht: SenzorPage,
   tranzistor: TranzistorPage,
+  microcontroller: MicrocontrollerPage,
+  esp32: esp32Page,
+  spi: spiPage,
 };
 
 interface PageProps {
