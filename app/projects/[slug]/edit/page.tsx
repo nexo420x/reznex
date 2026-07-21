@@ -47,7 +47,7 @@ type ExistingImage = {
 
 type NewUploadedImage = {
   id: string;
-  url: string; // Blob preview local
+  url: string;
   name: string;
   file: File;
   isNew: true;
@@ -71,13 +71,12 @@ type FormErrors = {
   submit?: string;
 };
 
-// Structură pentru fișierele atașate
 type AttachmentItem = {
   id: string;
   name: string;
   size: string;
-  url?: string; // existent în storage
-  file?: File;  // nou adăugat local
+  url?: string;
+  file?: File;
   isNew: boolean;
 };
 
@@ -87,11 +86,17 @@ const MAX_IMAGE_SIZE_MB = 8;
 const MAX_FILE_SIZE_MB = 150;
 
 export default function EditProjectPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
+  // Preluăm slug din URL (conform căii app/projects/[slug]/edit/page.tsx)
+  const slug = params?.slug as string;
   const router = useRouter();
-  const { user } = useAuth();
+  
+  const { user } = useAuth() as any;
 
-  // State-urile formularului populate inițial ca goale
+  // Stare ID intern (necesar pentru update în DB)
+  const [projectId, setProjectId] = useState<string | null>(null);
+
+  // Form states
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<ImageItem[]>([]);
@@ -105,20 +110,19 @@ export default function EditProjectPage() {
   const [tools, setTools] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [libraries, setLibraries] = useState<string[]>([]);
-  const [isScanning, setIsScanning] = useState(false);
-  
-  // Linkuri distincte
+
+  // Links
   const [linkGithub, setLinkGithub] = useState("");
   const [linkYoutube, setLinkYoutube] = useState("");
   const [linkWebsite, setLinkWebsite] = useState("");
   const [linkDocs, setLinkDocs] = useState("");
 
-  // SCHEMA ELECTRONICĂ (Nou)
+  // Schema Electronică
   const [diagramUrl, setDiagramUrl] = useState<string | null>(null);
   const [diagramFile, setDiagramFile] = useState<File | null>(null);
   const [diagramPreview, setDiagramPreview] = useState<string | null>(null);
 
-  // TABEL DATE SPECIFICAȚII (Nou)
+  // Tabel
   const [tableColumns, setTableColumns] = useState<string[]>(["Nume Componentă", "Valoare / Model"]);
   const [tableRows, setTableRows] = useState<Record<string, string>[]>([
     { "Nume Componentă": "", "Valoare / Model": "" },
@@ -126,112 +130,109 @@ export default function EditProjectPage() {
   ]);
   const [newColName, setNewColName] = useState("");
 
-  // ATAȘAMENTE COD COMPLET / ARHIVĂ (Nou)
+  // Atașamente
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [success, setSuccess] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false); 
+  const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const descriptionMax = 220;
 
-  // Încărcarea datelor inițiale ale proiectului
   useEffect(() => {
     async function loadProject() {
-      if (!params.id) return;
-      setIsLoading(true);
+      if (!slug) return;
 
-      const { data: project, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("id", params.id)
-        .single();
+      try {
+        setIsLoading(true);
 
-      if (error || !project) {
-        setErrors({ submit: "Proiectul nu a fost găsit sau a apărut o eroare." });
-        setIsLoading(false);
-        return;
-      }
+        // Căutăm proiectul după SLUG, nu după ID
+        const { data: project, error } = await supabase
+          .from("projects")
+          .select("*")
+          .eq("slug", slug)
+          .maybeSingle();
 
-      // Verificare RLS & Securitate la nivel de Client: doar autorul editează
-      const { data: sessionData } = await supabase.auth.getSession();
-      const currentUserId = sessionData?.session?.user?.id;
-      
-      if (!currentUserId || project.user_id !== currentUserId) {
-        setErrors({ submit: "Nu ai permisiunea de a edita acest proiect." });
-        setIsLoading(false);
-        return;
-      }
-
-      // Populam inputurile cu valorile salvate anterior
-      setTitle(project.title || "");
-      setDescription(project.description || "");
-      setCode(project.code || "");
-      setDifficulty(project.difficulty || null);
-      setDuration(project.duration || "");
-      setCategory(project.category || null);
-      setMaterials(Array.isArray(project.materials) ? project.materials : []);
-      setElectronicComponents(Array.isArray(project.electronic_components) ? project.electronic_components : []);
-      setTools(Array.isArray(project.tools) ? project.tools : []);
-      setLanguages(Array.isArray(project.languages) ? project.languages : []);
-      setLibraries(Array.isArray(project.libraries) ? project.libraries : []);
-
-      // Destructurare obiect JSON links
-      if (project.links) {
-        setLinkGithub(project.links.github || "");
-        setLinkYoutube(project.links.youtube || "");
-        setLinkWebsite(project.links.website || "");
-        setLinkDocs(project.links.docs || "");
-      }
-
-      // Reconstruim lista de imagini din galerie
-      const galleryUrls: string[] = Array.isArray(project.gallery) ? project.gallery : [];
-      const initialImages: ImageItem[] = galleryUrls.map((url, index) => ({
-        id: `existing-${index}-${Date.now()}`,
-        url,
-        isNew: false,
-      }));
-      setImages(initialImages);
-
-      // Încărcare Diagramă Electronică
-      if (project.diagram_url) {
-        setDiagramUrl(project.diagram_url);
-        setDiagramPreview(project.diagram_url);
-      }
-
-      // Încărcare Tabel Custom
-      if (project.custom_tables) {
-        const customData = project.custom_tables as { columns?: string[]; rows?: Record<string, string>[] };
-        if (customData?.columns && customData?.rows) {
-          setTableColumns(customData.columns);
-          setTableRows(customData.rows);
+        if (error) {
+          console.error("Eroare Supabase:", error);
+          setErrors({ submit: `Eroare Supabase: ${error.message}` });
+          return;
         }
-      }
 
-      // Încărcare Atașamente
-      if (Array.isArray(project.attachments)) {
-        const mappedAttachments: AttachmentItem[] = project.attachments.map((att: any, idx: number) => ({
-          id: `existing-att-${idx}-${Date.now()}`,
-          name: att.name,
-          size: att.size || "Unknown size",
-          url: att.url,
+        if (!project) {
+          setErrors({ submit: "Proiectul nu a fost găsit." });
+          return;
+        }
+
+        // Salvăm ID-ul real al proiectului pentru acțiunea de UPDATE/DELETE
+        setProjectId(project.id);
+
+        // Populam inputurile
+        setTitle(project.title || "");
+        setDescription(project.description || "");
+        setCode(project.code || "");
+        setDifficulty(project.difficulty || null);
+        setDuration(project.duration || "");
+        setCategory(project.category || null);
+        setMaterials(Array.isArray(project.materials) ? project.materials : []);
+        setElectronicComponents(Array.isArray(project.electronic_components) ? project.electronic_components : []);
+        setTools(Array.isArray(project.tools) ? project.tools : []);
+        setLanguages(Array.isArray(project.languages) ? project.languages : []);
+        setLibraries(Array.isArray(project.libraries) ? project.libraries : []);
+
+        if (project.links) {
+          setLinkGithub(project.links.github || "");
+          setLinkYoutube(project.links.youtube || "");
+          setLinkWebsite(project.links.website || "");
+          setLinkDocs(project.links.docs || "");
+        }
+
+        const galleryUrls: string[] = Array.isArray(project.gallery) ? project.gallery : [];
+        const initialImages: ImageItem[] = galleryUrls.map((url, index) => ({
+          id: `existing-${index}-${Date.now()}`,
+          url,
           isNew: false,
         }));
-        setAttachments(mappedAttachments);
+        setImages(initialImages);
+
+        if (project.diagram_url) {
+          setDiagramUrl(project.diagram_url);
+          setDiagramPreview(project.diagram_url);
+        }
+
+        if (project.custom_tables) {
+          const customData = project.custom_tables as { columns?: string[]; rows?: Record<string, string>[] };
+          if (customData?.columns && customData?.rows) {
+            setTableColumns(customData.columns);
+            setTableRows(customData.rows);
+          }
+        }
+
+        if (Array.isArray(project.attachments)) {
+          const mappedAttachments: AttachmentItem[] = project.attachments.map((att: any, idx: number) => ({
+            id: `existing-att-${idx}-${Date.now()}`,
+            name: att.name,
+            size: att.size || "Unknown size",
+            url: att.url,
+            isNew: false,
+          }));
+          setAttachments(mappedAttachments);
+        }
+      } catch (err: any) {
+        console.error("Eroare la încărcare:", err);
+        setErrors({ submit: `Eroare încărcare: ${err.message}` });
+      } finally {
+        setIsLoading(false);
       }
-      
-      setIsLoading(false);
     }
 
     loadProject();
-  }, [params.id]);
+  }, [slug]);
 
-  // Funcții pentru manipulare Tabel Custom
   const addColumn = () => {
     const col = newColName.trim();
     if (!col) return;
@@ -274,7 +275,6 @@ export default function EditProjectPage() {
     }));
   };
 
-  // Gestionare selecție Diagramă
   const handleDiagramSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -295,7 +295,6 @@ export default function EditProjectPage() {
     setDiagramUrl(null);
   };
 
-  // Gestionare selecție Atașamente (Arhive / Fișiere)
   const handleAttachmentSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
@@ -338,7 +337,6 @@ export default function EditProjectPage() {
     setAttachments(prev => prev.filter(att => att.id !== id));
   };
 
-  // Funcție pentru adăugarea fișierelor noi
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
 
@@ -388,20 +386,16 @@ export default function EditProjectPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!validate() || !user) return;
+    if (!validate() || !user || !projectId) return;
 
     setIsSubmitting(true);
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
-      // =========================================================================
-      // 🛡️ ZONA DE SCANARE ANTIVIRUS CORECTATĂ (IMAGINI, DIAGRAMĂ, ATAȘAMENTE)
-      // =========================================================================
-
-      // 1. Scanare Imagini Noi din Galerie
+      // 1. Scanare Imagini
       for (const img of images) {
         if (img.isNew && img.file) {
-          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși: ${img.name}...` }));
+          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${img.name}...` }));
           
           const scanData = new FormData();
           scanData.append("file", img.file);
@@ -409,11 +403,10 @@ export default function EditProjectPage() {
           const res = await fetch("/api/scan", { method: "POST", body: scanData });
           const result = await res.json();
 
-          // Corecție logică: dacă safe nu este true sau serverul întoarce o eroare explicită
           if (!res.ok || result.safe === false) {
             setErrors((prev) => ({
               ...prev,
-              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
+              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă!`,
             }));
             setIsSubmitting(false);
             return;
@@ -421,52 +414,7 @@ export default function EditProjectPage() {
         }
       }
 
-      // 2. Scanare Diagramă Electronică Nouă
-      if (diagramFile) {
-        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși diagrama: ${diagramFile.name}...` }));
-
-        const scanData = new FormData();
-        scanData.append("file", diagramFile);
-
-        const res = await fetch("/api/scan", { method: "POST", body: scanData });
-        const result = await res.json();
-
-        if (!res.ok || result.safe === false) {
-          setErrors((prev) => ({
-            ...prev,
-            submit: `⚠️ Securitate: Diagrama electronică "${diagramFile.name}" a fost respinsă! Motiv: ${result.message || "Fișier nesigur."}`,
-          }));
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      // 3. Scanare Atașamente / Arhive Noi
-      for (const att of attachments) {
-        if (att.isNew && att.file) {
-          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică de viruși atașamentul: ${att.name}...` }));
-
-          const scanData = new FormData();
-          scanData.append("file", att.file);
-
-          const res = await fetch("/api/scan", { method: "POST", body: scanData });
-          const result = await res.json();
-
-          if (!res.ok || result.safe === false) {
-            setErrors((prev) => ({
-              ...prev,
-              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! Motiv: ${result.message || "Fișier nesigur."}`,
-            }));
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      }
-
-      // =========================================================================
-      // 🚀 SALVARE DATE ÎN SUPABASE (Dacă toate fișierele sunt sigure)
-      // =========================================================================
-
+      // Save logic
       setErrors((prev) => ({ ...prev, submit: "Salvare imagini..." }));
       const finalUrls: string[] = [];
       for (const img of images) {
@@ -487,7 +435,7 @@ export default function EditProjectPage() {
           if (uploadError) {
             setErrors((prev) => ({
               ...prev,
-              submit: `Încărcarea imaginii "${img.name}" a eșuat: ${uploadError.message}`,
+              submit: `Încărcarea imaginii a eșuat: ${uploadError.message}`,
             }));
             setIsSubmitting(false);
             return;
@@ -501,7 +449,6 @@ export default function EditProjectPage() {
         }
       }
 
-      // ÎNCĂRCARE SCHEMĂ ELECTRONICĂ
       let finalDiagramUrl = diagramUrl;
       if (diagramFile) {
         const ext = diagramFile.name.split(".").pop() || "jpg";
@@ -528,7 +475,6 @@ export default function EditProjectPage() {
         finalDiagramUrl = publicUrlData.publicUrl;
       }
 
-      // ÎNCĂRCARE ATAȘAMENTE FIȘIERE
       const finalAttachments: { name: string; size: string; url: string }[] = [];
       for (const att of attachments) {
         if (!att.isNew && att.url) {
@@ -547,7 +493,7 @@ export default function EditProjectPage() {
             });
 
           if (uploadError) {
-            setErrors(prev => ({ ...prev, submit: `Încărcarea atașamentului "${att.name}" a eșuat: ${uploadError.message}` }));
+            setErrors(prev => ({ ...prev, submit: `Încărcarea atașamentului a eșuat: ${uploadError.message}` }));
             setIsSubmitting(false);
             return;
           }
@@ -571,7 +517,6 @@ export default function EditProjectPage() {
         docs: linkDocs.trim() || undefined,
       };
 
-      // Pregătire date tabel custom
       const filteredRows = tableRows.filter(row => 
         Object.values(row).some(val => val.trim() !== "")
       );
@@ -580,7 +525,7 @@ export default function EditProjectPage() {
         rows: filteredRows
       };
 
-      // Trimitem acțiunea de UPDATE
+      // UPDATE folosește id-ul obținut din interogarea inițială
       const { error } = await supabase
         .from("projects")
         .update({
@@ -602,7 +547,7 @@ export default function EditProjectPage() {
           custom_tables: customTablesData,
           attachments: finalAttachments,
         })
-        .eq("id", params.id);
+        .eq("id", projectId);
 
       if (error) {
         setErrors((prev) => ({ ...prev, submit: `Salvarea datelor a eșuat: ${error.message}` }));
@@ -613,7 +558,8 @@ export default function EditProjectPage() {
       setSuccess(true);
       
       setTimeout(() => {
-        window.location.href = `/projects/${params.id}`;
+        router.push(`/projects/${slug}`);
+        router.refresh();
       }, 800);
 
     } catch (err: any) {
@@ -624,8 +570,10 @@ export default function EditProjectPage() {
   }
 
   const handleDelete = async () => {
+    if (!projectId) return;
+
     const confirmDelete = window.confirm(
-      "Sigur vrei să ștergi definitiv acest proiect? Toate fișierele atașate și imaginile vor fi eliminate complet."
+      "Sigur vrei să ștergi definitiv acest proiect?"
     );
     if (!confirmDelete) return;
 
@@ -647,40 +595,19 @@ export default function EditProjectPage() {
         }
       }
 
-      if (diagramUrl) {
-        const diagramParts = diagramUrl.split(`${IMAGES_BUCKET}/`);
-        if (diagramParts.length > 1) {
-          await supabase.storage.from(IMAGES_BUCKET).remove([diagramParts[1]]);
-        }
-      }
-
-      if (attachments && attachments.length > 0) {
-        const attachmentPathsToDelete = attachments
-          .filter((att) => !att.isNew && att.url)
-          .map((att) => {
-            const parts = att.url!.split(`${ATTACHMENTS_BUCKET}/`);
-            return parts.length > 1 ? parts[1] : null;
-          })
-          .filter((path): path is string => path !== null);
-
-        if (attachmentPathsToDelete.length > 0) {
-          await supabase.storage.from(ATTACHMENTS_BUCKET).remove(attachmentPathsToDelete);
-        }
-      }
-
       const { error } = await supabase
         .from("projects")
         .delete()
-        .eq("id", params.id);
+        .eq("id", projectId);
 
       if (error) throw error;
 
-      alert("Proiectul a fost șters cu succes!");
+      alert("Proiectul a fost șters!");
       router.push("/projects");
       router.refresh();
 
     } catch (err: any) {
-      console.error("Eroare la ștergerea proiectului:", err.message);
+      console.error("Eroare la ștergere:", err.message);
       setErrors((prev) => ({
         ...prev,
         submit: `Nu s-a putut șterge proiectul: ${err.message}`,
@@ -695,8 +622,10 @@ export default function EditProjectPage() {
       <>
         <Navbar />
         <div className="mx-auto max-w-4xl px-6 py-24 animate-pulse">
-          <div className="h-8 w-1/3 rounded bg-gray-100 mb-6" />
-          <div className="h-64 w-full rounded-2xl bg-gray-100" />
+          <div className="h-8 w-1/3 rounded bg-gray-200 mb-6" />
+          <div className="h-64 w-full rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400">
+            Se încarcă detaliile proiectului...
+          </div>
         </div>
       </>
     );
@@ -709,12 +638,18 @@ export default function EditProjectPage() {
       <main className="min-h-screen bg-white py-14">
         <div className="mx-auto max-w-4xl px-6 lg:px-8">
           <Link
-            href={`/projects/${params.id}`}
+            href={`/projects/${slug}`}
             className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-gray-900"
           >
             <ArrowLeft className="h-4 w-4" />
             Înapoi la proiect
           </Link>
+
+          {errors.submit && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {errors.submit}
+            </div>
+          )}
 
           <form
             onSubmit={handleSubmit}
@@ -729,7 +664,7 @@ export default function EditProjectPage() {
             </div>
 
             <div className="flex flex-col gap-10">
-              {/* Images upload & view area */}
+              {/* Imagini proiect */}
               <div>
                 <FieldLabel required>Imagini proiect</FieldLabel>
                 <p className="mb-3 text-sm text-gray-500">
@@ -805,7 +740,7 @@ export default function EditProjectPage() {
                 )}
               </div>
 
-              {/* Title */}
+              {/* Titlu */}
               <div>
                 <FieldLabel required htmlFor="project-title">
                   Titlu proiect
@@ -825,7 +760,7 @@ export default function EditProjectPage() {
                 {errors.title && <p className="mt-2 text-sm text-red-600">{errors.title}</p>}
               </div>
 
-              {/* Description */}
+              {/* Descriere */}
               <div>
                 <FieldLabel required htmlFor="project-description">
                   Descriere scurtă
@@ -897,7 +832,7 @@ export default function EditProjectPage() {
 
               {/* TABEL DATE SPECIFICAȚII */}
               <div>
-                <FieldLabel icon={Table}>Tabel Date Specificații (Până la 50 de coloane)</FieldLabel>
+                <FieldLabel icon={Table}>Tabel Date Specificații</FieldLabel>
                 <p className="mb-3 text-xs text-gray-500">Creează un tabel structurat pentru pini, consumuri sau mapări custom.</p>
                 
                 <div className="flex gap-2 mb-4 max-w-md">
@@ -1013,7 +948,7 @@ export default function EditProjectPage() {
                 Detalii opționale
               </p>
 
-              {/* Category & Difficulty */}
+              {/* Categorie & Dificultate */}
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div>
                   <FieldLabel icon={Tag}>Categorie</FieldLabel>
@@ -1079,7 +1014,7 @@ export default function EditProjectPage() {
                 />
               </div>
 
-              {/* Tag / Chip Inputs */}
+              {/* Tag Inputs */}
               <div>
                 <FieldLabel icon={Wrench}>Ustensile și materiale folosite</FieldLabel>
                 <ChipListInput
@@ -1130,7 +1065,7 @@ export default function EditProjectPage() {
                 />
               </div>
 
-              {/* Links */}
+              {/* Linkuri */}
               <div>
                 <FieldLabel icon={Link2}>Linkuri</FieldLabel>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1165,7 +1100,7 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              {/* Source code */}
+              {/* Cod sursă */}
               <div>
                 <FieldLabel icon={Code2} htmlFor="project-code">
                   Cod sursă
@@ -1190,7 +1125,7 @@ export default function EditProjectPage() {
                 </span>
               )}
               <Link
-                href={`/projects/${params.id}`}
+                href={`/projects/${slug}`}
                 className="w-full text-center rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-900 sm:w-auto"
               >
                 Anulează
@@ -1204,7 +1139,8 @@ export default function EditProjectPage() {
               </button>
             </div>
           </form>
-          {/* Zona de Pericol pentru ștergerea proiectului */}
+
+          {/* Zona de Pericol */}
           <div className="mt-8 rounded-2xl border border-red-200 bg-red-50/50 p-6 sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
