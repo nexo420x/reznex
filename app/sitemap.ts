@@ -1,23 +1,23 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://reznex.ro"; 
+  const baseUrl = "https://reznex.ro";
   const currentDate = new Date();
 
- 
+  
   const lectii = [
-    "cablaje", 
-    "condensator", 
-    "dioda", 
+    "cablaje",
+    "condensator",
+    "dioda",
     "esp32",
-    "i2c", 
+    "i2c",
     "microcontroller",
-    "regulator", 
-    "releu", 
-    "rezistor", 
-    "senzordht", 
+    "regulator",
+    "releu",
+    "rezistor",
+    "senzordht",
     "spi",
-    "tranzistor"
+    "tranzistor",
   ];
 
   const sitemapLectii = lectii.map((slug) => ({
@@ -28,12 +28,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   return [
+   
     {
       url: `${baseUrl}`,
       lastModified: currentDate,
       changeFrequency: "daily",
-      priority: 1.0, 
+      priority: 1.0,
     },
+
+   
     {
       url: `${baseUrl}/learn`,
       lastModified: currentDate,
@@ -44,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/articole`,
       lastModified: currentDate,
       changeFrequency: "daily",
-      priority: 0.9, 
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/resurse`,
@@ -52,6 +55,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+
+    
+    {
+      url: `${baseUrl}/resurse/dictionar`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/resurse/pinouts`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/resurse/compare`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+
+   
     {
       url: `${baseUrl}/biblioteca`,
       lastModified: currentDate,
@@ -76,11 +101,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+
+   
     {
       url: `${baseUrl}/register`,
       lastModified: currentDate,
       changeFrequency: "monthly",
-      priority: 0.5, 
+      priority: 0.5,
     },
     {
       url: `${baseUrl}/login`,
@@ -88,11 +115,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+
+    
     {
       url: `${baseUrl}/termeni`,
       lastModified: currentDate,
       changeFrequency: "monthly",
-      priority: 0.3, 
+      priority: 0.3,
     },
     {
       url: `${baseUrl}/privacy`,
@@ -100,6 +129,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.3,
     },
-    ...sitemapLectii
+
+    
+    ...sitemapLectii,
   ];
 }

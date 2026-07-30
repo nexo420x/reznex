@@ -2,8 +2,10 @@
 
 import { ArrowRight, CircuitBoard, FolderOpen, BookOpen, Layers, Wrench, Users } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 
 const display = Space_Grotesk({
@@ -96,12 +98,11 @@ function ChipBadge({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ─── Hero showcase panel (signature element — a real product preview under glass) ──
+// ─── Hero showcase panel ──────────────────────────────────────────────────
 
 function ShowcasePanel() {
   return (
     <GlassPanel brackets className="h-[480px] overflow-hidden px-6 py-6">
-      {/* single soft specular sweep, once — not a looping glow */}
       <div
         className="pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden"
         aria-hidden
@@ -213,7 +214,7 @@ function Hero() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 mb-8">
-              <a
+              <Link
                 href="/projects"
                 className="group relative inline-flex items-center gap-2 px-6 py-3 text-white text-sm font-medium rounded-[12px] overflow-hidden transition-transform duration-150 hover:-translate-y-0.5"
                 style={{
@@ -226,9 +227,9 @@ function Hero() {
                 />
                 <span className="relative">Explorează proiectele</span>
                 <ArrowRight size={15} className="relative transition-transform group-hover:translate-x-0.5" />
-              </a>
+              </Link>
 
-              <a
+              <Link
                 href="/despre"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-[12px] transition-all duration-150 hover:-translate-y-0.5"
                 style={{
@@ -239,7 +240,7 @@ function Hero() {
                 }}
               >
                 Despre Reznex
-              </a>
+              </Link>
             </div>
 
             <div
@@ -377,7 +378,7 @@ function LibrarySection() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {CATEGORIES.map((c) => (
-            <a key={c.name} href="#" className="block">
+            <Link key={c.name} href="/projects" className="block">
               <GlassPanel className="p-5 h-full transition-all duration-200 hover:-translate-y-1 group">
                 <div
                   className="w-10 h-10 rounded-[11px] flex items-center justify-center mb-4 text-[#565A62] transition-colors duration-200"
@@ -388,7 +389,7 @@ function LibrarySection() {
                 <p className="text-sm font-semibold text-[#15161A] mb-1">{c.name}</p>
                 <p className="text-xs text-[#9BA0A8] leading-snug">{c.desc}</p>
               </GlassPanel>
-            </a>
+            </Link>
           ))}
         </div>
       </div>
@@ -406,21 +407,21 @@ const ARTICLES: Article[] = [
     tag: "Hardware & IoT",
     title: "Cum alegi microcontrolerul potrivit pentru proiectul tău în 2026",
     desc: "Un ghid decizional de la arhitecturi pe 8 biți până la nuclee ARM moderne, despre consum, pini și periferice.",
-    time: "9 min",
+    time: "5 min",
   },
   {
     id: "breadboard-to-pcb",
     tag: "Electronică",
     title: "De la breadboard la PCB: reguli de aur în designul circuitelor",
     desc: "Cum transformi un prototip de pe breadboard într-un PCB profesional, fără trasee subțiri sau erori de fabrică.",
-    time: "12 min",
+    time: "3 min",
   },
   {
     id: "esp32-vs-raspberrypi",
     tag: "Embedded",
     title: "ESP32 vs Raspberry Pi: ce alegi pentru ecosistemul tău?",
     desc: "Diferența dintre calculatoarele pe un singur cip și microcontrolerele embedded, în contextul actual.",
-    time: "10 min",
+    time: "4 min",
   },
 ];
 
@@ -438,14 +439,14 @@ function ArticlesSection() {
               Ultimele articole
             </h2>
           </div>
-          <a href="/articole" className="hidden sm:flex items-center gap-1.5 text-sm text-[#9BA0A8] hover:text-[#15161A] transition-colors">
+          <Link href="/articole" className="hidden sm:flex items-center gap-1.5 text-sm text-[#9BA0A8] hover:text-[#15161A] transition-colors">
             Toate articolele
-          </a>
+          </Link>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {ARTICLES.map((a) => (
-            <a key={a.id} href="/articole" className="block group">
+            <Link key={a.id} href="/articole" className="block group">
               <GlassPanel className="p-6 h-full transition-all duration-200 group-hover:-translate-y-1">
                 <span
                   className="inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full mb-4"
@@ -456,10 +457,10 @@ function ArticlesSection() {
                 <h3 className="text-sm font-semibold text-[#15161A] leading-snug mb-3">{a.title}</h3>
                 <p className="text-xs text-[#9BA0A8] leading-relaxed mb-6">{a.desc}</p>
                 <div className="flex items-center justify-between text-xs text-[#9BA0A8]">
-                  <span>{a.time} lectură</span>
+                  <span>{a.time} de citit</span>
                 </div>
               </GlassPanel>
-            </a>
+            </Link>
           ))}
         </div>
       </div>
@@ -527,7 +528,7 @@ function CTASection() {
             Publică primul tău proiect pe Reznex și contribuie la platforma
             makerilor din România.
           </p>
-          <a
+          <Link
             href="/projects"
             className="group relative inline-flex items-center gap-2 px-6 py-3 text-white text-sm font-semibold rounded-[12px] overflow-hidden transition-transform duration-150 hover:-translate-y-0.5"
             style={{
@@ -538,45 +539,10 @@ function CTASection() {
             <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]" />
             <span className="relative">Publică un proiect</span>
             <ArrowRight size={15} className="relative transition-transform group-hover:translate-x-0.5" />
-          </a>
+          </Link>
         </GlassPanel>
       </div>
     </section>
-  );
-}
-
-// ─── Footer ───────────────────────────────────────────────────────────────
-
-function Footer() {
-  const footerLinks = [
-    { label: "Despre", href: "/despre" },
-    { label: "Proiecte", href: "/projects" },
-    { label: "Resurse", href: "/resurse" },
-    { label: "Contact", href: "/contact" },
-    { label: "Confidențialitate", href: "/privacy" },
-    { label: "Termeni", href: "/terms" },
-  ];
-
-  return (
-    <footer className="py-12 px-4 sm:px-6" style={{ borderTop: "1px solid #E4E6EA" }}>
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-          <div className="relative w-44 h-11">
-            <Image src="/logo.png" alt="Reznex" fill className="object-contain" />
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2.5">
-            {footerLinks.map((link) => (
-              <a key={link.href} href={link.href} className="text-sm text-[#9BA0A8] hover:text-[#15161A] transition-colors">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
-        <div className="mt-8 pt-8" style={{ borderTop: "1px solid #ECEDF1" }}>
-          <p className="text-xs text-[#9BA0A8]">© 2026 Reznex. Construit pentru makerii din România.</p>
-        </div>
-      </div>
-    </footer>
   );
 }
 
