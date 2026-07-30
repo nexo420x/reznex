@@ -58,19 +58,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     
     {
-      url: `${baseUrl}/resurse/dictionar`,
+      url: `${baseUrl}/dictionar`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/resurse/pinouts`,
+      url: `${baseUrl}/pinouts`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/resurse/compare`,
+      url: `${baseUrl}/compare`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
