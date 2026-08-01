@@ -7,6 +7,7 @@ import AuthAuditListener from "@/components/AuthAuditListener";
 import { Analytics } from "@vercel/analytics/react";
 import AnalyticsTracker from "@/src/components/AnalyticsTracker"; 
 import { GoogleAnalytics } from '@next/third-parties/google'; // Import oficial
+import RezAIWidget from "@/components/RezAIWidget";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -52,6 +53,9 @@ export default function RootLayout({
           
           {/* BANNER COOKIE */}
           <CookieBanner />
+
+          {/* REZAI WIDGET FLOTANT */}
+          <RezAIWidget />
         </AuthProvider>
 
         {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
