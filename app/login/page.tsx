@@ -1,16 +1,20 @@
-"use client"
+"use client";
 
 import Navbar from "@/src/components/Navbar";
-import { Eye, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setLoading(true);
     setError("");
 
@@ -43,133 +47,157 @@ export default function LoginPage() {
   };
 
   return (
-    <>
+    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-cyan-500 selection:text-white">
       <Navbar />
 
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-gray-50 px-6 py-16">
-        <div className="w-full max-w-[450px] rounded-2xl border border-gray-200 bg-white p-8 shadow-sm sm:p-10">
-          {/* Logo + heading */}
+      <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12 overflow-hidden">
+        {/* Glow-uri Subtile de Fundal pentru un efect Fluid */}
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-cyan-200/40 to-blue-200/30 blur-[130px]" />
+        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 h-[300px] w-[300px] rounded-full bg-slate-100/80 blur-[80px]" />
+
+        {/* Card Principal de Autentificare */}
+        <div className="relative z-10 w-full max-w-[440px] rounded-3xl border border-slate-100 bg-white/90 p-8 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.02)] backdrop-blur-xl">
+          
+          {/* Logo Reznex + Heading */}
           <div className="flex flex-col items-center text-center">
-            <span className="text-lg font-semibold tracking-tight text-gray-900">
-              Reznex
-            </span>
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight text-gray-900">
+            <a href="/" className="mb-6 inline-block transition-transform hover:scale-105">
+              <Image
+                src="/logo.png"
+                alt="Reznex Logo"
+                width={260}
+                height={70}
+                priority
+                className="h-14 w-auto object-contain"
+              />
+            </a>
+
+            <h1 className="text-2xl font-black tracking-tight text-slate-950">
               Autentificare
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-gray-500">
-              Conectează-te pentru a publica proiecte, comenta și participa în
-              comunitatea Reznex.
+            <p className="mt-2 text-xs font-medium leading-relaxed text-slate-500 max-w-[310px]">
+              Conectează-te pentru a publica proiecte, comenta și participa în comunitate.
             </p>
           </div>
 
-          {/* Form */}
-          <form className="mt-8 flex flex-col gap-5">
-           <FormField
-  id="email"
-  label="Email"
-  type="email"
-  placeholder="nume@exemplu.com"
-  icon={Mail}
-  value={email}
-  onChange={(e) => setEmail(e.target.value)}
-/>
+          {/* Mesaj de eroare */}
+          {error && (
+            <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-medium text-rose-600 animate-in fade-in">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Formular */}
+          <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
+            <FormField
+              id="email"
+              label="Email"
+              type="email"
+              placeholder="nume@exemplu.com"
+              icon={Mail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
             <FormField
-  id="password"
-  label="Parolă"
-  type="password"
-  placeholder="••••••••"
-  icon={Lock}
-  value={password}
-  onChange={(e) => setPassword(e.target.value)}
-/>
+              id="password"
+              label="Parolă"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              icon={Lock}
+              trailingIcon={showPassword ? EyeOff : Eye}
+              onTrailingIconClick={() => setShowPassword(!showPassword)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-xs pt-1">
               <label
                 htmlFor="remember-me"
-                className="flex cursor-pointer items-center gap-2 text-gray-600"
+                className="flex cursor-pointer items-center gap-2 text-slate-600 hover:text-slate-950 font-medium transition-colors"
               >
                 <input
                   id="remember-me"
                   type="checkbox"
-                  className="h-4 w-4 rounded border-gray-300 text-gray-900 accent-gray-900"
+                  className="h-4 w-4 rounded-md border-slate-300 text-slate-950 focus:ring-slate-950 accent-slate-950 cursor-pointer"
                 />
                 Ține-mă minte
               </label>
 
               <a
                 href="/forgot-password"
-                className="font-medium text-gray-500 transition hover:text-gray-900"
+                className="font-semibold text-slate-500 hover:text-slate-950 transition-colors"
               >
                 Ai uitat parola?
               </a>
             </div>
 
-           <button
-  type="button"
-  onClick={handleLogin}
-  disabled={loading}
-  className="mt-1 w-full rounded-xl bg-gray-900 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-gray-800 hover:shadow-md disabled:opacity-60"
->
-  {loading ? "Se autentifică..." : "Autentificare"}
-</button>
-{error && (
-  <p className="text-center text-sm text-red-500">
-    {error}
-  </p>
-)}
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60"
+            >
+              {loading ? (
+                <span>Se autentifică...</span>
+              ) : (
+                <>
+                  <span>Autentificare</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </button>
           </form>
 
           {/* Separator */}
-          <div className="my-7 flex items-center gap-4">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
+          <div className="my-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-slate-100" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               sau
             </span>
-            <div className="h-px flex-1 bg-gray-200" />
+            <div className="h-px flex-1 bg-slate-100" />
           </div>
 
-          {/* Google */}
+          {/* Buton Google */}
           <button
-  type="button"
-  onClick={handleGoogleLogin}
-  className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-300 hover:shadow-md"
->
+            type="button"
+            onClick={handleGoogleLogin}
+            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98]"
+          >
             <GoogleIcon />
             Continuă cu Google
           </button>
 
           {/* Sign up */}
-          <p className="mt-7 text-center text-sm text-gray-500">
+          <p className="mt-6 text-center text-xs text-slate-500 font-medium">
             Nu ai cont?{" "}
             <a
               href="/register"
-              className="font-medium text-gray-900 transition hover:text-gray-700"
+              className="font-bold text-slate-950 underline decoration-slate-300 underline-offset-4 hover:text-cyan-600 transition-colors"
             >
               Creează unul
             </a>
           </p>
 
           {/* Disclaimer */}
-          <p className="mt-6 text-center text-xs leading-relaxed text-gray-400">
+          <p className="mt-5 text-center text-[10px] leading-relaxed text-slate-400">
             Prin autentificare accepți{" "}
-            <a href="/terms" className="underline decoration-gray-300 hover:text-gray-600">
+            <a href="/terms" className="underline decoration-slate-300 hover:text-slate-600">
               Termenii
             </a>{" "}
             și{" "}
-            <a href="/privacy" className="underline decoration-gray-300 hover:text-gray-600">
+            <a href="/privacy" className="underline decoration-slate-300 hover:text-slate-600">
               Politica de confidențialitate
             </a>
             .
           </p>
         </div>
       </main>
-    </>
+    </div>
   );
 }
 
 // ------------------------------------------------------------------------
-// Reusable form field
+// Componentă Câmp Formular
 // ------------------------------------------------------------------------
 
 function FormField({
@@ -179,6 +207,7 @@ function FormField({
   placeholder,
   icon: Icon,
   trailingIcon: TrailingIcon,
+  onTrailingIconClick,
   value,
   onChange,
 }: {
@@ -188,6 +217,7 @@ function FormField({
   placeholder: string;
   icon: React.ComponentType<{ className?: string }>;
   trailingIcon?: React.ComponentType<{ className?: string }>;
+  onTrailingIconClick?: () => void;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
@@ -195,27 +225,28 @@ function FormField({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-sm font-medium text-gray-900"
+        className="mb-1.5 block text-xs font-bold text-slate-800"
       >
         {label}
       </label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <div className="relative flex items-center">
+        <Icon className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
         <input
           id={id}
           type={type}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400 ${
-            TrailingIcon ? "pr-11" : "pr-4"
+          className={`w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-950 focus:bg-white focus:ring-2 focus:ring-slate-950/5 ${
+            TrailingIcon ? "pr-10" : "pr-3.5"
           }`}
         />
         {TrailingIcon && (
           <button
             type="button"
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600"
-            aria-label="Arată parola"
+            onClick={onTrailingIconClick}
+            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+            aria-label="Comută vizibilitatea parolei"
           >
             <TrailingIcon className="h-4 w-4" />
           </button>
@@ -226,7 +257,7 @@ function FormField({
 }
 
 // ------------------------------------------------------------------------
-// Google icon (official multi-color mark, no invented style)
+// Google Icon
 // ------------------------------------------------------------------------
 
 function GoogleIcon() {
