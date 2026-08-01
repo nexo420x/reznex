@@ -151,7 +151,7 @@ export default function RezAIWidget() {
           {
             role: "assistant",
             content:
-              "⚠️ Am întâmpinat o eroare de conexiune. Te rog să încerci din nou.",
+              "Eroare de conexiune. Te rog să încerci din nou.",
           },
         ]);
       }
