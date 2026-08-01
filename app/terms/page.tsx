@@ -3,14 +3,15 @@
 /**
  * app/termeni/page.tsx
  * ─────────────────────────────────────────────────────────────────────────
- * Reznex — Contract Juridic Oficial și Regulament de Ordine Interioară.
- * Versiune extinsă, granulară și ultra-specifică pentru comunitatea tech.
+ * Reznex — Termeni și Condiții Contractuale, Politică AI și GDPR.
+ * Versiune extinsă, granulară și ultra-specifică pentru platforma Reznex.
  * Administrator: Persoană Fizică (Proiect Non-Comercial / Educațional).
  * ─────────────────────────────────────────────────────────────────────────
  */
 
 import React from "react";
 import Navbar from "@/src/components/Navbar";
+import Link from "next/link";
 import { 
   Shield, 
   Scale, 
@@ -19,48 +20,55 @@ import {
   Copyright, 
   MessageSquare, 
   Terminal, 
-  Server, 
   Lock, 
   FileText,
-  CheckCircle
+  CheckCircle,
+  Bot,
+  Trash2,
+  Mail,
+  ExternalLink
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "4 Iulie 2026";
+  const dataActualizare = "1 August 2026";
 
   return (
-    <>
+    <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
       <Navbar />
 
-      <main className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
-        {/* HERO HEADER */}
+      <main className="relative overflow-hidden">
+        {/* HERO HEADER - STILIZAT EXACT CA LA PRIVACY */}
         <section className="px-6 pt-20 pb-12 text-center lg:px-8 bg-gradient-to-b from-gray-50/50 to-white border-b border-gray-100">
           <div className="mx-auto max-w-[900px]">
             <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 mb-4">
               <Scale className="h-4 w-4 text-gray-700" />
             </div>
+            
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
               Termeni și Condiții Contractuale
             </h1>
+            
             <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-              Citiți cu atenție acest document. Utilizarea site-ului, crearea unui cont sau aplicarea schemelor tehnice reprezintă semnarea digitală a acestui acord juridic obligatoriu.
+              Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont sau aplicarea ghidurilor tehnice reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.
             </p>
+
             <p className="mt-2 text-xs text-gray-400">
-              Ultima revizie oficială: {dataActualizare}
+              Ultima actualizare oficială: {dataActualizare}
             </p>
           </div>
         </section>
 
-        {/* CONȚINUT DOCUMENT EXPANDAT */}
+        {/* CONȚINUT DOCUMENT */}
         <div className="mx-auto max-w-[780px] px-6 mt-16 text-sm text-gray-600 leading-relaxed space-y-10">
           
+          {/* AVERTISMENT OBLIGATORIU */}
           <div className="p-5 rounded-xl border border-red-100 bg-red-50/30 text-red-950 text-xs leading-relaxed space-y-2">
             <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800">
-              <AlertTriangle className="h-4 w-4" />
-              Avertisment privind caracterul obligatoriu:
+              <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
+              <span>Avertisment privind caracterul obligatoriu:</span>
             </p>
             <p>
-              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont de utilizator constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a nu folosi resursele sale.
+              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constitue o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
             </p>
           </div>
 
@@ -68,16 +76,16 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Shield className="h-4 w-4 text-gray-800 shrink-0" />
-              1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale
+              <span>1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale</span>
             </h2>
             <p>
-              Platforma digitală Reznex (disponibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> în scopuri strict hobbyiste, didactice și de cercetare tehnică personală.
+              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
             </p>
             <p>
-              <strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere și nu se rulează campanii publicitare plătite de terți. 
+              <strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere obligatorii și nu se rulează campanii publicitare plătite de terți.
             </p>
             <p>
-              În consecință, utilizatorul recunoaște și acceptă că nu deține calitatea juridică de consumer comercial în raport cu acest site. Legislația națională privind protecția consumatorilor (O.U.G. nr. 34/2014, Legea nr. 296/2004 privind Codul consumului, competențele ANPC sau ale platformelor de Soluționare Online a Litigiilor - SOL) nu are aplicabilitate juridică asupra interacțiunilor de pe această platformă.
+              În consecință, utilizatorul recunoaște și acceptă că nu deține calitatea juridică de consumator comercial în raport cu această platformă. Legislația națională privind protecția consumatorilor (O.U.G. nr. 34/2014, Legea nr. 296/2004 privind Codul consumului, competențele ANPC sau ale platformelor de Soluționare Online a Litigiilor - SOL) nu are aplicabilitate juridică asupra interacțiunilor de pe acest site.
             </p>
           </section>
 
@@ -85,10 +93,10 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Terminal className="h-4 w-4 text-red-600 shrink-0" />
-              2. EXCLUDEREA TOTALĂ A RĂSPUNDERII PENTRU RISC HARDWARE ȘI SOFTWARE
+              <span>2. EXCLUDEREA TOTALĂ A RĂSPUNDERII PENTRU RISC HARDWARE ȘI SOFTWARE</span>
             </h2>
             <p>
-              Toate articolele tehnice, schemele electrice bloc, diagramele de conexiune, fișierele de rutare a circuitelor imprimate (Gerber, proiecte KiCad/EasyEDA), precum și codurile sursă (C++, Python, linii de terminal bash) sunt publicate cu titlu pur experimental.
+              Toate articolele tehnice, schemele electrice bloc, diagramele de conexiune, fișierele de rutare a circuitelor imprimate (Gerber, proiecte KiCad/EasyEDA), ghidurile de configurare, precum și codurile sursă (C++, Python, linii de terminal bash etc.) sunt publicate cu titlu pur experimental și orientativ.
             </p>
             
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
@@ -96,7 +104,7 @@ export default function TermsPage() {
                 [CLAUZĂ DE LIMITARE MAXIMĂ A RĂSPUNDERII CIVILE ȘI MATERIALE]:
               </span>
               <p>
-                ADMINISTRATORUL SITE-ULUI ȘI AUTORII CONȚINUTULUI (INCLUSIV PETRU HÂRJABĂ) NU ÎȘI ASUMĂ NICIO RESPONSABILITATE PENTRU SUCCESUL, ACURATEȚEA, FUNCȚIONALITATEA SAU SECURITATEA PROIECTELOR EXPUSARE.
+                ADMINISTRATORUL SITE-ULUI ȘI AUTORII CONȚINUTULUI (INCLUSIV PETRU HÂRJABĂ) NU ÎȘI ASUMĂ NICIO RESPONSABILITATE PENTRU SUCCESUL, ACURATEȚEA, FUNCȚIONALITATEA SAU SECURITATEA PROIECTELOR EXPUSE.
               </p>
               <p>
                 APLICAREA ÎN PRACTICĂ A GHIDURILOR (EX: FABRICAREA DE PCB-uri, LIPIREA COMPONENTELOR, ALIMENTAREA MODULELOR, MODIFICAREA TRASEELOR DE TENSIUNE, CALCULUL LĂȚIMILOR DE CUPRU, MANAGEMENTUL ACUMULATORILOR LITIU-POLIMER SAU SETĂRILE DE NETWORK MODEM/VLAN) SE REALIZEAZĂ PE PROPRIUL RISC ȘI PE RESPONSABILITATEA FINANCIARĂ ȘI JURIDICĂ EXCLUSIVĂ A UTILIZATORULUI.
@@ -113,14 +121,42 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 3 */}
+          {/* CAPITOLUL 3 - SERVICII AI */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Bot className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>3. Serviciile Asistate de Inteligență Artificială (AI Assistant / Chatbot)</span>
+            </h2>
+            <p>
+              Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.
+            </p>
+            <p>
+              <strong>Clauze de utilizare și exonerare a sistemului AI:</strong>
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Natura răspunsurilor:</strong> Răspunsurile, explicațiile și fragmentele de cod generate de AI au caracter automatizat, informativ și experimental. Acestea NU constituie consultanță tehnică, ingineriască sau de securitate profesională.
+              </li>
+              <li>
+                <strong>Erori și „Halucinații” AI:</strong> Modelele generative pot produce erori, informații incomplete, coduri nefuncționale sau recomandări de conexiuni electrice eronate. Utilizatorul are obligația de a verifica independent orice schemă sau cod înainte de încărcarea pe un hardware fizic.
+              </li>
+              <li>
+                <strong>Lipsa garanțiilor:</strong> Administratorul nu garantează disponibilitatea neîntreruptă a modulelor AI și nu poartă nicio răspundere pentru eventualele daune provocate de aplicarea soluțiilor generate automat.
+              </li>
+              <li>
+                <strong>Confidențialitate și Input:</strong> Este strict interzisă introducerea în fereastra de dialog a AI-ului a unor date cu caracter personal sensibil, chei de API private, parole, tokens de acces sau date confidențiale proprii ori terțe.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 4 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Lock className="h-4 w-4 text-gray-800 shrink-0" />
-              3. Politica de Securitate a Conturilor și Infrastructura de Date
+              <span>4. Politica de Securitate a Conturilor și Infrastructura de Date</span>
             </h2>
             <p>
-              În situația în care platforma permite înregistrarea unui cont de utilizator pentru accesarea comunității, se aplică următoarele reguli stricte:
+              În situația în care platforma permite înregistrarea unui cont de utilizator pentru accesarea comunității sau salvarea preferințelor, se aplică următoarele reguli stricte:
             </p>
             <p>
               <strong>Responsabilitatea Credențialelor:</strong> Sunteți direct și unic responsabil pentru menținerea confidențialității parolei de acces și a numelui de utilizator. Orice activitate electronică desfășurată de pe contul dumneavoastră este considerată ca aparținându-vă în mod direct. Dacă suspectați că securitatea contului a fost compromisă, aveți obligația de a schimba credențialele imediat.
@@ -130,16 +166,54 @@ export default function TermsPage() {
             </p>
           </section>
 
-          {/* CAPITOLUL 4 */}
+          {/* CAPITOLUL 5 - PROCEDURA ȘTERGERE CONT */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Trash2 className="h-4 w-4 text-red-500 shrink-0" />
+              <span>5. Dreptul la Ștergerea Contului și Eliminarea Datelor (GDPR)</span>
+            </h2>
+            <p>
+              În conformitate cu reglementările privind protecția datelor cu caracter personal (GDPR), orice utilizator înregistrat beneficiază de dreptul deplin de a solicita închiderea contului și anonimizarea sau ștergerea definitivă a datelor sale personale din sistemele noastre.
+            </p>
+            <p>
+              <strong>Procedura oficială de solicitare a ștergerii contului:</strong>
+            </p>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3 text-xs">
+              <p className="font-semibold text-gray-900">
+                Pentru a vă șterge contul de utilizator și datele asociate, puteți utiliza oricare dintre cele două opțiuni oficiale:
+              </p>
+              <ol className="list-decimal pl-5 space-y-2 text-gray-600">
+                <li>
+                  <strong>Formularul online de contact:</strong> Navigați la pagina oficială{" "}
+                  <Link href="/contact" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
+                    /contact
+                  </Link>{" "}
+                  și trimiteți un mesaj specificând solicitarea de ștergere a contului (menționând adresa de e-mail asociată).
+                </li>
+                <li>
+                  <strong>E-mail direct:</strong> Trimiteți un e-mail de pe adresa aferentă contului dumneavoastră la adresa oficială:{" "}
+                  <a href="mailto:reznex.contact@gmail.com" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
+                    reznex.contact@gmail.com
+                  </a>{" "}
+                  cu subiectul <em>„Solicitare Ștergere Cont Reznex”</em>.
+                </li>
+              </ol>
+            </div>
+            <p className="text-xs text-gray-500">
+              Cererile de ștergere sunt procesate manual în cel mai scurt timp posibil (de regulă în maxim 48-72 de ore de la confirmarea identității).
+            </p>
+          </section>
+
+          {/* CAPITOLUL 6 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <MessageSquare className="h-4 w-4 text-gray-800 shrink-0" />
-              4. Reguli de Conduită Specifice și Conținutul Generat de Utilizatori
+              <span>6. Reguli de Conduită Specifice și Conținutul Generat de Utilizatori</span>
             </h2>
             <p>
               Interacțiunea în secțiunile de comentarii, forumuri sau grupuri de chat trebuie să păstreze un standard academic, civilizat și exclusiv tehnic. Sunt strict interzise și vor fi eliminate de urgență:
             </p>
-            <ul className="list-group pl-5 space-y-2 text-xs list-decimal">
+            <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li><strong>Atacurile la persoană și injuriile:</strong> Insultarea, hărțuirea, defăimarea membrilor sau folosirea unui limbaj vulgar, licențios ori agresiv.</li>
               <li><strong>Sabotaj Hardware/Software:</strong> Postarea, partajarea sau încurajarea utilizării unor scripturi dăunătoare, coduri menite să suprascrie firmware-ul fără permisiune, atacuri de tip over-voltage prin cod software sau fișiere virusate.</li>
               <li><strong>Piratarea și Propagarea de Materiale Ilegale:</strong> Distribuirea de crack-uri pentru software-uri CAD de proiectare, scheme industriale licențiate sau link-uri spre torrente cu materiale protejate de drepturi de autor.</li>
@@ -147,29 +221,29 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 5 */}
+          {/* CAPITOLUL 7 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Copyright className="h-4 w-4 text-gray-800 shrink-0" />
-              5. Proprietate Intelectuală și Drepturi de Autor
+              <span>7. Proprietate Intelectuală și Drepturi de Autor</span>
             </h2>
             <p>
               Întregul conținut publicat pe platforma Reznex, incluzând dar fără a se limita la: textul extins al articolelor tehnice, imaginile explicate, designul grafic minimalist, codul sursă al paginilor web Next.js și structurile CSS/Tailwind, reprezintă proprietatea intelectuală exclusivă a administratorului site-ului și a autorilor desemnați (în speță, articolele redactate de Petru Hârjabă).
             </p>
             <p>
-              <strong>Reguli stricte de preluare:</strong> 
+              <strong>Reguli stricte de preluare:</strong>
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li>Este interzisă copierea, oglindirea (scraping/scraping bots) sau republicarea integrală a textelor pe alte pagini de internet, forumuri, bloguri sau grupuri de social media.</li>
-              <li>Copierea parțială este permisă într-un volum de maximum **două paragrafe (sau 500 de caractere)**, fiind obligatorie atașarea imediată și vizibilă a unui hyperlink direct (link activ, fără atributul <code>nofollow</code>) către sursa originală din platforma Reznex.</li>
+              <li>Copierea parțială este permisă într-un volum de maximum două paragrafe (sau 500 de caractere), fiind obligatorie atașarea imediată și vizibilă a unui hyperlink direct (link activ, fără atributul <code>nofollow</code>) către sursa originală din platforma Reznex.</li>
             </ul>
           </section>
 
-          {/* CAPITOLUL 6 */}
+          {/* CAPITOLUL 8 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <UserX className="h-4 w-4 text-red-500 shrink-0" />
-              6. Dreptul de Moderare Unilaterală, Ban și Monitorizare IP
+              <span>8. Dreptul de Moderare Unilaterală, Ban și Monitorizare IP</span>
             </h2>
             <p>
               În calitate de platformă administrată în regim privat și bazată pe voluntariat, administratorul își rezervă dreptul absolut, inalienabil și unilateral de a lua măsuri administrative imediate fără obligația de a justifica decizia și fără avertisment prealabil. Aceste măsuri includ:
@@ -181,30 +255,53 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 7 */}
+          {/* CAPITOLUL 9 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
-              7. Modificări ale Prezentului Contract de Utilizare
+              <span>9. Modificări ale Prezentului Contract de Utilizare</span>
             </h2>
             <p>
               Deoarece platforma se dezvoltă constant, ne rezervăm dreptul de a modifica textul acestor Termeni și Condiții fără o notificare individuală trimisă utilizatorilor pe e-mail. Modificările își produc efectele juridice din momentul publicării pe această pagină web, data fiind actualizată în antetul documentului. Continuarea accesării site-ului reprezintă dovada consimțământului dumneavoastră deplin privind noua versiune a regulamentului.
             </p>
           </section>
 
-          {/* CAPITOLUL 8 */}
+          {/* CAPITOLUL 10 */}
           <section className="space-y-3 pt-4">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              8. Soluționarea Neînțelegerilor și Legea Aplicabilă
+              <span>10. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
-              Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe **cale amiabilă**, prin intermediul unei comunicări civilizate pe adresa de e-mail pusă la dispoziție în secțiunea de Contact.
+              Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
             </p>
+
+            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/80 p-4 space-y-2">
+              <p className="text-xs font-bold text-gray-900 flex items-center gap-2">
+                <Mail className="h-4 w-4 text-gray-700" />
+                <span>Canale oficiale de suport și sesizări:</span>
+              </p>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-medium text-gray-700 pt-1">
+                <Link 
+                  href="/contact" 
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
+                >
+                  <span>Formular Contact /contact</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
+                </Link>
+                <a 
+                  href="mailto:reznex.contact@gmail.com" 
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
+                >
+                  <span>reznex.contact@gmail.com</span>
+                  <Mail className="h-3.5 w-3.5 text-gray-400" />
+                </a>
+              </div>
+            </div>
           </section>
 
         </div>
       </main>
-    </>
+    </div>
   );
 }

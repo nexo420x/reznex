@@ -104,10 +104,10 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Email principal</p>
                     <a 
-                      href="mailto:contact@reznex.ro" 
+                      href="mailto:reznex.contact@gmail.com" 
                       className="mt-0.5 block text-sm font-semibold text-gray-900 hover:text-gray-600 transition-colors break-all"
                     >
-                      contact@reznex.ro
+                      reznex.contact@gmail.com
                     </a>
                   </div>
                 </div>
@@ -170,7 +170,7 @@ export default function ContactPage() {
                           required
                           value={formState.name}
                           onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                          placeholder="Ex: Andrei Popescu"
+                          placeholder="Ex: Andrei"
                           className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 shadow-sm outline-none transition duration-200 focus:border-gray-400 focus:ring-1 focus:ring-gray-450"
                         />
                       </div>
