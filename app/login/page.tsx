@@ -5,6 +5,7 @@ import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+import { signIn } from "next-auth/react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -34,15 +35,10 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      setError(error.message);
+    try {
+      await signIn("google", { callbackUrl: "/" });
+    } catch (err: any) {
+      setError("A apărut o eroare la autentificarea cu Google.");
     }
   };
 
@@ -135,7 +131,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
                 <span>Se autentifică...</span>
@@ -161,7 +157,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer"
           >
             <GoogleIcon />
             Continuă cu Google
@@ -245,7 +241,7 @@ function FormField({
           <button
             type="button"
             onClick={onTrailingIconClick}
-            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
             aria-label="Comută vizibilitatea parolei"
           >
             <TrailingIcon className="h-4 w-4" />

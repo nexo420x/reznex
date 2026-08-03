@@ -5,6 +5,7 @@ import { Eye, EyeOff, Lock, Mail, User, ArrowRight, AlertCircle, CheckCircle2 } 
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+import { signIn } from "next-auth/react";
 
 type StatusType = "idle" | "checking" | "taken" | "available";
 
@@ -60,12 +61,11 @@ export default function RegisterPage() {
   }, [email]);
 
   const handleGoogleLogin = async () => {
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: "https://reznex.ro/auth/callback",
-      },
-    });
+    try {
+      await signIn("google", { callbackUrl: "/" });
+    } catch (err: any) {
+      setError("A apărut o eroare la autentificarea cu Google.");
+    }
   };
 
   const handleRegister = async () => {
@@ -299,7 +299,7 @@ export default function RegisterPage() {
               type="button"
               onClick={handleRegister}
               disabled={loading || usernameStatus === "taken" || emailStatus === "taken" || !acceptedTerms}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <span>Se creează contul...</span>
@@ -323,7 +323,7 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer"
           >
             <GoogleIcon />
             Continuă cu Google
@@ -393,7 +393,7 @@ function FormField({
           <button
             type="button"
             onClick={onTrailingIconClick}
-            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
             aria-label="Comută vizibilitatea parolei"
           >
             <TrailingIcon className="h-4 w-4" />
