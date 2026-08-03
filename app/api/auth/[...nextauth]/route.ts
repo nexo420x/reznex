@@ -67,14 +67,12 @@ export const authOptions: NextAuthOptions = {
       if (!user.email) return false;
 
       try {
-        // Verificăm dacă utilizatorul are deja profil creat în tabela 'profiles'
         const { data: existingProfile } = await supabaseAdmin
           .from("profiles")
           .select("id")
           .eq("id", user.id)
           .maybeSingle();
 
-        // Dacă e cont nou, generăm username unic și salvăm profilul direct la signIn
         if (!existingProfile) {
           const uniqueUsername = await generateUniqueUsername(user.email, user.name);
 
@@ -82,13 +80,12 @@ export const authOptions: NextAuthOptions = {
             id: user.id,
             email: user.email,
             username: uniqueUsername,
-            full_name: user.name || "",
             avatar_url: user.image || "",
             updated_at: new Date().toISOString(),
           });
         }
       } catch (error) {
-        console.error("Eroare la crearea profilului:", error);
+        console.error("Eroare profil:", error);
       }
 
       return true;
@@ -97,7 +94,6 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = user.id;
 
-        // Preluăm username-ul din BD pentru a-l avea în obiectul session
         const { data: profile } = await supabaseAdmin
           .from("profiles")
           .select("username")
