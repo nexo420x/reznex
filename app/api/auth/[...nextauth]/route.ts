@@ -1,6 +1,5 @@
 import NextAuth, { DefaultSession, NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { SupabaseAdapter } from "@auth/supabase-adapter";
 import { createClient } from "@supabase/supabase-js";
 
 declare module "next-auth" {
@@ -12,6 +11,7 @@ declare module "next-auth" {
   }
 }
 
+// Client Supabase cu drepturi de Admin
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -54,10 +54,10 @@ export const authOptions: NextAuthOptions = {
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
-  adapter: SupabaseAdapter({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    secret: process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  }),
+  // Fara SupabaseAdapter -> folosim JWT pur, sincronizat direct cu tabela ta 'profiles'
+  session: {
+    strategy: "jwt",
+  },
   pages: {
     signIn: "/login",
     error: "/login",
@@ -67,42 +67,56 @@ export const authOptions: NextAuthOptions = {
       if (!user.email) return false;
 
       try {
+        // Verificăm dacă userul există deja în tabela 'profiles' după email
         const { data: existingProfile } = await supabaseAdmin
           .from("profiles")
           .select("id")
-          .eq("id", user.id)
+          .eq("email", user.email)
           .maybeSingle();
 
+        // Dacă e prima autentificare, îi creăm profilul cu un ID generat unic
         if (!existingProfile) {
           const uniqueUsername = await generateUniqueUsername(user.email, user.name);
 
-          await supabaseAdmin.from("profiles").upsert({
-            id: user.id,
+          const { error } = await supabaseAdmin.from("profiles").insert({
             email: user.email,
             username: uniqueUsername,
             avatar_url: user.image || "",
             updated_at: new Date().toISOString(),
           });
+
+          if (error) {
+            console.error("Eroare la inserare în profiles:", error);
+            return false;
+          }
         }
       } catch (error) {
-        console.error("Eroare profil:", error);
+        console.error("Eroare în signIn callback:", error);
+        return false;
       }
 
       return true;
     },
-    async session({ session, user }) {
-      if (session.user) {
-        session.user.id = user.id;
-
+    async jwt({ token, user }) {
+      // Preluăm profilul din Supabase folosind email-ul
+      if (token.email) {
         const { data: profile } = await supabaseAdmin
           .from("profiles")
-          .select("username")
-          .eq("id", user.id)
+          .select("id, username")
+          .eq("email", token.email)
           .maybeSingle();
 
-        if (profile?.username) {
-          session.user.username = profile.username;
+        if (profile) {
+          token.id = profile.id;
+          token.username = profile.username;
         }
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.username = token.username as string;
       }
       return session;
     },

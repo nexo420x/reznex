@@ -5,7 +5,6 @@ import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { signIn } from "next-auth/react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -36,8 +35,23 @@ export default function LoginPage() {
 
   const handleGoogleLogin = async () => {
     try {
-      await signIn("google", { callbackUrl: "/" });
+      setLoading(true);
+      setError("");
+
+      // Autentificare unificată cu Google direct prin Supabase Auth
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: "https://www.reznex.ro/",
+        },
+      });
+
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      }
     } catch (err: any) {
+      setLoading(false);
       setError("A apărut o eroare la autentificarea cu Google.");
     }
   };
@@ -47,11 +61,11 @@ export default function LoginPage() {
       <Navbar />
 
       <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12 overflow-hidden">
-        {/* Glow-uri Subtile de Fundal pentru un efect Fluid */}
+        {/* Glow-uri Subtile de Fundal */}
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-cyan-200/40 to-blue-200/30 blur-[130px]" />
         <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 h-[300px] w-[300px] rounded-full bg-slate-100/80 blur-[80px]" />
 
-        {/* Card Principal de Autentificare */}
+        {/* Card Principal */}
         <div className="relative z-10 w-full max-w-[440px] rounded-3xl border border-slate-100 bg-white/90 p-8 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.02)] backdrop-blur-xl">
           
           {/* Logo Reznex + Heading */}
@@ -157,7 +171,8 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
           >
             <GoogleIcon />
             Continuă cu Google

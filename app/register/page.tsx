@@ -5,7 +5,6 @@ import { Eye, EyeOff, Lock, Mail, User, ArrowRight, AlertCircle, CheckCircle2 } 
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { signIn } from "next-auth/react";
 
 type StatusType = "idle" | "checking" | "taken" | "available";
 
@@ -25,6 +24,36 @@ export default function RegisterPage() {
 
   const [usernameStatus, setUsernameStatus] = useState<StatusType>("idle");
   const [emailStatus, setEmailStatus] = useState<StatusType>("idle");
+
+  // Live Username Check cu Debounce
+  useEffect(() => {
+    if (!username || username.trim().length < 3) {
+      setUsernameStatus("idle");
+      return;
+    }
+
+    setUsernameStatus("checking");
+
+    const timeout = setTimeout(async () => {
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("username")
+          .eq("username", username.trim())
+          .maybeSingle();
+
+        if (data) {
+          setUsernameStatus("taken");
+        } else {
+          setUsernameStatus("available");
+        }
+      } catch (err) {
+        setUsernameStatus("idle");
+      }
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [username]);
 
   // Live Email Check cu Debounce
   useEffect(() => {
@@ -55,15 +84,29 @@ export default function RegisterPage() {
       } catch (err) {
         setEmailStatus("idle");
       }
-    }, 500); // Debounce de 500ms
+    }, 500);
 
     return () => clearTimeout(timeout);
   }, [email]);
 
   const handleGoogleLogin = async () => {
     try {
-      await signIn("google", { callbackUrl: "/" });
+      setLoading(true);
+      setError("");
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: "https://www.reznex.ro/",
+        },
+      });
+
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      }
     } catch (err: any) {
+      setLoading(false);
       setError("A apărut o eroare la autentificarea cu Google.");
     }
   };
@@ -168,30 +211,7 @@ export default function RegisterPage() {
                 placeholder="ex: maker_ionescu"
                 icon={User}
                 value={username}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setUsername(value);
-
-                  if (value.length < 3) {
-                    setUsernameStatus("idle");
-                    return;
-                  }
-
-                  setUsernameStatus("checking");
-
-                  supabase
-                    .from("profiles")
-                    .select("username")
-                    .eq("username", value)
-                    .maybeSingle()
-                    .then(({ data }) => {
-                      if (data) {
-                        setUsernameStatus("taken");
-                      } else {
-                        setUsernameStatus("available");
-                      }
-                    });
-                }}
+                onChange={(e) => setUsername(e.target.value)}
               />
               {usernameStatus === "checking" && (
                 <p className="text-xs text-slate-400 mt-1.5 font-medium">Se verifică username-ul...</p>
@@ -282,14 +302,14 @@ export default function RegisterPage() {
             </label>
 
             {error && (
-              <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 p-3 text-xs font-medium text-rose-600">
+              <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 p-3 text-xs font-medium text-rose-600 animate-in fade-in">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                 <span>{error}</span>
               </div>
             )}
             
             {success && (
-              <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs font-medium text-emerald-700">
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs font-medium text-emerald-700 animate-in fade-in">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                 <span>{success}</span>
               </div>
@@ -323,7 +343,8 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
           >
             <GoogleIcon />
             Continuă cu Google
