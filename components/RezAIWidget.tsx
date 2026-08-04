@@ -72,27 +72,72 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 }
 
 export default function RezAIWidget() {
-  // Pornim cu el ÎNCHIS (false) pentru a fi doar butonul vizibil la început
   const [isOpen, setIsOpen] = useState(false);
 
-  // --- SUPABASE AUTH CHECK ---
+  // --- SUPABASE AUTH & PROFILE CHECK ---
   const [user, setUser] = useState<any>(null);
+  const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
-    async function getUser() {
+    async function getUserAndProfile() {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
+
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        // Preluăm avatar_url direct din tabelul `profiles`
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("avatar_url")
+          .eq("id", currentUser.id)
+          .single();
+
+        if (
+          profile?.avatar_url &&
+          profile.avatar_url.trim() !== "" &&
+          profile.avatar_url.toUpperCase() !== "EMPTY"
+        ) {
+          setUserAvatarUrl(profile.avatar_url);
+        } else {
+          setUserAvatarUrl(null);
+        }
+      } else {
+        setUserAvatarUrl(null);
+      }
+
       setIsCheckingAuth(false);
     }
 
-    getUser();
+    getUserAndProfile();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
+      async (_event, session) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+
+        if (currentUser) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("avatar_url")
+            .eq("id", currentUser.id)
+            .single();
+
+          if (
+            profile?.avatar_url &&
+            profile.avatar_url.trim() !== "" &&
+            profile.avatar_url.toUpperCase() !== "EMPTY"
+          ) {
+            setUserAvatarUrl(profile.avatar_url);
+          } else {
+            setUserAvatarUrl(null);
+          }
+        } else {
+          setUserAvatarUrl(null);
+        }
       }
     );
 
@@ -216,7 +261,7 @@ export default function RezAIWidget() {
     <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[9999] flex flex-col items-end font-sans">
       {/* --- POP-UP FERESTRĂ CHAT --- */}
       {isOpen && (
-        <div className="fixed inset-0 z-[10000] flex flex-col sm:static sm:inset-auto sm:z-auto sm:mb-4 sm:h-[560px] sm:w-[430px] sm:rounded-3xl border border-white/80 bg-white/80 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.12),0_10px_25px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.9)] transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 overflow-hidden">
+        <div className="fixed inset-0 h-[100dvh] w-full z-[10000] flex flex-col sm:static sm:h-[560px] sm:w-[430px] sm:rounded-3xl border border-white/80 bg-white/95 sm:bg-white/80 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.12)] transition-all duration-300 overflow-hidden">
           {/* Header Alb Satinat / Liquid Glass */}
           <div className="flex items-center justify-between border-b border-slate-200/70 bg-gradient-to-r from-white/90 via-slate-50/80 to-white/90 px-4 py-3 text-slate-900 sm:rounded-t-3xl backdrop-blur-md shrink-0">
             <div className="flex items-center gap-3">
@@ -245,7 +290,7 @@ export default function RezAIWidget() {
             {/* Buton Închidere Widget */}
             <button
               onClick={() => setIsOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 transition-all"
+              className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 transition-all active:scale-95"
               aria-label="Închide"
             >
               <X size={18} />
@@ -296,10 +341,10 @@ export default function RezAIWidget() {
               </div>
             </div>
           ) : (
-            /* 🟢 CHAT-UL NORMAL (AFIȘAT DOAR PENTRU UTILIZATORI LOGAȚI) */
+            /* 🟢 CHAT-UL NORMAL */
             <>
               {/* Zona de Mesaje */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs overscroll-contain">
                 {messages.map((msg, index) => (
                   <div
                     key={index}
@@ -427,10 +472,18 @@ export default function RezAIWidget() {
                       )}
                     </div>
 
-                    {/* AVATAR UTILIZATOR */}
+                    {/* AVATAR UTILIZATOR (POZĂ DIN PROFILES SAU ICONIȚĂ) */}
                     {msg.role === "user" && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm mt-0.5">
-                        <User size={13} />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm overflow-hidden mt-0.5">
+                        {userAvatarUrl ? (
+                          <img
+                            src={userAvatarUrl}
+                            alt="User Avatar"
+                            className="object-cover w-full h-full"
+                          />
+                        ) : (
+                          <User size={13} />
+                        )}
                       </div>
                     )}
                   </div>
@@ -467,7 +520,7 @@ export default function RezAIWidget() {
                     onKeyDown={handleKeyDown}
                     placeholder="Întreabă despre schematice, senzori, cod Arduino..."
                     rows={1}
-                    className="max-h-24 flex-1 resize-none bg-transparent px-2 py-1 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="max-h-24 flex-1 resize-none bg-transparent px-2 py-1 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
                   />
                   <button
                     onClick={handleSend}
@@ -488,7 +541,7 @@ export default function RezAIWidget() {
         </div>
       )}
 
-      {/* --- BUTON POP-UP FLOTANT (Afișat doar când chatul e închis) --- */}
+      {/* --- BUTON POP-UP FLOTANT --- */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
