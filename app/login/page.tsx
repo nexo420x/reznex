@@ -34,27 +34,27 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    setLoading(true);
+    setError("");
 
-      // Autentificare unificată cu Google direct prin Supabase Auth
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: "https://www.reznex.ro/",
-        },
-      });
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        // Redirecționăm către ruta de callback creată pentru Supabase SSR
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
 
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-      }
-    } catch (err: any) {
+    if (error) {
+      setError(error.message);
       setLoading(false);
-      setError("A apărut o eroare la autentificarea cu Google.");
     }
-  };
+  } catch (err: any) {
+    setLoading(false);
+    setError("A apărut o eroare la autentificarea cu Google.");
+  }
+};
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-cyan-500 selection:text-white">

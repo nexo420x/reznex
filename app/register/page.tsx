@@ -90,26 +90,27 @@ export default function RegisterPage() {
   }, [email]);
 
   const handleGoogleLogin = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    setLoading(true);
+    setError("");
 
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: "https://www.reznex.ro/",
-        },
-      });
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        // Redirecționăm către ruta de callback creată pentru Supabase SSR
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
 
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-      }
-    } catch (err: any) {
+    if (error) {
+      setError(error.message);
       setLoading(false);
-      setError("A apărut o eroare la autentificarea cu Google.");
     }
-  };
+  } catch (err: any) {
+    setLoading(false);
+    setError("A apărut o eroare la autentificarea cu Google.");
+  }
+};
 
   const handleRegister = async () => {
     setError("");
