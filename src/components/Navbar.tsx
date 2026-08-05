@@ -9,25 +9,25 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, UserPlus, User, Home,
   FolderCode, GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
-  BookOpen, CpuIcon, GitCompare
+  BookOpen, CpuIcon, GitCompare, Radio
 } from "lucide-react";
 
-// Navigația pentru Desktop (fără Resurse/Articole, înlocuite cu cele 3 noi)
+// Navigația pentru Desktop (s-au scos Dicționar și Comparație, s-a adăugat Radio)
 const DESKTOP_NAV_LINKS = [
   { name: "Acasă", href: "/", icon: Home },
   { name: "Proiecte", href: "/projects", icon: FolderCode },
+  { name: "Radio", href: "/radio", icon: Radio },
   { name: "Învață", href: "/learn", icon: GraduationCap },
-  { name: "Dicționar", href: "/dictionar", icon: BookOpen },
   { name: "Pinouts", href: "/pinouts", icon: CpuIcon },
-  { name: "Comparație", href: "/compare", icon: GitCompare },
   { name: "Parteneri", href: "/parteneri", icon: Handshake },
   { name: "Contact", href: "/contact", icon: PhoneCall },
 ];
 
-// Navigația pentru Mobil (păstrează tot + adaugă cele 3 noi)
+// Navigația pentru Mobil (păstrează tot + s-a adăugat Radio)
 const MOBILE_NAV_LINKS = [
   { name: "Acasă", href: "/", icon: Home },
   { name: "Proiecte", href: "/projects", icon: FolderCode },
+  { name: "Radio", href: "/radio", icon: Radio },
   { name: "Învață", href: "/learn", icon: GraduationCap },
   { name: "Resurse", href: "/resurse", icon: Cpu },
   { name: "Dicționar", href: "/dictionar", icon: BookOpen },
@@ -122,7 +122,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) setOpen(false); // threshold ajustat pentru ecran mediu/mare
+      if (window.innerWidth >= 1024) setOpen(false);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);

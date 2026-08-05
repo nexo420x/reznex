@@ -1,18 +1,5 @@
 "use client";
 
-/**
- * app/resources/page.tsx
- * ─────────────────────────────────────────────────────────────────────────
- * Pagina de Resurse și Calculatoare Tehnice pentru Reznex.
- * Design premium, complet interactiv, layout aerisit.
- * Include: 
- *  1. Calculator Legea lui Ohm
- *  2. Calculator Codul Culorilor (4 benzi)
- *  3. Calculator Divizor de Tensiune
- *  4. Calculator Semnal (Frecvență / Perioadă)
- * ─────────────────────────────────────────────────────────────────────────
- */
-
 import React, { useState } from "react";
 import Navbar from "@/src/components/Navbar";
 import { 
@@ -20,10 +7,13 @@ import {
   Layers, 
   Sliders,
   Activity,
-  GitCommit
+  GitCommit,
+  Lightbulb,
+  Filter,
+  Battery,
+  ArrowRightLeft
 } from "lucide-react";
 
-// Date pentru codul culorilor la rezistoare (4 benzi)
 const CULORI_BENZI = [
   { nume: "Negru", clasa: "bg-black text-white", valoare: 0, multiplicator: 1, toleranta: null },
   { nume: "Maro", clasa: "bg-amber-900 text-white", valoare: 1, multiplicator: 10, toleranta: 1 },
@@ -40,35 +30,48 @@ const CULORI_BENZI = [
 ];
 
 export default function ResourcesPage() {
-  // 1. STATE: Legea lui Ohm
   const [ohmTarget, setOhmTarget] = useState<"V" | "I" | "R">("V");
   const [val1, setVal1] = useState("");
   const [val2, setVal2] = useState("");
   const [ohmResult, setOhmResult] = useState<string | null>(null);
 
-  // 2. STATE: Codul Culorilor
-  const [banda1, setBanda1] = useState(1); // Maro (1)
-  const [banda2, setBanda2] = useState(0); // Negru (0)
-  const [multiplicator, setMultiplicator] = useState(2); // Roșu (x100)
-  const [toleranta, setToleranta] = useState(10); // Auriu (5%)
+  const [banda1, setBanda1] = useState(1);
+  const [banda2, setBanda2] = useState(0);
+  const [multiplicator, setMultiplicator] = useState(2);
+  const [toleranta, setToleranta] = useState(10);
 
-  // 3. STATE: Divizor de Tensiune
   const [vIn, setVIn] = useState("");
   const [r1, setR1] = useState("");
   const [r2, setR2] = useState("");
   const [vOutResult, setVOutResult] = useState<string | null>(null);
 
-  // 4. STATE: Frecvență / Perioadă
   const [freqVal, setFreqVal] = useState("");
   const [periodResult, setPeriodResult] = useState<string | null>(null);
 
-  // CALCULE
-  // 1. Legea lui Ohm
+  const [vLedIn, setVLedIn] = useState("");
+  const [vLedFwd, setVLedFwd] = useState("");
+  const [iLed, setILed] = useState("");
+  const [ledResult, setLedResult] = useState<{ r: string; p: string } | null>(null);
+
+  const [rFilter, setRFilter] = useState("");
+  const [cFilter, setCFilter] = useState("");
+  const [cFilterUnit, setCFilterUnit] = useState<"uF" | "nF" | "pF">("uF");
+  const [filterResult, setFilterResult] = useState<string | null>(null);
+
+  const [batCapacity, setBatCapacity] = useState("");
+  const [batCurrent, setBatCurrent] = useState("");
+  const [batEfficiency, setBatEfficiency] = useState("80");
+  const [batteryResult, setBatteryResult] = useState<string | null>(null);
+
+  const [capVal, setCapVal] = useState("");
+  const [capUnit, setCapUnit] = useState<"pF" | "nF" | "uF">("nF");
+  const [capConv, setCapConv] = useState<{ pF: string; nF: string; uF: string } | null>(null);
+
   const calculateOhm = (e: React.FormEvent) => {
     e.preventDefault();
     const n1 = parseFloat(val1);
     const n2 = parseFloat(val2);
-    if (isNaN(n1) || n2 <= 0) return;
+    if (isNaN(n1) || isNaN(n2) || n2 <= 0) return;
 
     if (ohmTarget === "V") {
       setOhmResult(`${(n1 * n2).toFixed(2)} V`);
@@ -79,7 +82,6 @@ export default function ResourcesPage() {
     }
   };
 
-  // 2. Codul Culorilor Rezistoare
   const b1Val = CULORI_BENZI[banda1]?.valoare ?? 0;
   const b2Val = CULORI_BENZI[banda2]?.valoare ?? 0;
   const multVal = CULORI_BENZI[multiplicator]?.multiplicator ?? 1;
@@ -93,7 +95,6 @@ export default function ResourcesPage() {
     textAfisajRezistenta = `${(valoareFinalaOhmi / 1000).toFixed(2)} kΩ`;
   }
 
-  // 3. Divizor de Tensiune
   const calculateVoltageDivider = (e: React.FormEvent) => {
     e.preventDefault();
     const vin = parseFloat(vIn);
@@ -108,7 +109,6 @@ export default function ResourcesPage() {
     setVOutResult(`${vout.toFixed(3)} V`);
   };
 
-  // 4. Frecvență în Perioadă
   const calculateFrequency = (value: string) => {
     setFreqVal(value);
     const hz = parseFloat(value);
@@ -126,13 +126,102 @@ export default function ResourcesPage() {
     }
   };
 
+  const calculateLedResistor = (e: React.FormEvent) => {
+    e.preventDefault();
+    const vin = parseFloat(vLedIn);
+    const vfed = parseFloat(vLedFwd);
+    const iled = parseFloat(iLed) / 1000;
+
+    if (isNaN(vin) || isNaN(vfed) || isNaN(iled) || iled <= 0 || vin <= vfed) {
+      setLedResult(null);
+      return;
+    }
+
+    const r = (vin - vfed) / iled;
+    const p = (vin - vfed) * iled;
+
+    let rText = `${r.toFixed(1)} Ω`;
+    if (r >= 1000) rText = `${(r / 1000).toFixed(2)} kΩ`;
+
+    setLedResult({
+      r: rText,
+      p: `${(p * 1000).toFixed(1)} mW`
+    });
+  };
+
+  const calculateRCFilter = (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = parseFloat(rFilter);
+    let c = parseFloat(cFilter);
+
+    if (isNaN(r) || isNaN(c) || r <= 0 || c <= 0) {
+      setFilterResult(null);
+      return;
+    }
+
+    if (cFilterUnit === "uF") c *= 1e-6;
+    if (cFilterUnit === "nF") c *= 1e-9;
+    if (cFilterUnit === "pF") c *= 1e-12;
+
+    const fc = 1 / (2 * Math.PI * r * c);
+
+    if (fc >= 1e6) {
+      setFilterResult(`${(fc / 1e6).toFixed(2)} MHz`);
+    } else if (fc >= 1e3) {
+      setFilterResult(`${(fc / 1e3).toFixed(2)} kHz`);
+    } else {
+      setFilterResult(`${fc.toFixed(2)} Hz`);
+    }
+  };
+
+  const calculateBatteryLife = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cap = parseFloat(batCapacity);
+    const curr = parseFloat(batCurrent);
+    const eff = parseFloat(batEfficiency) / 100;
+
+    if (isNaN(cap) || isNaN(curr) || isNaN(eff) || curr <= 0 || cap <= 0) {
+      setBatteryResult(null);
+      return;
+    }
+
+    const hours = (cap / curr) * eff;
+    const days = hours / 24;
+
+    if (hours < 24) {
+      setBatteryResult(`${hours.toFixed(1)} ore`);
+    } else {
+      setBatteryResult(`${hours.toFixed(1)} ore (~${days.toFixed(1)} zile)`);
+    }
+  };
+
+  const handleCapConvert = (val: string, unit: "pF" | "nF" | "uF") => {
+    setCapVal(val);
+    setCapUnit(unit);
+    const num = parseFloat(val);
+
+    if (isNaN(num) || num <= 0) {
+      setCapConv(null);
+      return;
+    }
+
+    let pF = 0;
+    if (unit === "pF") pF = num;
+    if (unit === "nF") pF = num * 1000;
+    if (unit === "uF") pF = num * 1000000;
+
+    setCapConv({
+      pF: `${pF.toLocaleString()} pF`,
+      nF: `${(pF / 1000).toFixed(3)} nF`,
+      uF: `${(pF / 1000000).toFixed(6)} µF`
+    });
+  };
+
   return (
     <>
       <Navbar />
 
       <main className="min-h-screen bg-white text-gray-900 selection:bg-gray-100">
-        
-        {/* HERO */}
         <section 
           className="relative px-6 pt-20 pb-12 text-center lg:px-8"
           style={{ animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both" }}
@@ -142,7 +231,7 @@ export default function ResourcesPage() {
               <Sliders className="h-4 w-4 text-gray-600" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Calculatoare Tehnice
+              Calculatoare & Convertoare Tehnice
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-base text-gray-500">
               Unelte interactive curate și rapide pentru a elimina matematica repetitivă din sesiunile tale de prototipare.
@@ -150,11 +239,9 @@ export default function ResourcesPage() {
           </div>
         </section>
 
-        {/* SECTION DE CALCULATOARE GRID */}
         <div className="mx-auto max-w-[1100px] px-6 pb-24 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             
-            {/* 1. CALCULATOR: LEGEA LUI OHM */}
             <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-6">
@@ -231,7 +318,6 @@ export default function ResourcesPage() {
               )}
             </div>
 
-            {/* 2. CALCULATOR: DIVIZOR DE TENSIUNE */}
             <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-6">
@@ -294,7 +380,253 @@ export default function ResourcesPage() {
               )}
             </div>
 
-            {/* 3. CALCULATOR: CODUL CULORILOR LA REZISTOARE */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-50 text-gray-700 ring-1 ring-gray-100">
+                    <Lightbulb className="h-4 w-4 text-red-500" />
+                  </div>
+                  <h2 className="text-base font-bold text-gray-900">Rezistență Seriatică LED</h2>
+                </div>
+
+                <form onSubmit={calculateLedResistor} className="space-y-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">V Sursă (V)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={vLedIn}
+                        onChange={(e) => setVLedIn(e.target.value)}
+                        placeholder="5"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">V LED (V)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={vLedFwd}
+                        onChange={(e) => setVLedFwd(e.target.value)}
+                        placeholder="2"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">I LED (mA)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={iLed}
+                        onChange={(e) => setILed(e.target.value)}
+                        placeholder="20"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" className="w-full rounded-xl bg-gray-950 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-gray-800">
+                    Calculează Rezistență
+                  </button>
+                </form>
+              </div>
+
+              {ledResult && (
+                <div className="mt-6 rounded-xl bg-gray-50 p-3 border border-gray-100 flex items-center justify-between animate-[scaleIn_0.2s_ease-out]">
+                  <div>
+                    <span className="text-[11px] font-medium text-gray-400 block">Rezistență necesară</span>
+                    <span className="text-sm font-bold text-gray-950 font-mono">{ledResult.r}</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[11px] font-medium text-gray-400 block">Putere disipată</span>
+                    <span className="text-xs font-semibold text-gray-700 font-mono">{ledResult.p}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-50 text-gray-700 ring-1 ring-gray-100">
+                    <Filter className="h-4 w-4 text-cyan-500" />
+                  </div>
+                  <h2 className="text-base font-bold text-gray-900">Filtru RC Pasiv (Frecvență Tăiere)</h2>
+                </div>
+
+                <form onSubmit={calculateRCFilter} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Rezistență (Ω)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={rFilter}
+                        onChange={(e) => setRFilter(e.target.value)}
+                        placeholder="10000"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center mb-1.5">
+                        <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Capacitate</label>
+                        <select
+                          value={cFilterUnit}
+                          onChange={(e) => setCFilterUnit(e.target.value as any)}
+                          className="text-[10px] bg-transparent font-bold text-gray-600 outline-none cursor-pointer"
+                        >
+                          <option value="uF">µF</option>
+                          <option value="nF">nF</option>
+                          <option value="pF">pF</option>
+                        </select>
+                      </div>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={cFilter}
+                        onChange={(e) => setCFilter(e.target.value)}
+                        placeholder="100"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" className="w-full rounded-xl bg-gray-950 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-gray-800">
+                    Calculează Frecvență Cutoff
+                  </button>
+                </form>
+              </div>
+
+              {filterResult && (
+                <div className="mt-6 rounded-xl bg-gray-50 p-3 border border-gray-100 flex items-center justify-between animate-[scaleIn_0.2s_ease-out]">
+                  <span className="text-xs font-medium text-gray-400">Frecvență de tăiere (fc):</span>
+                  <span className="text-sm font-bold text-gray-950 font-mono">{filterResult}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-50 text-gray-700 ring-1 ring-gray-100">
+                    <Battery className="h-4 w-4 text-green-500" />
+                  </div>
+                  <h2 className="text-base font-bold text-gray-900">Autonomie Baterie</h2>
+                </div>
+
+                <form onSubmit={calculateBatteryLife} className="space-y-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Capacitate (mAh)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={batCapacity}
+                        onChange={(e) => setBatCapacity(e.target.value)}
+                        placeholder="2500"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Consum (mA)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={batCurrent}
+                        onChange={(e) => setBatCurrent(e.target.value)}
+                        placeholder="150"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Eficiență (%)</label>
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={batEfficiency}
+                        onChange={(e) => setBatEfficiency(e.target.value)}
+                        placeholder="80"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" className="w-full rounded-xl bg-gray-950 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-gray-800">
+                    Estimează Timp Funcționare
+                  </button>
+                </form>
+              </div>
+
+              {batteryResult && (
+                <div className="mt-6 rounded-xl bg-gray-50 p-3 border border-gray-100 flex items-center justify-between animate-[scaleIn_0.2s_ease-out]">
+                  <span className="text-xs font-medium text-gray-400">Autonomie estimată:</span>
+                  <span className="text-sm font-bold text-gray-950 font-mono">{batteryResult}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-50 text-gray-700 ring-1 ring-gray-100">
+                    <ArrowRightLeft className="h-4 w-4 text-indigo-500" />
+                  </div>
+                  <h2 className="text-base font-bold text-gray-900">Convertor Capacitate Condensatoare</h2>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Valoare Introduce</label>
+                      <input
+                        type="number"
+                        step="any"
+                        value={capVal}
+                        onChange={(e) => handleCapConvert(e.target.value, capUnit)}
+                        placeholder="Ex: 104 sau 100"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400"
+                      />
+                    </div>
+                    <div className="w-28">
+                      <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Unitate</label>
+                      <select
+                        value={capUnit}
+                        onChange={(e) => handleCapConvert(capVal, e.target.value as any)}
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-gray-400 h-[38px]"
+                      >
+                        <option value="nF">nF</option>
+                        <option value="uF">µF</option>
+                        <option value="pF">pF</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {capConv && (
+                <div className="mt-6 rounded-xl bg-gray-50 p-3 border border-gray-100 grid grid-cols-3 gap-2 animate-[scaleIn_0.2s_ease-out] text-center">
+                  <div>
+                    <span className="text-[10px] font-medium text-gray-400 block">PicoFarazi</span>
+                    <span className="text-xs font-bold text-gray-900 font-mono">{capConv.pF}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-medium text-gray-400 block">NanoFarazi</span>
+                    <span className="text-xs font-bold text-gray-900 font-mono">{capConv.nF}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-medium text-gray-400 block">MicroFarazi</span>
+                    <span className="text-xs font-bold text-gray-900 font-mono">{capConv.uF}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] md:col-span-2">
               <div className="flex items-center gap-2 mb-6">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-50 text-gray-700 ring-1 ring-gray-100">
@@ -303,7 +635,6 @@ export default function ResourcesPage() {
                 <h2 className="text-base font-bold text-gray-900">Codul Culorilor Rezistoare (4 Benzi)</h2>
               </div>
 
-              {/* Corp Rezistor Grafic */}
               <div className="mb-6 flex h-12 w-full items-center justify-center rounded-xl bg-gray-50 border border-gray-100/70 relative">
                 <div className="h-1.5 w-full bg-gray-200 rounded-full max-w-[240px] flex justify-between px-6 relative items-center">
                   <div className={`h-5 w-2 rounded-sm shadow-sm transition-colors ${CULORI_BENZI[banda1]?.clasa}`} />
@@ -313,7 +644,6 @@ export default function ResourcesPage() {
                 </div>
               </div>
 
-              {/* Selectori Dropdown */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
                   <label className="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Banda 1</label>
@@ -365,7 +695,6 @@ export default function ResourcesPage() {
                 </div>
               </div>
 
-              {/* Rezultat Scurt */}
               <div className="mt-6 flex items-center justify-between rounded-xl bg-gray-50 p-3 border border-gray-100">
                 <div>
                   <span className="text-[11px] font-medium text-gray-400 block">Valoare calculată</span>
@@ -377,7 +706,6 @@ export default function ResourcesPage() {
               </div>
             </div>
 
-            {/* 4. CALCULATOR: FRECVENȚĂ / PERIOADĂ */}
             <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.01)] md:col-span-2 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-4">

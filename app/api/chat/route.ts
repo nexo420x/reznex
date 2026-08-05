@@ -80,7 +80,7 @@ export async function POST(req: Request) {
           },
           body: JSON.stringify({
             model: "gpt-5.5",
-            temperature: 0.4,
+            temperature: 0.4, 
             messages: [
               {
                 role: "system",

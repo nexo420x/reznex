@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation"; // Import adăugat pentru verificare rută
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/lib/supabase";
@@ -72,6 +73,26 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 }
 
 export default function RezAIWidget() {
+  const pathname = usePathname();
+
+  // Lista de rute unde widget-ul este complet blocat
+  const EXAM_ROUTES = [
+    "/pregatire/simulare/clasa-4",
+    "/pregatire/simulare",
+    "/radio/examen",
+    // Adaugă aici și alte variante de rute pentru examen dacă le redenumești
+  ];
+
+  // Verificăm dacă ne aflăm pe o pagină de examen
+  const isExamPage = EXAM_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  // Dacă suntem pe pagina de examen, widget-ul nu se afișează deloc
+  if (isExamPage) {
+    return null;
+  }
+
   const [isOpen, setIsOpen] = useState(false);
 
   // --- SUPABASE AUTH & PROFILE CHECK ---
@@ -239,9 +260,9 @@ export default function RezAIWidget() {
           content: "❌ Nu m-am putut conecta la server.",
         },
       ]);
-    } finally {
-      setIsLoading(false);
-    }
+   } finally {
+  setIsLoading(false);
+}
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
