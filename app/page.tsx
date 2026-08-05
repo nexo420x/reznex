@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircuitBoard, FolderOpen, BookOpen, Layers, Wrench, Users } from "lucide-react";
+import { ArrowRight, CircuitBoard, FolderOpen, BookOpen, Layers, Wrench, Users, Radio, Antenna, ShieldCheck, Calculator, FileText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
@@ -192,7 +192,7 @@ function ShowcasePanel() {
 
 function Hero() {
   return (
-    <section className="pt-36 pb-24 px-4 sm:px-6">
+    <section className="pt-36 pb-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-14 items-center">
           <div>
@@ -277,6 +277,107 @@ function Hero() {
   );
 }
 
+// ─── Radio & Radioamatorism Section ───────────────────────────────────────
+
+function RadioSection() {
+  const RADIO_FEATURES = [
+    {
+      Icon: ShieldCheck,
+      title: "Pregătire Examen ANCOM",
+      desc: "Simulări de grile, Cod Q, legislație radio și ghiduri pas cu pas pentru obținerea certificatului de radioamator.",
+    },
+    {
+      Icon: Calculator,
+      title: "Unelte & Calculatoare RF",
+      desc: "Calculator de antene (dipol, Yagi), hărți interactive cu repetoare VHF/UHF și proiecte cu RTL-SDR.",
+    },
+    {
+      Icon: Antenna,
+      title: "Proiecte Radio cu ESP32",
+      desc: "Receptoare, noduri APRS, transceivere LoRa și proiecte de telecomunicații digitale făcute de makeri.",
+    },
+  ];
+
+  return (
+    <section className="py-12 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto">
+        <GlassPanel brackets className="p-8 sm:p-12 relative overflow-hidden">
+          {/* Fundal decorativ stil undă radio metalică */}
+          <div
+            className="pointer-events-none absolute -right-20 -top-20 w-96 h-96 rounded-full opacity-30"
+            style={{
+              background: "radial-gradient(circle, rgba(62,92,118,0.15) 0%, transparent 70%)",
+            }}
+          />
+
+          <div className="grid lg:grid-cols-12 gap-10 items-center relative z-10">
+            {/* Partea stângă - Prezentare */}
+            <div className="lg:col-span-5">
+              <Eyebrow>Ecosistem Radio & RF</Eyebrow>
+
+              <h2
+                className="text-3xl sm:text-[38px] font-semibold text-[#15161A] tracking-tight leading-[1.15] mb-5"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Reznex este acum și casă pentru radioamatori.
+              </h2>
+
+              <p className="text-[15px] text-[#676B73] leading-relaxed mb-8">
+                Am extins Reznex dincolo de microcontrolere. Am construit un hub dedicat pasionaților de unde scurte, RF, RTL-SDR și celor care vor să obțină licența ANCOM.
+              </p>
+
+              {/* Liquid Glass Button */}
+              <Link
+                href="/radio"
+                className="group relative inline-flex items-center gap-3 px-7 py-3.5 rounded-[14px] text-sm font-semibold text-[#15161A] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(240,243,246,0.6) 100%)",
+                  backdropFilter: "blur(20px) saturate(190%)",
+                  WebkitBackdropFilter: "blur(20px) saturate(190%)",
+                  border: "1px solid rgba(255, 255, 255, 0.9)",
+                  boxShadow:
+                    "0 8px 32px 0 rgba(62, 92, 118, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 2px 0 rgba(21, 22, 26, 0.08)",
+                }}
+              >
+                <div className="w-8 h-8 rounded-full bg-white/80 border border-white flex items-center justify-center text-[#3E5C76] shadow-sm transition-transform duration-300 group-hover:rotate-12">
+                  <Radio size={16} />
+                </div>
+                <span>Explorează Secțiunea Radio</span>
+                <ArrowRight size={16} className="text-[#3E5C76] transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </div>
+
+            {/* Partea dreaptă - Grid cu funcționalități */}
+            <div className="lg:col-span-7 grid sm:grid-cols-3 gap-4">
+              {RADIO_FEATURES.map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-[16px] p-5 transition-all duration-200 hover:-translate-y-1"
+                  style={{
+                    background: "rgba(255, 255, 255, 0.65)",
+                    border: "1px solid rgba(228, 230, 234, 0.8)",
+                    boxShadow: "0 10px 25px -15px rgba(21,22,26,0.08)",
+                  }}
+                >
+                  <div
+                    className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-4 text-[#3E5C76]"
+                    style={{ background: "#ECEDF1" }}
+                  >
+                    <item.Icon size={18} />
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#15161A] mb-2 leading-snug">{item.title}</h3>
+                  <p className="text-xs text-[#676B73] leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </GlassPanel>
+      </div>
+    </section>
+  );
+}
+
 // ─── Features ("De ce Reznex") ─────────────────────────────────────────────
 
 type Feature = { Icon: React.ElementType; title: string; desc: string };
@@ -316,7 +417,7 @@ const FEATURES: Feature[] = [
 
 function FeaturesSection() {
   return (
-    <section className="py-24 px-4 sm:px-6">
+    <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-14 max-w-xl">
           <Eyebrow>Ce este Reznex</Eyebrow>
@@ -364,7 +465,7 @@ const CATEGORIES: Category[] = [
 
 function LibrarySection() {
   return (
-    <section className="py-24 px-4 sm:px-6">
+    <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-12">
           <Eyebrow>Bibliotecă</Eyebrow>
@@ -427,7 +528,7 @@ const ARTICLES: Article[] = [
 
 function ArticlesSection() {
   return (
-    <section className="py-24 px-4 sm:px-6">
+    <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
           <div>
@@ -561,6 +662,7 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <RadioSection />
         <FeaturesSection />
         <LibrarySection />
         <ArticlesSection />

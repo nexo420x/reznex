@@ -25,11 +25,13 @@ import {
   Bot,
   Mail,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Radio,
+  MapPin
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "1 August 2026";
+  const dataActualizare = "5 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -66,7 +68,7 @@ export default function PrivacyPolicyPage() {
               NOTĂ DE CONFORMITATE GDPR & STATUT JURIDIC:
             </p>
             <p>
-              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 al Parlamentului European și al Consiliului (GDPR). Chiar dacă Reznex este un proiect independent, non-comercial, administrat de o persoană fizică în scop didactic și hobbyist, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași Strictețe și transparență ca o platformă profesională.
+              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 al Parlamentului European și al Consiliului (GDPR). Chiar dacă Reznex este un proiect independent, non-comercial, administrat de o persoană fizică în scop didactic și hobbyist, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
             </p>
           </div>
 
@@ -98,7 +100,7 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 2 - AI ASSISTANT DATA PROCESSING */}
+          {/* CAPITOLUL 2 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Bot className="h-4 w-4 text-gray-800 shrink-0" />
@@ -251,7 +253,7 @@ export default function PrivacyPolicyPage() {
             </div>
           </section>
 
-          {/* CAPITOLUL 9 - SOLICITĂRI ȘI CONTACT GDPR */}
+          {/* CAPITOLUL 9 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
@@ -282,6 +284,90 @@ export default function PrivacyPolicyPage() {
                   <Mail className="h-3.5 w-3.5 text-gray-400" />
                 </a>
               </div>
+            </div>
+          </section>
+
+          {/* CAPITOLUL 10 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Radio className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>10. Specificații Privind Secțiunea Radio, Radioamatorism și Examen ANCOM</span>
+            </h2>
+            <p>
+              Secțiunea dedicată undelor radio, simulărilor de examene, grilelor de verificare și calculatoarelor RF oferă resurse pur educaționale, informative și de studiu individual.
+            </p>
+            
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
+              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-red-700">
+                [EXONERARE DE RĂSPUNDERE PRIVIND CORECTITUDINEA GRILELOR ȘI NORMELOR RF]:
+              </span>
+              <p>
+                REZNEX NU GARANTEAZĂ CORECTITUDINEA, ACURATEȚEA, INTEGRITATEA SAU ACTUALITATEA ÎNTREBĂRILOR, VARIANTELOR DE RĂSPUNS SAU EXPLICAȚIILOR DIN SIMULĂRILE PENTRU EXAMENUL DE RADIOAMATOR (ANCOM). 
+              </p>
+              <p>
+                BAZA DE DATE CU ÎNTREBĂRI ESTE OFERITĂ „AȘA CUM ESTE” („AS IS”). POT EXISTA ERORI DE EDITARE, GRILE ÎNVECHITE, TRADUCERI SAU FORMULĂRI ERONATE ORI MODIFICĂRI DE LEGISLAȚIE NEDETECTATE ÎN TIMP UTIL.
+              </p>
+            </div>
+
+            <p>
+              Utilizarea acestei secțiuni este supusă următoarelor clauze explicite:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Lipsa garanției pentru promovare:</strong> Parcurgerea simulărilor de pe Reznex nu garantează promovarea examenului real organizat de ANCOM (Autoritatea Națională pentru Administrare și Reglementare în Comunicații). Utilizatorul are obligația de a consulta bibliografia oficială de pe site-ul autorității (ancom.ro).
+              </li>
+              <li>
+                <strong>Excluderea răspunderii pentru insucces sau taxe:</strong> Administratorul Reznex nu poartă nicio răspundere financiară, juridică sau morală pentru nepromovarea examenelor, pierderea taxelor de examinare/reexaminare sau eventualele interpretări greșite ale normelor radio cauzate de eventuale erori din grilele noastre.
+              </li>
+              <li>
+                <strong>Conformitatea cu Legislația ANCOM:</strong> Reznex promovează exclusiv operarea legală în spectrul radio. Emisia fără autorizație/licență valabilă de radioamator emisă de ANCOM constitue infracțiune și se pedepsește conform legislației în vigoare (Legea nr. 198/2022).
+              </li>
+              <li>
+                <strong>Calculatoare de Antene și Formula RF:</strong> Uneltele online pentru calculul dipolilor, adaptoarelor (balun/unun) sau atenuărilor sunt aproximări teoretice. Reznex nu garantează funcționarea în parametri reali și nu este responsabil pentru arderea finalilor de emisie din stații în urma folosirii antenelor realizate pe baza acestor calcule.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 11 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <MapPin className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>11. Harta Repetoarelor Radio, Sursa Datelor și Declinarea de Răspundere</span>
+            </h2>
+            <p>
+              Sistemul interactiv de afișare și filtrare a repetoarelor radio (VHF, UHF, DMR, C4FM, Tetra) integrat în platforma Reznex este un modul pur informativ, creat pentru facilitarea și sprijinirea traficului radio de amator din România.
+            </p>
+            
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-3 text-gray-700">
+              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-gray-800">
+                [CLAUZE SPECIFICE PRIVIND ORIGINEA ȘI PRELUCRAREA DATELOR DE REPETOARE]:
+              </span>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <strong>Natura datelor tehnice brute:</strong> Datele afișate reprezintă exclusiv parametri tehnici din spectrul radio public (frecvențe de recepție/emisie, ecart/shift, subtonuri CTCSS/DCS, moduri de lucru și indicative radio). Aceste date nu au caracter personal (conform normelor GDPR) și nu conțin informații confidențiale.
+                </li>
+                <li>
+                  <strong>Surse de verificare și atribuire:</strong> Datele sunt verificate, sintetizate și completate parțial prin intermediul informațiilor accesibile public pe portalul național de specialitate{" "}
+                  <a 
+                    href="https://www.radioamator.ro" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="font-bold text-gray-900 underline underline-offset-2 hover:text-black inline-flex items-center gap-1"
+                  >
+                    Radioamator.ro <ExternalLink className="h-3 w-3 text-gray-400" />
+                  </a>{" "}
+                  și pe platforme internaționale precum <strong>RepeaterBook</strong>.
+                </li>
+                <li>
+                  <strong>Lipsa scraping-ului dinamic și a traficului dăunător:</strong> Reznex NU efectuează interogări în timp real (real-time scraping / API abuse), interogări automate repetate sau redirecționări de trafic de rețea care să încarce ori să afecteze performanța serverelor furnizorilor menționați. Baza de date este procesată static/intern și actualizată voluntar.
+                </li>
+                <li>
+                  <strong>Protecția Proprietății Intelectuale Terțe:</strong> Platforma Reznex nu copiază elemente de design grafic, structuri CSS, interfețe vizuale, cod sursă sau texte editoriale specifice de pe platformele externe (Radioamator.ro sau RepeaterBook), limitându-se strict la procesarea parametrilor tehnici din spectrul public.
+                </li>
+                <li>
+                  <strong>Statusul repetoarelor:</strong> Reznex nu garantează că repetoarele afișate sunt active 100% în timp real (pot exista repetoare oprite, în mentenanță sau QRT) și nu poartă nicio răspundere pentru erorile de acoperire sau neactualizarea operativă a frecvențelor de către deținătorii legali ai acestora.
+                </li>
+              </ul>
             </div>
           </section>
 
