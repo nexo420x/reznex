@@ -1,21 +1,23 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { usePathname } from "next/navigation"; // Import adăugat pentru verificare rută
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { ThinkingOrb } from "thinking-orbs";
 import { supabase } from "@/lib/supabase";
 import {
   X,
   Send,
   User,
-  RefreshCw,
   Copy,
   Check,
   Code2,
   Lock,
   LogIn,
   UserPlus,
+  RefreshCw,
 } from "lucide-react";
 
 interface Message {
@@ -23,13 +25,23 @@ interface Message {
   content: string;
 }
 
+// Secvența de animații și texte dinamice pentru timpul de așteptare
+const THINKING_STEPS: Array<{
+  state: "working" | "searching" | "solving" | "weaving" | "shaping";
+  text: string;
+}> = [
+  { state: "working", text: "RezAI procesează cererea..." },
+  { state: "searching", text: "Caută în documentație..." },
+  { state: "solving", text: "Analizează..." },
+  { state: "weaving", text: "Formulează răspunsul..." },
+];
+
 const DEFAULT_INITIAL_MESSAGE: Message = {
   role: "assistant",
   content:
     "Salut! Eu sunt **RezAI**, asistentul tău pentru electronică și cod hardware pe Reznex. Cu ce te pot ajuta azi?",
 };
 
-// Componentă pentru blocurile de cod pe temă luminoasă
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -40,8 +52,8 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-slate-300/80 bg-slate-950 shadow-md">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3.5 py-1.5 text-[11px] text-slate-300">
+    <div className="my-3 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-md">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-3.5 py-1.5 text-[11px] text-slate-300">
         <div className="flex items-center gap-1.5 font-mono text-[10px] text-cyan-400">
           <Code2 size={13} />
           <span className="uppercase tracking-wider font-semibold">
@@ -50,7 +62,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
         </div>
         <button
           onClick={handleCopyCode}
-          className="flex items-center gap-1 rounded-md bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-200 hover:bg-slate-700 transition-colors"
+          className="flex items-center gap-1 rounded-md bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-200 hover:bg-slate-700 transition"
         >
           {copied ? (
             <>
@@ -75,27 +87,19 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 export default function RezAIWidget() {
   const pathname = usePathname();
 
-  // Lista de rute unde widget-ul este complet blocat
   const EXAM_ROUTES = [
     "/pregatire/simulare/clasa-4",
     "/pregatire/simulare",
     "/radio/examen",
-    // Adaugă aici și alte variante de rute pentru examen dacă le redenumești
   ];
 
-  // Verificăm dacă ne aflăm pe o pagină de examen
   const isExamPage = EXAM_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 
-  // Dacă suntem pe pagina de examen, widget-ul nu se afișează deloc
-  if (isExamPage) {
-    return null;
-  }
+  if (isExamPage) return null;
 
   const [isOpen, setIsOpen] = useState(false);
-
-  // --- SUPABASE AUTH & PROFILE CHECK ---
   const [user, setUser] = useState<any>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -110,7 +114,6 @@ export default function RezAIWidget() {
       setUser(currentUser);
 
       if (currentUser) {
-        // Preluăm avatar_url direct din tabelul `profiles`
         const { data: profile } = await supabase
           .from("profiles")
           .select("avatar_url")
@@ -129,7 +132,6 @@ export default function RezAIWidget() {
       } else {
         setUserAvatarUrl(null);
       }
-
       setIsCheckingAuth(false);
     }
 
@@ -167,16 +169,13 @@ export default function RezAIWidget() {
     };
   }, []);
 
-  // 1. Inițializare mesaje din sessionStorage pentru a păstra chat-ul activ la navigare
   const [messages, setMessages] = useState<Message[]>(() => {
     if (typeof window !== "undefined") {
       const savedMessages = sessionStorage.getItem("rezai_chat_history");
       if (savedMessages) {
         try {
           const parsed = JSON.parse(savedMessages);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         } catch (e) {
           console.error("Eroare la parsarea chat-ului din sessionStorage:", e);
         }
@@ -187,11 +186,25 @@ export default function RezAIWidget() {
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [thinkingStepIndex, setThinkingStepIndex] = useState(0);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // 2. Salvare automată a istoricului în sessionStorage la fiecare mesaj nou
+  // Interval pentru rotirea animațiilor și textelor de încărcare
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isLoading) {
+      setThinkingStepIndex(0);
+      interval = setInterval(() => {
+        setThinkingStepIndex((prev) => (prev + 1) % THINKING_STEPS.length);
+      }, 2500); // Schimbă starea la fiecare 2.5 secunde
+    } else {
+      setThinkingStepIndex(0);
+    }
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
   useEffect(() => {
     if (typeof window !== "undefined" && messages.length > 0) {
       sessionStorage.setItem("rezai_chat_history", JSON.stringify(messages));
@@ -203,10 +216,8 @@ export default function RezAIWidget() {
   };
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-    }
-  }, [messages, isOpen]);
+    if (isOpen) scrollToBottom();
+  }, [messages, isLoading, isOpen, thinkingStepIndex]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
@@ -260,9 +271,9 @@ export default function RezAIWidget() {
           content: "❌ Nu m-am putut conecta la server.",
         },
       ]);
-   } finally {
-  setIsLoading(false);
-}
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -278,75 +289,69 @@ export default function RezAIWidget() {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
+  const currentThinking = THINKING_STEPS[thinkingStepIndex];
+
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[9999] flex flex-col items-end font-sans">
-      {/* --- POP-UP FERESTRĂ CHAT --- */}
+    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-[9999] flex flex-col items-end font-sans">
       {isOpen && (
-        <div className="fixed inset-0 h-[100dvh] w-full z-[10000] flex flex-col sm:static sm:h-[560px] sm:w-[430px] sm:rounded-3xl border border-white/80 bg-white/95 sm:bg-white/80 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.12)] transition-all duration-300 overflow-hidden">
-          {/* Header Alb Satinat / Liquid Glass */}
-          <div className="flex items-center justify-between border-b border-slate-200/70 bg-gradient-to-r from-white/90 via-slate-50/80 to-white/90 px-4 py-3 text-slate-900 sm:rounded-t-3xl backdrop-blur-md shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white border border-slate-300 shadow-sm overflow-hidden shrink-0">
+        <div className="fixed inset-0 h-[100dvh] w-full z-[10000] flex flex-col sm:static sm:h-[580px] sm:w-[400px] sm:rounded-3xl border border-white/80 bg-white/70 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.1),0_0_0_1px_rgba(255,255,255,0.9)_inset] transition-all duration-300 overflow-hidden relative">
+          
+          <div className="flex items-center justify-between border-b border-white/60 bg-white/50 px-4 py-3 text-slate-800 backdrop-blur-md shrink-0 relative z-10">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-slate-200/80 shadow-2xs overflow-hidden shrink-0 p-1">
                 <Image
                   src="/vercel.svg"
                   alt="RezAI Icon"
-                  width={32}
-                  height={32}
-                  className="object-cover w-full h-full scale-110"
+                  width={20}
+                  height={20}
+                  className="object-contain w-full h-full"
                 />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-black tracking-wide text-slate-900">
+                  <h3 className="text-xs font-bold text-slate-900 tracking-wide">
                     RezAI
                   </h3>
-                  <span className="flex h-2 w-2 rounded-full bg-cyan-500 animate-pulse shadow-[0_0_8px_#06b6d4]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse" />
                 </div>
                 <p className="text-[10px] text-slate-500 font-medium">
-                  Reznex Core Intelligence
+                  Hardware & Electronics Assistant
                 </p>
               </div>
             </div>
 
-            {/* Buton Închidere Widget */}
             <button
               onClick={() => setIsOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 transition-all active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/60 text-slate-600 hover:bg-white hover:text-slate-900 transition border border-white/80 shadow-2xs active:scale-95"
               aria-label="Închide"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
-          {/* VERIFICARE AUTENTIFICARE USER */}
           {isCheckingAuth ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 text-xs">
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 text-xs relative z-10">
               <RefreshCw className="h-4 w-4 animate-spin text-cyan-600" />
-              <span>Se verifică contul Reznex...</span>
+              <span className="font-medium">Se verifică contul...</span>
             </div>
           ) : !user ? (
-            /* 🔒 CARD DE BLOCARE - UTILIZATOR NEAUTENTIFICAT */
-            <div className="flex-1 p-6 flex flex-col items-center justify-center text-center bg-white/60 backdrop-blur-md">
-              <div className="w-12 h-12 rounded-2xl bg-slate-950 flex items-center justify-center mb-3 text-cyan-400 shadow-md shadow-slate-950/20">
-                <Lock size={22} />
+            <div className="flex-1 p-6 flex flex-col items-center justify-center text-center relative z-10">
+              <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-3 text-slate-700 shadow-sm">
+                <Lock size={18} />
               </div>
 
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 text-[10px] font-bold tracking-wider uppercase mb-2">
-                Acces Restricționat
-              </span>
-
-              <h4 className="text-sm font-black text-slate-900 mb-1.5">
-                Exclusiv pentru Membri Reznex
+              <h4 className="text-sm font-bold text-slate-900 mb-1">
+                Autentificare Necesară
               </h4>
 
-              <p className="text-[11px] text-slate-600 leading-relaxed mb-6 max-w-[280px]">
-                RezAI este asistentul tău dedicat. Autentifică-te pe platformă pentru a preveni abuzurile și a primi suport hardware avansat.
+              <p className="text-[11px] text-slate-600 leading-relaxed mb-5 max-w-[240px]">
+                Conectează-te pe Reznex pentru a accesa asistentul hardware.
               </p>
 
-              <div className="w-full space-y-2 max-w-[260px]">
+              <div className="w-full space-y-2 max-w-[220px]">
                 <a
                   href="/login"
-                  className="w-full py-2.5 px-4 bg-slate-950 hover:bg-slate-800 text-white rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm active:scale-95"
+                  className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm active:scale-95"
                 >
                   <LogIn size={14} />
                   Intră în cont
@@ -354,7 +359,7 @@ export default function RezAIWidget() {
 
                 <a
                   href="/register"
-                  className="w-full py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs active:scale-95"
+                  className="w-full py-2 px-4 bg-white/80 hover:bg-white text-slate-800 border border-slate-200/80 rounded-xl font-medium text-xs transition flex items-center justify-center gap-2 shadow-2xs active:scale-95"
                 >
                   <UserPlus size={14} />
                   Creează cont
@@ -362,10 +367,8 @@ export default function RezAIWidget() {
               </div>
             </div>
           ) : (
-            /* 🟢 CHAT-UL NORMAL */
             <>
-              {/* Zona de Mesaje */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs overscroll-contain">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs overscroll-contain relative z-10 bg-slate-50/40">
                 {messages.map((msg, index) => (
                   <div
                     key={index}
@@ -374,34 +377,35 @@ export default function RezAIWidget() {
                     }`}
                   >
                     {msg.role === "assistant" && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-300 shadow-sm overflow-hidden mt-0.5">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-200/80 shadow-2xs overflow-hidden mt-0.5 p-1">
                         <Image
                           src="/vercel.svg"
                           alt="RezAI Bot"
-                          width={28}
-                          height={28}
-                          className="object-cover w-full h-full scale-110"
+                          width={18}
+                          height={18}
+                          className="object-contain w-full h-full"
                         />
                       </div>
                     )}
 
                     <div
-                      className={`group relative max-w-[88%] sm:max-w-[85%] rounded-2xl px-4 py-3 leading-relaxed shadow-sm ${
+                      className={`group relative max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed transition-all ${
                         msg.role === "user"
-                          ? "bg-slate-950 text-white rounded-br-none shadow-md"
-                          : "bg-slate-100/90 text-slate-800 rounded-bl-none border border-slate-200/80 backdrop-blur-xs"
+                          ? "bg-slate-900 text-white rounded-br-xs shadow-sm"
+                          : "bg-white/90 text-slate-800 rounded-bl-xs border border-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
                       }`}
                     >
                       {msg.role === "assistant" ? (
                         <div className="prose prose-xs max-w-none text-[12px] leading-relaxed text-slate-800 space-y-2">
                           <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
                             components={{
                               a: ({ node, href, children, ...props }) => (
                                 <a
                                   href={href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-blue-600 hover:text-blue-800 underline font-semibold transition-colors"
+                                  className="text-blue-600 hover:text-blue-800 underline font-semibold transition-colors break-all inline-block"
                                   {...props}
                                 >
                                   {children}
@@ -409,7 +413,7 @@ export default function RezAIWidget() {
                               ),
                               strong: ({ node, ...props }) => (
                                 <span
-                                  className="font-bold text-slate-950"
+                                  className="font-bold text-slate-900"
                                   {...props}
                                 />
                               ),
@@ -421,13 +425,13 @@ export default function RezAIWidget() {
                               ),
                               ul: ({ node, ...props }) => (
                                 <ul
-                                  className="my-1.5 pl-4 list-disc space-y-1"
+                                  className="my-1 pl-4 list-disc space-y-1"
                                   {...props}
                                 />
                               ),
                               ol: ({ node, ...props }) => (
                                 <ol
-                                  className="my-1.5 pl-4 list-decimal space-y-1"
+                                  className="my-1 pl-4 list-decimal space-y-1"
                                   {...props}
                                 />
                               ),
@@ -460,7 +464,7 @@ export default function RezAIWidget() {
 
                                 return (
                                   <code
-                                    className="bg-slate-200/90 px-1.5 py-0.5 rounded font-mono text-[11px] text-slate-900 border border-slate-300/80 break-words"
+                                    className="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px] text-slate-800 border border-slate-200 break-words"
                                     {...props}
                                   >
                                     {children}
@@ -473,7 +477,7 @@ export default function RezAIWidget() {
                           </ReactMarkdown>
                         </div>
                       ) : (
-                        <p className="whitespace-pre-wrap text-[12px] font-medium">
+                        <p className="whitespace-pre-wrap text-[12px] font-normal">
                           {msg.content}
                         </p>
                       )}
@@ -481,8 +485,8 @@ export default function RezAIWidget() {
                       {msg.role === "assistant" && (
                         <button
                           onClick={() => copyToClipboard(msg.content, index)}
-                          className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-400 hover:text-slate-700 rounded bg-white shadow-xs border border-slate-200"
-                          title="Copiază tot răspunsul"
+                          className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-all p-1 text-slate-400 hover:text-slate-700 rounded bg-slate-50 border border-slate-200"
+                          title="Copiază răspunsul"
                         >
                           {copiedIndex === index ? (
                             <Check size={12} className="text-emerald-600" />
@@ -493,9 +497,8 @@ export default function RezAIWidget() {
                       )}
                     </div>
 
-                    {/* AVATAR UTILIZATOR (POZĂ DIN PROFILES SAU ICONIȚĂ) */}
                     {msg.role === "user" && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm overflow-hidden mt-0.5">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 border border-slate-300 text-slate-700 overflow-hidden mt-0.5">
                         {userAvatarUrl ? (
                           <img
                             src={userAvatarUrl}
@@ -510,21 +513,29 @@ export default function RezAIWidget() {
                   </div>
                 ))}
 
+                {/* --- ANIMAȚII DINAMICE & TEXTE SCHIMBĂTOARE --- */}
                 {isLoading && (
-                  <div className="flex items-center gap-2.5 text-slate-400 text-[11px] pt-1 pl-1">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-300 overflow-hidden">
+                  <div className="flex items-center gap-2.5 text-slate-500 text-[11px] pt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-200/80 shadow-2xs overflow-hidden p-1">
                       <Image
                         src="/vercel.svg"
                         alt="RezAI Bot"
-                        width={28}
-                        height={28}
-                        className="object-cover w-full h-full scale-110 animate-pulse"
+                        width={18}
+                        height={18}
+                        className="object-contain w-full h-full"
                       />
                     </div>
-                    <div className="flex items-center gap-2 bg-slate-100 px-3.5 py-2 rounded-2xl border border-slate-200">
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin text-cyan-600" />
-                      <span className="font-semibold text-slate-600 text-[11px]">
-                        RezAI scrie...
+                    
+                    <div className="flex items-center gap-2.5 bg-white/90 text-slate-700 px-3.5 py-1.5 rounded-2xl border border-white shadow-sm backdrop-blur-md transition-all duration-300">
+                      <div className="flex items-center justify-center">
+                        <ThinkingOrb
+                          key={currentThinking.state}
+                          state={currentThinking.state}
+                          size={20}
+                        />
+                      </div>
+                      <span className="font-medium text-slate-600 text-[11px] animate-fade-in">
+                        {currentThinking.text}
                       </span>
                     </div>
                   </div>
@@ -532,29 +543,23 @@ export default function RezAIWidget() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Formular Trimitere */}
-              <div className="border-t border-slate-200/70 bg-white/70 p-3 backdrop-blur-md sm:rounded-b-3xl shrink-0">
-                <div className="flex items-end gap-2 rounded-2xl border border-slate-300/80 bg-white p-2 focus-within:border-slate-500 focus-within:shadow-sm transition-all">
+              <div className="border-t border-white/80 bg-white/60 p-3 backdrop-blur-md shrink-0 relative z-10">
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/90 px-3 py-1.5 focus-within:border-slate-400 focus-within:shadow-sm transition-all">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Întreabă despre schematice, senzori, cod Arduino..."
+                    placeholder="Trimite un mesaj lui RezAI..."
                     rows={1}
-                    className="max-h-24 flex-1 resize-none bg-transparent px-2 py-1 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="max-h-24 flex-1 resize-none bg-transparent py-1 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none font-normal"
                   />
                   <button
                     onClick={handleSend}
                     disabled={!input.trim() || isLoading}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-white hover:bg-slate-800 disabled:opacity-40 transition-all shadow-sm active:scale-95"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-30 transition font-bold active:scale-95 shadow-xs"
                   >
-                    <Send size={13} />
+                    <Send size={12} />
                   </button>
-                </div>
-                <div className="mt-1.5 text-center">
-                  <span className="text-[9px] text-slate-400 font-medium">
-                    Reznex Intelligence Core • RezAI Hardware Mentor
-                  </span>
                 </div>
               </div>
             </>
@@ -562,26 +567,25 @@ export default function RezAIWidget() {
         </div>
       )}
 
-      {/* --- BUTON POP-UP FLOTANT --- */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-3 rounded-full border border-white/90 bg-white/75 px-4 py-2.5 text-slate-900 shadow-[0_12px_35px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.05),inset_0_1px_2px_rgba(255,255,255,1)] backdrop-blur-xl transition-all duration-300 hover:bg-white hover:scale-105 hover:shadow-[0_15px_40px_rgba(0,0,0,0.15)] active:scale-95"
+          className="flex items-center gap-2.5 rounded-full border border-white/80 bg-white/80 px-4 py-2.5 text-slate-800 shadow-lg backdrop-blur-md transition-all hover:bg-white hover:scale-105 active:scale-95"
           aria-label="Deschide RezAI"
         >
-          <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white border border-slate-300 overflow-hidden shrink-0 shadow-sm">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 p-0.5">
             <Image
               src="/vercel.svg"
               alt="RezAI Icon"
-              width={24}
-              height={24}
-              className="object-cover w-full h-full scale-110"
+              width={16}
+              height={16}
+              className="object-contain w-full h-full"
             />
           </div>
-          <span className="text-xs font-black tracking-wide text-slate-900">
+          <span className="text-xs font-semibold text-slate-800">
             RezAI
           </span>
-          <span className="flex h-2.5 w-2.5 rounded-full bg-cyan-500 animate-pulse shadow-[0_0_8px_#06b6d4]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse" />
         </button>
       )}
     </div>
