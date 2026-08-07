@@ -1,673 +1,501 @@
 "use client";
 
-import { ArrowRight, CircuitBoard, FolderOpen, BookOpen, Layers, Wrench, Users, Radio, Antenna, ShieldCheck, Calculator, FileText } from "lucide-react";
-import Image from "next/image";
+import { motion, Variants } from "framer-motion";
+import {
+  ArrowRight,
+  FolderOpen,
+  BookOpen,
+  Layers,
+  Wrench,
+  Users,
+  Radio,
+  ShieldCheck,
+  Calculator,
+  CircuitBoard,
+  ArrowUpRight,
+  Waves,
+  Zap,
+  Sparkles,
+  Cpu,
+  Layers3,
+  FileCode,
+} from "lucide-react";
 import Link from "next/link";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import Image from "next/image";
+import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 
-const display = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
 });
 
-/* ────────────────────────────────────────────────────────────────────────
-   Palette — light, metallic, no purple/cream/green defaults
-   bg       #F5F6F8   ink #15161A   inkSoft #676B73
-   steel-100 #ECEDF1  steel-300 #D7D9DE  steel-500 #9BA0A8  steel-700 #565A62
-   accent   #3E5C76  (muted titanium blue, used sparingly)
-   ─────────────────────────────────────────────────────────────────────── */
+// ─── Animații Ultra-Evidente la Scroll ──────────────────────────────────────
 
-// ─── glass / metal primitives ──────────────────────────────────────────────
+const superPunchyScroll: Variants = {
+  hidden: { opacity: 0, y: 90, scale: 0.88, filter: "blur(16px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      type: "spring",
+      stiffness: 140,
+      damping: 18,
+      mass: 0.9,
+    },
+  },
+};
 
-function CornerBracket({ className = "" }: { className?: string }) {
+const staggerSuperFast: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const cardPopAnim: Variants = {
+  hidden: { opacity: 0, y: 60, scale: 0.85, filter: "blur(12px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      type: "spring",
+      stiffness: 200,
+      damping: 16,
+    },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0, y: 50, rotate: -20 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotate: 0,
+    transition: {
+      type: "spring",
+      stiffness: 280,
+      damping: 12,
+      delay: customDelay,
+    },
+  }),
+};
+
+// ─── Background Logo Subtil ──────────────────────────────────────────────
+
+function ReznexBackgroundLogo() {
   return (
-    <svg viewBox="0 0 20 20" className={className} fill="none">
-      <path d="M1.5 8.5V1.5H8.5" stroke="#9BA0A8" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div 
+        className="absolute inset-0 opacity-[0.012]" 
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: '28px 28px'
+        }}
+      />
+
+      <motion.div
+        animate={{
+          rotate: [0, 360],
+          scale: [1, 1.06, 1],
+        }}
+        transition={{
+          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
+          scale: { duration: 14, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.015] grayscale mix-blend-multiply"
+      >
+        <Image
+          src="/vercel.svg"
+          alt="Reznex Logo Background"
+          fill
+          priority
+          className="object-contain"
+        />
+      </motion.div>
+
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/8 blur-[180px] rounded-full" />
+    </div>
   );
 }
 
-function GlassPanel({
+// ─── Componentă Badge Liquid Glass ─────────────────────────────────────────
+
+function ScatteredGlassBadge({
   children,
   className = "",
-  brackets = false,
+  variant = "lime",
+  rotateDeg = 0,
+  delay = 0,
+  floatDuration = 4,
 }: {
   children: React.ReactNode;
   className?: string;
-  brackets?: boolean;
+  variant?: "lime" | "pink" | "dark" | "glass";
+  rotateDeg?: number;
+  delay?: number;
+  floatDuration?: number;
 }) {
+  const bgStyles = {
+    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
+    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
+    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+  };
+
   return (
-    <div
-      className={`relative rounded-[20px] ${className}`}
-      style={{
-        background:
-          "linear-gradient(160deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.32) 100%)",
-        backdropFilter: "blur(16px) saturate(140%)",
-        WebkitBackdropFilter: "blur(16px) saturate(140%)",
-        border: "1px solid rgba(255,255,255,0.6)",
-        boxShadow:
-          "inset 0 1px 0 rgba(255,255,255,0.9), 0 24px 48px -28px rgba(21,22,26,0.28), 0 0 0 1px rgba(21,22,26,0.045)",
-      }}
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-10px" }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
     >
-      {brackets && (
-        <>
-          <CornerBracket className="absolute top-3 left-3 w-4 h-4" />
-          <CornerBracket className="absolute top-3 right-3 w-4 h-4 rotate-90" />
-          <CornerBracket className="absolute bottom-3 right-3 w-4 h-4 rotate-180" />
-          <CornerBracket className="absolute bottom-3 left-3 w-4 h-4 -rotate-90" />
-        </>
-      )}
-      {children}
-    </div>
-  );
-}
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#565A62] mb-4 uppercase tracking-[0.14em]"
-      style={{ fontFamily: "var(--font-mono)" }}
-    >
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#3E5C76" }} />
-      {children}
-    </p>
-  );
-}
-
-/** Icon housed like a component on a PCB — pins on top/bottom instead of a plain rounded box */
-function ChipBadge({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative w-11 h-11 mb-5">
-      <div className="absolute -top-1.5 left-2 w-[3px] h-2 bg-[#C7CBD1] rounded-[1px]" />
-      <div className="absolute -top-1.5 left-6 w-[3px] h-2 bg-[#C7CBD1] rounded-[1px]" />
-      <div className="absolute -bottom-1.5 left-2 w-[3px] h-2 bg-[#C7CBD1] rounded-[1px]" />
-      <div className="absolute -bottom-1.5 left-6 w-[3px] h-2 bg-[#C7CBD1] rounded-[1px]" />
-      <div className="w-11 h-11 rounded-[9px] bg-white border border-[#DDE0E4] flex items-center justify-center text-[#3E5C76] shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_1px_3px_rgba(21,22,26,0.06)]">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-// ─── Hero showcase panel ──────────────────────────────────────────────────
-
-function ShowcasePanel() {
-  return (
-    <GlassPanel brackets className="h-[480px] overflow-hidden px-6 py-6">
-      <div
-        className="pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden"
-        aria-hidden
-      >
-        <div className="absolute -inset-y-10 -left-1/2 w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-[sweep_3.2s_ease-in-out_1]" />
-      </div>
-
-      {/* project preview card */}
-      <div
-        className="absolute top-14 left-6 right-24 rounded-[16px] p-4"
-        style={{
-          background: "rgba(255,255,255,0.85)",
-          border: "1px solid #E4E6EA",
-          boxShadow: "0 16px 32px -20px rgba(21,22,26,0.22)",
+      <motion.div
+        animate={{
+          y: [0, -14, 0],
+          rotate: [rotateDeg, rotateDeg + 5, rotateDeg],
         }}
-      >
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-[11px] flex items-center justify-center flex-shrink-0" style={{ background: "#ECEDF1" }}>
-            <CircuitBoard size={18} style={{ color: "#565A62" }} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#15161A] leading-tight">Stație de lipit cu PID</p>
-            <p className="text-xs text-[#9BA0A8] mt-0.5 mb-2.5">de ionut_maker</p>
-            <div className="flex gap-1.5">
-              {["ESP32", "PID", "Display"].map((t) => (
-                <span
-                  key={t}
-                  className="px-2 py-0.5 text-[10.5px] font-medium rounded-full"
-                  style={{ background: "#F0F1F3", color: "#565A62" }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* categories preview card */}
-      <div
-        className="absolute bottom-16 left-10 right-6 rounded-[16px] p-4"
-        style={{
-          background: "rgba(255,255,255,0.85)",
-          border: "1px solid #E4E6EA",
-          boxShadow: "0 16px 32px -20px rgba(21,22,26,0.22)",
+        transition={{
+          duration: floatDuration,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: delay * 0.3,
         }}
-      >
-        <p className="text-[10px] font-semibold text-[#9BA0A8] uppercase tracking-wider mb-3" style={{ fontFamily: "var(--font-mono)" }}>
-          Categorii
-        </p>
-        <div className="grid grid-cols-4 gap-1.5">
-          {["ESP32", "Arduino", "STM32", "PCB", "Senzori", "IoT", "Robotică", "Pi"].map((c) => (
-            <div key={c} className="text-center py-1.5 rounded-[9px] text-[10.5px] font-medium text-[#3F4349]" style={{ background: "#F5F6F8" }}>
-              {c}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* article preview chip */}
-      <div
-        className="absolute top-32 right-5 w-36 rounded-[14px] p-3.5"
-        style={{
-          background: "rgba(255,255,255,0.9)",
-          border: "1px solid #E4E6EA",
-          boxShadow: "0 16px 32px -20px rgba(21,22,26,0.22)",
+        whileHover={{
+          scale: 1.15,
+          rotate: 0,
+          transition: { type: "spring", stiffness: 400, damping: 12 },
         }}
+        whileTap={{ scale: 0.9 }}
+        className={`px-4.5 py-2.5 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
       >
-        <BookOpen size={13} style={{ color: "#9BA0A8" }} className="mb-2.5" />
-        <p className="text-[11.5px] font-semibold text-[#2B2D31] leading-snug">Cum alegi un microcontroller</p>
-        <p className="text-[10px] text-[#9BA0A8] mt-2">Articol · 8 min</p>
-      </div>
-
-      {/* status pill */}
-      <div
-        className="absolute top-[54%] left-6 rounded-full px-3 py-1.5 flex items-center gap-2"
-        style={{ background: "rgba(255,255,255,0.9)", border: "1px solid #E4E6EA" }}
-      >
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#5FA37B" }} />
-        <span className="text-[11px] font-medium text-[#3F4349]">Proiect publicat</span>
-      </div>
-    </GlassPanel>
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
   );
 }
 
-// ─── Hero ───────────────────────────────────────────────────────────────
+// ─── Hero Section ─────────────────────────────────────────────────────────
 
 function Hero() {
   return (
-    <section className="pt-36 pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-14 items-center">
-          <div>
-            <Eyebrow>Platformă pentru makeri din România</Eyebrow>
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.1 }}
+      variants={superPunchyScroll}
+      className="pt-36 pb-20 px-4 sm:px-6 relative flex flex-col items-center text-center z-10"
+    >
+      <div className="max-w-4xl mx-auto relative z-10 flex flex-col items-center">
+        <motion.div
+          initial={{ opacity: 0, y: -30, scale: 0.8 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 220, damping: 15 }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff9e99]/15 backdrop-blur-md border border-[#ff9e99]/30 text-xs font-black text-rose-950 mb-8 shadow-sm hover:scale-105 transition-transform cursor-default"
+        >
+          <span className="px-2.5 py-0.5 rounded-full bg-[#ff9e99] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
+            GRATUIT & OPEN SOURCE
+          </span>
+          <span>Comunitatea Makerilor & Radioamatorilor</span>
+        </motion.div>
 
-            <h1
-              className="text-[46px] sm:text-6xl font-semibold tracking-tight text-[#15161A] leading-[1.08] mb-6"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Unde ideile makerilor
-              <br />
-              din România prind formă.
-            </h1>
+        <motion.h1
+          initial={{ opacity: 0, y: 40, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter text-zinc-950 leading-[1.05] mb-6"
+          style={{ fontFamily: "var(--font-sans)" }}
+        >
+          Unde ideile makerilor <br />
+          din România prind{" "}
+          <motion.span
+            whileHover={{ scale: 1.08, rotate: 2 }}
+            transition={{ type: "spring", stiffness: 350 }}
+            className="text-black bg-[#c8f044] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_10px_30px_rgba(200,240,68,0.5)] border border-[#b3ea13] cursor-pointer"
+          >
+            formă.
+          </motion.span>
+        </motion.h1>
 
-            <p className="text-[17px] text-[#676B73] leading-relaxed mb-8 max-w-[480px]">
-              Reznex e locul unde găsești proiecte reale de electronică și
-              programare — cu cod sursă, scheme și documentație completă.
-              Publică ce ai construit și învață din munca altora.
-            </p>
+        <motion.p
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed mb-10 max-w-2xl mx-auto tracking-tight"
+        >
+          Află problemele schemelor tale electronice, găsește grile ANCOM actualizate și descarcă cod sursă optimizat direct de la profesioniști.
+        </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3 mb-8">
-              <Link
-                href="/projects"
-                className="group relative inline-flex items-center gap-2 px-6 py-3 text-white text-sm font-medium rounded-[12px] overflow-hidden transition-transform duration-150 hover:-translate-y-0.5"
-                style={{
-                  background: "linear-gradient(135deg, #34363B 0%, #15161A 100%)",
-                  boxShadow: "0 14px 28px -14px rgba(21,22,26,0.55)",
-                }}
-              >
-                <span
-                  className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]"
-                />
-                <span className="relative">Explorează proiectele</span>
-                <ArrowRight size={15} className="relative transition-transform group-hover:translate-x-0.5" />
-              </Link>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.35 }}
+          className="flex flex-wrap items-center justify-center gap-4 mb-16"
+        >
+          <Link
+            href="/projects"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(200,240,68,0.4)] hover:scale-105 active:scale-95"
+          >
+            <span>Explorează Proiectele</span>
+            <ArrowRight size={18} className="stroke-[3]" />
+          </Link>
 
-              <Link
-                href="/despre"
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-[12px] transition-all duration-150 hover:-translate-y-0.5"
-                style={{
-                  background: "rgba(255,255,255,0.6)",
-                  backdropFilter: "blur(10px)",
-                  border: "1px solid #E4E6EA",
-                  color: "#3F4349",
-                }}
-              >
-                Despre Reznex
-              </Link>
-            </div>
+          <Link
+            href="/despre"
+            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm font-black text-zinc-900 bg-white/80 backdrop-blur-md border border-zinc-200/90 shadow-sm transition-all duration-300 hover:bg-zinc-50 hover:scale-105 active:scale-95"
+          >
+            Despre Reznex
+          </Link>
+        </motion.div>
 
-            <div
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px]"
-              style={{ background: "rgba(255,255,255,0.55)", border: "1px solid #E4E6EA", color: "#676B73" }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#3E5C76" }} />
-              Construit independent de un developer de 16 ani
-            </div>
-          </div>
+        {/* Card Radio cu BADGES PLUTITOARE */}
+        <div className="w-full max-w-4xl relative mt-4">
+          <ScatteredGlassBadge variant="lime" className="-top-8 -left-2 sm:-left-8" rotateDeg={-12} delay={0.2} floatDuration={4.2}>
+            <ShieldCheck size={16} /> Grile ANCOM 2026
+          </ScatteredGlassBadge>
 
-          <div className="hidden lg:block">
-            <ShowcasePanel />
-          </div>
-        </div>
-      </div>
+          <ScatteredGlassBadge variant="glass" className="-top-9 -right-2 sm:-right-6" rotateDeg={10} delay={0.45} floatDuration={3.8}>
+            <Calculator size={16} /> Calculatoare RF
+          </ScatteredGlassBadge>
 
-      <style jsx>{`
-        @keyframes sweep {
-          0% {
-            transform: translateX(-40%) rotate(12deg);
-            opacity: 0;
-          }
-          15% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateX(420%) rotate(12deg);
-            opacity: 0;
-          }
-        }
-      `}</style>
-    </section>
-  );
-}
+          <ScatteredGlassBadge variant="dark" className="-bottom-7 -left-3 sm:left-2" rotateDeg={7} delay={0.7} floatDuration={4.5}>
+            <Waves size={16} className="text-[#c8f044]" /> Undă Scurtă HF
+          </ScatteredGlassBadge>
 
-// ─── Radio & Radioamatorism Section ───────────────────────────────────────
+          <ScatteredGlassBadge variant="pink" className="-bottom-9 -right-3 sm:right-2" rotateDeg={-8} delay={0.95} floatDuration={4}>
+            <Zap size={16} /> Transmisii LoRa / APRS
+          </ScatteredGlassBadge>
 
-function RadioSection() {
-  const RADIO_FEATURES = [
-    {
-      Icon: ShieldCheck,
-      title: "Pregătire Examen ANCOM",
-      desc: "Simulări de grile, Cod Q, legislație radio și ghiduri pas cu pas pentru obținerea certificatului de radioamator.",
-    },
-    {
-      Icon: Calculator,
-      title: "Unelte & Calculatoare RF",
-      desc: "Calculator de antene (dipol, Yagi), hărți interactive cu repetoare VHF/UHF și proiecte cu RTL-SDR.",
-    },
-    {
-      Icon: Antenna,
-      title: "Proiecte Radio cu ESP32",
-      desc: "Receptoare, noduri APRS, transceivere LoRa și proiecte de telecomunicații digitale făcute de makeri.",
-    },
-  ];
+          <motion.div
+            whileHover={{ y: -6, scale: 1.01 }}
+            transition={{ type: "spring", stiffness: 220, damping: 18 }}
+            className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b]/95 backdrop-blur-3xl border border-zinc-800/90 text-white shadow-[0_25px_70px_rgba(0,0,0,0.35)] relative overflow-hidden text-left"
+          >
+            <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#c8f044]/15 blur-[110px] rounded-full pointer-events-none" />
 
-  return (
-    <section className="py-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <GlassPanel brackets className="p-8 sm:p-12 relative overflow-hidden">
-          {/* Fundal decorativ stil undă radio metalică */}
-          <div
-            className="pointer-events-none absolute -right-20 -top-20 w-96 h-96 rounded-full opacity-30"
-            style={{
-              background: "radial-gradient(circle, rgba(62,92,118,0.15) 0%, transparent 70%)",
-            }}
-          />
+            <div className="max-w-2xl mx-auto text-center flex flex-col items-center py-4 relative z-10">
+              <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] bg-black/80 border border-[#c8f044]/30 px-3.5 py-1.5 rounded-full mb-5 inline-block shadow-sm">
+                Ecosistem Radio & RF
+              </span>
 
-          <div className="grid lg:grid-cols-12 gap-10 items-center relative z-10">
-            {/* Partea stângă - Prezentare */}
-            <div className="lg:col-span-5">
-              <Eyebrow>Ecosistem Radio & RF</Eyebrow>
-
-              <h2
-                className="text-3xl sm:text-[38px] font-semibold text-[#15161A] tracking-tight leading-[1.15] mb-5"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Reznex este acum și casă pentru radioamatori.
+              <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight">
+                Reznex este acum și casă pentru Radioamatori.
               </h2>
 
-              <p className="text-[15px] text-[#676B73] leading-relaxed mb-8">
-                Am extins Reznex dincolo de microcontrolere. Am construit un hub dedicat pasionaților de unde scurte, RF, RTL-SDR și celor care vor să obțină licența ANCOM.
+              <p className="text-zinc-400 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+                Toate resursele necesare pentru emisie-recepție, unde scurte, echipamente și pregătire completă pentru examenul ANCOM.
               </p>
 
-              {/* Liquid Glass Button */}
               <Link
                 href="/radio"
-                className="group relative inline-flex items-center gap-3 px-7 py-3.5 rounded-[14px] text-sm font-semibold text-[#15161A] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(240,243,246,0.6) 100%)",
-                  backdropFilter: "blur(20px) saturate(190%)",
-                  WebkitBackdropFilter: "blur(20px) saturate(190%)",
-                  border: "1px solid rgba(255, 255, 255, 0.9)",
-                  boxShadow:
-                    "0 8px 32px 0 rgba(62, 92, 118, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 2px 0 rgba(21, 22, 26, 0.08)",
-                }}
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95"
               >
-                <div className="w-8 h-8 rounded-full bg-white/80 border border-white flex items-center justify-center text-[#3E5C76] shadow-sm transition-transform duration-300 group-hover:rotate-12">
-                  <Radio size={16} />
-                </div>
-                <span>Explorează Secțiunea Radio</span>
-                <ArrowRight size={16} className="text-[#3E5C76] transition-transform duration-200 group-hover:translate-x-1" />
+                <Radio size={18} />
+                <span>Accesează Secțiunea Radio</span>
+                <ArrowRight size={16} className="stroke-[3]" />
               </Link>
             </div>
-
-            {/* Partea dreaptă - Grid cu funcționalități */}
-            <div className="lg:col-span-7 grid sm:grid-cols-3 gap-4">
-              {RADIO_FEATURES.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-[16px] p-5 transition-all duration-200 hover:-translate-y-1"
-                  style={{
-                    background: "rgba(255, 255, 255, 0.65)",
-                    border: "1px solid rgba(228, 230, 234, 0.8)",
-                    boxShadow: "0 10px 25px -15px rgba(21,22,26,0.08)",
-                  }}
-                >
-                  <div
-                    className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-4 text-[#3E5C76]"
-                    style={{ background: "#ECEDF1" }}
-                  >
-                    <item.Icon size={18} />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#15161A] mb-2 leading-snug">{item.title}</h3>
-                  <p className="text-xs text-[#676B73] leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </GlassPanel>
+          </motion.div>
+        </div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
-// ─── Features ("De ce Reznex") ─────────────────────────────────────────────
+// ─── Bento Grid Section (Refăcută cu Butoane & Carduri Plutitoare) ───────
 
-type Feature = { Icon: React.ElementType; title: string; desc: string };
+function BentoSection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={superPunchyScroll}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-5xl mx-auto relative">
+        {/* Carduri plutitoare exterioare pentru Bento Grid */}
+        <ScatteredGlassBadge variant="lime" className="-top-6 -left-3 sm:-left-6" rotateDeg={-9} delay={0.1}>
+          <Cpu size={15} /> Microcontrollere
+        </ScatteredGlassBadge>
 
-const FEATURES: Feature[] = [
-  {
-    Icon: FolderOpen,
-    title: "Proiecte reale",
-    desc: "Publicate de makeri din România, cu cod sursă, scheme și documentație completă.",
-  },
-  {
-    Icon: Wrench,
-    title: "Publici ce ai construit",
-    desc: "Titlu, descriere, taguri și fișiere. Fără birocrație, fără aprobare de algoritm.",
-  },
-  {
-    Icon: BookOpen,
-    title: "Articole și tutoriale",
-    desc: "Ghiduri tehnice scrise pentru cei care vor să înțeleagă, nu doar să copieze.",
-  },
-  {
-    Icon: Layers,
-    title: "Bibliotecă pe categorii",
-    desc: "ESP32, Arduino, STM32, PCB, senzori, IoT, robotică — organizat și ușor de găsit.",
-  },
-  {
-    Icon: CircuitBoard,
-    title: "Resurse pentru embedded",
-    desc: "Librării, tool-uri, pinout-uri și resurse recomandate pentru fiecare platformă.",
-  },
-  {
-    Icon: Users,
-    title: "Comunitate activă",
-    desc: "Oameni gata să te ajute când te blochezi la un proiect.",
-  },
+        <ScatteredGlassBadge variant="pink" className="-top-7 -right-3 sm:-right-6" rotateDeg={11} delay={0.3}>
+          <FileCode size={15} /> Cod C++ / Arduino
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge variant="glass" className="-bottom-6 -left-3 sm:left-4" rotateDeg={6} delay={0.5}>
+          <Layers3 size={15} /> Gerber & KiCad
+        </ScatteredGlassBadge>
+
+        <div className="grid md:grid-cols-2 gap-6 relative z-10">
+          {/* Card 1 - Dark Glass cu Buton Standard */}
+          <motion.div
+            whileHover={{ y: -8, scale: 1.015 }}
+            transition={{ type: "spring", stiffness: 250, damping: 16 }}
+            className="p-8 sm:p-10 rounded-3xl bg-[#18181b] text-white flex flex-col justify-between border border-zinc-800 relative overflow-hidden shadow-2xl min-h-[320px]"
+          >
+            <div className="absolute top-0 right-0 w-52 h-52 bg-[#c8f044]/15 blur-[90px] rounded-full pointer-events-none" />
+
+            <div>
+              <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] mb-3 block">
+                #1 Nișă Electronics & RF
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-4 leading-tight">
+                Cele mai populare resurse în RO.
+              </h3>
+              <p className="text-zinc-400 text-xs sm:text-sm font-semibold leading-relaxed">
+                Biblioteca completă de librării, scheme de circuite și ghiduri de optimizare.
+              </p>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-zinc-800/80">
+              <Link
+                href="/resurse"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95"
+              >
+                <span>Vezi Toate Resursele</span>
+                <ArrowUpRight size={18} className="stroke-[3]" />
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Card 2 - White Liquid Glass cu Badges & Buton */}
+          <motion.div
+            whileHover={{ y: -8, scale: 1.015 }}
+            transition={{ type: "spring", stiffness: 250, damping: 16 }}
+            className="p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 flex flex-col justify-between shadow-[0_20px_50px_rgba(0,0,0,0.05)] min-h-[320px]"
+          >
+            <div>
+              <span className="text-xs font-black uppercase tracking-widest text-rose-500 mb-3 block">
+                Proiecte Verificate
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
+                Visual & Hardware Engineering
+              </h3>
+              <p className="text-zinc-600 text-xs sm:text-sm font-semibold leading-relaxed mb-4">
+                Scheme electrice testate pe bancul de lucru, gata de producție și optimizate.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-black text-white text-[11px] font-black shadow-sm">
+                  100% Open Source
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#c8f044] text-black text-[11px] font-black shadow-sm">
+                  ANCOM Ready
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-zinc-200/80">
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-black text-zinc-900 bg-zinc-100 hover:bg-zinc-200 backdrop-blur-md border border-zinc-300 shadow-sm transition-all duration-300 hover:scale-105 active:scale-95"
+              >
+                <span>Explorează Schematica</span>
+                <ArrowRight size={16} className="stroke-[2.5]" />
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+
+// ─── Features Grid Section ────────────────────────────────────────────────
+
+const FEATURES = [
+  { Icon: FolderOpen, title: "Proiecte reale", desc: "Publicate de makeri din România, cu cod sursă, scheme și documentație completă." },
+  { Icon: Wrench, title: "Publici simplu", desc: "Încarcă proiectul tău în câteva minute. Fără aprobări inutile." },
+  { Icon: BookOpen, title: "Tutoriale pas cu pas", desc: "Ghiduri tehnice scrise pentru a învăța concepte reale de inginerie." },
+  { Icon: Layers, title: "Categorii curate", desc: "ESP32, Arduino, STM32, PCB Design, Senzori și Robotică." },
+  { Icon: CircuitBoard, title: "Resurse Hardware", desc: "Pinout-uri, biblioteci testate și recomandări de componente." },
+  { Icon: Users, title: "Comunitate Directă", desc: "Schimb de experiență și suport tehnic în comunitatea Discord." },
 ];
 
 function FeaturesSection() {
   return (
-    <section className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-14 max-w-xl">
-          <Eyebrow>Ce este Reznex</Eyebrow>
-          <h2
-            className="text-3xl sm:text-[38px] font-semibold text-[#15161A] tracking-tight leading-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Tot ce are nevoie un maker, într-un singur loc
-          </h2>
-        </div>
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.1 }}
+      variants={superPunchyScroll}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
+        <motion.span
+          whileHover={{ rotate: 4, scale: 1.05 }}
+          className="text-xs font-black uppercase tracking-widest text-[#c8f044] bg-black px-4 py-1.5 rounded-full mb-4 shadow-sm inline-flex items-center gap-1.5 cursor-default"
+        >
+          <Sparkles size={14} /> Ce oferim
+        </motion.span>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h2
+          className="text-3xl sm:text-4xl font-black text-zinc-950 tracking-tighter mb-12 max-w-2xl"
+          style={{ fontFamily: "var(--font-sans)" }}
+        >
+          Tot ce ai nevoie pentru proiectul tău
+        </h2>
+
+        <motion.div
+          variants={staggerSuperFast}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full text-left"
+        >
           {FEATURES.map((f) => (
-            <GlassPanel
+            <motion.div
               key={f.title}
-              className="p-6 transition-all duration-200 hover:-translate-y-1"
-            >
-              <ChipBadge>
-                <f.Icon size={18} />
-              </ChipBadge>
-              <h3 className="text-[15px] font-semibold text-[#15161A] mb-2">{f.title}</h3>
-              <p className="text-[13.5px] text-[#676B73] leading-relaxed">{f.desc}</p>
-            </GlassPanel>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Bibliotecă (categories) ────────────────────────────────────────────
-
-type Category = { name: string; desc: string; Icon: React.ElementType };
-
-const CATEGORIES: Category[] = [
-  { name: "ESP32", desc: "WiFi & bluetooth dual-core", Icon: CircuitBoard },
-  { name: "Arduino", desc: "Prototipare rapidă", Icon: Layers },
-  { name: "STM32", desc: "ARM Cortex-M performant", Icon: CircuitBoard },
-  { name: "Senzori", desc: "Temperatură, umiditate, distanță", Icon: Layers },
-  { name: "PCB Design", desc: "KiCad, EasyEDA, Altium", Icon: CircuitBoard },
-  { name: "IoT", desc: "Conectivitate & automatizare", Icon: Layers },
-  { name: "Raspberry Pi", desc: "Linux single-board", Icon: CircuitBoard },
-  { name: "Robotică", desc: "Servo, stepper, CNC", Icon: Layers },
-];
-
-function LibrarySection() {
-  return (
-    <section className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-12">
-          <Eyebrow>Bibliotecă</Eyebrow>
-          <h2
-            className="text-3xl sm:text-[38px] font-semibold text-[#15161A] tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Explorează după categorie
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {CATEGORIES.map((c) => (
-            <Link key={c.name} href="/projects" className="block">
-              <GlassPanel className="p-5 h-full transition-all duration-200 hover:-translate-y-1 group">
-                <div
-                  className="w-10 h-10 rounded-[11px] flex items-center justify-center mb-4 text-[#565A62] transition-colors duration-200"
-                  style={{ background: "#ECEDF1" }}
-                >
-                  <c.Icon size={17} />
-                </div>
-                <p className="text-sm font-semibold text-[#15161A] mb-1">{c.name}</p>
-                <p className="text-xs text-[#9BA0A8] leading-snug">{c.desc}</p>
-              </GlassPanel>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Articole ─────────────────────────────────────────────────────────────
-
-type Article = { id: string; tag: string; title: string; desc: string; time: string };
-
-const ARTICLES: Article[] = [
-  {
-    id: "choose-microcontroller",
-    tag: "Hardware & IoT",
-    title: "Cum alegi microcontrolerul potrivit pentru proiectul tău în 2026",
-    desc: "Un ghid decizional de la arhitecturi pe 8 biți până la nuclee ARM moderne, despre consum, pini și periferice.",
-    time: "5 min",
-  },
-  {
-    id: "breadboard-to-pcb",
-    tag: "Electronică",
-    title: "De la breadboard la PCB: reguli de aur în designul circuitelor",
-    desc: "Cum transformi un prototip de pe breadboard într-un PCB profesional, fără trasee subțiri sau erori de fabrică.",
-    time: "3 min",
-  },
-  {
-    id: "esp32-vs-raspberrypi",
-    tag: "Embedded",
-    title: "ESP32 vs Raspberry Pi: ce alegi pentru ecosistemul tău?",
-    desc: "Diferența dintre calculatoarele pe un singur cip și microcontrolerele embedded, în contextul actual.",
-    time: "4 min",
-  },
-];
-
-function ArticlesSection() {
-  return (
-    <section className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
-          <div>
-            <Eyebrow>Articole</Eyebrow>
-            <h2
-              className="text-3xl sm:text-[38px] font-semibold text-[#15161A] tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Ultimele articole
-            </h2>
-          </div>
-          <Link href="/articole" className="hidden sm:flex items-center gap-1.5 text-sm text-[#9BA0A8] hover:text-[#15161A] transition-colors">
-            Toate articolele
-          </Link>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {ARTICLES.map((a) => (
-            <Link key={a.id} href="/articole" className="block group">
-              <GlassPanel className="p-6 h-full transition-all duration-200 group-hover:-translate-y-1">
-                <span
-                  className="inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full mb-4"
-                  style={{ background: "#ECEDF1", color: "#565A62" }}
-                >
-                  {a.tag}
-                </span>
-                <h3 className="text-sm font-semibold text-[#15161A] leading-snug mb-3">{a.title}</h3>
-                <p className="text-xs text-[#9BA0A8] leading-relaxed mb-6">{a.desc}</p>
-                <div className="flex items-center justify-between text-xs text-[#9BA0A8]">
-                  <span>{a.time} de citit</span>
-                </div>
-              </GlassPanel>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Comunitate (Discord) ───────────────────────────────────────────────
-
-function DiscordSection() {
-  return (
-    <section className="py-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <GlassPanel brackets className="px-8 py-14">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-10 max-w-5xl mx-auto">
-            <div className="max-w-xl">
-              <Eyebrow>Comunitate</Eyebrow>
-              <h2
-                className="text-2xl sm:text-[30px] font-semibold text-[#15161A] tracking-tight leading-snug mb-3"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Makerii din România se strâng pe Discord
-              </h2>
-              <p className="text-[14.5px] text-[#676B73] leading-relaxed">
-                Întreabă, împărtășește o schemă la care te-ai blocat sau scrie
-                cod alături de alți makeri, la orice oră.
-              </p>
-            </div>
-
-            <a
-              href="https://discord.gg/Uq762at3Sb"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative w-full md:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-[12px] px-6 py-3.5 text-sm font-semibold text-white overflow-hidden transition-transform duration-150 hover:-translate-y-0.5"
-              style={{
-                background: "linear-gradient(135deg, #34363B 0%, #15161A 100%)",
-                boxShadow: "0 14px 28px -14px rgba(21,22,26,0.5)",
+              variants={cardPopAnim}
+              whileHover={{
+                y: -8,
+                scale: 1.03,
+                transition: { type: "spring", stiffness: 350, damping: 14 },
               }}
+              className="p-6 sm:p-7 rounded-3xl bg-white/85 backdrop-blur-xl border border-zinc-200/90 shadow-[0_10px_35px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-zinc-300 transition-colors duration-300 relative overflow-hidden"
             >
-              <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]" />
-              <span className="relative">Intră pe server</span>
-              <ArrowRight size={14} className="relative transition-transform group-hover:translate-x-0.5" />
-            </a>
-          </div>
-        </GlassPanel>
+              <div className="w-12 h-12 rounded-2xl bg-[#c8f044] text-black font-extrabold flex items-center justify-center mb-4 shadow-sm">
+                <f.Icon size={22} />
+              </div>
+              <h3 className="text-base font-black text-zinc-950 mb-1.5 tracking-tight">{f.title}</h3>
+              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">{f.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
-// ─── CTA ───────────────────────────────────────────────────────────────────
-
-function CTASection() {
-  return (
-    <section className="py-20 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        <GlassPanel brackets className="px-8 py-16 text-center">
-          <h2
-            className="text-3xl font-semibold text-[#15161A] tracking-tight leading-tight mb-4"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Ai construit ceva interesant?
-          </h2>
-          <p className="text-[#676B73] text-sm leading-relaxed mb-8 max-w-md mx-auto">
-            Publică primul tău proiect pe Reznex și contribuie la platforma
-            makerilor din România.
-          </p>
-          <Link
-            href="/projects"
-            className="group relative inline-flex items-center gap-2 px-6 py-3 text-white text-sm font-semibold rounded-[12px] overflow-hidden transition-transform duration-150 hover:-translate-y-0.5"
-            style={{
-              background: "linear-gradient(135deg, #34363B 0%, #15161A 100%)",
-              boxShadow: "0 14px 28px -14px rgba(21,22,26,0.5)",
-            }}
-          >
-            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]" />
-            <span className="relative">Publică un proiect</span>
-            <ArrowRight size={15} className="relative transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </GlassPanel>
-      </div>
-    </section>
-  );
-}
-
-// ─── App ────────────────────────────────────────────────────────────────
+// ─── Main App Component ───────────────────────────────────────────────────
 
 export default function App() {
   return (
     <div
-      className={`${display.variable} ${mono.variable} min-h-screen`}
-      style={{
-        background: "linear-gradient(180deg, #F6F7F9 0%, #F1F2F5 100%)",
-        backgroundImage:
-          "linear-gradient(180deg, #F6F7F9 0%, #F1F2F5 100%), repeating-linear-gradient(112deg, rgba(21,22,26,0.014) 0px, rgba(21,22,26,0.014) 1px, transparent 1px, transparent 3px)",
-      }}
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}
     >
+      <ReznexBackgroundLogo />
+
       <Navbar />
-      <main>
+      <main className="relative z-10 overflow-hidden">
         <Hero />
-        <RadioSection />
+        <BentoSection />
         <FeaturesSection />
-        <LibrarySection />
-        <ArticlesSection />
-        <DiscordSection />
-        <CTASection />
       </main>
       <Footer />
       <DiscordModal />

@@ -9,10 +9,10 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, UserPlus, User, Home,
   FolderCode, GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
-  BookOpen, CpuIcon, GitCompare, Radio
+  BookOpen, CpuIcon, GitCompare, Radio, Sparkles
 } from "lucide-react";
 
-// Navigația pentru Desktop (s-au scos Dicționar și Comparație, s-a adăugat Radio)
+// Navigația pentru Desktop
 const DESKTOP_NAV_LINKS = [
   { name: "Acasă", href: "/", icon: Home },
   { name: "Proiecte", href: "/projects", icon: FolderCode },
@@ -23,7 +23,7 @@ const DESKTOP_NAV_LINKS = [
   { name: "Contact", href: "/contact", icon: PhoneCall },
 ];
 
-// Navigația pentru Mobil (păstrează tot + s-a adăugat Radio)
+// Navigația pentru Mobil
 const MOBILE_NAV_LINKS = [
   { name: "Acasă", href: "/", icon: Home },
   { name: "Proiecte", href: "/projects", icon: FolderCode },
@@ -56,13 +56,13 @@ function Avatar({
 }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-950 text-white shadow-[0_2px_8px_rgba(0,0,0,0.15)] border border-white/20 transition-transform duration-200 hover:scale-105 ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-950 text-white shadow-sm border border-zinc-800 transition-transform duration-200 hover:scale-105 ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {avatarUrl ? (
         <img src={avatarUrl} alt={label || "Avatar"} className="h-full w-full object-cover" />
       ) : (
-        <span className="font-bold tracking-wider">{getInitial(label)}</span>
+        <span className="font-black text-[#c8f044] tracking-wider">{getInitial(label)}</span>
       )}
     </span>
   );
@@ -170,39 +170,31 @@ export default function Navbar() {
 
   return (
     <>
-      {/* 1. Bara de navigare principală */}
+      {/* 1. Bara de navigare principală cu Liquid Glass */}
       <nav
         className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
           scrolled
-            ? "bg-white/85 backdrop-blur-md border-b border-slate-200/50 shadow-[0_4px_20px_rgba(0,0,0,0.03)] py-2"
-            : "bg-white border-b border-slate-100 py-3"
+            ? "bg-white/75 backdrop-blur-2xl border-b border-zinc-200/60 shadow-[0_8px_30px_rgba(0,0,0,0.04)] py-2.5"
+            : "bg-white/90 backdrop-blur-xl border-b border-zinc-100 py-3.5"
         }`}
       >
-        {scrolled && (
-          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-slate-200 to-transparent opacity-80" />
-        )}
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
+          <div className="flex items-center justify-between h-12">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center justify-center h-16 w-28 sm:w-32 transition-transform hover:scale-105">
+            <Link href="/" className="flex items-center gap-2 group transition-transform duration-300 hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="Reznex"
                 width={175}
                 height={170}
                 priority
-                className="h-28 w-auto object-contain"
-                style={{
-                  mixBlendMode: "multiply",
-                  flexShrink: 0,
-                }}
+                className="h-24 w-auto object-contain mix-blend-multiply"
               />
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1 bg-slate-100/60 backdrop-blur-sm p-1.5 rounded-2xl border border-slate-200/60">
+            {/* Desktop Nav - Capsule Glass */}
+            <div className="hidden lg:flex items-center gap-1 bg-white/80 backdrop-blur-xl p-1.5 rounded-full border border-zinc-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
               {DESKTOP_NAV_LINKS.map((link) => {
                 const active = isActive(link.href);
                 return (
@@ -210,10 +202,10 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative px-3.5 py-2 text-xs font-bold tracking-wide rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950/20 ${
+                    className={`relative px-4 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 focus-visible:outline-none ${
                       active
-                        ? "bg-white text-slate-950 shadow-[0_2px_10px_rgba(0,0,0,0.06)] border border-slate-200/40"
-                        : "text-slate-600 hover:text-slate-950 hover:bg-white/60"
+                        ? "bg-zinc-950 text-white shadow-md"
+                        : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
                     }`}
                   >
                     {link.name}
@@ -228,16 +220,16 @@ export default function Navbar() {
                 <>
                   <Link
                     href="/login"
-                    className="px-4 py-2 text-xs font-bold tracking-wide text-slate-600 hover:text-slate-950 rounded-xl transition-colors"
+                    className="px-4 py-2 text-xs font-extrabold text-zinc-700 hover:text-zinc-950 rounded-full transition-colors"
                   >
                     Autentificare
                   </Link>
 
                   <Link
                     href="/register"
-                    className="inline-flex items-center gap-1.5 px-4.5 py-2 text-xs font-bold tracking-wide bg-slate-950 text-white rounded-xl hover:bg-slate-800 shadow-sm transition-all hover:shadow hover:-translate-y-0.5 active:translate-y-0"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black bg-[#c8f044] hover:bg-[#b5db30] text-black rounded-full shadow-[0_8px_20px_rgba(200,240,68,0.35)] transition-all hover:scale-105 active:scale-95 border border-[#b3ea13]"
                   >
-                    <UserPlus className="h-3.5 w-3.5" />
+                    <UserPlus className="h-3.5 w-3.5 stroke-[2.5]" />
                     Înregistrare
                   </Link>
                 </>
@@ -247,53 +239,54 @@ export default function Navbar() {
                     onClick={() => setMenuOpen((v) => !v)}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl border border-slate-200/60 bg-slate-50/50 hover:bg-white hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950/20"
+                    className="flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 backdrop-blur-xl hover:bg-white hover:border-zinc-300 hover:shadow-md transition-all focus-visible:outline-none"
                   >
-                    <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={32} className="ring-2 ring-white/80" />
-                    <span className="max-w-[110px] truncate text-xs font-bold text-slate-700">
+                    <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={30} className="ring-2 ring-[#c8f044]" />
+                    <span className="max-w-[110px] truncate text-xs font-black text-zinc-900">
                       {displayName}
                     </span>
                     <ChevronDown
-                      className={`h-3 w-3 text-slate-400 transition-transform duration-300 ${
-                        menuOpen ? "rotate-180" : ""
+                      className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 ${
+                        menuOpen ? "rotate-180 text-zinc-950" : ""
                       }`}
                     />
                   </button>
 
-                  {/* Desktop Dropdown */}
+                  {/* Desktop Dropdown Glass */}
                   <div
                     role="menu"
-                    className={`absolute right-0 mt-2.5 w-60 origin-top-right rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-xl p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all duration-200 ease-out ${
+                    className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-zinc-200/90 bg-white/90 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out ${
                       menuOpen
                         ? "opacity-100 scale-100 translate-y-0"
-                        : "pointer-events-none opacity-0 scale-95 -translate-y-1"
+                        : "pointer-events-none opacity-0 scale-95 -translate-y-2"
                     }`}
                   >
-                    <div className="flex items-center gap-3 px-3 py-3 border-b border-slate-100/80">
-                      <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={36} />
+                    <div className="flex items-center gap-3 p-3 bg-zinc-50 rounded-2xl border border-zinc-100 mb-1">
+                      <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={38} className="ring-2 ring-[#c8f044]" />
                       <div className="min-w-0">
-                        <span className="inline-block px-1.5 py-0.5 rounded-md bg-slate-100 text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                          Membru Reznex
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black uppercase tracking-wider mb-0.5">
+                          <Sparkles size={10} /> Membru
                         </span>
-                        <p className="truncate text-xs font-extrabold text-slate-900">{displayName}</p>
+                        <p className="truncate text-xs font-black text-zinc-950">{displayName}</p>
                       </div>
                     </div>
-                    <div className="space-y-0.5 pt-1.5">
+
+                    <div className="space-y-0.5">
                       <Link
                         href="/account"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-slate-700 rounded-xl hover:bg-slate-50 hover:text-slate-950 transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-700 rounded-2xl hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                       >
-                        <User className="h-4 w-4 text-slate-400" />
+                        <User className="h-4 w-4 text-zinc-400" />
                         Contul meu
                       </Link>
                       <button
                         onClick={handleLogout}
                         role="menuitem"
-                        className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-red-600 rounded-xl hover:bg-red-50 transition-colors"
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-rose-600 rounded-2xl hover:bg-rose-50 transition-colors"
                       >
-                        <LogOut className="h-4 w-4 text-red-400" />
+                        <LogOut className="h-4 w-4 text-rose-500" />
                         Deconectare
                       </button>
                     </div>
@@ -303,51 +296,53 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Actions Header */}
-            <div className="flex items-center gap-2.5 lg:hidden">
+            <div className="flex items-center gap-2 lg:hidden">
               {user && (
                 <Link href="/account" aria-label="Contul meu" className="active:scale-90 transition-transform">
-                  <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={36} className="ring-2 ring-white shadow-sm" />
+                  <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={34} className="ring-2 ring-[#c8f044]" />
                 </Link>
               )}
               <button
                 onClick={() => setOpen(!open)}
-                className="flex p-2 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-2xl transition-all border border-transparent active:border-slate-200"
+                className="flex p-2 text-zinc-800 hover:bg-zinc-100 rounded-full transition-all active:scale-95 border border-zinc-200/80 bg-white/80"
                 aria-label={open ? "Închide meniul" : "Deschide meniul"}
                 aria-expanded={open}
               >
-                {open ? <X size={22} /> : <Menu size={22} />}
+                {open ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* 2. MENIUL DE MOBIL */}
+      {/* 2. MENIUL DE MOBIL - Liquid Drawer */}
       <div className={`lg:hidden fixed inset-0 transition-all duration-300 ${open ? "z-[999999] visible" : "z-[-1] invisible"}`}>
         
         {/* Backdrop blurat */}
         <div
           onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-slate-950/40 backdrop-blur-md transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-zinc-950/40 backdrop-blur-xl transition-opacity duration-300 ${
             open ? "opacity-100" : "opacity-0"
           }`}
         />
 
-        {/* Drawer din dreapta */}
+        {/* Drawer Glass */}
         <div
-          className={`absolute top-0 right-0 h-full w-[88%] max-w-sm bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+          className={`absolute top-0 right-0 h-full w-[88%] max-w-sm bg-white/95 backdrop-blur-2xl border-l border-zinc-200/80 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
           role="dialog"
           aria-modal="true"
         >
-          {/* Header */}
-          <div className="px-6 pt-6 pb-5 border-b border-slate-100">
+          {/* Header Drawer */}
+          <div className="px-6 pt-6 pb-5 border-b border-zinc-100">
             <div className="flex items-center justify-between mb-5">
-              <span className="text-lg font-black tracking-tight text-slate-950">REZNEX</span>
+              <span className="text-lg font-black tracking-tighter text-zinc-950 flex items-center gap-1.5">
+                REZNEX <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
+              </span>
               <button
                 onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
                 aria-label="Închide"
               >
                 <X size={20} />
@@ -355,37 +350,39 @@ export default function Navbar() {
             </div>
 
             {user ? (
-              <div className="relative rounded-2xl p-3.5 bg-slate-50 border border-slate-200/50 shadow-sm overflow-hidden">
-                <div className="flex items-center gap-3">
-                  <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={42} className="ring-2 ring-white" />
+              <div className="rounded-3xl p-4 bg-zinc-900 text-white shadow-xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#c8f044]/20 blur-2xl rounded-full pointer-events-none" />
+                <div className="flex items-center gap-3 relative z-10">
+                  <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={42} className="ring-2 ring-[#c8f044]" />
                   <div className="min-w-0 flex-1">
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-slate-200/75 text-[9px] font-extrabold text-slate-600 uppercase tracking-wider mb-0.5">
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black uppercase tracking-wider mb-0.5">
                       Membru Comunitate
                     </span>
-                    <h4 className="truncate text-xs font-black text-slate-950">{displayName}</h4>
+                    <h4 className="truncate text-xs font-black text-white">{displayName}</h4>
                   </div>
                 </div>
                 
                 <Link
                   href="/account"
                   onClick={() => setOpen(false)}
-                  className="mt-3 flex items-center justify-between w-full px-3 py-2 bg-white rounded-xl border border-slate-200/60 text-xs font-bold text-slate-700 hover:text-slate-950 transition-colors"
+                  className="mt-3.5 flex items-center justify-between w-full px-3.5 py-2.5 bg-zinc-800 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-xs font-extrabold text-white transition-colors relative z-10"
                 >
                   <span className="flex items-center gap-2">
-                    <User className="h-3.5 w-3.5 text-slate-400" />
+                    <User className="h-3.5 w-3.5 text-[#c8f044]" />
                     Profilul meu
                   </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
                 </Link>
               </div>
             ) : (
-              <div className="rounded-2xl p-4 bg-slate-950 text-white shadow-md text-center">
-                <h4 className="text-sm font-bold mb-1">Alătură-te comunității Reznex</h4>
-                <p className="text-[11px] text-slate-300 mb-3">Accesează proiecte și resurse exclusiviste.</p>
+              <div className="rounded-3xl p-5 bg-zinc-950 text-white shadow-xl text-center relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#c8f044]/20 blur-2xl rounded-full pointer-events-none" />
+                <h4 className="text-sm font-black mb-1 relative z-10">Alătură-te Reznex</h4>
+                <p className="text-[11px] text-zinc-400 font-semibold mb-4 relative z-10">Proiecte, scheme și comunitate Maker.</p>
                 <Link
                   href="/register"
                   onClick={() => setOpen(false)}
-                  className="inline-flex w-full items-center justify-center py-2.5 rounded-xl bg-white text-slate-950 text-xs font-extrabold hover:bg-slate-100 transition-colors"
+                  className="inline-flex w-full items-center justify-center py-3 rounded-full bg-[#c8f044] text-black text-xs font-black hover:bg-[#b5db30] transition-colors relative z-10 shadow-[0_8px_20px_rgba(200,240,68,0.3)]"
                 >
                   Creează un cont gratuit
                 </Link>
@@ -393,10 +390,10 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Link-uri navigare mobil */}
+          {/* Link-uri Mobil */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-            <p className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Navigare
+            <p className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-zinc-400">
+              Meniu Navigare
             </p>
             {MOBILE_NAV_LINKS.map((link) => {
               const Icon = link.icon;
@@ -407,37 +404,37 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-between px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all ${
+                  className={`flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl transition-all ${
                     active
-                      ? "bg-slate-950 text-white shadow-md"
-                      : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
+                      ? "bg-zinc-950 text-[#c8f044] shadow-md"
+                      : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className={`h-4 w-4 ${active ? "text-white" : "text-slate-400"}`} />
+                    <Icon className={`h-4 w-4 ${active ? "text-[#c8f044]" : "text-zinc-400"}`} />
                     {link.name}
                   </span>
-                  <ChevronRight className={`h-3.5 w-3.5 ${active ? "text-white/50" : "text-slate-300"}`} />
+                  <ChevronRight className={`h-3.5 w-3.5 ${active ? "text-[#c8f044]" : "text-zinc-300"}`} />
                 </Link>
               );
             })}
           </div>
 
-          {/* Footer Mobil */}
-          <div className="px-5 pb-6 pt-4 border-t border-slate-100 bg-slate-50/50">
+          {/* Footer Drawer */}
+          <div className="px-5 pb-6 pt-4 border-t border-zinc-100 bg-zinc-50/50">
             {!user ? (
               <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-bold text-slate-700 border border-slate-200 rounded-xl hover:bg-white transition-colors bg-white shadow-sm"
+                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-extrabold text-zinc-900 border border-zinc-200 rounded-full hover:bg-white transition-colors bg-white shadow-sm"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-bold bg-slate-950 text-white rounded-xl hover:bg-slate-800 transition-colors shadow-sm"
+                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-black bg-[#c8f044] text-black rounded-full hover:bg-[#b5db30] transition-colors shadow-sm"
                 >
                   Sign Up
                 </Link>
@@ -445,7 +442,7 @@ export default function Navbar() {
             ) : (
               <button
                 onClick={handleLogout}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100/50 rounded-xl transition-colors border border-red-100/30"
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100/60 rounded-2xl transition-colors border border-rose-100"
               >
                 <LogOut className="h-4 w-4" />
                 Deconectare
@@ -455,7 +452,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Spacer fluid */}
+      {/* Spacer fluid adaptat */}
       <div className="h-[68px]" />
     </>
   );
