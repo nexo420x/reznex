@@ -25,14 +25,13 @@ interface Message {
   content: string;
 }
 
-// Secvența de animații și texte dinamice pentru timpul de așteptare
 const THINKING_STEPS: Array<{
   state: "working" | "searching" | "solving" | "weaving" | "shaping";
   text: string;
 }> = [
-  { state: "working", text: "RezAI procesează cererea..." },
+  { state: "working", text: "RezAI procesează întrebarea..." },
   { state: "searching", text: "Caută în documentație..." },
-  { state: "solving", text: "Analizează..." },
+  { state: "solving", text: "Analizează circuitele și codul..." },
   { state: "weaving", text: "Formulează răspunsul..." },
 ];
 
@@ -52,17 +51,17 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-md">
+    <div className="my-3 block w-full max-w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-md">
       <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-3.5 py-1.5 text-[11px] text-slate-300">
-        <div className="flex items-center gap-1.5 font-mono text-[10px] text-cyan-400">
-          <Code2 size={13} />
-          <span className="uppercase tracking-wider font-semibold">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] text-cyan-400 min-w-0">
+          <Code2 size={13} className="shrink-0" />
+          <span className="uppercase tracking-wider font-semibold truncate">
             {language || "code"}
           </span>
         </div>
         <button
           onClick={handleCopyCode}
-          className="flex items-center gap-1 rounded-md bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-200 hover:bg-slate-700 transition"
+          className="flex shrink-0 items-center gap-1 rounded-md bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-200 hover:bg-slate-700 transition"
         >
           {copied ? (
             <>
@@ -77,7 +76,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+      <pre className="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-slate-100 max-w-full">
         <code>{code}</code>
       </pre>
     </div>
@@ -191,14 +190,13 @@ export default function RezAIWidget() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Interval pentru rotirea animațiilor și textelor de încărcare
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isLoading) {
       setThinkingStepIndex(0);
       interval = setInterval(() => {
         setThinkingStepIndex((prev) => (prev + 1) % THINKING_STEPS.length);
-      }, 2500); // Schimbă starea la fiecare 2.5 secunde
+      }, 2500);
     } else {
       setThinkingStepIndex(0);
     }
@@ -292,11 +290,11 @@ export default function RezAIWidget() {
   const currentThinking = THINKING_STEPS[thinkingStepIndex];
 
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-[9999] flex flex-col items-end font-sans">
+    <div className="font-sans">
       {isOpen && (
-        <div className="fixed inset-0 h-[100dvh] w-full z-[10000] flex flex-col sm:static sm:h-[580px] sm:w-[400px] sm:rounded-3xl border border-white/80 bg-white/70 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.1),0_0_0_1px_rgba(255,255,255,0.9)_inset] transition-all duration-300 overflow-hidden relative">
+        <div className="fixed inset-0 w-screen h-[100dvh] max-w-full z-[10000] flex flex-col bg-white sm:bg-white/70 backdrop-blur-xl sm:border sm:border-white/80 sm:shadow-[0_20px_50px_rgba(0,0,0,0.1)] sm:rounded-3xl sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[580px] sm:w-[400px] transition-all duration-300 overflow-hidden">
           
-          <div className="flex items-center justify-between border-b border-white/60 bg-white/50 px-4 py-3 text-slate-800 backdrop-blur-md shrink-0 relative z-10">
+          <div className="flex items-center justify-between border-b border-slate-200/60 bg-white/80 px-4 py-3 text-slate-800 backdrop-blur-md shrink-0 relative z-10">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-slate-200/80 shadow-2xs overflow-hidden shrink-0 p-1">
                 <Image
@@ -322,7 +320,7 @@ export default function RezAIWidget() {
 
             <button
               onClick={() => setIsOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/60 text-slate-600 hover:bg-white hover:text-slate-900 transition border border-white/80 shadow-2xs active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition border border-slate-200/80 shadow-2xs active:scale-95"
               aria-label="Închide"
             >
               <X size={16} />
@@ -368,11 +366,11 @@ export default function RezAIWidget() {
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs overscroll-contain relative z-10 bg-slate-50/40">
+              <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5 text-xs overscroll-contain relative z-10 bg-slate-50/40 w-full max-w-full">
                 {messages.map((msg, index) => (
                   <div
                     key={index}
-                    className={`flex gap-2.5 ${
+                    className={`flex gap-2 w-full max-w-full ${
                       msg.role === "user" ? "justify-end" : "justify-start"
                     }`}
                   >
@@ -389,17 +387,43 @@ export default function RezAIWidget() {
                     )}
 
                     <div
-                      className={`group relative max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed transition-all ${
+                      className={`group relative max-w-[88%] sm:max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed transition-all min-w-0 break-words ${
                         msg.role === "user"
                           ? "bg-slate-900 text-white rounded-br-xs shadow-sm"
-                          : "bg-white/90 text-slate-800 rounded-bl-xs border border-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
+                          : "bg-white text-slate-800 rounded-bl-xs border border-slate-200/60 shadow-xs"
                       }`}
                     >
                       {msg.role === "assistant" ? (
-                        <div className="prose prose-xs max-w-none text-[12px] leading-relaxed text-slate-800 space-y-2">
+                        <div className="prose prose-xs max-w-none text-[12px] leading-relaxed text-slate-800 space-y-2 break-words overflow-hidden">
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
+                              table: ({ node, ...props }) => (
+                                <div className="my-2 w-full max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-50/50">
+                                  <table
+                                    className="w-full border-collapse text-left text-[11px]"
+                                    {...props}
+                                  />
+                                </div>
+                              ),
+                              thead: ({ node, ...props }) => (
+                                <thead
+                                  className="bg-slate-100/80 text-slate-900 border-b border-slate-200 font-semibold"
+                                  {...props}
+                                />
+                              ),
+                              th: ({ node, ...props }) => (
+                                <th
+                                  className="px-2.5 py-1.5 font-bold"
+                                  {...props}
+                                />
+                              ),
+                              td: ({ node, ...props }) => (
+                                <td
+                                  className="px-2.5 py-1.5 border-t border-slate-200/60 text-slate-700"
+                                  {...props}
+                                />
+                              ),
                               a: ({ node, href, children, ...props }) => (
                                 <a
                                   href={href}
@@ -419,7 +443,7 @@ export default function RezAIWidget() {
                               ),
                               p: ({ node, ...props }) => (
                                 <div
-                                  className="my-1 text-[12px] leading-relaxed"
+                                  className="my-1 text-[12px] leading-relaxed break-words"
                                   {...props}
                                 />
                               ),
@@ -477,7 +501,7 @@ export default function RezAIWidget() {
                           </ReactMarkdown>
                         </div>
                       ) : (
-                        <p className="whitespace-pre-wrap text-[12px] font-normal">
+                        <p className="whitespace-pre-wrap text-[12px] font-normal break-words">
                           {msg.content}
                         </p>
                       )}
@@ -513,7 +537,6 @@ export default function RezAIWidget() {
                   </div>
                 ))}
 
-                {/* --- ANIMAȚII DINAMICE & TEXTE SCHIMBĂTOARE --- */}
                 {isLoading && (
                   <div className="flex items-center gap-2.5 text-slate-500 text-[11px] pt-0.5">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-200/80 shadow-2xs overflow-hidden p-1">
@@ -526,7 +549,7 @@ export default function RezAIWidget() {
                       />
                     </div>
                     
-                    <div className="flex items-center gap-2.5 bg-white/90 text-slate-700 px-3.5 py-1.5 rounded-2xl border border-white shadow-sm backdrop-blur-md transition-all duration-300">
+                    <div className="flex items-center gap-2.5 bg-white text-slate-700 px-3.5 py-1.5 rounded-2xl border border-slate-200/80 shadow-xs backdrop-blur-md transition-all duration-300">
                       <div className="flex items-center justify-center">
                         <ThinkingOrb
                           key={currentThinking.state}
@@ -543,8 +566,8 @@ export default function RezAIWidget() {
                 <div ref={messagesEndRef} />
               </div>
 
-              <div className="border-t border-white/80 bg-white/60 p-3 backdrop-blur-md shrink-0 relative z-10">
-                <div className="flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/90 px-3 py-1.5 focus-within:border-slate-400 focus-within:shadow-sm transition-all">
+              <div className="border-t border-slate-200/80 bg-white p-3 shrink-0 relative z-10">
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 focus-within:border-slate-400 focus-within:bg-white focus-within:shadow-xs transition-all">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -570,7 +593,7 @@ export default function RezAIWidget() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2.5 rounded-full border border-white/80 bg-white/80 px-4 py-2.5 text-slate-800 shadow-lg backdrop-blur-md transition-all hover:bg-white hover:scale-105 active:scale-95"
+          className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-[9999] flex items-center gap-2.5 rounded-full border border-white/80 bg-white/80 px-4 py-2.5 text-slate-800 shadow-lg backdrop-blur-md transition-all hover:bg-white hover:scale-105 active:scale-95"
           aria-label="Deschide RezAI"
         >
           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 p-0.5">
