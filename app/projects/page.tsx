@@ -234,7 +234,7 @@ export default function ProjectsPage() {
                   <span>Alătură-te Makerilor</span>
                 </div>
                 <h2 className="text-base sm:text-xl font-extrabold text-zinc-950 leading-snug">
-                  Vrei să publici propriile schemă și codul sursă?
+                  Vrei să publici propriile scheme și codul sursă?
                 </h2>
                 <p className="text-xs sm:text-sm font-medium text-zinc-500 leading-relaxed">
                   Oricine poate explora proiectele. Creează un cont gratuit pentru a-ți stoca și distribui proiectele hardware cu comunitatea.
