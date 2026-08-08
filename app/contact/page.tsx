@@ -1,31 +1,141 @@
 "use client";
 
-/**
- * app/contact/page.tsx
- * ─────────────────────────────────────────────────────────────────────────
- * Pagina de Contact premium pentru platforma Reznex.
- * Integrată cu ruta API din api/contact/route.ts
- * Design minimalist, luminos, inspirat de Apple, Linear și Vercel.
- * ─────────────────────────────────────────────────────────────────────────
- */
-
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { motion, AnimatePresence, Variants } from "framer-motion";
+import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
 import { 
   Mail, 
   MessageSquare, 
   Send, 
   ArrowLeft,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Sparkles,
+  Clock,
+  Check
 } from "lucide-react";
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
+});
+
+// ─── OPȚIUNI FIXE PENTRU SUBIECT ───────────────────────────────────────────
+
+const SUBJECT_OPTIONS = [
+  "Parteneriat",
+  "Ștergere cont",
+  "Probleme website Reznex",
+  "Întrebare",
+  "Proiect",
+  "Altul..."
+];
+
+// ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
+
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0, y: 20, rotate: -10 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotate: 0,
+    transition: { type: "spring", stiffness: 260, damping: 14, delay: customDelay },
+  }),
+};
+
+// ─── BACKGROUND SUBTIL REZNEX ──────────────────────────────────────────────
+
+function ReznexBackgroundLogo() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div 
+        className="absolute inset-0 opacity-[0.015]" 
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: '28px 28px'
+        }}
+      />
+      <motion.div
+        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
+        transition={{
+          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
+          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
+      >
+        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
+      </motion.div>
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
+    </div>
+  );
+}
+
+// ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
+
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "lime",
+  rotateDeg = 0,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "lime" | "pink" | "dark" | "glass";
+  rotateDeg?: number;
+  delay?: number;
+}) {
+  const bgStyles = {
+    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
+    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
+    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+  };
+
+  return (
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-10px" }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
+    >
+      <motion.div
+        animate={{ y: [0, -8, 0], rotate: [rotateDeg, rotateDeg + 3, rotateDeg] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
+        whileHover={{ scale: 1.1, rotate: 0 }}
+        className={`px-4 py-2 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── COMPONENTA PRINCIPALĂ ────────────────────────────────────────────────
+
 export default function ContactPage() {
+  const [selectedSubject, setSelectedSubject] = useState<string>("Parteneriat");
+  const [customSubject, setCustomSubject] = useState<string>("");
   const [formState, setFormState] = useState({
     name: "",
     email: "",
-    subject: "",
     message: ""
   });
   
@@ -38,13 +148,18 @@ export default function ContactPage() {
     setIsSubmitting(true);
     setErrorMessage(null);
     
+    const finalSubject = selectedSubject === "Altul..." ? customSubject : selectedSubject;
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formState),
+        body: JSON.stringify({
+          ...formState,
+          subject: finalSubject
+        }),
       });
 
       if (!response.ok) {
@@ -52,7 +167,9 @@ export default function ContactPage() {
       }
 
       setIsSuccess(true);
-      setFormState({ name: "", email: "", subject: "", message: "" });
+      setFormState({ name: "", email: "", message: "" });
+      setSelectedSubject("Parteneriat");
+      setCustomSubject("");
     } catch (error: any) {
       setErrorMessage(error.message || "Nu s-a putut stabili conexiunea cu serverul.");
     } finally {
@@ -61,224 +178,278 @@ export default function ContactPage() {
   };
 
   return (
-    <>
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
+      <ReznexBackgroundLogo />
       <Navbar />
 
-      <main className="min-h-screen bg-white text-gray-900 selection:bg-gray-100">
-        
-        {/* HERO & HEADER */}
-        <section 
-          className="relative px-6 pt-20 pb-12 text-center lg:px-8"
-          style={{ animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-        >
-          <div className="mx-auto max-w-[1100px]">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-50 text-gray-400 mb-4 ring-1 ring-gray-100">
-              <MessageSquare className="h-4 w-4 text-gray-600" />
+      <main className="relative z-10 pt-32 pb-24 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          
+          {/* HEADER HERO */}
+          <motion.section 
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-4"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
+              <MessageSquare className="h-4 w-4 text-zinc-900" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
+                suport &amp; colaborare
+              </span>
             </div>
             
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Hai să discutăm.
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950">
+              hai să discutăm.
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-base text-gray-500">
-              Ai o sugestie, vrei să raportezi o problemă sau doar vrei să saluți? Lasă-mi un mesaj mai jos și îți voi răspunde cât de repede pot.
-            </p>
-          </div>
-        </section>
-
-        {/* CONTAINER PRINCIPAL */}
-        <div className="mx-auto max-w-[1100px] px-6 pb-24 lg:px-8">
-          
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
             
-            {/* INFORMAȚII CONTACT (Coloana Stângă) */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="rounded-2xl border border-gray-100 bg-gradient-to-b from-gray-50/40 to-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-                <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-4">
-                  Contact Direct
-                </h2>
+            <p className="text-xs sm:text-base font-semibold text-zinc-600 leading-relaxed px-2">
+              ai o sugestie, o propunere sau vrei să raportezi ceva? lasă-ne un mesaj mai jos și îți vom răspunde în cel mai scurt timp.
+            </p>
+          </motion.section>
+
+          {/* GRID PRINCIPAL CONTACT */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* CARD INFORMAȚII CONTACT (STÂNGA - LĂRGIT LA 5 COLOANE) */}
+            <motion.div 
+              initial="hidden"
+              animate="visible"
+              variants={fadeInUp}
+              className="lg:col-span-5 space-y-6"
+            >
+              <div className="relative rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-6">
                 
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-gray-700 ring-1 ring-gray-100">
-                    <Mail className="h-5 w-5 text-gray-600" />
+                <span className="text-xs font-black uppercase tracking-widest text-zinc-400 block">
+                  contact direct
+                </span>
+
+                <div className="flex items-center gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#c8f044] text-black shadow-[0_8px_20px_rgba(200,240,68,0.3)]">
+                    <Mail className="h-5 w-5" />
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Email principal</p>
+                  <div className="flex-1">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                      Email principal
+                    </p>
                     <a 
                       href="mailto:reznex.contact@gmail.com" 
-                      className="mt-0.5 block text-sm font-semibold text-gray-900 hover:text-gray-600 transition-colors break-all"
+                      className="mt-0.5 block text-xs sm:text-sm font-black text-zinc-950 hover:text-zinc-600 transition-colors whitespace-nowrap"
                     >
                       reznex.contact@gmail.com
                     </a>
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-gray-100 pt-4 text-xs leading-relaxed text-gray-400">
-                  Răspund de obicei în maximum 24-48 de ore. Apreciez mesajele clare și la obiect.
+                <div className="pt-4 border-t border-zinc-100 flex items-center gap-2.5 text-xs font-bold text-zinc-500">
+                  <Clock className="h-4 w-4 text-zinc-800 shrink-0" />
+                  <span>Timp de răspuns: <strong className="text-zinc-900 font-extrabold">24 - 48 ore</strong></span>
                 </div>
+
               </div>
 
-              {/* Link înapoi la comunitate */}
+              {/* Link navigare prima pagină */}
               <Link 
                 href="/"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-gray-500 hover:text-gray-900 transition-colors group px-2"
+                className="inline-flex items-center gap-2 px-3 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors group"
               >
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-                Înapoi pe prima pagină
+                <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                <span>Înapoi pe prima pagină</span>
               </Link>
-            </div>
+            </motion.div>
 
-            {/* FORMULAR DE CONTACT (Coloana Dreaptă) */}
-            <div className="lg:col-span-8">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 sm:p-8 shadow-[0_2px_16px_rgba(0,0,0,0.02)]">
+            {/* FORMULAR DE CONTACT (DREAPTA - AJUSTAT LA 7 COLOANE) */}
+            <motion.div 
+              initial="hidden"
+              animate="visible"
+              variants={fadeInUp}
+              className="lg:col-span-7 relative"
+            >
+              <ScatteredGlassBadge variant="lime" className="-top-5 -right-2 sm:-right-4" rotateDeg={5} delay={0.1}>
+                <Sparkles size={14} /> Fast Reply
+              </ScatteredGlassBadge>
+
+              <div className="rounded-3xl p-6 sm:p-10 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)]">
                 
-                {isSuccess ? (
-                  <div className="text-center py-12" style={{ animation: "scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both" }}>
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600 mb-4">
-                      <CheckCircle2 className="h-6 w-6" />
-                    </div>
-                    <h3 className="text-lg font-bold text-gray-900">Mesaj trimis cu succes!</h3>
-                    <p className="mt-2 text-sm text-gray-500 max-w-sm mx-auto">
-                      Mulțumesc pentru gânduri. Am primit mesajul tău și îl voi citi cu atenție în cel mai scurt timp.
-                    </p>
-                    <button
-                      onClick={() => setIsSuccess(false)}
-                      className="mt-6 text-xs font-semibold text-gray-600 hover:text-gray-900 underline underline-offset-4"
+                <AnimatePresence mode="wait">
+                  {isSuccess ? (
+                    <motion.div 
+                      key="success"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      className="text-center py-12 space-y-4"
                     >
-                      Trimite un alt mesaj
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    
-                    {/* Mesaj de eroare în caz de eșec la fetch */}
-                    {errorMessage && (
-                      <div className="flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100">
-                        <AlertCircle className="h-4 w-4 shrink-0" />
-                        <p>{errorMessage}</p>
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#c8f044] text-black shadow-[0_10px_25px_rgba(200,240,68,0.4)]">
+                        <CheckCircle2 className="h-7 w-7" />
                       </div>
-                    )}
-
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      {/* Nume */}
-                      <div>
-                        <label htmlFor="name" className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
-                          Prenume
-                        </label>
-                        <input
-                          type="text"
-                          id="name"
-                          required
-                          value={formState.name}
-                          onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                          placeholder="Ex: Andrei"
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 shadow-sm outline-none transition duration-200 focus:border-gray-400 focus:ring-1 focus:ring-gray-450"
-                        />
-                      </div>
-
-                      {/* Email */}
-                      <div>
-                        <label htmlFor="email" className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
-                          Adresă de email
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          required
-                          value={formState.email}
-                          onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                          placeholder="nume@exemplu.com"
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 shadow-sm outline-none transition duration-200 focus:border-gray-400 focus:ring-1 focus:ring-gray-450"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Subiect */}
-                    <div>
-                      <label htmlFor="subject" className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
-                        Subiectul mesajului
-                      </label>
-                      <input
-                        type="text"
-                        id="subject"
-                        required
-                        value={formState.subject}
-                        onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                        placeholder="Cu ce te pot ajuta?"
-                        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 shadow-sm outline-none transition duration-200 focus:border-gray-400 focus:ring-1 focus:ring-gray-450"
-                      />
-                    </div>
-
-                    {/* Mesaj */}
-                    <div>
-                      <label htmlFor="message" className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
-                        Mesajul tău
-                      </label>
-                      <textarea
-                        id="message"
-                        required
-                        rows={5}
-                        value={formState.message}
-                        onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                        placeholder="Scrie aici detaliile proiectului, întrebarea sau propunerea ta..."
-                        className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 shadow-sm outline-none transition duration-200 focus:border-gray-400 focus:ring-1 focus:ring-gray-450"
-                      />
-                    </div>
-
-                    {/* Butonul de trimitere */}
-                    <div className="flex items-center justify-end pt-2">
+                      <h3 className="text-2xl font-black text-zinc-950">Mesaj trimis cu succes!</h3>
+                      <p className="text-xs sm:text-sm font-semibold text-zinc-600 max-w-sm mx-auto leading-relaxed">
+                        îți mulțumim pentru mesaj. l-am recepționat și vom reveni cu un răspuns în 24-48 de ore.
+                      </p>
                       <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center gap-2 rounded-xl bg-gray-950 px-5 py-3 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-gray-800 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none"
+                        type="button"
+                        onClick={() => setIsSuccess(false)}
+                        className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-zinc-900 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
                       >
-                        {isSubmitting ? (
-                          <>
-                            Se trimite...
-                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                          </>
-                        ) : (
-                          <>
-                            Trimite mesajul
-                            <Send className="h-4 w-4" />
-                          </>
-                        )}
+                        Trimite un alt mesaj
                       </button>
-                    </div>
+                    </motion.div>
+                  ) : (
+                    <motion.form 
+                      key="form"
+                      onSubmit={handleSubmit} 
+                      className="space-y-6"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                    >
+                      
+                      {/* EROARE LA TRIMITERE */}
+                      {errorMessage && (
+                        <motion.div 
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="flex items-center gap-3 rounded-2xl bg-rose-50 p-4 text-xs font-extrabold text-rose-600 border border-rose-200"
+                        >
+                          <AlertCircle className="h-4 w-4 shrink-0" />
+                          <p>{errorMessage}</p>
+                        </motion.div>
+                      )}
 
-                  </form>
-                )}
+                      {/* INPUTURI DATE PERSONALE */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        {/* Nume */}
+                        <div className="space-y-2">
+                          <label htmlFor="name" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
+                            Nume / Prenume
+                          </label>
+                          <input
+                            type="text"
+                            id="name"
+                            required
+                            value={formState.name}
+                            onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                            placeholder="Ex: Andrei Popa"
+                            className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                          />
+                        </div>
+
+                        {/* Email */}
+                        <div className="space-y-2">
+                          <label htmlFor="email" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
+                            Adresă de email
+                          </label>
+                          <input
+                            type="email"
+                            id="email"
+                            required
+                            value={formState.email}
+                            onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                            placeholder="nume@exemplu.com"
+                            className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                          />
+                        </div>
+                      </div>
+
+                      {/* SELECTOR SUBIECT PREMIUM */}
+                      <div className="space-y-3">
+                        <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
+                          Alege subiectul mesajului
+                        </label>
+                        
+                        <div className="flex flex-wrap gap-2">
+                          {SUBJECT_OPTIONS.map((opt) => {
+                            const isSelected = selectedSubject === opt;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => setSelectedSubject(opt)}
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all duration-200 border ${
+                                  isSelected
+                                    ? "bg-zinc-950 text-[#c8f044] border-zinc-950 shadow-md scale-[1.02]"
+                                    : "bg-white/80 text-zinc-700 border-zinc-200/80 hover:bg-zinc-100 hover:border-zinc-300"
+                                }`}
+                              >
+                                {isSelected && <Check size={12} className="stroke-[3]" />}
+                                {opt}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* CÂMP DINAMIC PENTRU "ALTUL..." */}
+                        <AnimatePresence>
+                          {selectedSubject === "Altul..." && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                              animate={{ opacity: 1, height: "auto", marginTop: 12 }}
+                              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                              className="overflow-hidden"
+                            >
+                              <input
+                                type="text"
+                                required
+                                value={customSubject}
+                                onChange={(e) => setCustomSubject(e.target.value)}
+                                placeholder="Scrie cu ce te putem ajuta..."
+                                className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                              />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      {/* MESAJ */}
+                      <div className="space-y-2">
+                        <label htmlFor="message" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
+                          Mesajul tău
+                        </label>
+                        <textarea
+                          id="message"
+                          required
+                          rows={5}
+                          value={formState.message}
+                          onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                          placeholder="Scrie detaliile mesajului tău aici..."
+                          className="w-full resize-none rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                        />
+                      </div>
+
+                      {/* BUTON TRIMITERE */}
+                      <div className="flex justify-end pt-2">
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="inline-flex items-center gap-2 rounded-full bg-[#c8f044] hover:bg-[#b5db30] px-7 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <span>Se trimite...</span>
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                            </>
+                          ) : (
+                            <>
+                              <span>Trimite mesajul</span>
+                              <Send className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                    </motion.form>
+                  )}
+                </AnimatePresence>
 
               </div>
-            </div>
+            </motion.div>
 
           </div>
 
         </div>
       </main>
 
-      {/* Animații utilitare */}
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(12px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes scaleIn {
-          from {
-            opacity: 0;
-            transform: scale(0.98);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `}</style>
-    </>
+      <Footer />
+    </div>
   );
 }
