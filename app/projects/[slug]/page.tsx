@@ -1,29 +1,11 @@
 "use client";
 
-/**
- * app/projects/[id]/page.tsx
- * ─────────────────────────────────────────────────────────────────────────
- * Pagina dedicată unui single proiect (/projects/UUID_PROIECT).
- * Citește automat proiectul din Supabase pe baza id-ului din URL.
- *
- * Vizibilă pentru toată lumea (ca și lista de proiecte) — nu cere
- * autentificare pentru a fi văzută. Doar publicarea unui proiect nou
- * cere cont, în pagina /projects.
- *
- * Afișează toate câmpurile opționale disponibile în formularul de
- * publicare: categorie, dificultate, durată, materiale, componente
- * electronice, unelte, limbaje, biblioteci, cod sursă, scheme de conectare,
- * tabele customizate și galerie de imagini.
- *
- * NU modifică formularul de publicare, autentificarea, baza de date sau RLS.
- * ─────────────────────────────────────────────────────────────────────────
- */
-
 import { useEffect, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
 import {
   Heart,
   ArrowLeft,
@@ -45,8 +27,10 @@ import {
   TableProperties,
   FileArchive,
   Download,
-  AlertTriangle, 
-  X,             
+  AlertTriangle,
+  X,
+  Maximize2,
+  MessageSquare,
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -63,7 +47,6 @@ function hasContent(value: unknown): boolean {
   return true;
 }
 
-// Afișează o imagine și cade elegant pe un placeholder dacă link-ul e stricat
 function ImageWithFallback({
   src,
   alt,
@@ -79,9 +62,9 @@ function ImageWithFallback({
 
   if (!src || broken) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gray-50 text-gray-300">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-100 text-slate-400">
         <ImageOff className="h-8 w-8" />
-        <span className="text-sm font-medium">Fără imagine</span>
+        <span className="text-xs font-medium">Fără imagine</span>
       </div>
     );
   }
@@ -98,36 +81,31 @@ function ImageWithFallback({
   );
 }
 
-function ChipRow({ items }: { items: string[] }) {
+function ChipRow({ items, icon: Icon }: { items: string[]; icon?: any }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-w-full">
       {items.map((item, i) => (
         <span
           key={`${item}-${i}`}
-          className="rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-sm font-medium text-gray-700"
+          className="inline-flex max-w-full items-center gap-1.5 break-words rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm"
         >
-          {item}
+          {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-lime-600" />}
+          <span className="truncate">{item}</span>
         </span>
       ))}
     </div>
   );
 }
 
-// Adaugă acest bloc de cod chiar aici:
 function ReactionButton({ projectId, currentUserId }: { projectId: string; currentUserId: string | null }) {
   const [reactionsCount, setReactionsCount] = useState(0);
   const [hasReacted, setHasReacted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
-  // Stare pentru noul nostru sistem de notificare custom
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
 
-  // Funcție care arată mesajul și îl ascunde automat după 3 secunde
   const showNotification = (message: string, type: "success" | "error" | "info" = "info") => {
     setToast({ message, type });
-    setTimeout(() => {
-      setToast(null);
-    }, 3000);
+    setTimeout(() => setToast(null), 3000);
   };
 
   useEffect(() => {
@@ -140,10 +118,7 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
         .eq("project_id", projectId);
 
       if (!active) return;
-
-      if (!error && count !== null) {
-        setReactionsCount(count);
-      }
+      if (!error && count !== null) setReactionsCount(count);
 
       if (currentUserId) {
         const { data } = await supabase
@@ -153,23 +128,17 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
           .eq("user_id", currentUserId)
           .maybeSingle();
 
-        if (active && data) {
-          setHasReacted(true);
-        }
+        if (active && data) setHasReacted(true);
       }
     }
 
     if (projectId) fetchReactions();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [projectId, currentUserId]);
 
   const handleReaction = async () => {
-    // În loc de alert(), folosim notificarea noastră custom!
     if (!currentUserId) {
-      showNotification("Trebuie să te conectezi pentru a interacționa cu proiectul.", "info");
+      showNotification("Conectează-te pentru a aprecia proiectul.", "info");
       return;
     }
 
@@ -186,9 +155,9 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
       if (!error) {
         setHasReacted(false);
         setReactionsCount((prev) => Math.max(0, prev - 1));
-        showNotification("Reacție retrasă.", "info");
+        showNotification("Apreciere retrasă.", "info");
       } else {
-        showNotification("A apărut o eroare. Încearcă din nou.", "error");
+        showNotification("Eroare la procesare.", "error");
       }
     } else {
       const { error } = await supabase
@@ -202,52 +171,48 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
       if (!error) {
         setHasReacted(true);
         setReactionsCount((prev) => prev + 1);
-        showNotification("Proiect apreciat! Mulțumim.", "success");
+        showNotification("Apreciat cu succes!", "success");
       } else {
-        showNotification("A apărut o eroare la salvarea reacției.", "error");
+        showNotification("Eroare la salvare.", "error");
       }
     }
 
     setIsLoading(false);
   };
-  
 
   return (
     <div className="relative">
       <button
         onClick={handleReaction}
         disabled={isLoading}
-        className={`group flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium transition-all duration-200 ${
+        className={`group flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-all duration-300 shadow-sm ${
           hasReacted
-            ? "bg-rose-50 border-rose-200 text-rose-600 shadow-sm"
-            : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+            ? "border-rose-200 bg-rose-50 text-rose-600 shadow-rose-100"
+            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
         }`}
       >
         <Heart
-          size={16}
+          size={15}
           className={`transition-transform duration-300 ${
-            hasReacted 
-              ? "fill-rose-500 stroke-rose-500 scale-110" 
-              : "group-hover:scale-110 group-active:scale-95"
+            hasReacted
+              ? "fill-rose-500 stroke-rose-500 scale-110"
+              : "group-hover:scale-110 group-active:scale-95 text-slate-400"
           }`}
         />
-        <span className="font-semibold">{reactionsCount}</span>
+        <span>{reactionsCount}</span>
       </button>
 
-      {/* --- DESIGN TOAST ANIMAT --- */}
       {toast && (
         <div
           style={{ animation: "toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-          className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[60] flex whitespace-nowrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-lg border backdrop-blur-md transition-all ${
+          className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[60] flex whitespace-nowrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium shadow-lg border ${
             toast.type === "success"
-              ? "bg-emerald-50/95 border-emerald-200 text-emerald-800"
+              ? "bg-slate-900 border-lime-500 text-lime-400"
               : toast.type === "error"
-              ? "bg-rose-50/95 border-rose-200 text-rose-800"
-              : "bg-gray-900/95 border-gray-800 text-white"
+              ? "bg-rose-600 border-rose-500 text-white"
+              : "bg-slate-900 border-slate-800 text-white"
           }`}
         >
-          {toast.type === "success" && <span className="text-emerald-500">✓</span>}
-          {toast.type === "error" && <span className="text-rose-500">✕</span>}
           <span>{toast.message}</span>
         </div>
       )}
@@ -256,11 +221,11 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
 }
 
 export default function ProjectPage() {
-const params = useParams<{ slug: string }>();
+  const params = useParams<{ slug: string }>();
 
   const [project, setProject] = useState<any>(null);
   const [authorProfile, setAuthorProfile] = useState<any>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null); // Păstrează ID-ul utilizatorului logat
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errored, setErrored] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
@@ -278,17 +243,16 @@ const params = useParams<{ slug: string }>();
     async function fetchProject() {
       setIsLoading(true);
 
-      // Preluăm sesiunea utilizatorului curent
       const { data: sessionData } = await supabase.auth.getSession();
       if (active && sessionData?.session?.user) {
         setCurrentUserId(sessionData.session.user.id);
       }
 
       const { data, error } = await supabase
-  .from("projects")
-  .select("*")
-  .eq("slug", params.slug) // Căutăm direct în coloana "slug" folosind valoarea din URL!
-  .single();
+        .from("projects")
+        .select("*")
+        .eq("slug", params.slug)
+        .single();
 
       if (!active) return;
       if (error || !data) {
@@ -306,7 +270,7 @@ const params = useParams<{ slug: string }>();
           .select("username, avatar_url")
           .eq("id", data.user_id)
           .single();
-        
+
         if (active && profileData) {
           setAuthorProfile(profileData);
         }
@@ -314,9 +278,7 @@ const params = useParams<{ slug: string }>();
     }
 
     if (params?.slug) fetchProject();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [params.slug]);
 
   if (errored) {
@@ -354,9 +316,6 @@ const params = useParams<{ slug: string }>();
     ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
     : galleryImages;
 
-  // Tabele personalizate create de utilizator (structură flexibilă JSON)
-  const customTables = Array.isArray(project?.custom_tables) ? project.custom_tables : [];
-  // Fișiere atașate/dependințe arhive
   const attachments = Array.isArray(project?.attachments) ? project.attachments : [];
 
   async function handleCopyCode() {
@@ -366,15 +325,15 @@ const params = useParams<{ slug: string }>();
       setShowCopied(true);
       setTimeout(() => setShowCopied(false), 1800);
     } catch {
-      // ignorăm erorile
+      // Ignoră erorile
     }
   }
-const handleSendReport = async (e: React.FormEvent) => {
+
+  const handleSendReport = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsReporting(true);
 
     try {
-      // 1. Încercăm să salvăm și în Supabase (opțional, dacă există tabela)
       try {
         await supabase.from("project_reports").insert({
           project_id: project.id,
@@ -387,16 +346,13 @@ const handleSendReport = async (e: React.FormEvent) => {
         console.warn("Supabase insert skipped:", supabaseErr);
       }
 
-      // 2. Trimitem direct în fundal către API-ul tău existent /api/contact
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: `Raportor Reznex (${reporterEmail})`, // Se mapează pe ${name} din email
-          email: reporterEmail,                        // Adresa de reply a userului
-          subject: `Raport Proiect: ${project.title}`,  // Se mapează pe ${subject}
+          name: `Raportor Reznex (${reporterEmail})`,
+          email: reporterEmail,
+          subject: `Raport Proiect: ${project.title}`,
           message: `
             PROIECT RAPORTAT: ${project.title} (ID: ${project.id})
             MOTIV RAPORT: ${reportReason}
@@ -405,575 +361,528 @@ const handleSendReport = async (e: React.FormEvent) => {
             "${reportDetails}"
             
             Trimis de: ${reporterEmail}
-          `.trim(),                                    // Se mapează pe ${message} și este redat în HTML
+          `.trim(),
         }),
       });
 
-      if (!response.ok) {
-        throw new Error("Eroare la serverul de email.");
-      }
+      if (!response.ok) throw new Error("Eroare la trimitere.");
 
-      alert("Raportul a fost trimis cu succes! Îl vom analiza în cel mai scurt timp.");
+      alert("Raportul a fost trimis cu succes!");
       setShowReportModal(false);
       setReportDetails("");
       setReporterEmail("");
     } catch (err: any) {
-      alert(`Eroare la trimiterea raportului: ${err.message}`);
+      alert(`Eroare: ${err.message}`);
     } finally {
       setIsReporting(false);
     }
   };
-  // Verifică dacă utilizatorul logat este deținătorul proiectului
+
   const isOwner = currentUserId && project && currentUserId === project.user_id;
 
   return (
-    <>
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans overflow-x-hidden w-full">
       <Navbar />
 
-      <main className="min-h-screen bg-white">
-        <div className="mx-auto max-w-4xl px-6 py-14 lg:px-8">
-          <Link
-            href="/projects"
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-gray-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Toate proiectele
-          </Link>
+      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 min-w-0">
+        <Link
+          href="/projects"
+          className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+        >
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          Înapoi la toate proiectele
+        </Link>
 
-          {/* Loading skeleton */}
-          {isLoading && (
-            <div className="flex flex-col gap-6">
-              <div className="h-72 w-full rounded-2xl bg-gray-100 animate-pulse" />
-              <div className="h-8 w-2/3 rounded bg-gray-100 animate-pulse" />
-              <div className="h-4 w-1/2 rounded bg-gray-100 animate-pulse" />
-            </div>
-          )}
+        {/* State de Loading Skeleton */}
+        {isLoading && (
+          <div className="flex flex-col gap-6 animate-pulse">
+            <div className="h-64 sm:h-96 w-full rounded-2xl bg-slate-200" />
+            <div className="h-10 w-2/3 rounded-xl bg-slate-200" />
+            <div className="h-6 w-1/3 rounded-lg bg-slate-200" />
+          </div>
+        )}
 
-          {!isLoading && project && (
-            <article
-              style={{ animation: "projectCardIn 0.5s ease-out both" }}
-              className="flex flex-col gap-10"
-            >
-              {/* Imagine principală + miniaturi galerie */}
-              <div>
-                <div className="relative h-72 w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 sm:h-96">
-                  <button
-                    type="button"
-                    onClick={() => allImages.length > 0 && setLightboxOpen(true)}
-                    className="block h-full w-full"
-                  >
-                    <ImageWithFallback
-                      src={allImages[activeImage]}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
-                    />
-                  </button>
-
-                  {project.difficulty && (
-                    <span
-                      className={`absolute right-4 top-4 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm ${
-                        DIFFICULTY_STYLES[project.difficulty] ||
-                        "border-gray-200 bg-white/90 text-gray-700"
-                      }`}
-                    >
-                      <Gauge className="h-3 w-3" />
-                      {project.difficulty}
-                    </span>
-                  )}
-                </div>
-
-                {allImages.length > 1 && (
-                  <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
-                    {allImages.map((img, i) => (
-                      <button
-                        key={img + i}
-                        type="button"
-                        onClick={() => setActiveImage(i)}
-                        className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                          i === activeImage
-                            ? "border-gray-900"
-                            : "border-transparent opacity-70 hover:opacity-100"
-                        }`}
-                      >
-                        <ImageWithFallback
-                          src={img}
-                          alt={`Miniatură ${i + 1}`}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ))}
+        {!isLoading && project && (
+          <article className="flex flex-col gap-6 sm:gap-8 min-w-0">
+            {/* Header & Galerie Imagine / Hero */}
+            <div className="space-y-3 min-w-0">
+              <div className="group relative h-60 sm:h-[420px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => allImages.length > 0 && setLightboxOpen(true)}
+                  className="relative block h-full w-full cursor-zoom-in"
+                >
+                  <ImageWithFallback
+                    src={allImages[activeImage]}
+                    alt={project.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Maximize2 className="h-3.5 w-3.5 text-lime-400" />
+                    Mărește
                   </div>
+                </button>
+
+                {project.difficulty && (
+                  <span
+                    className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md ${
+                      DIFFICULTY_STYLES[project.difficulty] ||
+                      "border-slate-200 bg-white/90 text-slate-700"
+                    }`}
+                  >
+                    <Gauge className="h-3.5 w-3.5" />
+                    {project.difficulty}
+                  </span>
                 )}
               </div>
 
-              {/* Titlu + Meta + Buton Editare */}
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-3">
-                  <div className="flex-1">
-                    {hasContent(project.category) && (
-                      <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600">
-                        <Tag className="h-3 w-3" />
-                        {project.category}
-                      </span>
-                    )}
-                    <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                      {project.title}
-                    </h1>
-                  </div>
+              {allImages.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-2 max-w-full">
+                  {allImages.map((img, i) => (
+                    <button
+                      key={img + i}
+                      type="button"
+                      onClick={() => setActiveImage(i)}
+                      className={`relative h-16 w-20 sm:h-20 sm:w-28 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                        i === activeImage
+                          ? "border-lime-500 shadow-sm scale-105"
+                          : "border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-300"
+                      }`}
+                    >
+                      <ImageWithFallback
+                        src={img}
+                        alt={`Miniatură ${i + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-                  {/* Zonă de acțiuni: Reacții + Editare */}
-                  <div className="flex items-center gap-2 self-start">
-                    <ReactionButton 
-                      projectId={project.id} 
-                      currentUserId={currentUserId} 
-                    />
-
-                    {/* BUTONUL DE EDITARE: Apare doar dacă utilizatorul este proprietarul */}
-                    {isOwner && (
-                      <Link
-                        href={`/projects/${params.slug}/edit`}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Editează Proiectul
-                      </Link>
-                    )}
-                  </div>
+            {/* Titlu, Categorie & Meta Bar */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm min-w-0">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between min-w-0">
+                <div className="space-y-2.5 flex-1 min-w-0">
+                  {hasContent(project.category) && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-lime-300 bg-lime-100/70 px-2.5 py-1 text-xs font-bold text-lime-900">
+                      <Tag className="h-3 w-3 text-lime-700" />
+                      {project.category}
+                    </span>
+                  )}
+                  <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 break-words">
+                    {project.title}
+                  </h1>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-500">
-                  {creatorLabel && (
-                    <span className="inline-flex items-center gap-2.5">
-                      {avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img 
-                          src={avatarUrl} 
-                          alt={creatorLabel} 
-                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 shadow-sm"
-                        />
-                      ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 ring-2 ring-gray-100 shadow-sm">
-                          <User className="h-4 w-4 text-gray-400" />
-                        </div>
-                      )}
-                      <span className="font-semibold text-gray-800 text-[14px]">{creatorLabel}</span>
-                    </span>
-                  )}
-                  {createdAt && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays className="h-4 w-4" />
-                      {createdAt}
-                    </span>
-                  )}
-                  {hasContent(project.duration) && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-4 w-4" />
-                      {project.duration}
-                    </span>
+                <div className="flex items-center gap-3 shrink-0">
+                  <ReactionButton projectId={project.id} currentUserId={currentUserId} />
+
+                  {isOwner && (
+                    <Link
+                      href={`/projects/${params.slug}/edit`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900"
+                    >
+                      <Pencil className="h-3.5 w-3.5 text-lime-600" />
+                      Editează
+                    </Link>
                   )}
                 </div>
               </div>
 
-              {/* Descriere */}
-              {hasContent(project.description) && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 text-base font-semibold text-gray-900">
-                    Descriere
-                  </h2>
-                  <p className="whitespace-pre-line text-[15px] leading-relaxed text-gray-600">
+              <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6 border-t border-slate-100 pt-5 text-xs text-slate-500 min-w-0">
+                {creatorLabel && (
+                  <div className="flex items-center gap-2 min-w-0">
+                    {avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={avatarUrl}
+                        alt={creatorLabel}
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover border border-slate-200"
+                      />
+                    ) : (
+                      <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-slate-100 border border-slate-200">
+                        <User className="h-3.5 w-3.5 text-slate-500" />
+                      </div>
+                    )}
+                    <span className="font-semibold text-slate-800 truncate">{creatorLabel}</span>
+                  </div>
+                )}
+                {createdAt && (
+                  <span className="flex items-center gap-1.5">
+                    <CalendarDays className="h-4 w-4 text-slate-400" />
+                    {createdAt}
+                  </span>
+                )}
+                {hasContent(project.duration) && (
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 text-slate-400" />
+                    {project.duration}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Descriere */}
+            {hasContent(project.description) && (
+              <section className="space-y-2.5 min-w-0">
+                <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  Despre Proiect
+                </h2>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 leading-relaxed text-slate-700 shadow-sm min-w-0">
+                  <p className="whitespace-pre-line text-xs sm:text-sm break-words">
                     {project.description}
                   </p>
-                </section>
-              )}
+                </div>
+              </section>
+            )}
 
-              {/* Materiale */}
-              {materials.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Wrench className="h-4 w-4 text-gray-400" />
-                    Materiale &amp; ustensile
-                  </h2>
-                  <ChipRow items={materials} />
-                </section>
-              )}
-
-              {/* Componente electronice */}
-              {electronicComponents.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Cpu className="h-4 w-4 text-gray-400" />
-                    Componente electronice
-                  </h2>
-                  <ChipRow items={electronicComponents} />
-                </section>
-              )}
-
-              {/* Unelte */}
-              {tools.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Wrench className="h-4 w-4 text-gray-400" />
-                    Unelte
-                  </h2>
-                  <ChipRow items={tools} />
-                </section>
-              )}
-
-              {/* Limbaje */}
-              {languages.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Languages className="h-4 w-4 text-gray-400" />
-                    Limbaje
-                  </h2>
-                  <ChipRow items={languages} />
-                </section>
-              )}
-
-              {/* Biblioteci */}
-              {libraries.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Library className="h-4 w-4 text-gray-400" />
-                    Biblioteci
-                  </h2>
-                  <ChipRow items={libraries} />
-                </section>
-              )}
-
-              {/* Cod sursă */}
-              {hasContent(project.code) && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Code2 className="h-4 w-4 text-gray-400" />
-                    Cod sursă
-                  </h2>
-                  <div className="overflow-hidden rounded-xl border border-gray-200">
-                    <div className="flex items-center justify-between bg-gray-900 px-4 py-2.5">
-                      <span className="text-xs font-medium text-gray-400">
-                        cod sursă
-                      </span>
-                      <button
-                        onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-200 transition hover:bg-gray-700"
-                      >
-                        {showCopied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            Copiat
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    <pre className="max-h-[480px] overflow-auto bg-gray-950 px-4 py-4">
-                      <code className="font-mono text-[13px] leading-relaxed text-gray-100">
-                        {project.code}
-                      </code>
-                    </pre>
-                  </div>
-                </section>
-              )}
-
-              {/* Secțiune Schemă de Conectare / Diagramă */}
-              {hasContent(project.diagram_url) && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <Network className="h-4 w-4 text-blue-500" />
-                    Schemă de Conectare / Diagramă
-                  </h2>
-                  <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-6 flex justify-center">
-                    <img
-                      src={project.diagram_url}
-                      alt="Schemă conectare electronică"
-                      className="max-h-[500px] w-full h-auto rounded-xl object-contain shadow-sm transition duration-300 hover:scale-[1.01]"
-                    />
-                  </div>
-                </section>
-              )}
-
-              {/* Secțiune Tabele Optionale Customizate */}
-              {hasContent(project.custom_tables) && (
-                <section className="border-t border-gray-100 pt-8 space-y-8">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <h2 className="flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                      <TableProperties className="h-4 w-4 text-emerald-500" />
-                      Tabele Specificații și Conexiuni
+            {/* Materiale & Unelte */}
+            {(materials.length > 0 || tools.length > 0) && (
+              <section className="grid gap-4 md:grid-cols-2 min-w-0">
+                {materials.length > 0 && (
+                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
+                    <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                      <Wrench className="h-4 w-4 text-lime-600" />
+                      Materiale &amp; Ustensile
                     </h2>
-                    <span className="text-xs text-gray-400 sm:hidden">
-                      Glisează ecranul lateral pentru a vedea tot tabelul ↔
-                    </span>
+                    <ChipRow items={materials} />
                   </div>
+                )}
+                {tools.length > 0 && (
+                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
+                    <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                      <Wrench className="h-4 w-4 text-lime-600" />
+                      Unelte Necesare
+                    </h2>
+                    <ChipRow items={tools} />
+                  </div>
+                )}
+              </section>
+            )}
 
-                  {/* Redăm tabelul indiferent dacă este salvat ca obiect unic sau listă de tabele */}
-                  {(Array.isArray(project.custom_tables)
-                    ? project.custom_tables
-                    : [project.custom_tables]
-                  ).map((table: any, tIdx: number) => {
-                    // Normalizăm structura (suport pentru .headers, .columns sau mapare directă pe obiect)
-                    const headers: string[] = Array.isArray(table?.headers)
-                      ? table.headers
-                      : Array.isArray(table?.columns)
-                      ? table.columns
-                      : [];
+            {/* Hardware & Software Stacks */}
+            {(electronicComponents.length > 0 || languages.length > 0 || libraries.length > 0) && (
+              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm min-w-0">
+                <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  Specificații Tehnice
+                </h2>
+                <div className="space-y-4 min-w-0">
+                  {electronicComponents.length > 0 && (
+                    <div className="min-w-0">
+                      <span className="mb-2 block text-xs font-medium text-slate-500">Componente Electronice:</span>
+                      <ChipRow items={electronicComponents} icon={Cpu} />
+                    </div>
+                  )}
+                  {languages.length > 0 && (
+                    <div className="min-w-0">
+                      <span className="mb-2 block text-xs font-medium text-slate-500">Limbaje de Programare:</span>
+                      <ChipRow items={languages} icon={Languages} />
+                    </div>
+                  )}
+                  {libraries.length > 0 && (
+                    <div className="min-w-0">
+                      <span className="mb-2 block text-xs font-medium text-slate-500">Biblioteci & SDK-uri:</span>
+                      <ChipRow items={libraries} icon={Library} />
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
 
-                    const rows: any[] = Array.isArray(table?.rows) ? table.rows : [];
+            {/* Cod Sursă */}
+            {hasContent(project.code) && (
+              <section className="space-y-2.5 min-w-0">
+                <div className="flex items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                    <Code2 className="h-4 w-4 text-lime-600" />
+                    Cod Sursă
+                  </h2>
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 text-slate-100 shadow-md min-w-0">
+                  <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-lime-500" />
+                      <span className="ml-1 font-mono text-[11px] text-slate-400">main.cpp</span>
+                    </div>
+                    <button
+                      onClick={handleCopyCode}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700"
+                    >
+                      {showCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-lime-400" />
+                          <span className="text-lime-400">Copiat!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 text-slate-400" />
+                          Copiază
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="max-h-[500px] overflow-auto p-4 sm:p-5 font-mono text-xs text-slate-200 leading-relaxed break-words whitespace-pre-wrap">
+                    <code>{project.code}</code>
+                  </pre>
+                </div>
+              </section>
+            )}
 
-                    if (headers.length === 0) return null;
+            {/* Schemă de conectare */}
+            {hasContent(project.diagram_url) && (
+              <section className="space-y-2.5 min-w-0">
+                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                  <Network className="h-4 w-4 text-lime-600" />
+                  Schemă de Conectare &amp; Diagrame
+                </h2>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-6 flex justify-center shadow-sm min-w-0">
+                  <img
+                    src={project.diagram_url}
+                    alt="Schemă conectare electronică"
+                    className="max-h-[520px] max-w-full rounded-xl object-contain"
+                  />
+                </div>
+              </section>
+            )}
 
-                    return (
-                      <div key={tIdx} className="space-y-2.5">
-                        {table.title && (
-                          <h3 className="text-sm font-semibold text-gray-700 px-1">
-                            {table.title}
-                          </h3>
-                        )}
-                        
-                        {/* Container cu scroll lateral pe Mobile și umbră fină pe Desktop */}
-                        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm scrollbar-thin scrollbar-thumb-gray-200">
-                          <table className="w-full text-left text-sm border-collapse">
-                            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
-                              <tr>
-                                {headers.slice(0, 50).map((header: string, hIdx: number) => (
-                                  <th 
-                                    key={hIdx} 
-                                    className="px-4 py-3.5 font-bold whitespace-nowrap bg-gray-50/90"
-                                  >
-                                    {header}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100">
-                              {rows.map((row: any, rIdx: number) => {
-                                // Determinăm dacă rândul este un Array sau un Obiect
-                                const isArrayRow = Array.isArray(row);
+            {/* Tabele Customizate */}
+            {hasContent(project.custom_tables) && (
+              <section className="space-y-4 min-w-0">
+                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                  <TableProperties className="h-4 w-4 text-lime-600" />
+                  Tabele Specificații și Conexiuni
+                </h2>
 
-                                return (
-                                  <tr key={rIdx} className="hover:bg-gray-50/50 transition-colors">
-                                    {headers.slice(0, 50).map((header: string, cIdx: number) => {
-                                      // Dacă e array, accesăm după index, dacă e obiect, după numele coloanei
-                                      const cellValue = isArrayRow ? row[cIdx] : row[header];
+                {(Array.isArray(project.custom_tables)
+                  ? project.custom_tables
+                  : [project.custom_tables]
+                ).map((table: any, tIdx: number) => {
+                  const headers: string[] = Array.isArray(table?.headers)
+                    ? table.headers
+                    : Array.isArray(table?.columns)
+                    ? table.columns
+                    : [];
 
-                                      return (
-                                        <td 
-                                          key={cIdx} 
-                                          className="px-4 py-3 text-gray-900 min-w-[120px] max-w-sm break-words whitespace-normal text-[13px] leading-relaxed"
-                                        >
-                                          {cellValue !== undefined && cellValue !== null && cellValue !== "" ? (
-                                            cellValue
-                                          ) : (
-                                            <span className="text-gray-300 font-mono">—</span>
-                                          )}
-                                        </td>
-                                      );
-                                    })}
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
+                  const rows: any[] = Array.isArray(table?.rows) ? table.rows : [];
+
+                  if (headers.length === 0) return null;
+
+                  return (
+                    <div key={tIdx} className="space-y-2 min-w-0">
+                      {table.title && (
+                        <h3 className="text-xs font-semibold text-slate-500 px-1">
+                          {table.title}
+                        </h3>
+                      )}
+                      <div className="overflow-x-auto max-w-full rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase tracking-wider">
+                            <tr>
+                              {headers.slice(0, 50).map((header: string, hIdx: number) => (
+                                <th key={hIdx} className="px-3.5 py-3 font-bold whitespace-nowrap">
+                                  {header}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {rows.map((row: any, rIdx: number) => {
+                              const isArrayRow = Array.isArray(row);
+
+                              return (
+                                <tr key={rIdx} className="hover:bg-slate-50 transition-colors">
+                                  {headers.slice(0, 50).map((header: string, cIdx: number) => {
+                                    const cellValue = isArrayRow ? row[cIdx] : row[header];
+
+                                    return (
+                                      <td key={cIdx} className="px-3.5 py-2.5 text-slate-700 min-w-[100px] max-w-xs break-words leading-relaxed">
+                                        {cellValue !== undefined && cellValue !== null && cellValue !== "" ? (
+                                          cellValue
+                                        ) : (
+                                          <span className="text-slate-400 font-mono">—</span>
+                                        )}
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            )}
+
+            {/* Fișiere Descărcabile (FIXED OVERFLOW PE MOBILE) */}
+            {attachments.length > 0 && (
+              <section className="space-y-3 w-full min-w-0">
+                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                  <FileArchive className="h-4 w-4 text-lime-600 shrink-0" />
+                  Resurse Descărcabile
+                </h2>
+                <div className="grid gap-3 w-full min-w-0">
+                  {attachments.map((file: any, index: number) => (
+                    <div
+                      key={index}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm w-full min-w-0 overflow-hidden"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lime-700 border border-lime-200/50">
+                          <FileArchive className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                          <p className="truncate text-xs font-semibold text-slate-800 break-all" title={file.name}>
+                            {file.name}
+                          </p>
+                          <span className="font-mono text-[10px] text-slate-400 block">{file.size || "Arhivă"}</span>
                         </div>
                       </div>
-                    );
-                  })}
-                </section>
-              )}
+                      <a
+                        href={file.url}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 transition-all hover:bg-lime-500 hover:text-slate-950 hover:border-lime-500 shrink-0 shadow-sm"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Descarcă</span>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </article>
+        )}
 
-              {/* Secțiune Fișiere și Dependințe Descărcabile (.ZIP, .RAR, .BIN) */}
-              {attachments.length > 0 && (
-                <section className="border-t border-gray-100 pt-8">
-                  <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
-                    <FileArchive className="h-4 w-4 text-amber-500" />
-                    Dependințe și Fișiere Descărcabile
-                  </h2>
-                  <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <table className="w-full text-left text-sm text-gray-500">
-                      <thead className="bg-gray-50 text-xs uppercase text-gray-700 border-b border-gray-200">
-                        <tr>
-                          <th className="px-6 py-3 font-semibold">Nume Fișier</th>
-                          <th className="px-6 py-3 font-semibold">Dimensiune</th>
-                          <th className="px-6 py-3 text-right font-semibold">Acțiune</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {attachments.map((file: any, index: number) => (
-                          <tr key={index} className="hover:bg-gray-50/70 transition-colors">
-                            <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-2">
-                              <div className="p-1.5 bg-amber-50 text-amber-700 rounded-md">
-                                <FileArchive className="h-4 w-4" />
-                              </div>
-                              <span className="truncate max-w-xs sm:max-w-md">{file.name}</span>
-                            </td>
-                            <td className="px-6 py-4 text-gray-500 font-mono text-xs">
-                              {file.size || "N/A"}
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                              <a
-                                href={file.url}
-                                download
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-gray-800"
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                                Descărcare
-                              </a>
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
-            </article>
-          )}
+        {/* Secțiune Comentarii */}
+        {!isLoading && project && (
+          <ProjectCommentsSection projectId={project.id} currentUserId={currentUserId} />
+        )}
 
-          {/* Secțiunea de Comentarii */}
-          {!isLoading && project && (
-            <ProjectCommentsSection 
-              projectId={project.id} 
-              currentUserId={currentUserId} 
+        {/* Raportează Proiect */}
+        {!isLoading && project && (
+          <div className="mt-10 flex justify-center border-t border-slate-200 pt-6">
+            <button
+              type="button"
+              onClick={() => setShowReportModal(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Raportează o problemă cu acest proiect
+            </button>
+          </div>
+        )}
+
+        {/* Modal Raportare */}
+        {showReportModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+              onClick={() => setShowReportModal(false)}
             />
-          )}
-
-          {/* Buton discret pentru raportare proiect */}
-              <div className="mt-6 flex justify-center border-t border-gray-100 pt-6">
+            <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl z-10">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-rose-500" />
+                  Raportează Proiectul
+                </h3>
                 <button
                   type="button"
-                  onClick={() => setShowReportModal(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-600 transition-colors"
+                  onClick={() => setShowReportModal(false)}
+                  className="text-slate-400 hover:text-slate-600"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  Raportează acest proiect
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Modalul modern de Raportare */}
-              {showReportModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                  {/* Fundal semi-transparent cu blur */}
-                  <div 
-                    className="fixed inset-0 bg-gray-900/60 backdrop-blur-xs transition-opacity" 
-                    onClick={() => setShowReportModal(false)} 
+              <form onSubmit={handleSendReport} className="space-y-3.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Email-ul tău</label>
+                  <input
+                    type="email"
+                    required
+                    value={reporterEmail}
+                    onChange={(e) => setReporterEmail(e.target.value)}
+                    placeholder="nume@exemplu.com"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-lime-500 focus:bg-white"
                   />
-                  
-                  {/* Conținutul modalului */}
-                  <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-xl border border-gray-100 z-10 transition-all">
-                    <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
-                      <h3 className="text-base font-semibold text-gray-950 flex items-center gap-2">
-                        <AlertTriangle className="h-5 w-5 text-red-500" />
-                        Raportează Proiectul
-                      </h3>
-                      <button 
-                        type="button"
-                        onClick={() => setShowReportModal(false)} 
-                        className="text-gray-400 hover:text-gray-600"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    <form onSubmit={handleSendReport} className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Email-ul tău</label>
-                        <input
-                          type="email"
-                          required
-                          value={reporterEmail}
-                          onChange={(e) => setReporterEmail(e.target.value)}
-                          placeholder="nume@exemplu.com"
-                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-gray-400"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Motivul raportării</label>
-                        <select
-                          value={reportReason}
-                          onChange={(e) => setReportReason(e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none bg-white focus:border-gray-400"
-                        >
-                          <option value="Malware / Virus">Malware / Virus / Fișier suspect</option>
-                          <option value="Spam / Conținut fals">Spam / Conținut fals</option>
-                          <option value="Drepturi de autor / Furt">Drepturi de autor / Furt de proiect</option>
-                          <option value="Limbaj inadecvat">Limbaj neadecvat</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Detalii suplimentare</label>
-                        <textarea
-                          required
-                          rows={4}
-                          value={reportDetails}
-                          onChange={(e) => setReportDetails(e.target.value)}
-                          placeholder="Te rugăm să descrii problema cât mai clar posibil..."
-                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none resize-none focus:border-gray-400"
-                        />
-                      </div>
-
-                      <div className="flex justify-end gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowReportModal(false)}
-                          className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                        >
-                          Anulează
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={isReporting}
-                          className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                        >
-                          {isReporting ? "Se trimite..." : "Trimite Raport"}
-                        </button>
-                      </div>
-                    </form>
-                  </div>
                 </div>
-              )}
-        </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Motiv</label>
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-lime-500 focus:bg-white"
+                  >
+                    <option value="Malware / Virus">Malware / Virus / Fișier suspect</option>
+                    <option value="Spam / Conținut fals">Spam / Conținut fals</option>
+                    <option value="Drepturi de autor / Furt">Drepturi de autor / Furt de proiect</option>
+                    <option value="Limbaj inadecvat">Limbaj neadecvat</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Detalii</label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    placeholder="Descrie motivul..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none resize-none focus:border-lime-500 focus:bg-white"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowReportModal(false)}
+                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  >
+                    Anulează
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isReporting}
+                    className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    {isReporting ? "Se trimite..." : "Trimite Raport"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </main>
 
+      {/* Lightbox Modal */}
       {lightboxOpen && allImages.length > 0 && (
         <div
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={allImages[activeImage]}
             alt="Imagine mărită"
-            className="max-h-full max-w-full rounded-lg object-contain"
+            className="max-h-[90vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
           />
         </div>
       )}
 
-      <style>{`
-        @keyframes projectCardIn {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes toastIn {
-          from { 
-            opacity: 0; 
-            transform: translateY(10px) scale(0.95); 
-          }
-          to { 
-            opacity: 1; 
-            transform: translateY(0) scale(1); 
-          }
-        }
-      `}</style>
-    </>
+      <Footer />
+    </div>
   );
 }
+
 interface Comment {
   id: string;
   project_id: string;
@@ -1002,38 +911,23 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     setTimeout(() => setToast(null), 3000);
   };
 
-  // Încarcă comentariile, profilele autorilor din tabela profiles și voturile
   const fetchComments = async () => {
-    // 1. Încercăm să luăm comentariile ȘI profilul asociat
     const { data: commentsData, error: commentsError } = await supabase
       .from("project_comments")
-      .select(`
-        id,
-        project_id,
-        user_id,
-        content,
-        created_at
-      `) // Am scos JOIN-ul direct de profiles pentru a vedea dacă funcționează simplu
+      .select(`id, project_id, user_id, content, created_at`)
       .eq("project_id", projectId)
       .order("created_at", { ascending: true });
 
-    if (commentsError || !commentsData) {
-      console.error("Eroare la preluarea comentariilor:", commentsError);
-      return;
-    }
+    if (commentsError || !commentsData) return;
 
-    // 2. Pentru fiecare comentariu, încercăm separat să aducem profilul și voturile, 
-    // ca să nu blocăm randarea comentariului dacă profilul dă eroare de securitate
     const commentsWithVotes = await Promise.all(
       commentsData.map(async (comment: any) => {
-        // Încercăm să aducem profilul separat
         const { data: profileData } = await supabase
           .from("profiles")
           .select("username, avatar_url")
           .eq("id", comment.user_id)
           .maybeSingle();
 
-        // Încercăm să aducem voturile
         const { data: votes } = await supabase
           .from("comment_votes")
           .select("vote_type, user_id")
@@ -1054,17 +948,16 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     );
 
     setComments(commentsWithVotes);
-  }; 
+  };
 
   useEffect(() => {
     if (projectId) fetchComments();
   }, [projectId, currentUserId]);
 
-  // Adăugare comentariu nou
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUserId) {
-      showToast("Trebuie să te conectezi pentru a lăsa un comentariu.", "error");
+      showToast("Conectează-te pentru a comenta.", "error");
       return;
     }
     if (!newCommentText.trim()) return;
@@ -1079,17 +972,15 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     setIsSubmitting(false);
     if (!error) {
       setNewCommentText("");
-      showToast("Comentariu adăugat cu succes!");
+      showToast("Comentariu adăugat!");
       fetchComments();
     } else {
-      showToast("Eroare la adăugarea comentariului.", "error");
+      showToast("Eroare la adăugare.", "error");
     }
   };
 
-  // Ștergere comentariu
   const handleDeleteComment = async (commentId: string) => {
-    const confirmDelete = confirm("Sigur vrei să ștergi acest comentariu?");
-    if (!confirmDelete) return;
+    if (!confirm("Ștergi acest comentariu?")) return;
 
     const { error } = await supabase
       .from("project_comments")
@@ -1097,20 +988,18 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
       .eq("id", commentId);
 
     if (!error) {
-      showToast("Comentariul a fost șters.");
+      showToast("Comentariu șters.");
       fetchComments();
     } else {
-      showToast("Eroare la ștergerea comentariului.", "error");
+      showToast("Eroare la ștergere.", "error");
     }
   };
 
-  // Activare mod Editare direct în text
   const startEdit = (comment: Comment) => {
     setEditingCommentId(comment.id);
     setEditingText(comment.content);
   };
 
-  // Salvare comentariu editat
   const handleSaveEdit = async (commentId: string) => {
     if (!editingText.trim()) return;
 
@@ -1121,17 +1010,16 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
 
     if (!error) {
       setEditingCommentId(null);
-      showToast("Comentariul a fost actualizat!");
+      showToast("Comentariu actualizat!");
       fetchComments();
     } else {
-      showToast("Eroare la editarea comentariului.", "error");
+      showToast("Eroare la editare.", "error");
     }
   };
 
-  // Logica de Upvote / Downvote
   const handleVote = async (commentId: string, type: "up" | "down") => {
     if (!currentUserId) {
-      showToast("Trebuie să te conectezi pentru a vota comentarii.", "error");
+      showToast("Conectează-te pentru a vota.", "error");
       return;
     }
 
@@ -1141,14 +1029,12 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     const currentVote = targetComment.user_vote;
 
     if (currentVote === type) {
-      // Retragem votul dacă userul apasă pe aceeași săgeată din nou
       await supabase
         .from("comment_votes")
         .delete()
         .eq("comment_id", commentId)
         .eq("user_id", currentUserId);
     } else {
-      // Altfel, facem upsert (salvăm sau actualizăm dacă trecem de la upvote la downvote)
       await supabase.from("comment_votes").upsert({
         comment_id: commentId,
         user_id: currentUserId,
@@ -1160,27 +1046,27 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
   };
 
   return (
-    <section className="border-t border-gray-100 pt-12 mt-12 space-y-6 relative">
-      <h2 className="text-lg font-bold tracking-tight text-gray-950">
-        Discuții Comunitate ({comments.length})
+    <section className="mt-10 border-t border-slate-200 pt-6 space-y-5 min-w-0">
+      <h2 className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
+        <MessageSquare className="h-4 w-4 text-lime-600" />
+        Comunitate ({comments.length})
       </h2>
 
-      {/* Caseta de text pentru scrierea unui comentariu nou */}
-      <form onSubmit={handleAddComment} className="space-y-3">
+      <form onSubmit={handleAddComment} className="space-y-2.5 min-w-0">
         <textarea
           rows={3}
           value={newCommentText}
           onChange={(e) => setNewCommentText(e.target.value)}
-          placeholder={currentUserId ? "Scrie un comentariu politicos..." : "Trebuie să te conectezi pentru a participa la discuție..."}
+          placeholder={currentUserId ? "Scrie un comentariu..." : "Conectează-te pentru a participa la discuție..."}
           disabled={!currentUserId}
-          className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none focus:border-gray-400 focus:ring-1 focus:ring-gray-300 transition-all resize-none disabled:bg-gray-50/50 disabled:cursor-not-allowed placeholder:text-gray-400"
+          className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 disabled:bg-slate-50 resize-none placeholder:text-slate-400 shadow-sm"
         />
         {currentUserId && (
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={isSubmitting || !newCommentText.trim()}
-              className="rounded-xl bg-gray-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50 transition-colors"
+              className="rounded-xl bg-lime-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-lime-400 disabled:opacity-50 transition-colors shadow-sm"
             >
               {isSubmitting ? "Se trimite..." : "Adaugă comentariu"}
             </button>
@@ -1188,63 +1074,58 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
         )}
       </form>
 
-      {/* Lista de comentarii redate */}
-      <div className="space-y-6 pt-4">
+      <div className="space-y-3 min-w-0">
         {comments.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 py-8 font-medium">Niciun comentariu adăugat încă. Fii primul care deschide discuția!</p>
+          <p className="text-center text-xs text-slate-500 py-4">Niciun comentariu adăugat încă.</p>
         ) : (
           comments.map((comment) => {
             const isCommentOwner = currentUserId === comment.user_id;
 
             return (
-              <div 
-                key={comment.id} 
-                className="flex gap-4 p-5 rounded-2xl border border-gray-100 bg-gray-50/30 hover:bg-gray-50/60 transition-colors"
+              <div
+                key={comment.id}
+                className="flex gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0"
               >
-                {/* Avatarul autorului comentariului */}
-                <div className="h-10 w-10 shrink-0 rounded-full bg-gray-100 overflow-hidden border border-gray-200 shadow-sm">
+                <div className="h-8 w-8 shrink-0 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
                   {comment.profiles?.avatar_url ? (
-                    <img 
-                      src={comment.profiles.avatar_url} 
-                      alt={comment.profiles.username} 
+                    <img
+                      src={comment.profiles.avatar_url}
+                      alt={comment.profiles.username}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center text-gray-400">
-                      <User size={18} />
+                    <div className="h-full w-full flex items-center justify-center text-slate-400">
+                      <User size={14} />
                     </div>
                   )}
                 </div>
 
-                {/* Zona de text și acțiuni */}
-                <div className="flex-1 space-y-2">
+                <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-sm font-bold text-gray-900">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="text-xs font-bold text-slate-900 truncate">
                         {comment.profiles?.username || "Maker"}
                       </span>
-                      <span className="text-[11px] text-gray-400 font-medium">
+                      <span className="text-[10px] text-slate-400 shrink-0">
                         {new Date(comment.created_at).toLocaleDateString("ro-RO", {
                           day: "numeric",
                           month: "short",
-                          year: "numeric",
                         })}
                       </span>
                     </div>
 
-                    {/* Butoane Edit/Delete pentru proprietarul comentariului */}
                     {isCommentOwner && editingCommentId !== comment.id && (
-                      <div className="flex items-center gap-2 select-none">
-                        <button 
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
                           onClick={() => startEdit(comment)}
-                          className="text-xs font-semibold text-gray-500 hover:text-gray-900 transition-colors"
+                          className="text-[10px] font-medium text-slate-500 hover:text-slate-900"
                         >
                           Editează
                         </button>
-                        <span className="text-gray-300 text-xs">•</span>
-                        <button 
+                        <span className="text-slate-300 text-[10px]">•</span>
+                        <button
                           onClick={() => handleDeleteComment(comment.id)}
-                          className="text-xs font-semibold text-gray-500 hover:text-red-600 transition-colors"
+                          className="text-[10px] font-medium text-slate-500 hover:text-rose-600"
                         >
                           Șterge
                         </button>
@@ -1252,45 +1133,43 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                     )}
                   </div>
 
-                  {/* Redarea textului sau a casetei de editare */}
                   {editingCommentId === comment.id ? (
                     <div className="space-y-2 pt-1">
                       <textarea
                         rows={2}
                         value={editingText}
                         onChange={(e) => setEditingText(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 p-3 text-sm text-gray-900 outline-none focus:border-gray-500 bg-white"
+                        className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 outline-none focus:border-lime-500"
                       />
                       <div className="flex gap-2 justify-end">
-                        <button 
+                        <button
                           onClick={() => setEditingCommentId(null)}
-                          className="px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          className="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800"
                         >
                           Anulează
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleSaveEdit(comment.id)}
-                          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-gray-950 hover:bg-gray-800 rounded-lg transition-colors"
+                          className="px-3 py-1 text-xs font-bold bg-lime-500 text-slate-950 rounded-lg hover:bg-lime-400"
                         >
                           Salvează
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
                       {comment.content}
                     </p>
                   )}
 
-                  {/* Sistemul de voturi la nivel de comentariu */}
                   {editingCommentId !== comment.id && (
-                    <div className="flex items-center gap-2 pt-1 select-none">
+                    <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => handleVote(comment.id, "up")}
-                        className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border transition-all duration-200 ${
+                        className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-lg border transition-all ${
                           comment.user_vote === "up"
-                            ? "bg-emerald-50 border-emerald-200 text-emerald-600 font-bold"
-                            : "border-transparent text-gray-400 hover:text-gray-900 hover:bg-gray-100/60"
+                            ? "bg-lime-50 border-lime-300 text-lime-900 font-bold"
+                            : "border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50"
                         }`}
                       >
                         ▲ <span>{comment.likes_count || 0}</span>
@@ -1298,10 +1177,10 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
 
                       <button
                         onClick={() => handleVote(comment.id, "down")}
-                        className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border transition-all duration-200 ${
+                        className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-lg border transition-all ${
                           comment.user_vote === "down"
-                            ? "bg-rose-50 border-rose-200 text-rose-600 font-bold"
-                            : "border-transparent text-gray-400 hover:text-gray-900 hover:bg-gray-100/60"
+                            ? "bg-rose-50 border-rose-200 text-rose-700 font-bold"
+                            : "border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50"
                         }`}
                       >
                         ▼ <span>{comment.dislikes_count || 0}</span>
@@ -1315,17 +1194,8 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
         )}
       </div>
 
-      {/* Toast notificare discretă în colț de ecran */}
       {toast && (
-        <div
-          style={{ animation: "toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-          className={`fixed bottom-6 right-6 z-[100] flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl border backdrop-blur-md transition-all ${
-            toast.type === "success"
-              ? "bg-emerald-50/95 border-emerald-200 text-emerald-800"
-              : "bg-rose-50/95 border-rose-200 text-rose-800"
-          }`}
-        >
-          <span>{toast.type === "success" ? "✓" : "✕"}</span>
+        <div className="fixed bottom-6 right-6 z-[100] flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs text-white shadow-xl">
           <span>{toast.message}</span>
         </div>
       )}
