@@ -4,7 +4,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // 1. Definim rutele excluse complet de la blocarea de mentenanță
+  // 1. Verificăm mai întâi dacă utilizatorul are deja cookie-ul de bypass valid
+  const hasBypass = request.cookies.get('maintenance_bypass')?.value === 'true'
+
+  // 2. Rute excluse complet de la verificările de mentenanță
   const isExcludedFromMaintenance =
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
@@ -20,6 +23,47 @@ export async function middleware(request: NextRequest) {
     },
   })
 
+  // 3. Dacă utilizatorul are bypass, ignorăm verificarea de mentenanță și trecem direct la Supabase Auth
+  if (!hasBypass) {
+    try {
+      // Inițializare rapidă pentru verificarea mentenanței
+      const supabaseCheck = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            get(name: string) {
+              return request.cookies.get(name)?.value
+            },
+            set() {},
+            remove() {},
+          },
+        }
+      )
+
+      const { data: settings } = await supabaseCheck
+        .from('site_settings')
+        .select('maintenance_mode')
+        .eq('id', 'global')
+        .single()
+
+      const isMaintenanceOn = settings?.maintenance_mode || false
+
+      // SITUAȚIA A: Site-ul e LIVE, dar cineva accesează manual /maintenance-login
+      if (!isMaintenanceOn && pathname === '/maintenance-login') {
+        return NextResponse.redirect(new URL('/', request.url))
+      }
+
+      // SITUAȚIA B: Mentenanța e PORNITĂ și ruta NU este exclusă
+      if (isMaintenanceOn && !isExcludedFromMaintenance) {
+        return NextResponse.redirect(new URL('/maintenance-login', request.url))
+      }
+    } catch (err) {
+      console.error('Error checking maintenance status in middleware:', err)
+    }
+  }
+
+  // 4. Inițializare Supabase Client cu gestionare corectă a cookie-urilor de sesiune
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -42,36 +86,10 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const { data: { session } } = await supabase.auth.getSession()
-
-  // --- 2. CONTROLUL MENTENANȚEI (INTELIGENT) ---
-  try {
-    const { data: settings } = await supabase
-      .from('site_settings')
-      .select('maintenance_mode')
-      .eq('id', 'global')
-      .single()
-
-    const isMaintenanceOn = settings?.maintenance_mode || false
-
-    // SITUAȚIA A: Mentenanța e OPRITĂ (Site-ul e LIVE), dar cineva încearcă să acceseze manual /maintenance-login
-    if (!isMaintenanceOn && pathname === '/maintenance-login') {
-      return NextResponse.redirect(new URL('/', request.url))
-    }
-
-    // SITUAȚIA B: Mentenanța e PORNITĂ (Site-ul e BLOCAT)
-    if (isMaintenanceOn && !isExcludedFromMaintenance) {
-      const hasBypass = request.cookies.has('maintenance_bypass')
-      if (!hasBypass) {
-        return NextResponse.redirect(new URL('/maintenance-login', request.url))
-      }
-    }
-  } catch (err) {
-    console.error("error checking maintenance status:", err)
-  }
-
-  // --- 3. PROTECȚIA PAGINII DE ADMIN (LOGICA TA EXISTENTĂ) ---
+  // 5. Verificare protecție panou /admin
   if (pathname.startsWith('/admin')) {
+    const { data: { session } } = await supabase.auth.getSession()
+
     if (!session) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
@@ -88,4 +106,10 @@ export async function middleware(request: NextRequest) {
   }
 
   return response
+}
+
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
 }

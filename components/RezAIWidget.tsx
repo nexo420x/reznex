@@ -90,6 +90,7 @@ export default function RezAIWidget() {
     "/pregatire/simulare/clasa-4",
     "/pregatire/simulare",
     "/radio/examen",
+    "/maintenance-login",
   ];
 
   const isExamPage = EXAM_ROUTES.some(
