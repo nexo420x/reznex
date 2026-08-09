@@ -24,38 +24,54 @@ export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Funcție ajutătoare pentru salvarea acțiunii în registrul de audit
+  const saveExportLog = async (format: 'PDF' | 'EXCEL') => {
+    try {
+      await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: format === 'PDF' ? 'audit_export_pdf' : 'audit_export_excel',
+          description: `Adminul Petru Hârjabă a exportat registrul de proiecte (${projects.length} proiecte) în format ${format}.`
+        }),
+      });
+    } catch (err) {
+      console.error('Eroare la salvarea auditului:', err);
+    }
+  };
+
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('projects')
-          .select(`
-            id,
-            title,
-            slug,
-            description,
-            created_at,
-            profiles (
-              username,
-              email
-            )
-          `)
-          .order('created_at', { ascending: false });
+  const fetchProjects = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select(`
+          id,
+          title,
+          slug,
+          description,
+          created_at,
+          profiles (
+            username,
+            email
+          )
+        `)
+        .order('created_at', { ascending: false });
 
-        if (error) throw error;
-        setProjects(data || []);
-      } catch (err) {
-        console.error('Eroare la preluarea proiectelor:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
+      if (error) throw error;
+      setProjects(data || []);
+    } catch (err) {
+      console.error('Eroare la preluarea proiectelor:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchProjects();
-  }, [supabase]);
+  fetchProjects();
+}, [supabase]);
 
   // ─── EXPORT PDF PROFESIONAL CU DISCLAIMER RETRO (COURIER) ───
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
     if (projects.length === 0) return alert('Nu exista date de exportat!');
 
     const doc = new jsPDF('p', 'mm', 'a4');
@@ -102,7 +118,7 @@ export default function AdminProjectsPage() {
     doc.text(line2, 18, 52);
     doc.text(line3, 18, 57);
 
-    // Barda roșie de avertisment retro
+    // Banda roșie de avertisment retro
     doc.setTextColor(185, 28, 28); // Dark Red
     doc.setFont('courier', 'bold');
     doc.text('AVERTISMENT: Document intern confidential. Distribuirea, copierea sau', 18, 64);
@@ -170,10 +186,13 @@ export default function AdminProjectsPage() {
 
     const fileName = `Raport_Proiecte_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.pdf`;
     doc.save(fileName);
+
+    // Inregistrare audit
+    await saveExportLog('PDF');
   };
 
   // ─── EXPORT EXCEL ───
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (projects.length === 0) return alert('Nu exista date de exportat!');
 
     const now = new Date();
@@ -210,6 +229,9 @@ export default function AdminProjectsPage() {
 
     const fileName = `Proiecte_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.xlsx`;
     XLSX.writeFile(workbook, fileName);
+
+    // Inregistrare audit
+    await saveExportLog('EXCEL');
   };
 
   const handleDelete = async (projectId: string, projectTitle: string) => {

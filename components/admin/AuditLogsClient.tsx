@@ -1,11 +1,12 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Radio, ShieldAlert, Calendar, User, Key, Server, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 
-// Sanitizare diacritice speciale pentru a preveni suprapunerea textului în jsPDF
+// Sanitizare diacritice pentru PDF
 const clean = (text: string) => {
   if (!text) return '';
   return text
@@ -28,22 +29,27 @@ function maskIp(ip: string | null): string {
 
 function getActionBadge(action: string) {
   switch (action) {
+    // INSIGNE NOI PENTRU EXPORTURI
+    case 'audit_export_pdf':
+      return { bg: 'bg-slate-900 text-[#c8f044] border-slate-800', label: 'Export Raport PDF', icon: FileText };
+    case 'audit_export_excel':
+      return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', label: 'Export Tabel Excel', icon: FileSpreadsheet };
+
+    // ALTE EVENIMENTE SISTEM
     case 'maintenance_on':
       return { bg: 'bg-rose-50 text-rose-700 border-rose-100', label: 'Mentenanță ACTIVATĂ', icon: ShieldAlert };
     case 'maintenance_off':
       return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', label: 'Mentenanță DEZACTIVATĂ', icon: Server };
-    case 'password_change':
-      return { bg: 'bg-amber-50 text-amber-700 border-amber-100', label: 'Cheie Bypass Schimbată', icon: Key };
-    case 'bypass_success':
-      return { bg: 'bg-blue-50 text-blue-700 border-blue-100', label: 'Bypass Inițiat', icon: User };
-    case 'project_delete':
-      return { bg: 'bg-rose-50 text-rose-800 border-rose-200', label: 'Proiect Șters', icon: ShieldAlert };
+    case 'user_role_change':
+      return { bg: 'bg-amber-50 text-amber-700 border-amber-100', label: 'Schimbare Rol Utilizator', icon: Key };
+    case 'user_delete':
+      return { bg: 'bg-rose-50 text-rose-800 border-rose-200', label: 'Utilizator Șters', icon: ShieldAlert };
     case 'auth_login':
       return { bg: 'bg-violet-50 text-violet-700 border-violet-100', label: 'Utilizator Logat', icon: User };
     case 'auth_signup':
       return { bg: 'bg-teal-50 text-teal-700 border-teal-100', label: 'Cont Nou Creat', icon: User };
     case 'auth_password_reset':
-      return { bg: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100', label: 'Parolă Cont Schimbată', icon: Key };
+      return { bg: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100', label: 'Parolă Schimbată', icon: Key };
     case 'auth_logout':
       return { bg: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Utilizator Deconectat', icon: User };
     default:
@@ -52,9 +58,29 @@ function getActionBadge(action: string) {
 }
 
 export default function AuditLogsClient({ logs }: { logs: any[] }) {
-  
-  // ─── EXPORT PDF AUDIT LOGS (CU DISCLAIMER STRICT RETRO) ───
-  const exportToPDF = () => {
+  const router = useRouter();
+
+  // Funcție ajutătoare pentru trimiterea log-ului de export către baza de date
+  const saveExportLog = async (format: 'PDF' | 'EXCEL') => {
+    try {
+      await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: format === 'PDF' ? 'audit_export_pdf' : 'audit_export_excel',
+          description: `Adminul Petru Hârjabă a solicitat și descărcat registrul de audit în format ${format}.`
+        }),
+      });
+      
+      // Re-invalidează Server Component-ul pentru a afișa log-ul proaspăt creat
+      router.refresh();
+    } catch (err) {
+      console.error('Eroare la salvarea auditului pentru export:', err);
+    }
+  };
+
+  // ─── EXPORT PDF AUDIT LOGS ───
+  const exportToPDF = async () => {
     if (!logs || logs.length === 0) return alert('Nu există date de exportat!');
 
     const doc = new jsPDF('p', 'mm', 'a4');
@@ -64,10 +90,10 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
     const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     // 1. Header Reznex
-    doc.setFillColor(15, 23, 42); // Slate-900
+    doc.setFillColor(15, 23, 42);
     doc.rect(0, 0, 210, 26, 'F');
 
-    doc.setTextColor(200, 240, 68); // Lime
+    doc.setTextColor(200, 240, 68);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(15);
     doc.text('REZNEX PLATFORM', 14, 17);
@@ -77,7 +103,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
     doc.setFontSize(9);
     doc.text('AUDIT & SYSTEM LOGS', 196, 17, { align: 'right' });
 
-    // 2. Caseta Strictă de Confidențialitate (Font Courier Retro)
+    // 2. Caseta de Confidențialitate
     doc.setFillColor(248, 250, 252);
     doc.roundedRect(14, 32, 182, 44, 3, 3, 'F');
     doc.setDrawColor(203, 213, 225);
@@ -96,7 +122,6 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
     doc.text(clean(`TIMESTAMP    : ${dateStr} la ora ${timeStr}`), 18, 51);
     doc.text(clean(`TOTAL EVENT  : ${logs.length} inregistrari extrase`), 18, 56);
 
-    // Disclaimer Legal Restrictiv
     doc.setTextColor(185, 28, 28);
     doc.setFont('courier', 'bold');
     doc.text('AVERTISMENT SEVER: Acest document contine date confidentiale de operare.', 18, 63);
@@ -171,10 +196,13 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
 
     const fileName = `Audit_Logs_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.pdf`;
     doc.save(fileName);
+
+    // Înregistrăm acțiunea de export în audit
+    await saveExportLog('PDF');
   };
 
   // ─── EXPORT EXCEL LOGS ───
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (!logs || logs.length === 0) return alert('Nu există date de exportat!');
 
     const now = new Date();
@@ -208,6 +236,9 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
 
     const fileName = `Audit_Logs_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.xlsx`;
     XLSX.writeFile(workbook, fileName);
+
+    // Înregistrăm acțiunea de export în audit
+    await saveExportLog('EXCEL');
   };
 
   return (
@@ -314,7 +345,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
                       </td>
 
                       <td className="py-4 px-6 font-extrabold text-slate-900 whitespace-nowrap">
-                        {log.actor_name || 'Sistem'}
+                        {log.actor_name || 'petru'}
                       </td>
 
                       <td className="py-4 px-6 whitespace-nowrap">

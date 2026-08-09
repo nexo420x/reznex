@@ -2,14 +2,54 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase';
-import { Users, Trash2, ShieldCheck, User, Calendar, Mail, UserCheck } from 'lucide-react';
+import { Users, Trash2, ShieldCheck, User, Calendar, Mail, UserCheck, FileText, FileSpreadsheet } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+// Definire interfață TypeScript pentru Utilizator
+interface UserProfile {
+  id: string;
+  username: string | null;
+  email: string | null;
+  role: string;
+  created_at: string;
+}
+
+// Sanitizare diacritice speciale pentru export PDF curat
+const clean = (text: string | null | undefined): string => {
+  if (!text) return '';
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ș/g, 's')
+    .replace(/Ș/g, 'S')
+    .replace(/ț/g, 't')
+    .replace(/Ț/g, 'T');
+};
 
 export default function AdminUsersPage() {
   const supabase = createClient();
-  const [users, setUsers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // 1. Încărcăm utilizatorii (profilele) la inițializare
+  // Funcție ajutătoare pentru salvarea acțiunii în registrul de audit
+  const saveExportLog = async (format: 'PDF' | 'EXCEL') => {
+    try {
+      await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: format === 'PDF' ? 'audit_export_pdf' : 'audit_export_excel',
+          description: `Adminul Petru Hârjabă a exportat registrul de utilizatori (${users.length} membri) în format ${format}.`
+        }),
+      });
+    } catch (err) {
+      console.error('Eroare la salvarea auditului:', err);
+    }
+  };
+
+  // 1. Încărcarea utilizatorilor din baza de date
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -19,7 +59,7 @@ export default function AdminUsersPage() {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setUsers(data || []);
+        setUsers((data as UserProfile[]) || []);
       } catch (err) {
         console.error('Eroare la încărcarea utilizatorilor:', err);
       } finally {
@@ -30,10 +70,172 @@ export default function AdminUsersPage() {
     fetchUsers();
   }, [supabase]);
 
-  // 2. Funcția de schimbare a rolului (User <-> Admin) + Audit Logs
-  const handleToggleRole = async (userId: string, currentRole: string, username: string) => {
+  // 2. Export PDF
+  const exportToPDF = async () => {
+    if (!users || users.length === 0) {
+      alert('Nu există utilizatori de exportat!');
+      return;
+    }
+
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const now = new Date();
+
+    const dateStr = now.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    // Header Reznex
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 26, 'F');
+
+    doc.setTextColor(200, 240, 68);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(15);
+    doc.text('REZNEX PLATFORM', 14, 17);
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('USER DATABASE & PRIVILEGES REPORT', 196, 17, { align: 'right' });
+
+    // Casetă Disclaimer Confidentialitate
+    doc.setFillColor(248, 250, 252);
+    doc.roundedRect(14, 32, 182, 44, 3, 3, 'F');
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(14, 32, 182, 44, 3, 3, 'D');
+
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(15, 23, 42);
+    doc.text('[ CLASSIFIED // SYSTEM USER REGISTRY SECURITY HEADER ]', 18, 39);
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(51, 65, 85);
+
+    doc.text(clean('SOLICITAT DE : Admin Petru Harjaba'), 18, 46);
+    doc.text(clean(`TIMESTAMP    : ${dateStr} la ora ${timeStr}`), 18, 51);
+    doc.text(clean(`TOTAL USERS  : ${users.length} membri inregistrati`), 18, 56);
+
+    doc.setTextColor(185, 28, 28);
+    doc.setFont('courier', 'bold');
+    doc.text('AVERTISMENT: Acest document contine date cu caracter personal (GDPR).', 18, 63);
+    doc.text('Distribuirea, copierea sau transmiterea neautorizata catre terti este STRICT INTERZISA', 18, 67);
+    doc.text('si atrage raspunderea civila si penala conform legislatiei in vigoare.', 18, 71);
+
+    // Tabel Utilizatori
+    const tableData = users.map((user) => [
+      clean(user.username || 'Fara username'),
+      clean(user.email || 'Nespecificat'),
+      new Date(user.created_at).toLocaleDateString('ro-RO', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }),
+      user.role === 'admin' ? 'ADMINISTRATOR' : 'UTILIZATOR'
+    ]);
+
+    autoTable(doc, {
+      startY: 82,
+      head: [['Nume Utilizator', 'Adresa Email', 'Data Inscriere', 'Rol Curent']],
+      body: tableData,
+      theme: 'striped',
+      headStyles: {
+        fillColor: [15, 23, 42],
+        textColor: [200, 240, 68],
+        fontStyle: 'bold',
+        fontSize: 8.5,
+        font: 'helvetica'
+      },
+      styles: {
+        font: 'helvetica',
+        fontSize: 8,
+        textColor: [30, 41, 59],
+        cellPadding: 3,
+        overflow: 'linebreak'
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252]
+      },
+      columnStyles: {
+        0: { cellWidth: 45, fontStyle: 'bold' },
+        1: { cellWidth: 70 },
+        2: { cellWidth: 35, halign: 'center' },
+        3: { cellWidth: 32, halign: 'center', fontStyle: 'bold' }
+      },
+      margin: { left: 14, right: 14 },
+      didDrawPage: (data) => {
+        const totalPages = doc.getNumberOfPages();
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(148, 163, 184);
+
+        doc.text(
+          clean(`STRICT CONFIDENTIAL | Solicitat de Admin Petru Harjaba la ora ${timeStr} (${dateStr})`),
+          14,
+          287
+        );
+        doc.text(
+          `Pagina ${data.pageNumber} din ${totalPages}`,
+          196,
+          287,
+          { align: 'right' }
+        );
+      }
+    });
+
+    const fileName = `Users_Registry_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.pdf`;
+    doc.save(fileName);
+
+    await saveExportLog('PDF');
+  };
+
+  // 3. Export Excel
+  const exportToExcel = async () => {
+    if (!users || users.length === 0) {
+      alert('Nu există utilizatori de exportat!');
+      return;
+    }
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('ro-RO');
+    const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    const formattedData = users.map((user) => ({
+      'ID Utilizator': user.id,
+      'Nume Utilizator': user.username || 'Fără username',
+      'Email': user.email || 'Nespecificat',
+      'Rol': user.role === 'admin' ? 'ADMINISTRATOR' : 'UTILIZATOR',
+      'Data Înscriere': new Date(user.created_at).toLocaleString('ro-RO'),
+      'Solicitat De': 'Admin Petru Hârjabă',
+      'Data Export': `${dateStr} la ora ${timeStr}`,
+      'Avertisment Securitate': 'STRICT CONFIDENTIAL - DATE PROTEJATE GDPR - DISTRIBUIREA NEAUTORIZATA ESTE INTERZISA'
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+
+    const max_widths = formattedData.reduce((w, r) => {
+      return Object.keys(r).map((key, i) => {
+        const val = String((r as Record<string, unknown>)[key] || '');
+        return Math.max(w[i] || 10, val.length + 3);
+      });
+    }, [] as number[]);
+
+    worksheet['!cols'] = max_widths.map(w => ({ wch: Math.min(w, 50) }));
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Membri Reznex');
+
+    const fileName = `Users_Registry_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+
+    await saveExportLog('EXCEL');
+  };
+
+  // 4. Schimbare Rol
+  const handleToggleRole = async (userId: string, currentRole: string, username: string | null) => {
+    const displayName = username || 'Utilizator Fără Nume';
     const nextRole = currentRole === 'admin' ? 'user' : 'admin';
-    const confirmChange = confirm(`Sigur vrei să schimbi rolul lui "${username}" în ${nextRole.toUpperCase()}?`);
+    const confirmChange = confirm(`Sigur vrei să schimbi rolul lui "${displayName}" în ${nextRole.toUpperCase()}?`);
     if (!confirmChange) return;
 
     try {
@@ -51,19 +253,21 @@ export default function AdminUsersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'user_role_change',
-          description: `Adminul a modificat rolul utilizatorului "${username}" din "${currentRole}" în "${nextRole}".`
+          description: `Adminul a modificat rolul utilizatorului "${displayName}" din "${currentRole}" în "${nextRole}".`
         }),
       });
 
       alert(`Rolul a fost actualizat cu succes în ${nextRole.toUpperCase()}!`);
-    } catch (err: any) {
-      alert(`Eroare la actualizarea rolului: ${err.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Eroare necunoscută';
+      alert(`Eroare la actualizarea rolului: ${message}`);
     }
   };
 
-  // 3. Funcția de Ștergere Utilizator (Profil) + Audit Logs
-  const handleDeleteUser = async (userId: string, username: string) => {
-    const confirmDelete = confirm(`⚠️ ATENȚIE! Sigur vrei să ștergi definitiv profilul lui "${username}"? Această acțiune este ireversibilă.`);
+  // 5. Ștergere Utilizator
+  const handleDeleteUser = async (userId: string, username: string | null) => {
+    const displayName = username || 'Utilizator Fără Nume';
+    const confirmDelete = confirm(`⚠️ ATENȚIE! Sigur vrei să ștergi definitiv profilul lui "${displayName}"? Această acțiune este ireversibilă.`);
     if (!confirmDelete) return;
 
     try {
@@ -81,24 +285,25 @@ export default function AdminUsersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'user_delete',
-          description: `Adminul a șters definitiv contul/profilul utilizatorului: "${username}" (ID: ${userId}).`
+          description: `Adminul a șters definitiv contul/profilul utilizatorului: "${displayName}" (ID: ${userId}).`
         }),
       });
 
       alert('Utilizatorul a fost eliminat cu succes!');
-    } catch (err: any) {
-      alert(`Eroare la ștergerea utilizatorului: ${err.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Eroare necunoscută';
+      alert(`Eroare la ștergerea utilizatorului: ${message}`);
     }
   };
 
   return (
     <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
       
-      {/* ─── HEADER LIGHT CU ACCENT LIME ─── */}
+      {/* HEADER LIGHT CU ACCENT LIME & BUTOANE EXPORT */}
       <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
         <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
         
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
               Management Utilizatori
@@ -107,18 +312,47 @@ export default function AdminUsersPage() {
               Gestionează membrii comunității Reznex, modifică permisiunile administrative sau elimină conturile abuzive.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-slate-700">
-            <Users size={14} className="text-[#88ad05]" />
-            <span>{users.length} Membri Înregistrați</span>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={exportToPDF}
+              disabled={loading || users.length === 0}
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#c8f044] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+            >
+              <FileText size={15} />
+              <span>Export PDF</span>
+            </button>
+
+            <button
+              onClick={exportToExcel}
+              disabled={loading || users.length === 0}
+              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+            >
+              <FileSpreadsheet size={15} />
+              <span>Export Excel</span>
+            </button>
+
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
+              <Users size={14} className="text-[#88ad05]" />
+              <span>{users.length} Membri</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ─── TABEL UTILIZATORI LIGHT ─── */}
+      {/* TABEL UTILIZATORI LIGHT */}
       <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <div className="border-b border-slate-100 p-6">
-          <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Registru Membri</h2>
-          <p className="mt-0.5 text-xs font-semibold text-slate-500">Lista completă a conturilor create pe platformă</p>
+        <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Registru Membri</h2>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">Lista completă a conturilor create pe platformă</p>
+          </div>
+
+          <div className="text-right">
+            <span className="text-[11px] font-bold text-slate-400 block">
+              Sesiune activă: <strong className="text-slate-700">Petru Hârjabă</strong>
+            </span>
+          </div>
         </div>
 
         {loading ? (
@@ -167,7 +401,7 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
 
-                    {/* Rol (Insignă Lime pentru Admin) */}
+                    {/* Rol */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       {user.role === 'admin' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
@@ -182,10 +416,9 @@ export default function AdminUsersPage() {
                       )}
                     </td>
 
-                    {/* Butoane Acțiuni Administrative */}
+                    {/* Acțiuni */}
                     <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
                       <div className="flex items-center justify-end gap-2">
-                        {/* Buton Schimbă Rolul */}
                         <button 
                           onClick={() => handleToggleRole(user.id, user.role, user.username)}
                           title="Schimbă rol" 
@@ -195,7 +428,6 @@ export default function AdminUsersPage() {
                           <span>Schimbă Rol</span>
                         </button>
 
-                        {/* Buton Ștergere Cont */}
                         <button 
                           onClick={() => handleDeleteUser(user.id, user.username)}
                           title="Șterge definitiv" 
