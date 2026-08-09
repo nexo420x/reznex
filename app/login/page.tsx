@@ -1,10 +1,122 @@
 "use client";
 
-import Navbar from "@/src/components/Navbar";
-import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
-import { useState } from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import { motion, Variants } from "framer-motion";
+import { Inter } from "next/font/google";
+import Navbar from "@/src/components/Navbar";
+import { 
+  Mail, 
+  Lock, 
+  Eye, 
+  EyeOff, 
+  ArrowRight, 
+  AlertCircle, 
+  Sparkles, 
+  ShieldCheck 
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
+});
+
+// ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
+
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 25 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0, y: 20, rotate: -10 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotate: 0,
+    transition: { type: "spring", stiffness: 260, damping: 14, delay: customDelay },
+  }),
+};
+
+// ─── BACKGROUND SUBTIL REZNEX ──────────────────────────────────────────────
+
+function ReznexBackgroundLogo() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div 
+        className="absolute inset-0 opacity-[0.015]" 
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: '28px 28px'
+        }}
+      />
+      <motion.div
+        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
+        transition={{
+          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
+          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
+      >
+        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
+      </motion.div>
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
+    </div>
+  );
+}
+
+// ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
+
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "lime",
+  rotateDeg = 0,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "lime" | "pink" | "dark" | "glass";
+  rotateDeg?: number;
+  delay?: number;
+}) {
+  const bgStyles = {
+    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
+    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
+    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+  };
+
+  return (
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-10px" }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
+    >
+      <motion.div
+        animate={{ y: [0, -8, 0], rotate: [rotateDeg, rotateDeg + 3, rotateDeg] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
+        whileHover={{ scale: 1.1, rotate: 0 }}
+        className={`px-4 py-2 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── COMPONENTA PRINCIPALĂ LOGIN ──────────────────────────────────────────
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -34,182 +146,202 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-  try {
-    setLoading(true);
-    setError("");
+    try {
+      setLoading(true);
+      setError("");
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        // Redirecționăm către ruta de callback creată pentru Supabase SSR
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      }
+    } catch (err: any) {
       setLoading(false);
+      setError("A apărut o eroare la autentificarea cu Google.");
     }
-  } catch (err: any) {
-    setLoading(false);
-    setError("A apărut o eroare la autentificarea cu Google.");
-  }
-};
+  };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-cyan-500 selection:text-white">
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
+      <ReznexBackgroundLogo />
       <Navbar />
 
-      <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12 overflow-hidden">
-        {/* Glow-uri Subtile de Fundal */}
-        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-cyan-200/40 to-blue-200/30 blur-[130px]" />
-        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 h-[300px] w-[300px] rounded-full bg-slate-100/80 blur-[80px]" />
-
-        {/* Card Principal */}
-        <div className="relative z-10 w-full max-w-[440px] rounded-3xl border border-slate-100 bg-white/90 p-8 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.02)] backdrop-blur-xl">
+      <main className="relative z-10 pt-32 pb-16 px-4 sm:px-6 flex-1 flex items-center justify-center">
+        <div className="w-full max-w-[440px] mx-auto">
           
-          {/* Logo Reznex + Heading */}
-          <div className="flex flex-col items-center text-center">
-            <a href="/" className="mb-6 inline-block transition-transform hover:scale-105">
-              <Image
-                src="/logo.png"
-                alt="Reznex Logo"
-                width={260}
-                height={70}
-                priority
-                className="h-14 w-auto object-contain"
-              />
-            </a>
-
-            <h1 className="text-2xl font-black tracking-tight text-slate-950">
-              Autentificare
-            </h1>
-            <p className="mt-2 text-xs font-medium leading-relaxed text-slate-500 max-w-[310px]">
-              Conectează-te pentru a publica proiecte, comenta și participa în comunitate.
-            </p>
-          </div>
-
-          {/* Mesaj de eroare */}
-          {error && (
-            <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-medium text-rose-600 animate-in fade-in">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Formular */}
-          <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
-            <FormField
-              id="email"
-              label="Email"
-              type="email"
-              placeholder="nume@exemplu.com"
-              icon={Mail}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-
-            <FormField
-              id="password"
-              label="Parolă"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              icon={Lock}
-              trailingIcon={showPassword ? EyeOff : Eye}
-              onTrailingIconClick={() => setShowPassword(!showPassword)}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label
-                htmlFor="remember-me"
-                className="flex cursor-pointer items-center gap-2 text-slate-600 hover:text-slate-950 font-medium transition-colors"
-              >
-                <input
-                  id="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 rounded-md border-slate-300 text-slate-950 focus:ring-slate-950 accent-slate-950 cursor-pointer"
-                />
-                Ține-mă minte
-              </label>
-
-              <a
-                href="/forgot-password"
-                className="font-semibold text-slate-500 hover:text-slate-950 transition-colors"
-              >
-                Ai uitat parola?
-              </a>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-3.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
-            >
-              {loading ? (
-                <span>Se autentifică...</span>
-              ) : (
-                <>
-                  <span>Autentificare</span>
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Separator */}
-          <div className="my-6 flex items-center gap-4">
-            <div className="h-px flex-1 bg-slate-100" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              sau
-            </span>
-            <div className="h-px flex-1 bg-slate-100" />
-          </div>
-
-          {/* Buton Google */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+          {/* HEADER HERO */}
+          <motion.div 
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            className="text-center space-y-3 mb-8"
           >
-            <GoogleIcon />
-            Continuă cu Google
-          </button>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
+              <ShieldCheck className="h-4 w-4 text-zinc-900" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
+                autentificare securizată
+              </span>
+            </div>
 
-          {/* Sign up */}
-          <p className="mt-6 text-center text-xs text-slate-500 font-medium">
-            Nu ai cont?{" "}
-            <a
-              href="/register"
-              className="font-bold text-slate-950 underline decoration-slate-300 underline-offset-4 hover:text-cyan-600 transition-colors"
-            >
-              Creează unul
-            </a>
-          </p>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
+              bine ai revenit.
+            </h1>
+
+            <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-xs mx-auto">
+              conectează-te pentru a publica proiecte, comenta și participa în comunitate.
+            </p>
+          </motion.div>
+
+          {/* CARD PRINCIPAL LOGIN */}
+          <motion.div 
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            className="relative"
+          >
+            <ScatteredGlassBadge variant="lime" className="-top-5 -right-2 sm:-right-3" rotateDeg={5} delay={0.1}>
+              <Sparkles size={14} /> Reznex ID
+            </ScatteredGlassBadge>
+
+            <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+              
+              {/* MESAJ EROARE */}
+              {error && (
+                <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-bold text-rose-600 animate-in fade-in">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* FORMULAR */}
+              <form onSubmit={handleLogin} className="space-y-4">
+                
+                {/* Email */}
+                <FormField
+                  id="email"
+                  label="Email"
+                  type="email"
+                  placeholder="nume@exemplu.com"
+                  icon={Mail}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+
+                {/* Parolă */}
+                <FormField
+                  id="password"
+                  label="Parolă"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••••••"
+                  icon={Lock}
+                  trailingIcon={showPassword ? EyeOff : Eye}
+                  onTrailingIconClick={() => setShowPassword(!showPassword)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+
+                {/* Opțiuni suplimentare */}
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <label
+                    htmlFor="remember-me"
+                    className="flex cursor-pointer items-center gap-2 text-zinc-600 hover:text-zinc-950 font-bold transition-colors"
+                  >
+                    <input
+                      id="remember-me"
+                      type="checkbox"
+                      className="h-4 w-4 rounded-md border-zinc-300 text-zinc-950 focus:ring-zinc-950 accent-zinc-950 cursor-pointer"
+                    />
+                    Ține-mă minte
+                  </label>
+
+                  <a
+                    href="/forgot-password"
+                    className="font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+                  >
+                    Ai uitat parola?
+                  </a>
+                </div>
+
+                {/* Buton Autentificare */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                >
+                  {loading ? (
+                    <>
+                      <span>Se autentifică...</span>
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Autentificare</span>
+                      <ArrowRight className="h-4 w-4 stroke-[2.5]" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Separator */}
+              <div className="my-5 flex items-center gap-4">
+                <div className="h-px flex-1 bg-zinc-200/60" />
+                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                  sau
+                </span>
+                <div className="h-px flex-1 bg-zinc-200/60" />
+              </div>
+
+              {/* Buton Google */}
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+                className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              >
+                <GoogleIcon />
+                Continuă cu Google
+              </button>
+
+              {/* Sign up Link */}
+              <p className="pt-2 text-center text-xs text-zinc-500 font-bold">
+                Nu ai cont?{" "}
+                <Link
+                  href="/register"
+                  className="font-black text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:text-[#a2cc14] transition-colors"
+                >
+                  Creează unul
+                </Link>
+              </p>
+
+            </div>
+          </motion.div>
 
           {/* Disclaimer */}
-          <p className="mt-5 text-center text-[10px] leading-relaxed text-slate-400">
+          <p className="mt-6 text-center text-[10px] font-semibold leading-relaxed text-zinc-400">
             Prin autentificare accepți{" "}
-            <a href="/terms" className="underline decoration-slate-300 hover:text-slate-600">
+            <a href="/terms" className="underline decoration-zinc-300 hover:text-zinc-600">
               Termenii
             </a>{" "}
             și{" "}
-            <a href="/privacy" className="underline decoration-slate-300 hover:text-slate-600">
+            <a href="/privacy" className="underline decoration-zinc-300 hover:text-zinc-600">
               Politica de confidențialitate
             </a>
             .
           </p>
+
         </div>
       </main>
     </div>
   );
 }
 
-// ------------------------------------------------------------------------
-// Componentă Câmp Formular
-// ------------------------------------------------------------------------
+// ─── COMPONENTĂ CÂMP FORMULAR ─────────────────────────────────────────────
 
 function FormField({
   id,
@@ -233,30 +365,30 @@ function FormField({
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
-    <div>
+    <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="mb-1.5 block text-xs font-bold text-slate-800"
+        className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider"
       >
         {label}
       </label>
       <div className="relative flex items-center">
-        <Icon className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+        <Icon className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
         <input
           id={id}
           type={type}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-950 focus:bg-white focus:ring-2 focus:ring-slate-950/5 ${
-            TrailingIcon ? "pr-10" : "pr-3.5"
+          className={`w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs ${
+            TrailingIcon ? "pr-11" : "pr-4"
           }`}
         />
         {TrailingIcon && (
           <button
             type="button"
             onClick={onTrailingIconClick}
-            className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+            className="absolute right-4 text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
             aria-label="Comută vizibilitatea parolei"
           >
             <TrailingIcon className="h-4 w-4" />
@@ -267,9 +399,7 @@ function FormField({
   );
 }
 
-// ------------------------------------------------------------------------
-// Google Icon
-// ------------------------------------------------------------------------
+// ─── GOOGLE ICON ──────────────────────────────────────────────────────────
 
 function GoogleIcon() {
   return (
