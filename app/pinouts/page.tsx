@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 import {
   AlertTriangle,
   Info,
@@ -12,15 +13,27 @@ import {
   Cpu,
   Terminal,
   HelpCircle,
-  Smartphone,
+  Zap,
 } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 
 /* ----------------------------------------------------------------------- */
+/*  Animații Framer Motion cu tipizare explicită                           */
+/* ----------------------------------------------------------------------- */
+const superPunchyScroll: Variants = {
+  hidden: { opacity: 0, y: 40, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: "spring", stiffness: 260, damping: 20 },
+  },
+};
+
+/* ----------------------------------------------------------------------- */
 /*  Types & Data Structure                                                 */
 /* ----------------------------------------------------------------------- */
-
 type BoardType = "esp32" | "arduino-nano" | "pico";
 
 type PinCategory =
@@ -62,21 +75,20 @@ interface BoardData {
 }
 
 /* ----------------------------------------------------------------------- */
-/*  Boards Database                                                        */
+/*  Database Plăci                                                         */
 /* ----------------------------------------------------------------------- */
-
 const BOARDS: Record<BoardType, BoardData> = {
   esp32: {
     id: "esp32",
     name: "ESP32 DevKit v1",
     subTitle: "Placă IoT cu Wi-Fi & Bluetooth (30 pini)",
     chip: "ESP-WROOM-32",
-    voltage: "3.3V Tensiune Logică",
+    voltage: "3.3V",
     pinCount: 30,
     description:
       "Placă excelentă pentru proiecte conectate la internet. Atenție: lucrează strict la 3.3V pe pinii de date.",
     warningNotice:
-      "Tensiune Logică 3.3V! Nu aplica 5V direct pe pini fără un convertor de nivel logic.",
+      "Aplicarea unei tensiuni de 5V direct pe pini poate distruge placa. Folosește un convertor de nivel logic (logic level shifter).",
     pins: {
       left: [
         {
@@ -84,7 +96,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           label: "EN (RST)",
           types: ["power"],
           simpleTitle: "Pin de Resetare Hard",
-          description: "Pornire/Repornire placă. Dacă îl legi scurt la masă (GND), plăcuța repornește codul de la capăt.",
+          description:
+            "Pornire/Repornire placă. Dacă îl legi scurt la masă (GND), plăcuța repornește codul de la capăt.",
         },
         {
           pinNumber: 2,
@@ -92,7 +105,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           gpio: 36,
           types: ["input-only", "adc"],
           simpleTitle: "Intrare Analogică / Doar Citire",
-          description: "Pin dedicat pentru citirea senzorilor analogici (ex: senzor de lumină, potențiometru). Măsoară tensiuni între 0V și 3.3V.",
+          description:
+            "Pin dedicat pentru citirea senzorilor analogici (ex: senzor de lumină, potențiometru). Măsoară tensiuni între 0V și 3.3V.",
           warning: "Acest pin este strict INPUT ONLY! Nu îl poți folosi ca ieșire.",
         },
         {
@@ -101,7 +115,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           gpio: 39,
           types: ["input-only", "adc"],
           simpleTitle: "Intrare Analogică / Doar Citire",
-          description: "Ideal pentru citirea semnalelor de la senzori analogici. Face parte din blocul ADC1.",
+          description:
+            "Ideal pentru citirea semnalelor de la senzori analogici. Face parte din blocul ADC1.",
           warning: "Strict INPUT ONLY (Doar intrare de date).",
         },
         {
@@ -128,7 +143,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           gpio: 32,
           types: ["gpio", "adc", "pwm"],
           simpleTitle: "Pin Digital Complet (Intrare/Ieșire)",
-          description: "Pin universal foarte flexibil. Poate aprinde LED-uri, comanda relee, citi senzori sau genera semnale PWM.",
+          description:
+            "Pin universal foarte flexibil. Poate aprinde LED-uri, comanda relee, citi senzori sau genera semnale PWM.",
           codeSnippet: "pinMode(32, OUTPUT);\ndigitalWrite(32, HIGH);",
         },
         {
@@ -137,7 +153,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           gpio: 33,
           types: ["gpio", "adc", "pwm"],
           simpleTitle: "Pin Digital Complet",
-          description: "Pin universal flexibil. Suportă ieșire digitală, intrare analogică și control PWM.",
+          description:
+            "Pin universal flexibil. Suportă ieșire digitală, intrare analogică și control PWM.",
           codeSnippet: "pinMode(33, OUTPUT);",
         },
         {
@@ -146,7 +163,8 @@ const BOARDS: Record<BoardType, BoardData> = {
           gpio: 25,
           types: ["gpio", "adc"],
           simpleTitle: "Ieșire Analogică Reală (DAC1)",
-          description: "Convertor Digital-Analog (DAC). Poate genera o tensiune variabilă reală între 0V și 3.3V.",
+          description:
+            "Convertor Digital-Analog (DAC). Poate genera o tensiune variabilă reală între 0V și 3.3V.",
           codeSnippet: "dacWrite(25, 128);",
         },
         {
@@ -338,7 +356,7 @@ const BOARDS: Record<BoardType, BoardData> = {
     voltage: "5V Tensiune Logică",
     pinCount: 30,
     description: "Ușor de utilizat și robust. Lucrează la nivel logic de 5V.",
-    warningNotice: "Tensiune Logică 5V! Senzorii de 3.3V necesită convertoare.",
+    warningNotice: "Tensiune Logică 5V! Senzorii de 3.3V necesită convertoare de nivel.",
     pins: {
       left: [
         { pinNumber: 1, label: "D13 (SCK)", gpio: 13, types: ["gpio", "spi", "pwm"], simpleTitle: "Pin Digital 13 & LED", description: "Legat la LED-ul integrat." },
@@ -435,21 +453,21 @@ const BOARDS: Record<BoardType, BoardData> = {
   },
 };
 
-/* Culori Minimaliste pentru Categorii */
+/* Culori Luminoase pentru Categorii */
 const CATEGORY_STYLES: Record<
   PinCategory,
   { bg: string; border: string; text: string; label: string }
 > = {
   power: { bg: "bg-red-50 hover:bg-red-100", border: "border-red-200", text: "text-red-700", label: "Alimentare" },
-  gnd: { bg: "bg-neutral-800 hover:bg-neutral-900", border: "border-neutral-900", text: "text-white", label: "Masă (GND)" },
+  gnd: { bg: "bg-slate-100 hover:bg-slate-200", border: "border-slate-300", text: "text-slate-800", label: "Masă (GND)" },
   adc: { bg: "bg-purple-50 hover:bg-purple-100", border: "border-purple-200", text: "text-purple-700", label: "Analog (ADC)" },
   pwm: { bg: "bg-amber-50 hover:bg-amber-100", border: "border-amber-200", text: "text-amber-800", label: "PWM" },
-  i2c: { bg: "bg-blue-50 hover:bg-blue-100", border: "border-blue-200", text: "text-blue-700", label: "I2C" },
-  spi: { bg: "bg-emerald-50 hover:bg-emerald-100", border: "border-emerald-200", text: "text-emerald-700", label: "SPI" },
-  uart: { bg: "bg-orange-50 hover:bg-orange-100", border: "border-orange-200", text: "text-orange-700", label: "Serial (UART)" },
-  gpio: { bg: "bg-gray-100 hover:bg-gray-200", border: "border-gray-300", text: "text-gray-800", label: "Digital (GPIO)" },
-  "input-only": { bg: "bg-pink-50 hover:bg-pink-100", border: "border-pink-300", text: "text-pink-700", label: "Doar Intrare" },
-  strapping: { bg: "bg-stone-200 hover:bg-stone-300", border: "border-stone-400", text: "text-stone-800", label: "Boot Pin" },
+  i2c: { bg: "bg-sky-50 hover:bg-sky-100", border: "border-sky-200", text: "text-sky-700", label: "I2C" },
+  spi: { bg: "bg-emerald-50 hover:bg-emerald-100", border: "border-emerald-200", text: "text-emerald-800", label: "SPI" },
+  uart: { bg: "bg-orange-50 hover:bg-orange-100", border: "border-orange-200", text: "text-orange-800", label: "Serial (UART)" },
+  gpio: { bg: "bg-zinc-100 hover:bg-zinc-200", border: "border-zinc-200", text: "text-zinc-800", label: "Digital (GPIO)" },
+  "input-only": { bg: "bg-rose-50 hover:bg-rose-100", border: "border-rose-200", text: "text-rose-700", label: "Doar Intrare" },
+  strapping: { bg: "bg-stone-100 hover:bg-stone-200", border: "border-stone-300", text: "text-stone-800", label: "Boot Pin" },
 };
 
 export default function PinoutsPage() {
@@ -461,17 +479,6 @@ export default function PinoutsPage() {
   );
   const [activeFilter, setActiveFilter] = useState<PinCategory | "all">("all");
   const [copied, setCopied] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  /* Detectare ecran mobil/rezoluție mică */
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
 
   const handleBoardChange = (id: BoardType) => {
     setSelectedBoardId(id);
@@ -492,98 +499,97 @@ export default function PinoutsPage() {
   };
 
   return (
-    <>
+    <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-900 selection:bg-[#c8f044] selection:text-slate-900">
       <Navbar />
+{/* Schimbă pt-24 cu pt-6 (sau pt-8) */}
+<main className="pt-6 pb-20">
+  <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    
+    {/* Breadcrumb - acum va fi mai aproape de Navbar */}
+    <div className="flex items-center gap-2 text-xs font-mono text-slate-500 mb-6">
+      <Link href="/" className="hover:text-slate-900 flex items-center gap-1 transition-colors">
+        <ArrowLeft className="h-3.5 w-3.5" /> Acasă
+      </Link>
+      <span>/</span>
+      <span className="text-slate-900 font-semibold">Interactive Pinouts</span>
+    </div>
 
-      {/* Margine superioară extinsă (pt-20 pt-md-24) pentru a preveni acoperirea de către Navbar */}
-      <main className="bg-[#F8FAFC] min-h-screen text-[#0F172A] pb-24 pt-20 lg:pt-24">
-        
-        {/* Navigation Breadcrumb */}
-        <div className="bg-white border-b border-gray-200 py-3">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs font-mono text-gray-500">
-            <Link href="/learn" className="hover:text-gray-900 flex items-center gap-1 shrink-0">
-              <ArrowLeft className="h-3.5 w-3.5" /> Resurse
-            </Link>
-            <span>/</span>
-            <span className="text-gray-900 font-semibold truncate">Ghid Pinouts & Microcontrolere</span>
+    {/* Restul codului... */}
+
+          {/* Titlu & Pill */}
+          <motion.div 
+            variants={superPunchyScroll}
+            initial="hidden"
+            animate="visible"
+            className="text-center max-w-3xl mx-auto mb-10"
+          >
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 shadow-xs text-slate-700 mb-4">
+              <Zap className="h-3.5 w-3.5 text-[#a8d024]" /> GHID INTERACTIV & DIAGRAME RF
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-4">
+              Ghid Pinouts & Microcontrolere
+            </h1>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Explorează vizual configurația pinilor, funcțiile speciale și instrucțiunile de alimentare pentru cele mai utilizate plăci de dezvoltare.
+            </p>
+          </motion.div>
+
+          {/* Selector Plăci */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto mb-8">
+            {(Object.keys(BOARDS) as BoardType[]).map((id) => {
+              const board = BOARDS[id];
+              const isSelected = id === selectedBoardId;
+
+              return (
+                <button
+                  key={id}
+                  onClick={() => handleBoardChange(id)}
+                  className={`relative flex flex-col text-left p-5 rounded-2xl border transition-all duration-200 ${
+                    isSelected
+                      ? "bg-white border-slate-900 shadow-md ring-2 ring-slate-900/5"
+                      : "bg-white/70 hover:bg-white border-slate-200 hover:border-slate-300 shadow-xs"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="activeTabIndicator"
+                      className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-[#c8f044] border-2 border-white shadow-xs"
+                    />
+                  )}
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                      <Cpu className={`h-4 w-4 ${isSelected ? "text-slate-900" : "text-slate-400"}`} />
+                      {board.chip}
+                    </span>
+                  </div>
+                  <span className="text-lg font-bold text-slate-900">{board.name}</span>
+                  <span className="text-xs text-slate-500 mt-1">{board.subTitle}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        {/* 1. SELECȚIE PLĂCI (HERO SELECTOR) */}
-        <section className="bg-white border-b border-gray-200 pt-6 pb-8 sm:pt-8 sm:pb-10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                Ghid de Pinouts & Specificații
-              </h1>
-              <p className="mt-2 text-xs sm:text-sm text-gray-600">
-                Alege plăcuța pe care lucrezi pentru a vedea diagrama completă, funcțiile fiecărui pin și atenționările electrice.
-              </p>
-            </div>
-
-            {/* TAB-URI SELECTARE PLACĂ */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-4xl mx-auto">
-              {(Object.keys(BOARDS) as BoardType[]).map((id) => {
-                const board = BOARDS[id];
-                const isSelected = id === selectedBoardId;
-
-                return (
-                  <button
-                    key={id}
-                    onClick={() => handleBoardChange(id)}
-                    className={`flex flex-col text-left p-4 sm:p-5 rounded-xl border-2 transition-all relative ${
-                      isSelected
-                        ? "border-emerald-600 bg-emerald-50/30 shadow-md ring-1 ring-emerald-600"
-                        : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-gray-500">
-                        <Cpu className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isSelected ? "text-emerald-600" : "text-gray-400"}`} />
-                        {board.chip}
-                      </span>
-                      {isSelected && (
-                        <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-emerald-600 animate-pulse" />
-                      )}
-                    </div>
-                    <span className="text-base sm:text-lg font-bold text-gray-900">{board.name}</span>
-                    <span className="text-[11px] sm:text-xs text-gray-500 mt-0.5">{board.subTitle}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Indicator / Notice Mobil */}
-            {isMobile && (
-              <div className="mt-4 text-center flex items-center justify-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-100 font-mono">
-                <Smartphone className="h-3.5 w-3.5" /> Mod afișare optimizat pentru ecran mobil
-              </div>
-            )}
-
-            {/* Warning de Tensiune */}
-            <div className="mt-6 sm:mt-8 max-w-4xl mx-auto rounded-xl border border-amber-200 bg-amber-50 p-3.5 sm:p-4 text-xs text-amber-900 flex items-start gap-3">
-              <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <strong className="font-semibold block text-xs sm:text-sm mb-0.5">
-                  Regulă de Aur Alimentare: {currentBoard.voltage}
-                </strong>
-                {currentBoard.warningNotice}
-              </div>
+          {/* Warning Banner */}
+          <div className="max-w-4xl mx-auto mb-10 rounded-2xl border border-amber-200 bg-amber-50/80 backdrop-blur-md p-4 text-xs sm:text-sm text-amber-900 flex items-start gap-3 shadow-xs">
+            <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <strong className="font-bold block mb-0.5">
+                Atenție Tensiune Logică: {currentBoard.voltage}
+              </strong>
+              {currentBoard.warningNotice}
             </div>
           </div>
-        </section>
 
-        {/* 2. BARĂ DE FILTRARE PE TIPURI DE PINI */}
-        <section className="py-3 bg-white border-b border-gray-200 sticky top-[64px] z-20 shadow-xs">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none">
-              <span className="text-[11px] font-mono text-gray-400 uppercase mr-1 shrink-0">Filtre:</span>
+          {/* Bară Sticky de Filtre */}
+          <div className="sticky top-20 z-30 mb-8 bg-white/80 backdrop-blur-xl border border-slate-200/80 p-2.5 rounded-2xl shadow-xs">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
+              <span className="text-xs font-mono text-slate-400 font-bold uppercase px-2 shrink-0">Filtre:</span>
               <button
                 onClick={() => setActiveFilter("all")}
-                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all shrink-0 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   activeFilter === "all"
-                    ? "bg-gray-900 text-white shadow-xs"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 Toți Pinii ({currentBoard.pinCount})
@@ -597,10 +603,10 @@ export default function PinoutsPage() {
                   <button
                     key={catKey}
                     onClick={() => setActiveFilter(catKey)}
-                    className={`flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all border shrink-0 ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 ${
                       style.bg
                     } ${style.border} ${style.text} ${
-                      isActive ? "ring-2 ring-gray-900 font-bold shadow-xs" : "opacity-80 hover:opacity-100"
+                      isActive ? "ring-2 ring-slate-900 font-bold shadow-xs scale-105" : "opacity-80 hover:opacity-100"
                     }`}
                   >
                     {style.label}
@@ -609,124 +615,129 @@ export default function PinoutsPage() {
               })}
             </div>
           </div>
-        </section>
 
-        {/* 3. INTERFAȚA DE VIZUALIZARE (SCHEMA + DETALII) */}
-        <section className="py-6 sm:py-10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-              
-              {/* Diagrama Plăcii (Coloana Stânga / Responsive Container) */}
-              <div className="lg:col-span-7 bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-xs flex flex-col items-center overflow-hidden">
-                <div className="w-full flex items-center justify-between mb-4 sm:mb-6 pb-2.5 border-b border-gray-100 text-[11px] sm:text-xs font-mono text-gray-500">
-                  <span className="font-semibold text-gray-800">{currentBoard.name}</span>
-                  <span>{currentBoard.pinCount} PINI</span>
-                </div>
-
-                {/* Microcontroller Visual Board Layout cu Scroll Orizontal Automat pe Mobil dacă e necesar */}
-                <div className="w-full overflow-x-auto pb-2 scrollbar-thin">
-                  <div className="relative bg-neutral-900 rounded-2xl p-4 sm:p-8 min-w-[310px] max-w-lg mx-auto border border-neutral-800 shadow-xl">
-                    
-                    {/* Microchip Center */}
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-36 sm:w-32 sm:h-44 bg-neutral-800 border border-neutral-700 rounded-lg flex flex-col items-center justify-center p-2 text-center shadow-inner z-0 pointer-events-none">
-                      <div className="w-4 h-4 sm:w-6 sm:h-6 rounded-full border border-neutral-600 mb-1.5 sm:mb-2 bg-neutral-900" />
-                      <span className="text-[8px] sm:text-[10px] font-mono text-gray-200 font-bold tracking-wider">{currentBoard.chip}</span>
-                      <span className="text-[7px] sm:text-[9px] font-mono text-gray-400 mt-0.5">Reznex</span>
-                    </div>
-
-                    {/* Pins Grid Columns */}
-                    <div className="grid grid-cols-2 gap-x-8 sm:gap-x-24 gap-y-1.5 relative z-10">
-                      
-                      {/* Stânga */}
-                      <div className="space-y-1.5">
-                        {currentBoard.pins.left.map((pin) => {
-                          const isSelected = selectedPin?.pinNumber === pin.pinNumber;
-                          const isHighlighted = isPinHighlighted(pin);
-                          const mainType = pin.types[0];
-                          const style = CATEGORY_STYLES[mainType];
-
-                          return (
-                            <button
-                              key={pin.pinNumber}
-                              onClick={() => setSelectedPin(pin)}
-                              className={`w-full flex items-center justify-between px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-mono border transition-all ${
-                                style.bg
-                              } ${style.border} ${style.text} ${
-                                isSelected
-                                  ? "ring-2 ring-emerald-500 font-bold scale-102 shadow-md bg-white"
-                                  : ""
-                              } ${!isHighlighted ? "opacity-20 hover:opacity-50" : ""}`}
-                            >
-                              <span className="text-[8px] sm:text-[9px] opacity-60">p{pin.pinNumber}</span>
-                              <span className="truncate ml-1 font-semibold">{pin.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Dreapta */}
-                      <div className="space-y-1.5">
-                        {currentBoard.pins.right.map((pin) => {
-                          const isSelected = selectedPin?.pinNumber === pin.pinNumber;
-                          const isHighlighted = isPinHighlighted(pin);
-                          const mainType = pin.types[0];
-                          const style = CATEGORY_STYLES[mainType];
-
-                          return (
-                            <button
-                              key={pin.pinNumber}
-                              onClick={() => setSelectedPin(pin)}
-                              className={`w-full flex items-center justify-between px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-mono border transition-all ${
-                                style.bg
-                              } ${style.border} ${style.text} ${
-                                isSelected
-                                  ? "ring-2 ring-emerald-500 font-bold scale-102 shadow-md bg-white"
-                                  : ""
-                              } ${!isHighlighted ? "opacity-20 hover:opacity-50" : ""}`}
-                            >
-                              <span className="truncate mr-1 font-semibold">{pin.label}</span>
-                              <span className="text-[8px] sm:text-[9px] opacity-60">p{pin.pinNumber}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                    </div>
-                  </div>
-                </div>
-
-                <p className="mt-4 sm:mt-6 text-[11px] sm:text-xs text-gray-500 text-center">
-                  Apasă pe oricare pin din schemă pentru a-i vedea rolul în detaliu.
-                </p>
+          {/* Interfața Principală Visual - 2 Coloane Aerisite */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Coloana Stânga: Schemă Placă Vizuală */}
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col items-center">
+              <div className="w-full flex items-center justify-between mb-6 pb-3 border-b border-slate-100 text-xs font-mono text-slate-500">
+                <span className="font-bold text-slate-900">{currentBoard.name}</span>
+                <span className="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-semibold">{currentBoard.pinCount} PINI TOTAL</span>
               </div>
 
-              {/* Panou Detalii Pin (Coloana Dreapta) */}
-              <div className="lg:col-span-5">
-                {selectedPin ? (
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-6 sticky top-24">
+              {/* Visual Circuit Design */}
+              <div className="w-full overflow-x-auto pb-2 scrollbar-thin">
+                <div className="relative bg-slate-50 rounded-3xl p-6 sm:p-8 min-w-[320px] max-w-lg mx-auto border border-slate-200 shadow-inner">
+                  
+                  {/* Cip Central Microcontroler */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-40 sm:w-36 sm:h-52 bg-white border-2 border-slate-300 rounded-2xl flex flex-col items-center justify-center p-3 text-center shadow-md z-0 pointer-events-none">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-slate-200 mb-2 bg-slate-100" />
+                    <span className="text-[10px] sm:text-xs font-mono font-black text-slate-800 tracking-wider uppercase">{currentBoard.chip}</span>
+                    <span className="text-[8px] sm:text-[10px] font-mono font-bold text-slate-400 mt-1">REZNEX RF</span>
+                  </div>
+
+                  {/* Coloane de Pini */}
+                  <div className="grid grid-cols-2 gap-x-12 sm:gap-x-28 gap-y-2 relative z-10">
                     
-                    {/* Header Pin */}
-                    <div className="border-b border-gray-100 pb-4">
+                    {/* Pini Stânga */}
+                    <div className="space-y-1.5">
+                      {currentBoard.pins.left.map((pin) => {
+                        const isSelected = selectedPin?.pinNumber === pin.pinNumber;
+                        const isHighlighted = isPinHighlighted(pin);
+                        const mainType = pin.types[0];
+                        const style = CATEGORY_STYLES[mainType];
+
+                        return (
+                          <button
+                            key={pin.pinNumber}
+                            onClick={() => setSelectedPin(pin)}
+                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-mono border transition-all duration-150 ${
+                              style.bg
+                            } ${style.border} ${style.text} ${
+                              isSelected
+                                ? "ring-2 ring-slate-900 font-black shadow-md bg-white scale-105 z-20"
+                                : ""
+                            } ${!isHighlighted ? "opacity-20 hover:opacity-60" : ""}`}
+                          >
+                            <span className="text-[9px] opacity-60">#{pin.pinNumber}</span>
+                            <span className="truncate ml-1 font-bold">{pin.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Pini Dreapta */}
+                    <div className="space-y-1.5">
+                      {currentBoard.pins.right.map((pin) => {
+                        const isSelected = selectedPin?.pinNumber === pin.pinNumber;
+                        const isHighlighted = isPinHighlighted(pin);
+                        const mainType = pin.types[0];
+                        const style = CATEGORY_STYLES[mainType];
+
+                        return (
+                          <button
+                            key={pin.pinNumber}
+                            onClick={() => setSelectedPin(pin)}
+                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-mono border transition-all duration-150 ${
+                              style.bg
+                            } ${style.border} ${style.text} ${
+                              isSelected
+                                ? "ring-2 ring-slate-900 font-black shadow-md bg-white scale-105 z-20"
+                                : ""
+                            } ${!isHighlighted ? "opacity-20 hover:opacity-60" : ""}`}
+                          >
+                            <span className="truncate mr-1 font-bold">{pin.label}</span>
+                            <span className="text-[9px] opacity-60">#{pin.pinNumber}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <p className="mt-6 text-xs text-slate-400 font-medium text-center flex items-center justify-center gap-1">
+                <Info className="h-3.5 w-3.5" /> Apasă pe orice pin pentru detalii complete de conectare
+              </p>
+            </div>
+
+            {/* Coloana Dreapta: Card Fix Detalii Pin Selected */}
+            <div className="lg:col-span-5">
+              <AnimatePresence mode="wait">
+                {selectedPin ? (
+                  <motion.div
+                    key={selectedPin.pinNumber}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -15 }}
+                    transition={{ duration: 0.2 }}
+                    className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs sticky top-24"
+                  >
+                    
+                    {/* Header Card Pin */}
+                    <div className="border-b border-slate-100 pb-5">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-mono text-xs text-gray-400">
+                        <span className="font-mono text-xs font-bold text-slate-400 uppercase tracking-wider">
                           Pin Fizic #{selectedPin.pinNumber}
                         </span>
                         {selectedPin.gpio !== undefined && (
-                          <span className="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2.5 py-0.5 rounded-md border border-gray-200">
+                          <span className="font-mono text-xs font-black text-slate-900 bg-[#c8f044] px-2.5 py-1 rounded-lg">
                             GPIO {selectedPin.gpio}
                           </span>
                         )}
                       </div>
 
-                      <h2 className="text-lg sm:text-xl font-bold text-gray-900">{selectedPin.label}</h2>
-                      <p className="text-xs sm:text-sm font-medium text-emerald-700 mt-0.5">{selectedPin.simpleTitle}</p>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900">{selectedPin.label}</h2>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-600 mt-1">{selectedPin.simpleTitle}</p>
 
-                      {/* Etichete categorii */}
-                      <div className="flex flex-wrap gap-1.5 mt-3">
+                      {/* Badges categorii */}
+                      <div className="flex flex-wrap gap-1.5 mt-4">
                         {selectedPin.types.map((t) => (
                           <span
                             key={t}
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded border font-semibold ${CATEGORY_STYLES[t].bg} ${CATEGORY_STYLES[t].border} ${CATEGORY_STYLES[t].text}`}
+                            className={`text-[11px] font-mono px-2.5 py-1 rounded-lg border font-bold ${CATEGORY_STYLES[t].bg} ${CATEGORY_STYLES[t].border} ${CATEGORY_STYLES[t].text}`}
                           >
                             {CATEGORY_STYLES[t].label}
                           </span>
@@ -735,70 +746,68 @@ export default function PinoutsPage() {
                     </div>
 
                     {/* Descriere Extinsă */}
-                    <div className="py-4 border-b border-gray-100">
-                      <h3 className="text-xs font-mono uppercase text-gray-400 mb-2 flex items-center gap-1">
-                        <HelpCircle className="h-3.5 w-3.5" /> Cum funcționează & la ce folosește:
+                    <div className="py-5 border-b border-slate-100">
+                      <h3 className="text-xs font-mono font-bold uppercase text-slate-400 mb-2 flex items-center gap-1.5">
+                        <HelpCircle className="h-4 w-4 text-slate-600" /> Descriere & Utilitate:
                       </h3>
-                      <p className="text-xs sm:text-sm text-gray-700 leading-relaxed bg-gray-50 p-3 sm:p-3.5 rounded-xl border border-gray-100">
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
                         {selectedPin.description}
                       </p>
                     </div>
 
-                    {/* Restricție / Avertisment */}
+                    {/* Avertisment dedicat */}
                     {selectedPin.warning && (
-                      <div className="my-4 rounded-xl border border-red-200 bg-red-50/80 p-3 sm:p-3.5 text-xs text-red-900 flex items-start gap-2.5">
-                        <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                      <div className="my-4 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs sm:text-sm text-rose-900 flex items-start gap-3">
+                        <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                         <div>
-                          <strong className="font-semibold block mb-0.5">Atenție la conectare:</strong>
+                          <strong className="font-bold block mb-0.5">Atenție la conectare:</strong>
                           {selectedPin.warning}
                         </div>
                       </div>
                     )}
 
-                    {/* Exemplu Cod */}
+                    {/* Exemplu de cod */}
                     {selectedPin.codeSnippet && (
-                      <div className="mt-4">
+                      <div className="mt-5">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-[11px] font-mono uppercase text-gray-400 flex items-center gap-1">
-                            <Terminal className="h-3.5 w-3.5" /> Exemplu Cod:
+                          <span className="text-xs font-mono font-bold uppercase text-slate-400 flex items-center gap-1.5">
+                            <Terminal className="h-4 w-4 text-slate-600" /> Exemplu Cod Arduino / C++:
                           </span>
                           <button
                             onClick={() => handleCopyCode(selectedPin.codeSnippet!)}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-gray-600 hover:text-gray-900"
+                            className="inline-flex items-center gap-1 text-xs font-mono font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg transition-colors"
                           >
-                            {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                             {copied ? "Copiat" : "Copiază"}
                           </button>
                         </div>
-                        <pre className="bg-neutral-900 text-neutral-100 p-3 rounded-xl text-xs font-mono overflow-x-auto">
+                        <pre className="bg-slate-900 text-slate-100 p-4 rounded-2xl text-xs font-mono overflow-x-auto shadow-inner">
                           <code>{selectedPin.codeSnippet}</code>
                         </pre>
                       </div>
                     )}
 
-                  </div>
+                  </motion.div>
                 ) : (
-                  <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-500">
-                    <Info className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-                    Apasă pe un pin din stânga pentru detalii.
+                  <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400">
+                    <Info className="h-8 w-8 mx-auto text-slate-300 mb-2" />
+                    Selectează un pin din schemă pentru a vizualiza proprietățile.
                   </div>
                 )}
-              </div>
-
+              </AnimatePresence>
             </div>
-          </div>
-        </section>
 
-        {/* Disclaimer Footer */}
-        <section className="mt-6 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl border border-gray-200 bg-white p-4 text-[11px] sm:text-xs text-gray-500 text-center shadow-xs">
-            <strong>Notă de siguranță:</strong> Informațiile sunt sintetizate din fișele tehnice oficiale ale producătorilor (Espressif Systems, Atmel, Raspberry Pi). Verificați întotdeauna tensiunile cu un multimetru înainte de alimentare.
           </div>
-        </section>
 
+          {/* Subsol Informativ */}
+          <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500 text-center shadow-xs">
+            <strong>Notă tehnică:</strong> Datele sunt conforme cu fișele oficiale Espressif, Raspberry Pi Foundation și Atmel.
+          </div>
+
+        </div>
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
