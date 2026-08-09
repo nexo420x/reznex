@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase'; // Clientul tău de browser
-import { Users, Trash2, ShieldCheck, User, Calendar, Mail } from 'lucide-react';
+import { createClient } from '@/lib/supabase';
+import { Users, Trash2, ShieldCheck, User, Calendar, Mail, UserCheck } from 'lucide-react';
 
 export default function AdminUsersPage() {
   const supabase = createClient();
@@ -44,10 +44,8 @@ export default function AdminUsersPage() {
 
       if (error) throw error;
 
-      // Actualizăm starea locală instant pentru feedback vizual rapid
       setUsers(users.map(u => u.id === userId ? { ...u, role: nextRole } : u));
 
-      // Înregistrăm acțiunea în Audit Logs
       await fetch('/api/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -69,7 +67,6 @@ export default function AdminUsersPage() {
     if (!confirmDelete) return;
 
     try {
-      // Ștergem profilul din tabela public.profiles
       const { error } = await supabase
         .from('profiles')
         .delete()
@@ -77,10 +74,8 @@ export default function AdminUsersPage() {
 
       if (error) throw error;
 
-      // Îl eliminăm instant din tabelul de pe ecran
       setUsers(users.filter(u => u.id !== userId));
 
-      // Înregistrăm acțiunea în Audit Logs
       await fetch('/api/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,61 +92,62 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="space-y-6 md:space-y-8">
-      {/* ─── HEADER PREMIUM UNIFORMIZAT ─── */}
-      <div className="rz-card rz-rise relative overflow-hidden rounded-[24px] p-6 sm:p-8 bg-white border border-slate-100">
-        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-slate-50 blur-[80px]" />
+    <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
+      
+      {/* ─── HEADER LIGHT CU ACCENT LIME ─── */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
         
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
-            <h1 className="rz-font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
               Management Utilizatori
             </h1>
-            <p className="rz-font-body max-w-xl text-xs font-medium text-slate-500 sm:text-sm">
+            <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
               Gestionează membrii comunității Reznex, modifică permisiunile administrative sau elimină conturile abuzive.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-            <Users size={14} className="text-slate-500" />
+          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-slate-700">
+            <Users size={14} className="text-[#88ad05]" />
             <span>{users.length} Membri Înregistrați</span>
           </div>
         </div>
       </div>
 
-      {/* ─── TABEL UTILIZATORI ─── */}
-      <div className="rz-card rz-rise overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm">
-        <div className="border-b border-slate-100 p-5 sm:p-6">
-          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">Registru Membri</h2>
-          <p className="rz-font-body mt-0.5 text-xs text-slate-500">Lista completă a conturilor create pe platformă</p>
+      {/* ─── TABEL UTILIZATORI LIGHT ─── */}
+      <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="border-b border-slate-100 p-6">
+          <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Registru Membri</h2>
+          <p className="mt-0.5 text-xs font-semibold text-slate-500">Lista completă a conturilor create pe platformă</p>
         </div>
 
         {loading ? (
-          <div className="rz-font-body p-12 text-center text-sm font-medium text-slate-400 animate-pulse">
+          <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">
             Se încarcă lista de utilizatori...
           </div>
         ) : users.length === 0 ? (
-          <div className="rz-font-body p-12 text-center text-sm font-medium text-slate-400">
+          <div className="p-12 text-center text-xs font-bold text-slate-400">
             Nu a fost găsit niciun utilizator în baza de date.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="rz-font-body border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-3.5 px-6">Utilizator / Email</th>
-                  <th className="py-3.5 px-6">Dată Înscriere</th>
-                  <th className="py-3.5 px-6">Rol curent</th>
-                  <th className="py-3.5 px-6 text-right">Acțiuni</th>
+                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <th className="py-4 px-6">Utilizator / Email</th>
+                  <th className="py-4 px-6">Dată Înscriere</th>
+                  <th className="py-4 px-6">Rol Curent</th>
+                  <th className="py-4 px-6 text-right">Acțiuni</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 rz-font-body text-sm text-slate-700">
+              <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
                 {users.map((user) => (
-                  <tr key={user.id} className="transition-colors hover:bg-slate-50/30">
+                  <tr key={user.id} className="transition-colors hover:bg-slate-50/50">
                     
                     {/* Username & Email */}
                     <td className="py-4 px-6 whitespace-nowrap">
-                      <div className="font-semibold text-slate-900">{user.username || 'Fără username'}</div>
-                      <div className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
+                      <div className="font-extrabold text-slate-900">{user.username || 'Fără username'}</div>
+                      <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 mt-0.5">
                         <Mail size={12} />
                         <span>{user.email || 'Nespecificat'}</span>
                       </div>
@@ -159,7 +155,7 @@ export default function AdminUsersPage() {
 
                     {/* Data Înscrierii */}
                     <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
-                      <div className="flex items-center gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold">
                         <Calendar size={13} className="text-slate-400" />
                         <span>
                           {new Date(user.created_at).toLocaleDateString('ro-RO', {
@@ -171,15 +167,15 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
 
-                    {/* Rolul sub formă de insignă premium */}
+                    {/* Rol (Insignă Lime pentru Admin) */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       {user.role === 'admin' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
                           <ShieldCheck size={12} />
                           Admin
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
                           <User size={12} />
                           User
                         </span>
@@ -187,22 +183,25 @@ export default function AdminUsersPage() {
                     </td>
 
                     {/* Butoane Acțiuni Administrative */}
-                    <td className="py-4 px-6 text-right whitespace-nowrap text-xs font-medium">
+                    <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
                       <div className="flex items-center justify-end gap-2">
                         {/* Buton Schimbă Rolul */}
                         <button 
                           onClick={() => handleToggleRole(user.id, user.role, user.username)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 hover:bg-slate-50 transition-colors"
+                          title="Schimbă rol" 
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 font-bold hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
                         >
+                          <UserCheck size={14} />
                           <span>Schimbă Rol</span>
                         </button>
 
                         {/* Buton Ștergere Cont */}
                         <button 
                           onClick={() => handleDeleteUser(user.id, user.username)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-100 bg-white px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 transition-colors"
+                          title="Șterge definitiv" 
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold hover:bg-rose-100 transition-all cursor-pointer"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                           <span>Șterge</span>
                         </button>
                       </div>

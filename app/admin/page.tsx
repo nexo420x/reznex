@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase'; // Clientul de browser
+import { createClient } from '@/lib/supabase';
 import Image from 'next/image';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
 import {
@@ -13,14 +13,14 @@ import {
   UserCheck,
   ArrowUpRight,
   Radio,
-  Droplets,
   Calendar,
+  Zap,
 } from 'lucide-react';
 
 export default function AdminDashboard() {
   const supabase = createClient();
   
-  const [displayName, setDisplayName] = useState('Petru');
+  const [displayName, setDisplayName] = useState('petru');
   const [userCount, setUserCount] = useState(0);
   const [projectCount, setProjectCount] = useState(0);
   const [adminCount, setAdminCount] = useState(0);
@@ -111,113 +111,117 @@ export default function AdminDashboard() {
     }
   };
 
-  // Toate cardurile sunt acum uniformizate pe fundal alb curat
   const stats = [
-    { name: 'Utilizatori înscriși', value: userCount, icon: Users, tint: 'text-slate-900', bg: 'bg-slate-100' },
-    { name: 'Proiecte active', value: projectCount, icon: FolderKanban, tint: 'text-slate-700', bg: 'bg-slate-50' },
-    { name: 'Echipa Admin', value: adminCount, icon: ShieldCheck, tint: 'text-slate-700', bg: 'bg-slate-50' },
+    { name: 'Utilizatori înscriși', value: userCount, icon: Users },
+    { name: 'Proiecte active', value: projectCount, icon: FolderKanban },
+    { name: 'Echipa Admin', value: adminCount, icon: ShieldCheck },
   ];
 
   return (
-    <div className="space-y-6 md:space-y-8">
-      {/* ─── HEADER PREMIUM UNIFORMIZAT ─── */}
-      <div className="rz-card rz-rise relative overflow-hidden rounded-[24px] p-6 sm:p-8 bg-white border border-slate-100 shadow-sm">
-        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-slate-50 blur-[80px]" />
+    <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
+      
+      {/* ─── HEADER LIGHT CU ACCENTE LIME ─── */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
         
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4 sm:gap-5">
+          <div className="flex items-center gap-5">
+            
+            {/* AVATAR ROTUND CIRCULAR CU INEL LIME */}
             <div className="relative shrink-0">
-              <div className="h-14 w-14 overflow-hidden rounded-xl ring-4 ring-slate-50 sm:h-16 sm:w-16">
-                <Image
-                  src="/petru.png"
-                  alt={displayName}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                  priority
-                />
+              <div className="h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-full ring-2 ring-[#c8f044] p-1 bg-gradient-to-tr from-[#c8f044]/30 via-slate-100 to-transparent shadow-[0_0_20px_rgba(200,240,68,0.3)]">
+                <div className="relative h-full w-full overflow-hidden rounded-full">
+                  <Image
+                    src="/petru.png"
+                    alt={displayName}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
               </div>
-              <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-emerald-500" />
+              <span className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#c8f044] shadow-sm" />
             </div>
 
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                <Radio size={11} className="text-emerald-500 animate-pulse" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                <Radio size={12} className="text-[#88ad05] animate-pulse" />
                 <span>{today}</span>
               </div>
-              <h1 className="rz-font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Salut, <span className="bg-gradient-to-r from-slate-950 to-slate-700 bg-clip-text text-transparent">{displayName}</span>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                Salut, <span className="text-[#7aa200]">{displayName}</span>
               </h1>
-              <p className="rz-font-body text-xs font-medium text-slate-500 sm:text-sm">
-                Panoul central Reznex rulează optim. Date corelate live din Supabase.
+              <p className="text-xs sm:text-sm font-semibold text-slate-500">
+                Panoul central Reznex este securizat și conectat la Supabase Live.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ─── GRID STATISTICI SOLID/PREMIUM REZOLVAT ─── */}
+      {/* ─── GRID STATISTICI LIGHT CU ACCENTE LIME ─── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
         {stats.map((stat) => (
           <div
             key={stat.name}
-            className="rz-card rz-rise group relative overflow-hidden rounded-2xl p-5 bg-white border border-slate-100 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#c8f044] hover:shadow-md hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="rz-font-body text-[10px] font-semibold uppercase tracking-wider text-slate-400">{stat.name}</p>
-                <p className="rz-font-mono text-3xl font-bold tracking-tight text-slate-900">
+              <div className="space-y-2">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{stat.name}</p>
+                <p className="text-3xl font-black tracking-tight text-slate-900 font-mono">
                   {loading ? '...' : stat.value}
                 </p>
               </div>
-              <div className={`rounded-xl p-2.5 ${stat.bg} ${stat.tint}`}>
-                <stat.icon size={20} />
+              <div className="rounded-2xl p-3 bg-[#c8f044]/20 border border-[#c8f044]/40 text-slate-900 shadow-sm group-hover:scale-105 transition-transform">
+                <stat.icon size={22} />
               </div>
             </div>
-            <div className="mt-4 flex w-max items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium border border-transparent bg-emerald-50 text-emerald-700">
-              <ArrowUpRight size={11} />
-              <span>Live Sync activ</span>
+            <div className="mt-4 flex w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-[#c8f044] text-black">
+              <ArrowUpRight size={12} />
+              <span>Sincronizat live</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* ─── SECTIUNEA PRINCIPALA MOTOARE ─── */}
+      {/* ─── SECTIUNEA PRINCIPALA LIGHT ─── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
         
         {/* TABEL UTILIZATORI RECENȚI */}
-        <div className="rz-card rz-rise overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-100 p-5 sm:p-6">
+        <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-slate-100 p-6">
             <div>
-              <h2 className="rz-font-display text-base font-semibold text-slate-900">Membri Noi Înscriși</h2>
-              <p className="rz-font-body mt-0.5 text-xs text-slate-500">Ultimele acțiuni și conturi globale</p>
+              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Membri Înscriși Recent</h2>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">Control acces și roluri utilizatori</p>
             </div>
-            <a href="/admin/users" className="rz-font-body rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50">
+            <a href="/admin/users" className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 transition-all">
               Vezi toți
             </a>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-sm text-slate-400 animate-pulse">Se încarcă datele recente...</div>
+            <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">Se încarcă datele din sistem...</div>
           ) : recentUsers.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-400">Nu sunt utilizatori înregistrați.</div>
+            <div className="p-12 text-center text-xs font-bold text-slate-400">Nu au fost găsiți utilizatori.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    <th className="py-3.5 px-6">Utilizator</th>
-                    <th className="py-3.5 px-6">Dată Înscriere</th>
-                    <th className="py-3.5 px-6">Rol</th>
-                    <th className="py-3.5 px-6 text-right">Acțiuni</th>
+                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <th className="py-4 px-6">Utilizator</th>
+                    <th className="py-4 px-6">Dată Înscriere</th>
+                    <th className="py-4 px-6">Rol</th>
+                    <th className="py-4 px-6 text-right">Acțiuni</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+                <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
                   {recentUsers.map((u) => (
-                    <tr key={u.id} className="transition-colors hover:bg-slate-50/30">
+                    <tr key={u.id} className="transition-colors hover:bg-slate-50/50">
                       <td className="py-4 px-6 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">{u.username || 'Maker Anonim'}</div>
-                        <div className="text-[11px] text-slate-400">{u.email || '-'}</div>
+                        <div className="font-extrabold text-slate-900">{u.username || 'Maker Anonim'}</div>
+                        <div className="text-[11px] font-medium text-slate-400">{u.email || '-'}</div>
                       </td>
                       <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-xs">
@@ -229,28 +233,28 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-4 px-6 whitespace-nowrap">
                         {u.role === 'admin' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
                             Admin
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
                             User
                           </span>
                         )}
                       </td>
-                      <td className="py-4 px-6 text-right whitespace-nowrap text-xs font-medium">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
+                        <div className="flex items-center justify-end gap-2">
                           <button 
                             onClick={() => handleToggleRole(u.id, u.role, u.username)}
                             title="Schimbă rol" 
-                            className="rounded-lg p-1.5 border border-slate-100 text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                            className="rounded-xl p-2 bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
                           >
                             <UserCheck size={14} />
                           </button>
                           <button 
                             onClick={() => handleDeleteUser(u.id, u.username)}
                             title="Șterge definitiv" 
-                            className="rounded-lg p-1.5 border border-rose-100 text-rose-600 hover:bg-rose-50 transition-colors"
+                            className="rounded-xl p-2 bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 transition-all cursor-pointer"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -266,42 +270,43 @@ export default function AdminDashboard() {
 
         {/* CONTROALE RAPIDE ȘI INFRASTRUCTURĂ */}
         <div className="space-y-5">
-          <div className="rz-card space-y-4 rounded-2xl p-5 sm:p-6 bg-white border border-slate-100 shadow-sm">
+          <div className="rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm space-y-4">
             <div>
-              <h2 className="rz-font-display text-base font-semibold text-slate-900">Quick Actions Hub</h2>
-              <p className="rz-font-body mt-0.5 text-xs text-slate-500">Control global instant</p>
+              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Quick Control Hub</h2>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">Setări de sistem în timp real</p>
             </div>
 
             <div className="space-y-3 pt-1">
               <button 
-                onClick={() => alert('Modulul de anunțuri globale va fi disponibil în următorul update.')}
-                className="group flex w-full items-center justify-between rounded-xl border border-slate-100 p-3 text-left transition-all hover:bg-slate-50"
+                onClick={() => alert('Modulul de anunțuri globale va fi disponibil în curând.')}
+                className="group flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-left transition-all hover:bg-slate-100 cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-slate-900 p-2 text-white">
-                    <Sparkles size={15} />
+                  <div className="rounded-xl bg-[#c8f044] p-2 text-black font-bold shadow-sm">
+                    <Sparkles size={16} />
                   </div>
                   <div>
-                    <p className="rz-font-body text-xs font-semibold text-slate-800">Anunț Global</p>
-                    <p className="rz-font-body text-[11px] text-slate-500">Notifică toți makerii de pe site</p>
+                    <p className="text-xs font-black text-slate-900">Anunț Global</p>
+                    <p className="text-[11px] font-semibold text-slate-500">Notificare pentru toți makerii</p>
                   </div>
                 </div>
               </button>
 
+              {/* COMPONENTA DE MENTENANȚĂ */}
               <MaintenanceControls />
             </div>
           </div>
 
           {/* INFRASTRUCTURĂ */}
-          <div className="rz-card relative overflow-hidden rounded-2xl bg-slate-900 p-5 text-white sm:p-6 shadow-md shadow-slate-900/10">
-            <div className="pointer-events-none absolute -bottom-6 -right-6 rotate-12 text-white/[0.04]">
-              <Droplets size={120} />
+          <div className="relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-6 text-white shadow-md">
+            <div className="pointer-events-none absolute -bottom-6 -right-6 rotate-12 text-[#c8f044]/10">
+              <Zap size={130} />
             </div>
-            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Infrastructură</h3>
-            <p className="rz-font-display mt-1 text-lg font-bold">Sistem Securizat</p>
-            <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 p-2.5">
-              <div className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
-              <p className="rz-font-body text-[11px] font-medium text-slate-300">Baza de date funcționează optim pe Supabase.</p>
+            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-400">Infrastructură</h3>
+            <p className="mt-1 text-lg font-black text-white">Sistem Protejat & Securizat</p>
+            <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#c8f044]/30 bg-[#c8f044]/10 p-3">
+              <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#c8f044]" />
+              <p className="text-[11px] font-bold text-[#c8f044]">Baza de date rulează optim pe Supabase.</p>
             </div>
           </div>
         </div>
