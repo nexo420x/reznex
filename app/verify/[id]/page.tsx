@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { CheckCircle2, XCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle2, XCircle, ShieldCheck, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-// Instanțiem un client cu cheia de serviciu/anon strict pentru citiri Server Component
+// Server Client dedicat pentru verificări
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabaseServer = createClient(supabaseUrl, supabaseKey);
@@ -12,21 +12,18 @@ interface Props {
 }
 
 export default async function VerifyPage({ params }: Props) {
-  // Rezolvăm params indiferent dacă este Promise (Next.js mai nou) sau obiect simplu
   const resolvedParams = await params;
   const rawId = resolvedParams?.id || "";
-
-  // Curățăm ID-ul primit din URL
   const cleanId = decodeURIComponent(rawId).trim();
 
-  // 1. Căutăm utilizatorul fără a arunca excepții cu .maybeSingle()
+  // 1. Preluăm datele despre profil
   const { data: user, error: userError } = await supabaseServer
     .from("profiles")
     .select("id, full_name, role")
     .eq("id", cleanId)
     .maybeSingle();
 
-  // 2. Numărăm proiectele legate de utilizator
+  // 2. Numărăm proiectele din baza de date asociate user_id-ului
   const { count: projectsCount } = await supabaseServer
     .from("projects")
     .select("id", { count: "exact", head: true })
@@ -34,80 +31,85 @@ export default async function VerifyPage({ params }: Props) {
 
   const isValid = !!user && !userError;
 
-  // Formatăm Hash-ul vizual
-  const hashString = cleanId.replace(/-/g, "").toUpperCase();
-  const displayHash = hashString.length >= 8 
-    ? `RZX-${hashString.slice(0, 4)}-${hashString.slice(-4)}` 
+  // Formatare vizuală Hash (din ID)
+  const cleanHash = cleanId.replace(/-/g, "").toUpperCase();
+  const displayHash = cleanHash.length >= 8 
+    ? `RZX-${cleanHash.slice(0, 4)}-${cleanHash.slice(-4)}` 
     : "INVALID";
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
-      <div className="max-w-lg w-full bg-zinc-900/90 border border-zinc-800 rounded-3xl p-8 shadow-2xl backdrop-blur-sm">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-[#c8f044] selection:text-black">
+      <div className="max-w-lg w-full bg-white border border-slate-200/80 rounded-3xl p-8 shadow-xl shadow-slate-200/50">
         
         {/* Antet Verificare */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="p-4 bg-zinc-800/80 rounded-2xl border border-zinc-700/50 mb-4 shadow-inner">
-            <ShieldCheck className="w-10 h-10 text-[#c8f044]" />
+          <div className="p-4 bg-[#c8f044]/20 rounded-2xl border border-[#c8f044]/40 mb-4 shadow-sm">
+            <ShieldCheck className="w-10 h-10 text-slate-900" />
           </div>
-          <h1 className="text-xl font-black uppercase tracking-wider text-white">
+          <h1 className="text-xl font-black uppercase tracking-wider text-slate-900">
             Registru Oficial Reznex
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Sistem Public de Verificare Documente</p>
+          <p className="text-xs text-slate-500 font-medium mt-1">Sistem Public de Verificare Documente</p>
         </div>
 
         {/* Casetă Rezultat */}
         {isValid ? (
-          <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-6 text-left space-y-4">
-            <div className="flex items-center gap-3 text-emerald-400 font-bold border-b border-emerald-900/60 pb-3">
-              <CheckCircle2 size={22} className="shrink-0" />
+          <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 text-left space-y-4">
+            <div className="flex items-center gap-3 text-emerald-800 font-bold border-b border-emerald-200/80 pb-3">
+              <CheckCircle2 size={22} className="shrink-0 text-emerald-600" />
               <div>
-                <p className="text-sm">Document Autentic & Validat</p>
-                <p className="text-[10px] text-emerald-500/80 font-mono">HASH: {displayHash}</p>
+                <p className="text-sm font-black">Document Autentic & Validat</p>
+                <p className="text-[11px] text-emerald-700 font-mono tracking-wide">HASH: {displayHash}</p>
               </div>
             </div>
 
-            <div className="space-y-2.5 text-xs text-zinc-300 pt-1">
-              <div className="flex justify-between py-1 border-b border-zinc-800/60">
-                <span className="text-zinc-500">Titular Portofoliu:</span>
-                <span className="font-bold text-white">{user.full_name || "Utilizator Reznex"}</span>
+            <div className="space-y-2.5 text-xs text-slate-700 pt-1">
+              <div className="flex justify-between py-1.5 border-b border-emerald-100">
+                <span className="text-slate-500">Titular Portofoliu:</span>
+                <span className="font-bold text-slate-900">{user.full_name || "Utilizator Reznex"}</span>
               </div>
 
-              <div className="flex justify-between py-1 border-b border-zinc-800/60">
-                <span className="text-zinc-500">Specializare / Rol:</span>
-                <span className="font-semibold text-zinc-200">{user.role || "Inginer / Maker"}</span>
+              <div className="flex justify-between py-1.5 border-b border-emerald-100">
+                <span className="text-slate-500">Specializare / Rol:</span>
+                <span className="font-semibold text-slate-800">{user.role || "Inginer / Maker"}</span>
               </div>
 
-              <div className="flex justify-between py-1 border-b border-zinc-800/60">
-                <span className="text-zinc-500">Proiecte Înregistrate:</span>
-                <span className="font-bold text-[#c8f044]">{projectsCount || 0} Proiecte</span>
+              <div className="flex justify-between py-1.5 border-b border-emerald-100">
+                <span className="text-slate-500">Proiecte Înregistrate:</span>
+                <span className="font-bold text-slate-900">{projectsCount || 0} Proiecte</span>
               </div>
 
-              <div className="flex justify-between py-1">
-                <span className="text-zinc-500">Emitent:</span>
-                <span className="font-semibold text-zinc-300">Reznex Network SRL</span>
+              <div className="flex justify-between py-1.5">
+                <span className="text-slate-500">Emitent:</span>
+                <span className="font-semibold text-slate-800">Reznex Network SRL</span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="bg-red-950/30 border border-red-500/40 rounded-2xl p-6 text-left space-y-3">
-            <div className="flex items-center gap-3 text-red-400 font-bold">
-              <XCircle size={22} className="shrink-0" />
-              <p className="text-sm">Document Negăsit sau Nevalidat</p>
+          <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-6 text-left space-y-3">
+            <div className="flex items-center gap-3 text-rose-800 font-bold">
+              <XCircle size={22} className="shrink-0 text-rose-600" />
+              <p className="text-sm font-black">Document Negăsit sau Nevalidat</p>
             </div>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              ID-ul interogat (<code className="text-zinc-200 font-mono">{cleanId || "LIPSĂ"}</code>) nu corespunde niciunui portofoliu activ din baza de date Reznex.
+            <p className="text-xs text-slate-600 leading-relaxed">
+              ID-ul interogat (<code className="text-slate-900 font-mono bg-rose-100/60 px-1.5 py-0.5 rounded border border-rose-200">{cleanId}</code>) nu a putut fi găsit în registrul Reznex.
             </p>
           </div>
         )}
 
-        {/* Footer Subsol */}
-        <div className="mt-8 pt-6 border-t border-zinc-800 text-center space-y-2">
-          <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-mono">
+        {/* Acțiune / Buton Înapoi */}
+        <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col items-center gap-4">
+          <Link 
+            href="/" 
+            className="w-full py-3 px-6 rounded-2xl bg-[#c8f044] hover:bg-[#b8e232] text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-[#c8f044]/30 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+            <span>Înapoi la Reznex</span>
+          </Link>
+
+          <p className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">
             REZNEX HARDWARE & ENGINEERING NETWORK
           </p>
-          <Link href="/" className="inline-block text-xs text-zinc-400 hover:text-white transition-colors">
-            ← Înapoi la platformă
-          </Link>
         </div>
 
       </div>
