@@ -28,18 +28,19 @@ import {
   Mail,
   ExternalLink,
   Radio,
-  MapPin
+  MapPin,
+  Award
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "5 August 2026";
+  const dataActualizare = "10 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
       <Navbar />
 
       <main className="relative overflow-hidden">
-        {/* HERO HEADER - STILIZAT EXACT CA LA PRIVACY */}
+        {/* HERO HEADER */}
         <section className="px-6 pt-20 pb-12 text-center lg:px-8 bg-gradient-to-b from-gray-50/50 to-white border-b border-gray-100">
           <div className="mx-auto max-w-[900px]">
             <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 mb-4">
@@ -51,7 +52,7 @@ export default function TermsPage() {
             </h1>
             
             <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-              Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.
+              Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare, descărcarea portofoliului PDF sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
@@ -70,7 +71,7 @@ export default function TermsPage() {
               <span>Avertisment privind caracterul obligatoriu:</span>
             </p>
             <p>
-              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
+              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constitue o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
             </p>
           </div>
 
@@ -268,7 +269,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-        {/* CAPITOLUL 10 */}
+          {/* CAPITOLUL 10 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Radio className="h-4 w-4 text-gray-800 shrink-0" />
@@ -309,7 +310,7 @@ export default function TermsPage() {
             </ul>
           </section>
 
-         {/* CAPITOLUL 11 */}
+          {/* CAPITOLUL 11 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <MapPin className="h-4 w-4 text-gray-800 shrink-0" />
@@ -351,11 +352,53 @@ export default function TermsPage() {
               </ul>
             </div>
           </section>
-          {/* CAPITOLUL 12 */}
+
+          {/* CAPITOLUL 12 - NOU: PORTOFOLIU PDF ȘI ATESTARE ACTIVITATE */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Award className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>12. Generarea Portofoliului PDF, Atestarea Activității și Statutul Juridic</span>
+            </h2>
+            <p>
+              Platforma Reznex oferă utilizatorilor înregistrați posibilitatea de a genera și descărca un raport/document în format PDF ce include un sumar al proiectelor publicate, numărul total al lucrărilor tehnice create, experiența acumulată în comunitate și un cod/element de verificare (ex. marcaje de securitate sau sintagma <em>„VERIFIABLE”</em>).
+            </p>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
+              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-gray-800">
+                [CLAUZĂ EXPLICITĂ PRIVIND LIMITAREA VALORII JURIDICE A PORTOFOLIULUI PDF]:
+              </span>
+              <p>
+                DOCUMENTUL PDF GENERAT DE PLATFORMĂ ATESTĂ EXCLUSIV ACTIVITATEA INTERNĂ A UTILIZATORULUI PE SITE-UL REZNEX (NUMĂRUL DE PROIECTE, COPII ALE ARTICOLELOR SAU EXPERIENȚA ÎNREGISTRATĂ ÎN BAZA DE DATE PROPRIE).
+              </p>
+              <p>
+                ACEST DOCUMENT NU CONSTITUIE O DIPLOMĂ ACADEMICĂ, O CERTIFICARE PROFESIONALĂ OFICIALĂ, UN CERTIFICAT DE CALIFICARE, O ACREDITARE DE STAT SAU UN TITLU RECUNOSCUT DE MINISTERUL EDUCAȚIEI, ANCOM SAU ALTE AUTORITĂȚI GUVERNAMENTALE SAU UNIVERSITARE.
+              </p>
+            </div>
+
+            <p>
+              Condițiile de utilizare și interpretare ale portofoliului PDF:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Scopul documentului:</strong> Fișierul generat servește exclusiv ca portofoliu personal digital, CV tehnic neoficial sau fișă de sinteză pentru uz informativ individual.
+              </li>
+              <li>
+                <strong>Atestarea „VERIFIABLE” / Verificabilitate:</strong> Marcajele de autenticitate sau codurile de verificare prezente pe document atestă strict faptele tehnice stocate în baza de date Reznex (adică faptul că proiectele respective aparțin contului indicat și au fost create în data specificată pe platformă). Sintagma <em>„VERIFIABLE”</em> nu oferă vreo valoare juridică ori academică terță.
+              </li>
+              <li>
+                <strong>Răspunderea privind conținutul proiectelor:</strong> Reznex atestă doar existența și numărul proiectelor încărcate pe platformă, nu și acuratețea ingineriască, securitatea sau originalitatea absolută a proiectelor create de utilizatori.
+              </li>
+              <li>
+                <strong>Recunoașterea de către terți:</strong> Administratorul Reznex nu garantează că angajatorii, instituțiile publice, universitățile sau terțe entități comerciale vor recunoaște ori accepta acest portofoliu ca dovadă de calificare profesională.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 13 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>12. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>13. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

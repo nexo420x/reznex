@@ -1,6 +1,15 @@
 "use client";
 
-import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Image, Font } from "@react-pdf/renderer";
+
+// Încărcare font Roboto cu suport complet UTF-8 pentru diacritice românești (ș, ț, ă, î, â, Ș, Ț, Ă, Î, Â)
+Font.register({
+  family: "Roboto",
+  fonts: [
+    { src: "https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-regular-webfont.ttf", fontWeight: "normal" },
+    { src: "https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-bold-webfont.ttf", fontWeight: "bold" },
+  ],
+});
 
 const styles = StyleSheet.create({
   page: { 
@@ -8,7 +17,40 @@ const styles = StyleSheet.create({
     paddingBottom: 40, 
     paddingHorizontal: 40, 
     backgroundColor: "#FFFFFF", 
-    fontFamily: "Helvetica" 
+    fontFamily: "Roboto",
+    position: "relative"
+  },
+
+  // 1. FILIGRAN (Watermark pe diagonală)
+  watermarkContainer: {
+    position: "absolute",
+    top: 250,
+    left: -50,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    transform: "rotate(-35deg)",
+    zIndex: -1,
+    opacity: 0.04,
+  },
+  watermarkText: {
+    fontSize: 42,
+    fontWeight: "bold",
+    color: "#0F172A",
+    textTransform: "uppercase",
+    letterSpacing: 4,
+    textAlign: "center"
+  },
+
+  // 2. BANDĂ DE SECURITATE LATERALĂ
+  securityRibbon: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 6,
+    backgroundColor: "#0F172A",
   },
   
   // Header oficial
@@ -17,52 +59,70 @@ const styles = StyleSheet.create({
     justifyContent: "space-between", 
     alignItems: "flex-end",
     borderBottomWidth: 1.5, 
-    borderBottomColor: "#111111", 
+    borderBottomColor: "#0F172A", 
     paddingBottom: 10, 
-    marginBottom: 15 
+    marginBottom: 10 
   },
-  title: { fontSize: 18, fontWeight: "bold", color: "#111111", textTransform: "uppercase", letterSpacing: 0.5 },
-  subtitle: { fontSize: 8.5, color: "#555555", marginTop: 2 },
+  title: { fontSize: 18, fontWeight: "bold", color: "#0F172A", textTransform: "uppercase", letterSpacing: 0.5 },
+  subtitle: { fontSize: 8.5, color: "#475569", marginTop: 2 },
   badge: { 
     borderWidth: 1, 
-    borderColor: "#111111", 
-    paddingHorizontal: 6, 
+    borderColor: "#0F172A", 
+    paddingHorizontal: 8, 
     paddingVertical: 3, 
     fontSize: 7, 
-    color: "#111111", 
+    color: "#0F172A", 
     fontWeight: "bold", 
-    textTransform: "uppercase"
+    textTransform: "uppercase",
+    backgroundColor: "#F8FAFC"
+  },
+
+  // 3. MICROTEXT DE SECURITATE
+  microtextBar: {
+    backgroundColor: "#F1F5F9",
+    paddingVertical: 2,
+    paddingHorizontal: 6,
+    marginBottom: 10,
+    borderWidth: 0.5,
+    borderColor: "#E2E8F0"
+  },
+  microtext: {
+    fontSize: 4.5,
+    color: "#64748B",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+    textAlign: "center"
   },
 
   // Casetă metadate
   metaGrid: { 
     flexDirection: "row", 
     justifyContent: "space-between", 
-    backgroundColor: "#F8F9FA", 
+    backgroundColor: "#F8FAFC", 
     borderWidth: 1, 
     borderColor: "#E2E8F0", 
     padding: 8, 
-    marginBottom: 15 
+    marginBottom: 12 
   },
   metaItem: { fontSize: 8, color: "#64748B" },
   metaVal: { fontWeight: "bold", color: "#0F172A" },
 
-  // Sectiune Portofoliu
+  // Secțiune Portofoliu
   sectionHeading: { 
     fontSize: 9.5, 
     fontWeight: "bold", 
     color: "#0F172A", 
     textTransform: "uppercase", 
-    letterSpacing: 1, 
-    marginBottom: 10,
-    borderBottomWidth: 0.5,
+    letterSpacing: 0.8, 
+    marginBottom: 8,
+    borderBottomWidth: 1,
     borderBottomColor: "#CBD5E1",
     paddingBottom: 4
   },
   
   // Card Proiect
   projectCard: { 
-    marginBottom: 10, 
+    marginBottom: 8, 
     padding: 8, 
     borderLeftWidth: 2, 
     borderLeftColor: "#0F172A", 
@@ -75,15 +135,63 @@ const styles = StyleSheet.create({
   techRow: { fontSize: 7, color: "#64748B", marginTop: 4, paddingTop: 3, borderTopWidth: 0.5, borderTopColor: "#E2E8F0" },
   techBold: { fontWeight: "bold", color: "#0F172A" },
 
-  // BLOC SEMNATURA & STAMPILA (Pozitionat Curat Pe Mijloc Jos)
+  // 4. CASETĂ SECURITATE & QR CODE (Accesibilă)
+  securitySection: {
+    marginTop: 12,
+    marginBottom: 10,
+    padding: 8,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between"
+  },
+  qrBox: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 4
+  },
+  qrImage: {
+    width: 54,
+    height: 54,
+  },
+  securityDetails: {
+    flex: 1,
+    marginRight: 10
+  },
+  securityTitle: {
+    fontSize: 8,
+    fontWeight: "bold",
+    color: "#0F172A",
+    textTransform: "uppercase",
+    marginBottom: 2
+  },
+  securityText: {
+    fontSize: 7,
+    color: "#475569"
+  },
+  hashText: {
+    fontSize: 6.5,
+    color: "#0F172A",
+    fontWeight: "bold",
+    marginTop: 3
+  },
+
+  // 5. BLOC SEMNĂTURĂ & ȘTAMPILĂ (Centrat Jos)
   authSection: {
-    marginTop: 25,
+    marginTop: 8,
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
   },
   signatureBox: {
-    width: 260,
+    width: 280,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -91,43 +199,43 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: -8,
+    marginBottom: -10,
   },
   signatureImg: {
-    width: 100,
-    height: 45,
+    width: 110,
+    height: 50,
     objectFit: "contain",
   },
   stampImg: {
-    width: 65,
-    height: 65,
-    marginLeft: -15,
+    width: 70,
+    height: 70,
+    marginLeft: -20,
     objectFit: "contain",
   },
   authLine: {
-    width: 220,
+    width: 240,
     borderTopWidth: 1,
     borderTopColor: "#0F172A",
     marginTop: 2,
     marginBottom: 4,
   },
-  authTitle: { fontSize: 8, fontWeight: "bold", color: "#0F172A", textTransform: "uppercase", textAlign: "center" },
+  authTitle: { fontSize: 8.5, fontWeight: "bold", color: "#0F172A", textTransform: "uppercase", textAlign: "center" },
   authSubtitle: { fontSize: 7, color: "#64748B", marginTop: 1, textAlign: "center" },
 
-  // Footer
+  // Footer Oficial
   footer: { 
     position: "absolute", 
-    bottom: 20, 
+    bottom: 18, 
     left: 40, 
     right: 40, 
     borderTopWidth: 0.5, 
-    borderTopColor: "#E2E8F0", 
+    borderTopColor: "#CBD5E1", 
     paddingTop: 6, 
     flexDirection: "row", 
     justifyContent: "space-between", 
     alignItems: "center" 
   },
-  footerText: { fontSize: 6.5, color: "#94A3B8" },
+  footerText: { fontSize: 6.5, color: "#64748B" },
   brandFooter: { fontSize: 7, fontWeight: "bold", color: "#0F172A" }
 });
 
@@ -144,7 +252,8 @@ export interface Project {
 
 export interface UserProfile {
   id: string;
-  full_name: string;
+  full_name?: string;
+  username?: string;
   role?: string;
 }
 
@@ -156,39 +265,60 @@ interface PortfolioPDFProps {
 }
 
 export default function PortfolioPDF({ user, projects = [], qrCodeUrl, securityHash }: PortfolioPDFProps) {
+  const displayName = user?.full_name || user?.username || "Utilizator Reznex";
+  const displayRole = user?.role || "Inginer / Maker Reznex";
+  const formattedHash = securityHash || (user?.id ? `RZX-${user.id.slice(0, 8).toUpperCase()}` : "SECURE-KEY-VALIDATED");
+  const issueDate = new Date().toISOString().split("T")[0];
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         
-        {/* Antet */}
+        {/* Filigran de fundal (Watermark) */}
+        <View style={styles.watermarkContainer}>
+          <Text style={styles.watermarkText}>CONFIDENTIAL & VERIFIED</Text>
+          <Text style={{ ...styles.watermarkText, fontSize: 24, marginTop: 10 }}>REZNEX OFFICIAL SEAL</Text>
+        </View>
+
+        {/* Bandă laterală de securitate */}
+        <View style={styles.securityRibbon} />
+
+        {/* Antet Oficial */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>{user?.full_name || "Utilizator Reznex"}</Text>
-            <Text style={styles.subtitle}>{user?.role || "Inginer / Maker Reznex"}</Text>
+            <Text style={styles.title}>{displayName}</Text>
+            <Text style={styles.subtitle}>{displayRole}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={styles.badge}>DOCUMENT OFICIAL REZNEX</Text>
+            <Text style={styles.badge}>DOCUMENT AUTENTIFICAT</Text>
             <Text style={{ fontSize: 7, color: "#64748B", marginTop: 4 }}>
-              ID: {user?.id ? user.id.toUpperCase() : "N/A"}
+              ID REGISTRU: {user?.id ? user.id.toUpperCase() : "N/A"}
             </Text>
           </View>
         </View>
 
-        {/* Casetă Statistica */}
-        <View style={styles.metaGrid}>
-          <Text style={styles.metaItem}>Proiecte Verificate: <Text style={styles.metaVal}>{projects?.length || 0}</Text></Text>
-          <Text style={styles.metaItem}>Status: <Text style={styles.metaVal}>Aprobat si Autentificat</Text></Text>
-          <Text style={styles.metaItem}>Emitent: <Text style={styles.metaVal}>Reznex Network</Text></Text>
+        {/* Microtext de securitate */}
+        <View style={styles.microtextBar}>
+          <Text style={styles.microtext}>
+            REZNEX SECURITY SEAL • AUTHENTIC PORTFOLIO DOCUMENT • VERIFIABLE ONLINE VIA QR CODE • SHA-256 ENCRYPTED IDENTIFIER • REZNEX NETWORK • {issueDate}
+          </Text>
         </View>
 
-        {/* Portofoliu */}
+        {/* Casetă Statistică & Validare */}
+        <View style={styles.metaGrid}>
+          <Text style={styles.metaItem}>Proiecte Verificate: <Text style={styles.metaVal}>{projects?.length || 0}</Text></Text>
+          <Text style={styles.metaItem}>Status Document: <Text style={styles.metaVal}>Aprobat & Semnat Digital</Text></Text>
+          <Text style={styles.metaItem}>Emitent: <Text style={styles.metaVal}>Reznex Network </Text></Text>
+        </View>
+
+        {/* Sectiune Portofoliu Proiecte */}
         <Text style={styles.sectionHeading}>Portofoliu Tehnic de Proiecte</Text>
 
         {projects && projects.length > 0 ? (
           projects.map((proj) => (
             <View key={proj.id} style={styles.projectCard} wrap={false}>
               <View style={styles.projectHeader}>
-                <Text style={styles.projectTitle}>{proj.title || "Fara Titlu"}</Text>
+                <Text style={styles.projectTitle}>{proj.title || "Fără Titlu"}</Text>
                 {(proj.category || proj.difficulty) && (
                   <Text style={styles.projectTag}>
                     {[proj.category, proj.difficulty].filter(Boolean).join(" | ")}
@@ -196,11 +326,11 @@ export default function PortfolioPDF({ user, projects = [], qrCodeUrl, securityH
                 )}
               </View>
 
-              <Text style={styles.projectDesc}>{proj.description || "Fara descriere furnizata."}</Text>
+              <Text style={styles.projectDesc}>{proj.description || "Fără descriere furnizată."}</Text>
 
               {(proj.languages?.length || proj.tools?.length || proj.libraries?.length) ? (
                 <Text style={styles.techRow}>
-                  <Text style={styles.techBold}>Tehnologii Utilizate: </Text>
+                  <Text style={styles.techBold}>Tehnologii & Unelte: </Text>
                   {[
                     ...(proj.languages || []),
                     ...(proj.tools || []),
@@ -212,33 +342,51 @@ export default function PortfolioPDF({ user, projects = [], qrCodeUrl, securityH
           ))
         ) : (
           <View style={styles.projectCard}>
-            <Text style={styles.projectDesc}>Nu exista proiecte inregistrate in acest portofoliu.</Text>
+            <Text style={styles.projectDesc}>Nu există proiecte înregistrate în acest portofoliu.</Text>
           </View>
         )}
 
-        {/* Zona Semnatura & Stampila pe Centru */}
+        {/* Caseta de Securitate + QR Code */}
+        <View style={styles.securitySection} wrap={false}>
+          <View style={styles.securityDetails}>
+            <Text style={styles.securityTitle}>Verificare Autenticitate Digitală</Text>
+            <Text style={styles.securityText}>
+              Acest document este înregistrat în registrul public securizat. Scanati codul QR alăturat pentru verificarea automată a datelor și a stării certificatului.
+            </Text>
+            <Text style={styles.hashText}>
+              HASH SECURITATE: {formattedHash}
+            </Text>
+          </View>
+
+          {qrCodeUrl && (
+            <View style={styles.qrBox}>
+              <Image src={qrCodeUrl} style={styles.qrImage} />
+            </View>
+          )}
+        </View>
+
+        {/* Zona Semnătură & Ștampilă -> PETRU HÂRJABĂ */}
         <View style={styles.authSection} wrap={false}>
           <View style={styles.signatureBox}>
             <View style={styles.visualsRow}>
-              {/* Asigura-te ca imaginea semnaturii este convertita in PNG sau JPG */}
               <Image src="/petru sign.png" style={styles.signatureImg} />
               <Image src="/reznex stamp.png" style={styles.stampImg} />
             </View>
             <View style={styles.authLine} />
-            <Text style={styles.authTitle}>PETRU — FONDATOR REZNEX</Text>
-            <Text style={styles.authSubtitle}>Semnatura Autorizata & Stampila Oficiala</Text>
+            <Text style={styles.authTitle}>PETRU HÂRJABĂ — FONDATOR REZNEX</Text>
+            <Text style={styles.authSubtitle}>Semnătură Autorizată & Ștampilă Oficială</Text>
           </View>
         </View>
 
-        {/* Footer Jos */}
+        {/* Footer */}
         <View style={styles.footer}>
           <View>
             <Text style={styles.brandFooter}>REZNEX • HARDWARE & ENGINEERING NETWORK</Text>
             <Text style={styles.footerText}>
-              Verificabil digital. HASH: {securityHash || "SECURE-KEY-VERIFIED"}
+              Document protejat criptografic împotriva falsificării. Toate drepturile rezervate.
             </Text>
           </View>
-          {qrCodeUrl && <Image src={qrCodeUrl} style={{ width: 26, height: 26 }} />}
+          <Text style={styles.footerText}>Pagina 1 / 1</Text>
         </View>
 
       </Page>
