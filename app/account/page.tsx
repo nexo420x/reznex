@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
 import {
   User,
   Mail,
@@ -150,9 +151,11 @@ export default function AccountPage() {
   const [updatingPassword, setUpdatingPassword] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
+  const [userId, setUserId] = useState("");
   const [username, setUsername] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [email, setEmail] = useState("");
+  const [projects, setProjects] = useState<any[]>([]);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -174,39 +177,57 @@ export default function AccountPage() {
   const imgElRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; startOffX: number; startOffY: number } | null>(null);
 
-  useEffect(() => {
-    async function getProfile() {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
+ useEffect(() => {
+  async function getProfile() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
 
-        if (!session) {
-          window.location.href = "/login";
-          return;
-        }
-
-        setEmail(session.user.email || "");
-
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("username, avatar_url")
-          .eq("id", session.user.id)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data) {
-          setUsername(data.username || "");
-          setAvatarUrl(data.avatar_url || "");
-        }
-      } catch (err) {
-        console.error("Eroare la încărcarea profilului:", err);
-      } finally {
-        setLoading(false);
+      if (!session) {
+        window.location.href = "/login";
+        return;
       }
-    }
 
-    getProfile();
-  }, []);
+      setUserId(session.user.id);
+      setEmail(session.user.email || "");
+
+      // 1. Preluăm datele de profil
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username, avatar_url")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setUsername(data.username || "");
+        setAvatarUrl(data.avatar_url || "");
+      }
+
+ // 2. PRELUARE PROIECTE
+const { data: userProjects, error: projectsErr } = await supabase
+  .from("projects")
+  .select("*")
+  .eq("user_id", session.user.id)
+  .order("created_at", { ascending: false });
+
+console.log("ID Utilizator Curent:", session.user.id);
+console.log("Proiecte returnate din Supabase:", userProjects);
+console.log("Eroare Supabase (dacă există):", projectsErr);
+
+if (!projectsErr && userProjects) {
+  setProjects(userProjects);
+}
+
+    } catch (err) {
+      console.error("Eroare la încărcarea datelor:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  getProfile();
+}, []);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -526,6 +547,19 @@ export default function AccountPage() {
                   <Sparkles className="h-4 w-4 shrink-0 text-zinc-900" />
                   <span>Apasă pe avatar pentru a încărca o poză nouă.</span>
                 </div>
+
+                {/* BUTON DESCARCĂ PORTOFOLIU PDF */}
+<div className="mt-4 w-full flex justify-center">
+  <DownloadPortfolioButton 
+    user={{
+      id: userId, // Folosește UUID-ul complet
+      full_name: username || "petru",
+      role: "Inginer / Maker Reznex"
+    }} 
+    projects={projects} 
+  />
+</div>
+
               </div>
             </motion.div>
 

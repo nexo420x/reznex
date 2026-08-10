@@ -140,7 +140,7 @@ const RESURSE_CATEGORY: NavCategory = {
     {
       title: "Informații Reznex",
       links: [
-        { name: "Despre Noi", href: "/despre", icon: Compass },
+        { name: "Despre Reznex", href: "/despre", icon: Compass },
         { name: "Parteneri", href: "/parteneri", icon: Handshake },
         { name: "Contact", href: "/contact", icon: PhoneCall },
       ],
