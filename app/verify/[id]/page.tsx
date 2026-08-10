@@ -1,32 +1,44 @@
-import { supabase } from "@/lib/supabase";
-import { CheckCircle2, XCircle, ShieldCheck, Search } from "lucide-react";
+import { createClient } from "@supabase/supabase-js";
+import { CheckCircle2, XCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+// Instanțiem un client cu cheia de serviciu/anon strict pentru citiri Server Component
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseServer = createClient(supabaseUrl, supabaseKey);
+
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }> | { id: string };
 }
 
 export default async function VerifyPage({ params }: Props) {
-  const { id } = params;
+  // Rezolvăm params indiferent dacă este Promise (Next.js mai nou) sau obiect simplu
+  const resolvedParams = await params;
+  const rawId = resolvedParams?.id || "";
 
-  // Interogăm profilul utilizatorului
-  const { data: user } = await supabase
+  // Curățăm ID-ul primit din URL
+  const cleanId = decodeURIComponent(rawId).trim();
+
+  // 1. Căutăm utilizatorul fără a arunca excepții cu .maybeSingle()
+  const { data: user, error: userError } = await supabaseServer
     .from("profiles")
-    .select("id, full_name, role, created_at")
-    .eq("id", id)
-    .single();
+    .select("id, full_name, role")
+    .eq("id", cleanId)
+    .maybeSingle();
 
-  // Numărăm proiectele autentificate
-  const { count: projectsCount } = await supabase
+  // 2. Numărăm proiectele legate de utilizator
+  const { count: projectsCount } = await supabaseServer
     .from("projects")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", id);
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", cleanId);
 
-  const isValid = !!user;
+  const isValid = !!user && !userError;
 
-  // Recreăm hash-ul vizual pentru potrivire
-  const cleanId = id?.replace(/-/g, "").toUpperCase() || "";
-  const displayHash = cleanId ? `RZX-${cleanId.slice(0, 4)}-${cleanId.slice(-4)}` : "INVALID";
+  // Formatăm Hash-ul vizual
+  const hashString = cleanId.replace(/-/g, "").toUpperCase();
+  const displayHash = hashString.length >= 8 
+    ? `RZX-${hashString.slice(0, 4)}-${hashString.slice(-4)}` 
+    : "INVALID";
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
@@ -57,7 +69,7 @@ export default async function VerifyPage({ params }: Props) {
             <div className="space-y-2.5 text-xs text-zinc-300 pt-1">
               <div className="flex justify-between py-1 border-b border-zinc-800/60">
                 <span className="text-zinc-500">Titular Portofoliu:</span>
-                <span className="font-bold text-white">{user.full_name || "Nespecificat"}</span>
+                <span className="font-bold text-white">{user.full_name || "Utilizator Reznex"}</span>
               </div>
 
               <div className="flex justify-between py-1 border-b border-zinc-800/60">
@@ -83,7 +95,7 @@ export default async function VerifyPage({ params }: Props) {
               <p className="text-sm">Document Negăsit sau Nevalidat</p>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Identificatorul furnizat nu corespunde niciunui portofoliu activ din baza de date Reznex.
+              ID-ul interogat (<code className="text-zinc-200 font-mono">{cleanId || "LIPSĂ"}</code>) nu corespunde niciunui portofoliu activ din baza de date Reznex.
             </p>
           </div>
         )}
