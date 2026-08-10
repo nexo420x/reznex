@@ -1,41 +1,158 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, ElementType } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, UserPlus, User, Home,
-  FolderCode, GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
-  BookOpen, CpuIcon, GitCompare, Radio, Sparkles
+  GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
+  BookOpen, GitCompare, Radio, Sparkles, Award, ShieldCheck,
+  Calculator, Antenna, Library, Layers, FileCode, Share2, Compass
 } from "lucide-react";
 
-// Navigația pentru Desktop
-const DESKTOP_NAV_LINKS = [
-  { name: "Acasă", href: "/", icon: Home },
-  { name: "Proiecte", href: "/projects", icon: FolderCode },
-  { name: "Radio", href: "/radio", icon: Radio },
-  { name: "Învață", href: "/learn", icon: GraduationCap },
-  { name: "Pinouts", href: "/pinouts", icon: CpuIcon },
-  { name: "Parteneri", href: "/parteneri", icon: Handshake },
-  { name: "Contact", href: "/contact", icon: PhoneCall },
-];
+// --- INTERFEȚE TYPESCRIPT ---
 
-// Navigația pentru Mobil
-const MOBILE_NAV_LINKS = [
-  { name: "Acasă", href: "/", icon: Home },
-  { name: "Proiecte", href: "/projects", icon: FolderCode },
-  { name: "Radio", href: "/radio", icon: Radio },
-  { name: "Învață", href: "/learn", icon: GraduationCap },
-  { name: "Resurse", href: "/resurse", icon: Cpu },
-  { name: "Dicționar", href: "/dictionar", icon: BookOpen },
-  { name: "Pinouts", href: "/pinouts", icon: CpuIcon },
-  { name: "Comparație", href: "/compare", icon: GitCompare },
-  { name: "Articole", href: "/articole", icon: FileText },
-  { name: "Parteneri", href: "/parteneri", icon: Handshake },
-  { name: "Contact", href: "/contact", icon: PhoneCall },
+interface NavLink {
+  name: string;
+  href: string;
+  icon?: ElementType;
+  badge?: string;
+}
+
+interface NavColumn {
+  title: string;
+  links: NavLink[];
+}
+
+interface NavCategory {
+  name: string;
+  icon: ElementType;
+  href: string;
+  columns: NavColumn[];
+}
+
+// --- STRUCTURĂ CATEGORII NAVIGARE ---
+
+const LEARN_CATEGORY: NavCategory = {
+  name: "Învățare & Hardware",
+  icon: GraduationCap,
+  href: "/learn",
+  columns: [
+    {
+      title: "Lecții de Bază",
+      links: [
+        { name: "Rezistor", href: "/learn/rezistor" },
+        { name: "Condensator", href: "/learn/condensator" },
+        { name: "Diodă", href: "/learn/dioda" },
+        { name: "Tranzistor", href: "/learn/tranzistor" },
+        { name: "Releu", href: "/learn/releu" },
+        { name: "Regulator Voltaj", href: "/learn/regulator" },
+      ],
+    },
+    {
+      title: "Microcontrollere & PCB",
+      links: [
+        { name: "Microcontroller", href: "/learn/microcontroller" },
+        { name: "ESP32", href: "/learn/esp32" },
+        { name: "Protocol I2C", href: "/learn/i2c" },
+        { name: "Protocol SPI", href: "/learn/spi" },
+        { name: "Senzor DHT", href: "/learn/senzordht" },
+        { name: "Proiectare Cablaje", href: "/learn/cablaje" },
+      ],
+    },
+    {
+      title: "Unelte & Ghiduri",
+      links: [
+        { name: "Pinouts & Diagrame", href: "/pinouts", icon: Cpu },
+        { name: "Comparație Hardware", href: "/compare", icon: GitCompare },
+        { name: "Dicționar Tehnic", href: "/dictionar", icon: BookOpen },
+      ],
+    },
+  ],
+};
+
+const PREGATIRE_CATEGORY: NavCategory = {
+  name: "Pregătire ANCOM",
+  icon: Award,
+  href: "/pregatire/simulare",
+  columns: [
+    {
+      title: "Simulări & Teste",
+      links: [
+        { name: "Simulare Generală Examen", href: "/pregatire/simulare", icon: Award },
+        { name: "Simulare Clasa 4", href: "/pregatire/simulare/clasa-4", icon: Award },
+        { name: "Grile pe Capitole", href: "/pregatire/grile-pe-capitole", icon: FileText },
+      ],
+    },
+    {
+      title: "Materiale Studiul Examenului",
+      links: [
+        { name: "Radiotehnică", href: "/pregatire/radiotehnica" },
+        { name: "Legislație Radio", href: "/pregatire/legislatie" },
+        { name: "Codul Q", href: "/pregatire/cod-q" },
+        { name: "Ghid Examen ANCOM", href: "/pregatire/ghid-ancom" },
+        { name: "Siguranță Radiofrecvență", href: "/pregatire/siguranta" },
+      ],
+    },
+  ],
+};
+
+const RADIO_CATEGORY: NavCategory = {
+  name: "Radioamatorism",
+  icon: Radio,
+  href: "/radio",
+  columns: [
+    {
+      title: "Echipamente & Instrumente",
+      links: [
+        { name: "Calculator Antene", href: "/radio/calculator-antene", icon: Calculator },
+        { name: "Hartă Repetoare Radio", href: "/radio/repetoare", icon: Radio },
+        { name: "Ghid RTL-SDR", href: "/radio/rtl-sdr", icon: Antenna },
+      ],
+    },
+    {
+      title: "Ghiduri & Licențiere",
+      links: [
+        { name: "Obținere Licență ANCOM", href: "/radio/licenta-ancom", icon: ShieldCheck },
+        { name: "Proiecte Radio ESP32", href: "/radio/proiecte-esp32", icon: FileCode },
+      ],
+    },
+  ],
+};
+
+const RESURSE_CATEGORY: NavCategory = {
+  name: "Resurse & Despre",
+  icon: Layers,
+  href: "/resurse",
+  columns: [
+    {
+      title: "Comunitate & Conținut",
+      links: [
+        { name: "Articole", href: "/articole", icon: FileText },
+        { name: "Biblioteca Tehnică", href: "/biblioteca", icon: Library },
+        { name: "Hub Resurse", href: "/resurse", icon: Layers },
+        { name: "Invită un prieten", href: "/invite", icon: Share2, badge: "NOU" },
+      ],
+    },
+    {
+      title: "Informații Reznex",
+      links: [
+        { name: "Despre Noi", href: "/despre", icon: Compass },
+        { name: "Parteneri", href: "/parteneri", icon: Handshake },
+        { name: "Contact", href: "/contact", icon: PhoneCall },
+      ],
+    },
+  ],
+};
+
+const CATEGORIES: NavCategory[] = [
+  LEARN_CATEGORY,
+  PREGATIRE_CATEGORY,
+  RADIO_CATEGORY,
+  RESURSE_CATEGORY,
 ];
 
 function getInitial(label?: string | null) {
@@ -71,10 +188,14 @@ function Avatar({
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [expandedMobile, setExpandedMobile] = useState<Record<string, boolean>>({});
   const [scrolled, setScrolled] = useState(false);
+
   const { user } = useAuth();
   const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   const [profile, setProfile] = useState<{ username: string; avatarUrl: string }>({
     username: "",
@@ -83,7 +204,6 @@ export default function Navbar() {
 
   useEffect(() => {
     let active = true;
-
     async function loadProfile() {
       if (!user) {
         setProfile({ username: "", avatarUrl: "" });
@@ -96,10 +216,7 @@ export default function Navbar() {
         .maybeSingle();
 
       if (!active) return;
-      if (error) {
-        console.error("Navbar: eroare la încărcarea profilului:", error);
-        return;
-      }
+      if (error) return;
       setProfile({
         username: data?.username || "",
         avatarUrl: data?.avatar_url || "",
@@ -107,9 +224,7 @@ export default function Navbar() {
     }
 
     loadProfile();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [user?.id]);
 
   const displayName = profile.username || user?.email || "";
@@ -130,9 +245,7 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   useEffect(() => {
@@ -140,10 +253,14 @@ export default function Navbar() {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveDropdown(null);
+      }
     };
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
+        setActiveDropdown(null);
         setOpen(false);
       }
     };
@@ -158,6 +275,7 @@ export default function Navbar() {
   useEffect(() => {
     setOpen(false);
     setMenuOpen(false);
+    setActiveDropdown(null);
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -166,12 +284,16 @@ export default function Navbar() {
     setMenuOpen(false);
   };
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+
+  const toggleMobileCategory = (catName: string) => {
+    setExpandedMobile((prev) => ({ ...prev, [catName]: !prev[catName] }));
+  };
 
   return (
     <>
-      {/* 1. Bara de navigare principală cu Liquid Glass */}
       <nav
+        ref={navRef}
         className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
           scrolled
             ? "bg-white/75 backdrop-blur-2xl border-b border-zinc-200/60 shadow-[0_8px_30px_rgba(0,0,0,0.04)] py-2.5"
@@ -181,7 +303,6 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-12">
 
-            {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group transition-transform duration-300 hover:scale-105">
               <Image
                 src="/logo.png"
@@ -193,28 +314,89 @@ export default function Navbar() {
               />
             </Link>
 
-            {/* Desktop Nav - Capsule Glass */}
             <div className="hidden lg:flex items-center gap-1 bg-white/80 backdrop-blur-xl p-1.5 rounded-full border border-zinc-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
-              {DESKTOP_NAV_LINKS.map((link) => {
-                const active = isActive(link.href);
+              <Link
+                href="/"
+                className={`px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
+                  pathname === "/"
+                    ? "bg-zinc-950 text-white shadow-md"
+                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
+                }`}
+              >
+                Acasă
+              </Link>
+
+              {CATEGORIES.map((cat) => {
+                const active = isActive(cat.href);
+                const isOpen = activeDropdown === cat.name;
+                const CatIcon = cat.icon;
+
                 return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative px-4 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 focus-visible:outline-none ${
-                      active
-                        ? "bg-zinc-950 text-white shadow-md"
-                        : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
-                    }`}
-                  >
-                    {link.name}
-                  </Link>
+                  <div key={cat.name} className="relative">
+                    <button
+                      onClick={() => setActiveDropdown(isOpen ? null : cat.name)}
+                      onMouseEnter={() => setActiveDropdown(cat.name)}
+                      className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
+                        active || isOpen
+                          ? "bg-zinc-950 text-white shadow-md"
+                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
+                      }`}
+                    >
+                      <CatIcon size={13} className={active || isOpen ? "text-[#c8f044]" : "text-zinc-400"} />
+                      <span>{cat.name}</span>
+                      <ChevronDown
+                        size={12}
+                        className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div
+                        onMouseLeave={() => setActiveDropdown(null)}
+                        className="absolute left-1/2 -translate-x-1/2 mt-3 w-[620px] rounded-3xl border border-zinc-200/90 bg-white/95 backdrop-blur-2xl p-5 shadow-[0_25px_60px_rgba(0,0,0,0.12)] transition-all duration-200 animate-in fade-in slide-in-from-top-2"
+                      >
+                        <div className="grid grid-cols-2 gap-6">
+                          {cat.columns.map((col, idx) => (
+                            <div key={idx} className="space-y-2">
+                              <h5 className="text-[10px] font-black uppercase tracking-wider text-zinc-400 px-2">
+                                {col.title}
+                              </h5>
+                              <div className="space-y-0.5">
+                                {col.links.map((link) => {
+                                  const LinkIcon = link.icon;
+                                  return (
+                                    <Link
+                                      key={link.name}
+                                      href={link.href}
+                                      className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-zinc-700 hover:bg-zinc-100/80 hover:text-zinc-950 transition-colors group"
+                                    >
+                                      <span className="flex items-center gap-2">
+                                        {LinkIcon ? (
+                                          <LinkIcon size={14} className="text-zinc-400 group-hover:text-zinc-900 transition-colors" />
+                                        ) : (
+                                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 group-hover:bg-[#c8f044] transition-colors" />
+                                        )}
+                                        {link.name}
+                                      </span>
+                                      {link.badge && (
+                                        <span className="px-1.5 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black">
+                                          {link.badge}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
 
-            {/* Desktop Auth */}
             <div className="hidden lg:flex items-center gap-3">
               {!user ? (
                 <>
@@ -252,7 +434,6 @@ export default function Navbar() {
                     />
                   </button>
 
-                  {/* Desktop Dropdown Glass */}
                   <div
                     role="menu"
                     className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-zinc-200/90 bg-white/90 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out ${
@@ -281,6 +462,17 @@ export default function Navbar() {
                         <User className="h-4 w-4 text-zinc-400" />
                         Contul meu
                       </Link>
+
+                      <Link
+                        href="/invite"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-700 rounded-2xl hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+                      >
+                        <UserPlus className="h-4 w-4 text-[#84cc16]" />
+                        Invită un prieten
+                      </Link>
+
                       <button
                         onClick={handleLogout}
                         role="menuitem"
@@ -295,7 +487,6 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile Actions Header */}
             <div className="flex items-center gap-2 lg:hidden">
               {user && (
                 <Link href="/account" aria-label="Contul meu" className="active:scale-90 transition-transform">
@@ -315,10 +506,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* 2. MENIUL DE MOBIL - Liquid Drawer */}
       <div className={`lg:hidden fixed inset-0 transition-all duration-300 ${open ? "z-[999999] visible" : "z-[-1] invisible"}`}>
-        
-        {/* Backdrop blurat */}
         <div
           onClick={() => setOpen(false)}
           className={`absolute inset-0 bg-zinc-950/40 backdrop-blur-xl transition-opacity duration-300 ${
@@ -326,17 +514,15 @@ export default function Navbar() {
           }`}
         />
 
-        {/* Drawer Glass */}
         <div
-          className={`absolute top-0 right-0 h-full w-[88%] max-w-sm bg-white/95 backdrop-blur-2xl border-l border-zinc-200/80 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+          className={`absolute top-0 right-0 h-full w-[90%] max-w-sm bg-white/95 backdrop-blur-2xl border-l border-zinc-200/80 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
           role="dialog"
           aria-modal="true"
         >
-          {/* Header Drawer */}
-          <div className="px-6 pt-6 pb-5 border-b border-zinc-100">
-            <div className="flex items-center justify-between mb-5">
+          <div className="px-6 pt-6 pb-4 border-b border-zinc-100">
+            <div className="flex items-center justify-between mb-4">
               <span className="text-lg font-black tracking-tighter text-zinc-950 flex items-center gap-1.5">
                 REZNEX <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
               </span>
@@ -361,28 +547,42 @@ export default function Navbar() {
                     <h4 className="truncate text-xs font-black text-white">{displayName}</h4>
                   </div>
                 </div>
-                
-                <Link
-                  href="/account"
-                  onClick={() => setOpen(false)}
-                  className="mt-3.5 flex items-center justify-between w-full px-3.5 py-2.5 bg-zinc-800 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-xs font-extrabold text-white transition-colors relative z-10"
-                >
-                  <span className="flex items-center gap-2">
-                    <User className="h-3.5 w-3.5 text-[#c8f044]" />
-                    Profilul meu
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
-                </Link>
+
+                <div className="grid grid-cols-2 gap-2 mt-3.5 relative z-10">
+                  <Link
+                    href="/account"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 bg-zinc-800 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-[11px] font-extrabold text-white transition-colors"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5 text-[#c8f044]" />
+                      Profil
+                    </span>
+                    <ChevronRight className="h-3 w-3 text-zinc-400" />
+                  </Link>
+
+                  <Link
+                    href="/invite"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 bg-[#c8f044] hover:bg-[#b5db30] rounded-2xl text-[11px] font-black text-black transition-colors"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <UserPlus className="h-3.5 w-3.5 text-black" />
+                      Invită
+                    </span>
+                    <ChevronRight className="h-3 w-3 text-black/60" />
+                  </Link>
+                </div>
               </div>
             ) : (
-              <div className="rounded-3xl p-5 bg-zinc-950 text-white shadow-xl text-center relative overflow-hidden">
+              <div className="rounded-3xl p-4 bg-zinc-950 text-white shadow-xl text-center relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#c8f044]/20 blur-2xl rounded-full pointer-events-none" />
                 <h4 className="text-sm font-black mb-1 relative z-10">Alătură-te Reznex</h4>
-                <p className="text-[11px] text-zinc-400 font-semibold mb-4 relative z-10">Proiecte, scheme și comunitate Maker.</p>
+                <p className="text-[11px] text-zinc-400 font-semibold mb-3 relative z-10">Proiecte, scheme și comunitate Maker.</p>
                 <Link
                   href="/register"
                   onClick={() => setOpen(false)}
-                  className="inline-flex w-full items-center justify-center py-3 rounded-full bg-[#c8f044] text-black text-xs font-black hover:bg-[#b5db30] transition-colors relative z-10 shadow-[0_8px_20px_rgba(200,240,68,0.3)]"
+                  className="inline-flex w-full items-center justify-center py-2.5 rounded-full bg-[#c8f044] text-black text-xs font-black hover:bg-[#b5db30] transition-colors relative z-10 shadow-[0_8px_20px_rgba(200,240,68,0.3)]"
                 >
                   Creează un cont gratuit
                 </Link>
@@ -390,37 +590,66 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Link-uri Mobil */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-            <p className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-              Meniu Navigare
-            </p>
-            {MOBILE_NAV_LINKS.map((link) => {
-              const Icon = link.icon;
-              const active = isActive(link.href);
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl text-zinc-800 hover:bg-zinc-100"
+            >
+              <span className="flex items-center gap-3">
+                <Home size={16} className="text-zinc-500" />
+                Acasă
+              </span>
+            </Link>
+
+            {CATEGORIES.map((cat) => {
+              const isExpanded = !!expandedMobile[cat.name];
+              const CatIcon = cat.icon;
+
               return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl transition-all ${
-                    active
-                      ? "bg-zinc-950 text-[#c8f044] shadow-md"
-                      : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className={`h-4 w-4 ${active ? "text-[#c8f044]" : "text-zinc-400"}`} />
-                    {link.name}
-                  </span>
-                  <ChevronRight className={`h-3.5 w-3.5 ${active ? "text-[#c8f044]" : "text-zinc-300"}`} />
-                </Link>
+                <div key={cat.name} className="rounded-2xl border border-zinc-100 overflow-hidden bg-zinc-50/50">
+                  <button
+                    onClick={() => toggleMobileCategory(cat.name)}
+                    className="flex items-center justify-between w-full px-4 py-3 text-xs font-extrabold text-zinc-900 hover:bg-zinc-100/60 transition-colors"
+                  >
+                    <span className="flex items-center gap-3">
+                      <CatIcon size={16} className="text-[#84cc16]" />
+                      {cat.name}
+                    </span>
+                    <ChevronDown size={14} className={`text-zinc-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {isExpanded && (
+                    <div className="px-3 pb-3 space-y-3 bg-white border-t border-zinc-100 pt-2">
+                      {cat.columns.map((col, idx) => (
+                        <div key={idx} className="space-y-1">
+                          <p className="px-2 text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                            {col.title}
+                          </p>
+                          {col.links.map((link) => (
+                            <Link
+                              key={link.name}
+                              href={link.href}
+                              onClick={() => setOpen(false)}
+                              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition-colors"
+                            >
+                              <span>{link.name}</span>
+                              {link.badge && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black">
+                                  {link.badge}
+                                </span>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
 
-          {/* Footer Drawer */}
           <div className="px-5 pb-6 pt-4 border-t border-zinc-100 bg-zinc-50/50">
             {!user ? (
               <div className="grid grid-cols-2 gap-2.5">
@@ -452,7 +681,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Spacer fluid adaptat */}
       <div className="h-[68px]" />
     </>
   );

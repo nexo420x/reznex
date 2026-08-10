@@ -1,18 +1,131 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
-import { createClient } from "@/lib/supabase";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import Image from "next/image";
+import { motion, Variants } from "framer-motion";
+import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import {
-  User, Mail, Lock, Camera, Loader2, CheckCircle2, AlertTriangle,
-  ShieldCheck, ZoomIn, X, Check, Eye, EyeOff, Save, Sparkles
+  User,
+  Mail,
+  Lock,
+  Camera,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  ZoomIn,
+  X,
+  Check,
+  Eye,
+  EyeOff,
+  Save,
+  Sparkles,
 } from "lucide-react";
-import Image from "next/image";
+import { supabase } from "@/lib/supabase";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
+});
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_.]{3,20}$/;
 const MAX_AVATAR_MB = 5;
-const CROP_VIEWPORT = 260; // dimensiune afișată a zonei de crop, în px
-const OUTPUT_SIZE = 512;   // dimensiunea imaginii finale, în px
+const CROP_VIEWPORT = 260;
+const OUTPUT_SIZE = 512;
+
+// ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
+
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 25 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0, y: 20, rotate: -10 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotate: 0,
+    transition: { type: "spring", stiffness: 260, damping: 14, delay: customDelay },
+  }),
+};
+
+// ─── BACKGROUND REZNEX ────────────────────────────────────────────────────
+
+function ReznexBackgroundLogo() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div
+        className="absolute inset-0 opacity-[0.015]"
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: "28px 28px",
+        }}
+      />
+      <motion.div
+        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
+        transition={{
+          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
+          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
+      >
+        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
+      </motion.div>
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
+    </div>
+  );
+}
+
+// ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
+
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "lime",
+  rotateDeg = 0,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "lime" | "pink" | "dark" | "glass";
+  rotateDeg?: number;
+  delay?: number;
+}) {
+  const bgStyles = {
+    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
+    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
+    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+  };
+
+  return (
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-10px" }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
+    >
+      <motion.div
+        animate={{ y: [0, -8, 0], rotate: [rotateDeg, rotateDeg + 3, rotateDeg] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
+        whileHover={{ scale: 1.1, rotate: 0 }}
+        className={`px-4 py-2 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 function getFriendlyProfileError(err: any): string {
   const raw = (err?.message || "") as string;
@@ -28,6 +141,8 @@ function getFriendlyProfileError(err: any): string {
   }
   return raw || "Nu s-a putut actualiza profilul. Încearcă din nou.";
 }
+
+// ─── PAGINA PRINCIPALĂ ACCOUNT ─────────────────────────────────────────────
 
 export default function AccountPage() {
   const [loading, setLoading] = useState(true);
@@ -47,7 +162,7 @@ export default function AccountPage() {
   const [profileMessage, setProfileMessage] = useState({ text: "", isError: false });
   const [passwordMessage, setPasswordMessage] = useState({ text: "", isError: false });
 
-  // --- State pentru cropper ---
+  // --- State Cropper ---
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -58,8 +173,6 @@ export default function AccountPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imgElRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; startOffX: number; startOffY: number } | null>(null);
-
-  const supabase = createClient();
 
   useEffect(() => {
     async function getProfile() {
@@ -164,7 +277,6 @@ export default function AccountPage() {
     }
   };
 
-  // --- Trimite fișierul (deja recadrat) în Supabase Storage ---
   const uploadAvatarFile = async (file: File | Blob) => {
     try {
       setUploadingAvatar(true);
@@ -203,7 +315,6 @@ export default function AccountPage() {
     }
   };
 
-  // --- Selectarea fișierului deschide cropper-ul ---
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
@@ -310,85 +421,86 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-slate-900">
+      <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans flex items-center justify-center`}>
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-950" />
-          <p className="text-xs font-medium text-slate-500">Se încarcă datele profilului...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-zinc-900" />
+          <p className="text-xs font-bold text-zinc-500">Se încarcă datele contului...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-cyan-500 selection:text-white">
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
+      <ReznexBackgroundLogo />
       <Navbar />
 
-      <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        {/* Ambient Liquid Glows */}
-        <div className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 h-[600px] w-[600px] rounded-full bg-gradient-to-tr from-cyan-200/40 to-blue-200/30 blur-[150px]" />
-        <div className="pointer-events-none absolute top-1/2 right-10 h-[400px] w-[400px] rounded-full bg-slate-100/80 blur-[100px]" />
-
-        <div className="relative z-10 mx-auto max-w-5xl space-y-8">
+      <main className="relative z-10 pt-28 pb-16 px-4 sm:px-6 lg:px-8 flex-1">
+        <div className="max-w-5xl mx-auto space-y-8">
           
-          {/* Header Pagina */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-md">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-                  Setări Cont
-                </h1>
-                <p className="mt-0.5 text-xs font-medium text-slate-500">
-                  Gestionează datele de identificare și securitatea profilului tău Reznex.
-                </p>
-              </div>
+          {/* HEADER HERO */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            className="text-center space-y-3"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-xs backdrop-blur-md">
+              <ShieldCheck className="h-4 w-4 text-zinc-900" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
+                panou de control
+              </span>
             </div>
-            
-            <div className="hidden sm:block">
-              <Image
-                src="/logo.png"
-                alt="Reznex Logo"
-                width={140}
-                height={40}
-                priority
-                className="h-24 w-auto object-contain opacity-80"
-              />
-            </div>
-          </div>
 
-          {/* Structură Principală Grid */}
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
+              setările contului tău.
+            </h1>
+
+            <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-md mx-auto">
+              actualizează-ți datele profilului public și securitatea parolei Reznex.
+            </p>
+          </motion.div>
+
+          {/* GRID PRINCIPAL */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
 
-            {/* Coloana Stânga: Card Avatar & Identitate */}
-            <div className="lg:col-span-4">
-              <div className="sticky top-24 flex flex-col items-center rounded-3xl border border-slate-100 bg-white/80 p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+            {/* COLOANA STÂNGA: CARD AVATAR & IDENTITATE */}
+            <motion.div 
+              initial="hidden"
+              animate="visible"
+              variants={fadeInUp}
+              className="lg:col-span-4 relative"
+            >
+              <ScatteredGlassBadge variant="lime" className="-top-4 -right-2" rotateDeg={-4} delay={0.1}>
+                <Sparkles size={14} /> Profil Activ
+              </ScatteredGlassBadge>
+
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] flex flex-col items-center text-center sticky top-24">
                 
-                {/* Frame Avatar cu efect de hover */}
+                {/* AVATAR INTERACTIV */}
                 <div
                   className="relative group cursor-pointer"
                   onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
                 >
-                  <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 opacity-20 blur group-hover:opacity-40 transition-opacity" />
+                  <div className="absolute -inset-1 rounded-full bg-[#c8f044] opacity-50 blur-md group-hover:opacity-100 transition-opacity" />
                   
-                  <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-white bg-slate-50 shadow-inner flex items-center justify-center">
+                  <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-white bg-zinc-100 shadow-md flex items-center justify-center">
                     {avatarUrl ? (
                       <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
                     ) : (
-                      <User className="h-12 w-12 text-slate-300" />
+                      <User className="h-12 w-12 text-zinc-400" />
                     )}
 
                     {uploadingAvatar && (
                       <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-xs">
-                        <Loader2 className="h-7 w-7 animate-spin text-slate-950" />
+                        <Loader2 className="h-7 w-7 animate-spin text-zinc-900" />
                       </div>
                     )}
 
                     {!uploadingAvatar && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-slate-950/40 opacity-0 transition-all duration-200 group-hover:opacity-100 backdrop-blur-[2px]">
-                        <Camera className="h-6 w-6 text-white" />
-                        <span className="mt-1 text-[10px] font-bold text-white uppercase tracking-wider">Schimbă</span>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-zinc-950/70 text-white opacity-0 transition-all duration-200 group-hover:opacity-100 backdrop-blur-[2px]">
+                        <Camera className="h-6 w-6 text-[#c8f044]" />
+                        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-wider">Schimbă</span>
                       </div>
                     )}
                   </div>
@@ -403,217 +515,224 @@ export default function AccountPage() {
                   disabled={uploadingAvatar}
                 />
 
-                <h2 className="mt-4 text-lg font-black tracking-tight text-slate-950">
+                <h2 className="mt-4 text-xl font-black tracking-tight text-zinc-950">
                   {username || "Utilizator"}
                 </h2>
-                <p className="text-xs font-medium text-slate-400 break-all max-w-[220px]">
+                <p className="text-xs font-semibold text-zinc-400 break-all max-w-[200px] mt-0.5">
                   {email}
                 </p>
 
-                <div className="mt-6 w-full rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5 text-xs font-medium text-slate-500 flex items-center gap-2.5">
-                  <Sparkles className="h-4 w-4 shrink-0 text-cyan-600" />
-                  <span>Apasă pe avatar pentru a recadra o poză nouă.</span>
+                <div className="mt-6 w-full rounded-2xl border border-zinc-200/80 bg-white/60 p-3 text-xs font-bold text-zinc-500 flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 shrink-0 text-zinc-900" />
+                  <span>Apasă pe avatar pentru a încărca o poză nouă.</span>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Coloana Dreaptă: Formular Profil + Formular Parolă */}
-            <div className="lg:col-span-8 space-y-6">
+            {/* COLOANA DREAPTĂ: FORMULARE */}
+            <motion.div 
+              initial="hidden"
+              animate="visible"
+              variants={fadeInUp}
+              className="lg:col-span-8 space-y-6"
+            >
 
-              {/* Formular 1: Informații Profil */}
-              <form onSubmit={handleUpdateProfile} className="rounded-3xl border border-slate-100 bg-white/80 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] backdrop-blur-xl space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <h3 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
-                    <User className="h-4 w-4 text-slate-400" />
+              {/* FORMULAR 1: INFORMAȚII PROFIL */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+                  <h3 className="text-sm font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <User className="h-4 w-4 text-zinc-900" />
                     <span>Informații Profil</span>
                   </h3>
                 </div>
 
-                <div className="space-y-4">
+                <form onSubmit={handleUpdateProfile} className="space-y-4">
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-800">
-                      Adresă Email (Fixă)
+                    <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                      Adresă Email (Permanentă)
                     </label>
                     <div className="relative flex items-center">
-                      <Mail className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+                      <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                       <input
                         type="text"
                         value={email}
                         disabled
-                        className="w-full rounded-2xl border border-slate-200/60 bg-slate-100/70 py-3 pl-10 pr-4 text-xs font-medium text-slate-400 outline-none cursor-not-allowed"
+                        className="w-full rounded-2xl border border-zinc-200/50 bg-zinc-100/70 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-400 cursor-not-allowed"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-800">
+                    <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
                       Nume Utilizator (Username)
                     </label>
                     <div className="relative flex items-center">
-                      <User className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+                      <User className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                       <input
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-950 focus:bg-white focus:ring-2 focus:ring-slate-950/5"
                         placeholder="ex: maker_ionescu"
                         maxLength={20}
+                        className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
                       />
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-slate-400">
-                      3-20 caractere: doar litere, cifre, „_” sau „.”
+                    <p className="mt-1 text-[11px] font-semibold text-zinc-400">
+                      3-20 caractere: litere, cifre, „_” sau „.”
                     </p>
                   </div>
-                </div>
 
-                {profileMessage.text && (
-                  <div
-                    className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-medium animate-in fade-in ${
-                      profileMessage.isError
-                        ? "border-rose-200 bg-rose-50/80 text-rose-600"
-                        : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
-                    }`}
-                  >
-                    {profileMessage.isError ? (
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    )}
-                    <span>{profileMessage.text}</span>
+                  {profileMessage.text && (
+                    <div
+                      className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold animate-in fade-in ${
+                        profileMessage.isError
+                          ? "border-rose-200 bg-rose-50/80 text-rose-600"
+                          : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
+                      }`}
+                    >
+                      {profileMessage.isError ? (
+                        <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      )}
+                      <span>{profileMessage.text}</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      disabled={updatingProfile}
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                    >
+                      {updatingProfile ? (
+                        <>
+                          <span>Se salvează...</span>
+                          <Loader2 className="h-4 w-4 animate-spin text-black" />
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4 stroke-[2.5]" />
+                          <span>Salvează Modificările</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-                )}
+                </form>
+              </div>
 
-                <div className="flex justify-end pt-2">
-                  <button
-                    type="submit"
-                    disabled={updatingProfile}
-                    className="flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {updatingProfile ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Se salvează...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="h-4 w-4" />
-                        <span>Salvează modificările</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              {/* Formular 2: Securitate Parolă */}
-              <form onSubmit={handleUpdatePassword} className="rounded-3xl border border-slate-100 bg-white/80 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] backdrop-blur-xl space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <h3 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-slate-400" />
-                    <span>Securitate Cont</span>
+              {/* FORMULAR 2: SCHIMBARE PAROLĂ */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+                  <h3 className="text-sm font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-zinc-900" />
+                    <span>Securitate Parolă</span>
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-800">
-                      Noua Parolă
-                    </label>
-                    <div className="relative flex items-center">
-                      <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-10 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-950 focus:bg-white focus:ring-2 focus:ring-slate-950/5"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors"
-                      >
-                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
+                <form onSubmit={handleUpdatePassword} className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Noua Parolă
+                      </label>
+                      <div className="relative flex items-center">
+                        <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type={showNewPassword ? "text" : "password"}
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute right-4 text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                        >
+                          {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Confirmă Parola
+                      </label>
+                      <div className="relative flex items-center">
+                        <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type={showConfirmPassword ? "text" : "password"}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          className="absolute right-4 text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                        >
+                          {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-800">
-                      Confirmă Noua Parolă
-                    </label>
-                    <div className="relative flex items-center">
-                      <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-10 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-950 focus:bg-white focus:ring-2 focus:ring-slate-950/5"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors"
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
+                  {passwordMessage.text && (
+                    <div
+                      className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold animate-in fade-in ${
+                        passwordMessage.isError
+                          ? "border-rose-200 bg-rose-50/80 text-rose-600"
+                          : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
+                      }`}
+                    >
+                      {passwordMessage.isError ? (
+                        <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      )}
+                      <span>{passwordMessage.text}</span>
                     </div>
+                  )}
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      disabled={updatingPassword}
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                    >
+                      {updatingPassword ? (
+                        <>
+                          <span>Se schimba...</span>
+                          <Loader2 className="h-4 w-4 animate-spin text-black" />
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="h-4 w-4 stroke-[2.5]" />
+                          <span>Schimbă Parola</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-                </div>
+                </form>
+              </div>
 
-                {passwordMessage.text && (
-                  <div
-                    className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-medium animate-in fade-in ${
-                      passwordMessage.isError
-                        ? "border-rose-200 bg-rose-50/80 text-rose-600"
-                        : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
-                    }`}
-                  >
-                    {passwordMessage.isError ? (
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    )}
-                    <span>{passwordMessage.text}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-end pt-2">
-                  <button
-                    type="submit"
-                    disabled={updatingPassword}
-                    className="flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {updatingPassword ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Se modifică...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="h-4 w-4" />
-                        <span>Schimbă parola</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-            </div>
+            </motion.div>
           </div>
         </div>
       </main>
 
-      {/* Modal de recadrare avatar (Liquid Style) */}
+      {/* MODAL CROPPER AVATAR */}
       {cropOpen && cropSrc && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-3xl bg-white/95 p-6 shadow-2xl backdrop-blur-xl border border-slate-100">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-3xl bg-white/95 border border-white p-6 shadow-2xl backdrop-blur-2xl">
             
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-950">Ajustează încadrarea</h3>
+              <h3 className="text-sm font-black text-zinc-950">Ajustează Poză Profil</h3>
               <button
                 onClick={closeCropModal}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors cursor-pointer"
                 aria-label="Închide"
               >
                 <X className="h-4 w-4" />
@@ -621,7 +740,7 @@ export default function AccountPage() {
             </div>
 
             <div
-              className="relative mx-auto touch-none select-none overflow-hidden rounded-2xl bg-slate-950 shadow-inner"
+              className="relative mx-auto touch-none select-none overflow-hidden rounded-2xl bg-zinc-900 shadow-inner"
               style={{ width: CROP_VIEWPORT, height: CROP_VIEWPORT, cursor: "grab" }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -649,25 +768,24 @@ export default function AccountPage() {
                 }}
               />
 
-              {/* Ghid circular cu mască dinamică */}
               <div
-                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white/90 shadow-2xl"
+                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#c8f044]"
                 style={{
                   width: CROP_VIEWPORT - 8,
                   height: CROP_VIEWPORT - 8,
-                  boxShadow: "0 0 0 9999px rgba(15, 23, 42, 0.65)",
+                  boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.65)",
                 }}
               />
 
               {!imgLoaded && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Loader2 className="h-6 w-6 animate-spin text-white/80" />
+                  <Loader2 className="h-6 w-6 animate-spin text-white" />
                 </div>
               )}
             </div>
 
             <div className="mt-5 flex items-center gap-3 px-1">
-              <ZoomIn className="h-4 w-4 shrink-0 text-slate-400" />
+              <ZoomIn className="h-4 w-4 shrink-0 text-zinc-400" />
               <input
                 type="range"
                 min={1}
@@ -675,29 +793,29 @@ export default function AccountPage() {
                 step={0.01}
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="w-full accent-slate-950"
+                className="w-full accent-[#c8f044] bg-zinc-200 rounded-lg h-1.5 cursor-pointer"
                 aria-label="Zoom"
               />
             </div>
 
-            <p className="mt-2 text-center text-[11px] font-medium text-slate-400">
-              Trage imaginea cu cursorul pentru a o poziționa perfect
+            <p className="mt-2 text-center text-[11px] font-semibold text-zinc-400">
+              Trage imaginea pentru a o poziționa în cerc
             </p>
 
             <div className="mt-5 flex gap-3">
               <button
                 onClick={closeCropModal}
-                className="flex-1 rounded-2xl border border-slate-200/80 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                className="flex-1 rounded-2xl border border-zinc-200/80 py-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition cursor-pointer"
               >
                 Anulează
               </button>
               <button
                 onClick={handleCropConfirm}
                 disabled={!imgLoaded}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-slate-950 py-3 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition active:scale-[0.98] disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] py-3 text-xs font-black text-black shadow-[0_8px_20px_rgba(200,240,68,0.35)] transition cursor-pointer disabled:opacity-60"
               >
-                <Check className="h-4 w-4" />
-                <span>Salvează</span>
+                <Check className="h-4 w-4 stroke-[2.5]" />
+                <span>Confirmat</span>
               </button>
             </div>
           </div>
