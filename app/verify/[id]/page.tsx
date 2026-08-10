@@ -2,7 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { CheckCircle2, XCircle, ShieldCheck, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-// Server Client dedicat pentru verificări
+// Forțăm Next.js să nu salveze în cache interogările pe această pagină
+export const dynamic = "force-dynamic";
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabaseServer = createClient(supabaseUrl, supabaseKey);
@@ -16,14 +18,14 @@ export default async function VerifyPage({ params }: Props) {
   const rawId = resolvedParams?.id || "";
   const cleanId = decodeURIComponent(rawId).trim();
 
-  // 1. Preluăm datele despre profil
+  // 1. Preluare profil din Supabase
   const { data: user, error: userError } = await supabaseServer
     .from("profiles")
     .select("id, full_name, role")
     .eq("id", cleanId)
     .maybeSingle();
 
-  // 2. Numărăm proiectele din baza de date asociate user_id-ului
+  // 2. Numarare proiecte
   const { count: projectsCount } = await supabaseServer
     .from("projects")
     .select("id", { count: "exact", head: true })
@@ -31,7 +33,6 @@ export default async function VerifyPage({ params }: Props) {
 
   const isValid = !!user && !userError;
 
-  // Formatare vizuală Hash (din ID)
   const cleanHash = cleanId.replace(/-/g, "").toUpperCase();
   const displayHash = cleanHash.length >= 8 
     ? `RZX-${cleanHash.slice(0, 4)}-${cleanHash.slice(-4)}` 
@@ -41,7 +42,7 @@ export default async function VerifyPage({ params }: Props) {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-[#c8f044] selection:text-black">
       <div className="max-w-lg w-full bg-white border border-slate-200/80 rounded-3xl p-8 shadow-xl shadow-slate-200/50">
         
-        {/* Antet Verificare */}
+        {/* Antet */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="p-4 bg-[#c8f044]/20 rounded-2xl border border-[#c8f044]/40 mb-4 shadow-sm">
             <ShieldCheck className="w-10 h-10 text-slate-900" />
@@ -92,12 +93,17 @@ export default async function VerifyPage({ params }: Props) {
               <p className="text-sm font-black">Document Negăsit sau Nevalidat</p>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              ID-ul interogat (<code className="text-slate-900 font-mono bg-rose-100/60 px-1.5 py-0.5 rounded border border-rose-200">{cleanId}</code>) nu a putut fi găsit în registrul Reznex.
+              ID-ul interogat (<code className="text-slate-900 font-mono bg-rose-100/60 px-1.5 py-0.5 rounded border border-rose-200">{cleanId}</code>) nu a returnat date din Supabase.
             </p>
+            {userError && (
+              <p className="text-[10px] text-rose-700 font-mono bg-rose-100 p-2 rounded">
+                Eroare Supabase: {userError.message}
+              </p>
+            )}
           </div>
         )}
 
-        {/* Acțiune / Buton Înapoi */}
+        {/* Buton Înapoi */}
         <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col items-center gap-4">
           <Link 
             href="/" 
