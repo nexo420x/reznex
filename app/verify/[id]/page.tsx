@@ -2,9 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { CheckCircle2, XCircle, ShieldCheck, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-// Forțăm Next.js să nu salveze în cache interogările pe această pagină
 export const dynamic = "force-dynamic";
 
+// Instanțiere client de server
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabaseServer = createClient(supabaseUrl, supabaseKey);
@@ -18,14 +18,14 @@ export default async function VerifyPage({ params }: Props) {
   const rawId = resolvedParams?.id || "";
   const cleanId = decodeURIComponent(rawId).trim();
 
-  // 1. Preluare profil din Supabase
+  // 1. Căutăm exact coloanele existente în tabela ta 'profiles'
   const { data: user, error: userError } = await supabaseServer
     .from("profiles")
-    .select("id, full_name, role")
+    .select("id, username, role, email")
     .eq("id", cleanId)
     .maybeSingle();
 
-  // 2. Numarare proiecte
+  // 2. Numărăm proiectele legate de utilizator
   const { count: projectsCount } = await supabaseServer
     .from("projects")
     .select("id", { count: "exact", head: true })
@@ -67,7 +67,7 @@ export default async function VerifyPage({ params }: Props) {
             <div className="space-y-2.5 text-xs text-slate-700 pt-1">
               <div className="flex justify-between py-1.5 border-b border-emerald-100">
                 <span className="text-slate-500">Titular Portofoliu:</span>
-                <span className="font-bold text-slate-900">{user.full_name || "Utilizator Reznex"}</span>
+                <span className="font-bold text-slate-900">{user.username || user.email || "Utilizator Reznex"}</span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-emerald-100">
@@ -82,7 +82,7 @@ export default async function VerifyPage({ params }: Props) {
 
               <div className="flex justify-between py-1.5">
                 <span className="text-slate-500">Emitent:</span>
-                <span className="font-semibold text-slate-800">Reznex Network SRL</span>
+                <span className="font-semibold text-slate-800">Reznex Network</span>
               </div>
             </div>
           </div>
@@ -93,13 +93,8 @@ export default async function VerifyPage({ params }: Props) {
               <p className="text-sm font-black">Document Negăsit sau Nevalidat</p>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              ID-ul interogat (<code className="text-slate-900 font-mono bg-rose-100/60 px-1.5 py-0.5 rounded border border-rose-200">{cleanId}</code>) nu a returnat date din Supabase.
+              ID-ul interogat (<code className="text-slate-900 font-mono bg-rose-100/60 px-1.5 py-0.5 rounded border border-rose-200">{cleanId}</code>) nu a fost găsit în registrul Reznex.
             </p>
-            {userError && (
-              <p className="text-[10px] text-rose-700 font-mono bg-rose-100 p-2 rounded">
-                Eroare Supabase: {userError.message}
-              </p>
-            )}
           </div>
         )}
 
