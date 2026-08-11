@@ -72,10 +72,12 @@ const linkColumns: {
     title: "Comunitate & Hub",
     icon: Layers,
     links: [
+      { label: "Portofoliu Tehnic", href: "/portofoliu", badge: "NOU" },
+      { label: "Verificare Portofoliu ", href: "/verify", badge: "NOU" },
+      { label: "Invită un prieten", href: "/invite", badge: "NOU" },
       { label: "Articole & Știri", href: "/articole" },
       { label: "Biblioteca Tehnică", href: "/biblioteca" },
       { label: "Hub Resurse", href: "/resurse" },
-      { label: "Invită un prieten", href: "/invite", badge: "NOU" },
       { label: "Discord Community", href: DISCORD_URL, external: true },
     ],
   },
@@ -218,7 +220,7 @@ export default function Footer({
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100/90 border border-zinc-200/70 text-[11px] font-black text-zinc-800 shadow-sm">
             <Sparkles size={13} className="text-[#84cc16]" />
-            <span>Conceput pentru ingineri, makeri & radioamatori.</span>
+            <span>COMUNITATEA MAKERILOR DIN ROMÂNIA</span>
           </div>
         </div>
       </div>
