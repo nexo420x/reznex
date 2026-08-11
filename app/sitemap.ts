@@ -4,7 +4,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://reznex.ro";
   const currentDate = new Date();
 
-
   const lectii = [
     "cablaje",
     "condensator",
@@ -27,7 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  
   const paginiPregatire = [
     "cod-q",
     "ghid-ancom",
@@ -46,7 +44,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  
   const paginiRadio = [
     "calculator-antene",
     "licenta-ancom",
@@ -63,15 +60,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   return [
-   
     {
       url: `${baseUrl}`,
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
     },
-
-    
+    {
+      url: `${baseUrl}/portofoliu`,
+      lastModified: currentDate,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/verify`,
+      lastModified: currentDate,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
     {
       url: `${baseUrl}/learn`,
       lastModified: currentDate,
@@ -90,8 +96,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-
-    
     {
       url: `${baseUrl}/dictionar`,
       lastModified: currentDate,
@@ -110,8 +114,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-
-   
     {
       url: `${baseUrl}/biblioteca`,
       lastModified: currentDate,
@@ -136,8 +138,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-
-    
     {
       url: `${baseUrl}/register`,
       lastModified: currentDate,
@@ -150,8 +150,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
-
-    
     {
       url: `${baseUrl}/termeni`,
       lastModified: currentDate,
@@ -164,8 +162,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.3,
     },
-
-    
     ...sitemapLectii,
     ...sitemapPregatire,
     ...sitemapRadio,

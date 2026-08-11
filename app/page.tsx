@@ -19,6 +19,11 @@ import {
   Cpu,
   Layers3,
   FileCode,
+  FileText,
+  Download,
+  Briefcase,
+  ExternalLink,
+  Award,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -126,7 +131,7 @@ function ReznexBackgroundLogo() {
         />
       </motion.div>
 
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/8 blur-[180px] rounded-full" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#facc15]/10 blur-[180px] rounded-full" />
     </div>
   );
 }
@@ -136,20 +141,20 @@ function ReznexBackgroundLogo() {
 function ScatteredGlassBadge({
   children,
   className = "",
-  variant = "lime",
+  variant = "yellow",
   rotateDeg = 0,
   delay = 0,
   floatDuration = 4,
 }: {
   children: React.ReactNode;
   className?: string;
-  variant?: "lime" | "pink" | "dark" | "glass";
+  variant?: "yellow" | "pink" | "dark" | "glass";
   rotateDeg?: number;
   delay?: number;
   floatDuration?: number;
 }) {
   const bgStyles = {
-    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
+    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_12px_35px_rgba(250,204,21,0.45)] border border-[#fde047]",
     pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
     dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
     glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
@@ -205,9 +210,9 @@ function Hero() {
           initial={{ opacity: 0, y: -30, scale: 0.8 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 220, damping: 15 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff9e99]/15 backdrop-blur-md border border-[#ff9e99]/30 text-xs font-black text-rose-950 mb-8 shadow-sm hover:scale-105 transition-transform cursor-default"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-8 shadow-sm hover:scale-105 transition-transform cursor-default"
         >
-          <span className="px-2.5 py-0.5 rounded-full bg-[#ff9e99] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
             GRATUIT & OPEN SOURCE
           </span>
           <span>Comunitatea Makerilor & Radioamatorilor</span>
@@ -225,7 +230,7 @@ function Hero() {
           <motion.span
             whileHover={{ scale: 1.08, rotate: 2 }}
             transition={{ type: "spring", stiffness: 350 }}
-            className="text-black bg-[#c8f044] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_10px_30px_rgba(200,240,68,0.5)] border border-[#b3ea13] cursor-pointer"
+            className="text-black bg-[#facc15] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_10px_30px_rgba(250,204,21,0.45)] border border-[#eab308] cursor-pointer"
           >
             formă.
           </motion.span>
@@ -248,7 +253,7 @@ function Hero() {
         >
           <Link
             href="/projects"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(200,240,68,0.4)] hover:scale-105 active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(250,204,21,0.35)] hover:scale-105 active:scale-95"
           >
             <span>Explorează Proiectele</span>
             <ArrowRight size={18} className="stroke-[3]" />
@@ -264,7 +269,7 @@ function Hero() {
 
         {/* Card Radio cu BADGES PLUTITOARE */}
         <div className="w-full max-w-4xl relative mt-4">
-          <ScatteredGlassBadge variant="lime" className="-top-8 -left-2 sm:-left-8" rotateDeg={-12} delay={0.2} floatDuration={4.2}>
+          <ScatteredGlassBadge variant="yellow" className="-top-8 -left-2 sm:-left-8" rotateDeg={-12} delay={0.2} floatDuration={4.2}>
             <ShieldCheck size={16} /> Grile ANCOM 2026
           </ScatteredGlassBadge>
 
@@ -273,7 +278,7 @@ function Hero() {
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge variant="dark" className="-bottom-7 -left-3 sm:left-2" rotateDeg={7} delay={0.7} floatDuration={4.5}>
-            <Waves size={16} className="text-[#c8f044]" /> Undă Scurtă HF
+            <Waves size={16} className="text-[#facc15]" /> Undă Scurtă HF
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge variant="pink" className="-bottom-9 -right-3 sm:right-2" rotateDeg={-8} delay={0.95} floatDuration={4}>
@@ -285,10 +290,10 @@ function Hero() {
             transition={{ type: "spring", stiffness: 220, damping: 18 }}
             className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b]/95 backdrop-blur-3xl border border-zinc-800/90 text-white shadow-[0_25px_70px_rgba(0,0,0,0.35)] relative overflow-hidden text-left"
           >
-            <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#c8f044]/15 blur-[110px] rounded-full pointer-events-none" />
+            <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#facc15]/15 blur-[110px] rounded-full pointer-events-none" />
 
             <div className="max-w-2xl mx-auto text-center flex flex-col items-center py-4 relative z-10">
-              <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] bg-black/80 border border-[#c8f044]/30 px-3.5 py-1.5 rounded-full mb-5 inline-block shadow-sm">
+              <span className="text-xs font-black uppercase tracking-widest text-[#facc15] bg-black/80 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-5 inline-block shadow-sm">
                 Ecosistem Radio & RF
               </span>
 
@@ -302,7 +307,7 @@ function Hero() {
 
               <Link
                 href="/radio"
-                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(250,204,21,0.3)] hover:scale-105 active:scale-95"
               >
                 <Radio size={18} />
                 <span>Accesează Secțiunea Radio</span>
@@ -316,7 +321,70 @@ function Hero() {
   );
 }
 
-// ─── Bento Grid Section (Refăcută cu Butoane & Carduri Plutitoare) ───────
+// ─── Portfolio Section (NOUĂ: Call to Action Portofoliu & Export PDF) ───────
+
+function PortfolioSection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={superPunchyScroll}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-4xl mx-auto relative">
+        {/* Pastile Plutitoare dedicate Portofoliului */}
+        <ScatteredGlassBadge variant="pink" className="-top-7 -left-2 sm:-left-7" rotateDeg={-10} delay={0.2} floatDuration={3.9}>
+          <FileText size={16} /> Export PDF Automat
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge variant="yellow" className="-top-8 -right-2 sm:-right-6" rotateDeg={8} delay={0.4} floatDuration={4.3}>
+          <Briefcase size={16} /> Portofoliu Tehnic
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge variant="glass" className="-bottom-8 -left-3 sm:left-4" rotateDeg={6} delay={0.65} floatDuration={4.1}>
+          <Award size={16} className="text-amber-500" /> CV pentru Ingineri
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge variant="dark" className="-bottom-7 -right-3 sm:right-2" rotateDeg={-7} delay={0.85} floatDuration={3.7}>
+          <Download size={16} className="text-[#facc15]" /> Descărcare Instant
+        </ScatteredGlassBadge>
+
+        {/* Card Principal Portofoliu */}
+        <motion.div
+          whileHover={{ y: -6, scale: 1.01 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-3xl bg-white/90 backdrop-blur-2xl border border-zinc-200/90 text-zinc-950 shadow-[0_20px_60px_rgba(0,0,0,0.06)] relative overflow-hidden text-center flex flex-col items-center"
+        >
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#facc15]/20 blur-[130px] rounded-full pointer-events-none" />
+
+          <span className="text-xs font-black uppercase tracking-widest text-zinc-900 bg-[#facc15] px-3.5 py-1.5 rounded-full mb-5 inline-block shadow-sm">
+            NOU Pe Reznex
+          </span>
+
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl">
+            Munca ta pe Reznex este acum și pe PDF.
+          </h2>
+
+          <p className="text-zinc-600 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+            Transformă automat toate proiectele, documentația și realizările tale hardware într-un portofoliu profesional pregătit pentru angajatori.
+          </p>
+
+          <Link
+            href="/portofoliu"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group"
+          >
+            <Briefcase size={18} className="text-[#facc15]" />
+            <span>Vezi Portofoliul Tău</span>
+            <ExternalLink size={16} className="text-zinc-400 group-hover:text-white transition-colors" />
+          </Link>
+        </motion.div>
+      </div>
+    </motion.section>
+  );
+}
+
+// ─── Bento Grid Section ───────────────────────────────────────────────────
 
 function BentoSection() {
   return (
@@ -329,7 +397,7 @@ function BentoSection() {
     >
       <div className="max-w-5xl mx-auto relative">
         {/* Carduri plutitoare exterioare pentru Bento Grid */}
-        <ScatteredGlassBadge variant="lime" className="-top-6 -left-3 sm:-left-6" rotateDeg={-9} delay={0.1}>
+        <ScatteredGlassBadge variant="yellow" className="-top-6 -left-3 sm:-left-6" rotateDeg={-9} delay={0.1}>
           <Cpu size={15} /> Microcontrollere
         </ScatteredGlassBadge>
 
@@ -348,10 +416,10 @@ function BentoSection() {
             transition={{ type: "spring", stiffness: 250, damping: 16 }}
             className="p-8 sm:p-10 rounded-3xl bg-[#18181b] text-white flex flex-col justify-between border border-zinc-800 relative overflow-hidden shadow-2xl min-h-[320px]"
           >
-            <div className="absolute top-0 right-0 w-52 h-52 bg-[#c8f044]/15 blur-[90px] rounded-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-52 h-52 bg-[#facc15]/15 blur-[90px] rounded-full pointer-events-none" />
 
             <div>
-              <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] mb-3 block">
+              <span className="text-xs font-black uppercase tracking-widest text-[#facc15] mb-3 block">
                 #1 Nișă Electronics & RF
               </span>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-4 leading-tight">
@@ -365,7 +433,7 @@ function BentoSection() {
             <div className="mt-8 pt-4 border-t border-zinc-800/80">
               <Link
                 href="/resurse"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.3)] hover:scale-105 active:scale-95"
               >
                 <span>Vezi Toate Resursele</span>
                 <ArrowUpRight size={18} className="stroke-[3]" />
@@ -394,7 +462,7 @@ function BentoSection() {
                 <span className="px-3 py-1 rounded-full bg-black text-white text-[11px] font-black shadow-sm">
                   100% Open Source
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#c8f044] text-black text-[11px] font-black shadow-sm">
+                <span className="px-3 py-1 rounded-full bg-[#facc15] text-black text-[11px] font-black shadow-sm">
                   ANCOM Ready
                 </span>
               </div>
@@ -439,7 +507,7 @@ function FeaturesSection() {
       <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
         <motion.span
           whileHover={{ rotate: 4, scale: 1.05 }}
-          className="text-xs font-black uppercase tracking-widest text-[#c8f044] bg-black px-4 py-1.5 rounded-full mb-4 shadow-sm inline-flex items-center gap-1.5 cursor-default"
+          className="text-xs font-black uppercase tracking-widest text-[#facc15] bg-black px-4 py-1.5 rounded-full mb-4 shadow-sm inline-flex items-center gap-1.5 cursor-default"
         >
           <Sparkles size={14} /> Ce oferim
         </motion.span>
@@ -469,7 +537,7 @@ function FeaturesSection() {
               }}
               className="p-6 sm:p-7 rounded-3xl bg-white/85 backdrop-blur-xl border border-zinc-200/90 shadow-[0_10px_35px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-zinc-300 transition-colors duration-300 relative overflow-hidden"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#c8f044] text-black font-extrabold flex items-center justify-center mb-4 shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-[#facc15] text-black font-extrabold flex items-center justify-center mb-4 shadow-sm">
                 <f.Icon size={22} />
               </div>
               <h3 className="text-base font-black text-zinc-950 mb-1.5 tracking-tight">{f.title}</h3>
@@ -487,13 +555,14 @@ function FeaturesSection() {
 export default function App() {
   return (
     <div
-      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative`}
     >
       <ReznexBackgroundLogo />
 
       <Navbar />
       <main className="relative z-10 overflow-hidden">
         <Hero />
+        <PortfolioSection />
         <BentoSection />
         <FeaturesSection />
       </main>

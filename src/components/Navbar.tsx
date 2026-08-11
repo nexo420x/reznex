@@ -10,7 +10,7 @@ import {
   Menu, X, LogOut, UserPlus, User, Home,
   GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
   BookOpen, GitCompare, Radio, Sparkles, Award, ShieldCheck,
-  Calculator, Antenna, Library, Layers, FileCode, Share2, Compass
+  Calculator, Antenna, Library, Layers, FileCode, Share2, Compass, CheckCircle2
 } from "lucide-react";
 
 // --- INTERFEȚE TYPESCRIPT ---
@@ -110,7 +110,7 @@ const RADIO_CATEGORY: NavCategory = {
       links: [
         { name: "Calculator Antene", href: "/radio/calculator-antene", icon: Calculator },
         { name: "Hartă Repetoare Radio", href: "/radio/repetoare", icon: Radio },
-        { name: "Ghid RTL-SDR", href: "/radio/rtl-sdr", icon: Antenna },
+        { name: "Ghid RTL-SDR", href: "/radio/rtl-[#0]", icon: Antenna },
       ],
     },
     {
@@ -129,12 +129,19 @@ const RESURSE_CATEGORY: NavCategory = {
   href: "/resurse",
   columns: [
     {
+      title: "Portofoliu & Instrumente",
+      links: [
+        { name: "Generare Portofoliu", href: "/portofoliu", icon: FileText, badge: "NOU" },
+        { name: "Verificare Portofoliu", href: "/verify", icon: CheckCircle2, badge: "NOU" },
+        { name: "Invită un prieten", href: "/invite", icon: Share2, badge: "NOU" },
+      ],
+    },
+    {
       title: "Comunitate & Conținut",
       links: [
         { name: "Articole", href: "/articole", icon: FileText },
         { name: "Biblioteca Tehnică", href: "/biblioteca", icon: Library },
         { name: "Hub Resurse", href: "/resurse", icon: Layers },
-        { name: "Invită un prieten", href: "/invite", icon: Share2, badge: "NOU" },
       ],
     },
     {
@@ -523,9 +530,16 @@ export default function Navbar() {
         >
           <div className="px-6 pt-6 pb-4 border-b border-zinc-100">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-lg font-black tracking-tighter text-zinc-950 flex items-center gap-1.5">
-                REZNEX <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
-              </span>
+              <Link href="/" onClick={() => setOpen(false)} className="flex items-center">
+                <Image
+                  src="/logo.png"
+                  alt="Reznex"
+                  width={140}
+                  height={130}
+                  priority
+                  className="h-19 w-auto object-contain mix-blend-multiply"
+                />
+              </Link>
               <button
                 onClick={() => setOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
