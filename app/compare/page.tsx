@@ -5,6 +5,7 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import { motion, Variants } from "framer-motion";
 import { 
   Plus, 
   X, 
@@ -12,28 +13,116 @@ import {
   Minus, 
   Cpu, 
   Zap, 
-  Wifi, 
-  Radio, 
-  Layers, 
-  Gauge, 
-  HelpCircle,
-  ArrowLeft
+  ArrowLeft,
+  CircuitBoard
 } from "lucide-react";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 
-const display = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-});
+// ─── Animații ─────────────────────────────────────────────────────────────
 
-// ─── Bază de date extinsă / scalabilă ──────────────────────────────────────
+const premiumScrollReveal: Variants = {
+  hidden: { 
+    opacity: 0, 
+    y: 40, 
+    scale: 0.96, 
+    filter: "blur(8px)" 
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 18,
+      mass: 0.8,
+    },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0.4, y: 20 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 220,
+      damping: 16,
+      delay: customDelay,
+    },
+  }),
+};
+
+// ─── Componentă Badge Liquid Glass Ultra-Smooth ───────────────────────────
+
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "yellow",
+  rotateDeg = 0,
+  delay = 0,
+  floatDuration = 6,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "yellow" | "glass" | "dark" | "pink";
+  rotateDeg?: number;
+  delay?: number;
+  floatDuration?: number;
+}) {
+  const bgStyles = {
+    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.4)] border border-[#fde047]",
+    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-white",
+    dark: "bg-zinc-900/90 backdrop-blur-xl text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.5)] border border-white/20",
+    pink: "bg-rose-400 text-white font-extrabold shadow-[0_10px_30px_rgba(251,113,133,0.35)] border border-rose-300",
+  };
+
+  return (
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-20px" }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
+    >
+      <motion.div
+        /* Curba continua sinusoidală în 5 puncte elimina "saltul" de final de loop */
+        animate={{
+          y: [0, -8, 0, 8, 0],
+          rotate: [rotateDeg, rotateDeg + 2, rotateDeg, rotateDeg - 2, rotateDeg],
+        }}
+        transition={{
+          duration: floatDuration,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: delay * 0.2,
+        }}
+        whileHover={{
+          scale: 1.12,
+          rotate: 0,
+          y: -4,
+          transition: { type: "spring", stiffness: 400, damping: 14 },
+        }}
+        whileTap={{ scale: 0.92 }}
+        className={`px-4 py-2.5 rounded-full text-xs sm:text-sm flex items-center gap-2.5 transition-shadow duration-300 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── Bază de date ─────────────────────────────────────────────────────────
 
 type Microcontroller = {
   id: string;
@@ -48,10 +137,10 @@ type Microcontroller = {
   adcResolution: string;
   dac: boolean;
   wifi: boolean;
-  bluetooth: string; // "v5.0", "v4.2", "Nu"
+  bluetooth: string;
   interfaces: string[];
   usbNative: boolean;
-  powerConsumption: string; // e.g. "~100mA (active), 5µA (deep sleep)"
+  powerConsumption: string;
   priceEstimate: string;
   recommendedFor: string;
 };
@@ -113,7 +202,7 @@ const BOARDS_DATABASE: Microcontroller[] = [
     bluetooth: "Nu",
     interfaces: ["UART (1)", "SPI (1)", "I2C (1)"],
     usbNative: false,
-    powerConsumption: "45 mA (fără sleep dedicat fără modiicări)",
+    powerConsumption: "45 mA (fără sleep dedicat fără modificări)",
     priceEstimate: "~30 - 60 lei",
     recommendedFor: "Începători, învățat electronică de bază, prototipare rapidă 5V.",
   },
@@ -155,7 +244,7 @@ const BOARDS_DATABASE: Microcontroller[] = [
     usbNative: true,
     powerConsumption: "30-90 mA (Wi-Fi active)",
     priceEstimate: "~35 - 45 lei",
-    recommendedFor: "Proiecte IoT cu MicroPython, automations, PIO flexibil.",
+    recommendedFor: "Proiecte IoT cu MicroPython, automatizări, PIO flexibil.",
   },
   {
     id: "stm32-bluepill",
@@ -179,35 +268,7 @@ const BOARDS_DATABASE: Microcontroller[] = [
   },
 ];
 
-// ─── Glass container UI ───────────────────────────────────────────────────
-
-function GlassPanel({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`relative rounded-[20px] ${className}`}
-      style={{
-        background:
-          "linear-gradient(160deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.4) 100%)",
-        backdropFilter: "blur(16px) saturate(140%)",
-        WebkitBackdropFilter: "blur(16px) saturate(140%)",
-        border: "1px solid rgba(255,255,255,0.7)",
-        boxShadow:
-          "inset 0 1px 0 rgba(255,255,255,0.9), 0 20px 40px -25px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.04)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function ComparePage() {
-  // Selectate implicit primele 3 plăci pentru o experiență inițială bogată
   const [selectedIds, setSelectedIds] = useState<string[]>([
     "esp32-wroom",
     "pico-w",
@@ -236,364 +297,400 @@ export default function ComparePage() {
 
   return (
     <div
-      className={`${display.variable} ${mono.variable} min-h-screen flex flex-col bg-[#F5F6F8] text-[#15161A]`}
-      style={{
-        backgroundImage:
-          "linear-gradient(180deg, #F6F7F9 0%, #F1F2F5 100%), repeating-linear-gradient(112deg, rgba(21,22,26,0.012) 0px, rgba(21,22,26,0.012) 1px, transparent 1px, transparent 3px)",
-      }}
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative`}
     >
+      {/* Background Radial Dots */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+        <div 
+          className="absolute inset-0 opacity-[0.015]" 
+          style={{
+            backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+            backgroundSize: '32px 32px'
+          }}
+        />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/10 blur-[160px] rounded-full" />
+      </div>
+
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-20 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Breadcrumb & Subtitle */}
-          <div className="flex items-center gap-2 text-xs font-mono text-[#676B73] mb-4">
-            <Link
-              href="/resurse"
-              className="hover:text-[#15161A] inline-flex items-center gap-1 transition-colors"
-            >
-              <ArrowLeft size={13} />
-              Resurse
-            </Link>
-            <span>/</span>
-            <span className="text-[#15161A] font-semibold">Comparație</span>
-          </div>
+      {/* Am modificat pt-32 in pt-20 sm:pt-24 pentru a aduce tot continutul aproape de navbar */}
+      <main className="relative z-10 pt-20 sm:pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        
+        {/* Navigation Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 mb-6">
+          <Link
+            href="/resurse"
+            className="hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors"
+          >
+            <ArrowLeft size={14} />
+            Resurse
+          </Link>
+          <span>/</span>
+          <span className="text-zinc-950 font-black">Comparație Hardware</span>
+        </div>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-            <div>
-              <h1
-                className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#15161A]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Comparație Microcontrolere
-              </h1>
-              <p className="text-sm text-[#676B73] mt-2 max-w-2xl">
-                Selectează până la 4 plăci de dezvoltare și compară specificațiile
-                tehnice: frecvență, memorie, periferice și arhitectură.
-              </p>
-            </div>
-
-            {/* Indicator număr plăci selectate */}
-            <div className="text-xs font-mono text-[#565A62] bg-[#EAECEF] px-3.5 py-2 rounded-full border border-[#DDE0E4] self-start md:self-auto">
-              Selectate: <span className="font-bold text-[#15161A]">{selectedIds.length} / 4</span>
-            </div>
-          </div>
-
-          {/* Selector rapid de adăugare dacă mai e loc */}
-          {selectedIds.length < 4 && availableToAdd.length > 0 && (
-            <div className="mb-8 p-4 rounded-[16px] bg-white/70 border border-[#E4E6EA] backdrop-blur-sm flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[#565A62] mr-2 flex items-center gap-1.5">
-                <Plus size={14} /> Adaugă placă:
-              </span>
-              {availableToAdd.map((board) => (
-                <button
-                  key={board.id}
-                  onClick={() => handleAddBoard(board.id)}
-                  className="px-3 py-1.5 rounded-[10px] bg-[#ECEDF1] hover:bg-[#15161A] hover:text-white text-xs font-medium text-[#3F4349] transition-all duration-150 shadow-sm"
-                >
-                  + {board.name}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* ─────────────────────────────────────────────────────────────────
-              Tabel & Carduri Responsive
-              Pe Desktop: Tabel unificat
-              Pe Mobile: Card-uri side-by-side / scroll orizontal curat
-             ───────────────────────────────────────────────────────────────── */}
-
-          {/* VIZUALIZARE DESKTOP (Tabel complet) */}
+        {/* Hero Section */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={premiumScrollReveal}
+          className="relative mb-10 pb-8 border-b border-zinc-200/80"
+        >
+          {/* Pastile Plutitoare Animate Ultra-Fluid */}
           <div className="hidden lg:block">
-            <GlassPanel className="overflow-hidden p-2">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#E4E6EA]">
-                      <th className="p-4 w-52 bg-white/40 text-xs font-mono text-[#676B73] uppercase tracking-wider">
-                        Specificație
-                      </th>
-                      {selectedBoards.map((board) => (
-                        <th key={board.id} className="p-4 min-w-[220px] bg-white/60 relative">
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ECEDF1] text-[#565A62]">
-                                {board.family}
-                              </span>
-                              <h3 className="font-semibold text-[#15161A] text-base mt-1.5">
-                                {board.name}
-                              </h3>
-                            </div>
-                            {selectedIds.length > 1 && (
-                              <button
-                                onClick={() => handleRemoveBoard(board.id)}
-                                className="p-1 rounded-full text-[#9BA0A8] hover:text-[#15161A] hover:bg-[#E2E4E8] transition-colors"
-                                title="Elimină din comparație"
-                              >
-                                <X size={15} />
-                              </button>
-                            )}
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
+            <ScatteredGlassBadge variant="yellow" className="-top-2 right-12" rotateDeg={-4} delay={0.15} floatDuration={6}>
+              <Cpu size={16} />
+              <span>Analiză Specificații Hardware</span>
+            </ScatteredGlassBadge>
 
-                  <tbody className="divide-y divide-[#E4E6EA]/70 text-[13.5px]">
-                    {/* Arhitectură & Frecvență */}
-                    <TableRow label="Arhitectură / Core">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 font-mono text-xs text-[#2B2D31]">
-                          {b.architecture}
-                        </td>
-                      ))}
-                    </TableRow>
+            <ScatteredGlassBadge variant="glass" className="top-12 right-[310px]" rotateDeg={5} delay={0.3} floatDuration={7}>
+              <Zap size={16} className="text-amber-500" />
+              <span>Frecvență de Tact & Memorie</span>
+            </ScatteredGlassBadge>
 
-                    <TableRow label="Frecvență Clock">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 font-semibold text-[#15161A]">
-                          {b.clockSpeed}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    {/* Memorie */}
-                    <TableRow label="Memorie Flash">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.flash}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="SRAM / RAM">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.ram}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    {/* Conectivitate */}
-                    <TableRow label="Wi-Fi">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4">
-                          {b.wifi ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
-                              <Check size={13} /> Da (2.4GHz)
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[#9BA0A8]">
-                              <Minus size={13} /> Nu
-                            </span>
-                          )}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="Bluetooth">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.bluetooth !== "Nu" ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium border border-blue-200">
-                              <Check size={13} /> {b.bluetooth}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[#9BA0A8]">
-                              <Minus size={13} /> Nu
-                            </span>
-                          )}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    {/* I/O & Periferice */}
-                    <TableRow label="Pini GPIO Utili">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 font-semibold text-[#15161A]">
-                          {b.gpio} pini
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="ADC (Analog In)">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.adcResolution}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="DAC (Analog Out)">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.dac ? (
-                            <span className="text-emerald-700 font-medium">Da (2 canale 8-bit)</span>
-                          ) : (
-                            <span className="text-[#9BA0A8]">Nu</span>
-                          )}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="USB Nativ">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-[#3F4349]">
-                          {b.usbNative ? (
-                            <span className="text-emerald-700 font-medium">Da (CDC/HID/OTG)</span>
-                          ) : (
-                            <span className="text-[#9BA0A8]">Doar prin cip USB-UART</span>
-                          )}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="Interfețe Comunicare">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4">
-                          <div className="flex flex-wrap gap-1">
-                            {b.interfaces.map((i) => (
-                              <span
-                                key={i}
-                                className="px-1.5 py-0.5 text-[11px] font-mono rounded bg-white border border-[#E0E2E6] text-[#565A62]"
-                              >
-                                {i}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    {/* Tensiune & Consum */}
-                    <TableRow label="Tensiune Logică">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 font-mono font-medium text-[#15161A]">
-                          {b.voltage}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="Consum Estimativ">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-xs text-[#565A62]">
-                          {b.powerConsumption}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    <TableRow label="Preț Orientativ">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 font-semibold text-[#15161A]">
-                          {b.priceEstimate}
-                        </td>
-                      ))}
-                    </TableRow>
-
-                    {/* Recomandat pentru */}
-                    <TableRow label="Recomandat Pentru">
-                      {selectedBoards.map((b) => (
-                        <td key={b.id} className="p-4 text-xs text-[#565A62] leading-relaxed">
-                          {b.recommendedFor}
-                        </td>
-                      ))}
-                    </TableRow>
-                  </tbody>
-                </table>
-              </div>
-            </GlassPanel>
+            <ScatteredGlassBadge variant="dark" className="top-24 right-4" rotateDeg={-2} delay={0.45} floatDuration={6.5}>
+              <CircuitBoard size={16} className="text-[#facc15]" />
+              <span>Compară până la 4 Plăci</span>
+            </ScatteredGlassBadge>
           </div>
 
-          {/* VIZUALIZARE MOBILE & TABLETĂ (Card-uri Orizontale Scrollabile / Stack) */}
-          <div className="block lg:hidden">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {selectedBoards.map((b) => (
-                <GlassPanel key={b.id} className="p-5 flex flex-col justify-between">
-                  <div>
-                    {/* Header Card */}
-                    <div className="flex items-start justify-between pb-3 mb-4 border-b border-[#E4E6EA]">
-                      <div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ECEDF1] text-[#565A62]">
-                          {b.family}
-                        </span>
-                        <h3 className="font-semibold text-[#15161A] text-lg mt-1">
-                          {b.name}
-                        </h3>
-                      </div>
-                      {selectedIds.length > 1 && (
-                        <button
-                          onClick={() => handleRemoveBoard(b.id)}
-                          className="p-1 rounded-full text-[#9BA0A8] hover:text-[#15161A]"
-                        >
-                          <X size={16} />
-                        </button>
-                      )}
-                    </div>
+          <div className="max-w-3xl">
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-5 shadow-sm cursor-default"
+            >
+              <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
+                MATRICE HARDWARE
+              </span>
+              <span>Comparație în Timp Real</span>
+            </motion.div>
 
-                    {/* Specificatii în card */}
-                    <div className="space-y-3 text-xs">
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Frecvență Clock:</span>
-                        <span className="font-semibold text-[#15161A]">{b.clockSpeed}</span>
-                      </div>
+            <h1
+              className="text-4xl sm:text-6xl font-black tracking-tighter text-zinc-950 leading-[1.08] mb-4"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              Comparație{" "}
+              <span className="text-black bg-[#facc15] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_8px_25px_rgba(250,204,21,0.35)] border border-[#eab308]">
+                Microcontrolere
+              </span>
+            </h1>
 
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Arhitectură:</span>
-                        <span className="font-mono text-[11px] text-right">{b.architecture}</span>
-                      </div>
+            <p className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed max-w-2xl tracking-tight">
+              Analizează direct arhitectura, memoria, consumul de energie și perifericele pentru plăcile tale de dezvoltare favorite.
+            </p>
+          </div>
+        </motion.div>
 
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Flash / RAM:</span>
-                        <span className="font-medium">{b.flash} / {b.ram}</span>
-                      </div>
+        {/* Bară de Adăugare Rapidă */}
+        {selectedIds.length < 4 && availableToAdd.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8 p-4 sm:p-5 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.03)] flex flex-wrap items-center gap-3"
+          >
+            <span className="text-xs font-black uppercase tracking-wider text-zinc-950 mr-2 flex items-center gap-2">
+              <Plus size={16} className="text-amber-500 stroke-[3]" /> Adaugă în Tabel:
+            </span>
+            {availableToAdd.map((board) => (
+              <button
+                key={board.id}
+                onClick={() => handleAddBoard(board.id)}
+                className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-[#facc15] hover:text-black text-xs font-black text-zinc-900 border border-zinc-200 transition-all duration-200 shadow-sm flex items-center gap-1.5 hover:scale-105 active:scale-95"
+              >
+                + {board.name}
+              </button>
+            ))}
+          </motion.div>
+        )}
 
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Tensiune Logică:</span>
-                        <span className="font-mono font-bold">{b.voltage}</span>
-                      </div>
+        {/* DESKTOP: TABEL UNIFICAT */}
+        <div className="hidden lg:block">
+          <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden p-2">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-zinc-200/80">
+                    <th className="p-5 w-56 text-xs font-black text-zinc-400 uppercase tracking-widest bg-zinc-50/50 rounded-tl-2xl">
+                      Specificație
+                    </th>
+                    {selectedBoards.map((board) => (
+                      <th key={board.id} className="p-5 min-w-[240px] relative">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#facc15] text-black shadow-sm">
+                              {board.family}
+                            </span>
+                            <h3 className="font-black text-zinc-950 text-lg mt-3 tracking-tight">
+                              {board.name}
+                            </h3>
+                          </div>
+                          {selectedIds.length > 1 && (
+                            <button
+                              onClick={() => handleRemoveBoard(board.id)}
+                              className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 transition-all"
+                              title="Șterge din tabel"
+                            >
+                              <X size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
 
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Wi-Fi / BT:</span>
-                        <span>
-                          {b.wifi ? "Wi-Fi" : "Fără Wi-Fi"} · {b.bluetooth}
-                        </span>
-                      </div>
+                <tbody className="divide-y divide-zinc-200/60 text-xs sm:text-[13.5px]">
+                  <TableRow label="Arhitectură & Nucleu">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-800">
+                        {b.architecture}
+                      </td>
+                    ))}
+                  </TableRow>
 
-                      <div className="flex justify-between py-1 border-b border-black/5">
-                        <span className="text-[#676B73]">Pini GPIO:</span>
-                        <span className="font-semibold">{b.gpio} pini</span>
-                      </div>
+                  <TableRow label="Frecvență Clock">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-black text-zinc-950 text-sm">
+                        {b.clockSpeed}
+                      </td>
+                    ))}
+                  </TableRow>
 
-                      <div className="py-1">
-                        <span className="text-[#676B73] block mb-1">Interfețe:</span>
-                        <div className="flex flex-wrap gap-1">
+                  <TableRow label="Memorie Flash">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                        {b.flash}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="SRAM / RAM">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                        {b.ram}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Conectivitate Wi-Fi">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5">
+                        {b.wifi ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-200 shadow-sm">
+                            <Check size={13} className="stroke-[3]" /> Da (2.4GHz)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs text-zinc-400 font-semibold">
+                            <Minus size={13} /> Nu
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Bluetooth">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5">
+                        {b.bluetooth !== "Nu" ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black border border-sky-200 shadow-sm">
+                            <Check size={13} className="stroke-[3]" /> {b.bluetooth}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs text-zinc-400 font-semibold">
+                            <Minus size={13} /> Nu
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Pini GPIO Utili">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-black text-zinc-950">
+                        {b.gpio} pini
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="ADC (Analog In)">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                        {b.adcResolution}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="DAC (Analog Out)">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                        {b.dac ? (
+                          <span className="text-emerald-700 font-bold">Da (2 canale 8-bit)</span>
+                        ) : (
+                          <span className="text-zinc-400">Nu</span>
+                        )}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="USB Nativ">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                        {b.usbNative ? (
+                          <span className="text-zinc-950 font-black">Da (CDC/HID/OTG)</span>
+                        ) : (
+                          <span className="text-zinc-400">Cip USB-UART Extern</span>
+                        )}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Interfețe Hardware">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5">
+                        <div className="flex flex-wrap gap-1.5">
                           {b.interfaces.map((i) => (
                             <span
                               key={i}
-                              className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E0E2E6] text-[#565A62]"
+                              className="px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800 shadow-sm"
                             >
                               {i}
                             </span>
                           ))}
                         </div>
-                      </div>
+                      </td>
+                    ))}
+                  </TableRow>
 
-                      <div className="pt-2 border-t border-black/5">
-                        <span className="text-[#676B73] block mb-1">Recomandare:</span>
-                        <p className="text-[11.5px] text-[#3F4349] leading-relaxed">
-                          {b.recommendedFor}
-                        </p>
+                  <TableRow label="Tensiune Logică">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-black text-zinc-950">
+                        {b.voltage}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Consum Energie">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 text-xs text-zinc-600 font-semibold">
+                        {b.powerConsumption}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Preț Estimativ">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 font-black text-zinc-950 text-sm">
+                        {b.priceEstimate}
+                      </td>
+                    ))}
+                  </TableRow>
+
+                  <TableRow label="Aplicații Recomandate">
+                    {selectedBoards.map((b) => (
+                      <td key={b.id} className="p-5 text-xs text-zinc-600 font-semibold leading-relaxed">
+                        {b.recommendedFor}
+                      </td>
+                    ))}
+                  </TableRow>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* MOBILE & TABLETĂ */}
+        <div className="block lg:hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {selectedBoards.map((b) => (
+              <motion.div
+                key={b.id}
+                whileHover={{ y: -4 }}
+                className="p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_35px_rgba(0,0,0,0.03)] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between pb-4 mb-4 border-b border-zinc-200">
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#facc15] text-black shadow-sm">
+                        {b.family}
+                      </span>
+                      <h3 className="font-black text-zinc-950 text-xl mt-2 tracking-tight">
+                        {b.name}
+                      </h3>
+                    </div>
+                    {selectedIds.length > 1 && (
+                      <button
+                        onClick={() => handleRemoveBoard(b.id)}
+                        className="p-1 rounded-full text-zinc-400 hover:text-zinc-950"
+                      >
+                        <X size={18} />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-3 text-xs">
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Frecvență:</span>
+                      <span className="font-black text-zinc-950">{b.clockSpeed}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Arhitectură:</span>
+                      <span className="font-semibold text-zinc-800 text-right">{b.architecture}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Flash / RAM:</span>
+                      <span className="font-semibold text-zinc-900">{b.flash} / {b.ram}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Tensiune Logică:</span>
+                      <span className="font-black text-zinc-950">{b.voltage}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Wi-Fi / BT:</span>
+                      <span className="font-semibold text-zinc-800">
+                        {b.wifi ? "Wi-Fi" : "Fără Wi-Fi"} · {b.bluetooth}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
+                      <span className="text-zinc-500 font-bold">Pini GPIO:</span>
+                      <span className="font-black text-zinc-950">{b.gpio} pini</span>
+                    </div>
+
+                    <div className="py-2">
+                      <span className="text-zinc-500 font-bold block mb-2">Interfețe:</span>
+                      <div className="flex flex-wrap gap-1">
+                        {b.interfaces.map((i) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-0.5 text-[10px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800"
+                          >
+                            {i}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  </div>
 
-                  <div className="mt-5 pt-3 border-t border-[#E4E6EA] flex justify-between items-center text-xs">
-                    <span className="text-[#676B73]">Preț estimat:</span>
-                    <span className="font-bold text-[#15161A] text-sm">{b.priceEstimate}</span>
+                    <div className="pt-2 border-t border-zinc-200">
+                      <span className="text-zinc-500 font-bold block mb-1">Recomandare:</span>
+                      <p className="text-zinc-600 text-[12px] font-semibold leading-relaxed">
+                        {b.recommendedFor}
+                      </p>
+                    </div>
                   </div>
-                </GlassPanel>
-              ))}
-            </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-zinc-200 flex justify-between items-center">
+                  <span className="text-zinc-500 text-xs font-bold">Preț estimat:</span>
+                  <span className="font-black text-zinc-950 text-sm">{b.priceEstimate}</span>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </main>
@@ -604,7 +701,7 @@ export default function ComparePage() {
   );
 }
 
-// ─── Helper Row pentru tabel ──────────────────────────────────────────────
+// ─── Helper Row pentru Tabel ──────────────────────────────────────────────
 
 function TableRow({
   label,
@@ -614,8 +711,8 @@ function TableRow({
   children: React.ReactNode;
 }) {
   return (
-    <tr className="hover:bg-white/30 transition-colors">
-      <td className="p-4 font-medium text-xs text-[#565A62] bg-white/20">
+    <tr className="hover:bg-zinc-50/60 transition-colors">
+      <td className="p-5 font-black text-xs text-zinc-500 uppercase tracking-wider bg-zinc-50/30 border-r border-zinc-200/50">
         {label}
       </td>
       {children}
