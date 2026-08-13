@@ -1,0 +1,275 @@
+// components/icons/ElectronicIcons.tsx
+import React from "react";
+
+export interface IconProps {
+  className?: string;
+  size?: number;
+}
+
+// 1. REZISTOR (Simbol Schemă IEEE Zig-Zag)
+export function ResistorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M2 12h3.5l1.5-4.5 3 9 3-9 3 9 1.5-4.5H22" />
+    </svg>
+  );
+}
+
+// 2. CONDENSATOR (Simbol Plăci Paralele)
+export function CapacitorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} style={{ width: size, height: size }}>
+      <path d="M2 12h7" />
+      <path d="M15 12h7" />
+      <path d="M9 5v14" />
+      <path d="M15 5v14" />
+    </svg>
+  );
+}
+
+// 3. DIODĂ (Anod -> Catod cu bară)
+export function DiodeIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M2 12h6" />
+      <path d="M18 12h4" />
+      <polygon points="8,6 18,12 8,18" fill="currentColor" />
+      <path d="M18 6v12" />
+    </svg>
+  );
+}
+
+// 4. TRANZISTOR (BJT NPN)
+export function TransistorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h6" />
+      <path d="M9 7v10" />
+      <path d="M9 10l6-4" />
+      <path d="M9 14l6 4" />
+      <path d="M13 17.5l2.5 0.5v-2.5" />
+    </svg>
+  );
+}
+
+// 5. RELEU (Bobină electromagnetică + Întrerupător)
+export function RelayIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="2" y="14" width="20" height="6" rx="1" />
+      <path d="M6 14v-4" />
+      <path d="M18 14v-4" />
+      <path d="M6 6l10 4" />
+      <circle cx="6" cy="6" r="1.5" fill="currentColor" />
+      <circle cx="18" cy="6" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+// 6. REGULATOR VOLTAJ (CI 3 Pini / LDO)
+export function VoltageRegulatorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="4" y="3" width="16" height="11" rx="2" />
+      <path d="M7 14v7" />
+      <path d="M12 14v7" />
+      <path d="M17 14v7" />
+      <path d="M8 8h8" />
+      <path d="M12 6v4" />
+    </svg>
+  );
+}
+
+// 7. MICROCONTROLLER (Cip IC DIP/QFP)
+export function MicrocontrollerIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="5" y="5" width="14" height="14" rx="2" />
+      <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+      <circle cx="9" cy="9" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+// 8. ESP32 (Modul Wi-Fi / Bluetooth cu antenă pcb)
+export function ESP32Icon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M8 6h8v3H8z" />
+      <path d="M8 12h2M14 12h2M8 15h2M14 15h2M8 18h8" />
+    </svg>
+  );
+}
+
+// 9. SENZOR DHT (Senzor Temperatură & Umiditate cu grilaj)
+export function DHTSensorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="5" y="3" width="14" height="13" rx="2" />
+      <path d="M8 16v5M12 16v5M16 16v5" />
+      <path d="M8 7h8M8 10h8" />
+    </svg>
+  );
+}
+
+// 10. PROTOCOL I2C (SDA & SCL - 2 linii de date paralel)
+export function I2CIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M2 8h20" />
+      <path d="M2 16h20" />
+      <circle cx="7" cy="8" r="2" fill="currentColor" />
+      <circle cx="17" cy="16" r="2" fill="currentColor" />
+      <path d="M7 10v4M17 10v4" />
+    </svg>
+  );
+}
+
+// 11. PROTOCOL SPI (Master - Slave BUS cu 4 pini)
+export function SPIIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M3 6h18M3 10h18M3 14h18M3 18h18" />
+      <path d="M7 4l3 4-3 4" />
+      <path d="M17 12l-3 4 3 4" />
+    </svg>
+  );
+}
+
+// 12. PROIECTARE CABLAJE / PCB (Trasee de cupru + Puncte Pad)
+export function PCBBoardIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <circle cx="7" cy="7" r="1.5" fill="currentColor" />
+      <circle cx="17" cy="7" r="1.5" fill="currentColor" />
+      <circle cx="7" cy="17" r="1.5" fill="currentColor" />
+      <circle cx="17" cy="17" r="1.5" fill="currentColor" />
+      <path d="M7 7.5v5h5.5l3 3h1.5" />
+    </svg>
+  );
+}
+
+// 13. ANTENĂ RADIO (Dipol / Yagi / Radiotehnică)
+export function RadioAntennaIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 22V10" />
+      <path d="M12 10L5 3" />
+      <path d="M12 10l7-7" />
+      <path d="M5 3h14" />
+      <path d="M8 7h8" />
+    </svg>
+  );
+}
+
+// 14. REPETOR RADIO / UNDE RF (Turn Emisie-Recepție)
+export function RadioRepeaterIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 18v4M9 22h6" />
+      <path d="M12 14l-4 4h8l-4-4z" />
+      <path d="M12 10v4" />
+      <path d="M7 8a7 7 0 0110 0" />
+      <path d="M4 5a11 11 0 0116 0" />
+    </svg>
+  );
+}
+
+// 15. RTL-SDR (Dongle USB SDR + Undă Frecvență)
+export function RTLSDRIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="7" y="8" width="14" height="8" rx="2" />
+      <path d="M3 10h4v4H3z" />
+      <path d="M11 12h6" />
+      <path d="M14 10v4" />
+    </svg>
+  );
+}
+
+// 16. INDUCTANȚĂ / BOBINĂ (L)
+export function InductorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} style={{ width: size, height: size }}>
+      <path d="M2 13c1.5 0 2.5-4 2.5-6s-1-2-2.5-2" />
+      <path d="M4.5 13c1.5 0 2.5-4 2.5-6s-1-2-2.5-2" />
+      <path d="M9.5 13c1.5 0 2.5-4 2.5-6s-1-2-2.5-2" />
+      <path d="M14.5 13c1.5 0 2.5-4 2.5-6s-1-2-2.5-2" />
+      <path d="M17 13h5" />
+      <path d="M2 13h2.5" />
+    </svg>
+  );
+}
+// 17. CALCULATOR ANTENE (Antenă + Grilă de Calcul)
+export function AntennaCalculatorIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 22V10" />
+      <path d="M12 10L6 4" />
+      <path d="M12 10l6-6" />
+      <rect x="4" y="14" width="6" height="7" rx="1" />
+      <path d="M6 16h2M6 18h2" />
+    </svg>
+  );
+}
+
+// 18. CODUL Q / MORSE (Manipulator CW + Puncte & Linii Morse)
+export function QCodeIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M3 17h18" />
+      <path d="M6 17l6-6" />
+      <circle cx="12" cy="11" r="2" fill="currentColor" />
+      <path d="M4 6h2M9 6h5M17 6h3" />
+      <circle cx="4" cy="10" r="1" fill="currentColor" />
+      <circle cx="8" cy="10" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+// 19. RADIOTEHNICĂ (Unde Sinusoidale RF / Osciloscop)
+export function RadiotechnicsIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M3 12h3c2 0 2-6 4-6s2 12 4 12 2-6 4-6h3" />
+    </svg>
+  );
+}
+
+// 20. LEGISLAȚIE RADIO (Carte cu Semnal RF / Emisie)
+export function RadioLegislationIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+      <path d="M10 8a3 3 0 0 1 4 0" />
+      <path d="M9 11a5 5 0 0 1 6 0" />
+    </svg>
+  );
+}
+
+// 21. SIGURANȚĂ RADIOFRECVENȚĂ (Avertisment Radiații Non-Ionizante)
+export function RFSafetyIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 2L2 22h20L12 2z" />
+      <circle cx="12" cy="15" r="1" fill="currentColor" />
+      <path d="M9.5 12.5a3.5 3.5 0 0 1 5 0" />
+      <path d="M8 10a6 6 0 0 1 8 0" />
+    </svg>
+  );
+}
+
+// 22. GHID EXAMEN & LICENȚĂ ANCOM (Esignă / Certificat de Radiocomunicații)
+export function AncomBadgeIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 2l7 4v6c0 5.5-3.8 10.7-7 12-3.2-1.3-7-6.5-7-12V6l7-4z" />
+      <path d="M12 8v5" />
+      <circle cx="12" cy="16" r="1" fill="currentColor" />
+    </svg>
+  );
+}

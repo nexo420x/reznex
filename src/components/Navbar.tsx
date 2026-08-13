@@ -9,16 +9,40 @@ import { usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, UserPlus, User, Home,
   GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
-  BookOpen, GitCompare, Radio, Sparkles, Award, ShieldCheck,
-  Calculator, Antenna, Library, Layers, FileCode, Share2, Compass, CheckCircle2
+  BookOpen, GitCompare, Radio, Sparkles, Award,
+  Library, Layers, FileCode, Share2, Compass, CheckCircle2
 } from "lucide-react";
+
+// --- IMPORT ICONIȚE ELECTRONICE SI RADIO CUSTOM ---
+import {
+  ResistorIcon,
+  CapacitorIcon,
+  DiodeIcon,
+  TransistorIcon,
+  RelayIcon,
+  VoltageRegulatorIcon,
+  MicrocontrollerIcon,
+  ESP32Icon,
+  DHTSensorIcon,
+  I2CIcon,
+  SPIIcon,
+  PCBBoardIcon,
+  RadioRepeaterIcon,
+  RTLSDRIcon,
+  AntennaCalculatorIcon,
+  QCodeIcon,
+  RadiotechnicsIcon,
+  RadioLegislationIcon,
+  RFSafetyIcon,
+  AncomBadgeIcon
+} from "@/components/icons/ElectronicIcons";
 
 // --- INTERFEȚE TYPESCRIPT ---
 
 interface NavLink {
   name: string;
   href: string;
-  icon?: ElementType;
+  icon: ElementType;
   badge?: string;
 }
 
@@ -44,23 +68,23 @@ const LEARN_CATEGORY: NavCategory = {
     {
       title: "Lecții de Bază",
       links: [
-        { name: "Rezistor", href: "/learn/rezistor" },
-        { name: "Condensator", href: "/learn/condensator" },
-        { name: "Diodă", href: "/learn/dioda" },
-        { name: "Tranzistor", href: "/learn/tranzistor" },
-        { name: "Releu", href: "/learn/releu" },
-        { name: "Regulator Voltaj", href: "/learn/regulator" },
+        { name: "Rezistor", href: "/learn/rezistor", icon: ResistorIcon },
+        { name: "Condensator", href: "/learn/condensator", icon: CapacitorIcon },
+        { name: "Diodă", href: "/learn/dioda", icon: DiodeIcon },
+        { name: "Tranzistor", href: "/learn/tranzistor", icon: TransistorIcon },
+        { name: "Releu", href: "/learn/releu", icon: RelayIcon },
+        { name: "Regulator Voltaj", href: "/learn/regulator", icon: VoltageRegulatorIcon },
       ],
     },
     {
       title: "Microcontrollere & PCB",
       links: [
-        { name: "Microcontroller", href: "/learn/microcontroller" },
-        { name: "ESP32", href: "/learn/esp32" },
-        { name: "Protocol I2C", href: "/learn/i2c" },
-        { name: "Protocol SPI", href: "/learn/spi" },
-        { name: "Senzor DHT", href: "/learn/senzordht" },
-        { name: "Proiectare Cablaje", href: "/learn/cablaje" },
+        { name: "Microcontroller", href: "/learn/microcontroller", icon: MicrocontrollerIcon },
+        { name: "ESP32", href: "/learn/esp32", icon: ESP32Icon },
+        { name: "Protocol I2C", href: "/learn/i2c", icon: I2CIcon },
+        { name: "Protocol SPI", href: "/learn/spi", icon: SPIIcon },
+        { name: "Senzor DHT", href: "/learn/senzordht", icon: DHTSensorIcon },
+        { name: "Proiectare Cablaje", href: "/learn/cablaje", icon: PCBBoardIcon },
       ],
     },
     {
@@ -82,7 +106,7 @@ const PREGATIRE_CATEGORY: NavCategory = {
     {
       title: "Simulări & Teste",
       links: [
-        { name: "Simulare Generală Examen", href: "/pregatire/simulare", icon: Award },
+        { name: "Simulare Generală Examen", href: "/pregatire/simulare", icon: AncomBadgeIcon },
         { name: "Simulare Clasa 4", href: "/pregatire/simulare/clasa-4", icon: Award },
         { name: "Grile pe Capitole", href: "/pregatire/grile-pe-capitole", icon: FileText },
       ],
@@ -90,11 +114,11 @@ const PREGATIRE_CATEGORY: NavCategory = {
     {
       title: "Materiale Studiul Examenului",
       links: [
-        { name: "Radiotehnică", href: "/pregatire/radiotehnica" },
-        { name: "Legislație Radio", href: "/pregatire/legislatie" },
-        { name: "Codul Q", href: "/pregatire/cod-q" },
-        { name: "Ghid Examen ANCOM", href: "/pregatire/ghid-ancom" },
-        { name: "Siguranță Radiofrecvență", href: "/pregatire/siguranta" },
+        { name: "Radiotehnică", href: "/pregatire/radiotehnica", icon: RadiotechnicsIcon },
+        { name: "Legislație Radio", href: "/pregatire/legislatie", icon: RadioLegislationIcon },
+        { name: "Codul Q", href: "/pregatire/cod-q", icon: QCodeIcon },
+        { name: "Ghid Examen ANCOM", href: "/pregatire/ghid-ancom", icon: AncomBadgeIcon },
+        { name: "Siguranță Radiofrecvență", href: "/pregatire/siguranta", icon: RFSafetyIcon },
       ],
     },
   ],
@@ -108,15 +132,15 @@ const RADIO_CATEGORY: NavCategory = {
     {
       title: "Echipamente & Instrumente",
       links: [
-        { name: "Calculator Antene", href: "/radio/calculator-antene", icon: Calculator },
-        { name: "Hartă Repetoare Radio", href: "/radio/repetoare", icon: Radio },
-        { name: "Ghid RTL-SDR", href: "/radio/rtl-[#0]", icon: Antenna },
+        { name: "Calculator Antene", href: "/radio/calculator-antene", icon: AntennaCalculatorIcon },
+        { name: "Hartă Repetoare Radio", href: "/radio/repetoare", icon: RadioRepeaterIcon },
+        { name: "Ghid RTL-SDR", href: "/radio/rtl-sdr", icon: RTLSDRIcon },
       ],
     },
     {
       title: "Ghiduri & Licențiere",
       links: [
-        { name: "Obținere Licență ANCOM", href: "/radio/licenta-ancom", icon: ShieldCheck },
+        { name: "Obținere Licență ANCOM", href: "/radio/licenta-ancom", icon: AncomBadgeIcon },
         { name: "Proiecte Radio ESP32", href: "/radio/proiecte-esp32", icon: FileCode },
       ],
     },
@@ -180,7 +204,7 @@ function Avatar({
 }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-950 text-white shadow-sm border border-zinc-800 transition-transform duration-200 hover:scale-105 ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-950 text-white shadow-sm border border-white/30 transition-transform duration-200 hover:scale-105 ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {avatarUrl ? (
@@ -301,10 +325,10 @@ export default function Navbar() {
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 group ${
           scrolled
-            ? "bg-white/75 backdrop-blur-2xl border-b border-zinc-200/60 shadow-[0_8px_30px_rgba(0,0,0,0.04)] py-2.5"
-            : "bg-white/90 backdrop-blur-xl border-b border-zinc-100 py-3.5"
+            ? "bg-white/20 hover:bg-white/80 backdrop-blur-xl border-b border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.06)] py-2.5"
+            : "bg-white/30 hover:bg-white/85 backdrop-blur-lg border-b border-white/30 py-3.5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -321,13 +345,13 @@ export default function Navbar() {
               />
             </Link>
 
-            <div className="hidden lg:flex items-center gap-1 bg-white/80 backdrop-blur-xl p-1.5 rounded-full border border-zinc-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+            <div className="hidden lg:flex items-center gap-1 bg-white/25 hover:bg-white/60 backdrop-blur-md p-1.5 rounded-full border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all duration-300">
               <Link
                 href="/"
                 className={`px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
                   pathname === "/"
                     ? "bg-zinc-950 text-white shadow-md"
-                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
+                    : "text-zinc-800 hover:text-zinc-950 hover:bg-white/80"
                 }`}
               >
                 Acasă
@@ -346,10 +370,10 @@ export default function Navbar() {
                       className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
                         active || isOpen
                           ? "bg-zinc-950 text-white shadow-md"
-                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80"
+                          : "text-zinc-800 hover:text-zinc-950 hover:bg-white/80"
                       }`}
                     >
-                      <CatIcon size={13} className={active || isOpen ? "text-[#c8f044]" : "text-zinc-400"} />
+                      <CatIcon size={13} className={active || isOpen ? "text-[#c8f044]" : "text-zinc-600"} />
                       <span>{cat.name}</span>
                       <ChevronDown
                         size={12}
@@ -360,7 +384,7 @@ export default function Navbar() {
                     {isOpen && (
                       <div
                         onMouseLeave={() => setActiveDropdown(null)}
-                        className="absolute left-1/2 -translate-x-1/2 mt-3 w-[620px] rounded-3xl border border-zinc-200/90 bg-white/95 backdrop-blur-2xl p-5 shadow-[0_25px_60px_rgba(0,0,0,0.12)] transition-all duration-200 animate-in fade-in slide-in-from-top-2"
+                        className="absolute left-1/2 -translate-x-1/2 mt-3 w-[650px] rounded-3xl border border-white/60 bg-white/90 backdrop-blur-2xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 animate-in fade-in slide-in-from-top-2"
                       >
                         <div className="grid grid-cols-2 gap-6">
                           {cat.columns.map((col, idx) => (
@@ -375,14 +399,12 @@ export default function Navbar() {
                                     <Link
                                       key={link.name}
                                       href={link.href}
-                                      className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-zinc-700 hover:bg-zinc-100/80 hover:text-zinc-950 transition-colors group"
+                                      className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-white hover:shadow-sm hover:text-zinc-950 transition-all group"
                                     >
-                                      <span className="flex items-center gap-2">
-                                        {LinkIcon ? (
-                                          <LinkIcon size={14} className="text-zinc-400 group-hover:text-zinc-900 transition-colors" />
-                                        ) : (
-                                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 group-hover:bg-[#c8f044] transition-colors" />
-                                        )}
+                                      <span className="flex items-center gap-2.5">
+                                        <div className="w-6 h-6 rounded-lg bg-zinc-100 group-hover:bg-[#c8f044]/25 flex items-center justify-center transition-colors">
+                                          <LinkIcon size={14} className="text-zinc-600 group-hover:text-zinc-950 transition-colors" />
+                                        </div>
                                         {link.name}
                                       </span>
                                       {link.badge && (
@@ -409,14 +431,14 @@ export default function Navbar() {
                 <>
                   <Link
                     href="/login"
-                    className="px-4 py-2 text-xs font-extrabold text-zinc-700 hover:text-zinc-950 rounded-full transition-colors"
+                    className="px-4 py-2 text-xs font-extrabold text-zinc-800 hover:text-zinc-950 hover:bg-white/40 rounded-full transition-colors backdrop-blur-sm"
                   >
                     Autentificare
                   </Link>
 
                   <Link
                     href="/register"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black bg-[#c8f044] hover:bg-[#b5db30] text-black rounded-full shadow-[0_8px_20px_rgba(200,240,68,0.35)] transition-all hover:scale-105 active:scale-95 border border-[#b3ea13]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black bg-[#c8f044]/90 hover:bg-[#c8f044] text-black rounded-full shadow-[0_8px_20px_rgba(200,240,68,0.35)] backdrop-blur-md transition-all hover:scale-105 active:scale-95 border border-[#b3ea13]"
                   >
                     <UserPlus className="h-3.5 w-3.5 stroke-[2.5]" />
                     Înregistrare
@@ -428,14 +450,14 @@ export default function Navbar() {
                     onClick={() => setMenuOpen((v) => !v)}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className="flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 backdrop-blur-xl hover:bg-white hover:border-zinc-300 hover:shadow-md transition-all focus-visible:outline-none"
+                    className="flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full border border-white/40 bg-white/30 backdrop-blur-xl hover:bg-white/80 hover:border-white hover:shadow-md transition-all focus-visible:outline-none"
                   >
                     <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={30} className="ring-2 ring-[#c8f044]" />
                     <span className="max-w-[110px] truncate text-xs font-black text-zinc-900">
                       {displayName}
                     </span>
                     <ChevronDown
-                      className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 ${
+                      className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-300 ${
                         menuOpen ? "rotate-180 text-zinc-950" : ""
                       }`}
                     />
@@ -443,13 +465,13 @@ export default function Navbar() {
 
                   <div
                     role="menu"
-                    className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-zinc-200/90 bg-white/90 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out ${
+                    className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-white/60 bg-white/85 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out ${
                       menuOpen
                         ? "opacity-100 scale-100 translate-y-0"
                         : "pointer-events-none opacity-0 scale-95 -translate-y-2"
                     }`}
                   >
-                    <div className="flex items-center gap-3 p-3 bg-zinc-50 rounded-2xl border border-zinc-100 mb-1">
+                    <div className="flex items-center gap-3 p-3 bg-white/50 rounded-2xl border border-white/60 mb-1 backdrop-blur-md">
                       <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={38} className="ring-2 ring-[#c8f044]" />
                       <div className="min-w-0">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black uppercase tracking-wider mb-0.5">
@@ -464,9 +486,9 @@ export default function Navbar() {
                         href="/account"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-700 rounded-2xl hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
                       >
-                        <User className="h-4 w-4 text-zinc-400" />
+                        <User className="h-4 w-4 text-zinc-500" />
                         Contul meu
                       </Link>
 
@@ -474,7 +496,7 @@ export default function Navbar() {
                         href="/invite"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-700 rounded-2xl hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
                       >
                         <UserPlus className="h-4 w-4 text-[#84cc16]" />
                         Invită un prieten
@@ -483,7 +505,7 @@ export default function Navbar() {
                       <button
                         onClick={handleLogout}
                         role="menuitem"
-                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-rose-600 rounded-2xl hover:bg-rose-50 transition-colors"
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-rose-600 rounded-2xl hover:bg-rose-50/80 transition-colors"
                       >
                         <LogOut className="h-4 w-4 text-rose-500" />
                         Deconectare
@@ -502,7 +524,7 @@ export default function Navbar() {
               )}
               <button
                 onClick={() => setOpen(!open)}
-                className="flex p-2 text-zinc-800 hover:bg-zinc-100 rounded-full transition-all active:scale-95 border border-zinc-200/80 bg-white/80"
+                className="flex p-2 text-zinc-800 hover:bg-white/80 rounded-full transition-all active:scale-95 border border-white/40 bg-white/30 backdrop-blur-md shadow-sm"
                 aria-label={open ? "Închide meniul" : "Deschide meniul"}
                 aria-expanded={open}
               >
@@ -513,22 +535,23 @@ export default function Navbar() {
         </div>
       </nav>
 
+      {/* MENIU MOBILE */}
       <div className={`lg:hidden fixed inset-0 transition-all duration-300 ${open ? "z-[999999] visible" : "z-[-1] invisible"}`}>
         <div
           onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-zinc-950/40 backdrop-blur-xl transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-zinc-950/20 backdrop-blur-md transition-opacity duration-300 ${
             open ? "opacity-100" : "opacity-0"
           }`}
         />
 
         <div
-          className={`absolute top-0 right-0 h-full w-[90%] max-w-sm bg-white/95 backdrop-blur-2xl border-l border-zinc-200/80 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+          className={`absolute top-0 right-0 h-full w-[90%] max-w-sm bg-white/40 hover:bg-white/80 backdrop-blur-3xl border-l border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] flex flex-col transform transition-all duration-300 ease-out group/mobile ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
           role="dialog"
           aria-modal="true"
         >
-          <div className="px-6 pt-6 pb-4 border-b border-zinc-100">
+          <div className="px-6 pt-6 pb-4 border-b border-white/30">
             <div className="flex items-center justify-between mb-4">
               <Link href="/" onClick={() => setOpen(false)} className="flex items-center">
                 <Image
@@ -542,7 +565,7 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 hover:text-zinc-950 hover:bg-white/60 backdrop-blur-md border border-white/40 transition-colors"
                 aria-label="Închide"
               >
                 <X size={20} />
@@ -550,7 +573,7 @@ export default function Navbar() {
             </div>
 
             {user ? (
-              <div className="rounded-3xl p-4 bg-zinc-900 text-white shadow-xl relative overflow-hidden">
+              <div className="rounded-3xl p-4 bg-zinc-900/90 backdrop-blur-xl text-white shadow-xl relative overflow-hidden border border-white/10">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#c8f044]/20 blur-2xl rounded-full pointer-events-none" />
                 <div className="flex items-center gap-3 relative z-10">
                   <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={42} className="ring-2 ring-[#c8f044]" />
@@ -566,7 +589,7 @@ export default function Navbar() {
                   <Link
                     href="/account"
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 bg-zinc-800 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-[11px] font-extrabold text-white transition-colors"
+                    className="flex items-center justify-between px-3 py-2 bg-zinc-800/80 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-[11px] font-extrabold text-white transition-colors"
                   >
                     <span className="flex items-center gap-1.5">
                       <User className="h-3.5 w-3.5 text-[#c8f044]" />
@@ -589,7 +612,7 @@ export default function Navbar() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-3xl p-4 bg-zinc-950 text-white shadow-xl text-center relative overflow-hidden">
+              <div className="rounded-3xl p-4 bg-zinc-950/90 backdrop-blur-xl text-white shadow-xl text-center relative overflow-hidden border border-white/10">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#c8f044]/20 blur-2xl rounded-full pointer-events-none" />
                 <h4 className="text-sm font-black mb-1 relative z-10">Alătură-te Reznex</h4>
                 <p className="text-[11px] text-zinc-400 font-semibold mb-3 relative z-10">Proiecte, scheme și comunitate Maker.</p>
@@ -608,10 +631,10 @@ export default function Navbar() {
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl text-zinc-800 hover:bg-zinc-100"
+              className="flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl text-zinc-900 hover:bg-white/60 backdrop-blur-md transition-colors"
             >
               <span className="flex items-center gap-3">
-                <Home size={16} className="text-zinc-500" />
+                <Home size={16} className="text-zinc-600" />
                 Acasă
               </span>
             </Link>
@@ -621,40 +644,46 @@ export default function Navbar() {
               const CatIcon = cat.icon;
 
               return (
-                <div key={cat.name} className="rounded-2xl border border-zinc-100 overflow-hidden bg-zinc-50/50">
+                <div key={cat.name} className="rounded-2xl border border-white/40 overflow-hidden bg-white/20 backdrop-blur-md transition-all">
                   <button
                     onClick={() => toggleMobileCategory(cat.name)}
-                    className="flex items-center justify-between w-full px-4 py-3 text-xs font-extrabold text-zinc-900 hover:bg-zinc-100/60 transition-colors"
+                    className="flex items-center justify-between w-full px-4 py-3 text-xs font-extrabold text-zinc-900 hover:bg-white/40 transition-colors"
                   >
                     <span className="flex items-center gap-3">
                       <CatIcon size={16} className="text-[#84cc16]" />
                       {cat.name}
                     </span>
-                    <ChevronDown size={14} className={`text-zinc-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown size={14} className={`text-zinc-500 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                   </button>
 
                   {isExpanded && (
-                    <div className="px-3 pb-3 space-y-3 bg-white border-t border-zinc-100 pt-2">
+                    <div className="px-3 pb-3 space-y-3 bg-white/40 backdrop-blur-md border-t border-white/30 pt-2">
                       {cat.columns.map((col, idx) => (
                         <div key={idx} className="space-y-1">
-                          <p className="px-2 text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                          <p className="px-2 text-[10px] font-black uppercase text-zinc-500 tracking-wider">
                             {col.title}
                           </p>
-                          {col.links.map((link) => (
-                            <Link
-                              key={link.name}
-                              href={link.href}
-                              onClick={() => setOpen(false)}
-                              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition-colors"
-                            >
-                              <span>{link.name}</span>
-                              {link.badge && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black">
-                                  {link.badge}
+                          {col.links.map((link) => {
+                            const LinkIcon = link.icon;
+                            return (
+                              <Link
+                                key={link.name}
+                                href={link.href}
+                                onClick={() => setOpen(false)}
+                                className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-zinc-900 hover:bg-white/80 transition-colors"
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <LinkIcon size={15} className="text-zinc-700" />
+                                  {link.name}
                                 </span>
-                              )}
-                            </Link>
-                          ))}
+                                {link.badge && (
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black">
+                                    {link.badge}
+                                  </span>
+                                )}
+                              </Link>
+                            );
+                          })}
                         </div>
                       ))}
                     </div>
@@ -664,13 +693,13 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="px-5 pb-6 pt-4 border-t border-zinc-100 bg-zinc-50/50">
+          <div className="px-5 pb-6 pt-4 border-t border-white/30 bg-white/20 backdrop-blur-md">
             {!user ? (
               <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-extrabold text-zinc-900 border border-zinc-200 rounded-full hover:bg-white transition-colors bg-white shadow-sm"
+                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-extrabold text-zinc-900 border border-white/50 rounded-full hover:bg-white/80 transition-colors bg-white/40 backdrop-blur-md shadow-sm"
                 >
                   Log In
                 </Link>
@@ -685,7 +714,7 @@ export default function Navbar() {
             ) : (
               <button
                 onClick={handleLogout}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100/60 rounded-2xl transition-colors border border-rose-100"
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-xs font-extrabold text-rose-600 bg-rose-50/70 hover:bg-rose-100/80 backdrop-blur-md rounded-2xl transition-colors border border-rose-100"
               >
                 <LogOut className="h-4 w-4" />
                 Deconectare
