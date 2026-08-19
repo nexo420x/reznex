@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       }
     );
 
-    // 1. Verificare Autentificare Securizată
+    // 1. Verificare Autentificare
     const {
       data: { user },
       error: userError,
@@ -51,7 +51,6 @@ export async function POST(req: Request) {
     const cleanEmail = email?.trim().toLowerCase();
     const cleanName = friendName?.trim();
 
-    // 2. Validări de bază
     if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
       return NextResponse.json(
         { error: "Introdu o adresă de e-mail validă." },
@@ -73,7 +72,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Verificare inteligentă: este utilizator ACTIV sau doar o INVITAȚIE neconfirmată?
+    // 2. Verificăm dacă are deja UN CONT CONFIRMAT în tabela profiles
     const { data: existingProfile } = await supabaseAdmin
       .from("profiles")
       .select("id")
@@ -81,57 +80,37 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     if (existingProfile) {
-      const { data: authUserData } = await supabaseAdmin.auth.admin.getUserById(
-        existingProfile.id
+      return NextResponse.json(
+        { error: "Această adresă de e-mail are deja un cont activ pe Reznex." },
+        { status: 400 }
       );
+    }
 
-      const authUser = authUserData?.user;
+    // 3. Verificăm dacă există o invitație veche neacceptată în Auth și o curățăm
+    const { data: usersList } = await supabaseAdmin.auth.admin.listUsers();
+    const existingAuthUser = usersList?.users?.find(
+      (u) => u.email?.toLowerCase() === cleanEmail
+    );
 
-      // Dacă utilizatorul și-a confirmat e-mailul sau s-a logat cel puțin o dată -> CONT ACTIV REAL
-      if (authUser && (authUser.email_confirmed_at || authUser.last_sign_in_at)) {
+    if (existingAuthUser) {
+      if (existingAuthUser.email_confirmed_at || existingAuthUser.last_sign_in_at) {
         return NextResponse.json(
           { error: "Această adresă de e-mail are deja un cont activ pe Reznex." },
           { status: 400 }
         );
       }
-
-      // Dacă are doar invitație trimisă anterior, dar NEACCEPTATĂ:
-      // Ștergem profilul din tabela 'profiles' mai întâi, ca să nu blocheze Cascade Delete
-      if (authUser) {
-        await supabaseAdmin.from("profiles").delete().eq("id", authUser.id);
-        await supabaseAdmin.auth.admin.deleteUser(authUser.id);
-      }
+      // Ștergem user-ul neconfirmat pentru a-i putea re-trimite invitația
+      await supabaseAdmin.auth.admin.deleteUser(existingAuthUser.id);
     }
 
-    // 4. Extragere nume sender din profil
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("username, full_name")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const senderName =
-      profile?.username ||
-      profile?.full_name ||
-      user.user_metadata?.full_name ||
-      user.email?.split("@")[0] ||
-      "Un membru Reznex";
-
-    // 5. Verificare Limită Invitații (24h)
+    // 4. Verificare Limită Invitații (24h)
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    const { count, error: countError } = await supabaseAdmin
-      .from("invitations_log")
+    const { count } = await supabaseAdmin
+      .from("invitations")
       .select("*", { count: "exact", head: true })
       .eq("sender_id", user.id)
       .gte("created_at", twentyFourHoursAgo);
-
-    if (countError) {
-      return NextResponse.json(
-        { error: "Eroare la verificarea limitei de trimitere." },
-        { status: 500 }
-      );
-    }
 
     if (count && count >= MAX_INVITES_PER_DAY) {
       return NextResponse.json(
@@ -140,7 +119,21 @@ export async function POST(req: Request) {
       );
     }
 
-    // 6. Trimitere (sau Re-trimitere) Invitație
+   // 5. Numele expeditorului - Se caută mai întâi full_name, apoi metadata, apoi username
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name, username")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const senderName =
+      profile?.full_name?.trim() ||
+      user.user_metadata?.full_name?.trim() ||
+      profile?.username?.trim() ||
+      user.email?.split("@")[0] ||
+      "Un membru Reznex";
+
+    // 6. Trimiterea e-mailului de invitație de către Supabase Direct
     const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
       cleanEmail,
       {
@@ -149,8 +142,6 @@ export async function POST(req: Request) {
           senderName: senderName,
           invited_by: senderName,
           friend_name: cleanName,
-          username: cleanName,
-          full_name: cleanName,
         },
       }
     );
@@ -160,11 +151,16 @@ export async function POST(req: Request) {
     }
 
     // 7. Salvare în log
-    await supabaseAdmin.from("invitations_log").insert({
-      sender_id: user.id,
-      invited_email: cleanEmail,
-      invited_name: cleanName,
-    });
+    await supabaseAdmin.from("invitations").upsert(
+      {
+        sender_id: user.id,
+        invited_email: cleanEmail,
+        invited_name: cleanName,
+        status: "pending",
+        created_at: new Date().toISOString(),
+      },
+      { onConflict: "invited_email" }
+    );
 
     return NextResponse.json({ success: true });
   } catch (err) {
