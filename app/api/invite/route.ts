@@ -73,7 +73,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Verificare dacă utilizatorul are cont activ sau doar o invitație veche
+    // 3. Verificare inteligentă: este utilizator ACTIV sau doar o INVITAȚIE neconfirmată?
     const { data: existingProfile } = await supabaseAdmin
       .from("profiles")
       .select("id")
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
 
       const authUser = authUserData?.user;
 
-      // Dacă utilizatorul s-a conectat deja sau și-a confirmat e-mailul
+      // Dacă utilizatorul și-a confirmat e-mailul sau s-a logat cel puțin o dată -> CONT ACTIV REAL
       if (authUser && (authUser.email_confirmed_at || authUser.last_sign_in_at)) {
         return NextResponse.json(
           { error: "Această adresă de e-mail are deja un cont activ pe Reznex." },
@@ -95,8 +95,10 @@ export async function POST(req: Request) {
         );
       }
 
-      // Dacă este doar o invitație anterioară neacceptată, o curățăm pentru re-trimitere
+      // Dacă are doar invitație trimisă anterior, dar NEACCEPTATĂ:
+      // Ștergem profilul din tabela 'profiles' mai întâi, ca să nu blocheze Cascade Delete
       if (authUser) {
+        await supabaseAdmin.from("profiles").delete().eq("id", authUser.id);
         await supabaseAdmin.auth.admin.deleteUser(authUser.id);
       }
     }
@@ -138,7 +140,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 6. Trimitere Invitație
+    // 6. Trimitere (sau Re-trimitere) Invitație
     const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
       cleanEmail,
       {
@@ -166,6 +168,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err) {
+    console.error("Eroare trimitere invitație:", err);
     return NextResponse.json({ error: "Eroare internă de server." }, { status: 500 });
   }
 }
