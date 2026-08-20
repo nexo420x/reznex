@@ -29,11 +29,14 @@ import {
   ExternalLink,
   Radio,
   MapPin,
-  Award
+  Award,
+  Database,
+  Globe,
+  Briefcase
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "10 August 2026";
+  const dataActualizare = "20 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -56,7 +59,7 @@ export default function TermsPage() {
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Ultima actualizare oficială: {dataActualizare}
+              Ultima actualizare: {dataActualizare}
             </p>
           </div>
         </section>
@@ -71,7 +74,7 @@ export default function TermsPage() {
               <span>Avertisment privind caracterul obligatoriu:</span>
             </p>
             <p>
-              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constitue o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
+              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
             </p>
           </div>
 
@@ -103,7 +106,7 @@ export default function TermsPage() {
             </p>
             
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-red-700">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
                 [CLAUZĂ DE LIMITARE MAXIMĂ A RĂSPUNDERII CIVILE ȘI MATERIALE]:
               </span>
               <p>
@@ -228,17 +231,17 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Copyright className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>7. Proprietate Intelectuală și Drepturi de Autor</span>
+              <span>7. Proprietate Intelectuală, Drepturi de Autor și Contribuții Voluntare</span>
             </h2>
             <p>
-              Întregul conținut publicat pe platforma Reznex, incluzând dar fără a se limita la: textul extins al articolelor tehnice, imaginile explicate, designul grafic minimalist, codul sursă al paginilor web Next.js și structurile CSS/Tailwind, reprezintă proprietatea intelectuală exclusivă a administratorului site-ului și a autorilor desemnați (în speță, articolele redactate de Petru Hârjabă).
+              Întregul conținut publicat pe platforma Reznex, incluzând textul articolelor tehnice, imaginile, designul grafic, codul sursă Next.js și structurile CSS, reprezintă proprietatea intelectuală exclusivă a administratorului site-ului și a autorilor desemnați (în speță, Petru Hârjabă).
             </p>
             <p>
-              <strong>Reguli stricte de preluare:</strong>
+              <strong>Reguli de preluare și licențierea conținutului generat de utilizatori:</strong>
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
-              <li>Este interzisă copierea, oglindirea (scraping/scraping bots) sau republicarea integrală a textelor pe alte pagini de internet, forumuri, bloguri sau grupuri de social media.</li>
-              <li>Copierea parțială este permisă într-un volum de maximum două paragrafe (sau 500 de caractere), fiind obligatorie atașarea imediată și vizibilă a unui hyperlink direct (link activ, fără atributul <code>nofollow</code>) către sursa originală din platforma Reznex.</li>
+              <li><strong>Preluarea conținutului Reznex:</strong> Copierea parțială este permisă în limita a maximum 500 de caractere, doar cu atașarea unui link direct, activ (fără <code>nofollow</code>) către sursă. Copierea integrală este interzisă.</li>
+              <li><strong>Licența oferită de utilizatori:</strong> Prin postarea de proiecte, comentarii, imagini sau cod pe Reznex, utilizatorul acordă administratorului o licență gratuită, neexclusivă, perpetuă și mondială de a stoca, afișa, distribui și promova acel conținut în cadrul platformei. Utilizatorul garantează că deține toate drepturile asupra conținutului încărcat.</li>
             </ul>
           </section>
 
@@ -280,7 +283,7 @@ export default function TermsPage() {
             </p>
             
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-red-700">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
                 [EXONERARE DE RĂSPUNDERE PRIVIND CORECTITUDINEA GRILELOR ȘI NORMELOR RF]:
               </span>
               <p>
@@ -321,7 +324,7 @@ export default function TermsPage() {
             </p>
             
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-3 text-gray-700">
-              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-gray-800">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
                 [CLAUZE SPECIFICE PRIVIND ORIGINEA ȘI PRELUCRAREA DATELOR DE REPETOARE]:
               </span>
               <ul className="list-disc pl-5 space-y-2">
@@ -353,7 +356,7 @@ export default function TermsPage() {
             </div>
           </section>
 
-          {/* CAPITOLUL 12 - NOU: PORTOFOLIU PDF ȘI ATESTARE ACTIVITATE */}
+          {/* CAPITOLUL 12 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Award className="h-4 w-4 text-gray-800 shrink-0" />
@@ -364,7 +367,7 @@ export default function TermsPage() {
             </p>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold text-gray-900 uppercase block tracking-wide text-[10px] text-gray-800">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
                 [CLAUZĂ EXPLICITĂ PRIVIND LIMITAREA VALORII JURIDICE A PORTOFOLIULUI PDF]:
               </span>
               <p>
@@ -395,10 +398,76 @@ export default function TermsPage() {
           </section>
 
           {/* CAPITOLUL 13 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Database className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>13. Colectarea Automată de Date (Scraping Etic), Limitele de Acces și Securitatea Infrastructurii</span>
+            </h2>
+            <p>
+              Platforma Reznex încurajează deschiderea tehnică și permite utilizatorilor, cercetătorilor sau dezvoltatorilor colectarea și indexarea informațiilor publice (articole, proiecte, ghiduri), cu condiția ca aceste acțiuni să respecte normele unui scraping etic și să nu afecteze disponibilitatea sau performanța platformei pentru ceilalți membri ai comunității.
+            </p>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
+                [INTERDICȚIE ABSOLUTĂ PRIVIND ATACURILE ȘI SUPRAÎNCĂRCAREA SERVERELOR]:
+              </span>
+              <p>
+                ESTE STRICT INTERZISĂ UTILIZAREA ORICĂROR MIJLOACE AUTOMATE (BOTS, SPIDERS, SCRAPERS, SCRIPTE CUSTOM) CARE GENEREAZĂ UN VOLUM DE CERERI (REQUESTS) DE NATURĂ SĂ INGREGUNEZE, SĂ INCETINEASCĂ SAU SĂ BLANCHEZE INFRASTRUCTURA REZNEX.
+              </p>
+              <p>
+                ORICE TENTATIVĂ SAU ACȚIUNE DE TIP DENIAL OF SERVICE (DOS), DISTRIBUTED DENIAL OF SERVICE (DDOS), BRUTE-FORCE SAU BOMBARDARE CU CERERI AUTOMATIZATE FĂRĂ LIMITARE DE RATĂ (RATE LIMITING) VA FI CONSIDERATĂ ATAC CIBERNETIC ȘI VA ATRAGE BLOCAREA IMEDIATĂ A IP-URILOR, ŞTERGEREA CONTURILOR ȘI SESIZAREA AUTORITĂȚILOR COMPETENTE CONFORM LEGISLAȚIEI ÎN VIGOARE.
+              </p>
+            </div>
+
+            <p>
+              Reguli și condiții privind culegerea de date și utilizarea bot-ilor pe Reznex:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Politica de Scraping Etic:</strong> Colectarea automată a datelor publice este permisă doar dacă scripturile sau utilitarele folosite implementează o pauză adecvată între cereri (delay de cel puțin 1-2 secunde per request), respectând Directiva <em>robots.txt</em> și fără a ocoli mecanismele de autentificare.
+              </li>
+              <li>
+                <strong>Protecția Datelor cu Caracter Personal:</strong> Este strict interzisă colectarea automată (scraping) a adreselor de e-mail, numărelor de telefon, token-urilor de autentificare sau a altor date cu caracter personal ale utilizatorilor publicate în cadrul comunității.
+              </li>
+              <li>
+                <strong>Păstrarea Integrității Serviciilor:</strong> Administratorii Reznex își rezervă dreptul de a aplica măsuri automate de securitate (cum ar fi Cloudflare Rate Limiting, WAF, CAPTCHA sau blocări de clase IP) în momentul în care un bot sau un script depășește pragurile de toleranță ale serverului.
+              </li>
+              <li>
+                <strong>Extragerea de Proiecte și proprietate intelectuală:</strong> Datele colectate pot fi utilizate exclusiv în scop personal, educațional, de indexare sau analiză tehnică non-comercială. Republicarea în masă a conținutului de pe Reznex pe alte platforme comerciale fără menționarea sursei și a autorului original este interzisă.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 14 - NOU: LINK-URI EXTERNE, FORȚĂ MAJORĂ, DIVIZIBILITATE ȘI ABSENȚA RAPORTULUI DE MUNCĂ */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Globe className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>14. Link-uri Externe, Forță Majoră, Divizibilitate și Clauze Finale de Imunitate</span>
+            </h2>
+            <p>
+              Pentru garantarea securității juridice complete a administratorului, se aplică următoarele clauze finale de protecție:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Exonerare privind Link-urile Terțe:</strong> Platforma poate conține legături (hyperlinks) către site-uri externe (GitHub, magazine de componente, forumuri, instrumente terțe). Administratorul nu exercită niciun control asupra conținutului, politicilor de securitate sau practicilor acelor site-uri și este total exonerat de răspundere pentru eventualele daune sau infecții malware cauzate de accesarea lor.
+              </li>
+              <li>
+                <strong>Forță Majoră și Cazul Fortuit:</strong> Administratorul nu va fi tras la răspundere pentru nefuncționarea, indisponibilitatea sau pierderea datelor cauzată de evenimente de forță majoră, cum ar fi: căderi majore ale centrelor de date (Vercel, Supabase, Cloudflare), atacuri cibernetice globale, pandemii, calamități naturale, avarii ale rețelelor de energie/internet sau modificări legislative restrictive.
+              </li>
+              <li>
+                <strong>Absența Raporturilor de Muncă sau Parteneriat:</strong> Nicio prevedere din prezentul contract, și niciun act de contribuție voluntară pe site (postare de cod, articole, comentarii) nu creează o relație de muncă, un contract de furnizare servicii, o societate în participațiune, un parteneriat sau o agenție între utilizator și administratorul Reznex.
+              </li>
+              <li>
+                <strong>Clauza de Divizibilitate (Severability):</strong> Dacă orice clauză din prezentul document va fi declarată de o instanță judecătorească competentă ca fiind nulă, nevalidă sau inaplicabilă, această nulitate nu va afecta valabilitatea celorlalte clauze, care vor rămâne în continuare în deplină vigoare și își vor produce efectele juridice.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 15 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>13. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>15. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

@@ -155,18 +155,17 @@ export default function AboutPage() {
             variants={fadeInUp}
             className="text-center relative mb-20"
           >
-            {/* Imagine Avatar */}
-            <div className="relative mx-auto mb-6 h-44 w-44 sm:h-48 sm:w-48">
-              <Image
-                src="/petru.png"
-                alt="Petru Hârjabă"
-                width={192}
-                height={192}
-                priority
-                className="h-full w-full rounded-full border-4 border-white bg-white object-cover shadow-[0_15px_35px_rgba(0,0,0,0.08)] transition-transform duration-500 hover:scale-105"
-              />
-            </div>
-
+          {/* Imagine Avatar */}
+<div className="relative mx-auto mb-6 h-44 w-44 sm:h-48 sm:w-48">
+  <Image
+    src="/petru2.png" // Salvează poza nouă sub acest nume în folderul /public
+    alt="Petru Hârjabă"
+    width={192}
+    height={192}
+    priority
+    className="h-full w-full rounded-full border-4 border-white bg-white object-cover object-top shadow-[0_15px_35px_rgba(0,0,0,0.08)] transition-transform duration-500 hover:scale-105"
+  />
+</div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 mb-3" style={{ fontFamily: "var(--font-sans)" }}>
               Salut! Sunt Petru Hârjabă.
             </h1>
@@ -194,7 +193,7 @@ export default function AboutPage() {
             </div>
 
             <p className="max-w-xl mx-auto text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed italic">
-              „Născut în Municipiul Bârlad, pasionat de inginerie, electronica și cod. Demonstrez că vârsta este doar un număr atunci când construiești din pasiune.”
+              „Născut în Municipiul Bârlad, pasionat de inginerie, electronica și electricitate. Demonstrez că vârsta este doar un număr atunci când construiești din pasiune.”
             </p>
           </motion.section>
 
@@ -282,7 +281,7 @@ export default function AboutPage() {
    we ditched old forums. am construit reznex
   </h2>
   <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
-    let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi. si
+    let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.
   </p>
 </motion.section>
 
