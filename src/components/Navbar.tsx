@@ -1,16 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef, ElementType } from "react";
+import { useState, useEffect, useRef, ElementType, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, UserPlus, User, Home,
-  GraduationCap, Cpu, FileText, ChevronRight, PhoneCall, ChevronDown, Handshake,
+  GraduationCap, Cpu, FileText, ChevronRight, ChevronDown,
   BookOpen, GitCompare, Radio, Sparkles, Award,
-  Library, Layers, FileCode, Share2, Compass, CheckCircle2
+  Layers, FileCode, Search, ArrowLeft, Zap
 } from "lucide-react";
 
 // --- IMPORT ICONIȚE ELECTRONICE SI RADIO CUSTOM ---
@@ -35,7 +35,6 @@ import {
   RadioLegislationIcon,
   RFSafetyIcon,
   AncomBadgeIcon,
-  // --- NOI ICONIȚE CUSTOM REZNEX NAVIGAȚIE ---
   PortfolioGenerateIcon,
   PortfolioVerifyIcon,
   ShareNodesIcon,
@@ -52,6 +51,7 @@ interface NavLink {
   href: string;
   icon: ElementType;
   badge?: string;
+  categoryName?: string;
 }
 
 interface NavColumn {
@@ -194,6 +194,14 @@ const CATEGORIES: NavCategory[] = [
   RESURSE_CATEGORY,
 ];
 
+// Opțiuni rapide pe mobil
+const QUICK_ACCES_LINKS: NavLink[] = [
+  { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
+  { name: "Calculator Antene", href: "/radio/calculator-antene", icon: AntennaCalculatorIcon },
+  { name: "Pinouts & Diagrame", href: "/pinouts", icon: Cpu },
+  { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
+];
+
 function getInitial(label?: string | null) {
   if (!label) return "?";
   return label.trim().charAt(0).toUpperCase();
@@ -228,7 +236,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [expandedMobile, setExpandedMobile] = useState<Record<string, boolean>>({});
+  const [activeMobileCategory, setActiveMobileCategory] = useState<NavCategory | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
   const { user } = useAuth();
@@ -240,6 +249,26 @@ export default function Navbar() {
     username: "",
     avatarUrl: "",
   });
+
+  const allLinks = useMemo(() => {
+    const links: NavLink[] = [];
+    CATEGORIES.forEach((cat) => {
+      cat.columns.forEach((col) => {
+        col.links.forEach((l) => {
+          links.push({ ...l, categoryName: cat.name });
+        });
+      });
+    });
+    return links;
+  }, []);
+
+  const filteredLinks = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const q = searchQuery.toLowerCase();
+    return allLinks.filter(
+      (l) => l.name.toLowerCase().includes(q) || (l.categoryName && l.categoryName.toLowerCase().includes(q))
+    );
+  }, [searchQuery, allLinks]);
 
   useEffect(() => {
     let active = true;
@@ -276,7 +305,11 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) setOpen(false);
+      if (window.innerWidth >= 1024) {
+        setOpen(false);
+        setActiveMobileCategory(null);
+        setSearchQuery("");
+      }
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -301,6 +334,8 @@ export default function Navbar() {
         setMenuOpen(false);
         setActiveDropdown(null);
         setOpen(false);
+        setActiveMobileCategory(null);
+        setSearchQuery("");
       }
     };
     document.addEventListener("mousedown", handleClick);
@@ -315,45 +350,46 @@ export default function Navbar() {
     setOpen(false);
     setMenuOpen(false);
     setActiveDropdown(null);
+    setActiveMobileCategory(null);
+    setSearchQuery("");
   }, [pathname]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setOpen(false);
     setMenuOpen(false);
+    setActiveMobileCategory(null);
   };
 
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
-
-  const toggleMobileCategory = (catName: string) => {
-    setExpandedMobile((prev) => ({ ...prev, [catName]: !prev[catName] }));
-  };
 
   return (
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 group ${
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
           scrolled
-            ? "bg-white/25 hover:bg-white/80 backdrop-blur-2xl border-b border-white/30 shadow-[0_8px_32px_0_rgba(0,0,0,0.06)] py-2.5"
+            ? "bg-white/40 hover:bg-white/90 backdrop-blur-2xl border-b border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.06)] py-2.5"
             : "bg-white/35 hover:bg-white/85 backdrop-blur-xl border-b border-white/40 py-3.5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-12">
 
+            {/* LOGO DESKTOP & MOBILE HEADER */}
             <Link href="/" className="flex items-center gap-2 group transition-transform duration-300 hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="Reznex"
-                width={175}
-                height={170}
+                width={200}
+                height={190}
                 priority
-                className="h-24 w-auto object-contain mix-blend-multiply"
+                className="h-28 w-auto object-contain mix-blend-multiply"
               />
             </Link>
 
-            <div className="hidden lg:flex items-center gap-1 bg-white/30 hover:bg-white/70 backdrop-blur-md p-1.5 rounded-full border border-white/50 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all duration-300">
+            {/* DESKTOP NAVIGATION BAR */}
+            <div className="hidden lg:flex items-center gap-1 bg-white/40 hover:bg-white/80 backdrop-blur-md p-1.5 rounded-full border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all duration-300">
               <Link
                 href="/"
                 className={`px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
@@ -392,7 +428,7 @@ export default function Navbar() {
                     {isOpen && (
                       <div
                         onMouseLeave={() => setActiveDropdown(null)}
-                        className="absolute left-1/2 -translate-x-1/2 mt-3 w-[680px] rounded-[2rem] border border-white/70 bg-white/95 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 animate-in fade-in slide-in-from-top-2"
+                        className="absolute left-1/2 -translate-x-1/2 mt-3 w-[680px] rounded-[2rem] border border-white/70 bg-white/95 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 animate-in fade-in slide-in-from-top-2 z-50"
                       >
                         <div className="grid grid-cols-3 gap-5">
                           {cat.columns.map((col, idx) => (
@@ -434,6 +470,7 @@ export default function Navbar() {
               })}
             </div>
 
+            {/* DESKTOP USER ACTIONS */}
             <div className="hidden lg:flex items-center gap-3">
               {!user ? (
                 <>
@@ -473,7 +510,7 @@ export default function Navbar() {
 
                   <div
                     role="menu"
-                    className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-white/60 bg-white/90 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out ${
+                    className={`absolute right-0 mt-3 w-64 origin-top-right rounded-3xl border border-white/60 bg-white/95 backdrop-blur-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-200 ease-out z-50 ${
                       menuOpen
                         ? "opacity-100 scale-100 translate-y-0"
                         : "pointer-events-none opacity-0 scale-95 -translate-y-2"
@@ -524,6 +561,7 @@ export default function Navbar() {
               )}
             </div>
 
+            {/* BUTTON TOGGLE MOBIL */}
             <div className="flex items-center gap-2 lg:hidden">
               {user && (
                 <Link href="/account" aria-label="Contul meu" className="active:scale-90 transition-transform">
@@ -532,7 +570,7 @@ export default function Navbar() {
               )}
               <button
                 onClick={() => setOpen(!open)}
-                className="flex p-2 text-zinc-800 hover:bg-white/80 rounded-full transition-all active:scale-95 border border-white/40 bg-white/30 backdrop-blur-md shadow-sm"
+                className="flex p-2 text-zinc-800 hover:bg-white/90 rounded-full transition-all active:scale-95 border border-white/60 bg-white/50 backdrop-blur-md shadow-sm"
                 aria-label={open ? "Închide meniul" : "Deschide meniul"}
                 aria-expanded={open}
               >
@@ -543,151 +581,259 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* MENIU MOBILE */}
+      {/* --- MENIU MOBIL LIGHT MODE & FROSTED GLASS (PREMIUM & LUMINOS) --- */}
       <div className={`lg:hidden fixed inset-0 transition-all duration-300 ${open ? "z-[999999] visible" : "z-[-1] invisible"}`}>
+        
+        {/* Backdrop Overlay Soft cu Blur */}
         <div
-          onClick={() => setOpen(false)}
+          onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
           className={`absolute inset-0 bg-zinc-950/20 backdrop-blur-md transition-opacity duration-300 ${
             open ? "opacity-100" : "opacity-0"
           }`}
         />
 
+        {/* Panou Lateral Meniu Mobil Light Mode */}
         <div
-          className={`absolute top-0 right-0 h-full w-[90%] max-w-sm bg-white/50 hover:bg-white/85 backdrop-blur-3xl border-l border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] flex flex-col transform transition-all duration-300 ease-out group/mobile ${
+          className={`absolute top-0 right-0 h-full w-[88%] max-w-sm bg-white/95 backdrop-blur-2xl text-zinc-900 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out border-l border-white/60 ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
           role="dialog"
           aria-modal="true"
         >
-          <div className="px-6 pt-6 pb-4 border-b border-white/30">
-            <div className="flex items-center justify-between mb-4">
+          {/* Header Meniu Mobil (Logo Vizibil & Mare) */}
+          <div className="px-5 pt-4 pb-3 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40">
+            {activeMobileCategory ? (
+              <button
+                onClick={() => setActiveMobileCategory(null)}
+                className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Înapoi la Meniu</span>
+              </button>
+            ) : (
               <Link href="/" onClick={() => setOpen(false)} className="flex items-center">
                 <Image
                   src="/logo.png"
                   alt="Reznex"
-                  width={140}
-                  height={130}
+                  width={220}
+                  height={210}
                   priority
-                  className="h-19 w-auto object-contain mix-blend-multiply"
+                  className="h-10 w-auto object-contain mix-blend-multiply"
                 />
               </Link>
-              <button
-                onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 hover:text-zinc-950 hover:bg-white/60 backdrop-blur-md border border-white/40 transition-colors"
-                aria-label="Închide"
-              >
-                <X size={20} />
-              </button>
-            </div>
+            )}
 
-            {user ? (
-              <div className="rounded-3xl p-4 bg-zinc-900/95 backdrop-blur-xl text-white shadow-xl relative overflow-hidden border border-white/10">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#facc15]/20 blur-2xl rounded-full pointer-events-none" />
-                <div className="flex items-center gap-3 relative z-10">
-                  <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={42} className="ring-2 ring-[#facc15]" />
-                  <div className="min-w-0 flex-1">
-                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#facc15] text-[9px] font-black text-black uppercase tracking-wider mb-0.5 border border-[#eab308]">
-                      Membru Comunitate
-                    </span>
-                    <h4 className="truncate text-xs font-black text-white">{displayName}</h4>
+            <button
+              onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
+              className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+              aria-label="Închide"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {/* Căutare Rapidă (Quick Search Light) */}
+          <div className="px-4 pt-3 pb-1 shrink-0">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+              <input
+                type="text"
+                placeholder="Caută lecții, unelte, ANCOM..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Corp Meniu Mobil (Scrollable) */}
+          <div className="flex-1 overflow-y-auto px-4 py-3 relative">
+
+            {/* REZULTATE CĂUTARE DINAMICĂ */}
+            {searchQuery.trim() !== "" ? (
+              <div className="space-y-2 animate-in fade-in duration-200">
+                <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 px-1">
+                  Rezultate Căutare ({filteredLinks.length})
+                </p>
+                {filteredLinks.length === 0 ? (
+                  <p className="text-xs text-zinc-500 px-1 py-4 text-center">
+                    Niciun rezultat găsit pentru &quot;{searchQuery}&quot;
+                  </p>
+                ) : (
+                  <div className="space-y-1">
+                    {filteredLinks.map((link) => {
+                      const LinkIcon = link.icon;
+                      return (
+                        <Link
+                          key={link.href + link.name}
+                          href={link.href}
+                          onClick={() => { setOpen(false); setSearchQuery(""); }}
+                          className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-100/60 hover:bg-zinc-100 text-xs font-bold text-zinc-900 transition-colors border border-zinc-200/50"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/40">
+                              <LinkIcon size={13} />
+                            </div>
+                            <span>{link.name}</span>
+                          </span>
+                          <span className="text-[9px] text-zinc-400 uppercase font-black">
+                            {link.categoryName}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* NIVEL 1: VIZUALIZARE PRINCIPALĂ LIGHT SAU NIVEL 2: DRILL-DOWN CATEGORIE */
+              <div className="relative">
+                
+                {/* NIVEL 1 - MENIU PRINCIPAL LIGHT */}
+                <div
+                  className={`transition-all duration-300 space-y-4 ${
+                    activeMobileCategory
+                      ? "-translate-x-full opacity-0 pointer-events-none absolute inset-x-0 top-0"
+                      : "translate-x-0 opacity-100 relative"
+                  }`}
+                >
+                  {/* Card Utilizator Light */}
+                  {user ? (
+                    <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between shadow-sm">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={36} className="ring-2 ring-[#facc15]" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-black text-zinc-900 truncate">{displayName}</p>
+                          <span className="text-[10px] text-amber-600 font-extrabold flex items-center gap-1">
+                            <Sparkles size={9} /> Membru Comunitate
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        href="/account"
+                        onClick={() => setOpen(false)}
+                        className="p-2 bg-zinc-200/60 rounded-xl text-zinc-700 hover:text-zinc-950 transition-colors"
+                      >
+                        <User size={16} />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#facc15]/20 to-amber-50/40 border border-[#facc15]/40 text-center shadow-sm">
+                      <p className="text-xs font-black text-zinc-900 mb-2">Comunitate &amp; Unelte Reznex</p>
+                      <Link
+                        href="/register"
+                        onClick={() => setOpen(false)}
+                        className="block w-full py-2 bg-[#facc15] text-black text-xs font-black rounded-xl hover:bg-[#ebd024] transition-all shadow-sm border border-[#eab308]"
+                      >
+                        Creează Cont Gratuit
+                      </Link>
+                    </div>
+                  )}
+
+                  {/* Unelte Acces Rapid Light */}
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 px-1 flex items-center gap-1">
+                      <Zap size={11} className="text-amber-500" /> Acces Rapid
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {QUICK_ACCES_LINKS.map((quick) => {
+                        const QIcon = quick.icon;
+                        return (
+                          <Link
+                            key={quick.name}
+                            href={quick.href}
+                            onClick={() => setOpen(false)}
+                            className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/70 hover:border-zinc-300 flex flex-col gap-1.5 transition-all group shadow-sm hover:shadow"
+                          >
+                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-900 flex items-center justify-center group-hover:bg-[#facc15] transition-colors border border-[#facc15]/40">
+                              <QIcon size={13} />
+                            </div>
+                            <span className="text-[11px] font-extrabold text-zinc-800 truncate">{quick.name}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Listă Categorii Principale Light */}
+                  <div className="space-y-1 pt-1">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 px-1">
+                      Categorii
+                    </p>
+
+                    <Link
+                      href="/"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between p-3 rounded-xl font-extrabold text-xs text-zinc-800 hover:bg-zinc-100 transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <div className="p-1.5 rounded-lg bg-zinc-100 text-zinc-700">
+                          <Home size={15} />
+                        </div>
+                        Acasă
+                      </span>
+                    </Link>
+
+                    {CATEGORIES.map((cat) => {
+                      const CatIcon = cat.icon;
+                      return (
+                        <button
+                          key={cat.name}
+                          onClick={() => setActiveMobileCategory(cat)}
+                          className="w-full flex items-center justify-between p-2.5 rounded-xl font-extrabold text-xs text-zinc-800 hover:bg-zinc-100 transition-all border border-transparent hover:border-zinc-200/80"
+                        >
+                          <span className="flex items-center gap-3">
+                            <div className="p-1.5 rounded-lg bg-[#facc15]/20 text-zinc-950 border border-[#facc15]/30">
+                              <CatIcon size={15} />
+                            </div>
+                            {cat.name}
+                          </span>
+                          <ChevronRight size={14} className="text-zinc-400" />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mt-3.5 relative z-10">
-                  <Link
-                    href="/account"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 bg-zinc-800/80 hover:bg-zinc-700/80 rounded-2xl border border-zinc-700/60 text-[11px] font-extrabold text-white transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <User className="h-3.5 w-3.5 text-[#facc15]" />
-                      Profil
-                    </span>
-                    <ChevronRight className="h-3 w-3 text-zinc-400" />
-                  </Link>
+                {/* NIVEL 2 - SUB-MENIU SLIDE DRILL-DOWN LIGHT */}
+                {activeMobileCategory && (
+                  <div className="animate-in fade-in slide-in-from-right-6 duration-200 space-y-4">
+                    <div className="flex items-center gap-2 pb-2 border-b border-zinc-200">
+                      <activeMobileCategory.icon size={16} className="text-amber-600" />
+                      <h3 className="text-xs font-black text-zinc-900">{activeMobileCategory.name}</h3>
+                    </div>
 
-                  <Link
-                    href="/invite"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 bg-[#facc15] hover:bg-[#ebd024] rounded-2xl text-[11px] font-black text-black border border-[#eab308] transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <ShareNodesIcon className="h-3.5 w-3.5 text-black" />
-                      Invită
-                    </span>
-                    <ChevronRight className="h-3 w-3 text-black/60" />
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-3xl p-4 bg-zinc-950/95 backdrop-blur-xl text-white shadow-xl text-center relative overflow-hidden border border-white/10">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#facc15]/20 blur-2xl rounded-full pointer-events-none" />
-                <h4 className="text-sm font-black mb-1 relative z-10">Alătură-te Reznex</h4>
-                <p className="text-[11px] text-zinc-400 font-semibold mb-3 relative z-10">Proiecte, scheme și comunitate Maker.</p>
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex w-full items-center justify-center py-2.5 rounded-full bg-[#facc15] text-black text-xs font-black hover:bg-[#ebd024] transition-colors relative z-10 shadow-[0_8px_20px_rgba(250,204,21,0.3)] border border-[#eab308]"
-                >
-                  Creează un cont gratuit
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
-            <Link
-              href="/"
-              onClick={() => setOpen(false)}
-              className="flex items-center justify-between px-4 py-3 text-xs font-extrabold rounded-2xl text-zinc-900 hover:bg-white/60 backdrop-blur-md transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <Home size={16} className="text-zinc-700" />
-                Acasă
-              </span>
-            </Link>
-
-            {CATEGORIES.map((cat) => {
-              const isExpanded = !!expandedMobile[cat.name];
-              const CatIcon = cat.icon;
-
-              return (
-                <div key={cat.name} className="rounded-2xl border border-white/40 overflow-hidden bg-white/20 backdrop-blur-md transition-all">
-                  <button
-                    onClick={() => toggleMobileCategory(cat.name)}
-                    className="flex items-center justify-between w-full px-4 py-3 text-xs font-extrabold text-zinc-900 hover:bg-white/40 transition-colors"
-                  >
-                    <span className="flex items-center gap-3">
-                      <CatIcon size={16} className="text-[#eab308]" />
-                      {cat.name}
-                    </span>
-                    <ChevronDown size={14} className={`text-zinc-500 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-                  </button>
-
-                  {isExpanded && (
-                    <div className="px-3 pb-3 space-y-3 bg-white/50 backdrop-blur-md border-t border-white/30 pt-2">
-                      {cat.columns.map((col, idx) => (
-                        <div key={idx} className="space-y-1">
-                          <p className="px-2 text-[10px] font-black uppercase text-zinc-500 tracking-wider">
-                            {col.title}
-                          </p>
+                    {activeMobileCategory.columns.map((col, idx) => (
+                      <div key={idx} className="space-y-1.5">
+                        <h4 className="text-[10px] font-black uppercase text-zinc-400 tracking-wider px-1">
+                          {col.title}
+                        </h4>
+                        <div className="space-y-1">
                           {col.links.map((link) => {
                             const LinkIcon = link.icon;
                             return (
                               <Link
                                 key={link.name}
                                 href={link.href}
-                                onClick={() => setOpen(false)}
-                                className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold text-zinc-900 hover:bg-white/80 transition-colors group"
+                                onClick={() => { setOpen(false); setActiveMobileCategory(null); }}
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-xs font-extrabold text-zinc-800 transition-colors border border-zinc-200/60"
                               >
                                 <span className="flex items-center gap-2.5">
-                                  <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/40">
+                                  <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/30">
                                     <LinkIcon size={13} />
                                   </div>
-                                  {link.name}
+                                  <span>{link.name}</span>
                                 </span>
                                 {link.badge && (
-                                  <span className="px-1.5 py-0.5 rounded-full bg-[#facc15] text-[9px] font-black text-black border border-[#eab308]">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#facc15] text-[8px] font-black text-black border border-[#eab308]">
                                     {link.badge}
                                   </span>
                                 )}
@@ -695,39 +841,39 @@ export default function Navbar() {
                             );
                           })}
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="px-5 pb-6 pt-4 border-t border-white/30 bg-white/20 backdrop-blur-md">
+          {/* Footer Meniu Mobil Light Mode */}
+          <div className="p-4 border-t border-zinc-200/80 bg-white/60 shrink-0">
             {!user ? (
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-extrabold text-zinc-900 border border-white/50 rounded-full hover:bg-white/80 transition-colors bg-white/40 backdrop-blur-md shadow-sm"
+                  className="py-2.5 text-center text-xs font-extrabold text-zinc-800 bg-zinc-100 rounded-xl hover:bg-zinc-200 transition-colors border border-zinc-200/80"
                 >
-                  Log In
+                  Autentificare
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-3 text-xs font-black bg-[#facc15] text-black border border-[#eab308] rounded-full hover:bg-[#ebd024] transition-colors shadow-sm"
+                  className="py-2.5 text-center text-xs font-black text-black bg-[#facc15] rounded-xl hover:bg-[#ebd024] transition-colors border border-[#eab308]"
                 >
-                  Sign Up
+                  Înregistrare
                 </Link>
               </div>
             ) : (
               <button
                 onClick={handleLogout}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-xs font-extrabold text-rose-600 bg-rose-50/80 hover:bg-rose-100 backdrop-blur-md rounded-2xl transition-colors border border-rose-100"
+                className="w-full py-2.5 flex items-center justify-center gap-2 text-xs font-extrabold text-rose-600 bg-rose-50 rounded-xl hover:bg-rose-100 transition-colors border border-rose-200/60"
               >
-                <LogOut className="h-4 w-4" />
-                Deconectare
+                <LogOut size={14} /> Deconectare
               </button>
             )}
           </div>
