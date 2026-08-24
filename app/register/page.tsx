@@ -16,7 +16,10 @@ import {
   AlertCircle, 
   CheckCircle2, 
   Sparkles, 
-  UserPlus 
+  UserPlus,
+  Wand2,
+  Check,
+  X
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -129,7 +132,7 @@ function ScatteredGlassBadge({
   );
 }
 
-// ─── COMPONENTĂ CÂMP EMAIL CU AUTOCOMPLETE ───────────────────────────────
+// ─── COMPONENTĂ CÂMP EMAIL CU AUTOCOMPLETE ȘI TASTATURĂ ──────────────────
 
 function EmailFieldWithSuggestions({
   value,
@@ -139,6 +142,7 @@ function EmailFieldWithSuggestions({
   onChange: (value: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const atIndex = value.indexOf("@");
@@ -149,6 +153,10 @@ function EmailFieldWithSuggestions({
   const filteredDomains = EMAIL_DOMAINS.filter((domain) =>
     domain.startsWith(domainQuery)
   );
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [domainQuery]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -165,6 +173,25 @@ function EmailFieldWithSuggestions({
     setIsOpen(false);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isOpen || !showSuggestions || filteredDomains.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % filteredDomains.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev - 1 + filteredDomains.length) % filteredDomains.length);
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      if (filteredDomains[selectedIndex]) {
+        e.preventDefault();
+        handleSelect(filteredDomains[selectedIndex]);
+      }
+    } else if (e.key === "Escape") {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <div className="space-y-1.5 relative" ref={containerRef}>
       <label htmlFor="email" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
@@ -176,6 +203,7 @@ function EmailFieldWithSuggestions({
           id="email"
           type="email"
           value={value}
+          onKeyDown={handleKeyDown}
           onChange={(e) => {
             onChange(e.target.value);
             setIsOpen(true);
@@ -187,7 +215,6 @@ function EmailFieldWithSuggestions({
         />
       </div>
 
-      {/* DROPDOWN ANIMAT CU DOMENII */}
       <AnimatePresence>
         {isOpen && showSuggestions && filteredDomains.length > 0 && (
           <motion.div
@@ -197,21 +224,32 @@ function EmailFieldWithSuggestions({
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="absolute left-0 right-0 top-full mt-1.5 z-50 overflow-hidden rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-[0_15px_35px_rgba(0,0,0,0.08)] backdrop-blur-xl"
           >
-            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400">
-              Alege un furnizor
+            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400 flex justify-between">
+              <span>Alege un furnizor</span>
+              <span className="text-[9px] text-zinc-400 font-normal">Săgeți + Enter</span>
             </div>
             <div className="space-y-0.5">
-              {filteredDomains.map((domain) => (
-                <button
-                  key={domain}
-                  type="button"
-                  onClick={() => handleSelect(domain)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-[#c8f044]/30 hover:text-zinc-950 transition-colors group cursor-pointer"
-                >
-                  <span className="font-bold text-zinc-950">{usernamePart}</span>
-                  <span className="text-zinc-400 group-hover:text-zinc-900 transition-colors">@{domain}</span>
-                </button>
-              ))}
+              {filteredDomains.map((domain, index) => {
+                const isSelected = index === selectedIndex;
+                return (
+                  <button
+                    key={domain}
+                    type="button"
+                    onClick={() => handleSelect(domain)}
+                    onMouseEnter={() => setSelectedIndex(index)}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#c8f044] text-black font-bold shadow-xs"
+                        : "text-zinc-700 hover:bg-zinc-100"
+                    }`}
+                  >
+                    <span>{usernamePart}</span>
+                    <span className={isSelected ? "text-black/70" : "text-zinc-400"}>
+                      @{domain}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </motion.div>
         )}
@@ -219,6 +257,63 @@ function EmailFieldWithSuggestions({
     </div>
   );
 }
+
+// ─── COMPONENTĂ INDICATOR COMPLEXITATE PAROLĂ ────────────────────────────
+
+function PasswordStrengthIndicator({ password }: { password: string }) {
+  if (!password) return null;
+
+  const hasMinLength = password.length >= 8;
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+  const score = [hasMinLength, hasNumber, hasSpecialChar, password.length >= 12].filter(Boolean).length;
+
+  const getLabel = () => {
+    if (score <= 1) return { text: "Slabă", color: "bg-rose-500", textColor: "text-rose-600" };
+    if (score === 2) return { text: "Medie", color: "bg-amber-500", textColor: "text-amber-600" };
+    if (score === 3) return { text: "Bună", color: "bg-emerald-500", textColor: "text-emerald-600" };
+    return { text: "Excelentă", color: "bg-[#c8f044]", textColor: "text-zinc-900" };
+  };
+
+  const status = getLabel();
+
+  return (
+    <div className="space-y-2 pt-1 animate-in fade-in duration-200">
+      <div className="flex items-center justify-between text-[10px] font-bold">
+        <span className="text-zinc-400 uppercase tracking-wider">Complexitate</span>
+        <span className={status.textColor}>{status.text}</span>
+      </div>
+
+      <div className="grid grid-cols-4 gap-1.5">
+        {[1, 2, 3, 4].map((step) => (
+          <div
+            key={step}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              step <= score ? status.color : "bg-zinc-100"
+            }`}
+          />
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold text-zinc-500 pt-0.5">
+        <span className={`flex items-center gap-1 ${hasMinLength ? "text-emerald-600 font-bold" : ""}`}>
+          {hasMinLength ? <Check className="h-3 w-3 stroke-[3]" /> : <X className="h-3 w-3 text-rose-500" />}
+          Min. 8 caractere
+        </span>
+        <span className={`flex items-center gap-1 ${hasNumber ? "text-emerald-600 font-bold" : ""}`}>
+          {hasNumber ? <Check className="h-3 w-3 stroke-[3]" /> : <X className="h-3 w-3 text-rose-500" />}
+          O cifră
+        </span>
+        <span className={`flex items-center gap-1 ${hasSpecialChar ? "text-emerald-600 font-bold" : ""}`}>
+          {hasSpecialChar ? <Check className="h-3 w-3 stroke-[3]" /> : <X className="h-3 w-3 text-rose-500" />}
+          Simbol special
+        </span>
+      </div>
+    </div>
+  );
+}
+
 // ─── COMPONENTA PRINCIPALĂ REGISTER ──────────────────────────────────────
 
 export default function RegisterPage() {
@@ -237,6 +332,31 @@ export default function RegisterPage() {
 
   const [usernameStatus, setUsernameStatus] = useState<StatusType>("idle");
   const [emailStatus, setEmailStatus] = useState<StatusType>("idle");
+  const [shakeCard, setShakeCard] = useState(false);
+
+  // Verificări stricte pentru securitatea parolei
+  const hasMinLength = password.length >= 8;
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  const isPasswordValid = hasMinLength && hasNumber && hasSpecialChar;
+
+  const triggerErrorShake = (msg: string) => {
+    setError(msg);
+    setShakeCard(true);
+    setTimeout(() => setShakeCard(false), 500);
+  };
+
+  const generateStrongPassword = () => {
+    const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+    let newPassword = "";
+    for (let i = 0; i < 16; i++) {
+      newPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setPassword(newPassword);
+    setConfirmPassword(newPassword);
+    setShowPassword(true);
+    setShowConfirmPassword(true);
+  };
 
   // Live Username Check cu Debounce
   useEffect(() => {
@@ -315,12 +435,12 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        setError(error.message);
+        triggerErrorShake(error.message);
         setLoading(false);
       }
     } catch (err: any) {
       setLoading(false);
-      setError("A apărut o eroare la autentificarea cu Google.");
+      triggerErrorShake("A apărut o eroare la autentificarea cu Google.");
     }
   };
 
@@ -329,27 +449,32 @@ export default function RegisterPage() {
     setSuccess("");
 
     if (!username || !email || !password || !confirmPassword) {
-      setError("Te rugăm să completezi toate câmpurile.");
+      triggerErrorShake("Te rugăm să completezi toate câmpurile.");
+      return;
+    }
+
+    if (!isPasswordValid) {
+      triggerErrorShake("Parola trebuie să conțină cel puțin 8 caractere, o cifră și un simbol special.");
       return;
     }
 
     if (!acceptedTerms) {
-      setError("Trebuie să accepți Termenii și Politica de confidențialitate.");
+      triggerErrorShake("Trebuie să accepți Termenii și Politica de confidențialitate.");
       return;
     }
 
     if (usernameStatus === "taken") {
-      setError("Acest username este deja folosit.");
+      triggerErrorShake("Acest username este deja folosit.");
       return;
     }
 
     if (emailStatus === "taken") {
-      setError("Acest email este deja folosit.");
+      triggerErrorShake("Acest email este deja folosit.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Parolele nu coincid.");
+      triggerErrorShake("Parolele nu coincid.");
       return;
     }
 
@@ -371,10 +496,10 @@ export default function RegisterPage() {
         msg.includes("user already registered") ||
         msg.includes("already registered")
       ) {
-        setError("Acest email este deja folosit.");
+        triggerErrorShake("Acest email este deja folosit.");
         return;
       }
-      setError("Nu s-a putut crea contul.");
+      triggerErrorShake("Nu s-a putut crea contul.");
       return;
     }
 
@@ -415,7 +540,8 @@ export default function RegisterPage() {
           {/* CARD PRINCIPAL REGISTER */}
           <motion.div 
             initial="hidden"
-            animate="visible"
+            animate={shakeCard ? { x: [-10, 10, -8, 8, -4, 4, 0] } : "visible"}
+            transition={{ duration: 0.4 }}
             variants={fadeInUp}
             className="relative"
           >
@@ -474,18 +600,33 @@ export default function RegisterPage() {
                   )}
                 </div>
 
-                {/* Parolă */}
-                <FormField
-                  id="password"
-                  label="Parolă"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••••••"
-                  icon={Lock}
-                  trailingIcon={showPassword ? EyeOff : Eye}
-                  onTrailingIconClick={() => setShowPassword(!showPassword)}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                {/* Parolă + Generator */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
+                      Parolă
+                    </span>
+                    <button
+                      type="button"
+                      onClick={generateStrongPassword}
+                      className="text-[10px] font-bold text-zinc-500 hover:text-black flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <Wand2 className="h-3 w-3 text-[#a2cc14]" /> Generază parolă sigură
+                    </button>
+                  </div>
+                  <FormField
+                    id="password"
+                    label=""
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••••••"
+                    icon={Lock}
+                    trailingIcon={showPassword ? EyeOff : Eye}
+                    onTrailingIconClick={() => setShowPassword(!showPassword)}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <PasswordStrengthIndicator password={password} />
+                </div>
 
                 {/* Confirmă Parolă */}
                 <FormField
@@ -545,7 +686,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={handleRegister}
-                  disabled={loading || usernameStatus === "taken" || emailStatus === "taken" || !acceptedTerms}
+                  disabled={loading || usernameStatus === "taken" || emailStatus === "taken" || !acceptedTerms || !isPasswordValid}
                   className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
                 >
                   {loading ? (
@@ -619,7 +760,7 @@ function FormField({
   onChange,
 }: {
   id: string;
-  label: string;
+  label?: string;
   type: string;
   placeholder: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -630,9 +771,11 @@ function FormField({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
+          {label}
+        </label>
+      )}
       <div className="relative flex items-center">
         <Icon className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
         <input

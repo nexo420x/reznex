@@ -135,7 +135,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = async (e?: React.FormEvent) => {
+ const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setLoading(true);
     setError("");
@@ -148,7 +148,17 @@ export default function LoginPage() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      // Traducem eroarea implicită Supabase într-un mesaj prietenos
+      if (
+        error.message.includes("Invalid login credentials") || 
+        error.message.includes("invalid_credentials")
+      ) {
+        setError("Emailul sau parola introduse sunt incorecte.");
+      } else if (error.message.includes("Email not confirmed")) {
+        setError("Adresa de email nu a fost confirmată încă.");
+      } else {
+        setError("A apărut o eroare la autentificare. Încearcă din nou.");
+      }
       return;
     }
 
