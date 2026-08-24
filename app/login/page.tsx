@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { motion, Variants, AnimatePresence } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { 
@@ -14,7 +14,8 @@ import {
   ArrowRight, 
   AlertCircle, 
   Sparkles, 
-  ShieldCheck 
+  ShieldCheck,
+  Check
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -23,6 +24,15 @@ const inter = Inter({
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-sans",
 });
+
+const EMAIL_DOMAINS = [
+  "gmail.com",
+  "yahoo.com",
+  "outlook.com",
+  "hotmail.com",
+  "icloud.com",
+  "proton.me"
+];
 
 // ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
 
@@ -222,15 +232,15 @@ export default function LoginPage() {
               {/* FORMULAR */}
               <form onSubmit={handleLogin} className="space-y-4">
                 
-                {/* Email */}
-                <FormField
+                {/* Email cu Auto-Suggest */}
+                <EmailFormField
                   id="email"
                   label="Email"
-                  type="email"
                   placeholder="nume@exemplu.com"
                   icon={Mail}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  onSelectDomain={(selectedEmail) => setEmail(selectedEmail)}
                 />
 
                 {/* Parolă */}
@@ -341,7 +351,117 @@ export default function LoginPage() {
   );
 }
 
-// ─── COMPONENTĂ CÂMP FORMULAR ─────────────────────────────────────────────
+// ─── COMPONENTĂ CÂMP EMAIL CU DROPDOWN INTELIGENT ─────────────────────────
+
+function EmailFormField({
+  id,
+  label,
+  placeholder,
+  icon: Icon,
+  value,
+  onChange,
+  onSelectDomain,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  icon: React.ComponentType<{ className?: string }>;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onSelectDomain: (email: string) => void;
+}) {
+  const [isFocused, setIsFocused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Verificăm dacă utilizatorul a scris caracterul '@'
+  const hasAtSymbol = value.includes("@");
+  const [username, domainQuery] = hasAtSymbol ? value.split("@") : [value, ""];
+
+  // Filtrăm domeniile în funcție de ce tastați după '@'
+  const filteredDomains = EMAIL_DOMAINS.filter((domain) =>
+    domain.toLowerCase().startsWith((domainQuery || "").toLowerCase())
+  );
+
+  const showSuggestions = isFocused && hasAtSymbol && username.length > 0 && filteredDomains.length > 0;
+
+  // Închidem lista dacă utilizatorul dă click în afara componentei
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsFocused(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={containerRef} className="space-y-1.5 relative">
+      <label
+        htmlFor={id}
+        className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider"
+      >
+        {label}
+      </label>
+      
+      <div className="relative flex items-center">
+        <Icon className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+        <input
+          id={id}
+          type="email"
+          value={value}
+          onChange={onChange}
+          onFocus={() => setIsFocused(true)}
+          placeholder={placeholder}
+          autoComplete="off"
+          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+        />
+      </div>
+
+      {/* DROPDOWN SUGESTII POPULARE */}
+      <AnimatePresence>
+        {showSuggestions && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute left-0 right-0 top-full mt-2 z-50 overflow-hidden rounded-2xl border border-white/80 bg-white/95 p-1.5 backdrop-blur-2xl shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+          >
+            <div className="px-3 py-1.5 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 mb-1">
+              Completare automată
+            </div>
+            
+            <div className="max-h-48 overflow-y-auto space-y-0.5 custom-scrollbar">
+              {filteredDomains.map((domain) => {
+                const fullEmail = `${username}@${domain}`;
+                return (
+                  <button
+                    key={domain}
+                    type="button"
+                    onClick={() => {
+                      onSelectDomain(fullEmail);
+                      setIsFocused(false);
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:text-black hover:bg-[#c8f044]/30 transition-all text-left cursor-pointer group"
+                  >
+                    <span className="truncate">
+                      <span className="text-zinc-900">{username}</span>
+                      <span className="text-[#88ad08] font-black">@{domain}</span>
+                    </span>
+                    <Check className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-zinc-900 transition-opacity" />
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ─── COMPONENTĂ CÂMP FORMULAR GENERICĂ ───────────────────────────────────
 
 function FormField({
   id,

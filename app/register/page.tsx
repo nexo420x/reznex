@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { motion, Variants, AnimatePresence } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { 
@@ -27,6 +27,15 @@ const inter = Inter({
 });
 
 type StatusType = "idle" | "checking" | "taken" | "available";
+
+const EMAIL_DOMAINS = [
+  "gmail.com",
+  "yahoo.com",
+  "outlook.com",
+  "hotmail.com",
+  "icloud.com",
+  "proton.me"
+];
 
 // ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
 
@@ -120,6 +129,96 @@ function ScatteredGlassBadge({
   );
 }
 
+// ─── COMPONENTĂ CÂMP EMAIL CU AUTOCOMPLETE ───────────────────────────────
+
+function EmailFieldWithSuggestions({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const atIndex = value.indexOf("@");
+  const showSuggestions = atIndex !== -1;
+  const usernamePart = showSuggestions ? value.slice(0, atIndex) : value;
+  const domainQuery = showSuggestions ? value.slice(atIndex + 1).toLowerCase() : "";
+
+  const filteredDomains = EMAIL_DOMAINS.filter((domain) =>
+    domain.startsWith(domainQuery)
+  );
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSelect = (domain: string) => {
+    onChange(`${usernamePart}@${domain}`);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="space-y-1.5 relative" ref={containerRef}>
+      <label htmlFor="email" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
+        Email
+      </label>
+      <div className="relative flex items-center">
+        <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400 z-10" />
+        <input
+          id="email"
+          type="email"
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setIsOpen(true);
+          }}
+          onFocus={() => setIsOpen(true)}
+          placeholder="nume@exemplu.com"
+          autoComplete="off"
+          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+        />
+      </div>
+
+      {/* DROPDOWN ANIMAT CU DOMENII */}
+      <AnimatePresence>
+        {isOpen && showSuggestions && filteredDomains.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="absolute left-0 right-0 top-full mt-1.5 z-50 overflow-hidden rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-[0_15px_35px_rgba(0,0,0,0.08)] backdrop-blur-xl"
+          >
+            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400">
+              Alege un furnizor
+            </div>
+            <div className="space-y-0.5">
+              {filteredDomains.map((domain) => (
+                <button
+                  key={domain}
+                  type="button"
+                  onClick={() => handleSelect(domain)}
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-[#c8f044]/30 hover:text-zinc-950 transition-colors group cursor-pointer"
+                >
+                  <span className="font-bold text-zinc-950">{usernamePart}</span>
+                  <span className="text-zinc-400 group-hover:text-zinc-900 transition-colors">@{domain}</span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 // ─── COMPONENTA PRINCIPALĂ REGISTER ──────────────────────────────────────
 
 export default function RegisterPage() {
@@ -354,16 +453,11 @@ export default function RegisterPage() {
                   )}
                 </div>
 
-                {/* Email */}
+                {/* Email cu Autocomplete */}
                 <div>
-                  <FormField
-                    id="email"
-                    label="Email"
-                    type="email"
-                    placeholder="nume@exemplu.com"
-                    icon={Mail}
+                  <EmailFieldWithSuggestions
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(newEmail) => setEmail(newEmail)}
                   />
                   {emailStatus === "checking" && (
                     <p className="text-[11px] text-zinc-400 mt-1.5 font-bold">Se verifică emailul...</p>
@@ -511,7 +605,7 @@ export default function RegisterPage() {
   );
 }
 
-// ─── COMPONENTĂ CÂMP FORMULAR ─────────────────────────────────────────────
+// ─── COMPONENTĂ CÂMP FORMULAR GENERICA ───────────────────────────────────
 
 function FormField({
   id,
