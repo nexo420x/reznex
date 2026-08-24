@@ -16,12 +16,16 @@ import {
   AlertCircle,
   ShieldCheck,
   ZoomIn,
+  ZoomOut,
   X,
   Check,
   Eye,
   EyeOff,
   Save,
   Sparkles,
+  FolderCode,
+  LogOut,
+  KeyRound
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -33,117 +37,67 @@ const inter = Inter({
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_.]{3,20}$/;
 const MAX_AVATAR_MB = 5;
-const CROP_VIEWPORT = 260;
+const CROP_VIEWPORT = 280;
 const OUTPUT_SIZE = 512;
 
-// ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
-
 const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 25 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
   },
 };
-
-const badgePopAnim: Variants = {
-  hidden: { opacity: 0, scale: 0, y: 20, rotate: -10 },
-  visible: (customDelay: number = 0) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    rotate: 0,
-    transition: { type: "spring", stiffness: 260, damping: 14, delay: customDelay },
-  }),
-};
-
-// ─── BACKGROUND REZNEX ────────────────────────────────────────────────────
 
 function ReznexBackgroundLogo() {
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
       <div
-        className="absolute inset-0 opacity-[0.015]"
+        className="absolute inset-0 opacity-[0.02]"
         style={{
           backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: "28px 28px",
+          backgroundSize: "24px 24px",
         }}
       />
       <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
-        transition={{
-          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
-          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
+        animate={{ rotate: [0, 360] }}
+        transition={{ duration: 160, repeat: Infinity, ease: "linear" }}
+        className="w-[900px] h-[900px] relative opacity-[0.025] grayscale mix-blend-multiply"
       >
-        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
+        <Image src="/logo.png" alt="Reznex Background" fill priority className="object-contain" />
       </motion.div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#facc15]/10 blur-[160px] rounded-full" />
     </div>
-  );
-}
-
-// ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
-
-function ScatteredGlassBadge({
-  children,
-  className = "",
-  variant = "lime",
-  rotateDeg = 0,
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "lime" | "pink" | "dark" | "glass";
-  rotateDeg?: number;
-  delay?: number;
-}) {
-  const bgStyles = {
-    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
-    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
-    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
-    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
-  };
-
-  return (
-    <motion.div
-      custom={delay}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-10px" }}
-      variants={badgePopAnim}
-      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
-    >
-      <motion.div
-        animate={{ y: [0, -8, 0], rotate: [rotateDeg, rotateDeg + 3, rotateDeg] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
-        whileHover={{ scale: 1.1, rotate: 0 }}
-        className={`px-4 py-2 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.div>
-    </motion.div>
   );
 }
 
 function getFriendlyProfileError(err: any): string {
   const raw = (err?.message || "") as string;
   const lowered = raw.toLowerCase();
-  const isDuplicate =
+  if (
     err?.code === "23505" ||
     lowered.includes("duplicate key") ||
     lowered.includes("already exists") ||
-    lowered.includes("username");
-
-  if (isDuplicate) {
+    lowered.includes("username")
+  ) {
     return "Acest nume de utilizator este deja folosit. Te rugăm să alegi altul.";
   }
   return raw || "Nu s-a putut actualiza profilul. Încearcă din nou.";
 }
 
-// ─── PAGINA PRINCIPALĂ ACCOUNT ─────────────────────────────────────────────
+function getPasswordStrength(pass: string) {
+  if (!pass) return { score: 0, label: "", color: "" };
+  let score = 0;
+  if (pass.length >= 6) score += 1;
+  if (pass.length >= 10) score += 1;
+  if (/[A-Z]/.test(pass)) score += 1;
+  if (/[0-9]/.test(pass)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pass)) score += 1;
+
+  if (score <= 2) return { score: 33, label: "Parolă Slabă", color: "bg-rose-500" };
+  if (score <= 4) return { score: 66, label: "Parolă Medie", color: "bg-amber-500" };
+  return { score: 100, label: "Parolă Puternică", color: "bg-emerald-500" };
+}
 
 export default function AccountPage() {
   const [loading, setLoading] = useState(true);
@@ -165,7 +119,7 @@ export default function AccountPage() {
   const [profileMessage, setProfileMessage] = useState({ text: "", isError: false });
   const [passwordMessage, setPasswordMessage] = useState({ text: "", isError: false });
 
-  // --- State Cropper ---
+  // --- State Cropper (Professional Scale & Pan) ---
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -177,57 +131,50 @@ export default function AccountPage() {
   const imgElRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; startOffX: number; startOffY: number } | null>(null);
 
- useEffect(() => {
-  async function getProfile() {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
+  useEffect(() => {
+    async function getProfile() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
 
-      if (!session) {
-        window.location.href = "/login";
-        return;
-      }
+        if (!session) {
+          window.location.href = "/login";
+          return;
+        }
 
-      setUserId(session.user.id);
-      setEmail(session.user.email || "");
+        setUserId(session.user.id);
+        setEmail(session.user.email || "");
 
-      // 1. Preluăm datele de profil
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("username, avatar_url")
-        .eq("id", session.user.id)
-        .maybeSingle();
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("id", session.user.id)
+          .maybeSingle();
 
-      if (error) throw error;
+        if (error) throw error;
 
-      if (data) {
-        setUsername(data.username || "");
-        setAvatarUrl(data.avatar_url || "");
-      }
+        if (data) {
+          setUsername(data.username || "");
+          setAvatarUrl(data.avatar_url || "");
+        }
 
- // 2. PRELUARE PROIECTE
-const { data: userProjects, error: projectsErr } = await supabase
-  .from("projects")
-  .select("*")
-  .eq("user_id", session.user.id)
-  .order("created_at", { ascending: false });
+        const { data: userProjects } = await supabase
+          .from("projects")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .order("created_at", { ascending: false });
 
-console.log("ID Utilizator Curent:", session.user.id);
-console.log("Proiecte returnate din Supabase:", userProjects);
-console.log("Eroare Supabase (dacă există):", projectsErr);
-
-if (!projectsErr && userProjects) {
-  setProjects(userProjects);
-}
-
-    } catch (err) {
+        if (userProjects) {
+          setProjects(userProjects);
+        }
+      } catch (err) {
       console.error("Eroare la încărcarea datelor:", err);
     } finally {
       setLoading(false);
     }
-  }
+    }
 
-  getProfile();
-}, []);
+    getProfile();
+  }, []);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,7 +245,7 @@ if (!projectsErr && userProjects) {
     }
   };
 
-  const uploadAvatarFile = async (file: File | Blob) => {
+  const uploadAvatarFile = async (file: Blob) => {
     try {
       setUploadingAvatar(true);
       setProfileMessage({ text: "", isError: false });
@@ -364,21 +311,29 @@ if (!projectsErr && userProjects) {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  // Logica de limitare a tragerii (Clamping) fără întinderea imaginii
+  const getBaseScale = useCallback(() => {
+    if (!naturalSize.w || !naturalSize.h) return 1;
+    return Math.max(CROP_VIEWPORT / naturalSize.w, CROP_VIEWPORT / naturalSize.h);
+  }, [naturalSize]);
+
   const clampOffset = useCallback(
     (nx: number, ny: number, currentZoom: number) => {
       if (!naturalSize.w || !naturalSize.h) return { x: 0, y: 0 };
-      const baseScale = Math.max(CROP_VIEWPORT / naturalSize.w, CROP_VIEWPORT / naturalSize.h);
+      const baseScale = getBaseScale();
       const scale = baseScale * currentZoom;
       const dispW = naturalSize.w * scale;
       const dispH = naturalSize.h * scale;
+
       const maxX = Math.max(0, (dispW - CROP_VIEWPORT) / 2);
       const maxY = Math.max(0, (dispH - CROP_VIEWPORT) / 2);
+
       return {
         x: Math.min(maxX, Math.max(-maxX, nx)),
         y: Math.min(maxY, Math.max(-maxY, ny)),
       };
     },
-    [naturalSize]
+    [naturalSize, getBaseScale]
   );
 
   useEffect(() => {
@@ -401,11 +356,12 @@ if (!projectsErr && userProjects) {
     dragRef.current = null;
   };
 
+  // Export Canvas 2D pentru decupaj la claritate maximă
   const handleCropConfirm = () => {
     const img = imgElRef.current;
     if (!img || !naturalSize.w || !naturalSize.h) return;
 
-    const baseScale = Math.max(CROP_VIEWPORT / naturalSize.w, CROP_VIEWPORT / naturalSize.h);
+    const baseScale = getBaseScale();
     const scale = baseScale * zoom;
 
     const dispW = naturalSize.w * scale;
@@ -433,26 +389,25 @@ if (!projectsErr && userProjects) {
         closeCropModal();
       },
       "image/jpeg",
-      0.92
+      0.95
     );
   };
 
-  const dispW = naturalSize.w ? naturalSize.w * Math.max(CROP_VIEWPORT / naturalSize.w, CROP_VIEWPORT / naturalSize.h) * zoom : 0;
-  const dispH = naturalSize.h ? naturalSize.h * Math.max(CROP_VIEWPORT / naturalSize.w, CROP_VIEWPORT / naturalSize.h) * zoom : 0;
+  const passStrength = getPasswordStrength(newPassword);
 
   if (loading) {
     return (
-      <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans flex items-center justify-center`}>
+      <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-zinc-900" />
-          <p className="text-xs font-bold text-zinc-500">Se încarcă datele contului...</p>
+          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">Se încărcă profilul...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
+    <div className={`${inter.variable} min-h-screen bg-[#fafafa] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
       <Navbar />
 
@@ -460,50 +415,36 @@ if (!projectsErr && userProjects) {
         <div className="max-w-5xl mx-auto space-y-8">
           
           {/* HEADER HERO */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={fadeInUp}
-            className="text-center space-y-3"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-xs backdrop-blur-md">
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="text-center space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200/80 bg-white/90 shadow-sm backdrop-blur-md">
               <ShieldCheck className="h-4 w-4 text-zinc-900" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                panou de control
+              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-600">
+                Panou de Control Reznex
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
-              setările contului tău.
+              Setările Contului Tău
             </h1>
 
-            <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-md mx-auto">
-              actualizează-ți datele profilului public și securitatea parolei Reznex.
+            <p className="text-xs sm:text-sm font-bold text-zinc-500 leading-relaxed max-w-md mx-auto">
+              Gestionează datele publice, portofoliul de proiecte și securitatea parolei.
             </p>
           </motion.div>
 
           {/* GRID PRINCIPAL */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
 
-            {/* COLOANA STÂNGA: CARD AVATAR & IDENTITATE */}
-            <motion.div 
-              initial="hidden"
-              animate="visible"
-              variants={fadeInUp}
-              className="lg:col-span-4 relative"
-            >
-              <ScatteredGlassBadge variant="lime" className="-top-4 -right-2" rotateDeg={-4} delay={0.1}>
-                <Sparkles size={14} /> Profil Activ
-              </ScatteredGlassBadge>
-
-              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] flex flex-col items-center text-center sticky top-24">
+            {/* COLOANA STÂNGA: AVATAR & IDENTITATE */}
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="lg:col-span-4 relative">
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] flex flex-col items-center text-center sticky top-24">
                 
                 {/* AVATAR INTERACTIV */}
                 <div
                   className="relative group cursor-pointer"
                   onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
                 >
-                  <div className="absolute -inset-1 rounded-full bg-[#c8f044] opacity-50 blur-md group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute -inset-1 rounded-full bg-[#facc15] opacity-60 blur-md group-hover:opacity-100 transition-opacity" />
                   
                   <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-white bg-zinc-100 shadow-md flex items-center justify-center">
                     {avatarUrl ? (
@@ -519,9 +460,9 @@ if (!projectsErr && userProjects) {
                     )}
 
                     {!uploadingAvatar && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-zinc-950/70 text-white opacity-0 transition-all duration-200 group-hover:opacity-100 backdrop-blur-[2px]">
-                        <Camera className="h-6 w-6 text-[#c8f044]" />
-                        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-wider">Schimbă</span>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-zinc-950/75 text-white opacity-0 transition-all duration-200 group-hover:opacity-100 backdrop-blur-[2px]">
+                        <Camera className="h-6 w-6 text-[#facc15]" />
+                        <span className="mt-1 text-[10px] font-black uppercase tracking-wider">Schimbă</span>
                       </div>
                     )}
                   </div>
@@ -539,44 +480,26 @@ if (!projectsErr && userProjects) {
                 <h2 className="mt-4 text-xl font-black tracking-tight text-zinc-950">
                   {username || "Utilizator"}
                 </h2>
-                <p className="text-xs font-semibold text-zinc-400 break-all max-w-[200px] mt-0.5">
+                <p className="text-xs font-bold text-zinc-400 break-all max-w-[200px] mt-0.5">
                   {email}
                 </p>
 
-                <div className="mt-6 w-full rounded-2xl border border-zinc-200/80 bg-white/60 p-3 text-xs font-bold text-zinc-500 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 shrink-0 text-zinc-900" />
-                  <span>Apasă pe avatar pentru a încărca o poză nouă.</span>
+                <div className="mt-6 w-full rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-xs font-bold text-zinc-600 flex items-center justify-center gap-2">
+                  <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+                  <span>Apasă pe foto pentru ajustare &amp; zoom</span>
                 </div>
-
-                {/* BUTON DESCARCĂ PORTOFOLIU PDF */}
-<div className="mt-4 w-full flex justify-center">
-  <DownloadPortfolioButton 
-    user={{
-      id: userId, // Folosește UUID-ul complet
-      full_name: username || "petru",
-      role: "Inginer / Maker Reznex"
-    }} 
-    projects={projects} 
-  />
-</div>
-
               </div>
             </motion.div>
 
-            {/* COLOANA DREAPTĂ: FORMULARE */}
-            <motion.div 
-              initial="hidden"
-              animate="visible"
-              variants={fadeInUp}
-              className="lg:col-span-8 space-y-6"
-            >
+            {/* COLOANA DREAPTĂ: FORMULARE & PORTOFOLIU */}
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="lg:col-span-8 space-y-6">
 
               {/* FORMULAR 1: INFORMAȚII PROFIL */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-5">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
-                  <h3 className="text-sm font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
-                    <User className="h-4 w-4 text-zinc-900" />
-                    <span>Informații Profil</span>
+                  <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <User className="h-4 w-4 text-amber-500" />
+                    <span>Informații Profil Public</span>
                   </h3>
                 </div>
 
@@ -591,7 +514,7 @@ if (!projectsErr && userProjects) {
                         type="text"
                         value={email}
                         disabled
-                        className="w-full rounded-2xl border border-zinc-200/50 bg-zinc-100/70 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-400 cursor-not-allowed"
+                        className="w-full rounded-2xl border border-zinc-200/60 bg-zinc-100/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-400 cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -608,10 +531,10 @@ if (!projectsErr && userProjects) {
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder="ex: maker_ionescu"
                         maxLength={20}
-                        className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+                        className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       />
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold text-zinc-400">
+                    <p className="mt-1 text-[11px] font-bold text-zinc-400">
                       3-20 caractere: litere, cifre, „_” sau „.”
                     </p>
                   </div>
@@ -620,8 +543,8 @@ if (!projectsErr && userProjects) {
                     <div
                       className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold animate-in fade-in ${
                         profileMessage.isError
-                          ? "border-rose-200 bg-rose-50/80 text-rose-600"
-                          : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
+                          ? "border-rose-200 bg-rose-50 text-rose-600"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       {profileMessage.isError ? (
@@ -637,7 +560,7 @@ if (!projectsErr && userProjects) {
                     <button
                       type="submit"
                       disabled={updatingProfile}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_8px_20px_rgba(250,204,21,0.3)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer border border-[#eab308]"
                     >
                       {updatingProfile ? (
                         <>
@@ -647,7 +570,7 @@ if (!projectsErr && userProjects) {
                       ) : (
                         <>
                           <Save className="h-4 w-4 stroke-[2.5]" />
-                          <span>Salvează Modificările</span>
+                          <span>Salvează Profilul</span>
                         </>
                       )}
                     </button>
@@ -655,11 +578,41 @@ if (!projectsErr && userProjects) {
                 </form>
               </div>
 
-              {/* FORMULAR 2: SCHIMBARE PAROLĂ */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+              {/* CARD PORTOFOLIU & PROIECTE */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
-                  <h3 className="text-sm font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-zinc-900" />
+                  <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <FolderCode className="h-4 w-4 text-amber-500" />
+                    <span>Portofoliul Tău Tehnic</span>
+                  </h3>
+                  <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-[10px] font-black text-zinc-600">
+                    {projects.length} {projects.length === 1 ? "Proiect" : "Proiecte"}
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-zinc-50/80 p-4 rounded-2xl border border-zinc-200/60">
+                  <div className="space-y-1 text-center sm:text-left">
+                    <p className="text-xs font-black text-zinc-900">Descarcă PDF Portofoliu</p>
+                    <p className="text-[11px] font-semibold text-zinc-500">
+                      Generează documentul tehnic oficial cu toate proiectele tale Reznex.
+                    </p>
+                  </div>
+                  <DownloadPortfolioButton
+                    user={{
+                      id: userId,
+                      full_name: username || "Inginer Reznex",
+                      role: "Maker / Inginer Reznex",
+                    }}
+                    projects={projects}
+                  />
+                </div>
+              </div>
+
+              {/* FORMULAR 2: SCHIMBARE PAROLĂ CU STRENGTH METER */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+                  <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-amber-500" />
                     <span>Securitate Parolă</span>
                   </h3>
                 </div>
@@ -677,7 +630,7 @@ if (!projectsErr && userProjects) {
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                         />
                         <button
                           type="button"
@@ -687,6 +640,22 @@ if (!projectsErr && userProjects) {
                           {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
+
+                      {/* STRENGTH METER */}
+                      {newPassword && (
+                        <div className="mt-2 space-y-1">
+                          <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full transition-all duration-300 ${passStrength.color}`}
+                              style={{ width: `${passStrength.score}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] font-extrabold text-zinc-500 flex justify-between">
+                            <span>Complexitate:</span>
+                            <span className="text-zinc-900">{passStrength.label}</span>
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -700,7 +669,7 @@ if (!projectsErr && userProjects) {
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-11 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                         />
                         <button
                           type="button"
@@ -717,8 +686,8 @@ if (!projectsErr && userProjects) {
                     <div
                       className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold animate-in fade-in ${
                         passwordMessage.isError
-                          ? "border-rose-200 bg-rose-50/80 text-rose-600"
-                          : "border-emerald-200 bg-emerald-50/80 text-emerald-700"
+                          ? "border-rose-200 bg-rose-50 text-rose-600"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       {passwordMessage.isError ? (
@@ -734,16 +703,16 @@ if (!projectsErr && userProjects) {
                     <button
                       type="submit"
                       disabled={updatingPassword}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] px-6 py-3.5 text-xs font-black text-black transition-all shadow-[0_8px_20px_rgba(250,204,21,0.3)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer border border-[#eab308]"
                     >
                       {updatingPassword ? (
                         <>
-                          <span>Se schimba...</span>
+                          <span>Se schimbă...</span>
                           <Loader2 className="h-4 w-4 animate-spin text-black" />
                         </>
                       ) : (
                         <>
-                          <Lock className="h-4 w-4 stroke-[2.5]" />
+                          <KeyRound className="h-4 w-4 stroke-[2.5]" />
                           <span>Schimbă Parola</span>
                         </>
                       )}
@@ -757,13 +726,13 @@ if (!projectsErr && userProjects) {
         </div>
       </main>
 
-      {/* MODAL CROPPER AVATAR */}
+      {/* MODAL CROPPER PROFESIONAL AVATAR (NO-STRETCH SCALE & PAN) */}
       {cropOpen && cropSrc && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-3xl bg-white/95 border border-white p-6 shadow-2xl backdrop-blur-2xl">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/70 backdrop-blur-md p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-3xl bg-white border border-white p-6 shadow-2xl backdrop-blur-2xl">
             
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-black text-zinc-950">Ajustează Poză Profil</h3>
+              <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider">Ajustează Poza de Profil</h3>
               <button
                 onClick={closeCropModal}
                 className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors cursor-pointer"
@@ -773,8 +742,9 @@ if (!projectsErr && userProjects) {
               </button>
             </div>
 
+            {/* Container Vizualizare Fixă */}
             <div
-              className="relative mx-auto touch-none select-none overflow-hidden rounded-2xl bg-zinc-900 shadow-inner"
+              className="relative mx-auto touch-none select-none overflow-hidden rounded-2xl bg-zinc-900 shadow-inner flex items-center justify-center"
               style={{ width: CROP_VIEWPORT, height: CROP_VIEWPORT, cursor: "grab" }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -784,7 +754,7 @@ if (!projectsErr && userProjects) {
               <img
                 ref={imgElRef}
                 src={cropSrc}
-                alt=""
+                alt="Crop preview"
                 draggable={false}
                 onLoad={(e) => {
                   const el = e.currentTarget;
@@ -793,20 +763,22 @@ if (!projectsErr && userProjects) {
                 }}
                 style={{
                   position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  width: dispW || "auto",
-                  height: dispH || "auto",
-                  transform: `translate(-50%, -50%) translate(${offset.x}px, ${offset.y}px)`,
+                  maxWidth: "none",
+                  maxHeight: "none",
+                  width: naturalSize.w ? `${naturalSize.w * getBaseScale()}px` : "auto",
+                  height: naturalSize.h ? `${naturalSize.h * getBaseScale()}px` : "auto",
+                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
+                  transformOrigin: "center center",
                   visibility: imgLoaded ? "visible" : "hidden",
                 }}
               />
 
+              {/* Suprapunere Cerc Mască cu Border Galben */}
               <div
-                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#c8f044]"
+                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#facc15]"
                 style={{
-                  width: CROP_VIEWPORT - 8,
-                  height: CROP_VIEWPORT - 8,
+                  width: CROP_VIEWPORT - 12,
+                  height: CROP_VIEWPORT - 12,
                   boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.65)",
                 }}
               />
@@ -818,8 +790,12 @@ if (!projectsErr && userProjects) {
               )}
             </div>
 
-            <div className="mt-5 flex items-center gap-3 px-1">
-              <ZoomIn className="h-4 w-4 shrink-0 text-zinc-400" />
+            {/* Slider Zoom Profesional */}
+            <div className="mt-5 space-y-2 px-1">
+              <div className="flex items-center justify-between text-[10px] font-black uppercase text-zinc-400">
+                <span className="flex items-center gap-1"><ZoomOut size={12} /> Micșorează</span>
+                <span className="flex items-center gap-1">Mărește <ZoomIn size={12} /></span>
+              </div>
               <input
                 type="range"
                 min={1}
@@ -827,29 +803,30 @@ if (!projectsErr && userProjects) {
                 step={0.01}
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="w-full accent-[#c8f044] bg-zinc-200 rounded-lg h-1.5 cursor-pointer"
+                className="w-full accent-[#facc15] bg-zinc-200 rounded-lg h-2 cursor-pointer"
                 aria-label="Zoom"
               />
             </div>
 
-            <p className="mt-2 text-center text-[11px] font-semibold text-zinc-400">
-              Trage imaginea pentru a o poziționa în cerc
+            <p className="mt-2 text-center text-[10px] font-extrabold text-zinc-400 uppercase tracking-wider">
+              Trage imaginea pentru încadrare
             </p>
 
+            {/* Butoane Acțiuni Modal */}
             <div className="mt-5 flex gap-3">
               <button
                 onClick={closeCropModal}
-                className="flex-1 rounded-2xl border border-zinc-200/80 py-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition cursor-pointer"
+                className="flex-1 rounded-2xl border border-zinc-200/80 py-3 text-xs font-extrabold text-zinc-700 hover:bg-zinc-100 transition cursor-pointer"
               >
                 Anulează
               </button>
               <button
                 onClick={handleCropConfirm}
                 disabled={!imgLoaded}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] py-3 text-xs font-black text-black shadow-[0_8px_20px_rgba(200,240,68,0.35)] transition cursor-pointer disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] py-3 text-xs font-black text-black shadow-[0_8px_20px_rgba(250,204,21,0.3)] transition cursor-pointer disabled:opacity-60 border border-[#eab308]"
               >
                 <Check className="h-4 w-4 stroke-[2.5]" />
-                <span>Confirmat</span>
+                <span>Aplică Poza</span>
               </button>
             </div>
           </div>

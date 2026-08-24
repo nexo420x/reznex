@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "5 August 2026";
+  const dataActualizare = "22 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Ultima actualizare oficială: {dataActualizare}
+              Ultima actualizare: {dataActualizare}
             </p>
           </div>
         </section>
@@ -369,6 +369,27 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
             </div>
+          </section>
+          {/* CAPITOLUL 12 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <ShieldCheck className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>12. Protecția Minorilor și Vârsta Minimă</span>
+            </h2>
+            <p>
+              Platforma Reznex este destinată utilizării de către persoane cu vârsta de cel puțin 16 ani (sau vârsta minimă legală pentru exprimarea consimțământului privind serviciile societății informaționale în statul membru UE de reședință). Nu colectăm cu bună știință date cu caracter personal de la minori sub 16 ani fără acordul tutorelui legal. În cazul în care descoperim că au fost colectate astfel de date, le vom șterge de îndată.
+            </p>
+          </section>
+
+          {/* CAPITOLUL 13 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <FileText className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>13. Modificări ale Politicii de Confidențialitate</span>
+            </h2>
+            <p>
+              Ne rezervăm dreptul de a actualiza sau modifica prezenta Politică de Confidențialitate pentru a reflecta schimbările legislative sau extinderea funcționalităților Reznex. Orice modificare va fi publicată pe această pagină, actualizând data de la începutul documentului. Continuarea utilizării platformei reprezintă acceptul dumneavoastră implicit față de versiunea revizuită.
+            </p>
           </section>
 
         </div>
