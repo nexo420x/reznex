@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -23,6 +23,11 @@ import {
   Paperclip,
   Trash2,
   Table,
+  CircuitBoard,
+  ShoppingCart,
+  FileCode,
+  Pencil,
+  AlertTriangle,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -62,6 +67,13 @@ type ProjectLinks = {
   docs?: string;
 };
 
+type ComponentLink = {
+  id: string;
+  name: string;
+  url: string;
+  price: string;
+};
+
 type FormErrors = {
   title?: string;
   description?: string;
@@ -90,10 +102,10 @@ export default function EditProjectPage() {
   // Preluăm slug din URL (conform căii app/projects/[slug]/edit/page.tsx)
   const slug = params?.slug as string;
   const router = useRouter();
-  
+
   const { user } = useAuth() as any;
 
-  // Stare ID intern (necesar pentru update în DB)
+  // ID intern (necesar pentru update în DB)
   const [projectId, setProjectId] = useState<string | null>(null);
 
   // Form states
@@ -107,6 +119,7 @@ export default function EditProjectPage() {
   const [category, setCategory] = useState<string | null>(null);
   const [materials, setMaterials] = useState<string[]>([]);
   const [electronicComponents, setElectronicComponents] = useState<string[]>([]);
+  const [componentLinks, setComponentLinks] = useState<ComponentLink[]>([]);
   const [tools, setTools] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [libraries, setLibraries] = useState<string[]>([]);
@@ -125,7 +138,6 @@ export default function EditProjectPage() {
   // Tabel
   const [tableColumns, setTableColumns] = useState<string[]>(["Nume Componentă", "Valoare / Model"]);
   const [tableRows, setTableRows] = useState<Record<string, string>[]>([
-    { "Nume Componentă": "", "Valoare / Model": "" },
     { "Nume Componentă": "", "Valoare / Model": "" },
   ]);
   const [newColName, setNewColName] = useState("");
@@ -171,7 +183,7 @@ export default function EditProjectPage() {
         // Salvăm ID-ul real al proiectului pentru acțiunea de UPDATE/DELETE
         setProjectId(project.id);
 
-        // Populam inputurile
+        // Populăm inputurile
         setTitle(project.title || "");
         setDescription(project.description || "");
         setCode(project.code || "");
@@ -179,10 +191,23 @@ export default function EditProjectPage() {
         setDuration(project.duration || "");
         setCategory(project.category || null);
         setMaterials(Array.isArray(project.materials) ? project.materials : []);
-        setElectronicComponents(Array.isArray(project.electronic_components) ? project.electronic_components : []);
+        setElectronicComponents(
+          Array.isArray(project.electronic_components) ? project.electronic_components : []
+        );
         setTools(Array.isArray(project.tools) ? project.tools : []);
         setLanguages(Array.isArray(project.languages) ? project.languages : []);
         setLibraries(Array.isArray(project.libraries) ? project.libraries : []);
+
+        if (Array.isArray(project.component_links)) {
+          setComponentLinks(
+            project.component_links.map((c: any, idx: number) => ({
+              id: `existing-comp-${idx}-${Date.now()}`,
+              name: c.name || "",
+              url: c.url || "",
+              price: c.price || "",
+            }))
+          );
+        }
 
         if (project.links) {
           setLinkGithub(project.links.github || "");
@@ -205,7 +230,10 @@ export default function EditProjectPage() {
         }
 
         if (project.custom_tables) {
-          const customData = project.custom_tables as { columns?: string[]; rows?: Record<string, string>[] };
+          const customData = project.custom_tables as {
+            columns?: string[];
+            rows?: Record<string, string>[];
+          };
           if (customData?.columns && customData?.rows) {
             setTableColumns(customData.columns);
             setTableRows(customData.rows);
@@ -216,7 +244,7 @@ export default function EditProjectPage() {
           const mappedAttachments: AttachmentItem[] = project.attachments.map((att: any, idx: number) => ({
             id: `existing-att-${idx}-${Date.now()}`,
             name: att.name,
-            size: att.size || "Unknown size",
+            size: att.size || "Arhivă",
             url: att.url,
             isNew: false,
           }));
@@ -233,6 +261,7 @@ export default function EditProjectPage() {
     loadProject();
   }, [slug]);
 
+  // --- helpers tabel ---
   const addColumn = () => {
     const col = newColName.trim();
     if (!col) return;
@@ -240,51 +269,51 @@ export default function EditProjectPage() {
       alert("Această coloană există deja.");
       return;
     }
-    setTableColumns(prev => [...prev, col]);
-    setTableRows(prev => prev.map(row => ({ ...row, [col]: "" })));
+    setTableColumns((prev) => [...prev, col]);
+    setTableRows((prev) => prev.map((row) => ({ ...row, [col]: "" })));
     setNewColName("");
   };
 
   const removeColumn = (col: string) => {
-    setTableColumns(prev => prev.filter(c => c !== col));
-    setTableRows(prev => prev.map(row => {
-      const updated = { ...row };
-      delete updated[col];
-      return updated;
-    }));
+    setTableColumns((prev) => prev.filter((c) => c !== col));
+    setTableRows((prev) =>
+      prev.map((row) => {
+        const updated = { ...row };
+        delete updated[col];
+        return updated;
+      })
+    );
   };
 
   const addRow = () => {
     const newRow: Record<string, string> = {};
-    tableColumns.forEach(col => {
+    tableColumns.forEach((col) => {
       newRow[col] = "";
     });
-    setTableRows(prev => [...prev, newRow]);
+    setTableRows((prev) => [...prev, newRow]);
   };
 
   const removeRow = (index: number) => {
-    setTableRows(prev => prev.filter((_, idx) => idx !== index));
+    setTableRows((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const updateRowValue = (rowIndex: number, col: string, val: string) => {
-    setTableRows(prev => prev.map((row, idx) => {
-      if (idx === rowIndex) {
-        return { ...row, [col]: val };
-      }
-      return row;
-    }));
+    setTableRows((prev) =>
+      prev.map((row, idx) => (idx === rowIndex ? { ...row, [col]: val } : row))
+    );
   };
 
+  // --- helpers diagramă ---
   const handleDiagramSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-      setErrors(prev => ({ ...prev, diagram: `Imaginea depășește limita de ${MAX_IMAGE_SIZE_MB}MB.` }));
+      setErrors((prev) => ({ ...prev, diagram: `Imaginea depășește limita de ${MAX_IMAGE_SIZE_MB}MB.` }));
       return;
     }
 
-    setErrors(prev => ({ ...prev, diagram: undefined }));
+    setErrors((prev) => ({ ...prev, diagram: undefined }));
     setDiagramFile(file);
     setDiagramPreview(URL.createObjectURL(file));
   };
@@ -295,6 +324,7 @@ export default function EditProjectPage() {
     setDiagramUrl(null);
   };
 
+  // --- helpers atașamente ---
   const handleAttachmentSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
@@ -302,16 +332,14 @@ export default function EditProjectPage() {
     const currentAttachments: AttachmentItem[] = [];
     let tooLarge = false;
 
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         tooLarge = true;
         return;
       }
 
       const sizeKB = file.size / 1024;
-      const sizeStr = sizeKB > 1024 
-        ? `${(sizeKB / 1024).toFixed(1)} MB` 
-        : `${sizeKB.toFixed(0)} KB`;
+      const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB.toFixed(0)} KB`;
 
       currentAttachments.push({
         id: `new-att-${file.name}-${file.size}-${Date.now()}`,
@@ -323,20 +351,21 @@ export default function EditProjectPage() {
     });
 
     if (currentAttachments.length > 0) {
-      setAttachments(prev => [...prev, ...currentAttachments]);
+      setAttachments((prev) => [...prev, ...currentAttachments]);
     }
 
     if (tooLarge) {
-      setErrors(prev => ({ ...prev, attachments: `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.` }));
+      setErrors((prev) => ({ ...prev, attachments: `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.` }));
     } else {
-      setErrors(prev => ({ ...prev, attachments: undefined }));
+      setErrors((prev) => ({ ...prev, attachments: undefined }));
     }
   };
 
   const removeAttachment = (id: string) => {
-    setAttachments(prev => prev.filter(att => att.id !== id));
+    setAttachments((prev) => prev.filter((att) => att.id !== id));
   };
 
+  // --- helpers imagini galerie ---
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
 
@@ -346,9 +375,7 @@ export default function EditProjectPage() {
 
     const next: NewUploadedImage[] = Array.from(fileList)
       .filter(
-        (file) =>
-          file.type.startsWith("image/") &&
-          file.size <= MAX_IMAGE_SIZE_MB * 1024 * 1024
+        (file) => file.type.startsWith("image/") && file.size <= MAX_IMAGE_SIZE_MB * 1024 * 1024
       )
       .map((file) => ({
         id: `new-${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
@@ -392,11 +419,11 @@ export default function EditProjectPage() {
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
-      // 1. Scanare Imagini
+      // 1. Scanare de securitate pentru toate fișierele noi
       for (const img of images) {
-        if (img.isNew && img.file) {
+        if (img.isNew) {
           setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${img.name}...` }));
-          
+
           const scanData = new FormData();
           scanData.append("file", img.file);
 
@@ -414,7 +441,47 @@ export default function EditProjectPage() {
         }
       }
 
-      // Save logic
+      if (diagramFile) {
+        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică schema electronică...` }));
+
+        const scanData = new FormData();
+        scanData.append("file", diagramFile);
+
+        const res = await fetch("/api/scan", { method: "POST", body: scanData });
+        const result = await res.json();
+
+        if (!res.ok || result.safe === false) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: `⚠️ Securitate: Schema electronică a fost respinsă!`,
+          }));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      for (const att of attachments) {
+        if (att.isNew && att.file) {
+          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${att.name}...` }));
+
+          const scanData = new FormData();
+          scanData.append("file", att.file);
+
+          const res = await fetch("/api/scan", { method: "POST", body: scanData });
+          const result = await res.json();
+
+          if (!res.ok || result.safe === false) {
+            setErrors((prev) => ({
+              ...prev,
+              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins!`,
+            }));
+            setIsSubmitting(false);
+            return;
+          }
+        }
+      }
+
+      // 2. Upload imagini
       setErrors((prev) => ({ ...prev, submit: "Salvare imagini..." }));
       const finalUrls: string[] = [];
       for (const img of images) {
@@ -441,14 +508,13 @@ export default function EditProjectPage() {
             return;
           }
 
-          const { data: publicUrlData } = supabase.storage
-            .from(IMAGES_BUCKET)
-            .getPublicUrl(path);
+          const { data: publicUrlData } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
 
           finalUrls.push(publicUrlData.publicUrl);
         }
       }
 
+      // 3. Upload diagramă
       let finalDiagramUrl = diagramUrl;
       if (diagramFile) {
         const ext = diagramFile.name.split(".").pop() || "jpg";
@@ -463,18 +529,17 @@ export default function EditProjectPage() {
           });
 
         if (uploadError) {
-          setErrors(prev => ({ ...prev, submit: `Încărcarea diagramei a eșuat: ${uploadError.message}` }));
+          setErrors((prev) => ({ ...prev, submit: `Încărcarea diagramei a eșuat: ${uploadError.message}` }));
           setIsSubmitting(false);
           return;
         }
 
-        const { data: publicUrlData } = supabase.storage
-          .from(IMAGES_BUCKET)
-          .getPublicUrl(path);
+        const { data: publicUrlData } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
 
         finalDiagramUrl = publicUrlData.publicUrl;
       }
 
+      // 4. Upload atașamente
       const finalAttachments: { name: string; size: string; url: string }[] = [];
       for (const att of attachments) {
         if (!att.isNew && att.url) {
@@ -493,14 +558,15 @@ export default function EditProjectPage() {
             });
 
           if (uploadError) {
-            setErrors(prev => ({ ...prev, submit: `Încărcarea atașamentului a eșuat: ${uploadError.message}` }));
+            setErrors((prev) => ({
+              ...prev,
+              submit: `Încărcarea atașamentului a eșuat: ${uploadError.message}`,
+            }));
             setIsSubmitting(false);
             return;
           }
 
-          const { data: publicUrlData } = supabase.storage
-            .from(ATTACHMENTS_BUCKET)
-            .getPublicUrl(path);
+          const { data: publicUrlData } = supabase.storage.from(ATTACHMENTS_BUCKET).getPublicUrl(path);
 
           finalAttachments.push({
             name: att.name,
@@ -517,13 +583,19 @@ export default function EditProjectPage() {
         docs: linkDocs.trim() || undefined,
       };
 
-      const filteredRows = tableRows.filter(row => 
-        Object.values(row).some(val => val.trim() !== "")
+      const filteredRows = tableRows.filter((row) =>
+        Object.values(row).some((val) => val.trim() !== "")
       );
       const customTablesData = {
         columns: tableColumns,
-        rows: filteredRows
+        rows: filteredRows,
       };
+
+      const cleanedComponentLinks = componentLinks.map(({ name, url, price }) => ({
+        name,
+        url,
+        price: price || null,
+      }));
 
       // UPDATE folosește id-ul obținut din interogarea inițială
       const { error } = await supabase
@@ -538,6 +610,7 @@ export default function EditProjectPage() {
           duration: duration.trim() || null,
           materials,
           electronic_components: electronicComponents,
+          component_links: cleanedComponentLinks,
           tools,
           languages,
           libraries,
@@ -556,14 +629,13 @@ export default function EditProjectPage() {
       }
 
       setSuccess(true);
-      
+
       setTimeout(() => {
         router.push(`/projects/${slug}`);
         router.refresh();
       }, 800);
-
     } catch (err: any) {
-      setErrors((prev) => ({ ...prev, submit: `Eroare neșteptată: ${err.message}` }));
+      setErrors((prev) => ({ ...prev, submit: `Eroare neașteptată: ${err.message}` }));
     } finally {
       setIsSubmitting(false);
     }
@@ -572,9 +644,7 @@ export default function EditProjectPage() {
   const handleDelete = async () => {
     if (!projectId) return;
 
-    const confirmDelete = window.confirm(
-      "Sigur vrei să ștergi definitiv acest proiect?"
-    );
+    const confirmDelete = window.confirm("Sigur vrei să ștergi definitiv acest proiect?");
     if (!confirmDelete) return;
 
     setIsDeleting(true);
@@ -595,17 +665,13 @@ export default function EditProjectPage() {
         }
       }
 
-      const { error } = await supabase
-        .from("projects")
-        .delete()
-        .eq("id", projectId);
+      const { error } = await supabase.from("projects").delete().eq("id", projectId);
 
       if (error) throw error;
 
       alert("Proiectul a fost șters!");
       router.push("/projects");
       router.refresh();
-
     } catch (err: any) {
       console.error("Eroare la ștergere:", err.message);
       setErrors((prev) => ({
@@ -619,56 +685,69 @@ export default function EditProjectPage() {
 
   if (isLoading) {
     return (
-      <>
+      <div className="min-h-screen bg-zinc-50">
         <Navbar />
-        <div className="mx-auto max-w-4xl px-6 py-24 animate-pulse">
-          <div className="h-8 w-1/3 rounded bg-gray-200 mb-6" />
-          <div className="h-64 w-full rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 animate-pulse">
+          <div className="h-8 w-1/3 rounded-lg bg-zinc-200 mb-6" />
+          <div className="h-64 w-full rounded-2xl sm:rounded-3xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-400 text-sm font-medium shadow-xs">
             Se încarcă detaliile proiectului...
           </div>
         </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 font-sans antialiased selection:bg-[#c8f044] selection:text-black">
       <Navbar />
 
-      <main className="min-h-screen bg-white py-14">
-        <div className="mx-auto max-w-4xl px-6 lg:px-8">
+      <main className="relative pb-16 sm:pb-24">
+        {/* Glow discret fundal top, ca pe pagina de listare */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[250px] sm:h-[380px] bg-[#c8f044]/15 sm:bg-[#c8f044]/20 blur-[80px] sm:blur-[150px] rounded-full pointer-events-none -z-10" />
+
+        <div className="mx-auto max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
           <Link
             href={`/projects/${slug}`}
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-gray-900"
+            className="group mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-600 shadow-xs transition-all hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             Înapoi la proiect
           </Link>
 
           {errors.submit && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-semibold text-red-700">
               {errors.submit}
             </div>
           )}
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm sm:p-10"
+            className="rounded-2xl sm:rounded-3xl border border-zinc-200 bg-white p-4 sm:p-8 shadow-xl text-zinc-900"
           >
-            <div className="mb-10">
-              <h2 className="text-xl font-semibold text-gray-900">Editează proiectul</h2>
-              <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                Modifică detaliile de mai jos. Câmpurile marcate cu{" "}
-                <span className="text-gray-900">*</span> sunt obligatorii.
+            <div className="mb-6 sm:mb-8 border-b border-zinc-100 pb-4 sm:pb-6">
+              <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-zinc-900 uppercase tracking-wider mb-0.5">
+                <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
+                <span>Editare Proiect</span>
+              </div>
+              <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-black text-zinc-950">
+                <Pencil className="h-5 w-5 text-zinc-400 shrink-0" />
+                <span className="truncate">Modifică &quot;{title || "proiectul"}&quot;</span>
+              </h2>
+              <p className="mt-2 text-xs sm:text-sm font-medium text-zinc-500">
+                Câmpurile marcate cu <span className="text-red-500">*</span> sunt obligatorii. Restul sunt
+                opționale.
               </p>
             </div>
 
-            <div className="flex flex-col gap-10">
+            <div className="space-y-6 sm:space-y-8">
               {/* Imagini proiect */}
               <div>
-                <FieldLabel required>Imagini proiect</FieldLabel>
-                <p className="mb-3 text-sm text-gray-500">
-                  Prima imagine rămâne cea principală. Poți adăuga fotografii noi sau le poți elimina pe cele curente.
+                <FieldLabel required icon={ImagePlus}>
+                  Imagini Proiect
+                </FieldLabel>
+                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                  Prima imagine rămâne cea principală. Poți adăuga fotografii noi sau le poți elimina pe
+                  cele curente.
                 </p>
 
                 <div
@@ -683,21 +762,23 @@ export default function EditProjectPage() {
                     addFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-xl sm:rounded-2xl border-2 border-dashed p-5 sm:p-8 text-center transition-all ${
                     isDraggingOver
-                      ? "border-gray-400 bg-gray-50"
+                      ? "border-zinc-900 bg-zinc-50"
                       : errors.images
-                      ? "border-red-300 bg-red-50/40"
-                      : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                      ? "border-red-400 bg-red-50/20"
+                      : "border-zinc-200 bg-zinc-50/50 hover:border-zinc-400 hover:bg-zinc-50"
                   }`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm">
-                    <ImagePlus className="h-5 w-5 text-gray-400" />
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white shadow-xs border border-zinc-200">
+                    <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700" />
                   </div>
-                  <p className="mt-4 text-sm font-medium text-gray-900">
+                  <p className="mt-2.5 text-xs font-bold text-zinc-900">
                     Trage imagini noi aici sau apasă pentru selecție
                   </p>
-                  <p className="mt-1 text-xs text-gray-400">PNG, JPG sau WEBP</p>
+                  <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">
+                    PNG, JPG, WEBP (Max. {MAX_IMAGE_SIZE_MB}MB per imagine)
+                  </span>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -708,20 +789,20 @@ export default function EditProjectPage() {
                   />
                 </div>
 
-                {errors.images && <p className="mt-2 text-sm text-red-600">{errors.images}</p>}
+                {errors.images && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.images}</p>}
 
                 {images.length > 0 && (
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {images.map((img, i) => (
                       <div
                         key={img.id}
-                        className="group relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-gray-50"
+                        className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl border border-zinc-200 bg-zinc-100"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={img.url} alt="Proiect" className="h-full w-full object-cover" />
                         {i === 0 && (
-                          <span className="absolute left-2 top-2 rounded-md bg-gray-900/80 px-2 py-0.5 text-[10px] font-medium text-white">
-                            Principală
+                          <span className="absolute left-1.5 top-1.5 rounded-full bg-zinc-950 px-2 py-0.5 text-[8px] font-black text-white">
+                            Copertă
                           </span>
                         )}
                         <button
@@ -730,7 +811,7 @@ export default function EditProjectPage() {
                             e.stopPropagation();
                             removeImage(img.id);
                           }}
-                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-700 opacity-0 shadow-sm transition group-hover:opacity-100 hover:bg-white"
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-zinc-700 opacity-0 shadow-xs transition group-hover:opacity-100 hover:bg-white"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -740,66 +821,123 @@ export default function EditProjectPage() {
                 )}
               </div>
 
-              {/* Titlu */}
-              <div>
-                <FieldLabel required htmlFor="project-title">
-                  Titlu proiect
-                </FieldLabel>
-                <input
-                  id="project-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: undefined }));
-                  }}
-                  className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400 ${
-                    errors.title ? "border-red-300" : "border-gray-200"
-                  }`}
-                />
-                {errors.title && <p className="mt-2 text-sm text-red-600">{errors.title}</p>}
-              </div>
+              {/* Titlu & Descriere */}
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
+                <div>
+                  <FieldLabel required htmlFor="project-title">
+                    Titlu Proiect
+                  </FieldLabel>
+                  <input
+                    id="project-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: undefined }));
+                    }}
+                    placeholder="ex: Stație Meteo ESP32"
+                    className={`w-full rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
+                      errors.title ? "border-red-300" : "border-zinc-200"
+                    }`}
+                  />
+                  {errors.title && <p className="mt-1 text-xs text-red-600 font-bold">{errors.title}</p>}
+                </div>
 
-              {/* Descriere */}
-              <div>
-                <FieldLabel required htmlFor="project-description">
-                  Descriere scurtă
-                </FieldLabel>
-                <textarea
-                  id="project-description"
-                  value={description}
-                  maxLength={descriptionMax}
-                  onChange={(e) => {
-                    setDescription(e.target.value);
-                    if (e.target.value.trim()) setErrors((prev) => ({ ...prev, description: undefined }));
-                  }}
-                  rows={3}
-                  className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400 ${
-                    errors.description ? "border-red-300" : "border-gray-200"
-                  }`}
-                />
-                <div className="mt-2 flex items-center justify-between">
-                  {errors.description ? <p className="text-sm text-red-600">{errors.description}</p> : <span />}
-                  <span className="text-xs text-gray-400">
-                    {description.length}/{descriptionMax}
-                  </span>
+                <div>
+                  <FieldLabel required htmlFor="project-description">
+                    Descriere Scurtă
+                  </FieldLabel>
+                  <textarea
+                    id="project-description"
+                    value={description}
+                    maxLength={descriptionMax}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      if (e.target.value.trim())
+                        setErrors((prev) => ({ ...prev, description: undefined }));
+                    }}
+                    rows={2}
+                    placeholder="Scurtă prezentare a funcționalităților..."
+                    className={`w-full resize-none rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
+                      errors.description ? "border-red-300" : "border-zinc-200"
+                    }`}
+                  />
+                  <div className="mt-1 flex items-center justify-between">
+                    {errors.description ? (
+                      <p className="text-xs text-red-600 font-bold">{errors.description}</p>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-[10px] text-zinc-400 font-medium">
+                      {description.length}/{descriptionMax}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* SCHEMA ELECTRONICĂ */}
+              <div className="h-px bg-zinc-100" />
+
+              {/* Categorie & Dificultate */}
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
+                <div>
+                  <FieldLabel icon={Tag}>Categorie</FieldLabel>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategory(category === cat ? null : cat)}
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
+                          category === cat
+                            ? "bg-zinc-950 text-white shadow-xs"
+                            : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                        }`}
+                      >
+                        {category === cat && <Check className="h-3 w-3 text-[#c8f044]" />}
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <FieldLabel icon={Gauge}>Dificultate</FieldLabel>
+                  <div className="flex flex-wrap gap-1.5">
+                    {DIFFICULTIES.map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setDifficulty(difficulty === level ? null : level)}
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
+                          difficulty === level
+                            ? "bg-zinc-950 text-white shadow-xs"
+                            : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                        }`}
+                      >
+                        {difficulty === level && <Check className="h-3 w-3 text-[#c8f044]" />}
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Schemă Electronică */}
               <div>
-                <FieldLabel icon={ImagePlus}>Schemă Electronică / Diagramă</FieldLabel>
-                <p className="mb-3 text-xs text-gray-500">Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).</p>
-                
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
+                <FieldLabel icon={CircuitBoard}>Schemă Electronică / Diagramă</FieldLabel>
+                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                  Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).
+                </p>
+
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => diagramInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:text-gray-900"
+                      className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-100 transition"
                     >
-                      <ImagePlus className="h-4 w-4 text-gray-400" />
-                      Alege Diagramă
+                      <ImagePlus className="h-4 w-4 text-zinc-500" />
+                      Alege Schemă
                     </button>
                     <input
                       ref={diagramInputRef}
@@ -812,17 +950,17 @@ export default function EditProjectPage() {
                       <button
                         type="button"
                         onClick={removeDiagram}
-                        className="text-xs font-medium text-red-600 hover:text-red-500 transition"
+                        className="text-xs font-bold text-red-600 hover:text-red-500 transition"
                       >
                         Elimină schema
                       </button>
                     )}
                   </div>
 
-                  {errors.diagram && <p className="text-sm text-red-600">{errors.diagram}</p>}
+                  {errors.diagram && <p className="text-xs text-red-600 font-bold">{errors.diagram}</p>}
 
                   {diagramPreview && (
-                    <div className="relative max-w-lg aspect-video rounded-xl border border-gray-200 bg-gray-50 overflow-hidden group">
+                    <div className="relative max-w-lg aspect-video rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={diagramPreview} alt="Diagramă" className="h-full w-full object-contain" />
                     </div>
@@ -830,58 +968,69 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              {/* TABEL DATE SPECIFICAȚII */}
+              {/* Tabel Specificații */}
               <div>
-                <FieldLabel icon={Table}>Tabel Date Specificații</FieldLabel>
-                <p className="mb-3 text-xs text-gray-500">Creează un tabel structurat pentru pini, consumuri sau mapări custom.</p>
-                
-                <div className="flex gap-2 mb-4 max-w-md">
+                <FieldLabel icon={Table}>Tabel Specificații Pini / Date Tehnice</FieldLabel>
+
+                <div className="flex flex-col sm:flex-row gap-2 mb-3 max-w-md">
                   <input
                     type="text"
                     value={newColName}
                     onChange={(e) => setNewColName(e.target.value)}
-                    placeholder="Nume coloană nouă (ex: Tensiune, Pin)"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
+                    placeholder="Nume coloană nouă (ex: Pin)"
+                    className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                   />
-                  <button type="button" onClick={addColumn} className="rounded-xl bg-gray-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-gray-800 shrink-0 shadow-sm transition">
+                  <button
+                    type="button"
+                    onClick={addColumn}
+                    className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-bold text-white shrink-0 hover:bg-zinc-800 transition"
+                  >
                     + Coloană
                   </button>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-gray-50">
-                  <table className="w-full border-collapse text-left text-sm">
+                <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50/50">
+                  <table className="w-full text-left text-xs min-w-[300px]">
                     <thead>
-                      <tr className="border-b border-gray-200 bg-gray-100/80">
-                        {tableColumns.map(col => (
-                          <th key={col} className="p-3 font-semibold text-gray-800 min-w-[160px]">
-                            <div className="flex items-center justify-between gap-2">
+                      <tr className="border-b border-zinc-200 bg-zinc-100/80">
+                        {tableColumns.map((col) => (
+                          <th key={col} className="p-2 font-bold text-zinc-800 min-w-[120px]">
+                            <div className="flex items-center justify-between gap-1">
                               <span className="truncate">{col}</span>
-                              <button type="button" onClick={() => removeColumn(col)} className="text-gray-400 hover:text-red-500 transition p-0.5" title="Șterge coloana">
-                                <X className="h-3.5 w-3.5" />
+                              <button
+                                type="button"
+                                onClick={() => removeColumn(col)}
+                                className="text-zinc-400 hover:text-red-500 transition"
+                              >
+                                <X className="h-3 w-3" />
                               </button>
                             </div>
                           </th>
                         ))}
-                        <th className="p-3 w-12 bg-gray-100/50"></th>
+                        <th className="p-2 w-8"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {tableRows.map((row, rowIndex) => (
-                        <tr key={rowIndex} className="border-b border-gray-100 bg-white last:border-0 hover:bg-gray-50/50 transition">
-                          {tableColumns.map(col => (
-                            <td key={col} className="p-2">
+                        <tr key={rowIndex} className="border-b border-zinc-200/60 bg-white last:border-0">
+                          {tableColumns.map((col) => (
+                            <td key={col} className="p-1">
                               <input
                                 type="text"
                                 value={row[col] || ""}
                                 onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
                                 placeholder="Adaugă valoare..."
-                                className="w-full border border-gray-200 rounded-lg bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400/80 shadow-sm outline-none transition focus:border-gray-400 focus:bg-white"
+                                className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none"
                               />
                             </td>
                           ))}
-                          <td className="p-2 text-center">
-                            <button type="button" onClick={() => removeRow(rowIndex)} className="text-gray-400 hover:text-red-500 transition p-1.5 rounded-lg hover:bg-red-50" title="Șterge rândul">
-                              <Trash2 className="h-4 w-4" />
+                          <td className="p-1 text-center">
+                            <button
+                              type="button"
+                              onClick={() => removeRow(rowIndex)}
+                              className="text-zinc-400 hover:text-red-500 transition"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </td>
                         </tr>
@@ -889,52 +1038,60 @@ export default function EditProjectPage() {
                     </tbody>
                   </table>
                 </div>
-                <button type="button" onClick={addRow} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gray-900 underline underline-offset-4 hover:text-gray-600 transition">
-                  + Adaugă rând nou
+                <button
+                  type="button"
+                  onClick={addRow}
+                  className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline"
+                >
+                  + Adaugă rând
                 </button>
               </div>
 
-              {/* ATAȘAMENTE */}
+              {/* Atașamente */}
               <div>
                 <FieldLabel icon={Paperclip}>Atașamente cod complet / Arhivă proiect</FieldLabel>
-                <p className="mb-3 text-xs text-gray-500">Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max. 150MB).</p>
-                
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => attachmentInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:text-gray-900"
-                    >
-                      <Paperclip className="h-4 w-4 text-gray-400" />
-                      Atașează fișiere
-                    </button>
-                    <input
-                      ref={attachmentInputRef}
-                      type="file"
-                      multiple
-                      className="hidden"
-                      onChange={handleAttachmentSelect}
-                    />
-                  </div>
+                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                  Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max. {MAX_FILE_SIZE_MB}MB).
+                </p>
 
-                  {errors.attachments && <p className="text-sm text-red-600">{errors.attachments}</p>}
+                <div className="flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => attachmentInputRef.current?.click()}
+                    className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-50 shadow-xs"
+                  >
+                    <FileCode className="h-4 w-4 text-zinc-500" />
+                    Atașează fișiere
+                  </button>
+                  <input
+                    ref={attachmentInputRef}
+                    type="file"
+                    multiple
+                    className="hidden"
+                    onChange={handleAttachmentSelect}
+                  />
+
+                  {errors.attachments && <p className="text-xs text-red-600 font-bold">{errors.attachments}</p>}
 
                   {attachments.length > 0 && (
-                    <div className="grid grid-cols-1 gap-2 max-w-xl">
-                      {attachments.map(att => (
-                        <div key={att.id} className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 shadow-xs">
+                    <div className="w-full max-w-md divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white p-2">
+                      {attachments.map((att) => (
+                        <div key={att.id} className="flex items-center justify-between gap-2 py-1.5 px-2">
                           <div className="flex items-center gap-2 truncate">
-                            <Paperclip className="h-4 w-4 text-gray-400 shrink-0" />
-                            <span className="text-sm font-medium text-gray-900 truncate">{att.name}</span>
-                            <span className="text-xs text-gray-400">({att.size})</span>
+                            <Paperclip className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                            <span className="text-xs font-bold text-zinc-900 truncate max-w-[180px]">
+                              {att.name}
+                            </span>
+                            <span className="text-[10px] text-zinc-400 font-medium shrink-0">
+                              ({att.size})
+                            </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeAttachment(att.id)}
-                            className="text-gray-400 hover:text-red-500 transition p-1"
+                            className="text-zinc-400 hover:text-red-500 transition shrink-0"
                           >
-                            <X className="h-4 w-4" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       ))}
@@ -943,217 +1100,200 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              <div className="h-px bg-gray-100" />
-              <p className="-mb-4 text-xs font-medium uppercase tracking-wide text-gray-400">
-                Detalii opționale
+              <div className="h-px bg-zinc-100" />
+              <p className="text-xs font-black uppercase tracking-wide text-zinc-400">
+                Componente &amp; Tehnologii
               </p>
 
-              {/* Categorie & Dificultate */}
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              {/* Componente Hardware & Ustensile */}
+              <div className="grid grid-cols-1 gap-6 sm:gap-8 sm:grid-cols-2">
                 <div>
-                  <FieldLabel icon={Tag}>Categorie</FieldLabel>
-                  <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map((cat) => {
-                      const active = category === cat;
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => setCategory(active ? null : cat)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                            active
-                              ? "border-gray-900 bg-gray-900 text-white"
-                              : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                          }`}
-                        >
-                          {active && <Check className="h-3.5 w-3.5" />}
-                          {cat}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <FieldLabel icon={Cpu}>Componente Hardware</FieldLabel>
+                  <ChipListInput
+                    values={electronicComponents}
+                    onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
+                    onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
+                    placeholder="ex: ESP32, Senzor BME280..."
+                  />
                 </div>
 
                 <div>
-                  <FieldLabel icon={Gauge}>Dificultate</FieldLabel>
-                  <div className="flex flex-wrap gap-2">
-                    {DIFFICULTIES.map((level) => {
-                      const active = difficulty === level;
-                      return (
-                        <button
-                          key={level}
-                          type="button"
-                          onClick={() => setDifficulty(active ? null : (level as Difficulty))}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
-                            active
-                              ? "border-gray-900 bg-gray-900 text-white"
-                              : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                          }`}
-                        >
-                          {active && <Check className="h-3.5 w-3.5" />}
-                          {level}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <FieldLabel icon={Wrench}>Ustensile / Materiale</FieldLabel>
+                  <ChipListInput
+                    values={materials}
+                    onAdd={(v) => setMaterials((prev) => [...prev, v])}
+                    onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
+                    placeholder="ex: Breadboard..."
+                  />
                 </div>
               </div>
 
-              {/* Duration */}
-              <div>
-                <FieldLabel icon={Clock} htmlFor="project-duration">
-                  Timp de lucru
-                </FieldLabel>
-                <input
-                  id="project-duration"
-                  type="text"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder="ex: 3 ore, 2 zile"
-                  className="w-full max-w-sm rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
-                />
-              </div>
-
-              {/* Tag Inputs */}
-              <div>
-                <FieldLabel icon={Wrench}>Ustensile și materiale folosite</FieldLabel>
-                <ChipListInput
-                  values={materials}
-                  onAdd={(v) => setMaterials((prev) => [...prev, v])}
-                  onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
-                  placeholder="Apasă enter sau butonul adaugă..."
-                />
-              </div>
-
-              <div>
-                <FieldLabel icon={Cpu}>Componente electronice</FieldLabel>
-                <ChipListInput
-                  values={electronicComponents}
-                  onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
-                  onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
-                  placeholder="ex: ESP32, OLED..."
-                />
-              </div>
-
-              <div>
-                <FieldLabel icon={Wrench}>Unelte</FieldLabel>
-                <ChipListInput
-                  values={tools}
-                  onAdd={(v) => setTools((prev) => [...prev, v])}
-                  onRemove={(i) => setTools((prev) => prev.filter((_, idx) => idx !== i))}
-                  placeholder="ex: letcon, multimetru..."
-                />
-              </div>
-
-              <div>
-                <FieldLabel icon={Languages}>Limbaje</FieldLabel>
-                <ChipListInput
-                  values={languages}
-                  onAdd={(v) => setLanguages((prev) => [...prev, v])}
-                  onRemove={(i) => setLanguages((prev) => prev.filter((_, idx) => idx !== i))}
-                  placeholder="ex: C++, Python..."
-                />
-              </div>
-
-              <div>
-                <FieldLabel icon={Library}>Biblioteci</FieldLabel>
-                <ChipListInput
-                  values={libraries}
-                  onAdd={(v) => setLibraries((prev) => [...prev, v])}
-                  onRemove={(i) => setLibraries((prev) => prev.filter((_, idx) => idx !== i))}
-                  placeholder="ex: WiFi.h..."
-                />
-              </div>
-
-              {/* Linkuri */}
-              <div>
-                <FieldLabel icon={Link2}>Linkuri</FieldLabel>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input
-                    type="url"
-                    value={linkGithub}
-                    onChange={(e) => setLinkGithub(e.target.value)}
-                    placeholder="Link GitHub"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
+              {/* Unelte / Limbaje / Biblioteci */}
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3">
+                <div>
+                  <FieldLabel icon={Wrench}>Unelte Necesare</FieldLabel>
+                  <ChipListInput
+                    values={tools}
+                    onAdd={(v) => setTools((prev) => [...prev, v])}
+                    onRemove={(i) => setTools((prev) => prev.filter((_, idx) => idx !== i))}
+                    placeholder="ex: letcon, multimetru..."
                   />
-                  <input
-                    type="url"
-                    value={linkYoutube}
-                    onChange={(e) => setLinkYoutube(e.target.value)}
-                    placeholder="Link YouTube"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
+                </div>
+
+                <div>
+                  <FieldLabel icon={Languages}>Limbaje de Programare</FieldLabel>
+                  <ChipListInput
+                    values={languages}
+                    onAdd={(v) => setLanguages((prev) => [...prev, v])}
+                    onRemove={(i) => setLanguages((prev) => prev.filter((_, idx) => idx !== i))}
+                    placeholder="ex: C++, Python..."
                   />
-                  <input
-                    type="url"
-                    value={linkWebsite}
-                    onChange={(e) => setLinkWebsite(e.target.value)}
-                    placeholder="Website"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
+                </div>
+
+                <div>
+                  <FieldLabel icon={Library}>Biblioteci &amp; SDK-uri</FieldLabel>
+                  <ChipListInput
+                    values={libraries}
+                    onAdd={(v) => setLibraries((prev) => [...prev, v])}
+                    onRemove={(i) => setLibraries((prev) => prev.filter((_, idx) => idx !== i))}
+                    placeholder="ex: WiFi.h..."
                   />
+                </div>
+              </div>
+
+              {/* Componente cu link de achiziție + preț */}
+              <div>
+                <FieldLabel icon={ShoppingCart}>Unde pot fi cumpărate componentele</FieldLabel>
+                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                  Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine
+                  (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea
+                  da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.
+                </p>
+                <ComponentLinksInput
+                  values={componentLinks}
+                  onAdd={(item) =>
+                    setComponentLinks((prev) => [
+                      ...prev,
+                      { id: `comp-${Date.now()}-${Math.random()}`, ...item },
+                    ])
+                  }
+                  onRemove={(id) => setComponentLinks((prev) => prev.filter((c) => c.id !== id))}
+                />
+              </div>
+
+              {/* Timp & Linkuri */}
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
+                <div>
+                  <FieldLabel icon={Clock}>Timp estimat de execuție</FieldLabel>
                   <input
-                    type="url"
-                    value={linkDocs}
-                    onChange={(e) => setLinkDocs(e.target.value)}
-                    placeholder="Documentație"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
+                    type="text"
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                    placeholder="ex: 2 ore, un weekend"
+                    className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                   />
+                </div>
+
+                <div>
+                  <FieldLabel icon={Link2}>Link-uri Proiect</FieldLabel>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="url"
+                      value={linkGithub}
+                      onChange={(e) => setLinkGithub(e.target.value)}
+                      placeholder="Repository GitHub"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    />
+                    <input
+                      type="url"
+                      value={linkYoutube}
+                      onChange={(e) => setLinkYoutube(e.target.value)}
+                      placeholder="Link Demo YouTube"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    />
+                    <input
+                      type="url"
+                      value={linkWebsite}
+                      onChange={(e) => setLinkWebsite(e.target.value)}
+                      placeholder="Website Proiect (opțional)"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    />
+                    <input
+                      type="url"
+                      value={linkDocs}
+                      onChange={(e) => setLinkDocs(e.target.value)}
+                      placeholder="Documentație (opțional)"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* Cod sursă */}
               <div>
                 <FieldLabel icon={Code2} htmlFor="project-code">
-                  Cod sursă
+                  Cod Sursă (Opțional)
                 </FieldLabel>
                 <textarea
                   id="project-code"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   rows={6}
-                  className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-900 placeholder:text-gray-400/80 outline-none transition focus:border-gray-400"
+                  placeholder="// Lipește secvența principală de cod..."
+                  className="w-full resize-y rounded-xl sm:rounded-2xl border border-zinc-200 bg-zinc-950 p-3 sm:p-4 font-mono text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-zinc-700"
                 />
               </div>
             </div>
 
-            {/* Actions subform */}
-            <div className="mt-10 flex flex-col-reverse items-center gap-3 border-t border-gray-100 pt-8 sm:flex-row sm:justify-end">
-              {errors.submit && <span className="mr-auto text-sm font-medium text-red-600">{errors.submit}</span>}
-              {success && (
-                <span className="mr-auto inline-flex items-center gap-2 text-sm font-medium text-emerald-600">
+            {/* Footer Formular */}
+            <div className="mt-8 sm:mt-10 flex flex-col-reverse items-center gap-2.5 border-t border-zinc-100 pt-6 sm:pt-8 sm:flex-row sm:justify-end">
+              {errors.submit && (
+                <span className="w-full sm:w-auto sm:mr-auto text-xs font-black text-red-600 text-center sm:text-left">
+                  {errors.submit}
+                </span>
+              )}
+              {success && !errors.submit && (
+                <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600">
                   <Check className="h-4 w-4" />
                   Modificările au fost salvate cu succes!
                 </span>
               )}
               <Link
                 href={`/projects/${slug}`}
-                className="w-full text-center rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-900 sm:w-auto"
+                className="w-full text-center rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-black text-zinc-700 hover:bg-zinc-50 transition sm:w-auto"
               >
                 Anulează
               </Link>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-gray-800 hover:shadow-md disabled:opacity-60 sm:w-auto"
+                className="w-full rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-6 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13] disabled:opacity-60 sm:w-auto"
               >
-                {isSubmitting ? "Se salvează..." : "Salvează modificările"}
+                {isSubmitting ? "Se salvează..." : "Salvează Modificările"}
               </button>
             </div>
           </form>
 
-          {/* Zona de Pericol */}
-          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50/50 p-6 sm:p-8">
+          {/* Zona de pericol */}
+          <div className="mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-rose-200 bg-rose-50/50 p-5 sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-red-900">Zonă de pericol</h3>
-                <p className="mt-1 text-sm text-red-600">
-                  Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale vor fi eliminate definitiv.
-                </p>
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 border border-rose-200">
+                  <AlertTriangle className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-rose-900">Zonă de pericol</h3>
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-rose-600">
+                    Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale
+                    vor fi eliminate definitiv.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50 shrink-0"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50 shrink-0"
               >
                 <Trash2 className="h-4 w-4" />
                 {isDeleting ? "Se șterge..." : "Șterge definitiv proiectul"}
@@ -1162,9 +1302,13 @@ export default function EditProjectPage() {
           </div>
         </div>
       </main>
-    </>
+    </div>
   );
 }
+
+// ------------------------------------------------------------------------
+// CHIP INPUT
+// ------------------------------------------------------------------------
 
 function ChipListInput({
   values,
@@ -1187,7 +1331,7 @@ function ChipListInput({
   }
 
   return (
-    <div>
+    <div className="space-y-2">
       <div className="flex gap-2">
         <input
           type="text"
@@ -1200,29 +1344,29 @@ function ChipListInput({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400"
+          className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <button
           type="button"
           onClick={submit}
-          className="shrink-0 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-900"
+          className="shrink-0 rounded-xl sm:rounded-2xl bg-zinc-950 px-3.5 text-xs font-black text-white hover:bg-zinc-800 transition"
         >
           Adaugă
         </button>
       </div>
 
       {values.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 pt-1">
           {values.map((value, index) => (
             <span
               key={`${value}-${index}`}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-3 pr-2 text-sm text-gray-700"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 py-1.5 pl-3 pr-1.5 text-xs font-bold text-zinc-800 leading-snug"
             >
-              {value}
+              <span className="break-words">{value}</span>
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="flex h-4 w-4 items-center justify-center rounded-full text-gray-400 transition hover:text-gray-700"
+                className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-600 hover:bg-zinc-950 hover:text-white transition"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -1233,6 +1377,119 @@ function ChipListInput({
     </div>
   );
 }
+
+// ------------------------------------------------------------------------
+// COMPONENT LINKS INPUT (nume + link achiziție + preț opțional)
+// ------------------------------------------------------------------------
+
+function ComponentLinksInput({
+  values,
+  onAdd,
+  onRemove,
+}: {
+  values: ComponentLink[];
+  onAdd: (item: Omit<ComponentLink, "id">) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const [price, setPrice] = useState("");
+  const [error, setError] = useState("");
+
+  function submit() {
+    const trimmedName = name.trim();
+    const trimmedUrl = url.trim();
+
+    if (!trimmedName) {
+      setError("Numele componentei este obligatoriu.");
+      return;
+    }
+    if (!trimmedUrl) {
+      setError("Link-ul de achiziție este obligatoriu.");
+      return;
+    }
+
+    try {
+      const parsed = new URL(trimmedUrl);
+      if (!parsed.protocol.startsWith("http")) throw new Error();
+    } catch {
+      setError("Link-ul nu este valid (ex: https://magazin.ro/produs).");
+      return;
+    }
+
+    onAdd({ name: trimmedName, url: trimmedUrl, price: price.trim() });
+    setName("");
+    setUrl("");
+    setPrice("");
+    setError("");
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-[1.2fr_1.5fr_0.7fr_auto] gap-2">
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nume componentă (ex: ESP32 DevKit V1)"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <input
+          type="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="Link de unde poate fi cumpărată"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <input
+          type="text"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="Preț (opțional)"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <button
+          type="button"
+          onClick={submit}
+          className="shrink-0 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-black text-white hover:bg-zinc-800 transition"
+        >
+          Adaugă
+        </button>
+      </div>
+
+      {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+
+      {values.length > 0 && (
+        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white overflow-hidden">
+          {values.map((item) => (
+            <div key={item.id} className="flex items-center justify-between gap-2 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-zinc-900">{item.name}</p>
+                <p className="truncate text-[11px] font-medium text-zinc-400">
+                  {item.url}
+                  {item.price && (
+                    <span className="ml-1.5 font-bold text-zinc-600">· {item.price}</span>
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRemove(item.id)}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-950 hover:text-white transition"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------
+// FIELD LABEL
+// ------------------------------------------------------------------------
 
 function FieldLabel({
   children,
@@ -1246,11 +1503,14 @@ function FieldLabel({
   htmlFor?: string;
 }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 flex items-center gap-1.5 text-sm font-medium text-gray-900">
-      {Icon && <Icon className="h-4 w-4 text-gray-400" />}
-      {children}
-      {required && <span className="text-gray-900">*</span>}
-      {!required && <span className="ml-1 text-xs font-normal text-gray-400">(opțional)</span>}
+    <label
+      htmlFor={htmlFor}
+      className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-zinc-950"
+    >
+      {Icon && <Icon className="h-3.5 w-3.5 text-zinc-500 shrink-0" />}
+      <span>{children}</span>
+      {required && <span className="text-red-500">*</span>}
+      {!required && <span className="ml-1 text-[10px] font-bold text-zinc-400">(opțional)</span>}
     </label>
   );
 }

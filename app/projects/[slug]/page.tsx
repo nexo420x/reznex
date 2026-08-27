@@ -31,6 +31,10 @@ import {
   X,
   Maximize2,
   MessageSquare,
+  ExternalLink,
+  ShoppingCart,
+  Globe,
+  FileText,
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -311,6 +315,14 @@ export default function ProjectPage() {
   const languages: string[] = Array.isArray(project?.languages) ? project.languages : [];
   const libraries: string[] = Array.isArray(project?.libraries) ? project.libraries : [];
 
+  const componentLinks: { name: string; url: string; price?: string | null }[] =
+    Array.isArray(project?.component_links) ? project.component_links : [];
+
+  const projectLinks: { github?: string; youtube?: string; website?: string; docs?: string } =
+    project?.links && typeof project.links === "object" ? project.links : {};
+  const hasProjectLinks =
+    !!projectLinks.github || !!projectLinks.youtube || !!projectLinks.website || !!projectLinks.docs;
+
   const galleryImages: string[] = Array.isArray(project?.gallery) ? project.gallery : [];
   const allImages: string[] = project?.image_url
     ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
@@ -521,6 +533,56 @@ export default function ProjectPage() {
                   </span>
                 )}
               </div>
+
+              {/* Link-uri Proiect: GitHub / YouTube / Website / Docs */}
+              {hasProjectLinks && (
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
+                  {projectLinks.github && (
+                    <a
+                      href={projectLinks.github}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-slate-900 hover:text-white hover:border-slate-900"
+                    >
+                     
+                      Repository GitHub
+                    </a>
+                  )}
+                  {projectLinks.youtube && (
+                    <a
+                      href={projectLinks.youtube}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-rose-600 hover:text-white hover:border-rose-600"
+                    >
+                      
+                      Demo YouTube
+                    </a>
+                  )}
+                  {projectLinks.website && (
+                    <a
+                      href={projectLinks.website}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-lime-500 hover:text-slate-950 hover:border-lime-500"
+                    >
+                      <Globe className="h-3.5 w-3.5" />
+                      Website
+                    </a>
+                  )}
+                  {projectLinks.docs && (
+                    <a
+                      href={projectLinks.docs}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-slate-700 hover:text-white hover:border-slate-700"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Documentație
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Descriere */}
@@ -586,6 +648,47 @@ export default function ProjectPage() {
                       <ChipRow items={libraries} icon={Library} />
                     </div>
                   )}
+                </div>
+              </section>
+            )}
+
+            {/* Unde poți cumpăra componentele */}
+            {componentLinks.length > 0 && (
+              <section className="space-y-3 min-w-0">
+                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
+                  <ShoppingCart className="h-4 w-4 text-lime-600" />
+                  Unde poți cumpăra componentele
+                </h2>
+                <div className="grid gap-2.5 sm:grid-cols-2 min-w-0">
+                  {componentLinks.map((item, i) => (
+                    <a
+                      key={i}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm transition-all hover:border-lime-400 hover:shadow-md min-w-0"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lime-700 border border-lime-200/50">
+                          <Cpu className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-slate-900">
+                            {item.name}
+                          </p>
+                          {item.price && (
+                            <p className="text-[11px] font-bold text-lime-700">
+                              {item.price}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-black text-white transition-colors group-hover:bg-lime-500 group-hover:text-slate-950">
+                        <ExternalLink className="h-3 w-3" />
+                        Cumpără
+                      </span>
+                    </a>
+                  ))}
                 </div>
               </section>
             )}

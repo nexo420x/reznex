@@ -31,6 +31,8 @@ import {
   ImageOff,
   Tag,
   FileCode,
+  ExternalLink,
+  ShoppingCart,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -68,6 +70,13 @@ type ProjectLinks = {
   youtube?: string;
   website?: string;
   docs?: string;
+};
+
+type ComponentLink = {
+  id: string;
+  name: string;
+  url: string;
+  price: string;
 };
 
 type FormErrors = {
@@ -677,6 +686,122 @@ function ChipListInput({
 }
 
 // ------------------------------------------------------------------------
+// COMPONENT LINKS INPUT (nume + link achiziție + preț opțional)
+// ------------------------------------------------------------------------
+
+function ComponentLinksInput({
+  values,
+  onAdd,
+  onRemove,
+}: {
+  values: ComponentLink[];
+  onAdd: (item: Omit<ComponentLink, "id">) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const [price, setPrice] = useState("");
+  const [error, setError] = useState("");
+
+  function submit() {
+    const trimmedName = name.trim();
+    const trimmedUrl = url.trim();
+
+    if (!trimmedName) {
+      setError("Numele componentei este obligatoriu.");
+      return;
+    }
+    if (!trimmedUrl) {
+      setError("Link-ul de achiziție este obligatoriu.");
+      return;
+    }
+
+    try {
+      const parsed = new URL(trimmedUrl);
+      if (!parsed.protocol.startsWith("http")) throw new Error();
+    } catch {
+      setError("Link-ul nu este valid (ex: https://magazin.ro/produs).");
+      return;
+    }
+
+    onAdd({ name: trimmedName, url: trimmedUrl, price: price.trim() });
+    setName("");
+    setUrl("");
+    setPrice("");
+    setError("");
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-[1.2fr_1.5fr_0.7fr_auto] gap-2">
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nume componentă (ex: ESP32 DevKit V1)"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <input
+          type="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="Link de unde poate fi cumpărată"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <input
+          type="text"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="Preț (opțional)"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+        />
+        <button
+          type="button"
+          onClick={submit}
+          className="shrink-0 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-black text-white hover:bg-zinc-800 transition"
+        >
+          Adaugă
+        </button>
+      </div>
+
+      {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+
+      {values.length > 0 && (
+        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white overflow-hidden">
+          {values.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-2 px-3 py-2"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-zinc-900">
+                  {item.name}
+                </p>
+                <p className="truncate text-[11px] font-medium text-zinc-400">
+                  {item.url}
+                  {item.price && (
+                    <span className="ml-1.5 font-bold text-zinc-600">
+                      · {item.price}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRemove(item.id)}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-950 hover:text-white transition"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------
 // NEW PROJECT FORM (Optimizat Mobil)
 // ------------------------------------------------------------------------
 
@@ -697,6 +822,7 @@ function NewProjectForm({
   const [category, setCategory] = useState<string | null>(null);
   const [materials, setMaterials] = useState<string[]>([]);
   const [electronicComponents, setElectronicComponents] = useState<string[]>([]);
+  const [componentLinks, setComponentLinks] = useState<ComponentLink[]>([]);
   const [linkGithub, setLinkGithub] = useState("");
   const [linkYoutube, setLinkYoutube] = useState("");
   const [linkWebsite, setLinkWebsite] = useState("");
@@ -988,6 +1114,12 @@ function NewProjectForm({
         rows: tableRows.filter(row => Object.values(row).some(val => val.trim() !== ""))
       };
 
+      const cleanedComponentLinks = componentLinks.map(({ name, url, price }) => ({
+        name,
+        url,
+        price: price || null,
+      }));
+
       const generatedSlug = title
         .toLowerCase()
         .trim()
@@ -1009,6 +1141,7 @@ function NewProjectForm({
         duration: duration.trim() || null,
         materials,
         electronic_components: electronicComponents,
+        component_links: cleanedComponentLinks,
         links,
         code: code.trim() || null,
         diagram_url: diagramUrl,
@@ -1351,6 +1484,30 @@ function NewProjectForm({
           </div>
         </div>
 
+        {/* Componente cu link de achiziție + preț */}
+        <div>
+          <FieldLabel icon={ShoppingCart}>
+            Unde pot fi cumpărate componentele (opțional)
+          </FieldLabel>
+          <p className="mb-2.5 text-xs font-medium text-zinc-500">
+            Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine
+            (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea
+            da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.
+          </p>
+          <ComponentLinksInput
+            values={componentLinks}
+            onAdd={(item) =>
+              setComponentLinks((prev) => [
+                ...prev,
+                { id: `comp-${Date.now()}-${Math.random()}`, ...item },
+              ])
+            }
+            onRemove={(id) =>
+              setComponentLinks((prev) => prev.filter((c) => c.id !== id))
+            }
+          />
+        </div>
+
         {/* Timp & Linkuri */}
         <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
           <div>
@@ -1365,7 +1522,7 @@ function NewProjectForm({
           </div>
 
           <div>
-            <FieldLabel icon={Tag}>Link-uri Proiect</FieldLabel>
+            <FieldLabel icon={ExternalLink}>Link-uri Proiect</FieldLabel>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="url"
@@ -1379,6 +1536,20 @@ function NewProjectForm({
                 value={linkYoutube}
                 onChange={(e) => setLinkYoutube(e.target.value)}
                 placeholder="Link Demo YouTube"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
+              />
+              <input
+                type="url"
+                value={linkWebsite}
+                onChange={(e) => setLinkWebsite(e.target.value)}
+                placeholder="Website Proiect (opțional)"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
+              />
+              <input
+                type="url"
+                value={linkDocs}
+                onChange={(e) => setLinkDocs(e.target.value)}
+                placeholder="Documentație (opțional)"
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
               />
             </div>
