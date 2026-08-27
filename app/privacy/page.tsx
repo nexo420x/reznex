@@ -3,7 +3,7 @@
 /**
  * app/confidentialitate/page.tsx
  * ─────────────────────────────────────────────────────────────────────────
- * Reznex — Politica de Confidențialitate (Privacy Policy - Conform GDPR).
+ * Reznex — Politica de Confidențialitate (Privacy Policy - Conform GDPR, ePrivacy & NIS2).
  * Versiune extinsă, granulară și ultra-specifică pentru comunitatea tech & AI.
  * Administrator: Persoană Fizică (Proiect Non-Comercial / Educațional).
  * ─────────────────────────────────────────────────────────────────────────
@@ -11,6 +11,7 @@
 
 import React from "react";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
 import Link from "next/link";
 import { 
   ShieldCheck, 
@@ -27,17 +28,18 @@ import {
   Trash2,
   ExternalLink,
   Radio,
-  MapPin
+  MapPin,
+  Cpu
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "22 August 2026";
+  const dataActualizare = "27 August 2026";
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
+    <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 flex flex-col justify-between">
       <Navbar />
 
-      <main className="relative overflow-hidden">
+      <main className="relative overflow-hidden pb-24 sm:pb-32">
         {/* HERO HEADER - STILIZAT IDENTIC CU PAGINA DE TERMENI */}
         <section className="px-6 pt-20 pb-12 text-center lg:px-8 bg-gradient-to-b from-gray-50/50 to-white border-b border-gray-100">
           <div className="mx-auto max-w-[900px]">
@@ -62,13 +64,13 @@ export default function PrivacyPolicyPage() {
         {/* CONȚINUT DOCUMENT EXPANDAT */}
         <div className="mx-auto max-w-[780px] px-6 mt-16 text-sm text-gray-600 leading-relaxed space-y-10">
           
-          {/* NOTĂ DE CONFORMITATE GDPR */}
+          {/* NOTĂ DE CONFORMITATE GDPR & DIRECTIVE UE */}
           <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/20 text-emerald-950 text-xs leading-relaxed space-y-1">
             <p className="font-bold uppercase tracking-wider text-emerald-900">
-              NOTĂ DE CONFORMITATE GDPR & STATUT JURIDIC:
+              NOTĂ DE CONFORMITATE GDPR, ePRIVACY & STATUT JURIDIC:
             </p>
             <p>
-              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 al Parlamentului European și al Consiliului (GDPR). Chiar dacă Reznex este un proiect independent, non-comercial, administrat de o persoană fizică în scop didactic și hobbyist, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
+              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 (GDPR), Directiva 2002/58/CE (Directiva ePrivacy) și directivele europene privind securitatea rețelelor. Chiar dacă Reznex este un proiect independent, non-comercial, administrat de o persoană fizică în scop didactic și hobbyist, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
             </p>
           </div>
 
@@ -141,6 +143,9 @@ export default function PrivacyPolicyPage() {
               <li>
                 <strong>Interesul legitim al administratorului (Art. 6 alin. 1 lit. f):</strong> Pentru a menține securitatea cibernetică a infrastructurii, a bloca IP-urile malițioase, a preveni frauda electronică și a garanta funcționarea optimă a platformei.
               </li>
+              <li>
+                <strong>Obligații legale de securitate (Art. 6 alin. 1 lit. c):</strong> Stocarea log-urilor de acces necesare pentru asigurarea securității cibernetice a infrastructurii.
+              </li>
             </ul>
           </section>
 
@@ -148,7 +153,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Server className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>4. Locația Stocării și Destinatarii Terți ai Datelor</span>
+              <span>4. Locația Stocării, Transferuri Internaționale și Destinatarii Terți</span>
             </h2>
             <p>
               Reznex nu deține servere fizice proprii. Infrastructura noastră este modernă, cloud-native, apelând la furnizori de top mondial. Datele pot fi stocate sau procesate prin intermediul:
@@ -165,7 +170,7 @@ export default function PrivacyPolicyPage() {
               </li>
             </ul>
             <p>
-              Acești furnizori au servere localizate în Uniunea Europeană sau sunt aliniați la acordurile internaționale privind protecția datelor (EU-US Data Privacy Framework), garantând criptare completă la nivel de transport (SSL/TLS).
+              <strong>Transferul de Date în afara SEE:</strong> Furnizorii menționați pot procesa date în SUA în baza acordului internațional <em>EU-U.S. Data Privacy Framework</em> sau prin Clauze Contractuale Standard (SCCs) aprobate de Comisia Europeană, garantând criptare completă la nivel de transport (SSL/TLS).
             </p>
             <p className="text-gray-900 font-medium">
               <strong>Clauza de non-înstrăinare:</strong> Nicio dată colectată (e-mail, nume sau adrese IP) NU va fi vândută, închiriată, partajată sau distribuită către companii de marketing, brokeri de date sau alte entități terțe în scopuri comerciale.
@@ -205,7 +210,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Cookie className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>6. Politica de Fișiere Cookie și Tehnologii de Stocare</span>
+              <span>6. Politica de Fișiere Cookie și Tehnologii de Stocare (Conform ePrivacy)</span>
             </h2>
             <p>
               Reznex folosește fișiere cookie și tehnologii de stocare locală (LocalStorage) strict funcționale (esențiale) pentru operarea site-ului:
@@ -222,8 +227,19 @@ export default function PrivacyPolicyPage() {
           {/* CAPITOLUL 7 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Cpu className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>7. Excluderea Deciziilor Automatizate și Profilării (Art. 22 GDPR)</span>
+            </h2>
+            <p>
+              Reznex <strong>nu utilizează procese de decizie automatizată și nu efectuează profilarea utilizatorilor</strong> în baza datelor colectate. Modulele bazate pe AI au un rol exclusiv asistiv/educațional și nu generează decizii automate care să producă efecte juridice sau să vă afecteze în mod similar într-o măsură semnificativă.
+            </p>
+          </section>
+
+          {/* CAPITOLUL 8 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Lock className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>7. Perioada de Retenție a Datelor</span>
+              <span>8. Perioada de Retenție a Datelor</span>
             </h2>
             <p>
               Păstrăm datele cu caracter personal doar atât timp cât este strict necesar pentru îndeplinirea scopurilor descrise:
@@ -235,11 +251,11 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 8 */}
+          {/* CAPITOLUL 9 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Globe className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>8. Autoritatea de Supraveghere Competență</span>
+              <span>9. Autoritatea de Supraveghere Competență</span>
             </h2>
             <p>
               Dacă apreciați că prelucrarea datelor dumneavoastră cu caracter personal încalcă dispozițiile Regulamentului GDPR, aveți dreptul legal de a depune o plângere oficială la autoritatea națională de supraveghere:
@@ -253,11 +269,11 @@ export default function PrivacyPolicyPage() {
             </div>
           </section>
 
-          {/* CAPITOLUL 9 */}
+          {/* CAPITOLUL 10 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>9. Procedura de Exercitare a Drepturilor și Solicitări GDPR</span>
+              <span>10. Procedura de Exercitare a Drepturilor și Solicitări GDPR</span>
             </h2>
             <p>
               Pentru exercitarea oricărui drept menționat (acces, modificare, ștergere cont sau blocare date), îl puteți contacta direct pe administrator. Toate cererile legate de datele personale sunt procesate gratuit, în termen de maximum 30 de zile.
@@ -273,7 +289,7 @@ export default function PrivacyPolicyPage() {
                   href="/contact" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>Formular Contact /contact</span>
+                  <span>Formular Contact</span>
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
@@ -287,11 +303,11 @@ export default function PrivacyPolicyPage() {
             </div>
           </section>
 
-          {/* CAPITOLUL 10 */}
+          {/* CAPITOLUL 11 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Radio className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>10. Specificații Privind Secțiunea Radio, Radioamatorism și Examen ANCOM</span>
+              <span>11. Specificații Privind Secțiunea Radio, Radioamatorism și Examen ANCOM</span>
             </h2>
             <p>
               Secțiunea dedicată undelor radio, simulărilor de examene, grilelor de verificare și calculatoarelor RF oferă resurse pur educaționale, informative și de studiu individual.
@@ -328,11 +344,11 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 11 */}
+          {/* CAPITOLUL 12 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <MapPin className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>11. Harta Repetoarelor Radio, Sursa Datelor și Declinarea de Răspundere</span>
+              <span>12. Harta Repetoarelor Radio, Sursa Datelor și Declinarea de Răspundere</span>
             </h2>
             <p>
               Sistemul interactiv de afișare și filtrare a repetoarelor radio (VHF, UHF, DMR, C4FM, Tetra) integrat în platforma Reznex este un modul pur informativ, creat pentru facilitarea și sprijinirea traficului radio de amator din România.
@@ -370,22 +386,23 @@ export default function PrivacyPolicyPage() {
               </ul>
             </div>
           </section>
-          {/* CAPITOLUL 12 */}
+
+          {/* CAPITOLUL 13 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <ShieldCheck className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>12. Protecția Minorilor și Vârsta Minimă</span>
+              <span>13. Protecția Minorilor și Vârsta Minimă</span>
             </h2>
             <p>
               Platforma Reznex este destinată utilizării de către persoane cu vârsta de cel puțin 16 ani (sau vârsta minimă legală pentru exprimarea consimțământului privind serviciile societății informaționale în statul membru UE de reședință). Nu colectăm cu bună știință date cu caracter personal de la minori sub 16 ani fără acordul tutorelui legal. În cazul în care descoperim că au fost colectate astfel de date, le vom șterge de îndată.
             </p>
           </section>
 
-          {/* CAPITOLUL 13 */}
+          {/* CAPITOLUL 14 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>13. Modificări ale Politicii de Confidențialitate</span>
+              <span>14. Modificări ale Politicii de Confidențialitate</span>
             </h2>
             <p>
               Ne rezervăm dreptul de a actualiza sau modifica prezenta Politică de Confidențialitate pentru a reflecta schimbările legislative sau extinderea funcționalităților Reznex. Orice modificare va fi publicată pe această pagină, actualizând data de la începutul documentului. Continuarea utilizării platformei reprezintă acceptul dumneavoastră implicit față de versiunea revizuită.
@@ -394,6 +411,9 @@ export default function PrivacyPolicyPage() {
 
         </div>
       </main>
+
+      {/* FOOTER ADAUGAT CORECU SI DISTANȚAT */}
+      <Footer />
     </div>
   );
 }

@@ -1717,7 +1717,7 @@ export default function PortfolioPDF({
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
             <Text style={styles.disclaimerStrong}>3. PROTECȚIA SEMNĂTURII ȘI INTERDICȚIA DE REUTILIZARE:</Text>{" "}
             <Text style={styles.disclaimerStrong}>
-              Reprezentarea grafică a semnăturii (Petru Hârjăbă) este incorporată exclusiv pentru contextul și scopul prezentului document.
+              Reprezentarea grafică a semnăturii (Petru Hârjabă) este incorporată exclusiv pentru contextul și scopul prezentului document.
             </Text>{" "}
             Extragerea, copierea, vectorizarea sau reutilizarea acestei imagini grafice pe contracte, oferte, certificate, comunicări comerciale sau orice alte înscrisuri este <Text style={styles.disclaimerStrong}>fără valoare juridică, neautorizată și nulă de drept</Text>. Utilizarea neautorizată a imaginii semnăturii sau a elementelor de identificare ale emitentului constituie fals în înscrisuri sub semnătură privată (Art. 322 Cod Penal) sau uz de fals (Art. 323 Cod Penal) și va fi sancționată conform legii.
           </Text>

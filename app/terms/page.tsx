@@ -11,6 +11,7 @@
 
 import React from "react";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
 import Link from "next/link";
 import { 
   Shield, 
@@ -36,7 +37,7 @@ import {
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "20 August 2026";
+  const dataActualizare = "27 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -85,7 +86,7 @@ export default function TermsPage() {
               <span>1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale</span>
             </h2>
             <p>
-              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
+              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>reznex.contact@gmail.com</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
             </p>
             <p>
               <strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere obligatorii și nu se rulează campanii publicitare plătite de terți.
@@ -127,7 +128,7 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 3 - SERVICII AI */}
+         {/* CAPITOLUL 3 - SERVICII AI */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Bot className="h-4 w-4 text-gray-800 shrink-0" />
@@ -136,6 +137,16 @@ export default function TermsPage() {
             <p>
               Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.
             </p>
+            
+            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1">
+              <p className="font-bold">
+                Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):
+              </p>
+              <p>
+                Utilizatorii sunt informați în mod expres că interacțiunile din cadrul secțiunilor de chat, asistență tehnică sau generare de cod sunt intermediate direct și exclusiv de către un sistem generativ automatizat (Inteligență Artificială) și nu constituie un dialog cu o persoană umană.
+              </p>
+            </div>
+
             <p>
               <strong>Clauze de utilizare și exonerare a sistemului AI:</strong>
             </p>
@@ -168,7 +179,7 @@ export default function TermsPage() {
               <strong>Responsabilitatea Credențialelor:</strong> Sunteți direct și unic responsabil pentru menținerea confidențialității parolei de acces și a numelui de utilizator. Orice activitate electronică desfășurată de pe contul dumneavoastră este considerată ca aparținându-vă în mod direct. Dacă suspectați că securitatea contului a fost compromisă, aveți obligația de a schimba credențialele imediat.
             </p>
             <p>
-              <strong>Infrastructura Tehnică a Datelor:</strong> Site-ul utilizează servicii terțe pentru găzduire, stocarea datelor și autentificare (cum ar fi Vercel, Supabase, Firebase sau alte servicii cloud localizate în Uniunea Europeană). Administratorul nu poate fi tras la răspundere pentru breșe de securitate globale ale acestor furnizori de infrastructură, atacuri informatice de amploare (data breaches) sau perioade de nefuncționare tehnică (downtime).
+              <strong>Infrastructura Tehnică și Serviciile Terțe:</strong> Site-ul utilizează servicii terțe pentru găzduire, stocarea datelor, securitate WAF și autentificare (cum ar fi Vercel, Supabase, Cloudflare sau alte servicii cloud localizate în Uniunea Europeană). Administratorul nu garantează o disponibilitate tehnică continuă (uptime 100%) și nu poate fi tras la răspundere pentru întreruperi, suspendări automate ale resurselor terțe, breșe de securitate globale ale furnizorilor de infrastructură (data breaches) sau atacuri cibernetice de amploare.
             </p>
           </section>
 
@@ -209,12 +220,30 @@ export default function TermsPage() {
               Cererile de ștergere sunt procesate manual în cel mai scurt timp posibil (de regulă în maxim 48-72 de ore de la confirmarea identității).
             </p>
           </section>
+          {/* CAPITOLUL 5.1 - NOU: COOKIE-URI ȘI STOCARE LOCALĂ */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Database className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>5.1. Stocarea Locală și Tehnologiile Conexe (Directivele ePrivacy)</span>
+            </h2>
+            <p>
+              Platforma Reznex utilizează mecanisme de stocare tehnică locală (cum ar fi Local Storage, Session Storage și cookie-uri strict necesare) destinate exclusiv funcționării tehnice corecte a interfeței web.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-600">
+              <li>
+                <strong>Scop exclusiv tehnic:</strong> Aceste date sunt utilizate pentru menținerea sesiunii autentificate, salvarea preferințelor vizuale de interfață (ex. tema) și reținerea stării temporare a formularelor sau instrumentelor folosite.
+              </li>
+              <li>
+                <strong>Absența Urmăririi Comerciale:</strong> Platforma NU utilizează cookie-uri de profilare comportamentală, cookie-uri analitice de la rețele terțe de publicitate și nu vinde/partajează datele de navigare către brokeri de date.
+              </li>
+            </ul>
+          </section>
 
           {/* CAPITOLUL 6 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <MessageSquare className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>6. Reguli de Conduită Specifice și Conținutul Generat de Utilizatori</span>
+              <span>6. Reguli de Conduită Specifice, Conținut Generat și Raportare (DSA)</span>
             </h2>
             <p>
               Interacțiunea în secțiunile de comentarii, forumuri sau grupuri de chat trebuie să păstreze un standard academic, civilizat și exclusiv tehnic. Sunt strict interzise și vor fi eliminate de urgență:
@@ -225,6 +254,15 @@ export default function TermsPage() {
               <li><strong>Piratarea și Propagarea de Materiale Ilegale:</strong> Distribuirea de crack-uri pentru software-uri CAD de proiectare, scheme industriale licențiate sau link-uri spre torrente cu materiale protejate de drepturi de autor.</li>
               <li><strong>Spam și Activitate Comercială Ascunsă:</strong> Postarea repetată de link-uri de afiliere, promovarea magazinelor proprii de componente, servicii de asamblare PCB comerciale sau mesaje generate automat prin boți.</li>
             </ul>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700 space-y-1 mt-2">
+              <p className="font-bold text-gray-900">
+                Mecanism de Notificare și Acțiune (Conform Regulamentului UE 2022/2065 - DSA):
+              </p>
+              <p>
+                Dacă identificați pe platformă conținut ilegal, defăimător, neautorizat sau care încalcă drepturile de autor, aveți posibilitatea de a trimite o notificare motivată la adresa <code>reznex.contact@gmail.com</code>. Administratorul va analiza sesizarea în cel mai scurt timp posibil și va dispune eliminarea sau blocarea accesului la conținutul vizat în cazul în care cererea este fondată.
+              </p>
+            </div>
           </section>
 
           {/* CAPITOLUL 7 */}
@@ -463,11 +501,52 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 15 */}
+          {/* CAPITOLUL 16 - NOU: COSTURI COMPONENTE, PREȚURI ORIENTATIVE ȘI LINK-URI DE ACHIZIȚIE */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <Briefcase className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>16. Lista Componentelor, Prețurile Estimative și Proveniența Materialelor (UGC)</span>
+            </h2>
+            <p>
+              În cadrul publicării sau editării proiectelor tehnice, utilizatorii au posibilitatea opțională de a specifica lista componentelor hardware utilizate, furnizorul/magazinul de unde au fost achiziționate, precum și costul/prețul aferent acestora.
+            </p>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
+                [EXONERARE PRIVIND PREȚURILE ȘI DISPONIBILITATEA COMPONENTELOR]:
+              </span>
+              <p>
+                TOATE PREȚURILE, COSTURILE TOTALIZATE SAU INFORMAȚIILE DESPRE FURNIZORI AFISATE ÎN CADRUL PROIECTELOR AU CARACTER STRICT ORIENTATIV, ESTIMATIV ȘI INFORMATIV.
+              </p>
+              <p>
+                PREȚUL AFIȘAT REFLECTĂ EXCLUSIV SUMA SPECIFICATĂ DE AUTOR LA MOMENTUL REDACTĂRII SAU ULTIMEI EDITĂRI A PROIECTULUI. ADMINISTRATORUL REZNEX NU GARANTEAZĂ CĂ ACELE PREȚURI MAI SUNT DE ACTUALITATE, EXACTE SAU DISPONIBILE ÎN MAGAZINELE RESPECTIVE.
+              </p>
+            </div>
+
+            <p>
+              Utilizarea și interpretarea datelor despre componente sunt supuse următoarelor reguli:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Absența Ofertei Comerciale:</strong> Afișarea titlului unei componente, a prețului și a magazinului de achiziție NU constituie o ofertă comercială fermă, o listă oficială de prețuri sau o promisiune de vânzare din partea Reznex ori a autorului proiectului. Reznex nu vinde și nu intermediază vânzarea de componente hardware.
+              </li>
+              <li>
+                <strong>Fluctuațiile de Piață:</strong> Prețurile componentelor electronice (microcontrolere, senzori, PCB-uri etc.) fluctuează constant în funcție de stocuri, curs valutar, taxe vamale, modificări ale furnizorilor terți sau promoții temporare.
+              </li>
+              <li>
+                <strong>Răspunderea pentru Conținutul Generat de Utilizatori (UGC):</strong> Datele referitoare la prețuri și magazine sunt introduse direct de către utilizatorii platformei. Administratorul Reznex nu verifică manual bonurile, facturile sau exactitatea cifrelor introduse de membri și este total exonerat de orice răspundere pentru erori de dactilografiere, prețuri eronate sau reclame mascate introduse de terți.
+              </li>
+              <li>
+                <strong>Lipsa Afilierii Directe:</strong> Menționarea numelui unui magazin sau furnizor de componente de către un utilizator nu implică existența unui parteneriat comercial, sponsorship sau legătură de afiliere contractuală între Reznex și magazinul respectiv, cu excepția cazului în care acest lucru este marcat în mod expres.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 17 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>15. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>17. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
@@ -483,7 +562,7 @@ export default function TermsPage() {
                   href="/contact" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>Formular Contact /contact</span>
+                  <span>Formular Contact</span>
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
@@ -498,7 +577,10 @@ export default function TermsPage() {
           </section>
 
         </div>
-      </main>
+     </main>
+
+      {/* FOOTER */}
+      <Footer /> 
     </div>
   );
 }

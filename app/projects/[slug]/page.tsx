@@ -1,5 +1,8 @@
 "use client";
 
+import { useRef, useCallback } from "react";
+import QuickPinchZoom, { make3dTransformValue } from "react-quick-pinch-zoom";
+import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
@@ -223,7 +226,219 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
     </div>
   );
 }
+function FullScreenViewer({
+  images,
+  activeImage,
+  setActiveImage,
+  onClose,
+}: {
+  images: string[];
+  activeImage: number;
+  setActiveImage: (idx: number) => void;
+  onClose: () => void;
+}) {
+  const [zoomScale, setZoomScale] = useState(1);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
 
+  // Resetare poziție și zoom
+  const resetZoom = () => {
+    setZoomScale(1);
+    setPosition({ x: 0, y: 0 });
+  };
+
+  const handleZoomChange = (newScale: number) => {
+    const clampedScale = Math.min(Math.max(newScale, 1), 5);
+    setZoomScale(clampedScale);
+    if (clampedScale === 1) {
+      setPosition({ x: 0, y: 0 });
+    }
+  };
+
+  // Zoom lin din rotiță fără a mări pagina
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault(); // Oprește zoom-ul nativ al browserului pe pagină
+      
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setZoomScale((prevScale) => {
+        const newScale = Math.min(Math.max(prevScale + delta, 1), 5);
+        if (newScale === 1) {
+          setPosition({ x: 0, y: 0 });
+        }
+        return newScale;
+      });
+    };
+
+    // { passive: false } este esențial pentru ca e.preventDefault() să funcționeze
+    container.addEventListener("wheel", handleWheel, { passive: false });
+
+    return () => {
+      container.removeEventListener("wheel", handleWheel);
+    };
+  }, []);
+
+  // Logica de Drag / Pan
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (zoomScale <= 1) return;
+    setIsDragging(true);
+    dragStartRef.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging || zoomScale <= 1) return;
+    setPosition({
+      x: e.clientX - dragStartRef.current.x,
+      y: e.clientY - dragStartRef.current.y,
+    });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    setIsDragging(false);
+    try {
+      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignoră
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col bg-slate-100/95 backdrop-blur-md touch-none select-none">
+      {/* Header controale */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200 text-slate-800 z-10 shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-bold text-slate-700">
+            Imaginea {activeImage + 1} din {images.length}
+          </span>
+          <span className="hidden sm:inline-block h-3.5 w-px bg-slate-300" />
+          <span className="hidden sm:inline-block text-[11px] font-medium text-slate-500">
+            Scroll rotiță / Slider pentru Zoom &bull; Trage imaginea pentru mișcare
+          </span>
+        </div>
+
+        {/* Control Zoom (Slider) */}
+        <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-2xl border border-slate-200 shadow-inner">
+          <button
+            type="button"
+            onClick={() => handleZoomChange(zoomScale - 0.5)}
+            className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
+            title="Micșorează"
+          >
+            -
+          </button>
+
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="0.05"
+            value={zoomScale}
+            onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
+            className="w-28 sm:w-40 h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-slate-800"
+          />
+
+          <button
+            type="button"
+            onClick={() => handleZoomChange(zoomScale + 0.5)}
+            className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
+            title="Mărește"
+          >
+            +
+          </button>
+
+          <span className="text-[10px] font-mono font-bold text-slate-500 min-w-[36px] text-right">
+            {Math.round(zoomScale * 100)}%
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Reset */}
+          <button
+            type="button"
+            onClick={resetZoom}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-sm"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+            <span className="hidden sm:inline">Resetare</span>
+          </button>
+
+          {/* Închide */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shadow-md"
+          >
+            <X className="h-4 w-4" />
+            <span>Închide</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Zona Vizuală (Catch-Zone pentru Wheel & Pan) */}
+      <div 
+        ref={containerRef}
+        className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center p-2 sm:p-6"
+      >
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          style={{
+            transform: `translate3d(${position.x}px, ${position.y}px, 0px) scale(${zoomScale})`,
+            transition: isDragging ? "none" : "transform 0.1s ease-out",
+          }}
+          className={`flex items-center justify-center max-h-[82vh] max-w-[95vw] will-change-transform ${
+            zoomScale > 1
+              ? isDragging
+                ? "cursor-grabbing"
+                : "cursor-grab"
+              : "cursor-default"
+          }`}
+        >
+          <img
+            src={images[activeImage]}
+            alt={`Mărit ${activeImage + 1}`}
+            draggable={false}
+            className="max-h-[82vh] max-w-[95vw] object-contain rounded-xl shadow-xl pointer-events-none"
+          />
+        </div>
+      </div>
+
+      {/* Miniaturi */}
+      {images.length > 1 && (
+        <div className="flex justify-center gap-2 px-4 py-3 bg-white/90 backdrop-blur-md border-t border-slate-200 overflow-x-auto z-10 shadow-sm">
+          {images.map((img, i) => (
+            <button
+              key={img + i}
+              type="button"
+              onClick={() => {
+                resetZoom();
+                setActiveImage(i);
+              }}
+              className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                i === activeImage
+                  ? "border-lime-500 scale-105 shadow-sm"
+                  : "border-slate-200 opacity-60 hover:opacity-100"
+              }`}
+            >
+              <img src={img} alt={`Thumb ${i}`} className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 export default function ProjectPage() {
   const params = useParams<{ slug: string }>();
 
@@ -966,20 +1181,14 @@ export default function ProjectPage() {
         )}
       </main>
 
-      {/* Lightbox Modal */}
-      {lightboxOpen && allImages.length > 0 && (
-        <div
-          onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={allImages[activeImage]}
-            alt="Imagine mărită"
-            className="max-h-[90vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
-          />
-        </div>
-      )}
+     {lightboxOpen && allImages.length > 0 && (
+  <FullScreenViewer
+    images={allImages}
+    activeImage={activeImage}
+    setActiveImage={setActiveImage}
+    onClose={() => setLightboxOpen(false)}
+  />
+)}
 
       <Footer />
     </div>
