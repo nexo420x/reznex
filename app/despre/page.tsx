@@ -129,6 +129,70 @@ function ScatteredGlassBadge({
 }
 
 // ─── Componenta Principală ────────────────────────────────────────────────
+// Componentă izolată pentru a preveni erori de hidratare în "use client"
+function StructuredData() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Petru Hârjabă",
+    "birthDate": "2009-10-17",
+    "gender": "Male",
+    "nationality": {
+      "@type": "Country",
+      "name": "România"
+    },
+    "birthPlace": {
+      "@type": "Place",
+      "name": "Bârlad, România"
+    },
+    "jobTitle": "Independent Full-Stack Software & Hardware Engineer",
+    "description": "Founder of Reznex and Tellnex. Independent developer specializing in Next.js, React, ESP32 microcontrollers, and conversational AI product engineering.",
+    "url": "https://reznex.ro",
+    "sameAs": [
+      "https://linkedin.com",
+      "https://reznex.ro",
+      "https://reznex.ro",
+      "https://playtech.ro",
+      "https://ziare.com",
+      "https://bacau.net"
+    ],
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "email": "reznex.contact@gmail.com",
+        "contactType": "technical support",
+        "availableLanguage": ["Romanian", "English"]
+      },
+      {
+        "@type": "ContactPoint",
+        "email": "tellnex.contact@gmail.com",
+        "contactType": "product inquiries",
+        "availableLanguage": ["Romanian", "English"]
+      }
+    ],
+    "brand": [
+      {
+        "@type": "Brand",
+        "name": "Reznex",
+        "url": "https://reznex.ro",
+        "description": "Full-scale engineering platform and open-source community for Romanian makers and radio amateurs featuring 50+ technical pages."
+      },
+      {
+        "@type": "Brand",
+        "name": "Tellnex",
+        "url": "https://tellnex.site",
+        "description": "Context-aware conversational Artificial Intelligence platform built from scratch."
+      }
+    ]
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
 
 export default function AboutPage() {
   const VALUES = [
@@ -140,12 +204,16 @@ export default function AboutPage() {
     { Icon: Compass, title: "Simplitate", desc: "Fără complexitate inutilă în calea creației." },
   ];
 
-  return (
+     return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
       <ReznexBackgroundLogo />
+      
+      {/* INJECTARE DATE STRUCTURATE PENTRU ROBOȚII GOOGLE ȘI AI */}
+      <StructuredData />
+      
       <Navbar />
-
       <main className="relative z-10 pt-32 pb-24 px-4 sm:px-6">
+
         <div className="max-w-5xl mx-auto">
           
           {/* HERO SECTION */}
