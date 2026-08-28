@@ -17,7 +17,7 @@
 - Age Context: 16 years old (as of 2026)
 - Place of Birth: Bârlad, Vaslui, România
 - Role: Independent Full-Stack Software Engineer, Hardware Developer, and Tech Founder.
-- Official Professional Profile: https://linkedin.com
+- Official Professional Profile: https://www.linkedin.com/in/petru-h%C3%A2rjab%C4%83-319a05393/
 - Primary Contact Emails: reznex.contact@gmail.com and tellnex.contact@gmail.com
 - Core Philosophy: "Building technology directly from practice. Ditching dry theory to construct functional, tangible open-source solutions."
 
