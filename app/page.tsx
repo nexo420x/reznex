@@ -22,6 +22,9 @@ import {
   ExternalLink,
   Award,
   Download,
+  ShieldAlert,
+  Lock,
+  Terminal,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -535,6 +538,97 @@ function FeaturesSection() {
   );
 }
 
+// ─── Cybersecurity Section ──────────────────────────────────────────────────
+
+function CybersecuritySection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={premiumScrollReveal}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-4xl mx-auto relative">
+        {/* Pastile Plutitoare dedicate Secțiunii Cybersecurity */}
+        <ScatteredGlassBadge
+          variant="dark"
+          className="-top-6 -left-3 sm:-left-7"
+          rotateDeg={-5}
+          delay={0.15}
+          floatDuration={4.6}
+        >
+          <ShieldAlert size={16} className="text-[#facc15]" /> Offensive & Defensive
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          variant="yellow"
+          className="-top-6 -right-3 sm:-right-7"
+          rotateDeg={6}
+          delay={0.3}
+          floatDuration={5.1}
+        >
+          <>
+            <Lock size={16} /> 100% Practic
+          </>
+        </ScatteredGlassBadge>
+
+        <motion.div
+          whileHover={{ y: -6, scale: 1.005 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b] border border-zinc-800 text-white shadow-2xl relative overflow-hidden text-left"
+        >
+          {/* Ambient Glows */}
+          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#facc15]/10 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/10 blur-[100px] rounded-full pointer-events-none" />
+
+          <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center">
+            <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black/90 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
+              <Terminal size={13} className="text-[#facc15]" />
+              Securitate Cibernetică Explicată
+            </span>
+
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight">
+              Reznex integrează acum și Cybersecurity.
+            </h2>
+
+            <p className="text-zinc-400 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+              De la vulnerabilități Wi-Fi cu ESP32 și atacuri MITM, până la protocoale radio și fortificarea rețelelor. Explicate simplu, pe românește.
+            </p>
+
+            {/* Mic grid demonstrativ cu beneficii cheie */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full mb-8 text-left">
+              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
+                <span className="text-xs font-black text-[#facc15] block mb-0.5">Fundamente Rețele</span>
+                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">DNS, IP, HTTPS și vulnerabilități.</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
+                <span className="text-xs font-black text-[#facc15] block mb-0.5">Hardware Hacking</span>
+                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">ESP32 Deauth, BadUSB & RF.</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
+                <span className="text-xs font-black text-[#facc15] block mb-0.5">Ghiduri Defensive</span>
+                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">Cum îți protejezi rețeaua proprie.</p>
+              </div>
+            </div>
+
+            <Link
+              href="/cybersecurity"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95 group"
+            >
+              <ShieldAlert size={18} />
+              <span>Accesează Hub-ul de Cybersecurity</span>
+              <ArrowRight size={16} className="stroke-[3] group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </motion.section>
+  );
+}
+
 // ─── Main App Component ───────────────────────────────────────────────────
 
 export default function App() {
@@ -548,6 +642,7 @@ export default function App() {
       <main className="relative z-10 overflow-hidden">
         <Hero />
         <PortfolioSection />
+        <CybersecuritySection /> 
         <BentoSection />
         <FeaturesSection />
       </main>

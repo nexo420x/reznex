@@ -336,3 +336,129 @@ export function ContactTerminalIcon({ className = "w-4 h-4", size }: IconProps) 
     </svg>
   );
 }
+
+// ─── 30-39. ICONIȚE CYBERSECURITY & HARDWARE SECURITY (PREMIUM) ─────────
+
+// 30. DOMENIUL CYBERSECURITY (Scut Cibernetic cu Cipat-Circuit & Nod Central)
+export function CybersecurityDomainIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V7l-9-5z" />
+      <path d="M12 8v4" />
+      <circle cx="12" cy="14.5" r="1.5" fill="currentColor" />
+      <path d="M9 11h6" />
+    </svg>
+  );
+}
+
+// 31. LECȚIA 1: Wi-Fi & Router (Unde Radio Securizate & Router Access Point)
+export function WifiRouterLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="2" y="14" width="20" height="6" rx="2" />
+      <path d="M6 18h.01M10 18h.01" />
+      <path d="M18 14v-3" />
+      <path d="M15 8a4 4 0 016 0" />
+      <path d="M13 5a7 7 0 0110 0" />
+    </svg>
+  );
+}
+
+// 32. LECȚIA 2: DNS & HTTP/HTTPS (Resolve Nume & Lacăt SSL)
+export function DnsHttpLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3.6 9h16.8M3.6 15h16.8" />
+      <path d="M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18" />
+      <rect x="14" y="13" width="7" height="5" rx="1" fill="currentColor" />
+      <path d="M16 13v-2a1.5 1.5 0 013 0v2" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+// 33. LECȚIA 3: Atacul Man-in-the-Middle (Interceptare pachete între noduri)
+export function MitmLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <circle cx="4" cy="12" r="2" fill="currentColor" />
+      <circle cx="20" cy="12" r="2" fill="currentColor" />
+      <path d="M6 12h3M15 12h3" />
+      <path d="M12 6l3 6-3 6-3-6z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// 34. LECȚIA 4: Phishing (Cârlig de Pescuit & Plic/Momeală)
+export function PhishingLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M18 2v8a5 5 0 01-5 5h-1a3 3 0 01-3-3V9l3 3" />
+      <rect x="2" y="5" width="10" height="7" rx="1" />
+      <path d="M2 5l5 4 5-4" />
+    </svg>
+  );
+}
+
+// 35. LECȚIA 5: Atacul DDoS (Suprasolicitare Server din Noduri Multiple)
+export function DdosLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" />
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+      <path d="M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+    </svg>
+  );
+}
+
+// 36. LECȚIA 6: ESP32 Deauth (Chip de 20 Lei & Deconectare Radio)
+export function Esp32DeauthLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="3" y="6" width="10" height="12" rx="2" />
+      <path d="M5 9h6M5 12h6M5 15h3" />
+      <path d="M16 8a5 5 0 015 5" />
+      <path d="M18 11a2 2 0 012 2" />
+      <line x1="15" y1="19" x2="21" y2="13" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+// 37. LECȚIA 7: Rubber Ducky & BadUSB (Stick USB + Simulare Tastatură)
+export function BadUsbLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="7" y="8" width="10" height="12" rx="2" />
+      <path d="M9 4h6v4H9z" />
+      <path d="M10 2v2M14 2v2" />
+      <path d="M10 12h4M12 10v4" />
+      <path d="M10 16h4" />
+    </svg>
+  );
+}
+
+// 38. LECȚIA 8: Semnale Radio Garaje & Porți (Undă Radio RF & Cod Saritor)
+export function RadioSignalLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <rect x="7" y="11" width="10" height="10" rx="2" />
+      <circle cx="12" cy="15" r="1" fill="currentColor" />
+      <path d="M10 18h4" />
+      <path d="M12 11V7" />
+      <path d="M8 5a6 6 0 018 0" />
+      <path d="M5 2a11 11 0 0114 0" />
+    </svg>
+  );
+}
+
+// 39. LECȚIA 9: Ghid Fortificare (Scut de Protecție & Cheie de Securizare)
+export function FortificationGhidLessonIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <circle cx="12" cy="10" r="2" />
+      <path d="M12 12v4" />
+      <path d="M10 14h4" />
+    </svg>
+  );
+}

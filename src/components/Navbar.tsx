@@ -13,7 +13,7 @@ import {
   Layers, FileCode, Search, ArrowLeft, Zap
 } from "lucide-react";
 
-// --- IMPORT ICONIȚE ELECTRONICE SI RADIO CUSTOM ---
+// --- IMPORT ICONIȚE ELECTRONICE, RADIO & CYBERSECURITY CUSTOM ---
 import {
   ResistorIcon,
   CapacitorIcon,
@@ -41,7 +41,18 @@ import {
   TechArticlesIcon,
   AboutReznexIcon,
   PartnersIcon,
-  ContactTerminalIcon
+  ContactTerminalIcon,
+  // --- ICONIȚE NOI CYBERSECURITY ---
+  CybersecurityDomainIcon,
+  WifiRouterLessonIcon,
+  DnsHttpLessonIcon,
+  MitmLessonIcon,
+  PhishingLessonIcon,
+  DdosLessonIcon,
+  Esp32DeauthLessonIcon,
+  BadUsbLessonIcon,
+  RadioSignalLessonIcon,
+  FortificationGhidLessonIcon
 } from "@/components/icons/ElectronicIcons";
 
 // --- INTERFEȚE TYPESCRIPT ---
@@ -69,7 +80,7 @@ interface NavCategory {
 // --- STRUCTURĂ CATEGORII NAVIGARE ---
 
 const LEARN_CATEGORY: NavCategory = {
-  name: "Învățare & Hardware",
+  name: "Învățare",
   icon: GraduationCap,
   href: "/learn",
   columns: [
@@ -101,6 +112,38 @@ const LEARN_CATEGORY: NavCategory = {
         { name: "Pinouts & Diagrame", href: "/pinouts", icon: Cpu },
         { name: "Comparație Hardware", href: "/compare", icon: GitCompare },
         { name: "Dicționar Tehnic", href: "/dictionar", icon: BookOpen },
+      ],
+    },
+  ],
+};
+
+const CYBERSECURITY_CATEGORY: NavCategory = {
+  name: "Cybersecurity",
+  icon: CybersecurityDomainIcon,
+  href: "/cybersecurity",
+  columns: [
+    {
+      title: "Securitate Rețea & Web",
+      links: [
+        { name: "Wi-Fi & Routere", href: "/cybersecurity/wifi-router", icon: WifiRouterLessonIcon, badge: "NOU" },
+        { name: "DNS & HTTP/HTTPS", href: "/cybersecurity/dns-http", icon: DnsHttpLessonIcon, badge: "NOU" },
+        { name: "Man-in-the-Middle", href: "/cybersecurity/mitm", icon: MitmLessonIcon, badge: "NOU" },
+      ],
+    },
+    {
+      title: "Vulnerabilități & Atacuri",
+      links: [
+        { name: "Social Engineering", href: "/cybersecurity/phishing", icon: PhishingLessonIcon, badge: "NOU" },
+        { name: "Atacuri DDoS", href: "/cybersecurity/ddos", icon: DdosLessonIcon, badge: "NOU" },
+        { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon, badge: "NOU" },
+      ],
+    },
+    {
+      title: "Hardware & Defensivă",
+      links: [
+        { name: "BadUSB & Ducky", href: "/cybersecurity/badusb", icon: BadUsbLessonIcon, badge: "NOU" },
+        { name: "Semnale RF & Garaj", href: "/cybersecurity/radio-signal", icon: RadioSignalLessonIcon, badge: "NOU" },
+        { name: "Ghid Fortificare", href: "/cybersecurity/ghid-fortificare", icon: FortificationGhidLessonIcon, badge: "NOU" },
       ],
     },
   ],
@@ -156,7 +199,7 @@ const RADIO_CATEGORY: NavCategory = {
 };
 
 const RESURSE_CATEGORY: NavCategory = {
-  name: "Resurse & Despre",
+  name: "Resurse",
   icon: Layers,
   href: "/resurse",
   columns: [
@@ -189,6 +232,7 @@ const RESURSE_CATEGORY: NavCategory = {
 
 const CATEGORIES: NavCategory[] = [
   LEARN_CATEGORY,
+  CYBERSECURITY_CATEGORY,
   PREGATIRE_CATEGORY,
   RADIO_CATEGORY,
   RESURSE_CATEGORY,
@@ -196,9 +240,9 @@ const CATEGORIES: NavCategory[] = [
 
 // Opțiuni rapide pe mobil
 const QUICK_ACCES_LINKS: NavLink[] = [
+  { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon, badge: "NOU" },
   { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
   { name: "Calculator Antene", href: "/radio/calculator-antene", icon: AntennaCalculatorIcon },
-  { name: "Pinouts & Diagrame", href: "/pinouts", icon: Cpu },
   { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
 ];
 
@@ -446,7 +490,7 @@ export default function Navbar() {
                                       className="flex items-center justify-between p-2 rounded-xl text-xs font-extrabold text-zinc-800 hover:bg-zinc-100/80 hover:text-zinc-950 transition-all group"
                                     >
                                       <span className="flex items-center gap-2.5">
-                                        <div className="w-7 h-7 rounded-lg bg-[#facc15]/15 text-zinc-950 flex items-center justify-center border border-[#facc15]/30 group-hover:bg-[#facc15] group-hover:border-[#eab308] transition-all duration-200 shadow-sm">
+                                        <div className="w-7 h-7 rounded-lg bg-[#facc15]/15 text-zinc-950 flex items-center justify-center border border-[#facc15]/30 group-hover:bg-[#facc15] group-hover:border-[#eab308] transition-all duration-200 shadow-sm shrink-0">
                                           <LinkIcon size={14} className="transition-transform duration-200 group-hover:scale-110" />
                                         </div>
                                         <span>{link.name}</span>
@@ -581,7 +625,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* --- MENIU MOBIL LIGHT MODE & FROSTED GLASS (PREMIUM & LUMINOS) --- */}
+      {/* --- MENIU MOBIL LIGHT MODE & FROSTED GLASS --- */}
       <div className={`lg:hidden fixed inset-0 transition-all duration-300 ${open ? "z-[999999] visible" : "z-[-1] invisible"}`}>
         
         {/* Backdrop Overlay Soft cu Blur */}
@@ -600,7 +644,7 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
         >
-          {/* Header Meniu Mobil (Logo Vizibil & Mare) */}
+          {/* Header Meniu Mobil */}
           <div className="px-5 pt-4 pb-3 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40">
             {activeMobileCategory ? (
               <button
@@ -638,7 +682,7 @@ export default function Navbar() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Caută lecții, unelte, ANCOM..."
+                placeholder="Caută lecții, unelte, cybersecurity..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
@@ -679,7 +723,7 @@ export default function Navbar() {
                           className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-100/60 hover:bg-zinc-100 text-xs font-bold text-zinc-900 transition-colors border border-zinc-200/50"
                         >
                           <span className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/40">
+                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/40 shrink-0">
                               <LinkIcon size={13} />
                             </div>
                             <span>{link.name}</span>
@@ -694,10 +738,10 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              /* NIVEL 1: VIZUALIZARE PRINCIPALĂ LIGHT SAU NIVEL 2: DRILL-DOWN CATEGORIE */
+              /* NIVEL 1: VIZUALIZARE PRINCIPALĂ SAU NIVEL 2: DRILL-DOWN CATEGORIE */
               <div className="relative">
                 
-                {/* NIVEL 1 - MENIU PRINCIPAL LIGHT */}
+                {/* NIVEL 1 - MENIU PRINCIPAL */}
                 <div
                   className={`transition-all duration-300 space-y-4 ${
                     activeMobileCategory
@@ -738,7 +782,7 @@ export default function Navbar() {
                     </div>
                   )}
 
-                  {/* Unelte Acces Rapid Light */}
+                  {/* Unelte Acces Rapid */}
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 px-1 flex items-center gap-1">
                       <Zap size={11} className="text-amber-500" /> Acces Rapid
@@ -753,7 +797,7 @@ export default function Navbar() {
                             onClick={() => setOpen(false)}
                             className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/70 hover:border-zinc-300 flex flex-col gap-1.5 transition-all group shadow-sm hover:shadow"
                           >
-                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-900 flex items-center justify-center group-hover:bg-[#facc15] transition-colors border border-[#facc15]/40">
+                            <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-900 flex items-center justify-center group-hover:bg-[#facc15] transition-colors border border-[#facc15]/40 shrink-0">
                               <QIcon size={13} />
                             </div>
                             <span className="text-[11px] font-extrabold text-zinc-800 truncate">{quick.name}</span>
@@ -763,7 +807,7 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Listă Categorii Principale Light */}
+                  {/* Listă Categorii Principale */}
                   <div className="space-y-1 pt-1">
                     <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 px-1">
                       Categorii
@@ -791,7 +835,7 @@ export default function Navbar() {
                           className="w-full flex items-center justify-between p-2.5 rounded-xl font-extrabold text-xs text-zinc-800 hover:bg-zinc-100 transition-all border border-transparent hover:border-zinc-200/80"
                         >
                           <span className="flex items-center gap-3">
-                            <div className="p-1.5 rounded-lg bg-[#facc15]/20 text-zinc-950 border border-[#facc15]/30">
+                            <div className="p-1.5 rounded-lg bg-[#facc15]/20 text-zinc-950 border border-[#facc15]/30 shrink-0">
                               <CatIcon size={15} />
                             </div>
                             {cat.name}
@@ -803,7 +847,7 @@ export default function Navbar() {
                   </div>
                 </div>
 
-                {/* NIVEL 2 - SUB-MENIU SLIDE DRILL-DOWN LIGHT */}
+                {/* NIVEL 2 - SUB-MENIU SLIDE DRILL-DOWN */}
                 {activeMobileCategory && (
                   <div className="animate-in fade-in slide-in-from-right-6 duration-200 space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b border-zinc-200">
@@ -827,7 +871,7 @@ export default function Navbar() {
                                 className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-xs font-extrabold text-zinc-800 transition-colors border border-zinc-200/60"
                               >
                                 <span className="flex items-center gap-2.5">
-                                  <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/30">
+                                  <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-950 flex items-center justify-center border border-[#facc15]/30 shrink-0">
                                     <LinkIcon size={13} />
                                   </div>
                                   <span>{link.name}</span>
@@ -849,7 +893,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Footer Meniu Mobil Light Mode */}
+          {/* Footer Meniu Mobil */}
           <div className="p-4 border-t border-zinc-200/80 bg-white/60 shrink-0">
             {!user ? (
               <div className="grid grid-cols-2 gap-2">

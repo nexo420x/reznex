@@ -26,6 +26,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const lectiiCybersecurity = [
+    "badusb",
+    "ddos",
+    "deauth",
+    "dns-http",
+    "ghid-fortificare",
+    "mitm",
+    "phishing",
+    "radio-signal",
+    "wifi-router",
+  ];
+
+  const sitemapCybersecurity = lectiiCybersecurity.map((slug) => ({
+    url: `${baseUrl}/cybersecurity/${slug}`,
+    lastModified: currentDate,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
   const paginiPregatire = [
     "cod-q",
     "ghid-ancom",
@@ -65,6 +84,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/cybersecurity`,
+      lastModified: currentDate,
+      changeFrequency: "daily",
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/portofoliu`,
@@ -169,6 +194,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     ...sitemapLectii,
+    ...sitemapCybersecurity,
     ...sitemapPregatire,
     ...sitemapRadio,
   ];

@@ -33,11 +33,12 @@ import {
   Award,
   Database,
   Globe,
-  Briefcase
+  Briefcase,
+  ShieldAlert
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "27 August 2026";
+  const dataActualizare = "28 August 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -541,12 +542,47 @@ export default function TermsPage() {
               </li>
             </ul>
           </section>
-
+          
           {/* CAPITOLUL 17 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
+              <span>17. Clauză Specială: Materiale de Securitate Cibernetică, Hardware & Dual-Use</span>
+            </h2>
+            <p>
+              Toate resursele, articolele, scenariile practice, codul sursă și schemele electronice aferente secțiunii de <strong>Cybersecurity</strong> (inclusiv analizele privind atacurile de tip Wi-Fi Deauth, Man-in-the-Middle, BadUSB, DDoS, Phishing sau recepționarea semnalelor RF) sunt puse la dispoziție în regim <strong>exclusiv educațional, defensiv și de cercetare</strong>.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs">
+              <li>
+                <strong>Natura Tehnologiilor cu Dublă Utilizare (Dual-Use):</strong> Utilizatorul ia la cunoștință faptul că conceptele și uneltele prezentate (ex: plăcile ESP32, dispozitivele BadUSB/Rubber Ducky, receptoarele RTL-SDR) au o natură neutră din punct de vedere tehnic. Ele sunt destinate înțelegerii mecanismelor de funcționare a rețelelor, identificării vulnerabilităților proprii și auditării defensive a sistemelor informatice personale (Ethical Hacking / Red Teaming autorizat).
+              </li>
+              <li>
+                <strong>Absența Răspunderii pentru Utilizarea Abuzivă:</strong> Platforma Reznex, fondatorii și autorii materialelor nu își asumă nicio răspundere juridică, materială, civilă sau penală pentru acțiunile, daunele materiale sau prejudiciile de securitate provocate de utilizatori care aplică informațiile prezentate în afara unui mediu izolat de testare sau fără acordul explicit al proprietarului de rețea.
+              </li>
+              <li>
+                <strong>Obligația Absolută de Autorizare Prealabilă:</strong> Interceptarea traficului de date, blocarea semnalelor de rețea, clonarea accesului radio sau executarea de scripturi dăunătoare pe echipamente care nu aparțin utilizatorului este strict interzisă. Utilizarea acestor tehnici este permisă doar în medii de laborator proprii (ex: rețeaua personală de acasă) sau pe baza unui acord contractual scris (Penetration Testing Agreement).
+              </li>
+              <li>
+                <strong>Încălcarea Cadrului Legal Național și European:</strong> Utilizatorul este avertizat de mod explicit că utilizarea neautorizată a uneltelor și tehnicilor descrise pe Reznex atrage răspunderea penală conform <strong>Legii nr. 161/2003</strong> și <strong>Codului Penal Român</strong> (Titlul VII):
+                <ul className="list-[circle] pl-5 mt-1 space-y-1 text-[11px] text-gray-600">
+                  <li><strong>Art. 360 Cod Penal:</strong> Accesul ilegal la un sistem informatic (pedeapsă cu închisoare de la 3 luni la 3 ani sau amendă).</li>
+                  <li><strong>Art. 361 Cod Penal:</strong> Interceptarea ilegală a unei transmisii de date informatice (pedeapsă cu închisoare de la 1 la 5 ani).</li>
+                  <li><strong>Art. 362 Cod Penal:</strong> Alterarea integrității datelor informatice (pedeapsă cu închisoare de la 1 la 5 ani).</li>
+                  <li><strong>Art. 363 Cod Penal:</strong> Perturbarea funcționării sistemelor informatice (inclusiv atacuri DDoS sau Deautentificare Wi-Fi – pedeapsă cu închisoare de la 2 la 7 ani).</li>
+                  <li><strong>Art. 365 Cod Penal:</strong> Operațiuni ilegale cu dispozitive sau programe informatice concepute sau adaptate în scopul comiterii de atacuri (pedeapsă cu închisoare de la 3 luni la 2 ani sau amendă).</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Aliniere la Directivele UE și NIS2:</strong> Toate materialele sunt redactate în conformitate cu dispozițiile <em>Directivei 2013/40/UE</em> privind atacurile împotriva sistemelor informatice și sprijină principiile de reziliență cibernetică promovate de <em>Directiva (UE) 2022/2555 (NIS2)</em>. Reznex activează strict ca mediu de informare și nu oferă sprijin tehnic, servicii sau asistență pentru desfășurarea de atacuri cibernetice neautorizate.
+              </li>
+            </ul>
+          </section>
+
+          {/* CAPITOLUL 18 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>17. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>18. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
