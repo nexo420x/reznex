@@ -12,6 +12,8 @@ import {
   Layers,
   ShieldCheck,
   Shield,
+  Cpu,
+  CircuitBoard,
 } from "lucide-react";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
@@ -259,9 +261,9 @@ export default function Footer({
           <p>© {year} Reznex. Toate drepturile rezervate.</p>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
-            <Sparkles size={13} className="text-amber-500" />
-            <span>COMUNITATEA MAKERILOR DIN ROMÂNIA</span>
-          </div>
+  <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
+  <span>REZNEX HARDWARE & ENGINEERING NETWORK</span>
+</div>
         </div>
       </div>
     </footer>
