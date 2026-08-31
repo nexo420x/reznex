@@ -11,12 +11,26 @@ import {
   Award,
   Layers,
   ShieldCheck,
+  Shield,
 } from "lucide-react";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
-const GITHUB_URL = "https://github.com";
+const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";
+const TIKTOK_URL = "https://www.tiktok.com/@reznex.ro";
 
-function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
+function TikTokIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.65 6.34 6.34 0 0 0 9.35 22a6.3 6.3 0 0 0 6.3-6.28V9.38a8.16 8.16 0 0 0 4.94 1.62V7.55a4.85 4.85 0 0 1-1-.86z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -27,8 +41,9 @@ function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
   );
 }
@@ -61,7 +76,7 @@ const linkColumns: {
     title: "Radio & ANCOM",
     icon: Award,
     links: [
-      { label: "Simulare Examen ANCOM", href: "/pregatire/simulare", badge: "NOU" },
+      { label: "Simulare Examen ANCOM", href: "/pregatire/simulare" },
       { label: "Hartă Repetoare Radio", href: "/radio/repetoare" },
       { label: "Calculator Antene", href: "/radio/calculator-antene" },
       { label: "Ghid RTL-SDR", href: "/radio/rtl-sdr" },
@@ -72,9 +87,10 @@ const linkColumns: {
     title: "Comunitate & Hub",
     icon: Layers,
     links: [
-      { label: "Portofoliu Tehnic", href: "/portofoliu", badge: "NOU" },
-      { label: "Verificare Portofoliu ", href: "/verify", badge: "NOU" },
-      { label: "Invită un prieten", href: "/invite", badge: "NOU" },
+      { label: "Cybersecurity", href: "/cybersecurity", badge: "NOU" },
+      { label: "Portofoliu Tehnic", href: "/portofoliu" },
+      { label: "Verificare Portofoliu", href: "/verify" },
+      { label: "Invită un prieten", href: "/invite" },
       { label: "Articole & Știri", href: "/articole" },
       { label: "Biblioteca Tehnică", href: "/biblioteca" },
       { label: "Hub Resurse", href: "/resurse" },
@@ -106,8 +122,9 @@ export default function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-zinc-200/80 bg-white/80 backdrop-blur-2xl text-zinc-600 pt-16 pb-10 overflow-hidden">
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1000px] h-[320px] bg-[#c8f044]/15 blur-[150px] rounded-full pointer-events-none -z-10" />
+    <footer className="relative z-10 border-t border-white/60 bg-white/35 backdrop-blur-md text-zinc-700 pt-16 pb-10 overflow-hidden shadow-[0_-10px_30px_rgba(255,255,255,0.4)]">
+      {/* Glow ambiental portocaliu */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[350px] bg-gradient-to-b from-amber-400/15 via-orange-400/5 to-transparent blur-[140px] rounded-full pointer-events-none -z-10" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 mb-16">
@@ -127,28 +144,39 @@ export default function Footer({
                 />
               </Link>
 
-              <p className="max-w-sm text-xs sm:text-sm font-semibold leading-relaxed text-zinc-500">
-                Platformă completă dedicată electronicii, sistemelor embedded, IoT
+              <p className="max-w-sm text-xs sm:text-sm font-semibold leading-relaxed text-zinc-600">
+                Platformă completă dedicată electronicii, sistemelor embedded, IoT, cybersecurity
                 și pregătirii pentru examenul de radioamator din România.
               </p>
             </div>
 
+            {/* Butoane de acțiune și social media */}
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/radio"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black text-xs font-black transition-all duration-300 shadow-[0_8px_20px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95 border border-[#b3ea13]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-black text-xs font-black transition-all duration-300 shadow-[0_8px_25px_rgba(251,146,60,0.4)] hover:scale-105 active:scale-95 border border-amber-300/80"
               >
                 <Radio size={15} className="stroke-[2.5]" />
                 <span>Secțiunea Radio</span>
                 <ArrowUpRight size={13} className="stroke-[3]" />
               </Link>
 
+              <Link
+                href="/cybersecurity"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-black text-xs font-black transition-all duration-300 shadow-[0_8px_25px_rgba(251,146,60,0.4)] hover:scale-105 active:scale-95 border border-amber-300/80"
+              >
+                <Shield size={15} className="stroke-[2.5]" />
+                <span>Cybersecurity</span>
+                <ArrowUpRight size={13} className="stroke-[3]" />
+              </Link>
+
+              {/* Discord */}
               <a
                 href={DISCORD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Discord Community"
-                className="inline-flex items-center justify-center p-2.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white transition-all duration-300 shadow-md hover:scale-105 active:scale-95 border border-zinc-800"
+                className="inline-flex items-center justify-center p-2.5 rounded-full bg-zinc-950/90 hover:bg-zinc-900 text-white transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 border border-zinc-800/80 backdrop-blur-sm"
               >
                 <Image
                   src="/discord.svg"
@@ -159,14 +187,26 @@ export default function Footer({
                 />
               </a>
 
+              {/* Instagram */}
               <a
-                href={GITHUB_URL}
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub Repository"
-                className="inline-flex items-center justify-center p-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-900 transition-all duration-300 hover:scale-105 active:scale-95 border border-zinc-200"
+                aria-label="Instagram @reznex.ro"
+                className="inline-flex items-center justify-center p-2.5 rounded-full bg-white/70 hover:bg-white text-zinc-900 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/80 shadow-sm backdrop-blur-sm"
               >
-                <GithubIcon className="w-4 h-4" />
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+
+              {/* TikTok */}
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok @reznex.ro"
+                className="inline-flex items-center justify-center p-2.5 rounded-full bg-white/70 hover:bg-white text-zinc-900 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/80 shadow-sm backdrop-blur-sm"
+              >
+                <TikTokIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -177,7 +217,7 @@ export default function Footer({
               return (
                 <div key={col.title}>
                   <h3 className="text-[11px] font-black uppercase tracking-wider text-zinc-950 mb-4 flex items-center gap-1.5">
-                    <Icon size={14} className="text-[#84cc16]" />
+                    <Icon size={14} className="text-amber-500" />
                     {col.title}
                   </h3>
                   <ul className="space-y-2.5">
@@ -200,7 +240,7 @@ export default function Footer({
                           >
                             <span>{link.label}</span>
                             {link.badge && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black tracking-wider uppercase">
+                              <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-[9px] font-black text-black tracking-wider uppercase shadow-xs">
                                 {link.badge}
                               </span>
                             )}
@@ -215,11 +255,11 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="pt-8 border-t border-zinc-200/80 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-zinc-500">
+        <div className="pt-8 border-t border-zinc-950/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-zinc-600">
           <p>© {year} Reznex. Toate drepturile rezervate.</p>
 
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100/90 border border-zinc-200/70 text-[11px] font-black text-zinc-800 shadow-sm">
-            <Sparkles size={13} className="text-[#84cc16]" />
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
+            <Sparkles size={13} className="text-amber-500" />
             <span>COMUNITATEA MAKERILOR DIN ROMÂNIA</span>
           </div>
         </div>

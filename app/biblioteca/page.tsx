@@ -1,338 +1,770 @@
+"use client";
+
+import React, { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
+import DiscordModal from "@/src/components/DiscordModal";
 import {
+  Search,
   Sparkles,
+  Zap,
+  FolderPlus,
   UserPlus,
-  UserCircle2,
-  Rocket,
-  MessageCircle,
-  FolderKanban,
-  Compass,
-  LayoutGrid,
-  TrendingUp,
-  Activity,
-  Users,
-  ImageIcon,
-  AtSign,
-  CalendarClock,
-  HeartHandshake,
-  LifeBuoy,
+  FileCheck2,
+  Bot,
+  MessageSquare,
+  ShieldCheck,
+  Radio,
+  Cpu,
+  Lock,
+  LucideIcon,
+  AlertTriangle,
+  QrCode,
+  Table,
+  ArrowRight,
+  Send,
+  Home,
+  CheckCircle2,
+  Mail,
 } from "lucide-react";
 
-export default function BibliotecaPage() {
-  const steps = [
-    {
-      number: "01",
-      icon: UserPlus,
-      title: "Creează cont",
-      description: "Îți creezi cont și alegi un username unic.",
-    },
-    {
-      number: "02",
-      icon: UserCircle2,
-      title: "Completează profilul",
-      description: "Adaugă informații despre tine și personalizează profilul.",
-    },
-    {
-      number: "03",
-      icon: FolderKanban,
-      title: "Publică proiecte",
-      description: "Prezintă proiectele tale comunității și explică la ce lucrezi.",
-    },
-    {
-      number: "04",
-      icon: MessageCircle,
-      title: "Interacționează",
-      description: "Descoperă proiectele altor membri și contribuie la dezvoltarea comunității.",
-    },
-  ];
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
+});
 
-  const capabilities = [
-    {
-      icon: Rocket,
-      title: "Publicarea proiectelor",
-      description: "Adaugă proiecte noi și prezintă-le comunității în câteva minute.",
-    },
-    {
-      icon: Compass,
-      title: "Descoperirea proiectelor altor creatori",
-      description: "Explorează ce construiesc alți membri și inspiră-te din munca lor.",
-    },
-    {
-      icon: LayoutGrid,
-      title: "Construirea unui portofoliu public",
-      description: "Profilul tău devine o vitrină a tot ce ai realizat pe platformă.",
-    },
-    {
-      icon: TrendingUp,
-      title: "Creșterea vizibilității",
-      description: "Cu cât publici mai constant, cu atât proiectele tale ajung la mai mulți oameni.",
-    },
-    {
-      icon: Activity,
-      title: "Urmărirea dezvoltării platformei",
-      description: "Rămâi la curent cu noutățile și direcția în care evoluează Reznex.",
-    },
-    {
-      icon: Users,
-      title: "Participarea la comunitate",
-      description: "Interacționează cu alți creatori, dezvoltatori și antreprenori.",
-    },
-  ];
+// ─── Animații (Stilul Reznex) ──────────────────────────────────────────────
 
-  const recommendations = [
-    {
-      icon: UserCircle2,
-      title: "Completează profilul",
-      description: "Un profil complet inspiră încredere și e mai ușor de descoperit.",
-    },
-    {
-      icon: ImageIcon,
-      title: "Folosește imagini de calitate",
-      description: "Vizualurile bune fac diferența în felul în care e perceput proiectul tău.",
-    },
-    {
-      icon: AtSign,
-      title: "Alege un username ușor de reținut",
-      description: "Te va reprezenta pe toată platforma, așa că merită gândit din timp.",
-    },
-    {
-      icon: CalendarClock,
-      title: "Publică periodic",
-      description: "Constanța te ajută să rămâi vizibil și să-ți crești comunitatea.",
-    },
-    {
-      icon: HeartHandshake,
-      title: "Respectă ceilalți membri ai comunității",
-      description: "Reznex funcționează cel mai bine când interacțiunile sunt corecte și respectuoase.",
-    },
-  ];
+const premiumScrollReveal: Variants = {
+  hidden: { opacity: 0, y: 30, scale: 0.98, filter: "blur(6px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 120, damping: 18 },
+  },
+};
 
-  const faqs = [
-    {
-      question: "Cum îmi creez cont?",
-      answer:
-        "Apasă pe butonul de înregistrare, introdu adresa de email și alege un username unic. Contul tău este gata în câteva secunde.",
-    },
-    {
-      question: "Pot modifica profilul?",
-      answer:
-        "Da, poți edita oricând informațiile din profilul tău din setările contului: descriere, imagine, link-uri și alte detalii.",
-    },
-    {
-      question: "Cum public un proiect?",
-      answer:
-        "Din contul tău, accesează secțiunea de proiecte și adaugă un proiect nou. Poți include descriere, imagini și detalii despre ce ai construit.",
-    },
-    {
-      question: "Este gratuit?",
-      answer: "Da, crearea contului și publicarea proiectelor pe Reznex sunt gratuite.",
-    },
-    {
-      question: "Cum contactez echipa?",
-      answer:
-        "Poți ajunge la noi oricând din pagina de contact, unde poți trimite un mesaj direct echipei Reznex.",
-    },
-  ];
+const staggerCascade: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+};
+
+const cardPopAnim: Variants = {
+  hidden: { opacity: 0, y: 25, scale: 0.95, filter: "blur(4px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 140, damping: 16 },
+  },
+};
+
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0.4, y: 20 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 220, damping: 16, delay: customDelay },
+  }),
+};
+
+// ─── Overlay Indicator RezAI (Animație Săgeată & Text cu SVG Custom) ────────
+
+interface OverlayProps {
+  isVisible: boolean;
+  onComplete: () => void;
+}
+
+function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
+  useEffect(() => {
+    if (isVisible) {
+      const timer = setTimeout(() => {
+        onComplete();
+      }, 3500);
+      return () => clearTimeout(timer);
+    }
+  }, [isVisible, onComplete]);
 
   return (
-    <>
-      <Navbar />
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.5 } }}
+          className="fixed inset-0 pointer-events-none z-[100] overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-black/15 backdrop-blur-[1px]" />
 
-      <main className="bg-white">
-        {/* Hero */}
-        <section className="px-6 pt-20 pb-16 sm:pt-28 sm:pb-20">
-          <div className="mx-auto max-w-[1120px] text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3.5 py-1.5 text-xs font-medium text-gray-600">
-              <Sparkles className="h-3.5 w-3.5" />
-              Documentație oficială
+          {/* Săgeată curbată stilizată */}
+          <svg className="w-full h-full absolute inset-0">
+            <defs>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <motion.path
+              d="M 50% 70% Q 75% 85%, calc(100% - 90px) calc(100% - 50px)"
+              fill="none"
+              stroke="#facc15"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="8 8"
+              filter="url(#glow)"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 0.8, ease: "easeInOut" }}
+            />
+          </svg>
+
+          {/* Badge „AICI! :)” cu indicator Vector/SVG profesional */}
+          <motion.div
+            initial={{ scale: 0, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ delay: 0.7, type: "spring", stiffness: 200 }}
+            className="absolute bottom-16 right-6 sm:right-10 flex flex-col items-center select-none"
+          >
+            <motion.div
+              animate={{ y: [-4, 4, -4] }}
+              transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
+              className="bg-zinc-950 text-white font-black text-sm sm:text-lg px-5 py-2.5 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-zinc-800 flex items-center gap-2.5"
+            >
+              <span className="text-[#facc15]">AICI! :)</span>
+              
+              {/* SVG Indicator Custom - Săgeată dublă profesională în jos */}
+              <div className="p-1 rounded-lg bg-[#facc15] text-black flex items-center justify-center shadow-[0_0_10px_rgba(250,204,21,0.5)]">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="stroke-black stroke-[3]"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 4V15"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ─── Fundal cu logo-nobg.png Rotativ ───────────────────────────────────────
+
+function ReznexBackgroundLogo() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div
+        className="absolute inset-0 opacity-[0.015]"
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: "32px 32px",
+        }}
+      />
+      <motion.div
+        animate={{ rotate: [0, 360], scale: [1, 1.03, 1] }}
+        transition={{
+          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
+          scale: { duration: 15, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[700px] h-[700px] sm:w-[950px] sm:h-[950px] relative opacity-[0.04] flex items-center justify-center"
+      >
+        <Image
+          src="/logo-nobg.png"
+          alt="Reznex Logo Background"
+          width={900}
+          height={900}
+          priority
+          className="w-full h-full object-contain"
+        />
+      </motion.div>
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/10 blur-[160px] rounded-full" />
+    </div>
+  );
+}
+
+// ─── Badge Sticlă Plutitor ────────────────────────────────────────────────
+
+interface GlassBadgeProps {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "yellow" | "glass" | "dark";
+  rotateDeg?: number;
+  delay?: number;
+  floatDuration?: number;
+}
+
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "dark",
+  rotateDeg = 0,
+  delay = 0,
+  floatDuration = 5,
+}: GlassBadgeProps) {
+  const bgStyles = {
+    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.35)] border border-[#fde047]",
+    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
+    dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
+  };
+
+  return (
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none ${className}`}
+    >
+      <motion.div
+        animate={{
+          y: [-5, 5, -5],
+          rotate: [rotateDeg, rotateDeg + 2, rotateDeg - 1, rotateDeg],
+        }}
+        transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
+        whileHover={{ scale: 1.08, rotate: 0 }}
+        className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-2 transition-shadow duration-300 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── Structură Date Funcționalități Reznex ───────────────────────────────
+
+export interface FeatureItem {
+  id: string;
+  title: string;
+  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii";
+  categoryLabel: string;
+  description: string;
+  featuresList: string[];
+  tag: string;
+  icon: LucideIcon;
+  actions?: { label: string; href: string; primary?: boolean }[];
+  isAiCard?: boolean;
+}
+
+export const REZNEX_FEATURES: FeatureItem[] = [
+  {
+    id: "1",
+    title: "Publicare Proiecte Tech & Hardware",
+    category: "proiecte",
+    categoryLabel: "Creație & Documentație",
+    description: "Orice utilizator își poate posta proiectele proprii pe platformă cu documentație tehnică completă, optimizată SEO cu URL-uri prietenoase (ex: 'statie-meteo-arduino').",
+    featuresList: [
+      "Titlu, descriere detaliată, imagini și cod sursă",
+      "Cost aproximativ al materialelor și componentelor",
+      "Tabel integrat pentru pinout și conexiuni între piese",
+      "Atașare fișiere/arhive (ZIP, RAR) necesare construirii",
+      "Linkuri utile și diagrame ale schemei electrice",
+    ],
+    tag: "Open Knowledge",
+    icon: FolderPlus,
+    actions: [
+      { label: "Vezi Proiecte", href: "/projects", primary: true },
+    ],
+  },
+  {
+    id: "2",
+    title: "Generare Portofoliu PDF Securizat",
+    category: "portofoliu",
+    categoryLabel: "Portofoliu Digital",
+    description: "Îți poți genera gratuit și nelimitat propriul portofoliu profesional în format PDF, care sintetizează toată activitatea și proiectele publicate de tine pe Reznex.",
+    featuresList: [
+      "Securizat cu o serie și ID unic de identificare",
+      "Cod QR generat automat pe document pentru scanare",
+      "Numele titularului trecut direct pe fișier",
+      "Pagină dedicată de verificare a autenticității (reznex.ro/verify)",
+    ],
+    tag: "Gratuit & Unic",
+    icon: FileCheck2,
+    actions: [
+      { label: "Generează Portofoliu", href: "/portofoliu", primary: true },
+      { label: "Verifică PDF", href: "/verify", primary: false },
+    ],
+  },
+  {
+    id: "3",
+    title: "Asistent AI Dedicat (RezAI)",
+    category: "ai",
+    categoryLabel: "Inteligență Artificială",
+    description: "Asistentul AI este specializat pe domeniile principale Reznex și pe utilizarea platformei. Oferă suport tehnic avansat și îndrumare directă către paginile de pe site.",
+    featuresList: [
+      "Suport specializat pe Electronică, Radio și Cybersecurity",
+      "Ajutor la scrierea de cod și depanarea circuitelor",
+      "Îndrumare directă către paginile și resursele din Reznex",
+      "Filtru nativ: nu oferă suport pentru acțiuni ilegale",
+    ],
+    tag: "AI Assistant",
+    icon: Bot,
+    isAiCard: true,
+  },
+  {
+    id: "4",
+    title: "Sistem de Apreciere, Comentarii & Raportare",
+    category: "comunitate",
+    categoryLabel: "Social & Feedback",
+    description: "Comunitatea interacționează direct pe fiecare proiect în parte prin opțiuni de feedback și apreciere dedicată.",
+    featuresList: [
+      "Comentarii individuale la fiecare proiect publicat",
+      "Sistem de apreciere (like-uri) pentru comentarii și proiecte",
+      "Formular de raportare rapidă direct pe pagina proiectului",
+      "Moderare și verificare în caz de anomalii sau probleme",
+    ],
+    tag: "Interactive",
+    icon: MessageSquare,
+    actions: [
+      { label: "Explorează Proiecte", href: "/projects", primary: false },
+    ],
+  },
+  {
+    id: "5",
+    title: "Scanner Automat de Malware & Fișiere",
+    category: "securitate",
+    categoryLabel: "Protecție Platformă",
+    description: "Fiecare fișier, imagine sau arhivă încărcată pe platformă trece printr-un proces automat de verificare a securității înainte de publicare.",
+    featuresList: [
+      "Scanare automată de viruși la adăugarea și editarea proiectelor",
+      "Prevenirea răspândirii conținutului malițios pe site",
+      "Notificare instantă dacă fișierele conțin amenințări",
+    ],
+    tag: "Anti-Malware",
+    icon: ShieldCheck,
+  },
+  {
+    id: "6",
+    title: "Sistem de Invitații pentru Prieteni",
+    category: "invitatii",
+    categoryLabel: "Access & Limite",
+    description: "Utilizatorii autentificați pe Reznex pot trimite invitații prietenilor pentru a se alătura comunității.",
+    featuresList: [
+      "Limită fixă de 5 invitații pe zi per utilizator",
+      "Măsură anti-spam creată pentru prevenirea abuzurilor",
+      "Trimitere rapidă direct din contul de utilizator",
+    ],
+    tag: "Community Growth",
+    icon: UserPlus,
+    actions: [
+      { label: "Trimite Invitație", href: "/invite", primary: true },
+    ],
+  },
+];
+
+interface TabConfig {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const TABS: TabConfig[] = [
+  { id: "all", label: "Toate Funcțiile", icon: Zap },
+  { id: "proiecte", label: "Publicare Proiecte", icon: FolderPlus },
+  { id: "portofoliu", label: "Portofoliu PDF", icon: FileCheck2 },
+  { id: "ai", label: "Asistent RezAI", icon: Bot },
+  { id: "comunitate", label: "Comunitate & Feedback", icon: MessageSquare },
+  { id: "securitate", label: "Scanner Securitate", icon: ShieldCheck },
+];
+
+// ─── Componentă Card Funcționalitate ───────────────────────────────────────
+
+function FeatureCard({ item, onShowAiPointer }: { item: FeatureItem; onShowAiPointer: () => void }) {
+  const Icon = item.icon;
+
+  return (
+    <motion.div variants={cardPopAnim}>
+      <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
+              {item.categoryLabel}
             </span>
 
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
-              Biblioteca Reznex
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-500 sm:text-lg">
-              Tot ce trebuie să știi pentru a începe și pentru a folosi platforma la potențialul ei
-              maxim.
-            </p>
+            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 bg-zinc-100 px-2.5 py-1 rounded-md">
+              {item.tag}
+            </span>
           </div>
-        </section>
 
-        {/* Ce este Reznex */}
-        <section className="px-6 py-14 sm:py-16">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                Ce este Reznex?
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-gray-500">
-                Reznex este o platformă dedicată creatorilor, dezvoltatorilor, designerilor,
-                antreprenorilor și tuturor celor care construiesc proiecte. Scopul platformei este să
-                permită publicarea proiectelor, descoperirea altor creatori, interacțiunea cu
-                comunitatea și promovarea ideilor într-un singur loc.
-              </p>
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-2xl bg-zinc-950 text-[#facc15] border border-zinc-800 shrink-0">
+              <Icon className="h-5 w-5" />
             </div>
+            <h3 className="text-base sm:text-lg font-black text-zinc-950 leading-snug">
+              {item.title}
+            </h3>
           </div>
-        </section>
 
-        {/* Cum funcționează */}
-        <section className="px-6 py-14 sm:py-16">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                Cum funcționează?
-              </h2>
+          <p className="text-xs text-zinc-500 font-semibold leading-relaxed">
+            {item.description}
+          </p>
+
+          <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2 border border-zinc-800 shadow-xs relative overflow-hidden">
+            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
+              <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>Ce include mai exact:</span>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {steps.map((step) => {
-                const Icon = step.icon;
-                return (
-                  <div
-                    key={step.number}
-                    className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-900 text-white">
-                        <Icon className="h-[18px] w-[18px]" />
-                      </div>
-                      <span className="text-xs font-medium text-gray-300">{step.number}</span>
-                    </div>
-                    <h3 className="mt-5 text-base font-semibold text-gray-900">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-500">{step.description}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Ce poți face pe Reznex */}
-        <section className="px-6 py-14 sm:py-16">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                Ce poți face pe Reznex?
-              </h2>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {capabilities.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-50 text-gray-900">
-                      <Icon className="h-[18px] w-[18px]" />
-                    </div>
-                    <h3 className="mt-5 text-base font-semibold text-gray-900">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-500">{item.description}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Recomandări */}
-        <section className="px-6 py-14 sm:py-16">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                Recomandări
-              </h2>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {recommendations.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl border border-gray-100 bg-gray-50/50 p-6 transition hover:bg-gray-50"
-                  >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gray-900 shadow-sm">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="mt-4 text-sm font-semibold text-gray-900">{item.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500">{item.description}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Întrebări frecvente */}
-        <section className="px-6 py-14 sm:py-16">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                Întrebări frecvente
-              </h2>
-            </div>
-
-            <div className="mx-auto mt-10 max-w-2xl divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white shadow-sm">
-              {faqs.map((faq) => (
-                <details key={faq.question} className="group px-6 py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-gray-900 marker:content-none">
-                    {faq.question}
-                    <span className="ml-4 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-400 transition group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-gray-500">{faq.answer}</p>
-                </details>
+            <ul className="space-y-1.5 pt-1">
+              {item.featuresList.map((feat, idx) => (
+                <li key={idx} className="text-xs font-semibold text-zinc-300 flex items-start gap-2 leading-tight">
+                  <span className="text-[#facc15] font-bold">›</span>
+                  <span>{feat}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
-        </section>
+        </div>
 
-        {/* Comunitate */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="rounded-2xl bg-gray-50/70 px-8 py-14 text-center sm:px-16">
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                O comunitate construită pentru creatori
-              </h2>
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-500">
-                Reznex își propune să conecteze oameni care construiesc lucruri — creatori,
-                dezvoltatori și antreprenori — și să le ofere un spațiu unde proiectele lor pot fi
-                descoperite, apreciate și duse mai departe.
+        {/* Butonul Jucăuș pentru RezAI */}
+        {item.isAiCard && (
+          <div className="pt-4 mt-4 border-t border-zinc-100">
+            <button
+              onClick={onShowAiPointer}
+              className="group relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-zinc-900 to-black text-white text-xs font-black border border-zinc-800 hover:border-[#facc15] hover:shadow-[0_0_15px_rgba(250,204,21,0.3)] transition-all duration-300 cursor-pointer active:scale-95"
+            >
+              <span className="text-zinc-300 group-hover:text-white transition-colors">
+                Vrei să vezi unde e? 
+              </span>
+              <span className="text-[#facc15] underline underline-offset-2 font-black tracking-wide">
+                Apasă aici
+              </span>
+            </button>
+          </div>
+        )}
+
+        {/* Action Buttons if defined */}
+        {item.actions && item.actions.length > 0 && (
+          <div className="pt-4 mt-4 border-t border-zinc-100 flex flex-wrap gap-2">
+            {item.actions.map((act, idx) => (
+              <Link
+                key={idx}
+                href={act.href}
+                className={`text-xs font-black px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 ${
+                  act.primary
+                    ? "bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs"
+                    : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-200/80"
+                }`}
+              >
+                <span>{act.label}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Pagina Principală Biblioteca / Funcționalități Reznex ────────────────
+
+export default function BibliotecaPage() {
+  const [activeTab, setActiveTab] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAIPointer, setShowAIPointer] = useState(false);
+
+  const filteredFeatures = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return REZNEX_FEATURES.filter((item) => {
+      const matchesTab = activeTab === "all" || item.category === activeTab;
+      const matchesSearch =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.featuresList.some((feat) => feat.toLowerCase().includes(q));
+      return matchesTab && matchesSearch;
+    });
+  }, [activeTab, searchQuery]);
+
+  return (
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+      <ReznexBackgroundLogo />
+      <Navbar />
+
+      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
+        
+        {/* HERO SECTION */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={premiumScrollReveal}
+          className="text-center flex flex-col items-center relative mb-12"
+        >
+          <ScatteredGlassBadge
+            variant="yellow"
+            className="-top-4 -left-2 sm:left-12 hidden sm:flex"
+            rotateDeg={-4}
+            delay={0.1}
+          >
+            <Cpu size={14} /> Electronică & Hardware
+          </ScatteredGlassBadge>
+
+          <ScatteredGlassBadge
+            variant="dark"
+            className="-top-4 -right-2 sm:right-12 hidden sm:flex"
+            rotateDeg={4}
+            delay={0.2}
+          >
+            <Lock size={14} className="text-[#facc15]" /> Cybersecurity & Radio
+          </ScatteredGlassBadge>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
+            <Sparkles size={13} className="text-[#facc15]" />
+            <span>Capabilități Platformă</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-4xl">
+            Ce poți face pe Reznex. <br />
+            Toate funcționalitățile{" "}
+            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
+              într-un singur loc.
+            </span>
+          </h1>
+
+          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-xl leading-relaxed mb-8">
+            Platformă dedicată pasiunii pentru tehnologie. Sintetizăm tot ce poți construi, publica, genera și învăța pe Reznex.
+          </p>
+
+          <div className="w-full max-w-md relative mb-4">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <input
+              type="text"
+              aria-label="Caută o funcționalitate"
+              placeholder="Caută o funcție (ex: Portofoliu, AI, Scanner, Invitații)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
+            />
+          </div>
+        </motion.section>
+
+        {/* CELE 3 RAMURI PRINCIPALE */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="max-w-4xl mx-auto mb-12 rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl"
+        >
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center sm:text-left">
+              <span className="text-xs font-black uppercase text-[#facc15] tracking-widest">Domenii de Activitate</span>
+              <h3 className="text-xl font-black text-white">Cele 3 Ramuri Principale Reznex</h3>
+              <p className="text-xs text-zinc-400 font-semibold max-w-md">
+                Materiale explicative făcute fără jargon tehnic, accesibile oricui dorește să învețe sau să construiască.
               </p>
             </div>
-          </div>
-        </section>
 
-        {/* Ajutor */}
-        <section className="px-6 pb-20 pt-4 sm:pb-24">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-gray-100 bg-white px-8 py-8 shadow-sm sm:flex-row sm:px-10">
-              <div className="flex items-center gap-4 text-center sm:text-left">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-900 text-white">
-                  <LifeBuoy className="h-5 w-5" />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
+                <Cpu className="h-4 w-4 text-[#facc15]" />
+                <span>Electronică</span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
+                <Radio className="h-4 w-4 text-[#facc15]" />
+                <span>Radio & Radioamatorism</span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
+                <Lock className="h-4 w-4 text-[#facc15]" />
+                <span>Cybersecurity</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* TAB-URI DE FILTRARE */}
+        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? "bg-zinc-950 text-white shadow-md scale-105"
+                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* GRID FUNCȚIONALITĂȚI */}
+        <motion.div
+          variants={staggerCascade}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          {filteredFeatures.map((item) => (
+            <FeatureCard
+              key={item.id}
+              item={item}
+              onShowAiPointer={() => setShowAIPointer(true)}
+            />
+          ))}
+        </motion.div>
+
+        {/* MESAJ FĂRĂ REZULTATE */}
+        {filteredFeatures.length === 0 && (
+          <div className="text-center py-16 space-y-3">
+            <p className="text-sm font-bold text-zinc-500">Nu am găsit nicio funcționalitate conform căutării.</p>
+            <button
+              onClick={() => {
+                setActiveTab("all");
+                setSearchQuery("");
+              }}
+              className="text-xs font-black text-zinc-950 underline cursor-pointer"
+            >
+              Resetează filtrele
+            </button>
+          </div>
+        )}
+
+        {/* DETALII SECUNDARE & REZUMAT PLATFORMĂ */}
+        <section className="mt-20 border-t border-zinc-200/80 pt-12 space-y-8">
+          <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
+                <Zap className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-black tracking-tight">Sinteză Ecosistem Reznex</h3>
+            </div>
+
+            <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
+              Toate opțiunile de pe Reznex sunt dezvoltate pentru a oferi o experiență sigură, clară și utilă, facilitând crearea de proiecte reale și învățarea continuă.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-medium">
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
+                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
+                  <Table className="h-4 w-4" />
+                  <span>Replicare Proiecte</span>
                 </div>
-                <div>
-                  <h3 className="text-base font-semibold text-gray-900">Ai nevoie de ajutor?</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Echipa Reznex îți răspunde cu plăcere la orice întrebare.
-                  </p>
-                </div>
+                <p className="text-zinc-400 leading-relaxed">Fiecare proiect include scheme de conectare, pinout între componente și arhive descărcabile pentru ca alți utilizatori să îl poată construi ușor.</p>
               </div>
 
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
+                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
+                  <QrCode className="h-4 w-4" />
+                  <span>Autenticitate PDF</span>
+                </div>
+                <p className="text-zinc-400 leading-relaxed">Portofoliile generate au serie unică și cod QR scanat instant pe pagina dedicată pentru a dovedi originalitatea activității tale.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
+                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
+                  <AlertTriangle className="h-4 w-4" />
+                  <span>Integritate & Anti-Spam</span>
+                </div>
+                <p className="text-zinc-400 leading-relaxed">Sistemul include verificare antivirus la orice upload, opțiune rapidă de raportare a proiectelor și o limită de 5 invitații pe zi per cont.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* BLOC SUGESTII / CONTACT */}
+          <div className="rounded-3xl bg-white border border-zinc-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-[#facc15] tracking-widest bg-zinc-950 px-3 py-1 rounded-full mb-1">
+                <Mail className="h-3.5 w-3.5" />
+                <span>Feedback & Sugestii</span>
+              </div>
+              <h4 className="text-lg font-black text-zinc-950">Ai o idee sau o sugestie de îmbunătățire?</h4>
+              <p className="text-xs text-zinc-500 font-semibold max-w-lg">
+                Dacă vrei să vezi o funcționalitate nouă sau ai o propunere pentru Reznex, trimite-mi direct un mesaj.
+              </p>
+            </div>
+
+            <Link
+              href="/contact"
+              className="px-6 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md shrink-0 inline-flex items-center gap-2"
+            >
+              <Send className="h-4 w-4 text-[#facc15]" />
+              <span>Trimite o Sugestie</span>
+            </Link>
+          </div>
+
+          {/* BLOC FINAL PRIETENOS - EXPLOREAZĂ PLATFORMA */}
+          <div className="rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black text-white p-8 sm:p-10 border border-zinc-800 shadow-2xl text-center space-y-6 relative overflow-hidden">
+            <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-[#facc15]/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="space-y-3 max-w-2xl mx-auto relative z-10">
+              <span className="text-xs font-black uppercase tracking-widest bg-zinc-800/80 text-[#facc15] px-4 py-1.5 rounded-full border border-zinc-700/50 inline-block">
+                Ai Înțeles Cum Funcționează?
+              </span>
+
+              <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                E timpul să treci la treabă. Explorează Reznex!
+              </h3>
+
+              <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
+                Verifică ultimele proiecte publicate, pune întrebări asistentului AI sau generează-ți propriul portofoliu de activitate.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 relative z-10 pt-2">
               <Link
-                href="/contact"
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-800"
+                href="/"
+                className="px-8 py-3.5 rounded-2xl bg-[#facc15] text-black text-xs font-black hover:bg-[#fde047] transition-all shadow-lg hover:scale-105 inline-flex items-center gap-2"
               >
-                Contactează-ne
+                <Home className="h-4 w-4" />
+                <span>Mergi la Homepage</span>
+              </Link>
+
+              <Link
+                href="/projects"
+                className="px-8 py-3.5 rounded-2xl bg-zinc-800 text-white text-xs font-black hover:bg-zinc-700 transition-all border border-zinc-700 inline-flex items-center gap-2"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#facc15]" />
+                <span>Explorează Proiectele</span>
               </Link>
             </div>
           </div>
         </section>
+
       </main>
-    </>
+
+      <Footer />
+      <DiscordModal />
+
+      {/* OVERLAY INDICATOR REZAI CU SVG CUSTOM */}
+      <RezAIPointerOverlay
+        isVisible={showAIPointer}
+        onComplete={() => setShowAIPointer(false)}
+      />
+    </div>
   );
 }

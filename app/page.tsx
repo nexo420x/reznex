@@ -12,12 +12,7 @@ import {
   ShieldCheck,
   Calculator,
   CircuitBoard,
-  ArrowUpRight,
   Sparkles,
-  Cpu,
-  Layers3,
-  FileCode,
-  FileText,
   Briefcase,
   ExternalLink,
   Award,
@@ -25,6 +20,8 @@ import {
   ShieldAlert,
   Lock,
   Terminal,
+  Library,
+  Compass,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -377,7 +374,7 @@ function PortfolioSection() {
   );
 }
 
-// ─── Bento Grid Section ───────────────────────────────────────────────────
+// ─── Unic Card - Biblioteca Reznex ──────────────────────────────────────────
 
 function BentoSection() {
   return (
@@ -389,83 +386,55 @@ function BentoSection() {
       className="py-14 px-4 sm:px-6 relative z-10"
     >
       <div className="max-w-4xl mx-auto relative">
-        <motion.div 
-          variants={staggerChildrenCascade}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid md:grid-cols-2 gap-6 relative z-10"
+        <ScatteredGlassBadge
+          variant="yellow"
+          className="-top-6 -left-3 sm:-left-7"
+          rotateDeg={-6}
+          delay={0.15}
+          floatDuration={4.5}
         >
-          {/* Card 1 - Dark Glass */}
-          <motion.div
-            variants={cardPopAnim}
-            whileHover={{ y: -6, scale: 1.01 }}
-            transition={{ type: "spring", stiffness: 250, damping: 16 }}
-            className="p-8 sm:p-10 rounded-3xl bg-[#18181b] text-white flex flex-col justify-between border border-zinc-800 relative overflow-hidden shadow-xl min-h-[300px]"
+          <Compass size={16} /> Hub de Echipamente & Ghiduri
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          variant="dark"
+          className="-top-6 -right-3 sm:-right-7"
+          rotateDeg={6}
+          delay={0.3}
+          floatDuration={5}
+        >
+          <Library size={16} className="text-[#facc15]" /> Toate Uneltele la Un Loc
+        </ScatteredGlassBadge>
+
+        <motion.div
+          whileHover={{ y: -6, scale: 1.005 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b] border border-zinc-800 text-white shadow-2xl relative overflow-hidden text-center flex flex-col items-center"
+        >
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#facc15]/10 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/10 blur-[120px] rounded-full pointer-events-none" />
+
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black/90 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
+            <Library size={13} className="text-[#facc15]" />
+            Ghidul Tău Pe Reznex
+          </span>
+
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl">
+            Nu știi de unde să începi sau ce poți face pe platformă?
+          </h2>
+
+          <p className="text-zinc-400 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+            Am adunat toate funcționalitățile, instrumentele, grilele radio și ghidurile tehnice într-un singur loc. Descoperă tot ce îți oferă ecosistemul Reznex.
+          </p>
+
+          <Link
+            href="/biblioteca"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95 group"
           >
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[#facc15]/10 blur-[80px] rounded-full pointer-events-none" />
-
-            <div>
-              <span className="text-xs font-black uppercase tracking-widest text-[#facc15] mb-3 block">
-                #1 Nișă Electronics & RF
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
-                Cele mai populare resurse în RO.
-              </h3>
-              <p className="text-zinc-400 text-xs sm:text-sm font-semibold leading-relaxed">
-                Biblioteca completă de librării, scheme de circuite și ghiduri de optimizare.
-              </p>
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-zinc-800/80">
-              <Link
-                href="/resurse"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_8px_20px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95"
-              >
-                <span>Vezi Toate Resursele</span>
-                <ArrowUpRight size={18} className="stroke-[3]" />
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* Card 2 - White Glass */}
-          <motion.div
-            variants={cardPopAnim}
-            whileHover={{ y: -6, scale: 1.01 }}
-            transition={{ type: "spring", stiffness: 250, damping: 16 }}
-            className="p-8 sm:p-10 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 text-zinc-950 flex flex-col justify-between shadow-[0_10px_35px_rgba(0,0,0,0.03)] min-h-[300px]"
-          >
-            <div>
-              <span className="text-xs font-black uppercase tracking-widest text-rose-500 mb-3 block">
-                Proiecte Verificate
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
-                Visual & Hardware Engineering
-              </h3>
-              <p className="text-zinc-600 text-xs sm:text-sm font-semibold leading-relaxed mb-5">
-                Scheme electrice testate pe bancul de lucru, gata de producție și optimizate.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-zinc-950 text-white text-[11px] font-black shadow-sm flex items-center gap-1.5">
-                  <Cpu size={12} className="text-[#facc15]" /> 100% Open Source
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#facc15] text-black text-[11px] font-black shadow-sm flex items-center gap-1.5">
-                  <Layers3 size={12} /> ANCOM Ready
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-zinc-200/80">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-black text-zinc-900 bg-zinc-100 hover:bg-zinc-200 border border-zinc-300/80 shadow-sm transition-all duration-300 hover:scale-105 active:scale-95"
-              >
-                <span>Explorează Schematica</span>
-                <ArrowRight size={16} className="stroke-[2.5]" />
-              </Link>
-            </div>
-          </motion.div>
+            <Library size={18} />
+            <span>Explorează Biblioteca Reznex</span>
+            <ArrowRight size={16} className="stroke-[3] group-hover:translate-x-1 transition-transform" />
+          </Link>
         </motion.div>
       </div>
     </motion.section>
