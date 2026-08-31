@@ -70,7 +70,7 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
           {!imageError ? (
             <div className="relative h-full w-full overflow-hidden rounded-full">
               <Image
-                src="/petru.png"
+                src="/petru2.png"
                 alt={displayName}
                 fill
                 sizes="40px"

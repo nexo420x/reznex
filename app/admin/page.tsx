@@ -132,7 +132,7 @@ export default function AdminDashboard() {
               <div className="h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-full ring-2 ring-[#c8f044] p-1 bg-gradient-to-tr from-[#c8f044]/30 via-slate-100 to-transparent shadow-[0_0_20px_rgba(200,240,68,0.3)]">
                 <div className="relative h-full w-full overflow-hidden rounded-full">
                   <Image
-                    src="/petru.png"
+                    src="/petru2.png"
                     alt={displayName}
                     fill
                     sizes="80px"
