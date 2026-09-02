@@ -89,7 +89,8 @@ const linkColumns: {
     title: "Comunitate & Hub",
     icon: Layers,
     links: [
-      { label: "Cybersecurity", href: "/cybersecurity", badge: "NOU" },
+      { label: "Cybersecurity", href: "/cybersecurity" },
+      { label: "Memes", href: "/memes", badge: "NOU" },
       { label: "Portofoliu Tehnic", href: "/portofoliu" },
       { label: "Verificare Portofoliu", href: "/verify" },
       { label: "Invită un prieten", href: "/invite" },
@@ -261,9 +262,9 @@ export default function Footer({
           <p>© {year} Reznex. Toate drepturile rezervate.</p>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
-  <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
-  <span>REZNEX HARDWARE & ENGINEERING NETWORK</span>
-</div>
+            <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
+            <span>REZNEX HARDWARE & ENGINEERING NETWORK</span>
+          </div>
         </div>
       </div>
     </footer>

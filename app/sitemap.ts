@@ -61,6 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/articole`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/portofoliu`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/resurse`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/memes`, lastModified: buildDate, changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/dictionar`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/pinouts`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/compare`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },

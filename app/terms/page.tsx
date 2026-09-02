@@ -34,11 +34,12 @@ import {
   Database,
   Globe,
   Briefcase,
-  ShieldAlert
+  ShieldAlert,
+  ArrowUpRight
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "28 August 2026";
+  const dataActualizare = "2 septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -577,12 +578,42 @@ export default function TermsPage() {
               </li>
             </ul>
           </section>
-
-          {/* CAPITOLUL 18 */}
+{/* CAPITOLUL 18 */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
+              <span>18. Politica de Conținut: Secțiunea Memes și Toleranță Zero pentru Materiale Explicite</span>
+            </h2>
+            <p>
+              Secțiunea <strong>Memes</strong> este destinată exclusiv divertismentului și umorului specific comunității tehnice, de hardware, programare și radioamatorism. Încărcarea, distribuirea sau promovarea de conținut care încalcă bunele moravuri sau normele legale este strict interzisă.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs">
+              <li>
+                <strong>Protecție Antivirală și Anti-NSFW:</strong> Platforma Reznex utilizează sisteme automate și manuale de filtrare și securitate împotriva materialelor de tip NSFW (Not Safe For Work), a imaginilor cu caracter explicit, violent, pornografic, discriminatoriu sau ofensator.
+              </li>
+              <li>
+                <strong>Toleranță Zero și Suspendare Definitivă:</strong> În cazul în care un utilizator încarcă sau încearcă să publice imagini explicite, ilegale sau interzise, contul acestuia va fi <strong>suspendat definitiv</strong> în cel mai scurt timp posibil, fără a fi necesară o avertizare prealabilă.
+              </li>
+              <li>
+                <strong>Interdicție Permanentă (IP/Identitate):</strong> Măsura de suspendare se aplică în regim de toleranță zero. Orice încercare ulterioară a utilizatorului sancționat de a reveni pe platformă sub o altă denumire, prin crearea unui cont nou sau prin ocolirea sancțiunilor va duce la ștergerea automată a oricăror conturi asociate.
+              </li>
+              <li>
+                <strong>Sesizări și Raportare:</strong> Orice sesizare, plângere sau raportare cu privire la conținutul neadecvat, abuzuri sau încălcări ale regulilor din secțiunea Memes se va face exclusiv prin intermediul paginii oficiale de{" "}
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-amber-500/10 text-zinc-900 hover:text-amber-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-amber-500/30 shadow-2xs backdrop-blur-xs align-middle"
+                >
+                  <span>Contact</span>
+                  <ArrowUpRight size={11} className="stroke-[2.5]" />
+                </Link>
+              </li>
+            </ul>
+          </section>
+          {/* CAPITOLUL 19 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>18. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>19. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

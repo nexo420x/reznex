@@ -22,6 +22,9 @@ import {
   Terminal,
   Library,
   Compass,
+  Laugh,
+  Smile,
+  Info,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -138,7 +141,7 @@ function ReznexBackgroundLogo() {
   );
 }
 
-// ─── Componentă Badge Liquid Glass (Animație ultra-fluidă de levitație) ──
+// ─── Componentă Badge Liquid Glass ────────────────────────────────────────
 
 function ScatteredGlassBadge({
   children,
@@ -150,7 +153,7 @@ function ScatteredGlassBadge({
 }: {
   children: React.ReactNode;
   className?: string;
-  variant?: "yellow" | "glass" | "dark" | "pink";
+  variant?: "yellow" | "glass" | "dark" | "pink" | "emerald" | "amberDark";
   rotateDeg?: number;
   delay?: number;
   floatDuration?: number;
@@ -160,6 +163,8 @@ function ScatteredGlassBadge({
     glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-white",
     dark: "bg-zinc-900/90 backdrop-blur-xl text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.5)] border border-white/20",
     pink: "bg-rose-400 text-white font-extrabold shadow-[0_10px_30px_rgba(251,113,133,0.35)] border border-rose-300",
+    emerald: "bg-emerald-500 text-white font-extrabold shadow-[0_10px_30px_rgba(16,185,129,0.35)] border border-emerald-400",
+    amberDark: "bg-amber-950 text-amber-300 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.4)] border border-amber-800/80",
   };
 
   return (
@@ -216,9 +221,9 @@ function Hero() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-8 shadow-sm hover:scale-105 transition-transform cursor-default"
         >
           <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
-            GRATUIT & OPEN SOURCE
+            GRATUIT 
           </span>
-          <span>Comunitatea Makerilor & Radioamatorilor</span>
+          <span>Comunitatea Makerilor din România</span>
         </motion.div>
 
         <motion.h1
@@ -263,14 +268,14 @@ function Hero() {
           </Link>
 
           <Link
-            href="/despre"
+            href="/cybersecurity"
             className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm font-black text-zinc-900 bg-white/80 backdrop-blur-md border border-zinc-200 shadow-sm transition-all duration-300 hover:bg-zinc-50 hover:scale-105 active:scale-95"
           >
-            Despre Reznex
+            Cybersecurity
           </Link>
         </motion.div>
 
-        {/* Card Radio cu Pastile Finisate */}
+        {/* Card Radio - Stil Deschidere Caldă (Amber Clean) */}
         <div className="w-full max-w-3xl relative mt-4">
           <ScatteredGlassBadge variant="yellow" className="-top-6 -left-2 sm:-left-6" rotateDeg={-5} delay={0.15} floatDuration={4.8}>
             <ShieldCheck size={16} /> Grile ANCOM 2026
@@ -283,30 +288,30 @@ function Hero() {
           <motion.div
             whileHover={{ y: -6, scale: 1.005 }}
             transition={{ type: "spring", stiffness: 200, damping: 18 }}
-            className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b] border border-zinc-800 text-white shadow-2xl relative overflow-hidden text-left"
+            className="w-full p-8 sm:p-12 rounded-3xl bg-amber-50/70 border border-amber-200/80 text-zinc-950 shadow-[0_20px_50px_rgba(251,191,36,0.12)] backdrop-blur-xl relative overflow-hidden text-center flex flex-col items-center"
           >
-            <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#facc15]/10 blur-[100px] rounded-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-80 h-80 bg-[#facc15]/20 blur-[100px] rounded-full pointer-events-none" />
 
             <div className="max-w-xl mx-auto text-center flex flex-col items-center py-2 relative z-10">
-              <span className="text-xs font-black uppercase tracking-widest text-[#facc15] bg-black/80 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-4 inline-block shadow-sm">
+              <span className="text-xs font-black uppercase tracking-widest text-amber-950 bg-[#facc15] border border-amber-300 px-3.5 py-1.5 rounded-full mb-4 inline-block shadow-sm">
                 Ecosistem Radio & RF
               </span>
 
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight text-zinc-950">
                 Reznex este acum și casă pentru Radioamatori.
               </h2>
 
-              <p className="text-zinc-400 text-xs sm:text-sm font-semibold leading-relaxed mb-8 max-w-md">
+              <p className="text-zinc-700 text-xs sm:text-sm font-semibold leading-relaxed mb-8 max-w-md">
                 Toate resursele necesare pentru emisie-recepție, unde scurte, echipamente și pregătire completă pentru examenul ANCOM.
               </p>
 
               <Link
                 href="/radio"
-                className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-zinc-950 hover:bg-black text-[#facc15] font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95"
               >
                 <Radio size={18} />
                 <span>Accesează Secțiunea Radio</span>
-                <ArrowRight size={16} className="stroke-[3]" />
+                <ArrowRight size={16} className="stroke-[3] text-white" />
               </Link>
             </div>
           </motion.div>
@@ -316,7 +321,7 @@ function Hero() {
   );
 }
 
-// ─── Portfolio Section (Cu Pastile Plutitoare & Animații Scroll) ───────────
+// ─── Portfolio Section (Stil Alb Impecabil / Minimalist) ────────────────────
 
 function PortfolioSection() {
   return (
@@ -328,7 +333,6 @@ function PortfolioSection() {
       className="py-16 px-4 sm:px-6 relative z-10"
     >
       <div className="max-w-4xl mx-auto relative">
-        {/* Pastile Plutitoare dedicate Portofoliului PDF */}
         <ScatteredGlassBadge variant="yellow" className="-top-6 -left-3 sm:-left-7" rotateDeg={-6} delay={0.2} floatDuration={4.5}>
           <Briefcase size={16} /> Portofoliu Tehnic
         </ScatteredGlassBadge>
@@ -374,7 +378,164 @@ function PortfolioSection() {
   );
 }
 
-// ─── Unic Card - Biblioteca Reznex ──────────────────────────────────────────
+// ─── Cybersecurity Section (Stil Emerald Cyber-Glass Deschidere) ───────────
+
+function CybersecuritySection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={premiumScrollReveal}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-4xl mx-auto relative">
+        <ScatteredGlassBadge
+          variant="emerald"
+          className="-top-6 -left-3 sm:-left-7"
+          rotateDeg={-5}
+          delay={0.15}
+          floatDuration={4.6}
+        >
+          <ShieldAlert size={16} /> Offensive & Defensive
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          variant="glass"
+          className="-top-6 -right-3 sm:-right-7"
+          rotateDeg={6}
+          delay={0.3}
+          floatDuration={5.1}
+        >
+          <Lock size={16} className="text-emerald-600" /> 100% Practic
+        </ScatteredGlassBadge>
+
+        <motion.div
+          whileHover={{ y: -6, scale: 1.005 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-3xl bg-emerald-50/60 border border-emerald-200/80 text-zinc-950 shadow-[0_20px_50px_rgba(16,185,129,0.08)] backdrop-blur-xl relative overflow-hidden text-center flex flex-col items-center"
+        >
+          <div className="absolute -top-20 -left-20 w-80 h-80 bg-emerald-300/20 blur-[100px] rounded-full pointer-events-none" />
+
+          <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center">
+            <span className="text-[11px] font-black uppercase tracking-widest text-emerald-950 bg-emerald-300 border border-emerald-400 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
+              <Terminal size={13} className="text-emerald-950" />
+              Securitate Cibernetică Explicată
+            </span>
+
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight text-zinc-950">
+              Reznex integrează acum și Cybersecurity.
+            </h2>
+
+            <p className="text-zinc-700 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+              De la vulnerabilități Wi-Fi cu ESP32 și atacuri MITM, până la protocoale radio și fortificarea rețelelor. Explicate simplu, pe românește.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full mb-8 text-left">
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-emerald-200/80 backdrop-blur-sm shadow-sm">
+                <span className="text-xs font-black text-emerald-800 block mb-0.5">Fundamente Rețele</span>
+                <p className="text-[11px] text-zinc-600 font-semibold leading-snug">DNS, IP, HTTPS și vulnerabilități.</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-emerald-200/80 backdrop-blur-sm shadow-sm">
+                <span className="text-xs font-black text-emerald-800 block mb-0.5">Hardware Hacking</span>
+                <p className="text-[11px] text-zinc-600 font-semibold leading-snug">ESP32 Deauth, BadUSB & RF.</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-emerald-200/80 backdrop-blur-sm shadow-sm">
+                <span className="text-xs font-black text-emerald-800 block mb-0.5">Ghiduri Defensive</span>
+                <p className="text-[11px] text-zinc-600 font-semibold leading-snug">Cum îți protejezi rețeaua proprie.</p>
+              </div>
+            </div>
+
+            <Link
+              href="/cybersecurity"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-emerald-950 hover:bg-black text-emerald-300 font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group"
+            >
+              <ShieldAlert size={18} />
+              <span>Accesează Hub-ul de Cybersecurity</span>
+              <ArrowRight size={16} className="stroke-[3] text-white group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </motion.section>
+  );
+}
+
+// ─── Memes Section (Galben Cald + Disclaimer Haios) ─────────────────────────
+
+function MemesSection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={premiumScrollReveal}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-4xl mx-auto relative">
+        <ScatteredGlassBadge
+          variant="yellow"
+          className="-top-6 -left-3 sm:-left-7"
+          rotateDeg={-7}
+          delay={0.15}
+          floatDuration={4.3}
+        >
+          <Laugh size={16} /> Strict Unofficial
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          variant="glass"
+          className="-top-6 -right-3 sm:-right-7"
+          rotateDeg={5}
+          delay={0.3}
+          floatDuration={4.9}
+        >
+          <Smile size={16} className="text-amber-500" /> Magic Smoke Approved
+        </ScatteredGlassBadge>
+
+        <motion.div
+          whileHover={{ y: -6, scale: 1.005 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-3xl bg-amber-50/90 border border-amber-200/80 text-zinc-950 shadow-[0_20px_50px_rgba(250,204,21,0.12)] backdrop-blur-xl relative overflow-hidden text-center flex flex-col items-center"
+        >
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-[#facc15]/25 blur-[100px] rounded-full pointer-events-none" />
+
+          <span className="text-[11px] font-black uppercase tracking-widest text-black bg-[#facc15] border border-[#eab308] px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
+            <Laugh size={13} />
+            Zona Mai Puțin Serioasă
+          </span>
+
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl text-zinc-950">
+            Ai un meme bun despre condensatori prăjiți sau cod care merge doar la tine?
+          </h2>
+
+          <p className="text-zinc-700 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+            Am deschis un spațiu underground unde poți posta cele mai dubioase, amuzante și relatable meme-uri din inginerie și electronică.
+          </p>
+
+          <Link
+            href="/memes"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-zinc-950 hover:bg-black text-[#facc15] font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group mb-8"
+          >
+            <Laugh size={18} />
+            <span>Vezi Memes & Umor Tehnic</span>
+            <ArrowRight size={16} className="stroke-[3] text-white group-hover:translate-x-1 transition-transform" />
+          </Link>
+
+          {/* Disclaimer Haios jos */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-amber-200/80 text-[11px] font-bold text-zinc-600 shadow-sm">
+            <Info size={14} className="text-amber-500 shrink-0" />
+            <span>Totuși, fii decent :)</span>
+          </div>
+        </motion.div>
+      </div>
+    </motion.section>
+  );
+}
+
+// ─── Biblioteca Section (Stil Dark Warm & Chihlimbar Cald) ─────────────────
 
 function BentoSection() {
   return (
@@ -387,39 +548,39 @@ function BentoSection() {
     >
       <div className="max-w-4xl mx-auto relative">
         <ScatteredGlassBadge
-          variant="yellow"
+          variant="amberDark"
           className="-top-6 -left-3 sm:-left-7"
           rotateDeg={-6}
           delay={0.15}
           floatDuration={4.5}
         >
-          <Compass size={16} /> Hub de Echipamente & Ghiduri
+          <Compass size={16} className="text-amber-400" /> Hub de Echipamente & Ghiduri
         </ScatteredGlassBadge>
 
         <ScatteredGlassBadge
-          variant="dark"
+          variant="yellow"
           className="-top-6 -right-3 sm:-right-7"
           rotateDeg={6}
           delay={0.3}
           floatDuration={5}
         >
-          <Library size={16} className="text-[#facc15]" /> Toate Uneltele la Un Loc
+          <Library size={16} /> Toate Uneltele la Un Loc
         </ScatteredGlassBadge>
 
         <motion.div
           whileHover={{ y: -6, scale: 1.005 }}
           transition={{ type: "spring", stiffness: 220, damping: 18 }}
-          className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b] border border-zinc-800 text-white shadow-2xl relative overflow-hidden text-center flex flex-col items-center"
+          className="w-full p-8 sm:p-12 rounded-3xl bg-zinc-950 border border-amber-500/20 text-white shadow-[0_25px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl relative overflow-hidden text-center flex flex-col items-center"
         >
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#facc15]/10 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/10 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute -top-20 -right-20 w-80 h-80 bg-amber-500/10 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#facc15]/10 blur-[120px] rounded-full pointer-events-none" />
 
-          <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black/90 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
-            <Library size={13} className="text-[#facc15]" />
+          <span className="text-[11px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/80 border border-amber-800/60 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
+            <Library size={13} className="text-amber-400" />
             Ghidul Tău Pe Reznex
           </span>
 
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl">
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl text-white">
             Nu știi de unde să începi sau ce poți face pe platformă?
           </h2>
 
@@ -433,7 +594,7 @@ function BentoSection() {
           >
             <Library size={18} />
             <span>Explorează Biblioteca Reznex</span>
-            <ArrowRight size={16} className="stroke-[3] group-hover:translate-x-1 transition-transform" />
+            <ArrowRight size={16} className="stroke-[3] text-black group-hover:translate-x-1 transition-transform" />
           </Link>
         </motion.div>
       </div>
@@ -507,97 +668,6 @@ function FeaturesSection() {
   );
 }
 
-// ─── Cybersecurity Section ──────────────────────────────────────────────────
-
-function CybersecuritySection() {
-  return (
-    <motion.section
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={premiumScrollReveal}
-      className="py-16 px-4 sm:px-6 relative z-10"
-    >
-      <div className="max-w-4xl mx-auto relative">
-        {/* Pastile Plutitoare dedicate Secțiunii Cybersecurity */}
-        <ScatteredGlassBadge
-          variant="dark"
-          className="-top-6 -left-3 sm:-left-7"
-          rotateDeg={-5}
-          delay={0.15}
-          floatDuration={4.6}
-        >
-          <ShieldAlert size={16} className="text-[#facc15]" /> Offensive & Defensive
-        </ScatteredGlassBadge>
-
-        <ScatteredGlassBadge
-          variant="yellow"
-          className="-top-6 -right-3 sm:-right-7"
-          rotateDeg={6}
-          delay={0.3}
-          floatDuration={5.1}
-        >
-          <>
-            <Lock size={16} /> 100% Practic
-          </>
-        </ScatteredGlassBadge>
-
-        <motion.div
-          whileHover={{ y: -6, scale: 1.005 }}
-          transition={{ type: "spring", stiffness: 220, damping: 18 }}
-          className="w-full p-8 sm:p-12 rounded-3xl bg-[#18181b] border border-zinc-800 text-white shadow-2xl relative overflow-hidden text-left"
-        >
-          {/* Ambient Glows */}
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#facc15]/10 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/10 blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black/90 border border-[#facc15]/30 px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
-              <Terminal size={13} className="text-[#facc15]" />
-              Securitate Cibernetică Explicată
-            </span>
-
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight">
-              Reznex integrează acum și Cybersecurity.
-            </h2>
-
-            <p className="text-zinc-400 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
-              De la vulnerabilități Wi-Fi cu ESP32 și atacuri MITM, până la protocoale radio și fortificarea rețelelor. Explicate simplu, pe românește.
-            </p>
-
-            {/* Mic grid demonstrativ cu beneficii cheie */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full mb-8 text-left">
-              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
-                <span className="text-xs font-black text-[#facc15] block mb-0.5">Fundamente Rețele</span>
-                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">DNS, IP, HTTPS și vulnerabilități.</p>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
-                <span className="text-xs font-black text-[#facc15] block mb-0.5">Hardware Hacking</span>
-                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">ESP32 Deauth, BadUSB & RF.</p>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 backdrop-blur-sm">
-                <span className="text-xs font-black text-[#facc15] block mb-0.5">Ghiduri Defensive</span>
-                <p className="text-[11px] text-zinc-400 font-semibold leading-snug">Cum îți protejezi rețeaua proprie.</p>
-              </div>
-            </div>
-
-            <Link
-              href="/cybersecurity"
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95 group"
-            >
-              <ShieldAlert size={18} />
-              <span>Accesează Hub-ul de Cybersecurity</span>
-              <ArrowRight size={16} className="stroke-[3] group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-        </motion.div>
-      </div>
-    </motion.section>
-  );
-}
-
 // ─── Main App Component ───────────────────────────────────────────────────
 
 export default function App() {
@@ -612,6 +682,7 @@ export default function App() {
         <Hero />
         <PortfolioSection />
         <CybersecuritySection /> 
+        <MemesSection />
         <BentoSection />
         <FeaturesSection />
       </main>
