@@ -5,8 +5,9 @@ import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
 import AuthAuditListener from "@/components/AuthAuditListener";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import AnalyticsTracker from "@/src/components/AnalyticsTracker"; 
-import { GoogleAnalytics } from '@next/third-parties/google'; // Import oficial
+import { GoogleAnalytics } from '@next/third-parties/google';
 import RezAIWidget from "@/components/RezAIWidget";
 
 const inter = Inter({
@@ -15,19 +16,53 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Reznex | Comunitatea Makerilor din România",
-  description: "Locul de întâlnire pentru pasionații de electronică, Arduino, Raspberry Pi, ESP32, automatizări și proiecte DIY. Împărtășește-ți creațiile și colaborează cu alți makeri.",
+  metadataBase: new URL("https://www.reznex.ro"),
+  title: {
+    default: "Reznex | Comunitatea Makerilor & Electroniștilor din România",
+    template: "%s | Reznex",
+  },
+  description: "Platformă educațională și comunitate pentru pasionații de electronică, Arduino, ESP32, Raspberry Pi, cybersecurity, radioamatorism și proiecte DIY.",
+  keywords: [
+    "electronica romania",
+    "proiecte arduino",
+    "tutoriale esp32",
+    "cybersecurity romania",
+    "radioamatorism ancom",
+    "grile ancom",
+    "proiecte diy",
+    "microcontrollere",
+    "automatizari",
+    "makeri romania",
+  ],
+  authors: [{ name: "Reznex" }],
+  creator: "Reznex",
+  publisher: "Reznex",
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: "https://www.reznex.ro",
   },
   openGraph: {
-    title: "Reznex | Comunitatea Makerilor din România",
-    description: "Locul de întâlnire pentru pasionații de electronică, Arduino, Raspberry Pi, ESP32, automatizări și proiecte DIY.",
+    title: "Reznex | Comunitatea Makerilor & Electroniștilor din România",
+    description: "Lecții de electronică, cybersecurity, pregătire ANCOM, calculatoare radio și proiecte hardware open source.",
     url: "https://www.reznex.ro",
     siteName: "Reznex",
     locale: "ro_RO",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Reznex | Comunitatea Makerilor din România",
+    description: "Platformă dedicată electronicii, programării microcontrollere-lor și securității cibernetice.",
   },
 };
 
@@ -42,6 +77,19 @@ export default function RootLayout({
       "@type": "WebSite",
       "name": "Reznex",
       "url": "https://www.reznex.ro",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://www.reznex.ro/dictionar?q={search_term_string}",
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Reznex",
+      "url": "https://www.reznex.ro",
+      "logo": "https://www.reznex.ro/favicon.ico",
+      "sameAs": [],
     },
     {
       "@context": "https://schema.org",
@@ -50,44 +98,44 @@ export default function RootLayout({
         {
           "@type": "SiteNavigationElement",
           "position": 1,
-          "name": "Învățare & Lecții",
-          "description": "Lecții de electronică, microcontrollere și proiecte DIY",
+          "name": "Lecții Electronică",
+          "description": "Lecții despre rezistoare, tranzistoare, senzori și microcontrollere",
           "url": "https://www.reznex.ro/learn",
         },
         {
           "@type": "SiteNavigationElement",
           "position": 2,
-          "name": "Proiecte Hardware",
-          "description": "Proiecte reale, scheme electrice și cod sursă open source",
-          "url": "https://www.reznex.ro/projects",
+          "name": "Cybersecurity",
+          "description": "Ghiduri și lecții despre securitate cibernetică și fortificare",
+          "url": "https://www.reznex.ro/cybersecurity",
         },
         {
           "@type": "SiteNavigationElement",
           "position": 3,
           "name": "Radioamatorism & ANCOM",
-          "description": "Calculatoare de antene, repetoare și pregătire pentru licență",
+          "description": "Pregătire examene ANCOM, grile și calculatoare antene",
           "url": "https://www.reznex.ro/radio",
         },
         {
           "@type": "SiteNavigationElement",
           "position": 4,
-          "name": "Articole & Știri",
-          "description": "Articole tehnice și ghiduri de optimizare",
+          "name": "Articole & Ghiduri",
+          "description": "Articole tehnice și noutăți din electronică",
           "url": "https://www.reznex.ro/articole",
         },
         {
           "@type": "SiteNavigationElement",
           "position": 5,
           "name": "Portofoliu Tehnic",
-          "description": "Generare și verificare portofoliu tehnic PDF securizat",
+          "description": "Generare și verificare portofoliu tehnic securizat",
           "url": "https://www.reznex.ro/portofoliu",
         },
         {
           "@type": "SiteNavigationElement",
           "position": 6,
-          "name": "Despre Reznex",
-          "description": "Despre comunitatea makerilor și radioamatorilor din România",
-          "url": "https://www.reznex.ro/despre",
+          "name": "Resurse & Pinouts",
+          "description": "Pinout-uri componente, dicționar tehnic și comparatoare",
+          "url": "https://www.reznex.ro/resurse",
         },
       ],
     },
@@ -113,6 +161,9 @@ export default function RootLayout({
           
           {/* ANALYTICS OFICIAL VERCEL */}
           <Analytics />
+
+          {/* VERCEL SPEED INSIGHTS */}
+          <SpeedInsights />
           
           {/* BANNER COOKIE */}
           <CookieBanner />

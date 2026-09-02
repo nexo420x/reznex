@@ -1,198 +1,75 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://reznex.ro";
-  const currentDate = new Date();
+  const baseUrl = "https://www.reznex.ro"; 
+  const buildDate = new Date("2026-09-02"); 
 
   const lectii = [
-    "cablaje",
-    "condensator",
-    "dioda",
-    "esp32",
-    "i2c",
-    "microcontroller",
-    "regulator",
-    "releu",
-    "rezistor",
-    "senzordht",
-    "spi",
-    "tranzistor",
+    "cablaje", "condensator", "dioda", "esp32", "i2c", "microcontroller",
+    "regulator", "releu", "rezistor", "senzordht", "spi", "tranzistor",
   ];
 
   const sitemapLectii = lectii.map((slug) => ({
     url: `${baseUrl}/learn/${slug}`,
-    lastModified: currentDate,
+    lastModified: buildDate,
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
 
   const lectiiCybersecurity = [
-    "badusb",
-    "ddos",
-    "deauth",
-    "dns-http",
-    "ghid-fortificare",
-    "mitm",
-    "phishing",
-    "radio-signal",
-    "wifi-router",
+    "badusb", "ddos", "deauth", "dns-http", "ghid-fortificare",
+    "mitm", "phishing", "radio-signal", "wifi-router",
   ];
 
   const sitemapCybersecurity = lectiiCybersecurity.map((slug) => ({
     url: `${baseUrl}/cybersecurity/${slug}`,
-    lastModified: currentDate,
+    lastModified: buildDate,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   const paginiPregatire = [
-    "cod-q",
-    "ghid-ancom",
-    "grile-pe-capitole",
-    "legislatie",
-    "radiotehnica",
-    "siguranta",
-    "simulare",
-    "simulare/clasa-4",
+    "cod-q", "ghid-ancom", "grile-pe-capitole", "legislatie",
+    "radiotehnica", "siguranta", "simulare", "simulare/clasa-4",
   ];
 
   const sitemapPregatire = paginiPregatire.map((slug) => ({
     url: `${baseUrl}/pregatire/${slug}`,
-    lastModified: currentDate,
+    lastModified: buildDate,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   const paginiRadio = [
-    "calculator-antene",
-    "licenta-ancom",
-    "proiecte-esp32",
-    "repetoare",
-    "rtl-sdr",
+    "calculator-antene", "licenta-ancom", "proiecte-esp32",
+    "repetoare", "rtl-sdr",
   ];
 
   const sitemapRadio = paginiRadio.map((slug) => ({
     url: `${baseUrl}/radio/${slug}`,
-    lastModified: currentDate,
+    lastModified: buildDate,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   return [
-    {
-      url: `${baseUrl}`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/cybersecurity`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/portofoliu`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/verify`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/invite`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/learn`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/articole`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/resurse`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/dictionar`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/pinouts`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/compare`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/biblioteca`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/despre`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/parteneri`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/register`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/termeni`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
+    
+    { url: `${baseUrl}`, lastModified: buildDate, changeFrequency: "daily", priority: 1.0 },
+    { url: `${baseUrl}/learn`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/cybersecurity`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/radio`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/articole`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/portofoliu`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/resurse`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/dictionar`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}/pinouts`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}/compare`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}/biblioteca`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}/parteneri`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/despre`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/contact`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.4 },
+
+    
     ...sitemapLectii,
     ...sitemapCybersecurity,
     ...sitemapPregatire,

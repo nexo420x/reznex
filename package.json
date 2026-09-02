@@ -16,6 +16,7 @@
     "@supabase/supabase-js": "^2.112.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/sdk": "^1.28.8",
+    "@vercel/speed-insights": "^2.0.0",
     "axios": "^1.19.0",
     "cheerio": "^1.2.0",
     "dotenv": "^17.4.2",
