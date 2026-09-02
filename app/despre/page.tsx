@@ -19,7 +19,8 @@ import {
   Sparkles,
   MapPin,
   Calendar,
-  Code
+  Code,
+  Newspaper
 } from "lucide-react";
 
 const inter = Inter({
@@ -129,7 +130,6 @@ function ScatteredGlassBadge({
 }
 
 // ─── Componenta Principală ────────────────────────────────────────────────
-// Componentă izolată pentru a preveni erori de hidratare în "use client"
 function StructuredData() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -204,7 +204,7 @@ export default function AboutPage() {
     { Icon: Compass, title: "Simplitate", desc: "Fără complexitate inutilă în calea creației." },
   ];
 
-     return (
+  return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
       <ReznexBackgroundLogo />
       
@@ -223,17 +223,17 @@ export default function AboutPage() {
             variants={fadeInUp}
             className="text-center relative mb-20"
           >
-          {/* Imagine Avatar */}
-<div className="relative mx-auto mb-6 h-44 w-44 sm:h-48 sm:w-48">
-  <Image
-    src="/petru2.png" // Salvează poza nouă sub acest nume în folderul /public
-    alt="Petru Hârjabă"
-    width={192}
-    height={192}
-    priority
-    className="h-full w-full rounded-full border-4 border-white bg-white object-cover object-top shadow-[0_15px_35px_rgba(0,0,0,0.08)] transition-transform duration-500 hover:scale-105"
-  />
-</div>
+            {/* Imagine Avatar */}
+            <div className="relative mx-auto mb-6 h-44 w-44 sm:h-48 sm:w-48">
+              <Image
+                src="/petru2.png"
+                alt="Petru Hârjabă"
+                width={192}
+                height={192}
+                priority
+                className="h-full w-full rounded-full border-4 border-white bg-white object-cover object-top shadow-[0_15px_35px_rgba(0,0,0,0.08)] transition-transform duration-500 hover:scale-105"
+              />
+            </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 mb-3" style={{ fontFamily: "var(--font-sans)" }}>
               Salut! Sunt Petru Hârjabă.
             </h1>
@@ -269,29 +269,29 @@ export default function AboutPage() {
           <section className="grid md:grid-cols-12 gap-6 mb-16 items-stretch">
             
             {/* Card Despre Mine */}
-<motion.div 
-  initial="hidden"
-  whileInView="visible"
-  viewport={{ once: true }}
-  variants={fadeInUp}
-  className="md:col-span-7 p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 shadow-[0_15px_45px_rgba(0,0,0,0.03)] flex flex-col justify-between"
->
-  <div>
-    <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-3 block">
-      Cine sunt?
-    </span>
-    <h2 className="text-xl sm:text-2xl font-black text-zinc-950 mb-4 tracking-tight">
-      Construiesc tehnologie direct din practică.
-    </h2>
-    <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-4">
-      Mă fascinează tot ce ține de circuite electronice, unde radio, rețelistică și software. În loc de teorie seacă, prefer să învăț construind soluții funcționale și tangibile. simple as that.
-    </p>
-  </div>
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+              className="md:col-span-7 p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 shadow-[0_15px_45px_rgba(0,0,0,0.03)] flex flex-col justify-between"
+            >
+              <div>
+                <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-3 block">
+                  Cine sunt?
+                </span>
+                <h2 className="text-xl sm:text-2xl font-black text-zinc-950 mb-4 tracking-tight">
+                  Construiesc tehnologie direct din practică.
+                </h2>
+                <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-4">
+                  Mă fascinează tot ce ține de circuite electronice, unde radio, rețelistică și software. În loc de teorie seacă, prefer să învăț construind soluții funcționale și tangibile. simple as that.
+                </p>
+              </div>
 
-  <div className="pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-black text-zinc-900">
-    <Code size={16} className="text-[#c8f044]" /> Software &amp; Hardware Engineering
-  </div>
-</motion.div>
+              <div className="pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-black text-zinc-900">
+                <Code size={16} className="text-[#c8f044]" /> Software &amp; Hardware Engineering
+              </div>
+            </motion.div>
 
             {/* Card Tellnex */}
             <motion.div 
@@ -330,30 +330,78 @@ export default function AboutPage() {
             </motion.div>
           </section>
 
-         {/* POVESTEA REZNEX */}
+          {/* POVESTEA REZNEX */}
+          <motion.section 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+            className="p-8 sm:p-12 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] mb-16 relative"
+          >
+            <ScatteredGlassBadge variant="lime" className="-top-5 -right-3 sm:right-6" rotateDeg={8} delay={0.2}>
+              <Sparkles size={14} /> Open Source
+            </ScatteredGlassBadge>
+
+            <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
+              de ce reznex?
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
+              we ditched old forums. am construit reznex
+            </h2>
+            <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
+              let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.
+            </p>
+          </motion.section>
+
+        {/* BLOC NOU: APARIȚII ÎN MEDIA REZNEX */}
 <motion.section 
   initial="hidden"
   whileInView="visible"
   viewport={{ once: true }}
   variants={fadeInUp}
-  className="p-8 sm:p-12 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] mb-16 relative"
+  className="mb-16"
 >
-  <ScatteredGlassBadge variant="lime" className="-top-5 -right-3 sm:right-6" rotateDeg={8} delay={0.2}>
-    <Sparkles size={14} /> Open Source
-  </ScatteredGlassBadge>
+  <div className="p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)]">
+    <div className="flex items-center gap-2 mb-2">
+      <Newspaper size={18} className="text-[#8cb808]" />
+      <span className="text-xs font-black uppercase tracking-widest text-zinc-400 block">
+        Ecosistemul Reznex
+      </span>
+    </div>
+    
+    <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-3 tracking-tight">
+      Apariții în Media - Reznex
+    </h2>
+    
+    <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-6 max-w-2xl">
+      Impactul platformei Reznex și misiunea de a aduce o alternativă modernă pentru comunitățile de electroniști și radioamatori din România au atras atenția presei locale și regionale.
+    </p>
 
-  <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-    de ce reznex?
-  </span>
-  <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
-   we ditched old forums. am construit reznex
-  </h2>
-  <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
-    let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.
-  </p>
+    <div className="flex flex-wrap gap-3">
+      <a
+        href="https://vremeanoua.ro/licean-din-barlad-creatorul-unei-platforme-dedicate-pasionatilor-de-electronica-programare-si-tehnologie/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black transition-all shadow-sm hover:scale-105 border border-zinc-800"
+      >
+        <span>Vremea Nouă</span>
+        <ExternalLink size={14} className="text-[#c8f044]" />
+      </a>
+
+      <a
+        href="https://spinos.ro/are-doar-16-ani-si-a-creat-doua-platforme-tech-povestea-lui-petru-harjaba-adolescentul-din-barlad-care-viseaza-la-cea-mai-mare-comunitate-de-tehnologie-din-romania/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black transition-all shadow-sm hover:scale-105 border border-zinc-800"
+      >
+        <span>Spinos</span>
+        <ExternalLink size={14} className="text-[#c8f044]" />
+      </a>
+    </div>
+  </div>
 </motion.section>
 
-          {/* RECONOAȘTERE ÎN PRESĂ */}
+          {/* RECONOAȘTERE ÎN PRESĂ (TELLNEX & PERSONAL) */}
           <motion.section 
             initial="hidden"
             whileInView="visible"
