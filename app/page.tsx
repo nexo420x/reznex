@@ -25,6 +25,9 @@ import {
   Laugh,
   Smile,
   Info,
+  Home,
+  Cpu,
+  Gift,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -39,7 +42,7 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-// ─── Animații Premium de Scroll (Ultra-Smooth & Dramatic Reveal) ───────────
+// ─── Animații Premium de Scroll ───────────
 
 const premiumScrollReveal: Variants = {
   hidden: { 
@@ -153,7 +156,7 @@ function ScatteredGlassBadge({
 }: {
   children: React.ReactNode;
   className?: string;
-  variant?: "yellow" | "glass" | "dark" | "pink" | "emerald" | "amberDark";
+  variant?: "yellow" | "glass" | "dark" | "pink" | "emerald" | "amberDark" | "cyan";
   rotateDeg?: number;
   delay?: number;
   floatDuration?: number;
@@ -165,6 +168,7 @@ function ScatteredGlassBadge({
     pink: "bg-rose-400 text-white font-extrabold shadow-[0_10px_30px_rgba(251,113,133,0.35)] border border-rose-300",
     emerald: "bg-emerald-500 text-white font-extrabold shadow-[0_10px_30px_rgba(16,185,129,0.35)] border border-emerald-400",
     amberDark: "bg-amber-950 text-amber-300 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.4)] border border-amber-800/80",
+    cyan: "bg-cyan-500 text-white font-extrabold shadow-[0_10px_30px_rgba(6,182,212,0.35)] border border-cyan-300",
   };
 
   return (
@@ -316,6 +320,143 @@ function Hero() {
             </div>
           </motion.div>
         </div>
+      </div>
+    </motion.section>
+  );
+}
+
+// ─── Smart Home Section (Stil Liquid Glass Premium & Translucent Metallic) ──
+
+function SmartHomeSection() {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={premiumScrollReveal}
+      className="py-16 px-4 sm:px-6 relative z-10"
+    >
+      <div className="max-w-4xl mx-auto relative">
+        {/* Pastilă Stânga: Translucent Metallic Glass */}
+        <motion.div
+          custom={0.15}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-20px" }}
+          variants={badgePopAnim}
+          className="absolute -top-6 -left-3 sm:-left-7 z-30 pointer-events-auto select-none cursor-pointer"
+        >
+          <motion.div
+            animate={{
+              y: [-6, 6, -6],
+              rotate: [-6, -4, -7, -6],
+            }}
+            transition={{
+              duration: 4.4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            whileHover={{ scale: 1.08, rotate: 0, y: -4 }}
+            className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-black flex items-center gap-2.5 text-slate-800 bg-gradient-to-r from-slate-100/80 via-white/60 to-slate-200/70 backdrop-blur-2xl border border-white/80 shadow-[0_10px_30px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)]"
+          >
+            <Home size={16} className="text-cyan-600" />
+            <span className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+              Home Assistant & Zigbee
+            </span>
+          </motion.div>
+        </motion.div>
+
+        {/* Pastilă Dreapta: Translucent Metallic Glass */}
+        <motion.div
+          custom={0.3}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-20px" }}
+          variants={badgePopAnim}
+          className="absolute -top-6 -right-3 sm:-right-7 z-30 pointer-events-auto select-none cursor-pointer"
+        >
+          <motion.div
+            animate={{
+              y: [-6, 6, -6],
+              rotate: [6, 8, 5, 6],
+            }}
+            transition={{
+              duration: 5.0,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.1,
+            }}
+            whileHover={{ scale: 1.08, rotate: 0, y: -4 }}
+            className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-black flex items-center gap-2.5 text-slate-800 bg-gradient-to-r from-slate-100/80 via-white/60 to-slate-200/70 backdrop-blur-2xl border border-white/80 shadow-[0_10px_30px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)]"
+          >
+            <Cpu size={16} className="text-cyan-500" />
+            <span className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+              10 Module Practice
+            </span>
+          </motion.div>
+        </motion.div>
+
+        {/* Blocul Principal Liquid Glass */}
+        <motion.div
+          whileHover={{ y: -6, scale: 1.005 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="w-full p-8 sm:p-12 rounded-[2.5rem] bg-gradient-to-b from-white/70 via-slate-50/40 to-cyan-50/30 backdrop-blur-2xl border border-white/60 text-zinc-950 shadow-[0_25px_60px_-15px_rgba(14,165,233,0.08),inset_0_1px_2px_rgba(255,255,255,0.9)] relative overflow-hidden text-center flex flex-col items-center"
+        >
+          {/* Reflexii Lichide & Gradient de Fundal */}
+          <div className="absolute -top-28 -right-28 w-96 h-96 bg-gradient-to-br from-cyan-300/20 via-sky-200/15 to-transparent blur-[90px] rounded-full pointer-events-none" />
+          <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-gradient-to-tr from-blue-300/15 via-cyan-100/20 to-transparent blur-[90px] rounded-full pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80 pointer-events-none" />
+
+          <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center">
+            {/* Tag Badge Translucent */}
+            <span className="text-[11px] font-black uppercase tracking-widest text-cyan-950 bg-gradient-to-r from-cyan-500/15 via-sky-400/15 to-cyan-500/10 border border-cyan-500/30 backdrop-blur-md px-4 py-1.5 rounded-full mb-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)] inline-flex items-center gap-2">
+              <Home size={13} className="text-cyan-700" />
+              Automatizări & Casă Inteligentă
+            </span>
+
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight text-slate-900">
+              Reznex integrează acum și secțiunea Smart Home.
+            </h2>
+
+            <p className="text-slate-600 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+              De la protocolul Zigbee și relee integrate în doze, până la senzori de prezență, termostate inteligente și rutine complexe în Home Assistant. Explicate pas cu pas.
+            </p>
+
+            {/* Grid Mini-Carduri Liquid Glass */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full mb-8 text-left">
+              <div className="p-4 rounded-2xl bg-white/40 border border-white/70 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.02),inset_0_1px_1px_rgba(255,255,255,0.8)] hover:bg-white/60 transition-colors">
+                <span className="text-xs font-black text-slate-900 block mb-1">Wi-Fi vs. Zigbee</span>
+                <p className="text-[11px] text-slate-600 font-semibold leading-snug">Alege protocolul corect pentru casa ta.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white/40 border border-white/70 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.02),inset_0_1px_1px_rgba(255,255,255,0.8)] hover:bg-white/60 transition-colors">
+                <span className="text-xs font-black text-slate-900 block mb-1">Senzori & Rutine</span>
+                <p className="text-[11px] text-slate-600 font-semibold leading-snug">Scenarii automate de iluminat și climă.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white/40 border border-white/70 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.02),inset_0_1px_1px_rgba(255,255,255,0.8)] hover:bg-white/60 transition-colors">
+                <span className="text-xs font-black text-slate-900 block mb-1">Ecosisteme & Hubs</span>
+                <p className="text-[11px] text-slate-600 font-semibold leading-snug">Home Assistant, Tuya, Zigbee2MQTT.</p>
+              </div>
+            </div>
+
+            {/* CTA Button Premium */}
+            <Link
+              href="/smarthome"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-slate-950 hover:bg-slate-900 text-cyan-300 font-black text-sm transition-all duration-300 shadow-[0_10px_30px_rgba(15,23,42,0.25)] hover:scale-105 active:scale-95 group mb-8 border border-slate-800"
+            >
+              <Home size={18} className="text-cyan-400" />
+              <span>Ghidul Complet Smart Home</span>
+              <ArrowRight size={16} className="stroke-[3] text-white group-hover:translate-x-1 transition-transform" />
+            </Link>
+
+            {/* Disclaimer Cadou Metallic Glass */}
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-white/80 via-slate-50/60 to-white/80 border border-white/90 text-xs font-bold text-slate-800 shadow-[0_4px_15px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] backdrop-blur-md">
+              <Gift size={15} className="text-cyan-600 shrink-0" />
+              <span>Psst! La finalul celor 10 module te așteaptă un <strong>cadou special</strong> din partea Reznex :)</span>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </motion.section>
   );
@@ -680,6 +821,7 @@ export default function App() {
       <Navbar />
       <main className="relative z-10 overflow-hidden">
         <Hero />
+        <SmartHomeSection />
         <PortfolioSection />
         <CybersecuritySection /> 
         <MemesSection />

@@ -35,11 +35,12 @@ import {
   Globe,
   Briefcase,
   ShieldAlert,
-  ArrowUpRight
+  ArrowUpRight,
+  Home
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "2 septembrie 2026";
+  const dataActualizare = "3 septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -609,11 +610,43 @@ export default function TermsPage() {
               </li>
             </ul>
           </section>
-          {/* CAPITOLUL 19 */}
+          
+{/* CAPITOLUL 19 */}
+<section className="space-y-3">
+  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+    <Home className="h-4 w-4 text-cyan-500 shrink-0" />
+    <span>19. Utilizarea Secțiunii Smart Home, Măsuri de Siguranță și Diplome Simbolice</span>
+  </h2>
+  <p>
+    Secțiunea <strong>Smart Home</strong> și modulele practice aferente sunt destinate exclusiv scopurilor educaționale, de învățare și dezvoltare personală. Implementarea soluțiilor hardware, a automatizărilor și lucrul cu instalațiile electrice necesită atenție sporită și respectarea strictă a normelor de siguranță.
+  </p>
+  <ul className="list-disc pl-5 space-y-1.5 text-xs">
+    <li>
+      <strong>Siguranță Electrică și Declinarea Responsabilității:</strong> Toate tutorialele, ghidurile și schemele din modulele Smart Home (inclusiv instalarea de relee în doze, senzori sau modificări la rețeaua electrică) au caracter informativ. Lucrul cu tensiuni periculoase (230V) prezintă risc de <strong>electrocutare, scurtcircuit sau incendiu</strong>. Utilizatorii sunt unicii responsabili pentru propria siguranță; platforma Reznex nu își asumă nicio răspundere legală sau materială pentru daune provocate echipamentelor, bunurilor sau sănătății.
+    </li>
+    <li>
+      <strong>Lucrul în Condiții de Siguranță:</strong> Se recomandă cu fermitate ca orice intervenție la rețeaua electrică de înaltă tensiune să fie efectuată doar după întreruperea alimentării de la tabloul general sau, după caz, de către un electrician autorizat ANRE.
+    </li>
+    <li>
+      <strong>Natura Diplomei / Certificatului de Finalizare:</strong> Diploma sau certificatul oferit la finalizarea celor 10 module Smart Home reprezintă un <strong>cadou simbolic și o recunoaștere morală</strong> oferită de comunitatea Reznex pentru parcurgerea conținutului educațional. Aceasta nu reprezintă o diplomă acreditată de stat, o certificare profesională sau o calificare oficială în domeniul instalațiilor electrice ori automatizărilor.
+    </li>
+    <li>
+      <strong>Preluarea și Reutilizarea Materialelor:</strong> Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include <strong>credite directe și mențiunea clară către platforma Reznex</strong> (cu link direct către <a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">https://www.reznex.ro/</a>) și notificarea în prealabil prin adresa de e-mail <a href="mailto:reznex.contact@gmail.com" className="underline font-semibold hover:text-cyan-600">reznex.contact@gmail.com</a> sau prin intermediul paginii de{" "}
+      <Link
+        href="/contact"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-cyan-500/10 text-zinc-900 hover:text-cyan-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-cyan-500/30 shadow-2xs backdrop-blur-xs align-middle"
+      >
+        <span>Contact</span>
+        <ArrowUpRight size={11} className="stroke-[2.5]" />
+      </Link>
+    </li>
+  </ul>
+</section>
+          {/* CAPITOLUL 20 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>19. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>20. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

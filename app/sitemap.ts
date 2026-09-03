@@ -16,6 +16,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const lectiiSmartHome = [
+    "introducere",
+    "ecosisteme-si-hub-uri",
+    "wifi-zigbee",
+    "iluminat-inteligent",
+    "prize-si-aparate-clasice",
+    "senzori-de-miscare",
+    "termostate-si-climatizare",
+    "asistenti-vocali-si-rutine",
+    "securitate-smart-home",
+    "siguranta",
+  ];
+
+  const sitemapSmartHome = lectiiSmartHome.map((slug) => ({
+    url: `${baseUrl}/smarthome/${slug}`,
+    lastModified: buildDate,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
   const lectiiCybersecurity = [
     "badusb", "ddos", "deauth", "dns-http", "ghid-fortificare",
     "mitm", "phishing", "radio-signal", "wifi-router",
@@ -53,9 +73,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   return [
-    
     { url: `${baseUrl}`, lastModified: buildDate, changeFrequency: "daily", priority: 1.0 },
     { url: `${baseUrl}/learn`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/smarthome`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/cybersecurity`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/radio`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/articole`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
@@ -70,8 +90,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/despre`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/contact`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.4 },
 
-    
     ...sitemapLectii,
+    ...sitemapSmartHome,
     ...sitemapCybersecurity,
     ...sitemapPregatire,
     ...sitemapRadio,

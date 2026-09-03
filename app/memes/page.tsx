@@ -399,7 +399,7 @@ function MemeCard({
       await supabase.from("memes").update({ likes_count: newCount }).eq("id", meme.id);
     } catch (e) {
       console.error("Eroare vot:", e);
-      // Rollback în caz de eroare
+      
       setVoted(voted);
       setLikesCount(likesCount);
     } finally {
