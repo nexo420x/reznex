@@ -6,13 +6,11 @@ import Image from "next/image";
 import {
   Radio,
   ArrowUpRight,
-  Sparkles,
   BookOpen,
   Award,
   Layers,
   ShieldCheck,
   Shield,
-  Cpu,
   CircuitBoard,
 } from "lucide-react";
 
@@ -259,11 +257,22 @@ export default function Footer({
         </div>
 
         <div className="pt-8 border-t border-zinc-950/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-zinc-600">
-          <p>© {year} Reznex. Toate drepturile rezervate.</p>
+          <p>© {year} REZNEX ENGINEERING NETWORK. Toate drepturile rezervate.</p>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
             <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
-            <span>REZNEX HARDWARE & ENGINEERING NETWORK</span>
+            <span>Comunitatea Makerilor din</span>
+            
+            {/* Steag România Premium CSS */}
+            <span
+              className="relative inline-flex items-center w-5 h-3.5 rounded-[3px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.3)] border border-black/10 shrink-0 select-none"
+              title="România"
+            >
+              <span className="w-1/3 h-full bg-[#002B7F]" />
+              <span className="w-1/3 h-full bg-[#FCD116]" />
+              <span className="w-1/3 h-full bg-[#CE1126]" />
+              <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
+            </span>
           </div>
         </div>
       </div>
