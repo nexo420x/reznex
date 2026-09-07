@@ -112,16 +112,33 @@ export default function RezAIWidget() {
   // Referințe
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLDivElement>(null);
 
-  // Setare poziție inițială
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const padding = 20;
-      const initialX = window.innerWidth - 150 - padding;
-      const initialY = window.innerHeight - 60 - padding;
+ // Setare poziție inițială - Garantat colțul din dreapta-jos la prima accesare
+useEffect(() => {
+  if (typeof window !== "undefined") {
+    const updateInitialPosition = () => {
+      // Dimensiuni reale sau fallback exact dacă DOM-ul nu e gata
+      const btnWidth = buttonRef.current?.offsetWidth || 120;
+      const btnHeight = buttonRef.current?.offsetHeight || 44;
+      
+      const paddingX = 20; // Spațiu elegant din dreapta
+      const paddingBottom = 32; // Spațiu elegant de jos
+
+      const initialX = window.innerWidth - btnWidth - paddingX;
+      const initialY = window.innerHeight - btnHeight - paddingBottom;
+
       setPosition({ x: initialX, y: initialY });
-    }
-  }, []);
+    };
+
+    // Rulăm imediat
+    updateInitialPosition();
+
+    // Rulăm și după un scurt cadru de randare pentru a sincroniza dimensiunile exacte ale fontului/padding-ului
+    const rafId = requestAnimationFrame(updateInitialPosition);
+    return () => cancelAnimationFrame(rafId);
+  }
+}, []);
 
   // Blochează scroll-ul paginii din spate pe mobil
   useEffect(() => {
@@ -335,7 +352,7 @@ export default function RezAIWidget() {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
-  // Logică Dragging & Snapping Smooth pentru buton
+  // Logică Dragging & Snapping cu margini de siguranță
   const handlePointerDown = (e: React.PointerEvent) => {
     setIsDragging(true);
     hasDraggedRef.current = false;
@@ -356,12 +373,14 @@ export default function RezAIWidget() {
     let newX = buttonPosStartRef.current.x + deltaX;
     let newY = buttonPosStartRef.current.y + deltaY;
 
-    const padding = 12;
-    const btnWidth = 140;
-    const btnHeight = 50;
+    const paddingX = 16;
+    const paddingTop = 16;
+    const paddingBottom = 24;
+    const btnWidth = buttonRef.current?.offsetWidth || 130;
+    const btnHeight = buttonRef.current?.offsetHeight || 44;
 
-    newX = Math.max(padding, Math.min(window.innerWidth - btnWidth - padding, newX));
-    newY = Math.max(padding, Math.min(window.innerHeight - btnHeight - padding, newY));
+    newX = Math.max(paddingX, Math.min(window.innerWidth - btnWidth - paddingX, newX));
+    newY = Math.max(paddingTop, Math.min(window.innerHeight - btnHeight - paddingBottom, newY));
 
     setPosition({ x: newX, y: newY });
   };
@@ -371,19 +390,22 @@ export default function RezAIWidget() {
     setIsDragging(false);
 
     if (position) {
-      const padding = 16;
-      const btnWidth = 140;
-      const btnHeight = 50;
+      const paddingX = 20;
+      const paddingTop = 20;
+      const paddingBottom = 32;
+
+      const btnWidth = buttonRef.current?.offsetWidth || 130;
+      const btnHeight = buttonRef.current?.offsetHeight || 44;
 
       const snapLeft = position.x < window.innerWidth / 2;
       const snapTop = position.y < window.innerHeight / 2;
 
       const targetX = snapLeft
-        ? padding
-        : window.innerWidth - btnWidth - padding;
+        ? paddingX
+        : window.innerWidth - btnWidth - paddingX;
       const targetY = snapTop
-        ? padding
-        : window.innerHeight - btnHeight - padding;
+        ? paddingTop
+        : window.innerHeight - btnHeight - paddingBottom;
 
       setPosition({ x: targetX, y: targetY });
     }
@@ -706,9 +728,10 @@ export default function RezAIWidget() {
         </div>
       )}
 
-      {/* ALWAYS-ON-SCREEN FLOATING BUTTON (DRAGGABLE & SNAPPING) */}
+      {/* FLOATING BUTTON (DRAGGABLE & SNAPPING CORNER) */}
       {!isOpen && position && (
         <div
+          ref={buttonRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
