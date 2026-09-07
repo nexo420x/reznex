@@ -102,45 +102,11 @@ export default function RezAIWidget() {
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Stări pentru Drag & Drop & Snapping
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const buttonPosStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const hasDraggedRef = useRef(false);
-
   // Referințe
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLDivElement>(null);
 
- // Setare poziție inițială - Garantat colțul din dreapta-jos la prima accesare
-useEffect(() => {
-  if (typeof window !== "undefined") {
-    const updateInitialPosition = () => {
-      // Dimensiuni reale sau fallback exact dacă DOM-ul nu e gata
-      const btnWidth = buttonRef.current?.offsetWidth || 120;
-      const btnHeight = buttonRef.current?.offsetHeight || 44;
-      
-      const paddingX = 20; // Spațiu elegant din dreapta
-      const paddingBottom = 32; // Spațiu elegant de jos
-
-      const initialX = window.innerWidth - btnWidth - paddingX;
-      const initialY = window.innerHeight - btnHeight - paddingBottom;
-
-      setPosition({ x: initialX, y: initialY });
-    };
-
-    // Rulăm imediat
-    updateInitialPosition();
-
-    // Rulăm și după un scurt cadru de randare pentru a sincroniza dimensiunile exacte ale fontului/padding-ului
-    const rafId = requestAnimationFrame(updateInitialPosition);
-    return () => cancelAnimationFrame(rafId);
-  }
-}, []);
-
-  // Blochează scroll-ul paginii din spate pe mobil
+  // Blochează scroll-ul paginii din spate pe mobil la deschiderea chatului
   useEffect(() => {
     if (isOpen && typeof window !== "undefined") {
       document.body.style.overflow = "hidden";
@@ -350,69 +316,6 @@ useEffect(() => {
     navigator.clipboard.writeText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
-  };
-
-  // Logică Dragging & Snapping cu margini de siguranță
-  const handlePointerDown = (e: React.PointerEvent) => {
-    setIsDragging(true);
-    hasDraggedRef.current = false;
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-    buttonPosStartRef.current = position || { x: 0, y: 0 };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - dragStartRef.current.x;
-    const deltaY = e.clientY - dragStartRef.current.y;
-
-    if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) {
-      hasDraggedRef.current = true;
-    }
-
-    let newX = buttonPosStartRef.current.x + deltaX;
-    let newY = buttonPosStartRef.current.y + deltaY;
-
-    const paddingX = 16;
-    const paddingTop = 16;
-    const paddingBottom = 24;
-    const btnWidth = buttonRef.current?.offsetWidth || 130;
-    const btnHeight = buttonRef.current?.offsetHeight || 44;
-
-    newX = Math.max(paddingX, Math.min(window.innerWidth - btnWidth - paddingX, newX));
-    newY = Math.max(paddingTop, Math.min(window.innerHeight - btnHeight - paddingBottom, newY));
-
-    setPosition({ x: newX, y: newY });
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    setIsDragging(false);
-
-    if (position) {
-      const paddingX = 20;
-      const paddingTop = 20;
-      const paddingBottom = 32;
-
-      const btnWidth = buttonRef.current?.offsetWidth || 130;
-      const btnHeight = buttonRef.current?.offsetHeight || 44;
-
-      const snapLeft = position.x < window.innerWidth / 2;
-      const snapTop = position.y < window.innerHeight / 2;
-
-      const targetX = snapLeft
-        ? paddingX
-        : window.innerWidth - btnWidth - paddingX;
-      const targetY = snapTop
-        ? paddingTop
-        : window.innerHeight - btnHeight - paddingBottom;
-
-      setPosition({ x: targetX, y: targetY });
-    }
-
-    if (!hasDraggedRef.current) {
-      setIsOpen(true);
-    }
   };
 
   const currentThinking = THINKING_STEPS[thinkingStepIndex];
@@ -728,20 +631,11 @@ useEffect(() => {
         </div>
       )}
 
-      {/* FLOATING BUTTON (DRAGGABLE & SNAPPING CORNER) */}
-      {!isOpen && position && (
-        <div
-          ref={buttonRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          style={{
-            transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-            transition: isDragging
-              ? "none"
-              : "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-          }}
-          className="fixed top-0 left-0 z-[99999] touch-none select-none cursor-grab active:cursor-grabbing"
+      {/* FLOATING BUTTON (FIXED NATURAL IN DREAPTA JOS) */}
+      {!isOpen && (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-6 right-5 z-[99999] cursor-pointer select-none"
         >
           <div className="group relative flex items-center gap-2.5 rounded-full bg-slate-950 px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] border border-slate-800/80 backdrop-blur-md transition-transform hover:scale-105 active:scale-95">
             {/* Ambient Glow */}
@@ -766,7 +660,7 @@ useEffect(() => {
 
             <span className="relative h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-pulse" />
           </div>
-        </div>
+        </button>
       )}
     </div>
   );
