@@ -844,7 +844,7 @@ function NewProjectForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
-  const descriptionMax = 220;
+  const descriptionMax = 800;
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -961,7 +961,7 @@ function NewProjectForm({
     const next: FormErrors = {};
     if (!title.trim()) next.title = "Titlul proiectului este obligatoriu.";
     if (!description.trim())
-      next.description = "Descrierea scurtă este obligatorie.";
+      next.description = "Descrierea este obligatorie.";
     if (images.length === 0)
       next.images = "Adaugă cel puțin o imagine a proiectului.";
     setErrors(next);
@@ -1292,7 +1292,7 @@ function NewProjectForm({
 
           <div>
             <FieldLabel required htmlFor="project-description">
-              Descriere Scurtă
+              Descriere (max {descriptionMax} caractere)
             </FieldLabel>
             <textarea
               id="project-description"
