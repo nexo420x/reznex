@@ -126,7 +126,7 @@ export default function LessonRadioSignalsPage() {
               <span>7 min analiză RF</span>
             </div>
             <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
-              Nivel: Avanzat
+              Nivel: Avansat
             </span>
           </div>
 
@@ -305,7 +305,7 @@ export default function LessonRadioSignalsPage() {
                 <span className="text-xs font-black text-zinc-950">Rolling Code (Cod Săritor)</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Folosește un algoritm de criptare (cum ar fi KeeLoq) și un contor intern care crește la fiecare apăsare. Codul transmis se schimbă continuu, iar receptorul acceptă doar coduri viitoare valid المخ.
+                Folosește un algoritm de criptare (cum ar fi KeeLoq) și un contor intern care crește la fiecare apăsare. Codul transmis se schimbă continuu, iar receptorul acceptă doar coduri viitoare valid.
               </p>
             </div>
           </div>
