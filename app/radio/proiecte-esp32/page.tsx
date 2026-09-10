@@ -101,7 +101,7 @@ export default function RadioMicrocontrollersPage() {
               <div>
                 <h3 className="font-bold text-sm text-slate-900">1. Nod Radio LoRa APRS</h3>
                 <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Trimiți coordonatele tăle GPS prin unde radio direct pe hartă, complet offline.
+                  Trimiți coordonatele tale GPS prin unde radio direct pe hartă, complet offline.
                 </p>
               </div>
             </button>

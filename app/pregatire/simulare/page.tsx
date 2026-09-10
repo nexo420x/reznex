@@ -605,7 +605,7 @@ export default function SimulareExamenPage() {
                       : "border-slate-200 bg-slate-50 hover:border-slate-300"
                   }`}
                 >
-                  <div className="font-bold text-slate-900 text-base">Clasa a IV-a (Debutani)</div>
+                  <div className="font-bold text-slate-900 text-base">Clasa a IV-a (Debutanți)</div>
                   <p className="text-xs text-slate-500 mt-1">
                     Conține Legislație, Proceduri și Protecția Muncii (fără proba tehnică complexă de radiotehnică).
                   </p>
