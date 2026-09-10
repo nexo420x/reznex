@@ -177,7 +177,7 @@ export default function LessonHomeFortificationPage() {
                     adminPassChanged ? "bg-emerald-500 text-zinc-950" : "bg-zinc-800 text-zinc-400"
                   }`}
                 >
-                  {adminPassChanged ? "Fortificat" : "Implicit (Insegur)"}
+                  {adminPassChanged ? "Fortificat" : "Implicit (Nesigur)"}
                 </button>
               </div>
 
