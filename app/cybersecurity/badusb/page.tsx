@@ -135,7 +135,7 @@ export default function LessonBadUsbPage() {
                       : "bg-[#facc15] text-zinc-950 hover:bg-yellow-400"
                   }`}
                 >
-                  {usbInserted ? "Scoate Stick-ul USB" : "Introduce Stick-ul Găsit"}
+                  {usbInserted ? "Scoate Stick-ul USB" : "Introdu Stick-ul Găsit"}
                 </button>
 
                 <button
