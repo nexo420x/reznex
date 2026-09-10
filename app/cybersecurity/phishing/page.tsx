@@ -307,7 +307,7 @@ export default function LessonPhishingPage() {
                 <span className="text-[10px] font-mono text-zinc-400">Mesaje SMS</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                SMS-uri capcană care pretind că ai un colet blocat la poștă, o plată neefectuată sau un cont de Netflix suspendat. Conțin mereu un link scurt malțios.
+                SMS-uri capcană care pretind că ai un colet blocat la poștă, o plată neefectuată sau un cont de Netflix suspendat. Conțin mereu un link scurt malițios.
               </p>
             </div>
 
