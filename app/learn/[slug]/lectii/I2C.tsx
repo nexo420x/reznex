@@ -90,7 +90,7 @@ void loop() {
               Protocolul I2C: Comunicare pe 2 Fire
             </h1>
             <p className="mt-3 text-base sm:text-lg leading-relaxed text-gray-600">
-              Cum poți conecta zeci de senzori, ecrane OLED și memori pe doar două fire fizice, fără să rămâi fără pini pe plăcuță.
+              Cum poți conecta zeci de senzori, ecrane OLED și memorii pe doar două fire fizice, fără să rămâi fără pini pe plăcuță.
             </p>
           </header>
 
