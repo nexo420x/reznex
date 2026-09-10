@@ -232,7 +232,7 @@ export default function LessonWifiPage() {
             </div>
 
             <div className="bg-zinc-950 text-white p-4 rounded-xl font-mono text-[11px] space-y-1.5 border border-zinc-800">
-              <div className="text-[#facc15] font-black uppercase text-[9px] tracking-wider mb-1">Anatomi pachet de date (Header + Payload):</div>
+              <div className="text-[#facc15] font-black uppercase text-[9px] tracking-wider mb-1">ANATOMIA PACHETULUI DE DATE (HEADER + PAYLOAD):</div>
               <div>[ MAC Sursă: AA:BB:CC:11:22:33 ] ➔ [ MAC Destinație: Router ]</div>
               <div>[ IP Sursă: 192.168.1.105 ] ➔ [ IP Destinație Server Web: 142.250.180.206 ]</div>
               <div className="text-zinc-400 text-[10px] pt-1 border-t border-zinc-800">Payload: Conținut Criptat SSL/TLS (HTTPS)</div>

@@ -379,7 +379,7 @@ export default function LessonMitmPage() {
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Wifi className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">3. Evită Wi-Fi-ul Ne protejat</span>
+                <span className="text-xs font-black text-white">3. Evită Wi-Fi-ul neprotejat</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
                 Dezactivează conectarea automată la rețele Wi-Fi deschise și folosește datele mobile (4G/5G) când efectuezi tranzacții bancare.
