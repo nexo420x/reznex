@@ -86,7 +86,7 @@ export default function LessonPhishingPage() {
         <div className="space-y-4 border-b border-zinc-200/80 pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">
-              Lecția 4 • Ingestie & Inginerie Socială
+              Lecția 4 • INȘELĂCIUNE & INGINERIE SOCIALĂ
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
