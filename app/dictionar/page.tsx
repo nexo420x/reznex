@@ -1,651 +1,731 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { motion, Variants } from "framer-motion";
+import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
-import { Search, BookOpen, ArrowLeft, X, Tag } from "lucide-react";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import {
+  BookOpen,
+  Search,
+  Sparkles,
+  ShieldCheck,
+  Code,
+  Terminal,
+  Tag,
+  AlertTriangle,
+  Scale,
+  FileText,
+  ChevronRight,
+  Layers,
+} from "lucide-react";
 
-const display = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-});
+// ─── Animații & Floating Badges ──────────────────────────────────────────────
 
-type Category = "Protocoale" | "Hardware" | "Programare" | "Semnale & Concepte";
-
-type Term = {
-  id: string;
-  term: string;
-  category: Category;
-  shortDef: string;
-  simpleExplanation: string;
-  example: string;
-  relatedTerms?: string[];
+const premiumScrollReveal: Variants = {
+  hidden: { opacity: 0, y: 30, scale: 0.98, filter: "blur(6px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 120, damping: 18 },
+  },
 };
 
-const DICTIONARY_TERMS: Term[] = [
-  // --- Termenii existenți ---
-  {
-    id: "adc",
-    term: "ADC (Analog to Digital Converter)",
-    category: "Hardware",
-    shortDef: "Convertor din semnal analogic în semnal digital.",
-    simpleExplanation:
-      "Lumea reală este analogică (tensiunea variază lin, ca un robinet de apă), iar microcontrolerele înțeleg doar cifre binare (0 și 1). ADC-ul măsoară o tensiune continuă și o transformă într-un număr pe care codul îl poate procesa.",
-    example: "Transformă citirea de la un potențiometru (0V - 3.3V) într-o valoare numerică între 0 și 4095 pe ESP32.",
-    relatedTerms: ["DAC", "PWM"],
+const staggerCascade: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.04, delayChildren: 0.02 },
   },
-  {
-    id: "dac",
-    term: "DAC (Digital to Analog Converter)",
-    category: "Hardware",
-    shortDef: "Convertor din semnal digital în semnal analogic.",
-    simpleExplanation:
-      "Opusul lui ADC. Ia un număr din cod și generează o tensiune electrică reală, continuă pe un pin. Este folosit atunci când ai nevoie de o ieșire audio fină sau de un semnal sinusoidal pur.",
-    example: "Generarea de sunet prin conectarea unui difuzor direct la pinul DAC al microcontrolerului.",
-    relatedTerms: ["ADC", "PWM"],
-  },
-  {
-    id: "pwm",
-    term: "PWM (Pulse Width Modulation)",
-    category: "Semnale & Concepte",
-    shortDef: "Modulație în lățime de impulsuri – simularea unui semnal analogic prin comutare rapidă.",
-    simpleExplanation:
-      "Microcontrolerele pot scoate pe pini doar 0V sau 3.3V/5V (Pornit sau Oprit). Pentru a diminua luminozitatea unui LED sau viteza unui motor, pinii se opresc și se pornesc de mii de ori pe secundă. Ochiul sau motorul percepe această medie ca o tensiune mai mică.",
-    example: "Reglarea luminozității unui LED sau controlul poziției unui servomotor.",
-    relatedTerms: ["Duty Cycle", "DAC"],
-  },
-  {
-    id: "duty-cycle",
-    term: "Duty Cycle (Factor de umplere)",
-    category: "Semnale & Concepte",
-    shortDef: "Procentul de timp în care un semnal PWM este în starea HIGH (Pornit).",
-    simpleExplanation:
-      "La un semnal PWM, dacă pinul stă pornit jumătate din timp și oprit cealaltă jumătate, factorul de umplere este 50%. La 100% este permanent pornit, iar la 0% este permanent oprit.",
-    example: "Un Duty Cycle de 25% la un LED îl va face să lumineze la un sfert din intensitatea maximă.",
-    relatedTerms: ["PWM"],
-  },
-  {
-    id: "i2c",
-    term: "I2C (Inter-Integrated Circuit)",
-    category: "Protocoale",
-    shortDef: "Protocol de comunicație serială pe 2 fire între cipuri/senzori.",
-    simpleExplanation:
-      "O cale simplă prin care microcontrolerul vorbește cu zeci de senzori și ecrane folosind doar două fire: SDA (Date) și SCL (Ceas). Fiecare senzor are o adresă unică, precum un număr de casă.",
-    example: "Conectarea unui display OLED și a unui senzor de temperatură BMP280 pe aceiași 2 pini ai plăcii.",
-    relatedTerms: ["SPI", "UART"],
-  },
-  {
-    id: "spi",
-    term: "SPI (Serial Peripheral Interface)",
-    category: "Protocoale",
-    shortDef: "Protocol de comunicație sincronă de mare viteză pe 4 fire.",
-    simpleExplanation:
-      "Este mult mai rapid decât I2C, fiind ideal pentru transfer de date masive (imagini pe ecrane color sau citire de pe carduri microSD). Folosește un fir de ceas (SCK), două de date (MOSI, MISO) și un fir de selectare a cipului (CS).",
-    example: "Trimiterea de imagini către un ecran TFT color sau citirea datelor de pe un Card MicroSD.",
-    relatedTerms: ["I2C", "UART"],
-  },
-  {
-    id: "uart",
-    term: "UART (Universal Asynchronous Receiver-Transmitter)",
-    category: "Protocoale",
-    shortDef: "Comunicație serială directă punct-la-punct fără linie de ceas.",
-    simpleExplanation:
-      "Cel mai vechi și comun mod de comunicare. Folosește două fire: TX (Trimitere) și RX (Recepție). Deoarece nu există un fir de ceas, ambele plăci trebuie setate la aceeași viteză (Baud Rate).",
-    example: "Afișarea mesajelor de Serial.print() în monitorul Serial din calculator.",
-    relatedTerms: ["I2C", "SPI", "Baud Rate"],
-  },
-  {
-    id: "pull-up-pull-down",
-    term: "Pull-up / Pull-down (Rezistență de legare)",
-    category: "Hardware",
-    shortDef: "Rezistență electrică folosită pentru a fixa o stare logică stabilă (HIGH sau LOW).",
-    simpleExplanation:
-      "Când un pin de intrare nu este conectat la nimic, el recepționează zgomot electromagnetic și fluctuiază aleatoriu între 0 și 1. O rezistență Pull-up leagă pinul la VCC menținându-l stabil pe HIGH până când apeși un buton care îl trage la masă (GND).",
-    example: "Citirea corectă a stării unui buton fără erori sau comutări false.",
-    relatedTerms: ["GPIO", "Debounce"],
-  },
-  {
-    id: "debounce",
-    term: "Debouncing (Antirebond)",
-    category: "Programare",
-    shortDef: "Tehnică de eliminare a semnalelor parazite generate la apăsarea unui buton fizic.",
-    simpleExplanation:
-      "Când apeși pe un buton metalic, lamelele interioare „saltă” fizic de câteva ori în milisecunde. Fără debouncing, microcontrolerul ar crede că ai apăsat butonul de 10 ori rapid în loc de o singură dată.",
-    example: "Adăugarea unei scurte întârzieri (ex: 20ms) în cod după detectarea apăsării.",
-    relatedTerms: ["Pull-up / Pull-down", "Interrupts"],
-  },
-  {
-    id: "interrupts",
-    term: "Interrupts (Întreruperi Hardware)",
-    category: "Programare",
-    shortDef: "Mecanism prin care procesorul își oprește temporar codul pentru a reacționa instant la un eveniment extern.",
-    simpleExplanation:
-      "În loc ca procesorul să întrebe permanent în cod „s-a apăsat butonul?”, el își vede de treabă. Când pinul își schimbă starea, hardware-ul trimite o alarmă, procesorul execută o funcție rapidă (ISR) și revine exact unde pusese pauză.",
-    example: "Oprirea de urgență a unui robot sau citirea impulsurilor de la un encoder.",
-    relatedTerms: ["GPIO", "Debounce", "ISR"],
-  },
-  {
-    id: "gpio",
-    term: "GPIO (General Purpose Input/Output)",
-    category: "Hardware",
-    shortDef: "Pini generici programabili pentru intrare sau ieșire de semnal.",
-    simpleExplanation:
-      "Pinii de pe placă pe care îi poți controla prin cod. Setați ca Output, pot aprinde LED-uri sau porni relee. Setați ca Input, pot citi butoane sau senzori.",
-    example: "Pinul D2 al unui Arduino setat ca OUTPUT pentru a controla un buzzer.",
-    relatedTerms: ["Pull-up / Pull-down", "ADC"],
-  },
-  {
-    id: "baud-rate",
-    term: "Baud Rate",
-    category: "Protocoale",
-    shortDef: "Viteza de transmisie a datelor într-o comunicație serială (biți pe secundă).",
-    simpleExplanation:
-      "Reprezintă numărul de biți trimiși prin fir în fiecare secundă. Pentru ca două dispozitive să se înțeleagă prin UART, ele trebuie să fie setate exact la aceeași viteză.",
-    example: "Setarea Serial.begin(115200); în Arduino IDE.",
-    relatedTerms: ["UART"],
-  },
-  {
-    id: "rtos",
-    term: "RTOS (Real-Time Operating System)",
-    category: "Programare",
-    shortDef: "Sistem de operare în timp real pentru microcontrolere.",
-    simpleExplanation:
-      "Îți permite să împarți codul în mai multe task-uri paralele cu priorități diferite (ex: un task citește senzorul la milisecundă, altul actualizează ecranul).",
-    example: "FreeRTOS care rulează nativ pe plăcile ESP32.",
-    relatedTerms: ["Interrupts"],
-  },
+};
 
-  // --- Termenii noi adăugați ---
-  {
-    id: "bms",
-    term: "BMS (Battery Management System)",
-    category: "Hardware",
-    shortDef: "Circuit de protecție și echilibrare pentru acumulatori.",
-    simpleExplanation:
-      "Un modul electronic inteligent ce monitorizează starea bateriilor (Li-Ion / LiPo), prevenind supraîncărcarea, descărcarea excesivă, scurtcircuitele și supraincălzirea.",
-    example: "Protejarea unei celule Li-Ion 18650 împotriva descărcării sub pragul de siguranță de 3.0V.",
-    relatedTerms: ["LDO", "Buck / Boost Converter"],
+const cardPopAnim: Variants = {
+  hidden: { opacity: 0, y: 20, scale: 0.96, filter: "blur(4px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 140, damping: 16 },
   },
-  {
-    id: "mosfet",
-    term: "Mosfet",
-    category: "Hardware",
-    shortDef: "Tranzistor de putere utilizat ca întrerupător electronic rapid.",
-    simpleExplanation:
-      "Un tip de tranzistor cu efect de câmp ce permite unui semnal mic de la microcontroler (ex: 3.3V) să controleze consumatori mari care necesită curent și tensiune ridicată.",
-    example: "Controlul unei benzi LED de 12V sau al unui motor DC folosind un pin PWM al plăcii.",
-    relatedTerms: ["PWM", "GPIO"],
-  },
-  {
-    id: "optocoupler",
-    term: "Optocuplor (Optocoupler / Optoisolator)",
-    category: "Hardware",
-    shortDef: "Componentă ce izolează galvanic două circuite prin transfer optic.",
-    simpleExplanation:
-      "Transmite semnale electrice folosind lumina (un LED intern emite, iar un fototranzistor recepționează). Separă fizic circuitele de mică tensiune de cele de mare putere.",
-    example: "Izolarea microcontrolerului de 5V față de un circuit de 230V la comandarea unui releu.",
-    relatedTerms: ["GPIO"],
-  },
-  {
-    id: "schmitt-trigger",
-    term: "Schmitt Trigger",
-    category: "Hardware",
-    shortDef: "Circuit comparator cu histereză pentru curățarea semnalelor.",
-    simpleExplanation:
-      "Elimină zgomotul dintr-un semnal analogic sau fluctuant și îl convertește într-un semnal digital curat cu tranziții ferme între LOW și HIGH.",
-    example: "Transformarea unei undei sinusoidale perturbate într-o undă dreptunghiulară perfectă.",
-    relatedTerms: ["ADC", "Debounce"],
-  },
-  {
-    id: "crystal-oscillator",
-    term: "Crystal Oscillator (Cuarț)",
-    category: "Hardware",
-    shortDef: "Rezonator electromecanic ce generează un semnal de ceas precis.",
-    simpleExplanation:
-      "O componentă ce folosește vibrațiile mecanice ale unui cristal de cuarț pentru a crea ritmul („inima”) pe baza căruia procesorul execută instrucțiunile.",
-    example: "Oscilatorul de 16MHz ce oferă frecvența de tact principală pe o placa Arduino Uno.",
-    relatedTerms: ["GPIO"],
-  },
-  {
-    id: "ldo",
-    term: "LDO (Low Dropout Regulator)",
-    category: "Hardware",
-    shortDef: "Stabilizator de tensiune liniar cu diferențial mic.",
-    simpleExplanation:
-      "O componentă ce reduce o tensiune mai mare la o tensiune fixă și curată (ex: de la 5V la 3.3V) chiar dacă diferența dintre ele este foarte mică.",
-    example: "Alimentarea curată a cipului ESP32 de la o baterie sau de la linia USB.",
-    relatedTerms: ["Buck / Boost Converter", "BMS"],
-  },
-  {
-    id: "buck-boost-converter",
-    term: "Buck / Boost Converter",
-    category: "Hardware",
-    shortDef: "Surse de alimentare în comutație de înaltă eficiență.",
-    simpleExplanation:
-      "Convertoare DC-DC ce modifică tensiunea: Buck coboară tensiunea, iar Boost o crește, ambele menținând o eficiență energetică ridicată fără a irosi energie sub formă de căldură.",
-    example: "Creșterea tensiunii de la o baterie Li-Ion de 3.7V la 5V (Boost) pentru alimentarea senzorilor.",
-    relatedTerms: ["LDO", "BMS"],
-  },
-  {
-    id: "can-bus",
-    term: "CAN Bus (Controller Area Network)",
-    category: "Protocoale",
-    shortDef: "Protocol de comunicare robust destinat aplicațiilor industriale și auto.",
-    simpleExplanation:
-      "Permite microcontrolerelor și dispozitivelor să comunice între ele pe o magistrală comună fără a fi nevoie de un computer gazdă central, fiind extrem de imun la zgomot electromagnetic.",
-    example: "Transmiterea datelor de la senzorii de turație ai mașinii către tabloul de bord.",
-    relatedTerms: ["UART", "I2C", "SPI"],
-  },
-  {
-    id: "ble",
-    term: "BLE (Bluetooth Low Energy)",
-    category: "Protocoale",
-    shortDef: "Tehnologie wireless optimizată pentru consum foarte redus de energie.",
-    simpleExplanation:
-      "Variantă a protocolului Bluetooth concepută special pentru dispozitive IoT ce funcționează perioade lungi pe baterii mici de tip pastilă.",
-    example: "Trimiterea periodică a temperaturii de la un senzor inteligent către un telefon mobil.",
-    relatedTerms: ["UART"],
-  },
-  {
-    id: "wifi-promiscuous-mode",
-    term: "Wi-Fi Promiscuous Mode",
-    category: "Protocoale",
-    shortDef: "Mod de operare al plăcii Wi-Fi pentru interceptarea pachetelor de date.",
-    simpleExplanation:
-      "Stare în care cipul Wi-Fi poate asculta toate pachetele din aer ce circulă în rază, fără a fi nevoie să se autentifice sau conecteze la o rețea specifică.",
-    example: "Numărarea tuturor dispozitivelor Wi-Fi din apropiere pe o placă ESP32 pentru analiza traficului.",
-    relatedTerms: ["BLE"],
-  },
-  {
-    id: "one-wire",
-    term: "One-Wire (1-Wire)",
-    category: "Protocoale",
-    shortDef: "Protocol de comunicație ce folosește un singur fir pentru date și alimentare.",
-    simpleExplanation:
-      "Sistem serial dezvoltat de Dallas Semiconductor ce permite conectarea mai multor senzori pe o singură linie de date plus masă.",
-    example: "Conectarea mai multor senzori de temperatură DS18B20 în paralel pe un singur pin GPIO.",
-    relatedTerms: ["I2C", "GPIO"],
-  },
-  {
-    id: "pwm-frequency",
-    term: "PWM Frequency",
-    category: "Semnale & Concepte",
-    shortDef: "Numărul de cicluri de comutare per secundă al unui semnal PWM.",
-    simpleExplanation:
-      "Viteza cu care un pin trece prin stările HIGH și LOW într-o secundă. O frecvență prea mică poate genera bâzâituri la motoare sau pâlpâire vizibilă la LED-uri.",
-    example: "Setarea unei frecvențe PWM de 20kHz la un controller de motor pentru a elimina zgomotul audibil.",
-    relatedTerms: ["PWM", "Duty Cycle"],
-  },
-  {
-    id: "isr",
-    term: "ISR (Interrupt Service Routine)",
-    category: "Programare",
-    shortDef: "Rutină de cod specială apelată automat la declanșarea unei întreruperi.",
-    simpleExplanation:
-      "O funcție scurtă și rapidă ce se execută imediat ce apare un eveniment hardware (ex: apăsarea unui buton), întrerupând temporar execuția codului principal.",
-    example: "Incrementarea unui contor de viteza la fiecare trecere a unui magnet prin dreptul unui senzor Hall.",
-    relatedTerms: ["Interrupts"],
-  },
-  {
-    id: "watchdog-timer",
-    term: "Watchdog Timer (WDT)",
-    category: "Programare",
-    shortDef: "Temporizator hardware de siguranță împotriva blocajelor de cod.",
-    simpleExplanation:
-      "Un numărător invers care, dacă nu este resetat periodic de codul tău executat corect, va reseta automat microcontrolerul pentru a-l scoate din bucle infinite.",
-    example: "Repornirea automată a unei plăci montate la distanță dacă codul îngheață din cauza unei erori.",
-    relatedTerms: ["RTOS", "Interrupts"],
-  },
-  {
-    id: "eeprom",
-    term: "EEPROM",
-    category: "Hardware",
-    shortDef: "Memorie non-volatilă rescriabilă pentru stocarea datelor mici.",
-    simpleExplanation:
-      "Memorie internă ce păstrează informațiile chiar și după ce placa este oprită sau scosă din priză, permițând scrierea și ștergerea de date octet cu octet.",
-    example: "Salvarea parolei de Wi-Fi sau a configurațiilor de rețea în placa Arduino.",
-    relatedTerms: ["Flash Memory", "SRAM"],
-  },
-  {
-    id: "flash-memory",
-    term: "Flash Memory",
-    category: "Hardware",
-    shortDef: "Memorie nevolatilă principală în care se stochează codul compilat.",
-    simpleExplanation:
-      "Spațiul permanent de stocare al microcontrolerului unde se încarcă fișierul `.bin` sau `.hex` rezultat în urma compilării programului tău.",
-    example: "Memoria de 4MB a unui ESP32 care găzduiește codul aplicației și fișierele HTML aferente.",
-    relatedTerms: ["EEPROM", "SRAM"],
-  },
-  {
-    id: "sram",
-    term: "SRAM (Static RAM)",
-    category: "Hardware",
-    shortDef: "Memorie volatilă rapidă utilizată de procesor în timpul rulării.",
-    simpleExplanation:
-      "Spațiul temporar de lucru folosit pentru stocarea variabilelor și a stivei în timp ce codul se execută. Conținutul ei se pierde complet la repornirea plăcii.",
-    example: "Cei 2KB de RAM ai cipului ATmega328P folosiți pentru stocarea variabilelor în timpul rulării.",
-    relatedTerms: ["Flash Memory", "EEPROM"],
-  },
-  {
-    id: "bitmasking",
-    term: "Bitmasking",
-    category: "Programare",
-    shortDef: "Tehnică de manipulare la nivel de biți utilizând operatori logici.",
-    simpleExplanation:
-      "Operare directă asupra biților dintr-un registru folosind `AND`, `OR`, `XOR` și `NOT` pentru a citi, seta sau comuta starea pinilor la o viteză maximă.",
-    example: "Setarea instantanee a stării a 8 pini dintr-un singur port prin comanda `PORTD |= (1 << 2)`.",
-    relatedTerms: ["GPIO"],
-  },
-  {
-    id: "floating-pin",
-    term: "Floating Pin",
-    category: "Semnale & Concepte",
-    shortDef: "Pin de intrare neconectat, aflat într-o stare logică nedefinită.",
-    simpleExplanation:
-      "Un pin configurat ca intrare dar lăsat nelegat la nicio tensiune stabilă; acesta captează zgomot electromagnetic și oscilează aleatoriu între 0 și 1.",
-    example: "Afișarea de valori fluctuante nepredictibile când citești starea unui buton neprevăzut cu rezistență de pull-up.",
-    relatedTerms: ["Pull-up / Pull-down", "GPIO"],
-  },
-  {
-    id: "logic-levels",
-    term: "Logic Levels (Niveluri Logice)",
-    category: "Semnale & Concepte",
-    shortDef: "Praguri de tensiune folosite pentru a reprezenta stările logice 0 și 1.",
-    simpleExplanation:
-      "Tensiunea la care circuitele interpretează semnalul ca fiind LOW (0) sau HIGH (1). Standardele populare sunt de 5V (legacy) și 3.3V (modern).",
-    example: "Atenție: Conectarea directă a unui semnal de 5V la un pin de 3.3V al ESP32 îl poate distruge permanent.",
-    relatedTerms: ["GPIO", "ADC"],
-  },
-];
+};
 
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const CATEGORIES: ("Toate" | Category)[] = [
-  "Toate",
-  "Protocoale",
-  "Hardware",
-  "Programare",
-  "Semnale & Concepte",
-];
+const badgePopAnim: Variants = {
+  hidden: { opacity: 0, scale: 0.4, y: 20 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 220, damping: 16, delay: customDelay },
+  }),
+};
 
-function GlassPanel({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+// ─── Background Logo Reznex ──────────────────────────────────────────────────
+
+function ReznexBackgroundLogo() {
   return (
-    <div
-      className={`relative rounded-[20px] ${className}`}
-      style={{
-        background:
-          "linear-gradient(160deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.4) 100%)",
-        backdropFilter: "blur(16px) saturate(140%)",
-        WebkitBackdropFilter: "blur(16px) saturate(140%)",
-        border: "1px solid rgba(255,255,255,0.7)",
-        boxShadow:
-          "inset 0 1px 0 rgba(255,255,255,0.9), 0 20px 40px -25px rgba(21,22,26,0.15), 0 0 0 1px rgba(21,22,26,0.04)",
-      }}
-    >
-      {children}
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+      <div 
+        className="absolute inset-0 opacity-[0.015]" 
+        style={{
+          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+          backgroundSize: '32px 32px'
+        }}
+      />
+      <motion.div
+        animate={{ rotate: [0, -360], scale: [1, 1.04, 1] }}
+        transition={{
+          rotate: { duration: 150, repeat: Infinity, ease: "linear" },
+          scale: { duration: 18, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
+      >
+        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
+      </motion.div>
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[450px] bg-[#facc15]/8 blur-[170px] rounded-full" />
     </div>
   );
 }
 
-export default function DictionarPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<"Toate" | Category>("Toate");
-  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+// ─── Badge Sticlă Plutitoare ──────────────────────────────────────────────
 
-  const filteredTerms = useMemo(() => {
-    return DICTIONARY_TERMS.filter((term) => {
-      const matchesSearch =
-        term.term.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        term.shortDef.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        term.simpleExplanation.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesCategory =
-        selectedCategory === "Toate" || term.category === selectedCategory;
-
-      const matchesLetter =
-        !selectedLetter ||
-        term.term.toUpperCase().startsWith(selectedLetter);
-
-      return matchesSearch && matchesCategory && matchesLetter;
-    });
-  }, [searchQuery, selectedCategory, selectedLetter]);
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory("Toate");
-    setSelectedLetter(null);
+function ScatteredGlassBadge({
+  children,
+  className = "",
+  variant = "dark",
+  rotateDeg = 0,
+  delay = 0,
+  floatDuration = 5,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: "yellow" | "glass" | "dark";
+  rotateDeg?: number;
+  delay?: number;
+  floatDuration?: number;
+}) {
+  const bgStyles = {
+    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.35)] border border-[#fde047]",
+    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
+    dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
   };
 
   return (
-    <div
-      className={`${display.variable} ${mono.variable} min-h-screen flex flex-col bg-[#F5F6F8] text-[#15161A]`}
-      style={{
-        backgroundImage:
-          "linear-gradient(180deg, #F6F7F9 0%, #F1F2F5 100%), repeating-linear-gradient(112deg, rgba(21,22,26,0.012) 0px, rgba(21,22,26,0.012) 1px, transparent 1px, transparent 3px)",
-      }}
+    <motion.div
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      variants={badgePopAnim}
+      className={`absolute z-30 pointer-events-auto select-none ${className}`}
     >
+      <motion.div
+        animate={{
+          y: [-5, 5, -5],
+          rotate: [rotateDeg, rotateDeg + 2, rotateDeg - 1, rotateDeg],
+        }}
+        transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
+        whileHover={{ scale: 1.08, rotate: 0 }}
+        className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-2 transition-shadow duration-300 ${bgStyles[variant]}`}
+      >
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── Structura Exaustivă a Termenilor ──────────────────────────────────────
+
+export interface TermItem {
+  id: string;
+  term: string;
+  category: "fundamente" | "atacuri" | "defensiva" | "hardware";
+  categoryLabel: string;
+  simpleDefinition: string;
+  technicalDetails: string;
+  example: string;
+}
+
+export const DICTIONARY_DATA: TermItem[] = [
+  {
+    id: "1",
+    term: "Air-Gap",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Izolarea fizică totală a unui calculator sau rețea de la internet și alte echipamente.",
+    technicalDetails: "Măsură de securitate ce elimină orice interfață de rețea (Wi-Fi, Ethernet, Bluetooth) pentru a garanta că datele nu pot fi extrase de la distanță.",
+    example: "Sistemele de control ale centralelor nucleare sunt 'air-gapped' pentru a preveni atacurile din internet.",
+  },
+  {
+    id: "2",
+    term: "Adresă IP (IP Address)",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Adresa poștală unică pe care o primește fiecare dispozitiv conectat la internet.",
+    technicalDetails: "Identificator numeric unic (IPv4: 32 biți, IPv6: 128 biți) utilizat pentru rutarea pachetelor de date în rețele bazate pe protocolul IP.",
+    example: "Când deschizi un site, routerul tău trimite pachetele de date către IP-ul serverului respectiv.",
+  },
+  {
+    id: "3",
+    term: "Adresă MAC (MAC Address)",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Codul unic din fabrică întipărit pe placa de rețea a telefonului sau laptopului tău.",
+    technicalDetails: "Adresă fizică de 48 biți (Layer 2 OSI) utilizată pentru identificarea unică a echipamentelor în rețeaua locală (LAN).",
+    example: "Routerul folosește adresa MAC pentru a recunoaște laptopul tău când te conectezi la Wi-Fi.",
+  },
+  {
+    id: "4",
+    term: "BadUSB",
+    category: "hardware",
+    categoryLabel: "Hardware & IoT",
+    simpleDefinition: "Un stick USB modificat care păcălește calculatorul pretinzând că este o tastatură rapidă.",
+    technicalDetails: "Dispozitiv care reprogramează cipul controller-ului USB pentru a emula o interfață HID (Human Interface Device) și a injecta comenzi automate.",
+    example: "Bagi un stick găsit pe jos, iar în 2 secunde acesta deschide linia de comandă și rulează un script.",
+  },
+  {
+    id: "5",
+    term: "Botnet",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "O armată de calculatoare și camere inteligente infectate, controlate de la distanță de un hacker.",
+    technicalDetails: "Rețea de dispozitive 'zombie' compromise de malware, ordonate de un server Command & Control (C2) pentru a executa atacuri masive.",
+    example: "Un botnet format din 100.000 de routere infectate este trimis să blocheze site-ul unei bănci.",
+  },
+  {
+    id: "6",
+    term: "Brute Force Attack",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Metoda de a sparge o parolă prin încercarea automată a tuturor combinațiilor posibile.",
+    technicalDetails: "Atac exhaustiv pe un spațiu de căutare stabilit. Eficiența depinde de puterea de calcul (GPU) și de complexitatea parolei.",
+    example: "Un program încearcă rapid toate codurile de la '0000' la '9999' până când nimerește PIN-ul corect.",
+  },
+  {
+    id: "7",
+    term: "Deautentificare (Deauth Attack)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "O metodă prin care deconectezi forțat orice telefon de la rețeaua Wi-Fi fără să-i știi parola.",
+    technicalDetails: "Injectarea de cadre de management 802.11 necriptate (Deauthentication Frames) falsificând adresa MAC a routerului.",
+    example: "Dispozitivul trimite semnale în aer făcând telefonul să creadă că routerul i-a închis conexiunea.",
+  },
+  {
+    id: "8",
+    term: "DDoS (Distributed Denial of Service)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Supraîncărcarea unui site cu un volum uriaș de vizitatori falși până când acesta se blochează.",
+    technicalDetails: "Atac distribuit ce folosește mii de surse (botnets) pentru a epuiza lățimea de bandă sau resursele CPU/RAM ale serverului țintă.",
+    example: "Procesul e similar cu 10.000 de oameni care intră simultan într-un magazin mic doar ca să pună întrebări.",
+  },
+  {
+    id: "9",
+    term: "DNS (Domain Name System)",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Carte de telefon a internetului, care traduce numele site-urilor în numere IP.",
+    technicalDetails: "Protocol de rețea distribuit ce rezolvă numele de domeniu (ex: google.com) în adrese IP (ex: 142.250.180.206).",
+    example: "Când scrii 'facebook.com', browserul întreabă serverul DNS ce IP are acel site pentru a te conecta.",
+  },
+  {
+    id: "10",
+    term: "EDR (Endpoint Detection and Response)",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Un antivirus avansat pentru companii care monitorizează în timp real ce se întâmplă pe laptopuri.",
+    technicalDetails: "Soluție de securitate ce colectează continuu date comportamentale de pe calculatoare pentru a detecta amenințări complexe și a răspunde automat.",
+    example: "EDR-ul observă că Word încearcă să lanseze un script ascuns și blochează procesul în câteva milisecunde.",
+  },
+  {
+    id: "11",
+    term: "ESP32 / ESP8266",
+    category: "hardware",
+    categoryLabel: "Hardware & IoT",
+    simpleDefinition: "Cipuri ieftine cu Wi-Fi și Bluetooth folosite în proiecte de mecatronică și audit de securitate.",
+    technicalDetails: "Microcontrollere Wi-Fi create de Espressif Systems, capabile să opereze în modul Promiscuous și să injecteze cadre 802.11.",
+    example: "Un plăcuță ESP32 configurată ca placă de testare pentru analiza rețelelor fără fir personale.",
+  },
+  {
+    id: "12",
+    term: "Exploit",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Un program sau truc care folosește o gaură de securitate pentru a prelua controlul.",
+    technicalDetails: "Secvență de cod sau comenzi ce profită de o vulnerabilitate (bug) din software pentru a provoca o comportare neintenționată (ex: Buffer Overflow).",
+    example: "Atacatorii folosesc un exploit pentru a trece de ecranul de autentificare al unei aplicații vulnerabile.",
+  },
+  {
+    id: "13",
+    term: "Firewall",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Zidul de protecție sau paznicul care inspectează toate datele ce încearcă să intre în rețea.",
+    technicalDetails: "Sistem hardware sau software ce filtrează pachetele de date pe baza unor reguli de securitate (IP sursă, porturi, stări de conexiune).",
+    example: "Firewall-ul blochează încercările neautorizate din internet de conectare la portul de administrare al PC-ului.",
+  },
+  {
+    id: "14",
+    term: "Flipper Zero",
+    category: "hardware",
+    categoryLabel: "Hardware & IoT",
+    simpleDefinition: "Un mic gadget multifuncțional folosit pentru testarea rețelelor radio, RFID și sub-GHz.",
+    technicalDetails: "Dispozitiv portabil de audit harware echipat cu transmițătoare Sub-GHz, cititoare RFID, NFC, emițător IR și pinout GPIO.",
+    example: "Ridicarea unei bariere de test prin citirea și clonarea semnalului radio al telecomenzii.",
+  },
+  {
+    id: "15",
+    term: "Handshake (4-Way Handshake)",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Procesul de 'strângere de mână' în care dispozitivul și routerul se înțeleg asupra parolei WPA.",
+    technicalDetails: "Schimb de 4 pachete criptografice între client și Access Point pentru a deriva cheile de criptare fără a transmite parola în clar.",
+    example: "Hackerii capturează pachetele 'Handshake' transmise prin aer pentru a le decoda mai târziu pe calculatoare puternice.",
+  },
+  {
+    id: "16",
+    term: "HTTP / HTTPS",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Protocolul prin care navighezi pe internet. HTTPS include 'lacătul' de securitate.",
+    technicalDetails: "HTTP transmite datele în text clar, în timp ce HTTPS folosește criptare TLS/SSL pentru a securiza comunicarea client-server.",
+    example: "Pe un site HTTPS, datele cardului tău introduse la cumpărături sunt criptate complet înainte de a părăsi laptopul.",
+  },
+  {
+    id: "17",
+    term: "Keylogger",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Un program invizibil care înregistrează fiecare tastă pe care o apeși.",
+    technicalDetails: "Program răuvoitor sau dispozitiv hardware intermediar ce înregistrează toate apăsările de taste (keystrokes) și le trimite atacatorului.",
+    example: "Un keylogger salvând parolele și datele de autentificare pe măsură ce le tastezi în browser.",
+  },
+  {
+    id: "18",
+    term: "Man-in-the-Middle (MITM)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Atacul în care cineva se plasează secret între tine și site-ul pe care îl vizitezi.",
+    technicalDetails: "Interceptarea și eventual modificarea traficului de rețea dintre două părți fără ca acestea să știe, des realizată prin ARP Spoofing.",
+    example: "Pe un Wi-Fi public necriptat, cineva îți poate citi mesajele în timp ce acestea trec prin dispozitivul său.",
+  },
+  {
+    id: "19",
+    term: "MFA / 2FA (Multi-Factor Authentication)",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Autentificarea în doi pași: pe lângă parolă mai ai nevoie de un cod primit pe telefon.",
+    technicalDetails: "Metodă de verificare ce necesită cel puțin doi factori diferiți: ceva ce știi (parolă), ceva ce ai (telefon) sau ceva ce ești (amprentă).",
+    example: "Introduci parola pe un site și primești imediat o notificare pe aplicația Authenticator pentru a confirma conectarea.",
+  },
+  {
+    id: "20",
+    term: "Payload",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Codul rău intenționat care execută acțiunea propriu-zisă după ce s-a pătruns în sistem.",
+    technicalDetails: "Partea din atac sau exploit destinată acțiunii finale (ex: deschiderea unui reverse shell, instalarea unui troian, criptarea datelor).",
+    example: "Un fișier PDF capcană ce conține un 'payload' care rulează la deschiderea documentului.",
+  },
+  {
+    id: "21",
+    term: "Phishing",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Păcălirea oamenilor prin e-mailuri sau mesaje false pentru a le fura parolele.",
+    technicalDetails: "Atac de inginerie socială ce imită identitatea unor entități de încredere (bănci, servicii) pentru a obține date confidențiale.",
+    example: "Un e-mail care pretinde că este de la bancă și te trimite pe un site fals identic cu cel real.",
+  },
+  {
+    id: "22",
+    term: "Port Scanning (ex: Nmap)",
+    category: "fundamente",
+    categoryLabel: "Fundamente Rețele",
+    simpleDefinition: "Verificarea tuturor 'ușilor' (porturilor) unui calculator pentru a vedea care sunt deschise.",
+    technicalDetails: "Trimiterea de pachete de test pe porturile TCP/UDP ale unui IP pentru a identifica serviciile active și versiunile de sistem de operare.",
+    example: "O scanare arată că un server are deschise porturile 80 (Web) și 22 (SSH) neactualizate.",
+  },
+  {
+    id: "23",
+    term: "Ransomware",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Un virus care îți blochează și criptează toate fișierele și îți cere bani ca să le poți deschide.",
+    technicalDetails: "Malware ce folosește criptare puternică asimetrică (AES+RSA) pe datele victimei, ștergând cópiile de rezervă și cerând o răscumpărare în criptomonede.",
+    example: "Toate documentele din calculator capătă extensia '.locked', iar pe ecran apare un mesaj cu instrucțiuni de plată.",
+  },
+  {
+    id: "24",
+    term: "Reverse Shell",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "O conexiune prin care calculatorul victimei inițiază singur apelul către hacker.",
+    technicalDetails: "Tehnică în care mașina țintă se conectează înapoi către un port ascultat pe serverul atacatorului, ocolind restricțiile de Firewall inbound.",
+    example: "Executarea unui fișier infectat deschide o linie de comandă pe laptopul atacatorului.",
+  },
+  {
+    id: "25",
+    term: "Rubber Ducky",
+    category: "hardware",
+    categoryLabel: "Hardware & IoT",
+    simpleDefinition: "Stick-ul USB celebru dezvoltat de Hak5 care injectează text extrem de rapid.",
+    technicalDetails: "Dispozitiv hardware dedicat pentru atacuri HID de tip keystroke injection ce folosește limbajul 'Ducky Script'.",
+    example: "Bătutul automat a 50 de linii de comandă în mai puțin de o secundă pe calculatorul deblocate.",
+  },
+  {
+    id: "26",
+    term: "SOC (Security Operations Center)",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Echipa de specialiști și camera de comandă care monitorizează rețeaua 24/7.",
+    technicalDetails: "Structură operațională responsabilă de analiza alertelor de securitate, investigarea incidentelor și izolarea amenințărilor în timp real.",
+    example: "Analistul SOC observă un trafic ciudat la 2 noaptea și izolează automat serverul afectat.",
+  },
+  {
+    id: "27",
+    term: "SQL Injection (SQLi)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Introducerea de comenzi de bază de date în căsuțele de login pentru a fura date.",
+    technicalDetails: "Vulnerabilitate web ce apare când datele introduse de utilizator sunt concatenate direct în interogări SQL fără sanitizare.",
+    example: "Scrierea secvenței `' OR '1'='1` în câmpul de parolă pentru a te autentifica fără să știi parola.",
+  },
+  {
+    id: "28",
+    term: "VPN (Virtual Private Network)",
+    category: "defensiva",
+    categoryLabel: "Securitate Defensivă",
+    simpleDefinition: "Un tunel privat și criptat care îți ascunde locația reală și îți protejează datele.",
+    technicalDetails: "Protocol de comunicare (ex: WireGuard, OpenVPN) ce încapsulează și criptează datele dintre client și un server proxy dedicat.",
+    example: "Când folosești un VPN la cafenea, nimeni conectat la aceleași rețea nu îți poate vedea traficul.",
+  },
+  {
+    id: "29",
+    term: "Zero-Day (0-Day)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "O gaură de securitate recent descoperită pe care producătorul nu a avut timp să o repare.",
+    technicalDetails: "Vulnerabilitate software pentru care nu există încă un patch oficial de la furnizor (producătorul are '0 zile' la dispoziție).",
+    example: "O eroare critică descoperită în Windows utilizată în atacuri înainte ca Microsoft să creeze o actualizare.",
+  },
+  {
+    id: "30",
+    term: "XSS (Cross-Site Scripting)",
+    category: "atacuri",
+    categoryLabel: "Concepte Offensiv",
+    simpleDefinition: "Infectarea unui site web cu cod JavaScript fals care fură sesiunile celor ce-l vizitează.",
+    technicalDetails: "Injectarea de scripturi malicious în pagini web de încredere, vizând direct browserul utilizatorilor finali.",
+    example: "Lăsarea unui comentariu pe un blog ce conține un script care fura cookie-urile tuturor celor ce citesc articolul.",
+  },
+];
+
+const ALPHABET = ["Toate", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+
+// ─── Componenta Main ──────────────────────────────────────────────────────
+
+export default function DictionaryPage() {
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [activeLetter, setActiveLetter] = useState<string>("Toate");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const filteredTerms = DICTIONARY_DATA.filter((item) => {
+    const matchesCategory = activeCategory === "all" || item.category === activeCategory;
+    
+    const matchesLetter =
+      activeLetter === "Toate" ||
+      item.term.toUpperCase().startsWith(activeLetter);
+
+    const matchesSearch =
+      item.term.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.simpleDefinition.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.technicalDetails.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return matchesCategory && matchesLetter && matchesSearch;
+  });
+
+  return (
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+      <ReznexBackgroundLogo />
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs font-mono text-[#676B73] mb-4">
-            <Link
-              href="/resurse"
-              className="hover:text-[#15161A] inline-flex items-center gap-1 transition-colors"
-            >
-              <ArrowLeft size={13} />
-              Resurse
-            </Link>
-            <span>/</span>
-            <span className="text-[#15161A] font-semibold">Dicționar Tehnic</span>
+      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
+        
+        {/* HERO SECTION */}
+        <motion.section
+          initial="hidden"
+          animate="visible"
+          variants={premiumScrollReveal}
+          className="text-center flex flex-col items-center relative mb-8"
+        >
+          {/* Floating Badges */}
+          <ScatteredGlassBadge
+            variant="yellow"
+            className="-top-4 -left-2 sm:left-12 hidden sm:flex"
+            rotateDeg={-4}
+            delay={0.1}
+          >
+            <BookOpen size={14} /> Fără Jargon Complicat
+          </ScatteredGlassBadge>
+
+          <ScatteredGlassBadge
+            variant="dark"
+            className="-top-4 -right-2 sm:right-12 hidden sm:flex"
+            rotateDeg={4}
+            delay={0.2}
+          >
+            <Terminal size={14} className="text-[#facc15]" /> Dicționar Cyber RO
+          </ScatteredGlassBadge>
+
+          {/* Tag Central Header */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
+            <Sparkles size={13} className="text-[#facc15]" />
+            <span>Reznex Cybersecurity Glossary</span>
           </div>
 
-          {/* Header */}
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECEDF1] text-[11px] font-mono text-[#565A62] mb-3 border border-[#E0E2E6]">
-              <BookOpen size={13} className="text-[#3E5C76]" />
-              Glosar pe înțelesul tuturor
-            </div>
-            <h1
-              className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#15161A]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Dicționar de Electronică & Embedded
-            </h1>
-            <p className="text-sm text-[#676B73] mt-2 max-w-2xl leading-relaxed">
-              Explicații simple, fără jargon inutil, pentru cele mai utilizate concepte,
-              protocoale și componente din lumea makerilor.
-            </p>
+          {/* Headline Titlu Scurt & Impactant */}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
+            Dicționar Cyber. <br />
+            Termeni Descifrați{" "}
+            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
+              Cap-Coadă.
+            </span>
+          </h1>
+
+          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
+            Găsește rapid definiția pe înțelesul tău, urmată de detaliile tehnice exacte pe care le caută profesioniștii.
+          </p>
+
+          {/* Search Bar Clean */}
+          <div className="w-full max-w-md relative mb-6">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <input
+              type="text"
+              placeholder="Caută un termen (ex: Payload, VPN, ESP32, Firewall)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
+            />
           </div>
 
-          {/* Căutare și Filtrare */}
-          <GlassPanel className="p-4 sm:p-5 mb-8">
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-              <div className="relative w-full md:w-96">
-                <Search
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9BA0A8]"
-                />
-                <input
-                  type="text"
-                  placeholder="Caută termen (ex: PWM, I2C, MOSFET)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-[12px] bg-white/90 border border-[#E4E6EA] text-sm text-[#15161A] placeholder-[#9BA0A8] focus:outline-none focus:border-[#3E5C76] focus:ring-2 focus:ring-[#3E5C76]/10 transition-all"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9BA0A8] hover:text-[#15161A]"
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
+          {/* SELECTION BARA ALFABETICĂ */}
+          <div className="w-full max-w-3xl overflow-x-auto pb-2 scrollbar-none flex items-center justify-start sm:justify-center gap-1 text-xs font-black">
+            {ALPHABET.map((char) => {
+              const isActive = activeLetter === char;
+              return (
+                <button
+                  key={char}
+                  onClick={() => setActiveLetter(char)}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    isActive
+                      ? "bg-zinc-950 text-[#facc15] shadow-xs"
+                      : "text-zinc-400 hover:text-zinc-950 hover:bg-zinc-200/50"
+                  }`}
+                >
+                  {char}
+                </button>
+              );
+            })}
+          </div>
+        </motion.section>
 
-              <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all duration-150 ${
-                      selectedCategory === cat
-                        ? "bg-[#15161A] text-white shadow-sm"
-                        : "bg-white/70 hover:bg-white text-[#565A62] border border-[#E4E6EA]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+        {/* DISCLAIMER LEGAL PROEMINENT */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="max-w-4xl mx-auto mb-10 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950"
+        >
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0">
+              <AlertTriangle className="h-6 w-6" />
             </div>
+            <div className="space-y-2 text-left">
+              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
+                <span>Informații cu Caracter Informativ & Didactic</span>
+              </h4>
+              <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
+                Termenii tehnici și conceptele expuse în acest dictionar servesc strict la sprijinirea educației în securitate cibernetică defensivă. <strong>Reznex</strong> oferă aceste explicații pentru a ajuta utilizatorii să înțeleagă arhitectura rețelelor și modul de funcționare al atacurilor, în vederea prevenirii lor.
+              </p>
+              <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5" />
+                <span>Navigând prin dictionar, ești de acord cu </span>
+                <Link 
+                  href="/terms" 
+                  className="underline font-black text-amber-950 hover:text-black transition-colors"
+                >
+                  Termenii și Condițiile Reznex
+                </Link>.
+              </p>
+            </div>
+          </div>
+        </motion.div>
 
-            {/* Index Alfabetic */}
-            <div className="mt-4 pt-4 border-t border-[#E4E6EA]/60 flex flex-wrap items-center gap-1">
-              <span className="text-[11px] font-mono text-[#9BA0A8] mr-2">
-                Index:
-              </span>
+        {/* CONTROALE TABS CATEGORII */}
+        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
+          {[
+            { id: "all", label: "Toți Termenii", icon: Layers },
+            { id: "fundamente", label: "Fundamente Rețele", icon: Code },
+            { id: "atacuri", label: "Concepte Offensiv", icon: Terminal },
+            { id: "defensiva", label: "Securitate Defensivă", icon: ShieldCheck },
+            { id: "hardware", label: "Hardware & IoT", icon: Tag },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeCategory === tab.id;
+            return (
               <button
-                onClick={() => setSelectedLetter(null)}
-                className={`px-2 py-0.5 text-[11px] font-mono rounded transition-colors ${
-                  selectedLetter === null
-                    ? "bg-[#3E5C76] text-white font-bold"
-                    : "text-[#565A62] hover:bg-white"
+                key={tab.id}
+                onClick={() => setActiveCategory(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? "bg-zinc-950 text-white shadow-md scale-105"
+                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
                 }`}
               >
-                TOATE
+                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
+                <span>{tab.label}</span>
               </button>
-              {ALPHABET.map((letter) => {
-                const hasTerms = DICTIONARY_TERMS.some((t) =>
-                  t.term.toUpperCase().startsWith(letter)
-                );
-
-                return (
-                  <button
-                    key={letter}
-                    disabled={!hasTerms}
-                    onClick={() => setSelectedLetter(letter)}
-                    className={`px-2 py-0.5 text-[11px] font-mono rounded transition-colors ${
-                      selectedLetter === letter
-                        ? "bg-[#15161A] text-white font-bold"
-                        : hasTerms
-                        ? "text-[#3F4349] hover:bg-white font-medium"
-                        : "text-[#D1D5DB] cursor-not-allowed"
-                    }`}
-                  >
-                    {letter}
-                  </button>
-                );
-              })}
-            </div>
-          </GlassPanel>
-
-          {/* Număr rezultate */}
-          <div className="flex items-center justify-between mb-4 px-1">
-            <p className="text-xs font-mono text-[#676B73]">
-              Afișare: <span className="font-bold text-[#15161A]">{filteredTerms.length}</span> termeni
-            </p>
-            {(searchQuery || selectedCategory !== "Toate" || selectedLetter) && (
-              <button
-                onClick={handleResetFilters}
-                className="text-xs text-[#3E5C76] hover:underline flex items-center gap-1"
-              >
-                <X size={12} /> Resetează filtrele
-              </button>
-            )}
-          </div>
-
-          {/* Carduri Termeni */}
-          {filteredTerms.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {filteredTerms.map((t) => (
-                <GlassPanel
-                  key={t.id}
-                  className="p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <h2
-                        className="text-lg font-semibold text-[#15161A] leading-tight"
-                        style={{ fontFamily: "var(--font-display)" }}
-                      >
-                        {t.term}
-                      </h2>
-                      <span className="px-2.5 py-0.5 text-[10.5px] font-medium rounded-full bg-[#ECEDF1] text-[#565A62] whitespace-nowrap border border-[#E0E2E6]">
-                        {t.category}
-                      </span>
-                    </div>
-
-                    <p className="text-xs font-semibold text-[#3E5C76] mb-3 bg-[#3E5C76]/5 p-2 rounded-[8px] border border-[#3E5C76]/10">
-                      {t.shortDef}
-                    </p>
-
-                    <p className="text-xs text-[#565A62] leading-relaxed mb-4">
-                      {t.simpleExplanation}
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="p-3 rounded-[12px] bg-white/80 border border-[#E4E6EA] text-[11.5px]">
-                      <span className="font-semibold text-[#15161A] block mb-0.5">
-                        💡 Exemplu practic:
-                      </span>
-                      <span className="text-[#676B73]">{t.example}</span>
-                    </div>
-
-                    {t.relatedTerms && t.relatedTerms.length > 0 && (
-                      <div className="mt-3 flex items-center gap-1.5 text-[10.5px] font-mono text-[#9BA0A8]">
-                        <Tag size={11} />
-                        <span>Vezi și:</span>
-                        {t.relatedTerms.map((rt) => (
-                          <button
-                            key={rt}
-                            onClick={() => setSearchQuery(rt)}
-                            className="text-[#3E5C76] hover:underline mr-1"
-                          >
-                            {rt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </GlassPanel>
-              ))}
-            </div>
-          ) : (
-            <GlassPanel className="p-12 text-center">
-              <BookOpen size={36} className="mx-auto text-[#9BA0A8] mb-3" />
-              <h3 className="text-base font-semibold text-[#15161A]">
-                Nu am găsit niciun termen
-              </h3>
-              <p className="text-xs text-[#676B73] mt-1 mb-4">
-                Încearcă să cauți alt cuvânt sau resetează filtrele aplicate.
-              </p>
-              <button
-                onClick={handleResetFilters}
-                className="px-4 py-2 rounded-[10px] bg-[#15161A] text-white text-xs font-medium"
-              >
-                Resetează căutarea
-              </button>
-            </GlassPanel>
-          )}
+            );
+          })}
         </div>
+
+        {/* GRID CARTONAȘE TERMENI */}
+        <motion.div
+          variants={staggerCascade}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          {filteredTerms.map((item) => (
+            <motion.div key={item.id} variants={cardPopAnim}>
+              <div className="group rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full">
+                <div className="space-y-4">
+                  
+                  {/* BADGES TOP */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
+                      {item.categoryLabel}
+                    </span>
+
+                    <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                      Termen Cyber
+                    </span>
+                  </div>
+
+                  {/* TERMEN */}
+                  <h3 className="text-xl font-black text-zinc-950 group-hover:text-black transition-colors leading-snug flex items-center justify-between">
+                    <span>{item.term}</span>
+                    <span className="text-xs text-zinc-300 font-bold group-hover:text-zinc-950 transition-colors">
+                      #{item.term.charAt(0).toUpperCase()}
+                    </span>
+                  </h3>
+
+                  {/* DEFINIȚIA PE ROMÂNEȘTE */}
+                  <p className="text-xs text-zinc-600 font-bold leading-relaxed border-l-2 border-[#facc15] pl-3 py-0.5">
+                    "{item.simpleDefinition}"
+                  </p>
+
+                  {/* CASUȚĂ DETALII TEHNICE */}
+                  <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2 border border-zinc-800 shadow-xs relative overflow-hidden">
+                    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
+                      <Terminal className="h-3.5 w-3.5 stroke-[2.5]" />
+                      <span>Explicație Tehnică:</span>
+                    </div>
+                    
+                    <p className="text-xs font-medium text-zinc-300 leading-relaxed">
+                      {item.technicalDetails}
+                    </p>
+                  </div>
+
+                </div>
+
+                {/* EXEMPLU PRACTIC */}
+                <div className="pt-4 mt-6 border-t border-zinc-100 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">
+                    Exemplu de utilizare:
+                  </span>
+                  <p className="text-xs font-semibold text-zinc-700 italic">
+                    {item.example}
+                  </p>
+                </div>
+
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* FEEDBACK NICIUN REZULTAT */}
+        {filteredTerms.length === 0 && (
+          <div className="text-center py-16 space-y-3">
+            <p className="text-sm font-bold text-zinc-500">Nu am găsit niciun termen conform căutării.</p>
+            <button
+              onClick={() => {
+                setActiveCategory("all");
+                setActiveLetter("Toate");
+                setSearchQuery("");
+              }}
+              className="text-xs font-black text-zinc-950 underline cursor-pointer"
+            >
+              Resetează filtrele
+            </button>
+          </div>
+        )}
+
+        {/* SECTIUNE INFORMARE JURIDICĂ (LEGISLAȚIE RO) */}
+        <section className="mt-20 border-t border-zinc-200/80 pt-12">
+          <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
+                <Scale className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-black tracking-tight">Cadrul Legal din România (Codul Penal)</h3>
+            </div>
+
+            <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
+              Înțelegerea jargonului de securitate cibernetică este menită să ajute la protecția infrastructurilor informatice. Practicarea hacking-ului neautorizat este sancționată de <strong>Legea nr. 161/2003</strong> și de <strong>Codul Penal Român</strong>:
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
+                <span className="text-[#facc15] font-extrabold block">Art. 360 Cod Penal – Accesul ilegal</span>
+                <p className="text-zinc-400">Accesul neautorizat la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
+                <span className="text-[#facc15] font-extrabold block">Art. 361 Cod Penal – Interceptarea ilegală</span>
+                <p className="text-zinc-400">Interceptarea fără drept a transmisiilor de date nepublice este infracțiune și se pedepsește cu închisoare de la 1 la 5 ani.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
+                <span className="text-[#facc15] font-extrabold block">Art. 362 Cod Penal – Alterarea datelor</span>
+                <p className="text-zinc-400">Modificarea sau ștergerea neautorizată a datelor se pedepsește cu închisoare de la 1 la 5 ani.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
+                <span className="text-[#facc15] font-extrabold block">Art. 363 Cod Penal – Perturbarea sistemelor</span>
+                <p className="text-zinc-400">Perturbarea gravă a funcționării sistemelor informatice se pedepsește cu închisoare de la 2 la 7 ani.</p>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
+              <span>Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral</span>
+              <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
+                Termenii și Condițiile Reznex <ChevronRight size={12} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <Footer />

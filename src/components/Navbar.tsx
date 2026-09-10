@@ -10,7 +10,7 @@ import {
   Menu, X, LogOut, UserPlus, User, Home,
   GraduationCap, Cpu, FileText, ChevronRight, ChevronDown,
   BookOpen, GitCompare, Radio, Sparkles, Award,
-  Layers, FileCode, Search, ArrowLeft, Zap
+  Layers, FileCode, Search, ArrowLeft, Zap, Smile
 } from "lucide-react";
 
 // --- IMPORT ICONIȚE ELECTRONICE, RADIO & CYBERSECURITY CUSTOM ---
@@ -100,6 +100,7 @@ const LEARN_CATEGORY: NavCategory = {
       links: [
         { name: "Microcontroller", href: "/learn/microcontroller", icon: MicrocontrollerIcon },
         { name: "ESP32", href: "/learn/esp32", icon: ESP32Icon },
+        { name: "Smarthome", href: "/smarthome", icon: Home, badge: "NOU" },
         { name: "Protocol I2C", href: "/learn/i2c", icon: I2CIcon },
         { name: "Protocol SPI", href: "/learn/spi", icon: SPIIcon },
         { name: "Senzor DHT", href: "/learn/senzordht", icon: DHTSensorIcon },
@@ -215,6 +216,7 @@ const RESURSE_CATEGORY: NavCategory = {
       title: "Comunitate & Conținut",
       links: [
         { name: "Articole", href: "/articole", icon: TechArticlesIcon },
+        { name: "Memes", href: "/memes", icon: Smile, badge: "NOU" },
         { name: "Biblioteca Tehnică", href: "/biblioteca", icon: PCBBoardIcon },
         { name: "Hub Resurse", href: "/resurse", icon: MicrocontrollerIcon },
       ],
