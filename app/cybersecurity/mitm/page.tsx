@@ -108,7 +108,7 @@ export default function LessonMitmPage() {
               <span>10 min ghid practic</span>
             </div>
             <span className="text-[10px] font-extrabold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200/80">
-              Interceptare & Interceptare Rețea
+              Interceptare Rețea
             </span>
           </div>
 
