@@ -183,7 +183,7 @@ void loop() {
               <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <li className="flex items-center gap-2.5 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:text-sm font-medium text-gray-800">
                   <Server className="h-4 w-4 text-blue-600 shrink-0" />
-                  Minit-Server Web local
+                  Mini-Server Web local
                 </li>
                 <li className="flex items-center gap-2.5 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:text-sm font-medium text-gray-800">
                   <Radio className="h-4 w-4 text-emerald-600 shrink-0" />

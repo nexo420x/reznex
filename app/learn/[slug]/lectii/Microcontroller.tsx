@@ -239,7 +239,7 @@ void loop() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">5</span>
                 Primul Proiect Practic: "Blink"
               </h2>
-              <p>În lumea hardware, primul proiect este apronse & stins un LED la intervale regulate.</p>
+              <p>În lumea hardware, primul proiect este aprinderea și stingerea unui LED la intervale regulate.</p>
 
               {/* Codul Sursă cu Buton de Copy */}
               <div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900">
