@@ -131,7 +131,7 @@ export default function LessonRadioSignalsPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
-            Semnale Radio: Garaje & Poți Automate
+            Semnale Radio: Garaje & Porți Automate
           </h1>
 
           {/* QUOTE BANNER */}
