@@ -191,7 +191,7 @@ export default function LessonDdosPage() {
                 </div>
                 <strong className="text-xs font-black text-white block">Filtru Scrubbing Center</strong>
                 <span className="text-[10px] text-zinc-400 block font-mono">
-                  {defenseActive ? "Filtrará 99.9% din pachetele false" : "Filtru Dezactivat"}
+                  {defenseActive ? "Filtrează 99.9% din pachetele false" : "Filtru Dezactivat"}
                 </span>
               </div>
 
