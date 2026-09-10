@@ -274,7 +274,11 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                   display: "block",
                 }}
               >
-                03.09.2026
+                {new Date().toLocaleDateString("ro-RO", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })}
               </span>
             </div>
           </div>
