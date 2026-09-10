@@ -317,7 +317,7 @@ export default function LessonDeauthPage() {
             href="/cybersecurity/badusb"
             className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
           >
-            <span>Următoarea Lecție: Badusb</span>
+            <span>Următoarea Lecție: BadUSB</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />
           </Link>
         </div>
