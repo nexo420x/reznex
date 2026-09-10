@@ -125,7 +125,7 @@ export default function LessonWifiPage() {
                 <span className="text-[10px] font-mono font-bold text-zinc-400 bg-zinc-100 px-2 py-0.5 rounded-md">11 Canale</span>
               </div>
               <p className="text-xs font-semibold text-zinc-600 leading-relaxed">
-                Utilizează unde radio lungi care pot pătrunde ușor prin ziduri de beton și obstacole solide. Ofeă o rază mare de acoperire, dar este predispusă la aglomerare din cauza altor aparate de uz casnic precum cuptoarele cu microunde.
+                Utilizează unde radio lungi care pot pătrunde ușor prin ziduri de beton și obstacole solide. Oferă o rază mare de acoperire, dar este predispusă la aglomerare din cauza altor aparate de uz casnic precum cuptoarele cu microunde.
               </p>
             </div>
 
