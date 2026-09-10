@@ -213,7 +213,7 @@ const DICTIONARY_TERMS: Term[] = [
     shortDef: "Rezonator electromecanic ce generează un semnal de ceas precis.",
     simpleExplanation:
       "O componentă ce folosește vibrațiile mecanice ale unui cristal de cuarț pentru a crea ritmul („inima”) pe baza căruia procesorul execută instrucțiunile.",
-    example: "Oscilatorul de 16MHz ce oferă frecvența de tact principală pe un placa Arduino Uno.",
+    example: "Oscilatorul de 16MHz ce oferă frecvența de tact principală pe o placa Arduino Uno.",
     relatedTerms: ["GPIO"],
   },
   {
@@ -242,7 +242,7 @@ const DICTIONARY_TERMS: Term[] = [
     category: "Protocoale",
     shortDef: "Protocol de comunicare robust destinat aplicațiilor industriale și auto.",
     simpleExplanation:
-      "Permite microcontrolerelor și dispozitivelor să comunice între ele pe un magistrală comună fără a fi nevoie de un computer gazdă central, fiind extrem de imun la zgomot electromagnetic.",
+      "Permite microcontrolerelor și dispozitivelor să comunice între ele pe o magistrală comună fără a fi nevoie de un computer gazdă central, fiind extrem de imun la zgomot electromagnetic.",
     example: "Transmiterea datelor de la senzorii de turație ai mașinii către tabloul de bord.",
     relatedTerms: ["UART", "I2C", "SPI"],
   },
@@ -362,7 +362,7 @@ const DICTIONARY_TERMS: Term[] = [
     category: "Semnale & Concepte",
     shortDef: "Praguri de tensiune folosite pentru a reprezenta stările logice 0 și 1.",
     simpleExplanation:
-      "Tensiunea la care circuitele interpretedează semnalul ca fiind LOW (0) sau HIGH (1). Standardele populare sunt de 5V (legacy) și 3.3V (modern).",
+      "Tensiunea la care circuitele interpretează semnalul ca fiind LOW (0) sau HIGH (1). Standardele populare sunt de 5V (legacy) și 3.3V (modern).",
     example: "Atenție: Conectarea directă a unui semnal de 5V la un pin de 3.3V al ESP32 îl poate distruge permanent.",
     relatedTerms: ["GPIO", "ADC"],
   },
