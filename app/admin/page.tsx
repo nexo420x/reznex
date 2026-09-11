@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
 import Image from 'next/image';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
@@ -15,10 +15,13 @@ import {
   Radio,
   Calendar,
   Zap,
+  Globe,
+  Laptop,
 } from 'lucide-react';
 
 export default function AdminDashboard() {
-  const supabase = createClient();
+  // Optimizat: instanța Supabase creată cu useMemo
+  const supabase = useMemo(() => createClient(), []);
   
   const [displayName, setDisplayName] = useState('petru');
   const [userCount, setUserCount] = useState(0);
@@ -273,10 +276,51 @@ export default function AdminDashboard() {
           <div className="rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm space-y-4">
             <div>
               <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Quick Control Hub</h2>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">Setări de sistem în timp real</p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">Acces rapid și setări de sistem</p>
             </div>
 
             <div className="space-y-3 pt-1">
+
+              {/* ─── BUTOANE NAVIGARE RAPIDĂ SITE ─── */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <a
+                  href="https://reznex.ro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-900 p-3 text-white transition-all hover:bg-black hover:shadow-md"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="rounded-xl bg-[#c8f044] p-2 text-black font-bold shrink-0">
+                      <Globe size={15} />
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="text-xs font-black leading-tight">reznex.ro</p>
+                      <p className="text-[10px] text-slate-400 font-semibold truncate">Live Web</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={14} className="text-[#c8f044] shrink-0 opacity-75 group-hover:opacity-100 transition-opacity" />
+                </a>
+
+                <a
+                  href="http://localhost:3000/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3 text-slate-900 transition-all hover:bg-slate-100 hover:border-slate-300"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="rounded-xl bg-slate-200 p-2 text-slate-700 font-bold shrink-0 group-hover:bg-slate-300 transition-colors">
+                      <Laptop size={15} />
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="text-xs font-black leading-tight">Localhost</p>
+                      <p className="text-[10px] text-slate-500 font-semibold truncate">:3000</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={14} className="text-slate-400 shrink-0 group-hover:text-slate-700 transition-colors" />
+                </a>
+              </div>
+
+              {/* ANUNȚ GLOBAL */}
               <button 
                 onClick={() => alert('Modulul de anunțuri globale va fi disponibil în curând.')}
                 className="group flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-left transition-all hover:bg-slate-100 cursor-pointer"
