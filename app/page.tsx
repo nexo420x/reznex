@@ -17,19 +17,15 @@ import {
   Sparkles,
   Briefcase,
   ExternalLink,
-  Award,
-  Download,
   ShieldAlert,
   Lock,
   Terminal,
   Library,
   Compass,
-  Laugh,
-  Smile,
-  Info,
   Home,
   Cpu,
   Gift,
+  Award,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -43,6 +39,54 @@ const inter = Inter({
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-sans",
 });
+
+// ─── Custom SVG Icon Profesional pentru RFID & NFC ─────────────────────────
+
+function RfidChipSvgIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+    >
+      <path
+        d="M6 10C6 8.34315 7.34315 7 9 7H15C16.6569 7 18 8.34315 18 10V16C18 17.6569 16.6569 19 15 19H9C7.34315 19 6 17.6569 6 16V10Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10 11C10 10.4477 10.4477 10 11 10H13C13.5523 10 14 10.4477 14 11V13C14 13.5523 13.5523 14 13 14H11C10.4477 14 10 13.5523 10 13V11Z"
+        fill="currentColor"
+      />
+      <path
+        d="M3 8C4.5 6.2 6.8 5 9.5 5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M21 8C19.5 6.2 17.2 5 14.5 5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M1.5 5.5C3.5 3.2 6.5 1.8 10 1.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22.5 5.5C20.5 3.2 17.5 1.8 14 1.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 // ─── 1. Card Magnetic 3D Glow (Fără Blur) ──────────────────────────────────
 
@@ -156,9 +200,8 @@ function ScatteredGlassBadge({
   );
 }
 
-// ─── 4. VARIANTE ANIMAȚII UNICE PENTRU FIECARE BLOC (HARDCORE) ───────────────
+// ─── 4. VARIANTE ANIMAȚII UNICE PENTRU FIECARE BLOC ───────────────────────────
 
-// 1. HERO: Explosion / Assembly din 3 bucăți (Header, Text, Card)
 const heroContainerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -178,7 +221,6 @@ const heroPartVariants: Variants = {
   },
 };
 
-// 2. SMART HOME: 3D Origami Flip & Unfold din Stânga
 const smartHomeVariants: Variants = {
   hidden: { opacity: 0, x: -180, rotateY: -60, scale: 0.85 },
   visible: {
@@ -190,7 +232,6 @@ const smartHomeVariants: Variants = {
   },
 };
 
-// 3. PORTFOLIO: Drop & Bounce din Sus (Slam Impact)
 const portfolioVariants: Variants = {
   hidden: { opacity: 0, y: -220, scale: 1.25, rotate: -4 },
   visible: {
@@ -202,7 +243,6 @@ const portfolioVariants: Variants = {
   },
 };
 
-// 4. CYBERSECURITY: Cyber Glitch & Horizontal Slice Slide din Dreapta
 const cyberVariants: Variants = {
   hidden: { opacity: 0, x: 220, rotateX: 30, skewX: -12 },
   visible: {
@@ -214,19 +254,17 @@ const cyberVariants: Variants = {
   },
 };
 
-// 5. MEMES: Pop & Elastic Spin (Distracție & Zdrobit)
-const memesVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.3, rotate: 18, y: 120 },
+const rfidVariants: Variants = {
+  hidden: { opacity: 0, scale: 0.85, rotateX: -25, y: 100 },
   visible: {
     opacity: 1,
     scale: 1,
-    rotate: 0,
+    rotateX: 0,
     y: 0,
-    transition: { type: "spring", stiffness: 220, damping: 12 },
+    transition: { type: "spring", stiffness: 120, damping: 15 },
   },
 };
 
-// 6. BENTO / BIBLIOTECĂ: Hologram Scan Up (Expansion din Centru)
 const bentoVariants: Variants = {
   hidden: { opacity: 0, scaleX: 0.2, scaleY: 0.8, y: 80 },
   visible: {
@@ -238,7 +276,6 @@ const bentoVariants: Variants = {
   },
 };
 
-// 7. FEATURES: Staggered Matrix Pop pentru fiecare Card
 const featuresContainerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -436,7 +473,7 @@ function PortfolioSection() {
         </ScatteredGlassBadge>
 
         <ScatteredGlassBadge variant="dark" className="-top-6 -right-3 sm:-right-7" rotateDeg={6}>
-          <Download size={16} className="text-[#facc15]" /> Export PDF Instant
+          <Award size={16} className="text-[#facc15]" /> Export PDF Instant
         </ScatteredGlassBadge>
 
         <Magnetic3DCard>
@@ -535,51 +572,79 @@ function CybersecuritySection() {
   );
 }
 
-function MemesSection() {
+// ─── CARD NOU: CURS RFID & NFC ARCHITECTURE ──────────────────────────────────
+
+function RfidSection() {
   return (
-    <section className="py-20 px-4 sm:px-6 relative z-10 overflow-hidden">
+    <section className="py-20 px-4 sm:px-6 relative z-10 overflow-hidden" style={{ perspective: "1000px" }}>
       <motion.div
-        variants={memesVariants}
+        variants={rfidVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         className="max-w-4xl mx-auto relative"
       >
-        <ScatteredGlassBadge variant="yellow" className="-top-6 -left-3 sm:-left-7" rotateDeg={-7}>
-          <Laugh size={16} /> Strict Unofficial
+        <ScatteredGlassBadge variant="yellow" className="-top-6 -left-3 sm:-left-7" rotateDeg={-6}>
+          <RfidChipSvgIcon className="w-4 h-4 text-black" /> Curs RFID & NFC 100% Gratuit
         </ScatteredGlassBadge>
 
-        <ScatteredGlassBadge variant="glass" className="-top-6 -right-3 sm:-right-7" rotateDeg={5}>
-          <Smile size={16} className="text-amber-500" /> Magic Smoke Approved
+        <ScatteredGlassBadge variant="amberDark" className="-top-6 -right-3 sm:-right-7" rotateDeg={5}>
+          <Award size={16} className="text-[#facc15]" /> Diplomă PDF Cadou
         </ScatteredGlassBadge>
 
         <Magnetic3DCard>
-          <div className="w-full p-8 sm:p-12 rounded-3xl bg-amber-50 border border-amber-200 text-zinc-950 shadow-[0_20px_50px_rgba(250,204,21,0.15)] relative overflow-hidden text-center flex flex-col items-center">
-            <span className="text-[11px] font-black uppercase tracking-widest text-black bg-[#facc15] border border-[#eab308] px-3.5 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-1.5">
-              <Laugh size={13} />
-              Zona Mai Puțin Serioasă
-            </span>
+          <div className="w-full p-8 sm:p-12 rounded-[2.5rem] bg-gradient-to-b from-zinc-950 via-zinc-900 to-black border border-amber-500/40 text-white shadow-[0_25px_60px_rgba(250,204,21,0.18)] relative overflow-hidden text-center flex flex-col items-center">
+            
+            {/* Ambient Accent Glow Background */}
+            <div className="absolute top-0 right-1/2 translate-x-1/2 w-96 h-48 bg-[#facc15]/10 rounded-full blur-3xl pointer-events-none" />
 
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight max-w-xl text-zinc-950">
-              Ai un meme bun despre condensatori prăjiți sau cod care merge doar la tine?
-            </h2>
+            <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-amber-950/80 border border-amber-800 px-4 py-1.5 rounded-full mb-5 shadow-sm inline-flex items-center gap-2">
+                <RfidChipSvgIcon className="w-3.5 h-3.5 text-[#facc15]" />
+                Modul Tehnic & Hardware Security
+              </span>
 
-            <p className="text-zinc-700 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
-              Am deschis un spațiu underground unde poți posta cele mai dubioase, amuzante și relatable meme-uri din inginerie și electronică.
-            </p>
+              <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-4 leading-tight text-white">
+                Ghidul Aplicat de Arhitectură RFID & NFC.
+              </h2>
 
-            <Link
-              href="/memes"
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-zinc-950 hover:bg-black text-[#facc15] font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group mb-8"
-            >
-              <Laugh size={18} />
-              <span>Vezi Memes & Umor Tehnic</span>
-              <ArrowRight size={16} className="stroke-[3] text-white group-hover:translate-x-1 transition-transform" />
-            </Link>
+              <p className="text-zinc-300 text-xs sm:text-base font-semibold leading-relaxed mb-8 max-w-lg">
+                Învață cum funcționează cartelele de acces pe 125kHz și 13.56MHz, criptoanaliza Mifare Classic, DESFire EV2/EV3 și emularea cu Flipper Zero.
+              </p>
 
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-amber-200 text-[11px] font-bold text-zinc-600 shadow-sm">
-              <Info size={14} className="text-amber-500 shrink-0" />
-              <span>Totuși, fii decent :)</span>
+              {/* Grid 3 caracteristici din curs */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full mb-8 text-left">
+                <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-sm">
+                  <span className="text-xs font-black text-[#facc15] block mb-1">125kHz vs. 13.56MHz</span>
+                  <p className="text-[11px] text-zinc-400 font-semibold leading-snug">Diferențe între taguri simple și criptate.</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-sm">
+                  <span className="text-xs font-black text-[#facc15] block mb-1">Criptoanaliză & Audit</span>
+                  <p className="text-[11px] text-zinc-400 font-semibold leading-snug">Vulnerabilități Crypto1 și atacuri Nested.</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-sm">
+                  <span className="text-xs font-black text-[#facc15] block mb-1">Protecție & Scuturi</span>
+                  <p className="text-[11px] text-zinc-400 font-semibold leading-snug">Portofele Faraday și bruiaj activ RFID.</p>
+                </div>
+              </div>
+
+              {/* Buton catre /rfid */}
+              <Link
+                href="/rfid"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_30px_rgba(250,204,21,0.3)] hover:scale-105 active:scale-95 group mb-8"
+              >
+                <RfidChipSvgIcon className="w-5 h-5 text-black" />
+                <span>Accesează Cursul RFID</span>
+                <ArrowRight size={16} className="stroke-[3] text-black group-hover:translate-x-1 transition-transform" />
+              </Link>
+
+              {/* Banner disclaimer cu Cadou Exclusiv Reznex */}
+              <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-zinc-900/90 border border-amber-500/30 text-xs font-bold text-zinc-200 shadow-sm">
+                <Gift size={15} className="text-[#facc15] shrink-0" />
+                <span>Psst! La finalizarea celor 9 lecții aplicate te așteaptă un <strong>cadou special</strong> din partea Reznex! :)</span>
+              </div>
             </div>
           </div>
         </Magnetic3DCard>
@@ -598,7 +663,6 @@ function BentoSection() {
         viewport={{ once: true, amount: 0.2 }}
         className="max-w-4xl mx-auto relative pt-4 sm:pt-0"
       >
-        {/* Pastila Stânga - Text scurtat */}
         <ScatteredGlassBadge
           variant="amberDark"
           className="-top-3 sm:-top-6 left-2 sm:-left-7 text-[10px] sm:text-xs px-2.5 py-1 sm:px-4 sm:py-2 whitespace-nowrap"
@@ -608,7 +672,6 @@ function BentoSection() {
           <span>Hub Echipamente</span>
         </ScatteredGlassBadge>
 
-        {/* Pastila Dreapta - Text scurtat */}
         <ScatteredGlassBadge
           variant="yellow"
           className="-top-3 sm:-top-6 right-2 sm:-right-7 text-[10px] sm:text-xs px-2.5 py-1 sm:px-4 sm:py-2 whitespace-nowrap"
@@ -621,23 +684,19 @@ function BentoSection() {
         <Magnetic3DCard>
           <div className="w-full p-5 sm:p-12 pt-10 sm:pt-12 rounded-3xl bg-zinc-950 border border-amber-500/30 text-white shadow-[0_25px_60px_rgba(0,0,0,0.4)] relative overflow-hidden text-center flex flex-col items-center">
             
-            {/* Insula centrală */}
             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/80 border border-amber-800 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full mb-4 sm:mb-5 shadow-sm inline-flex items-center gap-1.5">
               <Library size={12} className="text-amber-400 shrink-0" />
               <span>Ghidul Tău Pe Reznex</span>
             </span>
 
-            {/* Titlu */}
             <h2 className="text-xl sm:text-4xl font-black tracking-tight mb-3 sm:mb-4 leading-tight max-w-xl text-white">
               Nu știi de unde să începi sau ce poți face pe platformă?
             </h2>
 
-            {/* Subtitlu */}
             <p className="text-zinc-400 text-xs sm:text-base font-semibold leading-relaxed mb-6 sm:mb-8 max-w-lg">
               Am adunat toate funcționalitățile, instrumentele, grilele radio și ghidurile tehnice într-un singur loc. Descoperă tot ce îți oferă ecosistemul Reznex.
             </p>
 
-            {/* Buton Principal */}
             <Link
               href="/biblioteca"
               className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 sm:gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(250,204,21,0.25)] hover:scale-105 active:scale-95 group"
@@ -653,6 +712,7 @@ function BentoSection() {
     </section>
   );
 }
+
 const FEATURES = [
   { Icon: FolderOpen, title: "Proiecte reale", desc: "Publicate de makeri din România, cu cod sursă, scheme și documentație completă." },
   { Icon: Wrench, title: "Publici simplu", desc: "Încarcă proiectul tău în câteva minute. Fără aprobări inutile." },
@@ -730,7 +790,7 @@ export default function App() {
         <SmartHomeSection />
         <PortfolioSection />
         <CybersecuritySection />
-        <MemesSection />
+        <RfidSection />
         <BentoSection />
         <FeaturesSection />
       </main>

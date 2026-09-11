@@ -55,6 +55,18 @@ import {
   FortificationGhidLessonIcon
 } from "@/components/icons/ElectronicIcons";
 
+// Custom SVG Icon pentru Curs RFID
+function RfidChipIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <path d="M6 10C6 8.34315 7.34315 7 9 7H15C16.6569 7 18 8.34315 18 10V16C18 17.6569 16.6569 19 15 19H9C7.34315 19 6 17.6569 6 16V10Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M10 11C10 10.4477 10.4477 10 11 10H13C13.5523 10 14 10.4477 14 11V13C14 13.5523 13.5523 14 13 14H11C10.4477 14 10 13.5523 10 13V11Z" fill="currentColor" />
+      <path d="M3 8C4.5 6.2 6.8 5 9.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M21 8C19.5 6.2 17.2 5 14.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // --- INTERFEȚE TYPESCRIPT ---
 
 interface NavLink {
@@ -124,8 +136,9 @@ const CYBERSECURITY_CATEGORY: NavCategory = {
   href: "/cybersecurity",
   columns: [
     {
-      title: "Securitate Rețea & Web",
+      title: "Cursuri Specializate",
       links: [
+        { name: "Curs RFID & NFC", href: "/rfid", icon: RfidChipIcon, badge: "NOU" },
         { name: "Wi-Fi & Routere", href: "/cybersecurity/wifi-router", icon: WifiRouterLessonIcon, badge: "NOU" },
         { name: "DNS & HTTP/HTTPS", href: "/cybersecurity/dns-http", icon: DnsHttpLessonIcon, badge: "NOU" },
         { name: "Man-in-the-Middle", href: "/cybersecurity/mitm", icon: MitmLessonIcon, badge: "NOU" },
@@ -242,9 +255,9 @@ const CATEGORIES: NavCategory[] = [
 
 // Opțiuni rapide pe mobil
 const QUICK_ACCES_LINKS: NavLink[] = [
+  { name: "Curs RFID & NFC", href: "/rfid", icon: RfidChipIcon, badge: "NOU" },
   { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon, badge: "NOU" },
   { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
-  { name: "Calculator Antene", href: "/radio/calculator-antene", icon: AntennaCalculatorIcon },
   { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
 ];
 
@@ -646,45 +659,46 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
         >
-        {/* Header Meniu Mobil */}
-<div className="px-5 h-14 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40 relative">
-  {activeMobileCategory ? (
-    <button
-      onClick={() => setActiveMobileCategory(null)}
-      className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors z-10"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      <span>Înapoi la Meniu</span>
-    </button>
-  ) : (
-    <Link href="/" onClick={() => setOpen(false)} className="flex items-center h-full">
-      <div className="relative w-44 h-16 flex items-center justify-start">
-        <Image
-          src="/logo.png"
-          alt="Reznex"
-          fill
-          priority
-          className="object-contain object-left mix-blend-multiply scale-125 origin-left"
-        />
-      </div>
-    </Link>
-  )}
+          {/* Header Meniu Mobil */}
+          <div className="px-5 h-14 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40 relative">
+            {activeMobileCategory ? (
+              <button
+                onClick={() => setActiveMobileCategory(null)}
+                className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors z-10"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Înapoi la Meniu</span>
+              </button>
+            ) : (
+              <Link href="/" onClick={() => setOpen(false)} className="flex items-center h-full">
+                <div className="relative w-44 h-16 flex items-center justify-start">
+                  <Image
+                    src="/logo.png"
+                    alt="Reznex"
+                    fill
+                    priority
+                    className="object-contain object-left mix-blend-multiply scale-125 origin-left"
+                  />
+                </div>
+              </Link>
+            )}
 
-  <button
-    onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
-    className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors z-10"
-    aria-label="Închide"
-  >
-    <X size={18} />
-  </button>
-</div>
+            <button
+              onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
+              className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors z-10"
+              aria-label="Închide"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
           {/* Căutare Rapidă (Quick Search Light) */}
           <div className="px-4 pt-3 pb-1 shrink-0">
             <div className="relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Caută lecții, unelte, cybersecurity..."
+                placeholder="Caută lecții, RFID, cybersecurity..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
@@ -802,7 +816,14 @@ export default function Navbar() {
                             <div className="w-6 h-6 rounded-lg bg-[#facc15]/20 text-zinc-900 flex items-center justify-center group-hover:bg-[#facc15] transition-colors border border-[#facc15]/40 shrink-0">
                               <QIcon size={13} />
                             </div>
-                            <span className="text-[11px] font-extrabold text-zinc-800 truncate">{quick.name}</span>
+                            <div className="flex items-center justify-between w-full">
+                              <span className="text-[11px] font-extrabold text-zinc-800 truncate">{quick.name}</span>
+                              {quick.badge && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#facc15] text-[8px] font-black text-black border border-[#eab308] shrink-0">
+                                  {quick.badge}
+                                </span>
+                              )}
+                            </div>
                           </Link>
                         );
                       })}
@@ -825,6 +846,23 @@ export default function Navbar() {
                           <Home size={15} />
                         </div>
                         Acasă
+                      </span>
+                    </Link>
+
+                    {/* DĂ BĂTAIE DIRECT LA CURSUL RFID PE MOBIL */}
+                    <Link
+                      href="/rfid"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between p-2.5 rounded-xl font-extrabold text-xs text-zinc-950 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all"
+                    >
+                      <span className="flex items-center gap-3">
+                        <div className="p-1.5 rounded-lg bg-[#facc15] text-black shrink-0 shadow-xs">
+                          <RfidChipIcon className="w-3.5 h-3.5" />
+                        </div>
+                        <span>Curs RFID & NFC</span>
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#facc15] text-[8px] font-black text-black border border-[#eab308]">
+                        NOU
                       </span>
                     </Link>
 

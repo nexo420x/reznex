@@ -31,6 +31,10 @@ import {
   Home,
   CheckCircle2,
   Mail,
+  Smile,
+  ShieldAlert,
+  Home as HomeIcon,
+  Gift,
 } from "lucide-react";
 
 const inter = Inter({
@@ -132,7 +136,7 @@ function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
             />
           </svg>
 
-          {/* Badge „AICI! :)” cu indicator Vector/SVG profesional */}
+          {/* Badge „AICI! :)” */}
           <motion.div
             initial={{ scale: 0, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -146,7 +150,6 @@ function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
             >
               <span className="text-[#facc15]">AICI! :)</span>
               
-              {/* SVG Indicator Custom - Săgeată dublă profesională în jos */}
               <div className="p-1 rounded-lg bg-[#facc15] text-black flex items-center justify-center shadow-[0_0_10px_rgba(250,204,21,0.5)]">
                 <svg
                   width="18"
@@ -264,7 +267,7 @@ function ScatteredGlassBadge({
 export interface FeatureItem {
   id: string;
   title: string;
-  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii";
+  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome";
   categoryLabel: string;
   description: string;
   featuresList: string[];
@@ -331,6 +334,60 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "4",
+    title: "Hub de Memes Tech & Hardware",
+    category: "memes",
+    categoryLabel: "Divertism Tech",
+    description: "Zona dedicată comunității unde utilizatorii pot încărca și explora meme-uri din domeniile electronică, IT, radioamatorism, bug-uri și cibernetică.",
+    featuresList: [
+      "Upload rapid de imagini amuzante din tech & inginerie",
+      "Categorisire pe domenii: Hardware, Code, Radio & Cyber",
+      "Sistem de votare (upvote) pentru cele mai bune glume",
+      "Moderare activă pentru păstrarea unui climat prietenos",
+    ],
+    tag: "Fun & Community",
+    icon: Smile,
+    actions: [
+      { label: "Vezi Memes", href: "/memes", primary: true },
+    ],
+  },
+  {
+    id: "5",
+    title: "Ghiduri & Curs RFID / Cybersecurity",
+    category: "cybersecurity",
+    categoryLabel: "Securitate Cibernetică",
+    description: "Modul educațional cu lecții punctuale și aplicabile privind analiza de securitate, protocoalele radio, RFID/NFC. La finalizarea cursului primești diploma PDF și un cadou surpriză!",
+    featuresList: [
+      "Lecții structurate fără jargon inutil (RFID, NFC, Radio)",
+      "Analiză pe cazuri reale (RFID, Keyless, Plăți NFC)",
+      "Diplomă simbolică de absolvire generată automat în PDF",
+      "Cadou exclusiv din partea Reznex oferit la finalul cursului",
+    ],
+    tag: "Applied Security & Cadou",
+    icon: ShieldAlert,
+    actions: [
+      { label: "Explorează Cursul", href: "/cybersecurity", primary: true },
+    ],
+  },
+  {
+    id: "6",
+    title: "Automatizări & Ghid Smart Home",
+    category: "smarthome",
+    categoryLabel: "IoT & Automatizare",
+    description: "Ghid practic și proiecte pas cu pas pentru automatizarea casei cu senzori, protocoale locale (Zigbee, MQTT) și microcontrollere. La final ai un cadou din partea Reznex!",
+    featuresList: [
+      "Ghiduri de configurare Home Assistant și ESPHome",
+      "Senzori DIY de prezență, temperatură și consum electric",
+      "Automatizări inteligente fără dependență de cloud-uri externe",
+      "Cadou surpriză exclusiv din partea Reznex la finalul ghidului",
+    ],
+    tag: "IoT & Bonus",
+    icon: HomeIcon,
+    actions: [
+      { label: "Ghid Smart Home", href: "/smarthome", primary: true },
+    ],
+  },
+  {
+    id: "7",
     title: "Sistem de Apreciere, Comentarii & Raportare",
     category: "comunitate",
     categoryLabel: "Social & Feedback",
@@ -348,7 +405,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
     ],
   },
   {
-    id: "5",
+    id: "8",
     title: "Scanner Automat de Malware & Fișiere",
     category: "securitate",
     categoryLabel: "Protecție Platformă",
@@ -362,7 +419,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
     icon: ShieldCheck,
   },
   {
-    id: "6",
+    id: "9",
     title: "Sistem de Invitații pentru Prieteni",
     category: "invitatii",
     categoryLabel: "Access & Limite",
@@ -389,10 +446,13 @@ interface TabConfig {
 const TABS: TabConfig[] = [
   { id: "all", label: "Toate Funcțiile", icon: Zap },
   { id: "proiecte", label: "Publicare Proiecte", icon: FolderPlus },
+  { id: "cybersecurity", label: "Cybersecurity & RFID", icon: ShieldAlert },
+  { id: "smarthome", label: "Smart Home", icon: HomeIcon },
+  { id: "memes", label: "Memes Tech", icon: Smile },
   { id: "portofoliu", label: "Portofoliu PDF", icon: FileCheck2 },
   { id: "ai", label: "Asistent RezAI", icon: Bot },
-  { id: "comunitate", label: "Comunitate & Feedback", icon: MessageSquare },
-  { id: "securitate", label: "Scanner Securitate", icon: ShieldCheck },
+  { id: "comunitate", label: "Comunitate", icon: MessageSquare },
+  { id: "securitate", label: "Scanner Malware", icon: ShieldCheck },
 ];
 
 // ─── Componentă Card Funcționalitate ───────────────────────────────────────
@@ -559,7 +619,7 @@ export default function BibliotecaPage() {
             <input
               type="text"
               aria-label="Caută o funcționalitate"
-              placeholder="Caută o funcție (ex: Portofoliu, AI, Scanner, Invitații)..."
+              placeholder="Caută o funcție (ex: Cybersecurity, RFID, Cadou, Memes)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -600,26 +660,28 @@ export default function BibliotecaPage() {
           </div>
         </motion.div>
 
-        {/* TAB-URI DE FILTRARE */}
-        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? "bg-zinc-950 text-white shadow-md scale-105"
-                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* TAB-URI DE FILTRARE (FULL WIDTH + SCROLL CURAT FIXAT) */}
+        <div className="w-full max-w-full overflow-x-auto pb-4 mb-8 pt-2 scrollbar-thin scrollbar-thumb-zinc-300 scrollbar-track-transparent">
+          <div className="flex items-center justify-start sm:justify-center gap-2 min-w-max px-4">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? "bg-zinc-950 text-white shadow-md scale-105"
+                      : "bg-white/90 border border-zinc-200/90 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 shadow-xs"
+                  }`}
+                >
+                  <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* GRID FUNCȚIONALITĂȚI */}
@@ -665,34 +727,64 @@ export default function BibliotecaPage() {
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Toate opțiunile de pe Reznex sunt dezvoltate pentru a oferi o experiență sigură, clară și utilă, facilitând crearea de proiecte reale și învățarea continuă.
+              Toate opțiunile de pe Reznex sunt dezvoltate pentru a oferi o experiență sigură, clară și utilă, facilitând crearea de proiecte reale, învățarea continuă și conectarea comunității tech.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-medium">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
                 <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
                   <Table className="h-4 w-4" />
                   <span>Replicare Proiecte</span>
                 </div>
-                <p className="text-zinc-400 leading-relaxed">Fiecare proiect include scheme de conectare, pinout între componente și arhive descărcabile pentru ca alți utilizatori să îl poată construi ușor.</p>
+                <p className="text-zinc-400 leading-relaxed">Fiecare proiect include scheme de conectare, pinout între componente și arhive descărcabile pentru construcție ușoară.</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
                 <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <QrCode className="h-4 w-4" />
-                  <span>Autenticitate PDF</span>
+                  <ShieldAlert className="h-4 w-4" />
+                  <span>Curs RFID & Cadou</span>
                 </div>
-                <p className="text-zinc-400 leading-relaxed">Portofoliile generate au serie unică și cod QR scanat instant pe pagina dedicată pentru a dovedi originalitatea activității tale.</p>
+                <p className="text-zinc-400 leading-relaxed">Module practice de securitate radio și RFID. La finalul cursului primești diploma PDF și un cadou surpriză Reznex!</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
                 <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <AlertTriangle className="h-4 w-4" />
-                  <span>Integritate & Anti-Spam</span>
+                  <HomeIcon className="h-4 w-4" />
+                  <span>Smart Home & Cadou</span>
                 </div>
-                <p className="text-zinc-400 leading-relaxed">Sistemul include verificare antivirus la orice upload, opțiune rapidă de raportare a proiectelor și o limită de 5 invitații pe zi per cont.</p>
+                <p className="text-zinc-400 leading-relaxed">Ghiduri pas cu pas de automatizare cu senzori și microcontrollere plus un cadou surpriză exclusiv Reznex.</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
+                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
+                  <Smile className="h-4 w-4" />
+                  <span>Comunitate & Memes</span>
+                </div>
+                <p className="text-zinc-400 leading-relaxed">Spațiu interactiv pentru partajarea de glume tech, comentarii, sistem de rating și invitații pentru prieteni.</p>
               </div>
             </div>
+          </div>
+
+          {/* BLOC CADOU CURS RFID BANNER */}
+          <div className="rounded-3xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-amber-700 tracking-widest bg-amber-500/20 px-3 py-1 rounded-full mb-1">
+                <Gift className="h-3.5 w-3.5" />
+                <span>Cadou Exclusiv Reznex</span>
+              </div>
+              <h4 className="text-lg font-black text-zinc-950">Ai finalizat cursul RFID / Cybersecurity?</h4>
+              <p className="text-xs text-zinc-600 font-semibold max-w-lg">
+                La finalizarea celor 9 lecții aplicate îți poți genera diploma PDF oficială și primești un cadou special pregătit din partea echipei Reznex!
+              </p>
+            </div>
+
+            <Link
+              href="/rfid"
+              className="px-6 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md shrink-0 inline-flex items-center gap-2"
+            >
+              <Gift className="h-4 w-4 text-[#facc15]" />
+              <span>Deschide Cursul & Cadoul</span>
+            </Link>
           </div>
 
           {/* BLOC SUGESTII / CONTACT */}
@@ -731,7 +823,7 @@ export default function BibliotecaPage() {
               </h3>
 
               <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-                Verifică ultimele proiecte publicate, pune întrebări asistentului AI sau generează-ți propriul portofoliu de activitate.
+                Verifică ultimele proiecte publicate, râzi de meme-urile tech, citește ghidurile de cybersecurity sau generează-ți propriul portofoliu de activitate.
               </p>
             </div>
 
