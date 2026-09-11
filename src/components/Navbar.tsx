@@ -646,38 +646,38 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
         >
-          {/* Header Meniu Mobil */}
-          <div className="px-5 pt-4 pb-3 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40">
-            {activeMobileCategory ? (
-              <button
-                onClick={() => setActiveMobileCategory(null)}
-                className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Înapoi la Meniu</span>
-              </button>
-            ) : (
-              <Link href="/" onClick={() => setOpen(false)} className="flex items-center">
-                <Image
-                  src="/logo.png"
-                  alt="Reznex"
-                  width={220}
-                  height={210}
-                  priority
-                  className="h-10 w-auto object-contain mix-blend-multiply"
-                />
-              </Link>
-            )}
+        {/* Header Meniu Mobil */}
+<div className="px-5 h-14 border-b border-zinc-200/80 flex items-center justify-between shrink-0 bg-white/40 relative">
+  {activeMobileCategory ? (
+    <button
+      onClick={() => setActiveMobileCategory(null)}
+      className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors z-10"
+    >
+      <ArrowLeft className="h-4 w-4" />
+      <span>Înapoi la Meniu</span>
+    </button>
+  ) : (
+    <Link href="/" onClick={() => setOpen(false)} className="flex items-center h-full">
+      <div className="relative w-44 h-16 flex items-center justify-start">
+        <Image
+          src="/logo.png"
+          alt="Reznex"
+          fill
+          priority
+          className="object-contain object-left mix-blend-multiply scale-125 origin-left"
+        />
+      </div>
+    </Link>
+  )}
 
-            <button
-              onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
-              className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
-              aria-label="Închide"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
+  <button
+    onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
+    className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors z-10"
+    aria-label="Închide"
+  >
+    <X size={18} />
+  </button>
+</div>
           {/* Căutare Rapidă (Quick Search Light) */}
           <div className="px-4 pt-3 pb-1 shrink-0">
             <div className="relative">
