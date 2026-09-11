@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "3 septembrie 2026";
+  const dataActualizare = "11 septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -642,11 +642,51 @@ export default function TermsPage() {
     </li>
   </ul>
 </section>
-          {/* CAPITOLUL 20 */}
+{/* CAPITOLUL 20 - NOU: LINK-URI EXTERNE, DEZVĂLUIRE AFILIERE (AFFILIATE DISCLOSURE) ȘI INTEGRITATEA TRIMITERILOR COMERCIALE */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <ExternalLink className="h-4 w-4 text-gray-800 shrink-0" />
+              <span>20. Politica Link-urilor Externe, Transparența Afilierii și Siguranța Trimiterilor Terțe</span>
+            </h2>
+            <p>
+              În cadrul articolelor, proiectelor hardware sau comentariilor, pot exista legături hipertext (hyperlinks) către site-uri terțe (magazine de componente, depozite de cod, fișe tehnice / datasheets sau documentații externe).
+            </p>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700">
+                [DEZVĂLUIRE PRIVIND AFILIEREA ȘI RESPONSABILITATEA REDIRECȚIONĂRILOR (DISCLOSURE)]:
+              </span>
+              <p>
+                REZNEX NU GARANTEAZĂ, NU APROBĂ ȘI NU ÎȘI ASUMĂ RESPONSABILITATEA PENTRU CONȚINUTUL, POLITICILE DE CONFIDENȚIALITATE, SECURITATEA CIBERNETICĂ SAU PRACTICILE COMERCIALE ALE SITE-URILOR TERȚE SPRE CARE EXISTĂ LINK-URI PE PLATFORMĂ.
+              </p>
+              <p>
+                ACCESAREA ORICĂRUI LINK EXTERN SE FACE PE PROPRIUL RISC AL UTILIZATORULUI. REZNEX NU ESTE PARTE ÎN NICIO TRANZACȚIE SAU CONTRACT ÎNCHEIAT ÎNTRE UTILIZATOR ȘI MAGAZINELE SAU PLATFORMELE REDIRECȚIONATE.
+              </p>
+            </div>
+
+            <p>
+              Ghidul de conduită privind trimiterile externe și politica de marketing afiliat sunt guvernate de următoarele reguli stricte:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs">
+              <li>
+                <strong>Transparența Link-urilor de Afiliere (Conform Directivelor UE privind Practicile Comerciale):</strong> În situația în care un link inclus de administrator în cadrul unui articol conține un cod de afiliat (prin care Reznex poate primi un mic comision la o eventuală achiziție, fără niciun cost suplimentar pentru utilizator), acest lucru va fi marcat explicit și lizibil în proximitatea link-ului (ex: <em>[Link Afiliat]</em>, <em>[Ad]</em> sau prin notă explicativă dedicată).
+              </li>
+              <li>
+                <strong>Interdicția Link-urilor Spam/Afiliate introduse de Utilizatori:</strong> Membrilor comunității le este strict interzisă introducerea de link-uri de afiliere personale, link-uri de redirecționare mascată (shorteners obscure), reclame comerciale sau campanii SEO de tip "backlink spam" în descrierea proiectelor sau în comentarii. Administratorul își rezervă dreptul de a stripa (elimina) codurile de urmărire/afiliere sau de a șterge complet postarea.
+              </li>
+              <li>
+                <strong>Securitatea Trimiterilor (Anti-Malware & Phishing):</strong> Reznex depune eforturi rezonabile pentru a bloca trimiterile către domenii malițioase. Cu toate acestea, din cauza dinamicii domeniilor de internet, Reznex nu poate fi tras la răspundere dacă un link terț extern este compromis ulterior, reorientat către conținut de tip phishing sau infectat cu software dăunător.
+              </li>
+              <li>
+                <strong>Integritatea Fișelor Tehnice (Datasheets) și Licențelor Externe:</strong> Orice link către fișe tehnice ale producătorilor (TI, Microchip, STMicroelectronics etc.) are scop exclusiv de documentare tehnică. Reznex nu pretinde niciun drept de proprietate asupra mărcilor, schemelor sau documentațiilor oficiale aparținând respectivelor companii terțe.
+              </li>
+            </ul>
+          </section>
+          {/* CAPITOLUL 21 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>20. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>21. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

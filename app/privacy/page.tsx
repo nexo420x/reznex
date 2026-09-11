@@ -3,9 +3,12 @@
 /**
  * app/confidentialitate/page.tsx
  * ─────────────────────────────────────────────────────────────────────────
- * Reznex — Politica de Confidențialitate (Privacy Policy - Conform GDPR, ePrivacy & NIS2).
- * Versiune extinsă, granulară și ultra-specifică pentru comunitatea tech & AI.
- * Administrator: Persoană Fizică (Proiect Non-Comercial / Educațional).
+ * Reznex — Politica de Confidențialitate (Privacy Policy).
+ * Versiune extinsă, granulară și ultra-specifică pentru comunitatea tech, radio & AI.
+ * Conformitate completă: GDPR (Regulamentul UE 2016/679), Directiva ePrivacy (2002/58/CE),
+ * EU AI Act (Regulamentul UE 2024/1689), Legea 190/2018 & NIS2.
+ * 
+ * Operator de date: Petru Hârjabă (Persoană Fizică - Proiect Comunitard, Gratuit & Non-Comercial).
  * ─────────────────────────────────────────────────────────────────────────
  */
 
@@ -29,11 +32,13 @@ import {
   ExternalLink,
   Radio,
   MapPin,
-  Cpu
+  Cpu,
+  User,
+  HeartHandshake
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "27 August 2026";
+  const dataActualizare = "11 Septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 flex flex-col justify-between">
@@ -65,12 +70,16 @@ export default function PrivacyPolicyPage() {
         <div className="mx-auto max-w-[780px] px-6 mt-16 text-sm text-gray-600 leading-relaxed space-y-10">
           
           {/* NOTĂ DE CONFORMITATE GDPR & DIRECTIVE UE */}
-          <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/20 text-emerald-950 text-xs leading-relaxed space-y-1">
-            <p className="font-bold uppercase tracking-wider text-emerald-900">
-              NOTĂ DE CONFORMITATE GDPR, ePRIVACY & STATUT JURIDIC:
+          <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/20 text-emerald-950 text-xs leading-relaxed space-y-2">
+            <p className="font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+              <HeartHandshake className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>NOTĂ DE CONFORMITATE GDPR, ePRIVACY, EU AI ACT, STATUT JURIDIC ȘI GRATUITATE:</span>
             </p>
             <p>
-              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 (GDPR), Directiva 2002/58/CE (Directiva ePrivacy) și directivele europene privind securitatea rețelelor. Chiar dacă Reznex este un proiect independent, non-comercial, administrat de o persoană fizică în scop didactic și hobbyist, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
+              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 (GDPR), Directiva 2002/58/CE (Directiva ePrivacy), Regulamentul (UE) 2024/1689 (EU AI Act), Legea nr. 190/2018 și directivele europene privind securitatea rețelelor (NIS2).
+            </p>
+            <p>
+              Platforma <strong>Reznex.ro</strong> este un proiect independent, <strong>complet gratuit</strong>, educațional și de hobby, creat, deținut și administrat de <strong>Petru Hârjabă</strong> în calitate de persoană fizică (Operator de date personale conform Art. 4 pct. 7 GDPR). Reznex <strong>nu desfășoară activități economice sau comerciale</strong>, nu percepe taxe, nu afișează reclame plătite și nu generează venituri din datele utilizatorilor. Chiar dacă este un proiect personal, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
             </p>
           </div>
 
@@ -90,7 +99,7 @@ export default function PrivacyPolicyPage() {
                 <span className="text-gray-400 italic">Scop:</span> Permiterea autentificării securizate, gestionarea profilului de membru și prevenirea atacurilor de tip bot/spam.
               </li>
               <li>
-                <strong>Date transmise prin formulare de contact:</strong> Numele, adresa de e-mail și conținutul mesajului trimis prin pagina `/contact`.
+                <strong>Date transmise prin formulare de contact:</strong> Numele, adresa de e-mail și conținutul mesajului trimis prin pagina `/contact` sau direct la <code>reznex.contact@gmail.com</code>.
                 <br />
                 <span className="text-gray-400 italic">Scop:</span> Răspunsul direct la solicitările, întrebările tehnice sau cererile GDPR primite de la utilizatori.
               </li>
@@ -102,29 +111,34 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          {/* CAPITOLUL 2 */}
+          {/* CAPITOLUL 2 - AI SPECIFIC & EU AI ACT */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Bot className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>2. Prelucrarea Datelor în Cadrul Serviciilor AI (Asistent Virtual / Chatbot)</span>
+              <Bot className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>2. Prelucrarea Datelor în Cadrul Serviciilor AI („RezAI” / Chatbot) & Conformitatea EU AI Act</span>
             </h2>
             <p>
-              Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială pentru a asista utilizatorii în înțelegerea schemelor tehnice și generarea de cod.
+              Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială (cum ar fi asistentul virtual <strong>RezAI</strong>) pentru a asista utilizatorii în înțelegerea schemelor tehnice, calculul RF și generarea de cod.
             </p>
-            <p>
-              <strong>Reguli de confidențialitate specifice modulelor AI:</strong>
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs">
-              <li>
-                <strong>Procesarea mesajelor:</strong> Întrebările și codurile introduse în caseta de chat sunt transmise securizat (prin conexiune criptată SSL/TLS) către API-urile furnizorilor de modele AI (cum ar fi OpenAI, Anthropic, Google sau modele open-source auto-găzduite).
-              </li>
-              <li>
-                <strong>Interdicție privind Datele Confidențiale:</strong> Este strict interzisă introducerea în fereastra de dialog AI a unor date cu caracter personal, parole, chei private API, tokens de acces sau date comerciale confidențiale. Administratorul nu își asumă nicio răspundere pentru datele confidențiale introduse din proprie inițiativă de către utilizator.
-              </li>
-              <li>
-                <strong>Antrenarea modelelor:</strong> Asigurăm utilizatorii că mesajele transmise prin intermediul integrărilor noastre folosesc canale oficiale Enterprise/API ce au dezactivată opțiunea de antrenare publică a modelelor terțe pe datele furnizate în mod curent.
-              </li>
-            </ul>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-2 text-gray-700">
+              <p className="font-bold text-gray-900 uppercase tracking-wide text-[10px]">
+                [TRANSPARENȚĂ ȘI PROTECȚIA DATELOR ÎN REZAI — ART. 50 EU AI ACT]:
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <strong>Notificare privind conținutul generat de AI:</strong> În conformitate cu Regulamentul (UE) 2024/1689 (EU AI Act), vă informăm că interacționați cu un sistem de inteligență artificială automatizat, iar răspunsurile generate reprezintă conținut sintetic cu rol exclusiv consultativ și educațional.
+                </li>
+                <li>
+                  <strong>Procesarea mesajelor:</strong> Întrebările și codurile introduse în caseta de chat sunt transmise securizat (prin conexiune criptată SSL/TLS) către API-urile furnizorilor de modele AI (cum ar fi OpenAI, Anthropic, Google Cloud sau modele auto-găzduite).
+                </li>
+                <li>
+                  <strong>Dezactivarea antrenării pe datele dumneavoastră:</strong> Asigurăm utilizatorii că mesajele transmise prin intermediul integrărilor noastre folosesc canale oficiale Enterprise/API ce au dezactivată opțiunea de antrenare publică a modelelor terțe pe datele furnizate în mod curent.
+                </li>
+                <li>
+                  <strong>Interdicție strictă privind Datele Confidențiale:</strong> Este strict interzisă introducerea în fereastra de dialog AI a unor date cu caracter personal, parole, chei private API, tokens de acces sau date comerciale confidențiale. Administratorul Petru Hârjabă nu își asumă nicio răspundere pentru datele confidențiale introduse din proprie inițiativă de către utilizator.
+                </li>
+              </ul>
+            </div>
           </section>
 
           {/* CAPITOLUL 3 */}
@@ -134,17 +148,17 @@ export default function PrivacyPolicyPage() {
               <span>3. Temeiul Juridic pentru Prelucrare</span>
             </h2>
             <p>
-              În conformitate cu Articolul 6 din Regulamentul GDPR, prelucrăm datele dumneavoastră pe baza următoarelor temeiuri legale:
+              În conformitate cu Articolul 6 din Regulamentul GDPR, prelucrăm datele dumneavoastră pe baza următoarelor temeiuri legally valabile:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li>
-                <strong>Consimțământul dumneavoastră (Art. 6 alin. 1 lit. a):</strong> Exprimat în mod activ prin bifarea căsuței de acord la crearea contului, la trimiterea unui mesaj pe contact sau la postarea unui comentariu.
+                <strong>Consimțământul dumneavoastră (Art. 6 alin. 1 lit. a):</strong> Exprimat în mod activ prin bifarea căsuței de acord la crearea contului, la trimiterea unui mesaj pe contact sau la postarea unui comentariu. Aveți dreptul de a vă retrage consimțământul în orice moment (Art. 7 alin. 3 GDPR).
               </li>
               <li>
                 <strong>Interesul legitim al administratorului (Art. 6 alin. 1 lit. f):</strong> Pentru a menține securitatea cibernetică a infrastructurii, a bloca IP-urile malițioase, a preveni frauda electronică și a garanta funcționarea optimă a platformei.
               </li>
               <li>
-                <strong>Obligații legale de securitate (Art. 6 alin. 1 lit. c):</strong> Stocarea log-urilor de acces necesare pentru asigurarea securității cibernetice a infrastructurii.
+                <strong>Obligații legale de securitate (Art. 6 alin. 1 lit. c):</strong> Stocarea log-urilor de acces necesare pentru asigurarea securității cibernetice a infrastructurii conform normelor europene.
               </li>
             </ul>
           </section>
@@ -169,10 +183,10 @@ export default function PrivacyPolicyPage() {
                 <strong>Furnizorii de Servicii API AI (OpenAI / Anthropic / Google):</strong> Pentru procesarea solicitărilor transmise în mod direct în asistentul virtual.
               </li>
             </ul>
-            <p>
-              <strong>Transferul de Date în afara SEE:</strong> Furnizorii menționați pot procesa date în SUA în baza acordului internațional <em>EU-U.S. Data Privacy Framework</em> sau prin Clauze Contractuale Standard (SCCs) aprobate de Comisia Europeană, garantând criptare completă la nivel de transport (SSL/TLS).
+            <p className="text-xs">
+              <strong>Transferul de Date în afara SEE:</strong> Furnizorii menționați pot procesa date în SUA în baza acordului internațional <em>EU-U.S. Data Privacy Framework (DPF)</em> sau prin <em>Clauze Contractuale Standard (SCCs)</em> aprobate de Comisia Europeană, garantând criptare completă la nivel de transport (SSL/TLS).
             </p>
-            <p className="text-gray-900 font-medium">
+            <p className="text-gray-900 font-medium text-xs">
               <strong>Clauza de non-înstrăinare:</strong> Nicio dată colectată (e-mail, nume sau adrese IP) NU va fi vândută, închiriată, partajată sau distribuită către companii de marketing, brokeri de date sau alte entități terțe în scopuri comerciale.
             </p>
           </section>
@@ -192,12 +206,12 @@ export default function PrivacyPolicyPage() {
                 <span>Puteți solicita o copie a datelor stocate sau modificarea e-mailului/username-ului asociat.</span>
               </div>
               <div className="p-3 rounded-lg border border-gray-100 bg-gray-50/50 space-y-1">
-                <strong className="text-gray-900 block">Dreptul la ștergere („Dreptul de a fi uitat”):</strong>
+                <strong className="text-gray-900 block">Dreptul la ștergere („A fi uitat”):</strong>
                 <span>Puteți cere oricând eliminarea definitivă a contului dumneavoastră și a datelor asociate.</span>
               </div>
               <div className="p-3 rounded-lg border border-gray-100 bg-gray-50/50 space-y-1">
-                <strong className="text-gray-900 block">Dreptul la restricționarea prelucrării:</strong>
-                <span>Puteți solicita oprirea temporară a procesării datelor fără ca acestea să fie șterse definitiv.</span>
+                <strong className="text-gray-900 block">Dreptul la restricționare & retragere:</strong>
+                <span>Puteți opri temporar procesarea sau retrage consimțământul acordat inițial fără costuri.</span>
               </div>
               <div className="p-3 rounded-lg border border-gray-100 bg-gray-50/50 space-y-1">
                 <strong className="text-gray-900 block">Dreptul la portabilitatea datelor:</strong>
@@ -217,10 +231,10 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li><strong>Cookies de sesiune / autentificare:</strong> Mențin contul conectat în timpul navigării pe site, evitând reintroducerea credențialelor la fiecare pagină accesată.</li>
-              <li><strong>Cookies de preferințe:</strong> Salvează preferințe precum modul vizual (Dark/Light mode) sau starea de acceptare a notificărilor din platformă.</li>
+              <li><strong>Stocare Locală (LocalStorage):</strong> Salvează preferințele directe din browserul dumneavoastră, precum modul vizual (Dark/Light mode) sau starea notificărilor, fără ca aceste informații să fie transmise pe servere terțe.</li>
             </ul>
-            <p>
-              Site-ul <strong>nu integrează scripturi de tracking publicitar intruziv</strong> (precum Meta Pixel sau rețele terțe de reclame). Puteți bloca sau șterge cookie-urile oricând direct din setările browserului dumneavoastră, însă acest lucru va dezactiva funcționalitatea de menținere conectat a contului.
+            <p className="text-xs">
+              Site-ul <strong>nu integrează scripturi de tracking publicitar intruziv</strong> (precum Meta Pixel, Google Analytics publicitar sau rețele terțe de reclame). Puteți bloca sau șterge cookie-urile oricând direct din setările browserului dumneavoastră, însă acest lucru va dezactiva funcționalitatea de menținere conectat a contului.
             </p>
           </section>
 
@@ -282,7 +296,7 @@ export default function PrivacyPolicyPage() {
             <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/80 p-4 space-y-3">
               <p className="text-xs font-bold text-gray-900 flex items-center gap-2">
                 <Trash2 className="h-4 w-4 text-red-600" />
-                <span>Cum puteți solicita ștergerea datelor sau închiderea contului:</span>
+                <span>Operator date personale: Petru Hârjabă (Administrator Reznex) — Cum solicitați ștergerea datelor:</span>
               </p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-medium text-gray-700 pt-1">
                 <Link 
@@ -391,10 +405,10 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <ShieldCheck className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>13. Protecția Minorilor și Vârsta Minimă</span>
+              <span>13. Protecția Minorilor și Vârsta Minimă (Conform Legii 190/2018)</span>
             </h2>
             <p>
-              Platforma Reznex este destinată utilizării de către persoane cu vârsta de cel puțin 16 ani (sau vârsta minimă legală pentru exprimarea consimțământului privind serviciile societății informaționale în statul membru UE de reședință). Nu colectăm cu bună știință date cu caracter personal de la minori sub 16 ani fără acordul tutorelui legal. În cazul în care descoperim că au fost colectate astfel de date, le vom șterge de îndată.
+              Platforma Reznex este destinată utilizării de către persoane cu vârsta de cel puțin <strong>16 ani</strong> (vârsta minimă legală în România conform Legii nr. 190/2018 pentru exprimarea consimțământului privind serviciile societății informaționale). Nu colectăm cu bună știință date cu caracter personal de la minori sub 16 ani fără acordul tutorelui legal. În cazul în care descoperim că au fost colectate astfel de date, le vom șterge de îndată.
             </p>
           </section>
 
@@ -412,7 +426,7 @@ export default function PrivacyPolicyPage() {
         </div>
       </main>
 
-      {/* FOOTER ADAUGAT CORECU SI DISTANȚAT */}
+      {/* FOOTER ADAUGAT CORECT SI DISTANȚAT */}
       <Footer />
     </div>
   );
