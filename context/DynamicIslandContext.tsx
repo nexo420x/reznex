@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
+import { supabase } from "@/lib/supabase";
 
 export type IslandType =
   | "welcome"
@@ -58,6 +59,39 @@ export function DynamicIslandProvider({ children }: { children: React.ReactNode 
     }, duration);
   }, []);
 
+  // Ascultăm schimbări de autentificare Supabase (Login/Logout) pentru notificări în Dynamic Island
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        const name =
+          session.user.user_metadata?.full_name ||
+          session.user.user_metadata?.name ||
+          session.user.email?.split("@")[0] ||
+          "Maker";
+
+        showIsland({
+          title: `Bun venit, ${name}!`,
+          detail: "Conectat cu succes pe Reznex",
+          type: "welcome",
+          duration: 4000,
+        });
+      } else if (event === "SIGNED_OUT") {
+        showIsland({
+          title: "Te-ai deconectat",
+          detail: "Pe curând pe Reznex!",
+          type: "welcome",
+          duration: 3000,
+        });
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [showIsland]);
+
   // Detectăm când utilizatorul revine pe tab-ul browserului
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -77,7 +111,7 @@ export function DynamicIslandProvider({ children }: { children: React.ReactNode 
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [showIsland]);
 
   return (
     <DynamicIslandContext.Provider

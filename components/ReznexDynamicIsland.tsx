@@ -129,41 +129,42 @@ export default function ReznexDynamicIsland() {
   return (
     <AnimatePresence>
       {isVisible && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[9999999] pointer-events-none select-none">
+        <div className="fixed top-2.5 left-1/2 -translate-x-1/2 z-[9999999] pointer-events-none select-none">
           <motion.div
-            initial={{ opacity: 0, y: -25, scaleX: 0.4, scaleY: 0.4, borderRadius: "9999px" }}
-            animate={{ opacity: 1, y: 0, scaleX: 1, scaleY: 1, borderRadius: "24px" }}
-            exit={{ opacity: 0, y: -25, scaleX: 0.4, scaleY: 0.4, borderRadius: "9999px" }}
+            // Animație specifică iPhone Dynamic Island: Extindere și strângere stânga-dreapta (horizontal expansion)
+            initial={{ opacity: 0, scaleX: 0.15, scaleY: 0.6, y: -6 }}
+            animate={{ opacity: 1, scaleX: 1, scaleY: 1, y: 0 }}
+            exit={{ opacity: 0, scaleX: 0.15, scaleY: 0.6, y: -6 }}
             transition={{
               type: "spring",
-              stiffness: 450,
-              damping: 30,
-              mass: 0.8,
+              stiffness: 520,
+              damping: 32,
+              mass: 0.6,
             }}
             onClick={hideIsland}
-            className="pointer-events-auto cursor-pointer relative flex items-center gap-3 px-4 py-2 bg-zinc-950/95 text-white shadow-[0_15px_40px_rgba(0,0,0,0.5)] border border-amber-500/40 backdrop-blur-2xl max-w-sm sm:max-w-md overflow-hidden"
+            className="pointer-events-auto cursor-pointer relative flex items-center gap-3 px-4 py-2.5 bg-black/95 text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] border border-amber-500/40 backdrop-blur-2xl rounded-full max-w-sm sm:max-w-md overflow-hidden"
           >
-            {/* Ambient Gold Glow Halo inside island */}
-            <div className="absolute -top-6 -left-6 w-20 h-20 bg-amber-400/20 rounded-full blur-xl pointer-events-none" />
+            {/* Ambient Gold Glow Halo în interiorul capsulei */}
+            <div className="absolute -top-6 -left-6 w-24 h-24 bg-amber-400/20 rounded-full blur-xl pointer-events-none" />
 
-            {/* Icon Container with Subtle Glow */}
-            <div className="relative flex items-center justify-center h-7 w-7 rounded-xl bg-zinc-900 border border-zinc-800 shrink-0 p-1">
+            {/* Container Iconiță SVG Custom cu Glow */}
+            <div className="relative flex items-center justify-center h-7 w-7 rounded-full bg-zinc-900 border border-zinc-800 shrink-0 p-1">
               {renderIslandIcon(payload.type)}
             </div>
 
-            {/* Content Text */}
+            {/* Text Titlu & Detalii Personalizate */}
             <div className="flex flex-col min-w-0 pr-1">
               <span className="text-xs font-black text-white tracking-tight leading-tight truncate">
                 {payload.title}
               </span>
               {payload.detail && (
-                <span className="text-[10px] font-semibold text-zinc-400 truncate leading-tight mt-0.5">
+                <span className="text-[10px] font-semibold text-amber-300/80 truncate leading-tight mt-0.5">
                   {payload.detail}
                 </span>
               )}
             </div>
 
-            {/* Live Active Status Indicator Dot */}
+            {/* Indicator Punct Pulsatoriu Activ */}
             <div className="ml-auto flex items-center shrink-0 pl-1">
               <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
@@ -173,4 +174,3 @@ export default function ReznexDynamicIsland() {
     </AnimatePresence>
   );
 }
-
