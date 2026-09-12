@@ -9,6 +9,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import AnalyticsTracker from "@/src/components/AnalyticsTracker"; 
 import { GoogleAnalytics } from '@next/third-parties/google';
 import RezAIWidget from "@/components/RezAIWidget";
+import { ToastProvider } from "@/context/ToastContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -151,25 +152,27 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <AuthProvider>
-          {/* ANALYTICS SUPABASE (TIMP REAL) */}
-          <AnalyticsTracker />
+          <ToastProvider>
+            {/* ANALYTICS SUPABASE (TIMP REAL) */}
+            <AnalyticsTracker />
 
-          {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
-          <AuthAuditListener />
+            {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
+            <AuthAuditListener />
 
-          {children}
-          
-          {/* ANALYTICS OFICIAL VERCEL */}
-          <Analytics />
+            {children}
+            
+            {/* ANALYTICS OFICIAL VERCEL */}
+            <Analytics />
 
-          {/* VERCEL SPEED INSIGHTS */}
-          <SpeedInsights />
-          
-          {/* BANNER COOKIE */}
-          <CookieBanner />
+            {/* VERCEL SPEED INSIGHTS */}
+            <SpeedInsights />
+            
+            {/* BANNER COOKIE */}
+            <CookieBanner />
 
-          {/* REZAI WIDGET FLOTANT */}
-          <RezAIWidget />
+            {/* REZAI WIDGET FLOTANT */}
+            <RezAIWidget />
+          </ToastProvider>
         </AuthProvider>
 
         {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
