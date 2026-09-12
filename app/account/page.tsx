@@ -411,7 +411,13 @@ export default function AccountPage() {
       
       const { data, error } = await supabase.auth.registerPasskey();
       if (error) {
-        setPasskeyMessage({ text: error.message, isError: true });
+        let msg = error.message;
+        if (msg.includes("not allowed") || msg.includes("denied permission") || error.name === "NotAllowedError") {
+          msg = "Operațiunea a fost anulată sau browserul necesită conexiune HTTPS securizată.";
+        } else if (msg.includes("disabled")) {
+          msg = "Passkeys nu sunt activate pe server.";
+        }
+        setPasskeyMessage({ text: msg, isError: true });
       } else {
         setPasskeyMessage({ text: "Passkey adăugat cu succes!", isError: false });
         // Refresh list
@@ -419,7 +425,11 @@ export default function AccountPage() {
         if (pkData) setPasskeys(pkData);
       }
     } catch (error: any) {
-      setPasskeyMessage({ text: error.message || "Eroare la adăugarea passkey-ului.", isError: true });
+      let msg = error?.message || "Eroare la adăugarea passkey-ului.";
+      if (msg.includes("not allowed") || msg.includes("denied permission") || error?.name === "NotAllowedError") {
+        msg = "Operațiunea a fost anulată sau browserul mobil necesită conexiune HTTPS securizată (ex: https://reznex.ro).";
+      }
+      setPasskeyMessage({ text: msg, isError: true });
     } finally {
       setRegisteringPasskey(false);
     }

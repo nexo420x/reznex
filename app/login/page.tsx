@@ -197,14 +197,25 @@ export default function LoginPage() {
 
       if (error) {
         setLoading(false);
-        setError("Autentificarea cu Passkey a eșuat. Verifică dacă ai adăugat un passkey contului tău.");
+        let msg = error.message;
+        if (msg.includes("not allowed") || msg.includes("denied permission") || error.name === "NotAllowedError") {
+          msg = "Autentificarea a fost anulată de pe dispozitiv.";
+        } else {
+          msg = "Autentificarea cu Passkey a eșuat. Verifică dacă ai adăugat un passkey contului tău.";
+        }
+        setError(msg);
         return;
       }
 
       window.location.href = "/";
     } catch (err: any) {
       setLoading(false);
-      setError("A apărut o eroare la autentificarea cu Passkey.");
+      let msg = err?.message || "";
+      if (msg.includes("not allowed") || msg.includes("denied permission") || err?.name === "NotAllowedError") {
+        setError("Autentificarea a fost anulată.");
+      } else {
+        setError("A apărut o eroare la autentificarea cu Passkey.");
+      }
     }
   };
 
