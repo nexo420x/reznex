@@ -413,7 +413,7 @@ export default function AccountPage() {
       if (error) {
         let msg = error.message;
         if (msg.includes("not allowed") || msg.includes("denied permission") || error.name === "NotAllowedError") {
-          msg = "Operațiunea a fost anulată sau browserul necesită conexiune HTTPS securizată.";
+          msg = "Operațiunea a fost anulată sau browserul folosit (ex: WebView / In-App Browser) restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!";
         } else if (msg.includes("disabled")) {
           msg = "Passkeys nu sunt activate pe server.";
         }
@@ -427,7 +427,7 @@ export default function AccountPage() {
     } catch (error: any) {
       let msg = error?.message || "Eroare la adăugarea passkey-ului.";
       if (msg.includes("not allowed") || msg.includes("denied permission") || error?.name === "NotAllowedError") {
-        msg = "Operațiunea a fost anulată sau browserul mobil necesită conexiune HTTPS securizată (ex: https://reznex.ro).";
+        msg = "Operațiunea a fost anulată sau browserul folosit restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!";
       }
       setPasskeyMessage({ text: msg, isError: true });
     } finally {
