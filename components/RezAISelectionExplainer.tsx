@@ -1,0 +1,400 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Copy, Check, Lock, LogIn, UserPlus, ArrowRight, RefreshCw } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
+
+// ─── Custom Premium SVG Icon: RezAI Sparkle & Circuit Hybrid ────────────────
+function RezAiSparkleIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+    >
+      <path
+        d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"
+        fill="url(#rezai-gold-grad)"
+        stroke="#f59e0b"
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19 1.5L20.2 4.8L23.5 6L20.2 7.2L19 10.5L17.8 7.2L14.5 6L17.8 4.8L19 1.5Z"
+        fill="url(#rezai-gold-grad)"
+        opacity="0.8"
+      />
+      <path
+        d="M5 16L5.8 18.2L8 19L5.8 19.8L5 22L4.2 19.8L2 19L4.2 18.2L5 16Z"
+        fill="url(#rezai-gold-grad)"
+        opacity="0.7"
+      />
+      <defs>
+        <linearGradient
+          id="rezai-gold-grad"
+          x1="2"
+          y1="2"
+          x2="22"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#fbbf24" />
+          <stop offset="0.5" stopColor="#f59e0b" />
+          <stop offset="1" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+interface SelectionPos {
+  x: number;
+  y: number;
+}
+
+export default function RezAISelectionExplainer() {
+  const { user } = useAuth();
+
+  const [selectedText, setSelectedText] = useState("");
+  const [buttonPos, setButtonPos] = useState<SelectionPos | null>(null);
+  const [showTriggerButton, setShowTriggerButton] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [explanation, setExplanation] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Ascultăm selecția de text
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleSelectionCheck = (e: MouseEvent | TouchEvent) => {
+      // Dacă click-ul s-a produs în interiorul modalului sau trigger-ului, ignorăm
+      if (containerRef.current && containerRef.current.contains(e.target as Node)) {
+        return;
+      }
+
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed) {
+        if (!showModal) {
+          setShowTriggerButton(false);
+          setSelectedText("");
+        }
+        return;
+      }
+
+      const text = selection.toString().trim();
+
+      // Verificăm lungimea textului (între 2 și 250 caractere)
+      if (text.length < 2 || text.length > 250) {
+        if (!showModal) {
+          setShowTriggerButton(false);
+          setSelectedText("");
+        }
+        return;
+      }
+
+      // Verificăm dacă selecția este într-un input/textarea
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA")
+      ) {
+        return;
+      }
+
+      // Obținem coordonatele selecției pe ecran
+      try {
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+
+        if (rect.width === 0 || rect.height === 0) return;
+
+        // Poziționăm butonul deasupra selecției
+        const x = rect.left + rect.width / 2;
+        const y = Math.max(10, rect.top - 12);
+
+        setSelectedText(text);
+        setButtonPos({ x, y });
+        setShowTriggerButton(true);
+      } catch (err) {
+        console.error("Eroare la calculul poziției selecției:", err);
+      }
+    };
+
+    const handleDocumentMouseDown = (e: MouseEvent) => {
+      if (containerRef.current && containerRef.current.contains(e.target as Node)) {
+        return;
+      }
+      const selection = window.getSelection();
+      if (selection && selection.isCollapsed && !showModal) {
+        setShowTriggerButton(false);
+      }
+    };
+
+    document.addEventListener("mouseup", handleSelectionCheck);
+    document.addEventListener("touchend", handleSelectionCheck);
+    document.addEventListener("mousedown", handleDocumentMouseDown);
+
+    return () => {
+      document.removeEventListener("mouseup", handleSelectionCheck);
+      document.removeEventListener("touchend", handleSelectionCheck);
+      document.removeEventListener("mousedown", handleDocumentMouseDown);
+    };
+  }, [showModal]);
+
+  // Când utilizatorul apasă butonul "Explică cu RezAI"
+  const handleExplainClick = async () => {
+    if (!selectedText) return;
+
+    setShowTriggerButton(false);
+    setShowModal(true);
+
+    // Dacă NU este logat: NU facem apel API, afișăm modalul cu mesajul de logare
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+
+    // Dacă ESTE logat: facem apel la API pentru explicație
+    setIsLoading(true);
+    setExplanation("");
+
+    try {
+      const promptText = `Explică pe scurt (în maxim 3-4 paragrafe clare, pe românește), pe înțelesul unui pasionat de electronică/tehnologie sau student, ce înseamnă sau cum funcționează termenul sau pasajul extras din lecție: "${selectedText}". Dacă este un termen tehnic (ex: MOSFET, VSWR, Zigbee, ESP32, Deauth), oferă definiția exactă, rolul practic și un exemplu rapid de utilizare.`;
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: promptText }],
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.reply) {
+        setExplanation(data.reply);
+      } else {
+        setExplanation("Nu am putut genera explicația în acest moment. Te rugăm să încerci din nou.");
+      }
+    } catch (error) {
+      console.error("Eroare RezAI Explainer:", error);
+      setExplanation("A apărut o eroare de rețea la conectarea cu RezAI.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (!explanation) return;
+    navigator.clipboard.writeText(explanation);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleClose = () => {
+    setShowModal(false);
+    setShowTriggerButton(false);
+    setSelectedText("");
+  };
+
+  return (
+    <div ref={containerRef} className="font-sans select-none z-[999999]">
+      {/* 1. BUTON FLOTANT POPUP DEASUPRA SELECȚIEI */}
+      <AnimatePresence>
+        {showTriggerButton && !showModal && buttonPos && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 10 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            style={{
+              position: "fixed",
+              top: `${buttonPos.y}px`,
+              left: `${buttonPos.x}px`,
+              transform: "translate(-50%, -100%)",
+            }}
+            className="z-[999999] pointer-events-auto"
+          >
+            <button
+              onClick={handleExplainClick}
+              className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/95 text-white shadow-[0_10px_25px_rgba(0,0,0,0.35)] border border-amber-400/60 backdrop-blur-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            >
+              <div className="relative flex items-center justify-center shrink-0">
+                <div className="absolute -inset-1 rounded-full bg-amber-400/40 blur-xs group-hover:opacity-100 transition" />
+                <RezAiSparkleIcon className="relative w-4 h-4" />
+              </div>
+
+              <span className="text-xs font-black tracking-tight text-amber-300 group-hover:text-amber-200 transition-colors">
+                Explică cu RezAI
+              </span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 2. MODAL CARD EXPLICATIV LIQUID-GLASS */}
+      <AnimatePresence>
+        {showModal && (
+          <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4">
+            {/* Backdrop Dim */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={handleClose}
+              className="fixed inset-0 bg-slate-950/50 backdrop-blur-md"
+            />
+
+            {/* Card Sheet Modal */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              transition={{ type: "spring", stiffness: 350, damping: 28 }}
+              className="relative w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-amber-200/80 z-10 space-y-4 overflow-hidden"
+            >
+              {/* Glow ambient background */}
+              <div className="absolute -top-12 -right-12 w-40 h-40 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
+
+              {/* Header Modal */}
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 shadow-2xs">
+                    <RezAiSparkleIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-xs font-black tracking-wider uppercase text-slate-900">
+                        RezAI Explainer
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900">
+                        INSTANT
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-semibold text-slate-500">
+                      Asistent tehnic hardware & securitate
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleClose}
+                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                  title="Închide"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Termenul Selectat Tag */}
+              <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-2 text-xs">
+                <span className="font-bold text-amber-900 shrink-0">Termen selectat:</span>
+                <span className="font-black text-slate-900 italic break-words">
+                  „{selectedText}”
+                </span>
+              </div>
+
+              {/* IF NOT LOGGED IN: Arătăm card-ul de Autentificare Necesară (FĂRĂ APEL API) */}
+              {!user ? (
+                <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center shadow-md border border-slate-800">
+                    <Lock size={22} />
+                  </div>
+
+                  <div className="space-y-1 max-w-xs">
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Autentificare Necesară
+                    </h4>
+                    <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                      Conectează-te pe Reznex pentru a folosi asistentul RezAI Explainer.
+                    </p>
+                  </div>
+
+                  <div className="w-full max-w-xs space-y-2 pt-2">
+                    <Link
+                      href="/login"
+                      onClick={handleClose}
+                      className="w-full py-2.5 px-4 bg-slate-950 hover:bg-black text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm border border-slate-800"
+                    >
+                      <LogIn size={14} className="text-amber-400" />
+                      Intră în cont
+                    </Link>
+
+                    <Link
+                      href="/register"
+                      onClick={handleClose}
+                      className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2"
+                    >
+                      <UserPlus size={14} />
+                      Creează cont gratuit
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                /* IF LOGGED IN: Corp Răspuns AI */
+                <>
+                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-3 text-xs leading-relaxed text-slate-800">
+                    {isLoading ? (
+                      <div className="py-8 flex flex-col items-center justify-center gap-3 text-slate-500">
+                        <div className="relative flex items-center justify-center">
+                          <div className="absolute inset-0 rounded-full bg-amber-400/30 blur-md animate-ping" />
+                          <RefreshCw className="h-6 w-6 animate-spin text-amber-600 relative z-10" />
+                        </div>
+                        <span className="font-bold text-xs text-amber-950">
+                          RezAI analizează termenul...
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="prose prose-xs max-w-none text-slate-800 space-y-2">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {explanation}
+                        </ReactMarkdown>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Acțiuni Subsol */}
+                  {!isLoading && explanation && (
+                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <button
+                        onClick={handleCopy}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            <span className="text-emerald-700">Copiat!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>Copiază Explicația</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        onClick={handleClose}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 hover:bg-black text-amber-300 text-xs font-black transition-all shadow-sm cursor-pointer border border-slate-800"
+                      >
+                        <span>Am înțeles</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

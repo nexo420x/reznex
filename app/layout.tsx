@@ -13,6 +13,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import CommandPalette from "@/components/CommandPalette";
+import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -188,6 +189,9 @@ export default function RootLayout({
 
               {/* REZAI WIDGET FLOTANT */}
               <RezAIWidget />
+
+              {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
+              <RezAISelectionExplainer />
             </FavoritesProvider>
           </ToastProvider>
         </AuthProvider>
