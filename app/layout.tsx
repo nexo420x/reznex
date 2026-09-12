@@ -13,6 +13,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import CommandPalette from "@/components/CommandPalette";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -67,6 +68,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Reznex | Comunitatea Makerilor din România",
     description: "Platformă dedicată electronicii, programării microcontrollere-lor și securității cibernetice.",
+  },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "Reznex",
+    statusBarStyle: "black-translucent",
   },
 };
 
@@ -162,6 +169,9 @@ export default function RootLayout({
 
               {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
               <CommandPalette />
+
+              {/* PWA MOBILE INSTALL PROMPT (ANDROID & IOS) */}
+              <PWAInstallPrompt />
 
               {/* ANALYTICS SUPABASE (TIMP REAL) */}
               <AnalyticsTracker />
