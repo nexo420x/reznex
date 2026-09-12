@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import BookmarkButton from "@/components/BookmarkButton";
 import {
   BookOpen,
   Clock,
@@ -477,9 +478,20 @@ export default function LearnIndex() {
                             {stil?.icon}
                           </div>
 
-                          <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/80 border border-zinc-200/80 text-zinc-700 backdrop-blur-md shadow-xs">
-                            {lectie.categorie}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/80 border border-zinc-200/80 text-zinc-700 backdrop-blur-md shadow-xs">
+                              {lectie.categorie}
+                            </span>
+                            <BookmarkButton
+                              variant="icon"
+                              item={{
+                                id: `learn-${lectie.slug}`,
+                                title: lectie.titlu,
+                                category: `Lecție ${lectie.categorie}`,
+                                url: `/learn/${lectie.slug}`,
+                              }}
+                            />
+                          </div>
                         </div>
 
                         {/* Titlu */}

@@ -8,6 +8,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import BookmarkButton from "@/components/BookmarkButton";
 import {
   Wifi,
   ShieldAlert,
@@ -312,9 +313,20 @@ export default function LearnPage() {
           </ScatteredGlassBadge>
 
           {/* Tag Central Header */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
-            <Sparkles size={13} className="text-[#facc15]" />
-            <span>Reznex Knowledge Base</span>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest shadow-xs">
+              <Sparkles size={13} className="text-[#facc15]" />
+              <span>Reznex Knowledge Base</span>
+            </div>
+            <BookmarkButton
+              variant="badge"
+              item={{
+                id: "cybersecurity-hub",
+                title: "Ghiduri Cybersecurity & Hackers",
+                category: "Cybersecurity",
+                url: "/cybersecurity",
+              }}
+            />
           </div>
 
           {/* Headline Titlu Scurt & Impactant */}
@@ -424,9 +436,20 @@ export default function LearnPage() {
                       {lesson.categoryLabel}
                     </span>
 
-                    <div className="flex items-center gap-1.5 text-[11px] font-black text-zinc-400">
-                      <Clock className="h-3.5 w-3.5 text-zinc-500" />
-                      <span>{lesson.durationMinutes} min</span>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 text-[11px] font-black text-zinc-400">
+                        <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                        <span>{lesson.durationMinutes} min</span>
+                      </div>
+                      <BookmarkButton
+                        variant="icon"
+                        item={{
+                          id: `cyber-${lesson.slug}`,
+                          title: lesson.title,
+                          category: "Cybersecurity",
+                          url: `/cybersecurity/${lesson.slug}`,
+                        }}
+                      />
                     </div>
                   </div>
 

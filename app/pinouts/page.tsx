@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import BookmarkButton from "@/components/BookmarkButton";
 
 /* ----------------------------------------------------------------------- */
 /*  Animații Framer Motion cu tipizare explicită                           */
@@ -523,9 +524,20 @@ export default function PinoutsPage() {
             animate="visible"
             className="text-center max-w-3xl mx-auto mb-10"
           >
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 shadow-xs text-slate-700 mb-4">
-              <Zap className="h-3.5 w-3.5 text-[#a8d024]" /> GHID INTERACTIV & DIAGRAME RF
-            </span>
+            <div className="inline-flex items-center gap-2 mb-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 shadow-xs text-slate-700">
+                <Zap className="h-3.5 w-3.5 text-[#a8d024]" /> GHID INTERACTIV & DIAGRAME RF
+              </span>
+              <BookmarkButton
+                variant="badge"
+                item={{
+                  id: "pinouts-interactive-guide",
+                  title: "Ghid Pinouts & Microcontrolere (ESP32, Arduino, Pico)",
+                  category: "Pinouts & Hardware",
+                  url: "/pinouts",
+                }}
+              />
+            </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-4">
               Ghid Pinouts & Microcontrolere
             </h1>

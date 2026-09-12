@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
+import { useFavorites } from "@/context/FavoritesContext";
 import {
   User,
   Mail,
@@ -27,7 +29,10 @@ import {
   LogOut,
   KeyRound,
   Fingerprint,
-  Trash2
+  Trash2,
+  Star,
+  Bookmark,
+  ExternalLink
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -449,6 +454,74 @@ export default function AccountPage() {
 
   const passStrength = getPasswordStrength(newPassword);
 
+  function UserFavoritesSection() {
+    const { favorites, removeFavorite } = useFavorites();
+
+    return (
+      <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-4">
+        <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+          <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+            <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+            <span>Resurse &amp; Favorite Salvate</span>
+          </h3>
+          <span className="px-2.5 py-1 rounded-full bg-amber-50 text-[10px] font-black text-amber-700 border border-amber-200/60">
+            {favorites.length} {favorites.length === 1 ? "Resursă" : "Resurse"}
+          </span>
+        </div>
+
+        {favorites.length === 0 ? (
+          <div className="text-center py-8 px-4 rounded-2xl bg-zinc-50/80 border border-dashed border-zinc-200 space-y-2">
+            <Bookmark className="h-8 w-8 text-zinc-300 mx-auto" />
+            <p className="text-xs font-bold text-zinc-700">Nu ai nicio resursă salvată încă</p>
+            <p className="text-[11px] font-medium text-zinc-400 max-w-sm mx-auto">
+              Apasă pe steluța / bookmark-ul de pe lecțiile de electronică, pinout-uri sau calculatoarele radio pentru a le păstra aici.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {favorites.map((item) => (
+              <div
+                key={item.id}
+                className="group relative flex flex-col justify-between p-4 rounded-2xl bg-white border border-zinc-200/80 hover:border-amber-400/80 hover:shadow-md transition-all duration-200"
+              >
+                <div className="space-y-1.5">
+                  <span className="inline-block px-2.5 py-0.5 rounded-md bg-zinc-100 text-[9px] font-black uppercase tracking-wider text-zinc-600">
+                    {item.category}
+                  </span>
+                  <Link
+                    href={item.url}
+                    className="block text-xs font-black text-zinc-950 group-hover:text-amber-600 transition-colors line-clamp-2"
+                  >
+                    {item.title}
+                  </Link>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between pt-2 border-t border-zinc-100">
+                  <Link
+                    href={item.url}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 hover:text-zinc-900 transition-colors"
+                  >
+                    <span>Deschide</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => removeFavorite(item.id)}
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                    title="Șterge din favorite"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
@@ -631,6 +704,9 @@ export default function AccountPage() {
                   </div>
                 </form>
               </div>
+
+              {/* CARD FAVORITE & RESURSE SALVATE */}
+              <UserFavoritesSection />
 
               {/* CARD PORTOFOLIU & PROIECTE */}
               <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-4">

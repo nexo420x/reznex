@@ -10,7 +10,9 @@ import AnalyticsTracker from "@/src/components/AnalyticsTracker";
 import { GoogleAnalytics } from '@next/third-parties/google';
 import RezAIWidget from "@/components/RezAIWidget";
 import { ToastProvider } from "@/context/ToastContext";
+import { FavoritesProvider } from "@/context/FavoritesContext";
 import GoogleOneTap from "@/components/GoogleOneTap";
+import CommandPalette from "@/components/CommandPalette";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -154,28 +156,33 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <ToastProvider>
-            {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
-            <GoogleOneTap />
+            <FavoritesProvider>
+              {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
+              <GoogleOneTap />
 
-            {/* ANALYTICS SUPABASE (TIMP REAL) */}
-            <AnalyticsTracker />
+              {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
+              <CommandPalette />
 
-            {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
-            <AuthAuditListener />
+              {/* ANALYTICS SUPABASE (TIMP REAL) */}
+              <AnalyticsTracker />
 
-            {children}
-            
-            {/* ANALYTICS OFICIAL VERCEL */}
-            <Analytics />
+              {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
+              <AuthAuditListener />
 
-            {/* VERCEL SPEED INSIGHTS */}
-            <SpeedInsights />
-            
-            {/* BANNER COOKIE */}
-            <CookieBanner />
+              {children}
+              
+              {/* ANALYTICS OFICIAL VERCEL */}
+              <Analytics />
 
-            {/* REZAI WIDGET FLOTANT */}
-            <RezAIWidget />
+              {/* VERCEL SPEED INSIGHTS */}
+              <SpeedInsights />
+              
+              {/* BANNER COOKIE */}
+              <CookieBanner />
+
+              {/* REZAI WIDGET FLOTANT */}
+              <RezAIWidget />
+            </FavoritesProvider>
           </ToastProvider>
         </AuthProvider>
 

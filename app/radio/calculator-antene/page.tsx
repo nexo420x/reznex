@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import BookmarkButton from "@/components/BookmarkButton";
 import {
   Sliders,
   Wrench,
@@ -178,9 +179,20 @@ export default function AntennaCalculatorPage() {
         <div className="relative rounded-[2.5rem] border border-white bg-white/80 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.03)] overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F5FE0]/10 border border-[#2F5FE0]/20 text-[#2F5FE0] text-[11px] font-mono font-bold uppercase tracking-wider">
-                <Radio size={13} />
-                <span>RF TOOLBOX • REZNEX LAB</span>
+              <div className="flex items-center gap-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F5FE0]/10 border border-[#2F5FE0]/20 text-[#2F5FE0] text-[11px] font-mono font-bold uppercase tracking-wider">
+                  <Radio size={13} />
+                  <span>RF TOOLBOX • REZNEX LAB</span>
+                </div>
+                <BookmarkButton
+                  variant="badge"
+                  item={{
+                    id: "radio-antene-calc",
+                    title: "Calculator Antene RF",
+                    category: "Calculator Radio",
+                    url: "/radio/calculator-antene",
+                  }}
+                />
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tight">
                 Calculator Antene DIY
