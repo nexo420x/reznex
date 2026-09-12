@@ -41,28 +41,34 @@ export default function PWAInstallPrompt() {
       return;
     }
 
-    // 3. Detectăm dacă dispozitivul este iOS (iPhone/iPad)
+    // 3. Detectăm dacă dispozitivul este iOS (iPhone/iPad) sau un ecran mobil
     const ua = window.navigator.userAgent.toLowerCase();
     const isIosDevice = /iphone|ipad|ipod/.test(ua) && !(window as any).MSStream;
     setIsIOS(isIosDevice);
+
+    const isMobileWidth = window.innerWidth <= 768;
 
     // 4. Ascultăm evenimentul nativ Android `beforeinstallprompt`
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      // Afișăm prompt-ul după 3 secunde de navigare pentru o experiență lină
       setTimeout(() => {
         setShowPrompt(true);
-      }, 3000);
+      }, 1500);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
-    // Pentru iOS, afișăm prompt-ul după 4 secunde dacă nu s-a respins recent
-    if (isIosDevice) {
-      setTimeout(() => {
+    // Dacă este iOS sau suntem în vizualizare mobilă (inclusiv pe localhost DevTools), afișăm prompt-ul
+    if (isIosDevice || isMobileWidth) {
+      const timer = setTimeout(() => {
         setShowPrompt(true);
-      }, 4000);
+      }, 1500);
+
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      };
     }
 
     return () => {
@@ -117,7 +123,7 @@ export default function PWAInstallPrompt() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[99999] select-none"
+            className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[99998] select-none"
           >
             <div className="relative rounded-3xl p-5 bg-white/90 backdrop-blur-2xl border border-white/80 shadow-[0_20px_50px_rgba(0,0,0,0.18)] overflow-hidden">
               {/* Glow Accent Ambient Background */}
