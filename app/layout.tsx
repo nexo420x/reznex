@@ -14,6 +14,8 @@ import { FavoritesProvider } from "@/context/FavoritesContext";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import CommandPalette from "@/components/CommandPalette";
 import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
+import { DynamicIslandProvider } from "@/context/DynamicIslandContext";
+import ReznexDynamicIsland from "@/components/ReznexDynamicIsland";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -164,34 +166,39 @@ export default function RootLayout({
         <AuthProvider>
           <ToastProvider>
             <FavoritesProvider>
-              {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
-              <GoogleOneTap />
+              <DynamicIslandProvider>
+                {/* REZNEX DYNAMIC ISLAND WIDGET */}
+                <ReznexDynamicIsland />
 
-              {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
-              <CommandPalette />
+                {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
+                <GoogleOneTap />
 
-              {/* ANALYTICS SUPABASE (TIMP REAL) */}
-              <AnalyticsTracker />
+                {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
+                <CommandPalette />
 
-              {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
-              <AuthAuditListener />
+                {/* ANALYTICS SUPABASE (TIMP REAL) */}
+                <AnalyticsTracker />
 
-              {children}
-              
-              {/* ANALYTICS OFICIAL VERCEL */}
-              <Analytics />
+                {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
+                <AuthAuditListener />
 
-              {/* VERCEL SPEED INSIGHTS */}
-              <SpeedInsights />
-              
-              {/* BANNER COOKIE */}
-              <CookieBanner />
+                {children}
+                
+                {/* ANALYTICS OFICIAL VERCEL */}
+                <Analytics />
 
-              {/* REZAI WIDGET FLOTANT */}
-              <RezAIWidget />
+                {/* VERCEL SPEED INSIGHTS */}
+                <SpeedInsights />
+                
+                {/* BANNER COOKIE */}
+                <CookieBanner />
 
-              {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
-              <RezAISelectionExplainer />
+                {/* REZAI WIDGET FLOTANT */}
+                <RezAIWidget />
+
+                {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
+                <RezAISelectionExplainer />
+              </DynamicIslandProvider>
             </FavoritesProvider>
           </ToastProvider>
         </AuthProvider>

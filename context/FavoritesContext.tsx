@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
+import { useDynamicIsland } from "@/context/DynamicIslandContext";
 
 export type FavoriteItem = {
   id: string;
@@ -35,6 +36,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const { showIsland } = useDynamicIsland();
 
   // 1. Încarcă favoritele la mount (din localStorage și din Supabase dacă e logat)
   useEffect(() => {
@@ -108,26 +110,44 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
       if (exists) {
         updated = favorites.filter((f) => f.id !== item.id);
+        showIsland({
+          title: "Eliminat din Favorite",
+          detail: item.title,
+          type: "favorite",
+        });
       } else {
         const newItem: FavoriteItem = {
           ...item,
           addedAt: new Date().toISOString(),
         };
         updated = [newItem, ...favorites];
+        showIsland({
+          title: "Salvat la Favorite!",
+          detail: item.title,
+          type: "favorite",
+        });
       }
 
       await syncFavorites(updated);
       return !exists; // true = adăugat, false = șters
     },
-    [favorites, syncFavorites]
+    [favorites, syncFavorites, showIsland]
   );
 
   const removeFavorite = useCallback(
     async (id: string) => {
+      const favItem = favorites.find((f) => f.id === id);
       const updated = favorites.filter((f) => f.id !== id);
+      if (favItem) {
+        showIsland({
+          title: "Eliminat din Favorite",
+          detail: favItem.title,
+          type: "favorite",
+        });
+      }
       await syncFavorites(updated);
     },
-    [favorites, syncFavorites]
+    [favorites, syncFavorites, showIsland]
   );
 
   return (

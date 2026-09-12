@@ -23,6 +23,8 @@ import {
   CornerDownLeft
 } from "lucide-react";
 
+import { useDynamicIsland } from "@/context/DynamicIslandContext";
+
 type SearchScope = "all" | "page";
 
 interface SearchItem {
@@ -230,6 +232,7 @@ export default function CommandPalette() {
   const pathname = usePathname();
   const inputRef = useRef<HTMLInputElement>(null);
   const selectedRef = useRef<HTMLDivElement>(null);
+  const { showIsland } = useDynamicIsland();
 
   // Ascultăm combinația de taste Cmd+K / Ctrl+K
   useEffect(() => {
@@ -252,6 +255,18 @@ export default function CommandPalette() {
       window.removeEventListener("open-command-palette", handleCustomOpen);
     };
   }, [open]);
+
+  // Afișăm insula dinamică la deschiderea căutării
+  useEffect(() => {
+    if (open) {
+      showIsland({
+        title: "Căutare Rapidă Activă",
+        detail: "Tastează orice termen pe Reznex",
+        type: "search",
+        duration: 2500,
+      });
+    }
+  }, [open, showIsland]);
 
   // Blocăm scroll-ul pe fundalul paginii când modalul este deschis (Body Scroll Lock)
   useEffect(() => {

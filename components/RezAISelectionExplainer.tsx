@@ -6,6 +6,7 @@ import { X, Copy, Check, Lock, LogIn, UserPlus, ArrowRight, RefreshCw } from "lu
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/context/AuthContext";
+import { useDynamicIsland } from "@/context/DynamicIslandContext";
 import Link from "next/link";
 
 // ─── Custom Premium SVG Icon: RezAI Sparkle & Circuit Hybrid ────────────────
@@ -59,6 +60,7 @@ interface SelectionPos {
 
 export default function RezAISelectionExplainer() {
   const { user } = useAuth();
+  const { showIsland } = useDynamicIsland();
 
   const [selectedText, setSelectedText] = useState("");
   const [buttonPos, setButtonPos] = useState<SelectionPos | null>(null);
@@ -180,6 +182,11 @@ export default function RezAISelectionExplainer() {
 
       if (res.ok && data.reply) {
         setExplanation(data.reply);
+        showIsland({
+          title: "RezAI a explicat termenul",
+          detail: selectedText,
+          type: "rezai",
+        });
       } else {
         setExplanation("Nu am putut genera explicația în acest moment. Te rugăm să încerci din nou.");
       }
@@ -195,6 +202,11 @@ export default function RezAISelectionExplainer() {
     if (!explanation) return;
     navigator.clipboard.writeText(explanation);
     setCopied(true);
+    showIsland({
+      title: "Explicație copiată!",
+      detail: "Text salvat în clipboard",
+      type: "copy",
+    });
     setTimeout(() => setCopied(false), 2000);
   };
 
