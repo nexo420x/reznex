@@ -25,7 +25,9 @@ import {
   Sparkles,
   FolderCode,
   LogOut,
-  KeyRound
+  KeyRound,
+  Fingerprint,
+  Trash2
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -119,6 +121,11 @@ export default function AccountPage() {
   const [profileMessage, setProfileMessage] = useState({ text: "", isError: false });
   const [passwordMessage, setPasswordMessage] = useState({ text: "", isError: false });
 
+  // Passkeys State
+  const [passkeys, setPasskeys] = useState<any[]>([]);
+  const [registeringPasskey, setRegisteringPasskey] = useState(false);
+  const [passkeyMessage, setPasskeyMessage] = useState({ text: "", isError: false });
+
   // --- State Cropper (Professional Scale & Pan) ---
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
@@ -156,6 +163,10 @@ export default function AccountPage() {
           setUsername(data.username || "");
           setAvatarUrl(data.avatar_url || "");
         }
+
+        // Fetch Passkeys
+        const { data: pkData } = await supabase.auth.passkey.list();
+        if (pkData) setPasskeys(pkData);
 
         const { data: userProjects } = await supabase
           .from("projects")
@@ -391,6 +402,39 @@ export default function AccountPage() {
       "image/jpeg",
       0.95
     );
+  };
+
+  const handleRegisterPasskey = async () => {
+    try {
+      setRegisteringPasskey(true);
+      setPasskeyMessage({ text: "", isError: false });
+      
+      const { data, error } = await supabase.auth.registerPasskey();
+      if (error) {
+        setPasskeyMessage({ text: error.message, isError: true });
+      } else {
+        setPasskeyMessage({ text: "Passkey adăugat cu succes!", isError: false });
+        // Refresh list
+        const { data: pkData } = await supabase.auth.passkey.list();
+        if (pkData) setPasskeys(pkData);
+      }
+    } catch (error: any) {
+      setPasskeyMessage({ text: error.message || "Eroare la adăugarea passkey-ului.", isError: true });
+    } finally {
+      setRegisteringPasskey(false);
+    }
+  };
+
+  const handleDeletePasskey = async (id: string) => {
+    if (!window.confirm("Ești sigur că vrei să ștergi acest passkey?")) return;
+    try {
+      const { error } = await supabase.auth.passkey.delete({ passkeyId: id });
+      if (!error) {
+        setPasskeys(prev => prev.filter(p => p.id !== id));
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const passStrength = getPasswordStrength(newPassword);
@@ -719,6 +763,84 @@ export default function AccountPage() {
                     </button>
                   </div>
                 </form>
+              </div>
+
+              {/* SECȚIUNE PASSKEYS */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+                  <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+                    <Fingerprint className="h-4 w-4 text-emerald-500" />
+                    <span>Passkeys (Autentificare Biometrică)</span>
+                  </h3>
+                </div>
+
+                <div className="space-y-4">
+                  <p className="text-xs text-zinc-500 font-semibold leading-relaxed">
+                    Loghează-te mai rapid și mai sigur folosind recunoașterea facială, amprenta sau codul PIN (Face ID, Touch ID, Windows Hello).
+                  </p>
+
+                  {passkeyMessage.text && (
+                    <div
+                      className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold animate-in fade-in ${
+                        passkeyMessage.isError
+                          ? "border-rose-200 bg-rose-50 text-rose-600"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      }`}
+                    >
+                      {passkeyMessage.isError ? (
+                        <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      )}
+                      <span>{passkeyMessage.text}</span>
+                    </div>
+                  )}
+
+                  {passkeys.length > 0 ? (
+                    <ul className="space-y-3">
+                      {passkeys.map((pk) => (
+                        <li key={pk.id} className="flex items-center justify-between p-4 rounded-2xl border border-zinc-200 bg-zinc-50/50">
+                          <div>
+                            <p className="text-xs font-black text-zinc-900">{pk.friendly_name || "Dispozitiv Passkey"}</p>
+                            <p className="text-[10px] font-bold text-zinc-400 mt-0.5">Adăugat pe: {new Date(pk.created_at).toLocaleDateString()}</p>
+                          </div>
+                          <button
+                            onClick={() => handleDeletePasskey(pk.id)}
+                            className="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                            title="Șterge Passkey"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="p-4 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 text-center">
+                      <p className="text-xs font-bold text-zinc-400">Nu ai niciun passkey salvat.</p>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="button"
+                      onClick={handleRegisterPasskey}
+                      disabled={registeringPasskey}
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 px-6 py-3.5 text-xs font-black text-white transition-all shadow-[0_8px_20px_rgba(0,0,0,0.15)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                    >
+                      {registeringPasskey ? (
+                        <>
+                          <span>Se adaugă...</span>
+                          <Loader2 className="h-4 w-4 animate-spin text-white" />
+                        </>
+                      ) : (
+                        <>
+                          <Fingerprint className="h-4 w-4" />
+                          <span>Adaugă Passkey Nou</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
 
             </motion.div>

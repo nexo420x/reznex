@@ -15,7 +15,8 @@ import {
   AlertCircle, 
   Sparkles, 
   ShieldCheck,
-  Check
+  Check,
+  Fingerprint
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -187,6 +188,26 @@ export default function LoginPage() {
     }
   };
 
+  const handlePasskeyLogin = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const { data, error } = await supabase.auth.signInWithPasskey();
+
+      if (error) {
+        setLoading(false);
+        setError("Autentificarea cu Passkey a eșuat. Verifică dacă ai adăugat un passkey contului tău.");
+        return;
+      }
+
+      window.location.href = "/";
+    } catch (err: any) {
+      setLoading(false);
+      setError("A apărut o eroare la autentificarea cu Passkey.");
+    }
+  };
+
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
@@ -322,10 +343,21 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 mb-3"
               >
                 <GoogleIcon />
                 Continuă cu Google
+              </button>
+
+              {/* Buton Passkey */}
+              <button
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={loading}
+                className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              >
+                <Fingerprint className="h-4 w-4" />
+                Conectează-te cu Passkey
               </button>
 
               {/* Sign up Link */}
