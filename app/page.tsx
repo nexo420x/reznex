@@ -33,6 +33,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import PWAHomepageSection from "@/components/PWAHomepageSection";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -793,6 +794,7 @@ export default function App() {
         <RfidSection />
         <BentoSection />
         <FeaturesSection />
+        <PWAHomepageSection />
       </main>
 
       <Footer />
