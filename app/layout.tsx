@@ -10,6 +10,7 @@ import AnalyticsTracker from "@/src/components/AnalyticsTracker";
 import { GoogleAnalytics } from '@next/third-parties/google';
 import RezAIWidget from "@/components/RezAIWidget";
 import { ToastProvider } from "@/context/ToastContext";
+import GoogleOneTap from "@/components/GoogleOneTap";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -153,6 +154,9 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <ToastProvider>
+            {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
+            <GoogleOneTap />
+
             {/* ANALYTICS SUPABASE (TIMP REAL) */}
             <AnalyticsTracker />
 
