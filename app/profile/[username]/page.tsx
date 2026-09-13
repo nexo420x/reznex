@@ -7,6 +7,8 @@ import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { supabase } from "@/lib/supabase";
+import { computeUserBadges } from "@/src/lib/badges";
+import { BadgeCard } from "@/src/components/BadgeCard";
 import {
   User,
   Radio,
@@ -462,6 +464,27 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                 </div>
               </div>
             )}
+
+            {/* INSIGNE & DISTINCȚII REZNEX */}
+            {(() => {
+              const userBadges = computeUserBadges(profile, projects.length);
+              const unlockedBadges = userBadges.filter((b) => b.isUnlocked);
+              if (unlockedBadges.length === 0) return null;
+
+              return (
+                <div className="pt-4 border-t border-zinc-100 space-y-2.5">
+                  <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <Award className="h-3.5 w-3.5 text-amber-500" />
+                    <span>Insigne &amp; Realizări ({unlockedBadges.length})</span>
+                  </h3>
+                  <div className="flex flex-wrap gap-2.5">
+                    {unlockedBadges.map((item) => (
+                      <BadgeCard key={item.badge.id} item={item} compact={true} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* SECȚIUNEA DE PROIECTE PUBLICATE */}

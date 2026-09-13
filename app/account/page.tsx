@@ -38,9 +38,12 @@ import {
   Globe,
   Code2,
   Cpu,
-  FileText
+  FileText,
+  Award
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { computeUserBadges } from "@/src/lib/badges";
+import { BadgeCard } from "@/src/components/BadgeCard";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -585,6 +588,49 @@ export default function AccountPage() {
     );
   }
 
+  function UserBadgesSection() {
+    const currentProfile = {
+      username,
+      avatar_url: avatarUrl,
+      full_name: fullName,
+      bio,
+      callsign,
+      location,
+      github_url: githubUrl,
+      website_url: websiteUrl,
+      community_role: communityRole,
+      is_private: isPrivate,
+    };
+
+    const userBadges = computeUserBadges(currentProfile, projects.length);
+    const unlockedCount = userBadges.filter((b) => b.isUnlocked).length;
+
+    return (
+      <div className="rounded-3xl p-6 sm:p-8 bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] space-y-5">
+        <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+          <div className="space-y-0.5">
+            <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
+              <Award className="h-4 w-4 text-amber-500" />
+              <span>Realizările Tale Reznex ({unlockedCount}/{userBadges.length})</span>
+            </h3>
+            <p className="text-[11px] font-medium text-zinc-500">
+              Insignele se deblochează automat când îți completezi profilul și publici proiecte.
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-amber-50 text-[10px] font-black text-amber-800 border border-amber-200/60 shrink-0">
+            {Math.round((unlockedCount / userBadges.length) * 100)}% Progres
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {userBadges.map((item) => (
+            <BadgeCard key={item.badge.id} item={item} compact={false} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
@@ -966,6 +1012,9 @@ export default function AccountPage() {
                   </div>
                 </form>
               </div>
+
+              {/* REALIZĂRI & INSIGNE AUTOMATE */}
+              <UserBadgesSection />
 
               {/* CARD FAVORITE & RESURSE SALVATE */}
               <UserFavoritesSection />
