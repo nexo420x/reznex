@@ -9,6 +9,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import ShareProjectModal from "@/src/components/ShareProjectModal";
 import {
   Heart,
   ArrowLeft,
@@ -38,6 +39,7 @@ import {
   ShoppingCart,
   Globe,
   FileText,
+  Share2,
 } from "lucide-react";
 
 const DIFFICULTY_STYLES: Record<string, string> = {
@@ -450,6 +452,7 @@ export default function ProjectPage() {
   const [showCopied, setShowCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("Malware / Virus");
   const [reportDetails, setReportDetails] = useState("");
@@ -486,7 +489,7 @@ export default function ProjectPage() {
       if (data.user_id) {
         const { data: profileData } = await supabase
           .from("profiles")
-          .select("username, avatar_url")
+          .select("username, avatar_url, full_name, callsign")
           .eq("id", data.user_id)
           .single();
 
@@ -702,7 +705,16 @@ export default function ProjectPage() {
                   </h1>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShareModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2 text-xs font-black text-amber-950 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <Share2 className="h-4 w-4 text-amber-600" />
+                    <span>Distribuie Proiectul</span>
+                  </button>
+
                   <ReactionButton projectId={project.id} currentUserId={currentUserId} />
 
                   {isOwner && (
@@ -1182,13 +1194,33 @@ export default function ProjectPage() {
       </main>
 
      {lightboxOpen && allImages.length > 0 && (
-  <FullScreenViewer
-    images={allImages}
-    activeImage={activeImage}
-    setActiveImage={setActiveImage}
-    onClose={() => setLightboxOpen(false)}
-  />
-)}
+        <FullScreenViewer
+          images={allImages}
+          activeImage={activeImage}
+          setActiveImage={setActiveImage}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
+
+      {project && (
+        <ShareProjectModal
+          isOpen={shareModalOpen}
+          onClose={() => setShareModalOpen(false)}
+          project={{
+            id: project.id,
+            slug: params.slug as string,
+            title: project.title,
+            description: project.description,
+            image_url: allImages[0] || null,
+            difficulty: project.difficulty,
+            category: project.category,
+            author_name: authorProfile?.full_name || creatorLabel,
+            author_username: authorProfile?.username,
+            author_callsign: authorProfile?.callsign,
+            author_avatar: authorProfile?.avatar_url,
+          }}
+        />
+      )}
 
       <Footer />
     </div>
