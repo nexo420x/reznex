@@ -440,23 +440,27 @@ function MemeCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xs transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       <div className="p-4 border-b border-zinc-100 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <Link
+          href={`/profile/${meme.profiles?.username || meme.user_id}`}
+          className="flex items-center gap-2 group hover:opacity-90 transition cursor-pointer"
+          title={`Vezi profilul lui ${creatorLabel}`}
+        >
           {meme.profiles?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={meme.profiles.avatar_url}
               alt={creatorLabel}
-              className="h-7 w-7 rounded-full object-cover border border-zinc-200"
+              className="h-7 w-7 rounded-full object-cover border border-zinc-200 group-hover:border-amber-400 transition"
             />
           ) : (
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 font-bold text-xs border border-zinc-200">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 font-bold text-xs border border-zinc-200 group-hover:border-amber-400 transition">
               <User className="h-3.5 w-3.5" />
             </div>
           )}
-          <span className="text-xs font-extrabold text-zinc-900 truncate max-w-[130px]">
+          <span className="text-xs font-extrabold text-zinc-900 group-hover:text-amber-600 transition-colors truncate max-w-[130px]">
             {creatorLabel}
           </span>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-1.5">
           {meme.category && (

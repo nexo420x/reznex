@@ -3,6 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
@@ -132,7 +133,9 @@ export default function ProjectsPage() {
       .select(`
         *,
         profiles!projects_user_id_fkey (
-          username
+          username,
+          avatar_url,
+          is_private
         )
       `)
       .order("created_at", { ascending: false });
@@ -429,6 +432,17 @@ const DIFFICULTY_STYLES: Record<string, string> = {
 
 function ProjectCard({ project, index }: { project: any; index: number }) {
   const [showCode, setShowCode] = useState(false);
+  const router = useRouter();
+
+  const authorTarget = project.profiles?.username || project.user_id;
+
+  const handleAuthorClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (authorTarget) {
+      router.push(`/profile/${authorTarget}`);
+    }
+  };
 
   const creatorLabel: string =
     project.profiles?.username ||
@@ -505,10 +519,23 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
 
             {/* Metadate */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-extrabold text-zinc-400 border-t border-zinc-100 pt-2.5">
-              <span className="inline-flex items-center gap-1 text-zinc-600 truncate max-w-[120px]">
-                <User className="h-3 w-3 shrink-0 text-zinc-400" />
+              <button
+                type="button"
+                onClick={handleAuthorClick}
+                className="inline-flex items-center gap-1.5 text-zinc-800 hover:text-amber-600 font-extrabold truncate max-w-[140px] px-2 py-0.5 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer z-10 relative"
+                title={`Vezi profilul lui ${creatorLabel}`}
+              >
+                {project.profiles?.avatar_url ? (
+                  <img
+                    src={project.profiles.avatar_url}
+                    alt={creatorLabel}
+                    className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200"
+                  />
+                ) : (
+                  <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                )}
                 <span className="truncate">{creatorLabel}</span>
-              </span>
+              </button>
               {createdAt && (
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays className="h-3 w-3" />
