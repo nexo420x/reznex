@@ -32,9 +32,34 @@ import {
   Trash2,
   Star,
   Bookmark,
-  ExternalLink
+  ExternalLink,
+  Radio,
+  MapPin,
+  Globe,
+  Code2,
+  Cpu,
+  FileText
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+
+function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="2"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
 
 const inter = Inter({
   subsets: ["latin"],
@@ -118,6 +143,17 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [projects, setProjects] = useState<any[]>([]);
 
+  // Public Profile Fields
+  const [fullName, setFullName] = useState("");
+  const [bio, setBio] = useState("");
+  const [callsign, setCallsign] = useState("");
+  const [location, setLocation] = useState("");
+  const [githubUrl, setGithubUrl] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
+  const [skills, setSkills] = useState("");
+  const [role, setRole] = useState("Maker");
+  const [isPrivate, setIsPrivate] = useState(true);
+
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -158,7 +194,7 @@ export default function AccountPage() {
 
         const { data, error } = await supabase
           .from("profiles")
-          .select("username, avatar_url")
+          .select("username, avatar_url, full_name, bio, callsign, location, github_url, website_url, skills, role, is_private")
           .eq("id", session.user.id)
           .maybeSingle();
 
@@ -167,6 +203,19 @@ export default function AccountPage() {
         if (data) {
           setUsername(data.username || "");
           setAvatarUrl(data.avatar_url || "");
+          setFullName(data.full_name || "");
+          setBio(data.bio || "");
+          setCallsign(data.callsign || "");
+          setLocation(data.location || "");
+          setGithubUrl(data.github_url || "");
+          setWebsiteUrl(data.website_url || "");
+          setRole(data.role || "Maker");
+          setIsPrivate(data.is_private !== false); // Prestabilit TRUE dacă e null/undefined
+          if (Array.isArray(data.skills)) {
+            setSkills(data.skills.join(", "));
+          } else if (typeof data.skills === "string") {
+            setSkills(data.skills);
+          }
         }
 
         // Fetch Passkeys
@@ -212,18 +261,32 @@ export default function AccountPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Utilizator neautentificat");
 
+      const parsedSkills = skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
       const { error } = await supabase
         .from("profiles")
         .upsert({
           id: user.id,
           username: trimmed,
           avatar_url: avatarUrl,
+          full_name: fullName.trim(),
+          bio: bio.trim(),
+          callsign: callsign.trim().toUpperCase(),
+          location: location.trim(),
+          github_url: githubUrl.trim(),
+          website_url: websiteUrl.trim(),
+          skills: parsedSkills,
+          role: role,
+          is_private: isPrivate,
           updated_at: new Date().toISOString(),
         });
 
       if (error) throw error;
       setUsername(trimmed);
-      setProfileMessage({ text: "Profilul a fost actualizat cu succes!", isError: false });
+      setProfileMessage({ text: "Profilul public a fost actualizat cu succes!", isError: false });
     } catch (err: any) {
       setProfileMessage({ text: getFriendlyProfileError(err), isError: true });
     } finally {
@@ -611,9 +674,19 @@ export default function AccountPage() {
                   {email}
                 </p>
 
-                <div className="mt-6 w-full rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-xs font-bold text-zinc-600 flex items-center justify-center gap-2">
-                  <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
-                  <span>Apasă pe foto pentru ajustare &amp; zoom</span>
+                <div className="mt-6 w-full space-y-2">
+                  <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-xs font-bold text-zinc-600 flex items-center justify-center gap-2">
+                    <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+                    <span>Apasă pe foto pentru ajustare &amp; zoom</span>
+                  </div>
+
+                  <Link
+                    href={`/profile/${username || userId}`}
+                    className="w-full rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white py-3 px-4 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md group"
+                  >
+                    <span>Vezi Profilul Public</span>
+                    <ExternalLink className="h-4 w-4 text-[#facc15] group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
                 </div>
               </div>
             </motion.div>
@@ -628,42 +701,231 @@ export default function AccountPage() {
                     <User className="h-4 w-4 text-amber-500" />
                     <span>Informații Profil Public</span>
                   </h3>
+                  <Link
+                    href={`/profile/${username || userId}`}
+                    className="text-[11px] font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1"
+                  >
+                    <span>Previzualizare Profil</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
                 </div>
 
                 <form onSubmit={handleUpdateProfile} className="space-y-4">
+                  {/* BANNER PRIVACY & SECURITATE REZNEX */}
+                  <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <ShieldCheck className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <h4 className="text-xs font-black text-zinc-950 flex items-center gap-1.5">
+                          <span>Confidențialitate &amp; Protecție Date</span>
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 text-[10px] font-black uppercase">
+                            Safe Mode
+                          </span>
+                        </h4>
+                        <p className="text-xs font-medium text-zinc-600 leading-relaxed">
+                          Reznex pune securitatea ta pe primul loc. Profilul tău este <strong>Privat în mod prestabilit</strong>. Nimeni altcineva nu îți poate vedea biografia, rețelele sociale sau proiectele până când nu alegi explicit să îl schimbi în Public.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* SWITCH PENTRU STARE PROFIL */}
+                    <div className="flex items-center justify-between pt-2 border-t border-amber-500/15">
+                      <div className="flex items-center gap-2">
+                        {isPrivate ? (
+                          <div className="flex items-center gap-1.5 text-xs font-black text-zinc-900">
+                            <Lock className="h-4 w-4 text-amber-500" />
+                            <span>Cont Privat (Protejat - Recomandat)</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-xs font-black text-emerald-600">
+                            <Globe className="h-4 w-4 text-emerald-500" />
+                            <span>Cont Public (Vizibil comunității)</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsPrivate((v) => !v)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out outline-none ${
+                          isPrivate ? "bg-amber-500" : "bg-emerald-500"
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                            isPrivate ? "translate-x-0" : "translate-x-5"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Adresă Email (Permanentă)
+                      </label>
+                      <div className="relative flex items-center">
+                        <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={email}
+                          disabled
+                          className="w-full rounded-2xl border border-zinc-200/60 bg-zinc-100/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-400 cursor-not-allowed"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Nume Utilizator (Username Public)
+                      </label>
+                      <div className="relative flex items-center">
+                        <User className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          placeholder="ex: maker_ionescu"
+                          maxLength={20}
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Nume Complet (Afișat pe Profil)
+                      </label>
+                      <div className="relative flex items-center">
+                        <User className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="ex: Alexandru Popescu"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Indicativ Radio / Callsign (Opțional)
+                      </label>
+                      <div className="relative flex items-center">
+                        <Radio className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={callsign}
+                          onChange={(e) => setCallsign(e.target.value)}
+                          placeholder="ex: YO3ABC"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs uppercase"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Locație / Oraș
+                      </label>
+                      <div className="relative flex items-center">
+                        <MapPin className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={location}
+                          onChange={(e) => setLocation(e.target.value)}
+                          placeholder="ex: București, România"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Rol în Comunitate
+                      </label>
+                      <select
+                        value={role}
+                        onChange={(e) => setRole(e.target.value)}
+                        className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 px-4 text-xs font-bold text-zinc-900 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                      >
+                        <option value="Maker">Maker</option>
+                        <option value="Radioamator">Radioamator</option>
+                        <option value="Inginer Hardware">Inginer Hardware</option>
+                        <option value="Developer Embedded">Developer Embedded</option>
+                        <option value="Cyber Security Student">Cyber Security Student</option>
+                        <option value="Pasionat IoT">Pasionat IoT</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Adresă Email (Permanentă)
+                      Biografie / Despre Tine
                     </label>
-                    <div className="relative flex items-center">
-                      <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
-                      <input
-                        type="text"
-                        value={email}
-                        disabled
-                        className="w-full rounded-2xl border border-zinc-200/60 bg-zinc-100/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-400 cursor-not-allowed"
+                    <div className="relative">
+                      <textarea
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        rows={3}
+                        placeholder="Spune câteva cuvinte despre pasiunile tale în electronică, proiectele la care lucrezi sau domeniile tale de interes..."
+                        className="w-full rounded-2xl border border-zinc-200 bg-white p-4 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Nume Utilizator (Username)
+                      Specializări &amp; Tehnologii (Separate prin virgulă)
                     </label>
                     <div className="relative flex items-center">
-                      <User className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                      <Cpu className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                       <input
                         type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="ex: maker_ionescu"
-                        maxLength={20}
+                        value={skills}
+                        onChange={(e) => setSkills(e.target.value)}
+                        placeholder="ex: ESP32, C++, PCB Design, LoRa, RF, KiCad"
                         className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       />
                     </div>
-                    <p className="mt-1 text-[11px] font-bold text-zinc-400">
-                      3-20 caractere: litere, cifre, „_” sau „.”
-                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Link GitHub (Opțional)
+                      </label>
+                      <div className="relative flex items-center">
+                        <GithubIcon className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={githubUrl}
+                          onChange={(e) => setGithubUrl(e.target.value)}
+                          placeholder="https://github.com/username"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
+                        Website Personal (Opțional)
+                      </label>
+                      <div className="relative flex items-center">
+                        <Globe className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={websiteUrl}
+                          onChange={(e) => setWebsiteUrl(e.target.value)}
+                          placeholder="https://siteul-tau.ro"
+                          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   {profileMessage.text && (

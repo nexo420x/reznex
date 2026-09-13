@@ -110,9 +110,14 @@ export default function GoogleOneTap() {
             },
             auto_select: false,
             cancel_on_tap_outside: false,
+            use_fedcm_for_prompt: false,
           });
 
-          window.google.accounts.id.prompt();
+          window.google.accounts.id.prompt((notification: any) => {
+            if (notification?.isNotDisplayed?.()) {
+              // Ignorăm silențios motivele pentru care prompt-ul nu se afișează (de ex: cooldown sau opt-out)
+            }
+          });
         } catch (e) {
           // Eroare silențioasă la inițializare
         }

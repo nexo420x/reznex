@@ -227,6 +227,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [currentPageItems, setCurrentPageItems] = useState<SearchItem[]>([]);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -295,9 +296,12 @@ export default function CommandPalette() {
     }
   }, [open]);
 
-  // Extragerea elementelor din pagina curentă când modul e "page"
-  const currentPageItems = useMemo(() => {
-    if (typeof document === "undefined") return [];
+  // Extragerea elementelor din pagina curentă când modul e "page" (doar pe client în useEffect, pentru a preveni erorile de hidratare SSR)
+  useEffect(() => {
+    if (!open || scope !== "page") {
+      setCurrentPageItems([]);
+      return;
+    }
 
     const items: SearchItem[] = [];
     const headings = document.querySelectorAll("h1, h2, h3, [data-search-item]");
@@ -324,8 +328,8 @@ export default function CommandPalette() {
       });
     });
 
-    return items;
-  }, [pathname, open]);
+    setCurrentPageItems(items);
+  }, [open, scope, pathname]);
 
   // Filtrarea rezultatelor în funcție de căutare și scope
   const filteredResults = useMemo(() => {

@@ -302,21 +302,24 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-500">
                   {creatorLabel && (
-                    <span className="inline-flex items-center gap-2.5">
+                    <Link
+                      href={`/profile/${authorProfile?.username || project.user_id}`}
+                      className="inline-flex items-center gap-2.5 group hover:opacity-90 transition-all cursor-pointer"
+                    >
                       {avatarUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img 
                           src={avatarUrl} 
                           alt={creatorLabel} 
-                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 shadow-sm"
+                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 shadow-sm group-hover:ring-amber-400 transition-all"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 ring-2 ring-gray-100 shadow-sm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 ring-2 ring-gray-100 shadow-sm group-hover:ring-amber-400 transition-all">
                           <User className="h-4 w-4 text-gray-400" />
                         </div>
                       )}
-                      <span className="font-semibold text-gray-800 text-[14px]">{creatorLabel}</span>
-                    </span>
+                      <span className="font-semibold text-gray-800 text-[14px] group-hover:text-amber-600 transition-colors">{creatorLabel}</span>
+                    </Link>
                   )}
                   {createdAt && (
                     <span className="inline-flex items-center gap-1.5">
