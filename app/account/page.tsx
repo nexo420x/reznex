@@ -151,7 +151,7 @@ export default function AccountPage() {
   const [githubUrl, setGithubUrl] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [skills, setSkills] = useState("");
-  const [role, setRole] = useState("Maker");
+  const [communityRole, setCommunityRole] = useState("Maker");
   const [isPrivate, setIsPrivate] = useState(true);
 
   const [newPassword, setNewPassword] = useState("");
@@ -194,7 +194,7 @@ export default function AccountPage() {
 
         const { data, error } = await supabase
           .from("profiles")
-          .select("username, avatar_url, full_name, bio, callsign, location, github_url, website_url, skills, role, is_private")
+          .select("username, avatar_url, full_name, bio, callsign, location, github_url, website_url, skills, community_role, is_private")
           .eq("id", session.user.id)
           .maybeSingle();
 
@@ -209,7 +209,7 @@ export default function AccountPage() {
           setLocation(data.location || "");
           setGithubUrl(data.github_url || "");
           setWebsiteUrl(data.website_url || "");
-          setRole(data.role || "Maker");
+          setCommunityRole(data.community_role || "Maker");
           setIsPrivate(data.is_private !== false); // Prestabilit TRUE dacă e null/undefined
           if (Array.isArray(data.skills)) {
             setSkills(data.skills.join(", "));
@@ -279,7 +279,7 @@ export default function AccountPage() {
           github_url: githubUrl.trim(),
           website_url: websiteUrl.trim(),
           skills: parsedSkills,
-          role: role,
+          community_role: communityRole,
           is_private: isPrivate,
           updated_at: new Date().toISOString(),
         });
@@ -849,8 +849,8 @@ export default function AccountPage() {
                         Rol în Comunitate
                       </label>
                       <select
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
+                        value={communityRole}
+                        onChange={(e) => setCommunityRole(e.target.value)}
                         className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 px-4 text-xs font-bold text-zinc-900 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       >
                         <option value="Maker">Maker</option>

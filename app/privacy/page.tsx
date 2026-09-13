@@ -111,6 +111,33 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
+          {/* CAPITOLUL 1.1 - PROTECȚIA PROFILURILOR & PRIVACY BY DEFAULT */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <ShieldCheck className="h-4 w-4 text-amber-500 shrink-0" />
+              <span>1.1. Protecția Profilurilor de Utilizator &amp; Politica „Privacy by Default” (Confidențialitate Prestabilită)</span>
+            </h2>
+            <p>
+              Reznex aplică cu strictețe principiul <strong>„Privacy by Design and by Default” (Art. 25 GDPR)</strong> pentru toți membrii comunității. Protecția datelor dumneavoastră este garantată prin următoarele măsuri tehnice și organizatorice:
+            </p>
+            <div className="bg-amber-50/50 border border-amber-200/80 rounded-xl p-4 text-xs space-y-2.5 text-gray-800">
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <strong>Profiluri Private în mod Prestabilit (Default Safe Mode):</strong> La crearea oricărui cont nou pe Reznex, profilul dumneavoastră este setat automat pe starea <code>Privat (is_private = true)</code>. Nimeni altcineva din exterior sau din comunitate nu poate accesa, vizualiza sau interoga biografia, rețelele sociale, tehnologiile sau portofoliul dumneavoastră.
+                </li>
+                <li>
+                  <strong>Opt-In Voluntar pentru Profil Public:</strong> Profilul dumneavoastră devine vizibil public <em>exclusiv dacă alegeți în mod activ și conștient</em> să comutați starea în „Public” din pagina <code>/account</code>. Puteți reveni în orice secundă la modul Privat printr-un simplu click, iar profilul redevine invizibil instantaneu.
+                </li>
+                <li>
+                  <strong>Minimizarea Datelor Publice:</strong> Adresa de e-mail, datele de autentificare, cookie-urile și sesiunile <strong>nu sunt afișate niciodată public</strong>, indiferent dacă profilul dumneavoastră este Privat sau Public. Se afișează exclusiv informațiile pe care le completați voluntar pentru profilul de maker (biografie, indicativ radio, skill-uri și proiecte open-source).
+                </li>
+                <li>
+                  <strong>Securitate la Nivel de Bază de Date (Row Level Security - RLS):</strong> Baza de date Supabase este protejată prin reguli RLS. Niciun alt utilizator nu poate modifica, șterge sau altera datele profilului dumneavoastră, accesul la editare fiind restricționat criptografic exclusiv proprietarului de drept (<code>auth.uid() = id</code>).
+                </li>
+              </ul>
+            </div>
+          </section>
+
           {/* CAPITOLUL 2 - AI SPECIFIC & EU AI ACT */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">

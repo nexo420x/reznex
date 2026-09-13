@@ -1,4 +1,4 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
@@ -23,6 +23,16 @@ export async function middleware(request: NextRequest) {
     },
   })
 
+  // Helper pentru păstrarea cookie-urilor de sesiune în caz de redirecționare (previne deconectarea)
+  const redirectWithCookies = (url: string | URL) => {
+    const targetUrl = typeof url === 'string' ? new URL(url, request.url) : url
+    const redirectResponse = NextResponse.redirect(targetUrl)
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
+    })
+    return redirectResponse
+  }
+
   // 3. Dacă utilizatorul are bypass, ignorăm verificarea de mentenanță și trecem direct la Supabase Auth
   if (!hasBypass) {
     try {
@@ -32,11 +42,10 @@ export async function middleware(request: NextRequest) {
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
           cookies: {
-            get(name: string) {
-              return request.cookies.get(name)?.value
+            getAll() {
+              return request.cookies.getAll()
             },
-            set() {},
-            remove() {},
+            setAll() {},
           },
         }
       )
@@ -51,57 +60,58 @@ export async function middleware(request: NextRequest) {
 
       // SITUAȚIA A: Site-ul e LIVE, dar cineva accesează manual /maintenance-login
       if (!isMaintenanceOn && pathname === '/maintenance-login') {
-        return NextResponse.redirect(new URL('/', request.url))
+        return redirectWithCookies('/')
       }
 
       // SITUAȚIA B: Mentenanța e PORNITĂ și ruta NU este exclusă
       if (isMaintenanceOn && !isExcludedFromMaintenance) {
-        return NextResponse.redirect(new URL('/maintenance-login', request.url))
+        return redirectWithCookies('/maintenance-login')
       }
     } catch (err) {
       console.error('Error checking maintenance status in middleware:', err)
     }
   }
 
-  // 4. Inițializare Supabase Client cu gestionare corectă a cookie-urilor de sesiune
+  // 4. Inițializare Supabase Client cu gestionare corectă a cookie-urilor de sesiune pe Server Response
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
+        getAll() {
+          return request.cookies.getAll()
         },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({ name, value, ...options })
-          response = NextResponse.next({ request: { headers: request.headers } })
-          response.cookies.set({ name, value, ...options })
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({ name, value: '', ...options })
-          response = NextResponse.next({ request: { headers: request.headers } })
-          response.cookies.set({ name, value: '', ...options })
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          )
         },
       },
     }
   )
 
-  // 5. Verificare protecție panou /admin
+  // 5. Verificare protecție panou /admin securizat
   if (pathname.startsWith('/admin')) {
-    const { data: { session } } = await supabase.auth.getSession()
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-    if (!session) {
-      return NextResponse.redirect(new URL('/login', request.url))
+    if (authError || !user) {
+      return redirectWithCookies('/login')
     }
 
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', session.user.id)
+      .eq('id', user.id)
       .single()
 
     if (!profile || profile.role !== 'admin') {
-      return NextResponse.redirect(new URL('/', request.url))
+      return redirectWithCookies('/')
     }
   }
 

@@ -68,6 +68,7 @@ interface ProfileData {
   website_url?: string;
   skills?: string[];
   role?: string;
+  community_role?: string;
   is_private?: boolean;
   created_at?: string;
 }
@@ -307,7 +308,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-bold text-amber-950 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-2.5">
                 <Lock className="h-5 w-5 text-amber-600 shrink-0" />
-                <span>🔒 Profilul tău este în prezent <strong>Privat (Prestabilit)</strong>. Doar tu poți vedea aceste informații. Îl poți schimba în Public oricând din Setările Contului.</span>
+                <span>Profilul tău este în prezent <strong>Privat (Prestabilit)</strong>. Doar tu poți vedea aceste informații. Îl poți schimba în Public oricând din Setările Contului.</span>
               </div>
               <Link href="/account" className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-[11px] font-black hover:bg-amber-700 transition shadow-xs">
                 Setări Cont
@@ -374,7 +375,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   {/* BADGE ROL */}
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
                     <Sparkles className="h-3 w-3 text-[#facc15]" />
-                    <span>{profile.role || "Maker"}</span>
+                    <span>{profile.community_role || profile.role || "Maker"}</span>
                   </span>
 
                   {/* BADGE CALLSIGN (INDICATIV RADIO) */}
