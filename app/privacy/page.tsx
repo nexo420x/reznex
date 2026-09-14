@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "13 Septembrie 2026";
+  const dataActualizare = "14 Septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 flex flex-col justify-between">

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,25 @@ interface ProjectItem {
   title: string;
   slug: string;
   description?: string;
+}
+
+/* ---------------- FUNCȚIE CRIPTARE (AES-256-CBC) ---------------- */
+function encryptText(text: string): string {
+  try {
+    const secret = process.env.CHAT_ENCRYPTION_KEY || "default_secret_key_32_characters_!";
+    // Ne asigurăm că cheia are exact 32 octeți
+    const key = crypto.createHash("sha256").update(secret).digest();
+    const iv = crypto.randomBytes(16);
+    const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+    
+    let encrypted = cipher.update(text, "utf8", "hex");
+    encrypted += cipher.final("hex");
+    
+    return iv.toString("hex") + ":" + encrypted;
+  } catch (err) {
+    console.error("Eroare la criptarea mesajului:", err);
+    return text; // Fallback în caz de eroare neașteptată
+  }
 }
 
 // Extragere proiecte reale pentru contextul RezAI
@@ -333,18 +353,18 @@ ${liveSiteContext}
       }
     }
 
-    // 2. SALVĂM MESAJELE ÎN TABELA MESSAGES DOAR DACĂ AVEM UN CHAT_ID VALID
+    // 2. SALVĂM MESAJELE CRIPTATE ÎN TABELA MESSAGES DOAR DACĂ AVEM UN CHAT_ID VALID
     if (chatId) {
       const { error: msgError } = await supabaseAdmin.from("messages").insert([
         {
           chat_id: chatId,
           role: "user",
-          content: lastUserMessage.content,
+          content: encryptText(lastUserMessage.content), // <- CRIPTAT AES-256
         },
         {
           chat_id: chatId,
           role: "assistant",
-          content: reply,
+          content: encryptText(reply), // <- CRIPTAT AES-256
         },
       ]);
 

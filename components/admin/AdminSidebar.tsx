@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import Image from 'next/image';
-import { LayoutDashboard, Users, FolderKanban, ShieldAlert, BarChart3, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 type AdminSidebarProps = {
   displayName: string;
@@ -12,13 +12,67 @@ type AdminSidebarProps = {
   role?: string;
 };
 
-// ─── CONFIGURARE REPREZENTARE MENIU ───
+// ─── SVG-URI CUSTOM MINIMALISTE & TEHNICE ───
+const Icons = {
+  Dashboard: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1" />
+      <rect x="14" y="3" width="7" height="5" rx="1" />
+      <rect x="14" y="12" width="7" height="9" rx="1" />
+      <rect x="3" y="16" width="7" height="5" rx="1" />
+    </svg>
+  ),
+  Chats: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2a10 10 0 0 0-7.07 17.07L3 21l1.93-1.93A10 10 0 1 0 12 2z" />
+      <path d="M8 9h8" />
+      <path d="M8 13h5" />
+    </svg>
+  ),
+  Analytics: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 3v18h18" />
+      <path d="m19 9-5 5-4-4-3 3" />
+    </svg>
+  ),
+  Users: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  Projects: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 7h-9" />
+      <path d="M14 17H5" />
+      <circle cx="17" cy="17" r="3" />
+      <circle cx="7" cy="7" r="3" />
+    </svg>
+  ),
+  Logs: ({ className }: { className?: string }) => (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  ),
+  Shield: ({ className }: { className?: string }) => (
+    <svg className={className} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+};
+
+// ─── CONFIGURARE REPREZENTARE MENIU (INCLUSIV REZAI CHATS) ───
 const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { label: 'Analize Live', href: '/admin/analytics', icon: BarChart3 },
-  { label: 'Utilizatori', href: '/admin/users', icon: Users },
-  { label: 'Proiecte', href: '/admin/projects', icon: FolderKanban },
-  { label: 'Audit Logs', href: '/admin/logs', icon: ShieldAlert },
+  { label: 'Dashboard', href: '/admin', icon: Icons.Dashboard },
+  { label: 'RezAI Logs', href: '/admin/chats', icon: Icons.Chats },
+  { label: 'Analize Live', href: '/admin/analytics', icon: Icons.Analytics },
+  { label: 'Utilizatori', href: '/admin/users', icon: Icons.Users },
+  { label: 'Proiecte', href: '/admin/projects', icon: Icons.Projects },
+  { label: 'Audit Logs', href: '/admin/logs', icon: Icons.Logs },
 ];
 
 export default function AdminSidebar({ displayName, initial, role }: AdminSidebarProps) {
@@ -46,8 +100,6 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
             }`}
           >
             <Icon
-              size={18}
-              strokeWidth={active ? 2.5 : 2}
               className={`transition-colors duration-200 ${
                 active ? 'text-black' : 'text-slate-400 group-hover:text-slate-700'
               }`}
@@ -63,9 +115,22 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
   );
 
   const UserFooter = () => (
-    <div className="p-4 border-t border-slate-100">
+    <div className="p-4 border-t border-slate-100 space-y-3">
+      {/* BADGE SECURIZAT REZNEX ENGINEERING NETWORK */}
+      <div className="rounded-xl bg-slate-900 p-2.5 text-white border border-slate-800">
+        <div className="flex items-center gap-2">
+          <Icons.Shield className="text-[#c8f044]" />
+          <span className="text-[9px] font-black uppercase tracking-wider text-[#c8f044]">
+            Securizat // Internal Node
+          </span>
+        </div>
+        <p className="mt-1 text-[8px] font-bold font-mono text-slate-400 leading-tight tracking-tight">
+          REZNEX ENGINEERING NETWORK
+        </p>
+      </div>
+
+      {/* FOOTER USER PROFIL */}
       <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3">
-        {/* AVATAR ROTUND CU ACCENT LIME */}
         <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-[#c8f044] p-0.5 bg-white shadow-sm">
           {!imageError ? (
             <div className="relative h-full w-full overflow-hidden rounded-full">

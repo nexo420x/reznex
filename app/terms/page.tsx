@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 
 export default function TermsPage() {
-  const dataActualizare = "12 septembrie 2026";
+  const dataActualizare = "14 septembrie 2026";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -100,75 +100,84 @@ export default function TermsPage() {
             </p>
           </section>
 
-          {/* CAPITOLUL 2 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Terminal className="h-4 w-4 text-red-600 shrink-0" />
-              <span>2. EXCLUDEREA TOTALĂ A RĂSPUNDERII PENTRU RISC HARDWARE ȘI SOFTWARE</span>
-            </h2>
-            <p>
-              Toate articolele tehnice, schemele electrice bloc, diagramele de conexiune, fișierele de rutare a circuitelor imprimate (Gerber, proiecte KiCad/EasyEDA), ghidurile de configurare, precum și codurile sursă (C++, Python, linii de terminal bash etc.) sunt publicate cu titlu pur experimental și orientativ.
-            </p>
-            
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
-                [CLAUZĂ DE LIMITARE MAXIMĂ A RĂSPUNDERII CIVILE ȘI MATERIALE]:
-              </span>
-              <p>
-                ADMINISTRATORUL SITE-ULUI ȘI AUTORII CONȚINUTULUI (INCLUSIV PETRU HÂRJABĂ) NU ÎȘI ASUMĂ NICIO RESPONSABILITATE PENTRU SUCCESUL, ACURATEȚEA, FUNCȚIONALITATEA SAU SECURITATEA PROIECTELOR EXPUSE.
-              </p>
-              <p>
-                APLICAREA ÎN PRACTICĂ A GHIDURILOR (EX: FABRICAREA DE PCB-uri, LIPIREA COMPONENTELOR, ALIMENTAREA MODULELOR, MODIFICAREA TRASEELOR DE TENSIUNE, CALCULUL LĂȚIMILOR DE CUPRU, MANAGEMENTUL ACUMULATORILOR LITIU-POLIMER SAU SETĂRILE DE NETWORK MODEM/VLAN) SE REALIZEAZĂ PE PROPRIUL RISC ȘI PE RESPONSABILITATEA FINANCIARĂ ȘI JURIDICĂ EXCLUSIVĂ A UTILIZATORULUI.
-              </p>
-            </div>
+         {/* CAPITOLUL 2 - AI SPECIFIC & EU AI ACT */}
+<section className="space-y-3">
+  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+    <Bot className="h-4 w-4 text-emerald-600 shrink-0" />
+    <span>2. Prelucrarea și Stocarea Datelor în Cadrul Serviciilor AI („RezAI”) &amp; Conformitatea EU AI Act</span>
+  </h2>
+  <p>
+    Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială (cum ar fi asistentul virtual <strong>RezAI</strong>) pentru a asista utilizatorii în înțelegerea schemelor tehnice, calculul RF, generarea de cod și suportul tehnic.
+  </p>
+  <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-2 text-gray-700">
+    <p className="font-bold text-gray-900 uppercase tracking-wide text-[10px]">
+      [TRANSPARENȚĂ, STOCARE ȘI PROTECȚIA DATELOR ÎN REZAI — ART. 50 EU AI ACT &amp; GDPR]:
+    </p>
+    <ul className="list-disc pl-5 space-y-2">
+      <li>
+        <strong>Notificare privind conținutul generat de AI:</strong> În conformitate cu Regulamentul (UE) 2024/1689 (EU AI Act), vă informăm că interacționați cu un sistem de inteligență artificială automatizat, iar răspunsurile generate reprezintă conținut sintetic cu rol exclusiv consultativ și educațional.
+      </li>
+      <li>
+        <strong>Stocarea istoricului de chat (Database Logging):</strong> Pentru a vă oferi posibilitatea de a revedea conversațiile anterioare, pentru asigurarea continuității sesiunilor, moderarea securității și prevenirea abuzurilor, mesajele transmise (prompts) și răspunsurile generate de AI sunt stocate în baza noastră de date securizată (Supabase), fiind asociate contului dumneavoastră.
+      </li>
+      <li>
+        <strong>Procesarea mesajelor prin API terț:</strong> Pentru generarea răspunsurilor, conținutul casetei de chat este transmis prin conexiune criptată (SSL/TLS) către furnizorii de modele AI (ex: OpenAI, Anthropic, Google Cloud).
+      </li>
+      <li>
+        <strong>Dezactivarea antrenării pe datele dumneavoastră:</strong> Integrările noastre folosesc canale oficiale API/Enterprise ce au dezactivată opțiunea de antrenare publică a modelelor terțe pe datele sau mesajele furnizate de dumneavoastră.
+      </li>
+      <li>
+        <strong>Dreptul la ștergere și anonimizare:</strong> Istoricul conversațiilor stocate beneficiază de toate drepturile GDPR (Capitolul 5). În cazul ștergerii contului de utilizator sau a sesiunilor de chat, mesajele asociate sunt eliminate definitiv din baza noastră de date.
+      </li>
+      <li>
+        <strong>Interdicție strictă privind Datele Confidențiale:</strong> Este strict interzisă introducerea în fereastra de dialog AI a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei private API sau tokens de acces. Administratorul nu își asumă răspunderea pentru datele confidențiale introduse din proprie inițiativă de utilizator.
+      </li>
+    </ul>
+  </div>
+</section>
+        {/* CAPITOLUL 3 - SERVICII AI */}
+<section className="space-y-3">
+  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+    <Bot className="h-4 w-4 text-gray-800 shrink-0" />
+    <span>3. Serviciile AI, Stocarea Istoricului de Chat și Confidențialitatea Datelor</span>
+  </h2>
+  <p>
+    Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.
+  </p>
+  
+  <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1">
+    <p className="font-bold">
+      Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):
+    </p>
+    <p>
+      Utilizatorii sunt informați în mod expres că interacțiunile din cadrul secțiunilor de chat, asistență tehnică sau generare de cod sunt intermediate direct și automatizat de către un sistem de Inteligență Artificială și nu constituie un dialog cu o persoană umană.
+    </p>
+  </div>
 
-            <p>
-              Utilizatorul declară în mod expres că înțelege riscurile manipulării echipamentelor electrice și hardware. Reznex nu va fi ținut responsabil pentru:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs">
-              <li>Distrugerea, arderea sau degradarea componentelor hardware proprii (microcontrolere, senzori, computere de dezvoltare, osciloscoape etc.).</li>
-              <li>Scurtcircuite, șocuri electrice, incendii, explozii de acumulatori sau vătămări corporale derivate din asamblarea defectuoasă ori interpretarea eronată a informațiilor de pe site.</li>
-              <li>Pierderi de date computerizate, coruperea cardurilor SD sau compromiterea securității rețelelor locale în urma configurării defectuoase a parametrilor descriși în articole.</li>
-            </ul>
-          </section>
-
-         {/* CAPITOLUL 3 - SERVICII AI */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Bot className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>3. Serviciile Asistate de Inteligență Artificială (AI Assistant / Chatbot)</span>
-            </h2>
-            <p>
-              Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.
-            </p>
-            
-            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1">
-              <p className="font-bold">
-                Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):
-              </p>
-              <p>
-                Utilizatorii sunt informați în mod expres că interacțiunile din cadrul secțiunilor de chat, asistență tehnică sau generare de cod sunt intermediate direct și exclusiv de către un sistem generativ automatizat (Inteligență Artificială) și nu constituie un dialog cu o persoană umană.
-              </p>
-            </div>
-
-            <p>
-              <strong>Clauze de utilizare și exonerare a sistemului AI:</strong>
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs">
-              <li>
-                <strong>Natura răspunsurilor:</strong> Răspunsurile, explicațiile și fragmentele de cod generate de AI au caracter automatizat, informativ și experimental. Acestea NU constituie consultanță tehnică, ingineriască sau de securitate profesională.
-              </li>
-              <li>
-                <strong>Erori și „Halucinații” AI:</strong> Modelele generative pot produce erori, informații incomplete, coduri nefuncționale sau recomandări de conexiuni electrice eronate. Utilizatorul are obligația de a verifica independent orice schemă sau cod înainte de încărcarea pe un hardware fizic.
-              </li>
-              <li>
-                <strong>Lipsa garanțiilor:</strong> Administratorul nu garantează disponibilitatea neîntreruptă a modulelor AI și nu poartă nicio răspundere pentru eventualele daune provocate de aplicarea soluțiilor generate automat.
-              </li>
-              <li>
-                <strong>Confidențialitate și Input:</strong> Este strict interzisă introducerea în fereastra de dialog a AI-ului a unor date cu caracter personal sensibil, chei de API private, parole, tokens de acces sau date confidențiale proprii ori terțe.
-              </li>
-            </ul>
-          </section>
+  <p>
+    <strong>Clauze privind stocarea datelor, utilizarea și exonerarea sistemului AI:</strong>
+  </p>
+  <ul className="list-disc pl-5 space-y-2 text-xs">
+    <li>
+      <strong>Stocarea istoricului de conversație (Logging & Storage):</strong> Pentru a asigura funcționarea tehnică a chat-ului, prevenirea abuzurilor de securitate și moderarea conținutului, mesajele transmise către AI și răspunsurile generate de acesta sunt stocate în baza de date securizată a platformei (asociate ID-ului dvs. de utilizator).
+    </li>
+    <li>
+      <strong>Dreptul la ștergerea istoricului (GDPR):</strong> Istoricul conversațiilor stocate este supus drepturilor GDPR stipulate la Capitolul 5. La solicitarea de ștergere a contului de utilizator sau a sesiunilor de chat, mesajele asociate vor fi șterse definitiv sau anonimizate din sistemele noastre.
+    </li>
+    <li>
+      <strong>Natura răspunsurilor:</strong> Răspunsurile și fragmentele de cod generate de AI au caracter pur informativ și experimental. Acestea NU constituie consultanță tehnică, ingineriască sau de securitate profesională.
+    </li>
+    <li>
+      <strong>Erori și „Halucinații” AI:</strong> Modelele generative pot produce erori sau recomandări de conexiuni electrice greșite. Utilizatorul are obligația de a verifica independent orice schemă sau cod înainte de încărcarea pe un hardware fizic.
+    </li>
+    <li>
+      <strong>Interdicție privind datele sensibile (Confidențialitate):</strong> Este strict interzisă introducerea în fereastra de dialog a AI-ului a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei de API private sau date confidențiale proprii ori terțe. Reznex nu poartă răspundere pentru datele confidențiale introduse voluntar de utilizatori în prompt-urile de chat.
+    </li>
+    <li>
+      <strong>Servicii terțe de infrastructură AI:</strong> Procesarea cererilor de chat poate fi intermediată de furnizori de infrastructură AI (ex: OpenAI, Google Gemini, Anthropic) prin conexiuni securizate (API). Datele trimise către acești furnizori sunt limitate strict la conținutul prompt-ului trimis în fereastra de chat.
+    </li>
+  </ul>
+</section>
 
           {/* CAPITOLUL 4 */}
           <section className="space-y-3">
