@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Shield,
   CircuitBoard,
+  Ban,
 } from "lucide-react";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
@@ -65,6 +66,9 @@ const linkColumns: {
     title: "Învățare & Hardware",
     icon: BookOpen,
     links: [
+      { label: "Învață", href: "/learn" },
+      { label: "Ghid Smart Home", href: "/smarthome" },
+      { label: "Ghid RFID & NFC", href: "/rfid", badge: "NOU" },
       { label: "Lecții Electronică", href: "/learn" },
       { label: "Microcontrollere & PCB", href: "/learn/microcontroller" },
       { label: "Pinouts & Diagrame", href: "/pinouts" },
@@ -76,6 +80,7 @@ const linkColumns: {
     title: "Radio & ANCOM",
     icon: Award,
     links: [
+      { label: "Radio", href: "/radio" },
       { label: "Simulare Examen ANCOM", href: "/pregatire/simulare" },
       { label: "Hartă Repetoare Radio", href: "/radio/repetoare" },
       { label: "Calculator Antene", href: "/radio/calculator-antene" },
@@ -222,8 +227,8 @@ export default function Footer({
                     {col.title}
                   </h3>
                   <ul className="space-y-2.5">
-                    {col.links.map((link) => (
-                      <li key={link.label}>
+                    {col.links.map((link, idx) => (
+                      <li key={`${link.label}-${idx}`}>
                         {link.external ? (
                           <a
                             href={link.href}
@@ -259,20 +264,28 @@ export default function Footer({
         <div className="pt-8 border-t border-zinc-950/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-zinc-600">
           <p>© {year} REZNEX ENGINEERING NETWORK. Toate drepturile rezervate.</p>
 
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
-            <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
-            <span>Comunitatea Makerilor din</span>
-            
-            {/* Steag România Premium CSS */}
-            <span
-              className="relative inline-flex items-center w-5 h-3.5 rounded-[3px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.3)] border border-black/10 shrink-0 select-none"
-              title="România"
-            >
-              <span className="w-1/3 h-full bg-[#002B7F]" />
-              <span className="w-1/3 h-full bg-[#FCD116]" />
-              <span className="w-1/3 h-full bg-[#CE1126]" />
-              <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Badge 100% Ad-Free */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[11px] font-bold text-amber-900 shadow-xs backdrop-blur-md">
+              <Ban size={13} className="text-amber-600 stroke-[2.2]" />
+              <span>100% Fără Reclame</span>
+            </div>
+
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
+              <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
+              <span>Comunitatea Makerilor din</span>
+              
+              {/* Steag România Premium CSS */}
+              <span
+                className="relative inline-flex items-center w-5 h-3.5 rounded-[3px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.3)] border border-black/10 shrink-0 select-none"
+                title="România"
+              >
+                <span className="w-1/3 h-full bg-[#002B7F]" />
+                <span className="w-1/3 h-full bg-[#FCD116]" />
+                <span className="w-1/3 h-full bg-[#CE1126]" />
+                <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
+              </span>
+            </div>
           </div>
         </div>
       </div>
