@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import RepeatersInteractiveMap from "@/src/components/RepeatersInteractiveMap";
 import { Search, Info, Loader2, ShieldAlert, Radio, MapPin, Scale } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 
@@ -28,6 +29,7 @@ export default function CompleteRepeatersPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
+  const [selectedCounty, setSelectedCounty] = useState("all");
 
   useEffect(() => {
     async function fetchRepeaters() {
@@ -65,7 +67,11 @@ export default function CompleteRepeatersPage() {
     const matchesType =
       selectedFilter === "all" || rpt.type.toLowerCase() === selectedFilter.toLowerCase();
 
-    return matchesSearch && matchesType;
+    const matchesCounty =
+      selectedCounty === "all" ||
+      (rpt.county && rpt.county.toLowerCase() === selectedCounty.toLowerCase());
+
+    return matchesSearch && matchesType && matchesCounty;
   });
 
   return (
@@ -74,6 +80,15 @@ export default function CompleteRepeatersPage() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
         
+        {/* HARTA INTERACTIVĂ SAFE PE REGIUNI & JUDEȚE */}
+        <RepeatersInteractiveMap
+          repeaters={repeaters}
+          selectedCounty={selectedCounty}
+          onSelectCounty={setSelectedCounty}
+          selectedType={selectedFilter}
+          onSelectType={setSelectedFilter}
+        />
+
         {/* HEADER STATISTICI */}
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

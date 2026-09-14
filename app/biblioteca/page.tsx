@@ -9,6 +9,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import { useAuth } from "@/context/AuthContext";
 import {
   Search,
   Sparkles,
@@ -23,8 +24,6 @@ import {
   Cpu,
   Lock,
   LucideIcon,
-  AlertTriangle,
-  QrCode,
   Table,
   ArrowRight,
   Send,
@@ -35,6 +34,7 @@ import {
   ShieldAlert,
   Home as HomeIcon,
   Gift,
+  LogIn,
 } from "lucide-react";
 
 const inter = Inter({
@@ -42,6 +42,103 @@ const inter = Inter({
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-sans",
 });
+
+// ─── Componente SVG Premium Custom ─────────────────────────────────────────
+
+const DynamicIslandIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect x="2" y="7" width="20" height="10" rx="5" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="3.5" y="8.5" width="17" height="7" rx="3.5" fill="currentColor" />
+    <circle cx="17.5" cy="12" r="1.5" fill="#1e1b4b" stroke="#3b82f6" strokeWidth="0.6" />
+    <circle cx="17.7" cy="11.8" r="0.5" fill="#60a5fa" />
+    <circle cx="7" cy="12" r="1" fill="#facc15" />
+  </svg>
+);
+
+const PasskeyIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M12 2C8.13 2 5 5.13 5 9C5 12.38 7.4 15.2 10.6 15.85V19H13.4V16.85M13.4 16.85C13.9 16.7 14.4 16.5 14.85 16.23M13.4 16.85L13.4 22H16.2V19.5H18V16.85" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="12" cy="8.5" r="2.5" stroke="currentColor" strokeWidth="1.8"/>
+    <path d="M7.5 12C8.5 13.2 10.1 14 12 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const BadgesIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+    <circle cx="12" cy="11" r="3" stroke="currentColor" strokeWidth="1.5"/>
+    <path d="M9 19L7 22L12 20L17 22L15 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const GithubLoginIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017C2 16.444 4.867 20.203 8.84 21.528C9.34 21.62 9.52 21.312 9.52 21.045C9.52 20.804 9.51 20.009 9.505 19.162C6.726 19.766 6.14 17.96 6.14 17.96C5.685 16.806 5.03 16.5 5.03 16.5C4.122 15.879 5.1 15.891 5.1 15.891C6.104 15.961 6.633 16.92 6.633 16.92C7.525 18.448 8.97 18.007 9.54 17.751C9.63 17.104 9.888 16.662 10.173 16.412C7.955 16.16 5.623 15.302 5.623 11.474C5.623 10.383 6.013 9.49 6.653 8.79C6.55 8.537 6.208 7.518 6.75 6.148C6.75 6.148 7.588 5.88 9.496 7.17C10.292 6.948 11.147 6.838 12 6.834C12.853 6.838 13.708 6.948 14.505 7.17C16.411 5.88 17.247 6.148 17.247 6.148C17.791 7.518 17.449 8.537 17.347 8.79C17.989 9.49 18.376 10.383 18.376 11.474C18.376 15.313 16.04 16.157 13.815 16.404C14.173 16.713 14.492 17.326 14.492 18.263C14.492 19.601 14.48 20.681 14.48 21.045C14.48 21.315 14.658 21.625 15.167 21.526C19.137 20.198 22 16.442 22 12.017C22 6.484 17.522 2 12 2Z" fill="currentColor"/>
+  </svg>
+);
+
+const SaveBookmarkIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 6V14M8 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const AppInstallIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect x="5" y="2" width="14" height="20" rx="3" stroke="currentColor" strokeWidth="1.8"/>
+    <path d="M12 18H12.01" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+    <path d="M12 6V13M12 13L9.5 10.5M12 13L14.5 10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const PublicProfileIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8"/>
+    <path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+    <circle cx="18" cy="6" r="3" fill="#facc15" stroke="currentColor" strokeWidth="1"/>
+    <path d="M17 6L19 6" stroke="#000" strokeWidth="1.2" strokeLinecap="round"/>
+  </svg>
+);
+const ElectronicaIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect x="5" y="5" width="14" height="14" rx="2" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M9 9H15V15H9V9Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.2" />
+    <path d="M9 1H15M9 23H15M1 9V15M23 9V15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+const RadioIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M4.93 4.93A10 10 0 0 1 19.07 4.93M7.76 7.76a6 6 0 0 1 8.48 0M10.59 10.59a2 2 0 0 1 2.83 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="12" cy="17" r="1.5" fill="currentColor" />
+  </svg>
+);
+
+const CyberIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M12 2L3 7V12C3 17.52 6.84 22.74 12 24C17.16 22.74 21 17.52 21 12V7L12 2Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    <rect x="9" y="11" width="6" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M10.5 11V9.5C10.5 8.67 11.17 8 12 8C12.83 8 13.5 8.67 13.5 9.5V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const SmartHomeIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    <circle cx="12" cy="14" r="2.5" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M12 11.5V9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const RfidNfcIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M7 15C8.5 13.5 8.5 10.5 7 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M10 16.5C12.5 14 12.5 10 10 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M13 18C16.5 14.5 16.5 9.5 13 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
 
 // ─── Animații (Stilul Reznex) ──────────────────────────────────────────────
 
@@ -85,7 +182,7 @@ const badgePopAnim: Variants = {
   }),
 };
 
-// ─── Overlay Indicator RezAI (Animație Săgeată & Text cu SVG Custom) ────────
+// ─── Overlay Indicator RezAI ───────────────────────────────────────────────
 
 interface OverlayProps {
   isVisible: boolean;
@@ -113,7 +210,6 @@ function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
         >
           <div className="absolute inset-0 bg-black/15 backdrop-blur-[1px]" />
 
-          {/* Săgeată curbată stilizată */}
           <svg className="w-full h-full absolute inset-0">
             <defs>
               <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -136,7 +232,6 @@ function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
             />
           </svg>
 
-          {/* Badge „AICI! :)” */}
           <motion.div
             initial={{ scale: 0, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -267,12 +362,12 @@ function ScatteredGlassBadge({
 export interface FeatureItem {
   id: string;
   title: string;
-  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome";
+  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome" | "badge" | "passkey" | "github" | "bookmarks" | "app" | "dynamic" | "profile";
   categoryLabel: string;
   description: string;
   featuresList: string[];
   tag: string;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string }>;
   actions?: { label: string; href: string; primary?: boolean }[];
   isAiCard?: boolean;
 }
@@ -435,12 +530,130 @@ export const REZNEX_FEATURES: FeatureItem[] = [
       { label: "Trimite Invitație", href: "/invite", primary: true },
     ],
   },
+  {
+    id: "10",
+    title: "Sistem de Insigne & Achievements",
+    category: "badge",
+    categoryLabel: "Gamification & Cont",
+    description: "Utilizatorii primesc insigne și badge-uri speciale în funcție de activitatea lor pe Reznex, cum ar fi proiecte publicate, lecții parcurse sau implicare în comunitate.",
+    featuresList: [
+      "Insigne afișate permanent în pagina contului",
+      "Vizibile pe profilul public dacă este activat",
+      "Deblocare automată pe măsură ce progresezi în ecosistem",
+      "Diferite niveluri de raritate și realizări speciale",
+    ],
+    tag: "Achievements",
+    icon: BadgesIcon,
+    actions: [
+      { label: "Vezi Contul", href: "/account", primary: true },
+    ],
+  },
+  {
+    id: "11",
+    title: "Autentificare Rapidă prin Passkey",
+    category: "passkey",
+    categoryLabel: "Securitate Avansată",
+    description: "Reznex integrează tehnologia Passkey pentru o logare extrem de sigură, fără parole greu de ținut minte, prin biometrie sau securitate nativă.",
+    featuresList: [
+      "Suport complet pentru Windows Hello",
+      "Autentificare rapidă cu Apple Face ID și Touch ID",
+      "Compatibilitate nativă pe Android și chei fizice de securitate",
+      "Protecție maximă împotriva atacurilor de tip Phishing",
+    ],
+    tag: "Passwordless",
+    icon: PasskeyIcon,
+    actions: [
+      { label: "Setează Passkey", href: "/account", primary: true },
+    ],
+  },
+  {
+    id: "12",
+    title: "Autentificare Simplificată cu GitHub",
+    category: "github",
+    categoryLabel: "Acces Facil",
+    description: "Accesul pe Reznex este acum mai rapid și facil ca niciodată prin integrarea opțiunii de autentificare directă cu contul tău de GitHub.",
+    featuresList: [
+      "Autentificare la un singur click fără creare manuală de cont",
+      "Sincronizare rapidă a datelor de profil de pe GitHub",
+      "Acces instantaneu la proiecte, cursuri și instrumente",
+    ],
+    tag: "OAuth Login",
+    icon: GithubLoginIcon,
+    actions: [
+      { label: "Autentificare", href: "/account", primary: true },
+    ],
+  },
+  {
+    id: "13",
+    title: "Salvare Resurse & Lecții Favorite",
+    category: "bookmarks",
+    categoryLabel: "Organizare Personală",
+    description: "Orice lecție, ghid sau modul de pe Reznex poate fi salvat rapid apăsând pe steluta aflată în dreptul fiecărui modul de învățare.",
+    featuresList: [
+      "Salvare la un singur click direct prin butonul steluță",
+      "Toate resursele salvate sunt centralizate în contul tău",
+      "Acces rapid oricând la materialele de interes personal",
+    ],
+    tag: "Bookmarks",
+    icon: SaveBookmarkIcon,
+    actions: [
+      { label: "Lecții Salvate", href: "/account", primary: true },
+    ],
+  },
+  {
+    id: "14",
+    title: "Aplicația Reznex pe Ecranul Principal",
+    category: "app",
+    categoryLabel: "PWA & Mobil",
+    description: "Instalează platforma Reznex direct pe ecranul de pornire al telefonului sau PC-ului. Optiunea se găsește în subsolul paginii principale (ruta /).",
+    featuresList: [
+      "Platforma detectează automat tipul de dispozitiv folosit",
+      "Afișează instructiuni clare de instalare specifice (iOS, Android, PC)",
+      "Experiență similară cu o aplicație nativă, fără reclame",
+    ],
+    tag: "Mobile App",
+    icon: AppInstallIcon,
+    actions: [
+      { label: "Instalează din Homepage", href: "/", primary: true },
+    ],
+  },
+  {
+    id: "15",
+    title: "Animații Interactive Dynamic Island",
+    category: "dynamic",
+    categoryLabel: "Experiență VIZUALĂ",
+    description: "Orice logare sau activitate pe Reznex este însoțită de o animație modernă sus pe ecran, realizată în stilul Dynamic Island de la Apple.",
+    featuresList: [
+      "Afișează mesaje dinamice de bun venit la autentificare",
+      "Statusul cererilor și acțiunilor efectuate către platformă",
+      "Animație fluidă cu design stilizat dinamic în partea superioară",
+    ],
+    tag: "Apple-Style UI",
+    icon: DynamicIslandIcon,
+  },
+  {
+    id: "16",
+    title: "Profil Public pentru Makeri",
+    category: "profile",
+    categoryLabel: "Identitate & Portofoliu",
+    description: "Reznex oferă un profil public pentru fiecare creator de pe platformă, afișând aptitudinile și proiectele publicate pentru a te promova comunității.",
+    featuresList: [
+      "Setat prestabilit pe PRIVAT pentru protecția securității tale",
+      "Poate fi făcut PUBLIC din pagina contului tău.",
+      "Include poză de profil, lista de aptitudini și proiecte",
+    ],
+    tag: "Maker Identity",
+    icon: PublicProfileIcon,
+    actions: [
+      { label: "Setări Profil", href: "/account", primary: true },
+    ],
+  },
 ];
 
 interface TabConfig {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 const TABS: TabConfig[] = [
@@ -448,6 +661,12 @@ const TABS: TabConfig[] = [
   { id: "proiecte", label: "Publicare Proiecte", icon: FolderPlus },
   { id: "cybersecurity", label: "Cybersecurity & RFID", icon: ShieldAlert },
   { id: "smarthome", label: "Smart Home", icon: HomeIcon },
+  { id: "badge", label: "Insigne & Achievements", icon: BadgesIcon },
+  { id: "passkey", label: "Passkey & Auth", icon: PasskeyIcon },
+  { id: "profile", label: "Profil Public", icon: PublicProfileIcon },
+  { id: "dynamic", label: "Dynamic Island", icon: DynamicIslandIcon },
+  { id: "bookmarks", label: "Salvare Resurse", icon: SaveBookmarkIcon },
+  { id: "app", label: "Aplicație Reznex", icon: AppInstallIcon },
   { id: "memes", label: "Memes Tech", icon: Smile },
   { id: "portofoliu", label: "Portofoliu PDF", icon: FileCheck2 },
   { id: "ai", label: "Asistent RezAI", icon: Bot },
@@ -457,8 +676,27 @@ const TABS: TabConfig[] = [
 
 // ─── Componentă Card Funcționalitate ───────────────────────────────────────
 
-function FeatureCard({ item, onShowAiPointer }: { item: FeatureItem; onShowAiPointer: () => void }) {
+function FeatureCard({
+  item,
+  onShowAiPointer,
+  isAuthenticated,
+}: {
+  item: FeatureItem;
+  onShowAiPointer: () => void;
+  isAuthenticated: boolean;
+}) {
   const Icon = item.icon;
+
+  const visibleActions = useMemo(() => {
+    if (!item.actions) return [];
+    return item.actions.filter(
+      (act) => isAuthenticated || act.href !== "/account"
+    );
+  }, [item.actions, isAuthenticated]);
+
+  const hasAccountLink = useMemo(() => {
+    return item.actions?.some((act) => act.href === "/account");
+  }, [item.actions]);
 
   return (
     <motion.div variants={cardPopAnim}>
@@ -475,7 +713,7 @@ function FeatureCard({ item, onShowAiPointer }: { item: FeatureItem; onShowAiPoi
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-2xl bg-zinc-950 text-[#facc15] border border-zinc-800 shrink-0">
+            <div className="p-2.5 rounded-2xl bg-zinc-950 text-[#facc15] border border-zinc-800 shrink-0 flex items-center justify-center">
               <Icon className="h-5 w-5" />
             </div>
             <h3 className="text-base sm:text-lg font-black text-zinc-950 leading-snug">
@@ -521,10 +759,38 @@ function FeatureCard({ item, onShowAiPointer }: { item: FeatureItem; onShowAiPoi
           </div>
         )}
 
-        {/* Action Buttons if defined */}
-        {item.actions && item.actions.length > 0 && (
+        {/* Mesaj + Butoane de Login / Register pentru utilizatorii nelogați pe cardurile cu /account */}
+        {!isAuthenticated && hasAccountLink && (
+          <div className="pt-4 mt-4 border-t border-zinc-100 space-y-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-600 bg-amber-50 border border-amber-200/80 p-2.5 rounded-xl">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>Trebuie să fii autentificat pe platformă pentru a accesa această opțiune!</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href="/login"
+                className="flex-1 text-xs font-black px-3.5 py-2 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 transition-all inline-flex items-center justify-center gap-1.5 shadow-xs"
+              >
+                <LogIn className="h-3.5 w-3.5 text-[#facc15]" />
+                <span>Autentificare</span>
+              </Link>
+
+              <Link
+                href="/register"
+                className="flex-1 text-xs font-black px-3.5 py-2 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-200/80 transition-all inline-flex items-center justify-center gap-1.5"
+              >
+                <UserPlus className="h-3.5 w-3.5 text-zinc-700" />
+                <span>Creează Cont</span>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Action Buttons dacă sunt definite și vizibile */}
+        {visibleActions.length > 0 && (
           <div className="pt-4 mt-4 border-t border-zinc-100 flex flex-wrap gap-2">
-            {item.actions.map((act, idx) => (
+            {visibleActions.map((act, idx) => (
               <Link
                 key={idx}
                 href={act.href}
@@ -548,6 +814,9 @@ function FeatureCard({ item, onShowAiPointer }: { item: FeatureItem; onShowAiPoi
 // ─── Pagina Principală Biblioteca / Funcționalități Reznex ────────────────
 
 export default function BibliotecaPage() {
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
+
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showAIPointer, setShowAIPointer] = useState(false);
@@ -619,7 +888,7 @@ export default function BibliotecaPage() {
             <input
               type="text"
               aria-label="Caută o funcționalitate"
-              placeholder="Caută o funcție (ex: Cybersecurity, RFID, Cadou, Memes)..."
+              placeholder="Caută o funcție (ex: Passkey, Dynamic Island, Insigne, GitHub)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -627,40 +896,52 @@ export default function BibliotecaPage() {
           </div>
         </motion.section>
 
-        {/* CELE 3 RAMURI PRINCIPALE */}
+      {/* CELE 5 RAMURI PRINCIPALE */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="max-w-4xl mx-auto mb-12 rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl"
+          className="max-w-5xl mx-auto mb-12 rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl"
         >
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center lg:text-left shrink-0">
               <span className="text-xs font-black uppercase text-[#facc15] tracking-widest">Domenii de Activitate</span>
-              <h3 className="text-xl font-black text-white">Cele 3 Ramuri Principale Reznex</h3>
-              <p className="text-xs text-zinc-400 font-semibold max-w-md">
+              <h3 className="text-xl font-black text-white">Cele 5 Ramuri Principale Reznex</h3>
+              <p className="text-xs text-zinc-400 font-semibold max-w-xs">
                 Materiale explicative făcute fără jargon tehnic, accesibile oricui dorește să învețe sau să construiască.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
-                <Cpu className="h-4 w-4 text-[#facc15]" />
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
+                <ElectronicaIcon className="h-4 w-4 text-[#facc15]" />
                 <span>Electronică</span>
               </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
-                <Radio className="h-4 w-4 text-[#facc15]" />
+
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
+                <RadioIcon className="h-4 w-4 text-[#facc15]" />
                 <span>Radio & Radioamatorism</span>
               </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white">
-                <Lock className="h-4 w-4 text-[#facc15]" />
+
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
+                <CyberIcon className="h-4 w-4 text-[#facc15]" />
                 <span>Cybersecurity</span>
+              </div>
+
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
+                <SmartHomeIcon className="h-4 w-4 text-[#facc15]" />
+                <span>Smart Home</span>
+              </div>
+
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
+                <RfidNfcIcon className="h-4 w-4 text-[#facc15]" />
+                <span>RFID & NFC</span>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* TAB-URI DE FILTRARE (FULL WIDTH + SCROLL CURAT FIXAT) */}
+        {/* TAB-URI DE FILTRARE */}
         <div className="w-full max-w-full overflow-x-auto pb-4 mb-8 pt-2 scrollbar-thin scrollbar-thumb-zinc-300 scrollbar-track-transparent">
           <div className="flex items-center justify-start sm:justify-center gap-2 min-w-max px-4">
             {TABS.map((tab) => {
@@ -696,6 +977,7 @@ export default function BibliotecaPage() {
               key={item.id}
               item={item}
               onShowAiPointer={() => setShowAIPointer(true)}
+              isAuthenticated={isAuthenticated}
             />
           ))}
         </motion.div>
@@ -852,7 +1134,7 @@ export default function BibliotecaPage() {
       <Footer />
       <DiscordModal />
 
-      {/* OVERLAY INDICATOR REZAI CU SVG CUSTOM */}
+      {/* OVERLAY INDICATOR REZAI */}
       <RezAIPointerOverlay
         isVisible={showAIPointer}
         onComplete={() => setShowAIPointer(false)}

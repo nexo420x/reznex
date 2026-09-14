@@ -153,7 +153,7 @@ export default function EditProjectPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
-  const descriptionMax = 220;
+  const descriptionMax = 800;
 
   useEffect(() => {
     async function loadProject() {
@@ -405,7 +405,7 @@ export default function EditProjectPage() {
   function validate(): boolean {
     const next: FormErrors = {};
     if (!title.trim()) next.title = "Titlul proiectului este obligatoriu.";
-    if (!description.trim()) next.description = "Descrierea scurtă este obligatorie.";
+    if (!description.trim()) next.description = "Descrierea este obligatorie.";
     if (images.length === 0) next.images = "Adaugă cel puțin o imagine a proiectului.";
     setErrors(next);
     return Object.keys(next).length === 0;
