@@ -93,6 +93,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/resurse`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/memes`, lastModified: buildDate, changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/verify`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/vault`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
 
  
     { url: `${baseUrl}/dictionar`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
