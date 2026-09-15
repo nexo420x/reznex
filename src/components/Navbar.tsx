@@ -12,6 +12,7 @@ import {
   BookOpen, GitCompare, Radio, Sparkles, Award,
   Layers, FileCode, Search, ArrowLeft, Zap, Smile
 } from "lucide-react";
+import HapticsToggle from "@/components/HapticsToggle";
 
 // --- IMPORT ICONIȚE ELECTRONICE, RADIO & CYBERSECURITY CUSTOM ---
 import {
@@ -220,6 +221,7 @@ const RESURSE_CATEGORY: NavCategory = {
     {
       title: "Portofoliu & Instrumente",
       links: [
+        { name: "Reznex Vault 📦", href: "/vault", icon: PortfolioGenerateIcon, badge: "23 RESURSE" },
         { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Verificare Portofoliu", href: "/verify", icon: PortfolioVerifyIcon, badge: "NOU" },
         { name: "Invită un prieten", href: "/invite", icon: ShareNodesIcon, badge: "NOU" },
@@ -531,6 +533,7 @@ export default function Navbar() {
 
             {/* DESKTOP USER ACTIONS */}
             <div className="hidden lg:flex items-center gap-3">
+              <HapticsToggle variant="icon" />
               {!user ? (
                 <>
                   <Link
@@ -622,6 +625,7 @@ export default function Navbar() {
 
             {/* BUTTON TOGGLE MOBIL */}
             <div className="flex items-center gap-2 lg:hidden">
+              <HapticsToggle variant="icon" />
               {user && (
                 <Link href="/account" aria-label="Contul meu" className="active:scale-90 transition-transform">
                   <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={34} className="ring-2 ring-[#facc15]" />
@@ -935,6 +939,7 @@ export default function Navbar() {
 
           {/* Footer Meniu Mobil */}
           <div className="p-4 border-t border-zinc-200/80 bg-white/60 shrink-0">
+            <HapticsToggle variant="compact" className="w-full justify-center mb-3" />
             {!user ? (
               <div className="grid grid-cols-2 gap-2">
                 <Link

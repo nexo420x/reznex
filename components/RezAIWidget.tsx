@@ -19,6 +19,7 @@ import {
   UserPlus,
   RefreshCw,
 } from "lucide-react";
+import { triggerHaptic } from "@/lib/audio-haptics";
 
 interface Message {
   role: "user" | "assistant";
@@ -46,6 +47,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(code);
+    triggerHaptic("click");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -247,6 +249,7 @@ export default function RezAIWidget() {
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
+    triggerHaptic("send");
 
     const userMsg = input.trim();
     setInput("");

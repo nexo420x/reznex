@@ -14,6 +14,7 @@ import {
   CircuitBoard,
   Ban,
 } from "lucide-react";
+import HapticsToggle from "./HapticsToggle";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
 const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";

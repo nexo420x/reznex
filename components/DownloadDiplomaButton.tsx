@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Download, Loader2, Sparkles, CheckCircle } from "lucide-react";
 import confetti from "canvas-confetti";
+import { triggerHaptic } from "@/lib/audio-haptics";
 
 interface DownloadDiplomaButtonProps {
   userName: string;
@@ -27,6 +28,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
 
     setIsGenerating(true);
     triggerConfetti();
+    triggerHaptic("success");
 
     try {
       // Import dinamic exact ca în modulul de portofoliu

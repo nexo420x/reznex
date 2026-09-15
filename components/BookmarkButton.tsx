@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Star, Bookmark } from "lucide-react";
 import { useFavorites, FavoriteItem } from "@/context/FavoritesContext";
 import { useToast } from "@/context/ToastContext";
+import { triggerHaptic } from "@/lib/audio-haptics";
 
 type BookmarkButtonProps = {
   item: FavoriteItem;
@@ -36,11 +37,13 @@ export default function BookmarkButton({
       const added = await toggleFavorite(item);
 
       if (added) {
+        triggerHaptic("vote");
         toast.success(
           "Adăugat la Favorite!",
           `„${item.title}” a fost salvată în profilul tău.`
         );
       } else {
+        triggerHaptic("click");
         toast.info(
           "Eliminat din Favorite",
           `„${item.title}” a fost ștearsă din lista ta.`

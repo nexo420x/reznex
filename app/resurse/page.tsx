@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import Link from "next/link";
 import Image from "next/image";
 import { 
   Zap, 
@@ -19,7 +20,9 @@ import {
   Cpu,
   Sparkles,
   ShieldCheck,
-  Check
+  Check,
+  Box,
+  ArrowRight
 } from "lucide-react";
 
 // ─── Variante Animații ──────────────────────────────────────────────────────
@@ -403,7 +406,7 @@ export default function ResourcesPage() {
           >
             {/* BADGES PLUTITOARE */}
             <ScatteredGlassBadge variant="yellow" className="-top-6 -left-2 sm:-left-6" rotateDeg={-5} delay={0.15} floatDuration={4.8}>
-              <Zap size={15} /> Fără BS. Doar Practică.
+              <Zap size={15} /> Doar Practică.
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="black" className="-top-6 -right-2 sm:-right-6" rotateDeg={5} delay={0.3} floatDuration={5.2}>
@@ -437,6 +440,74 @@ export default function ResourcesPage() {
               <p className="max-w-xl mx-auto text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed tracking-tight">
                 Elimină matematica repetitivă din proiectele tale de electronică și hardware. Rezultate instant direct pe bancul de lucru.
               </p>
+            </div>
+          </motion.div>
+
+          {/* FEATURED BANNER - REZNEX VAULT (RESURSE GATA FĂCUTE) */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={premiumScrollReveal}
+            className="relative max-w-6xl mx-auto mt-10 mb-14"
+          >
+            <div className="relative rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-400/20 via-orange-400/10 to-amber-300/20 p-8 sm:p-10 backdrop-blur-2xl shadow-[0_15px_40px_rgba(250,204,21,0.15)] overflow-hidden">
+              {/* Ambient Glow Effects */}
+              <div className="absolute -top-10 -right-10 w-72 h-72 bg-amber-400/30 blur-[100px] rounded-full pointer-events-none" />
+              <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-orange-400/20 blur-[100px] rounded-full pointer-events-none" />
+
+              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div className="space-y-4 text-center md:text-left max-w-2xl">
+                  {/* Floating Pills */}
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    <span className="px-3.5 py-1 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+                      <Sparkles size={13} className="text-[#facc15]" />
+                      <span>NOU ÎN REZNEX</span>
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-amber-400/30 border border-amber-400/60 text-amber-950 text-[11px] font-extrabold uppercase tracking-wider">
+                      23 RESURSE GATA FĂCUTE
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-white/90 border border-zinc-200/90 text-zinc-900 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                      Modele 3D &amp; Cod ESP32
+                    </span>
+                  </div>
+
+                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 leading-tight">
+                    Reznex Vault —{" "}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
+                      Resurse Hardware Gata Făcute
+                    </span>
+                  </h2>
+
+                  <p className="text-xs sm:text-sm text-zinc-700 font-semibold leading-relaxed">
+                    Ai nevoie de cod C++ testat pentru ESP32/Arduino, configurații ESPHome YAML sau carcase 3D imprimabile (`.STL` &amp; OpenSCAD) pentru proiectele tale? Descarcă totul gratuit cu 1-click.
+                  </p>
+
+                  {/* Listă Puncte Cheie */}
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-xs font-black text-zinc-900 pt-1">
+                    <span className="flex items-center gap-1.5">
+                      <Check size={14} className="text-amber-600 stroke-[3]" />
+                      <span>15 Schițe Cod (C++, Python, YAML)</span>
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Check size={14} className="text-amber-600 stroke-[3]" />
+                      <span>8 Modele 3D Carcase Vizualizabile 3D</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Button Action */}
+                <div className="shrink-0 w-full md:w-auto text-center">
+                  <Link
+                    href="/vault"
+                    className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_30px_rgba(250,204,21,0.4)] hover:scale-105 active:scale-95 border border-[#eab308] group"
+                  >
+                    <Box size={18} className="stroke-[2.3]" />
+                    <span>Explorează Reznex Vault</span>
+                    <ArrowRight size={16} className="stroke-[3] transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </motion.div>
 
