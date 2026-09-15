@@ -221,7 +221,7 @@ const RESURSE_CATEGORY: NavCategory = {
     {
       title: "Portofoliu & Instrumente",
       links: [
-        { name: "Reznex Vault 📦", href: "/vault", icon: PortfolioGenerateIcon, badge: "23 RESURSE" },
+        { name: "Reznex Vault", href: "/vault", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Verificare Portofoliu", href: "/verify", icon: PortfolioVerifyIcon, badge: "NOU" },
         { name: "Invită un prieten", href: "/invite", icon: ShareNodesIcon, badge: "NOU" },
