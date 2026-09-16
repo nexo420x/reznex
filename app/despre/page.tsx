@@ -251,7 +251,7 @@ export default function AboutPage() {
                 <Calendar size={13} className="text-amber-500" /> 16 Ani
               </span>
               <a
-                href="https://www.linkedin.com/in/petru-h%C3%A2rjab%C4%83-319a05393/"
+                href="https://www.linkedin.com/in/petru-h/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0a66c2] text-white text-xs font-extrabold shadow-sm hover:opacity-90 transition-opacity"
