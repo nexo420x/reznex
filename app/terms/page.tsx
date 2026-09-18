@@ -40,6 +40,26 @@ import {
   GraduationCap
 } from "lucide-react";
 
+
+function StrategicAntennaShieldIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
+      <path d="M9 18l3-3 3 3" />
+    </svg>
+  );
+}
+
 export default function TermsPage() {
   const dataActualizare = "14 septembrie 2026";
 
@@ -776,11 +796,60 @@ export default function TermsPage() {
     </li>
   </ul>
 </section>
-          {/* CAPITOLUL 22 */}
+
+
+          {/* CAPITOLUL 22 - NOU: ANTENE, FOTOGRAFIA DE TEREN ȘI OBIECTIVE STRATEGIC/MILITARE */}
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+              <StrategicAntennaShieldIcon className="h-4 w-4 text-red-700 shrink-0" />
+              <span>
+                22. Fotografia de Teren, Antenele Radio și Interdicția Fotografierii Obiectivelor Strategice sau Militare
+              </span>
+            </h2>
+
+            <p>
+              Secțiunea dedicată antenelor și infrastructurilor radio din cadrul platformei Reznex are un scop strict tehnic, didactic și educativ, adresat exclusiv comunității de radioamatori și pasionaților de inginerie RF.
+            </p>
+
+            <div className="bg-red-50/80 border border-red-200/80 rounded-xl p-4 font-mono text-xs text-red-950 space-y-3 shadow-xs">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                [INTERDICȚIE STRICTĂ PRIVIND OBIECTIVELE MILITARE ȘI STRATEGICE]:
+              </span>
+              <p className="font-extrabold uppercase">
+                REZNEX INTERZICE CU DESĂVÂRȘIRE FOTOGRAFIEREA, FILMAREA, HARTA RASTER SAU PUBLICAREA PE PLATFORMĂ A ORICĂROR MATERIALE REPREZENTÂND ANTENE, TURNURI RF, STAȚII DE RADIONAVIGAȚIE SAU ECHIPAMENTE AFLATE ÎN CADRUL SAU ÎN STRUCTURA BAZELOR MILITARE, UNITĂȚILOR DE APĂRARE SAU OBIECTIVELOR STRATEGICE ALE STATULUI.
+              </p>
+              <p className="text-[11px] font-semibold text-red-900">
+                Reznex nu susține, nu încurajează și dezavuează ferm orice încercare de culegere nedestinată de date vizuale sau geospațiale aferente infrastructurilor de siguranță națională.
+              </p>
+            </div>
+
+            <p>
+              Utilizatorii care încarcă fotografii, coordonate sau specificații privind antene radio își asumă integral responsabilitatea legală, cu respectarea strictă a următoarelor dispoziții:
+            </p>
+
+            <ul className="list-disc pl-5 space-y-2 text-xs text-gray-700">
+              <li>
+                <strong>Cadrul Legal Aplicabil în România:</strong> Utilizatorul este direct răspunzător de respectarea prevederilor <strong>Legii nr. 182/2002</strong> privind protecția informațiilor clasificate, ale <strong>Legii nr. 45/2023</strong> privind apărarea națională, ale <strong>Legii nr. 59/2006</strong> privind securitatea infrastructurilor critice, precum și ale <strong>Art. 403 din Codul Penal</strong> (Informații secrete de stat) și <strong>Art. 136 din Legea nr. 297/2018</strong> (Codul Aerian), referitoare la interdicția fotografierii infrastructurilor aeronautice sau de apărare fără autorizație prealabilă.
+              </li>
+              <li>
+                <strong>Exclusivitatea Spațiului Public și Civil:</strong> Sunt permise doar imaginile și datele referitoare la echipamente radio cu caracter strict civil: stații portabile SOTA/POTA, antene directive Yagi/Dipol de construcție proprie, sisteme comerciale de radioamatori (ex. QO-100) sau turnuri de telecomunicații civile accesibile publicului larg fără restricții de securitate.
+              </li>
+              <li>
+                <strong>Eliminarea Imediată și Raportarea la Autorități:</strong> Reznex își rezervă dreptul de a șterge direct, fără preaviz, orice postare ce conține cadre vizuale din interiorul sau proximitatea zonelor de protecție militară (marcate conform legii cu indicatoare de interdicție) și de a transmite datele de identificare ale utilizatorului organelor de urmărire penală sau instituțiilor de siguranță națională, la solicitarea oficială a acestora.
+              </li>
+              <li>
+                <strong>Exonerarea Totală a Platformei (UGC):</strong> Conținutul media este generat în întregime de utilizatori (User Generated Content). Administratorul Reznex nu efectuează inspecții fizice în teren pentru veridicitatea zonelor și nu poate fi tras la răspundere juridică, civilă sau penală pentru faptele ilicite ale utilizatorilor care încalcă regimul zonelor militare sau de siguranță publică.
+              </li>
+            </ul>
+          </section>
+
+
+          {/* CAPITOLUL 23 */}
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>22. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>23. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
             </h2>
             <p>
               Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.

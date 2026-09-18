@@ -16,6 +16,22 @@ export function ResistorIcon({ className = "w-4 h-4", size }: IconProps) {
   );
 }
 
+export function AntennaTowerIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 2v20" />
+      <path d="M7 22l5-16 5 16" />
+      <path d="M9 14h6" />
+      <path d="M10 10h4" />
+      <path d="M11 6h2" />
+      <path d="M5 6c.5-1.5 2-2.5 3.5-2.5" />
+      <path d="M19 6c-.5-1.5-2-2.5-3.5-2.5" />
+      <path d="M3 9c1-2.5 3.5-4 6.5-4" />
+      <path d="M21 9c-1-2.5-3.5-4-6.5-4" />
+    </svg>
+  );
+}
+
 export function CapacitorIcon({ className = "w-4 h-4", size }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} style={{ width: size, height: size }}>
@@ -459,6 +475,42 @@ export function FortificationGhidLessonIcon({ className = "w-4 h-4", size }: Ico
       <circle cx="12" cy="10" r="2" />
       <path d="M12 12v4" />
       <path d="M10 14h4" />
+    </svg>
+  );
+}
+
+// 40. DISCLAIMER: Interzis Obiective Strategice / Militare (Cameră Foto Tăiată & Scut)
+export function StrategicDefenseProhibitedIcon({ className = "w-5 h-5", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M14.5 4h-5L8 7H5a2 2 0 00-2 2v8a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3l-1.5-3z" />
+      <line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+// 41. DISCLAIMER: Antene Civile Permise (Turn RF & Bifa Verificat)
+export function CivilianRadioAllowedIcon({ className = "w-5 h-5", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M12 2v14" />
+      <path d="M7 16l5-12 5 12" />
+      <path d="M8 12h8" />
+      <path d="M9 8h6" />
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+      <path d="M22 4L12 14.01l-3-3" />
+    </svg>
+  );
+}
+
+// 42. DISCLAIMER: Termeni & Legislație (Document & Scut Juridic)
+export function LegalTermsShieldIcon({ className = "w-5 h-5", size }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ width: size, height: size }}>
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <path d="M12 18s4-2 4-5v-3.5L12 8l-4 1.5V13c0 3 4 5 4 5z" />
     </svg>
   );
 }

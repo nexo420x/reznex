@@ -22,6 +22,8 @@ import {
   Wifi,
   Sparkles,
   Layers,
+  PlusCircle,
+  Antenna,
 } from "lucide-react";
 
 // --- ANIMATION VARIANTS FOR GRID & CARDS ---
@@ -198,7 +200,7 @@ export default function RadioHubPage() {
             {/* Top Specular Line */}
             <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
 
-            {/* REZNEX LOGO: ROTIRE CONTINUĂ INFINITĂ + ÎNCADRARE PE MOBIL & DESKTOP */}
+            {/* REZNEX LOGO: ROTIRE CONTINUĂ INFINITĂ */}
             <div className="absolute inset-y-0 right-0 left-0 sm:left-auto sm:right-6 lg:right-10 flex items-center justify-center sm:justify-end pointer-events-none select-none z-0 overflow-hidden">
               <motion.div
                 animate={{ rotate: 360 }}
@@ -296,6 +298,62 @@ export default function RadioHubPage() {
               <span>Hardware & DSP</span>
             </div>
           </div>
+
+          {/* ─── SECȚIUNE NOUĂ DEDICATĂ: CATALOGUL & PUBLICAREA DE ECHIPAMENTE RADIO ─── */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.6, type: "spring", stiffness: 160 }}
+            className="relative rounded-[2rem] sm:rounded-[2.5rem] border border-amber-300/60 bg-gradient-to-br from-amber-500/10 via-white/80 to-lime-400/10 p-6 sm:p-10 backdrop-blur-3xl shadow-[0_15px_40px_rgba(200,240,68,0.12)] overflow-hidden"
+          >
+            {/* Ambient Glow Internal */}
+            <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#c8f044]/30 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent opacity-100" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+              <div className="space-y-4 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 text-[10px] sm:text-xs font-black uppercase tracking-widest">
+                  <Antenna size={14} className="text-amber-600" />
+                  <span>Comunitatea RF Reznex</span>
+                </div>
+
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
+                  Sectiune dedicată{" "}
+                  <span className="bg-gradient-to-r from-amber-700 via-zinc-900 to-emerald-700 bg-clip-text text-transparent">
+                    Echipamentelor & Antenelor Radio
+                  </span>
+                </h2>
+
+                <p className="text-zinc-700 text-xs sm:text-sm font-medium leading-relaxed">
+                  Descoperă configurațiile din teren folosite de radioamatori din România sau publică-ți propriile antene, stații fixe/portabile și proiecte RF. Împărtășește performanțele, frecvențele de lucru și fotografiile echipamentului tău cu întreaga comunitate!
+                </p>
+              </div>
+
+              {/* ACTIUNI BUTOANE */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+                <Link
+                  href="/antene"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5de38] text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-[0_6px_25px_rgba(200,240,68,0.45)] hover:shadow-[0_8px_30px_rgba(200,240,68,0.6)] transition-all duration-200 active:scale-95 group"
+                >
+                  <Antenna size={18} className="text-zinc-950" />
+                  <span>Explorează Echipamentele</span>
+                  <ArrowRight
+                    size={16}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
+                </Link>
+
+                <Link
+                  href="/antene"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-full bg-white hover:bg-zinc-100 border border-zinc-300/80 text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 active:scale-95"
+                >
+                  <PlusCircle size={16} className="text-amber-600" />
+                  <span>Publică Echipamentul Tău</span>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
 
           {/* MAIN CONTAINER FOR CARDS & FLOATING BADGES */}
           <div className="relative">
