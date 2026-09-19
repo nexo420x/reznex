@@ -1,0 +1,135 @@
+"use client";
+
+import React, { useEffect, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, Radio, Cpu, Lightbulb, ArrowRight, ShieldCheck } from "lucide-react";
+import confetti from "canvas-confetti";
+import { triggerHaptic } from "@/lib/audio-haptics";
+
+function ConfirmContent() {
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email");
+  const status = searchParams.get("status");
+
+  useEffect(() => {
+    if (status !== "error") {
+      triggerHaptic("success");
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ["#facc15", "#eab308", "#10b981", "#000000"],
+      });
+    }
+  }, [status]);
+
+  if (status === "error") {
+    return (
+      <div className="max-w-xl mx-auto p-8 bg-white rounded-3xl border border-rose-200 shadow-xl text-center space-y-6 my-12">
+        <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto">
+          <ShieldCheck size={32} />
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            Link-ul de Confirmare a Expirat sau este Invalid
+          </h1>
+          <p className="text-sm font-medium text-slate-600">
+            Abonarea nu a putut fi confirmată cu acest token. Te rugăm să introduci din nou adresa de e-mail în footer.
+          </p>
+        </div>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-[#facc15] font-black text-xs transition-all hover:bg-black shadow-md"
+        >
+          <span>Înapoi la Pagina Principală</span>
+          <ArrowRight size={14} />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto my-12 p-6 sm:p-10 bg-white rounded-3xl border border-slate-200/90 shadow-2xl space-y-8 relative overflow-hidden">
+      {/* Glow Ambient Subtle */}
+      <div className="absolute top-0 right-0 w-72 h-72 bg-amber-200/40 blur-[90px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-72 h-72 bg-emerald-200/40 blur-[90px] rounded-full pointer-events-none" />
+
+      <div className="relative z-10 text-center space-y-4">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-900 font-black text-xs uppercase tracking-wider">
+          <CheckCircle2 size={16} className="text-emerald-600" />
+          <span>ABONARE CONFIRMATĂ CU SUCCES! 🎉</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          Bine ai venit în Reznex Newsletter!
+        </h1>
+
+        <p className="text-sm sm:text-base font-medium text-slate-600 max-w-lg mx-auto leading-relaxed">
+          {email ? (
+            <>
+              Adresa <span className="font-extrabold text-slate-900 bg-amber-100 px-2 py-0.5 rounded-lg">{email}</span> a fost verificată cu succes. De acum ești conectat la comunitatea noastră!
+            </>
+          ) : (
+            "Adresa ta de e-mail a fost verificată cu succes. De acum vei primi o dată la 4 zile cele mai interesante noutăți din tehnologie, ghiduri RF & proiecte hardware!"
+          )}
+        </p>
+      </div>
+
+      {/* SECTIUNE RAPIDA CE SA EXPLOREZI */}
+      <div className="relative z-10 space-y-3">
+        <p className="text-xs font-black uppercase tracking-wider text-slate-600 text-center">
+          ⚡ Descoperă Resursele Reznex:
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Link
+            href="/radio/calculator-antene"
+            className="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/60 border border-slate-200 hover:border-amber-300 transition-all text-center space-y-1.5 group"
+          >
+            <Radio className="w-6 h-6 text-amber-500 mx-auto group-hover:scale-110 transition-transform" />
+            <div className="text-xs font-black text-slate-900">Calculatoare Antene</div>
+            <div className="text-[10px] text-slate-600 font-medium">SWR, Dipol, Yagi &amp; RF</div>
+          </Link>
+
+          <Link
+            href="/radio/proiecte-esp32"
+            className="p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-300 transition-all text-center space-y-1.5 group"
+          >
+            <Cpu className="w-6 h-6 text-emerald-500 mx-auto group-hover:scale-110 transition-transform" />
+            <div className="text-xs font-black text-slate-900">Proiecte ESP32</div>
+            <div className="text-[10px] text-slate-600 font-medium">Microcontrollere &amp; IoT</div>
+          </Link>
+
+          <Link
+            href="/sugestii"
+            className="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 transition-all text-center space-y-1.5 group"
+          >
+            <Lightbulb className="w-6 h-6 text-blue-500 mx-auto group-hover:scale-110 transition-transform" />
+            <div className="text-xs font-black text-slate-900">Trimite O Sugestie</div>
+            <div className="text-[10px] text-slate-600 font-medium">Propune o idee pe site</div>
+          </Link>
+        </div>
+      </div>
+
+      {/* BUTON ACCES ACASA */}
+      <div className="relative z-10 text-center pt-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-slate-900 hover:bg-black text-[#facc15] font-black text-xs transition-all shadow-lg hover:shadow-xl cursor-pointer"
+        >
+          <span>Mersi, Du-mă pe Pagina Principală →</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function NewsletterConfirmPage() {
+  return (
+    <Suspense fallback={<div className="p-12 text-center text-xs font-bold text-slate-500">Se încarcă...</div>}>
+      <ConfirmContent />
+    </Suspense>
+  );
+}
+

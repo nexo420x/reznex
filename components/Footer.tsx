@@ -15,6 +15,7 @@ import {
   Ban,
 } from "lucide-react";
 import HapticsToggle from "./HapticsToggle";
+import NewsletterWidget from "./NewsletterWidget";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
 const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";
@@ -149,6 +150,9 @@ export default function Footer({
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[350px] bg-gradient-to-b from-amber-400/15 via-orange-400/5 to-transparent blur-[140px] rounded-full pointer-events-none -z-10" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* WIDGET NEWSLETTER REZNEX */}
+        <NewsletterWidget className="mb-12" />
+
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 mb-16">
           <div className="lg:col-span-4 flex flex-col justify-between">
             <div className="space-y-4">
