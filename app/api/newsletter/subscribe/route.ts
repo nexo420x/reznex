@@ -4,6 +4,29 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const email = searchParams.get("email");
+
+  if (!email || !email.includes("@")) {
+    return NextResponse.json({ isSubscribed: false });
+  }
+
+  try {
+    const cleanEmail = email.trim().toLowerCase();
+    const { data: subscriber } = await supabaseAdmin
+      .from("newsletter_subscribers")
+      .select("id, is_confirmed")
+      .eq("email", cleanEmail)
+      .is("unsubscribed_at", null)
+      .maybeSingle();
+
+    return NextResponse.json({ isSubscribed: !!(subscriber && subscriber.is_confirmed) });
+  } catch (err) {
+    return NextResponse.json({ isSubscribed: false });
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const { email } = await req.json();
@@ -30,7 +53,7 @@ export async function POST(req: Request) {
     const token = crypto.randomUUID();
     const baseUrl = process.env.NEXTAUTH_URL || "https://www.reznex.ro";
 
-    // 1. Verifică / Inserează în Supabase utilizând clientul Admin (service_role)
+    // 1. Verifică în Supabase utilizând clientul Admin (service_role)
     const { data: existingSubscriber, error: selectError } = await supabaseAdmin
       .from("newsletter_subscribers")
       .select("id, is_confirmed")
@@ -43,7 +66,7 @@ export async function POST(req: Request) {
 
     if (existingSubscriber && existingSubscriber.is_confirmed) {
       return NextResponse.json(
-        { success: true, message: "Ești deja abonat la newsletter-ul Reznex!" },
+        { success: true, isAlreadySubscribed: true, message: "Ești deja abonat la newsletter-ul Reznex!" },
         { status: 200 }
       );
     }

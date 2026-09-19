@@ -1,16 +1,38 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Mail, Send, CheckCircle2, Sparkles, ShieldCheck, AlertCircle } from "lucide-react";
+import { Mail, Send, CheckCircle2, Sparkles, ShieldCheck, AlertCircle, UserCheck, Check } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useAuth } from "@/context/AuthContext";
 
 export default function NewsletterWidget({ className = "" }: { className?: string }) {
+  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isAlreadySubscribed, setIsAlreadySubscribed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Autocompletare premium & verificare automată dacă e deja abonat
+  useEffect(() => {
+    if (user?.email) {
+      if (!email) {
+        setEmail(user.email);
+      }
+
+      // Verificare proactivă în baza de date
+      fetch(`/api/newsletter/subscribe?email=${encodeURIComponent(user.email)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.isSubscribed) {
+            setIsAlreadySubscribed(true);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,13 +56,17 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
 
       if (res.ok && data.success) {
         triggerHaptic("success");
-        setIsSuccess(true);
-        confetti({
-          particleCount: 60,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: ["#facc15", "#eab308", "#10b981", "#000000"],
-        });
+        if (data.isAlreadySubscribed || (data.message && data.message.includes("deja abonat"))) {
+          setIsAlreadySubscribed(true);
+        } else {
+          setIsSuccess(true);
+          confetti({
+            particleCount: 60,
+            spread: 60,
+            origin: { y: 0.8 },
+            colors: ["#facc15", "#eab308", "#10b981", "#000000"],
+          });
+        }
       } else {
         setErrorMsg(data.error || "A apărut o eroare la abonare.");
       }
@@ -72,7 +98,29 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
           </p>
         </div>
 
-        {isSuccess ? (
+        {/* STARE 1: EJA ABONAT CONFIRMAT */}
+        {isAlreadySubscribed ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-300 space-y-2 text-xs font-bold"
+          >
+            <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm">
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-amber-400" />
+              <span>Ești deja abonat la Reznex Newsletter! 🎉</span>
+            </div>
+            <p className="text-zinc-300 font-medium leading-relaxed">
+              Adresa <span className="text-amber-300 font-extrabold">{email || user?.email}</span> este activă în baza noastră de date. Vei primi toate edițiile viitoare direct în inbox!
+            </p>
+            <button
+              onClick={() => setIsAlreadySubscribed(false)}
+              className="text-[11px] text-zinc-400 hover:text-white underline transition-colors cursor-pointer pt-1 block"
+            >
+              Vrei să abonezi o altă adresă de e-mail?
+            </button>
+          </motion.div>
+        ) : isSuccess ? (
+          /* STARE 2: TRIMIS EMAIL DE CONFIRMARE */
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -87,7 +135,18 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
             </p>
           </motion.div>
         ) : (
+          /* STARE 3: FORMULAR ABONARE */
           <form onSubmit={handleSubmit} className="space-y-3">
+            {/* INSIGNĂ UTILIZATOR AUTENTIFICAT */}
+            {user?.email && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
+                <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>
+                  Completat automat din contul tău: <strong className="text-white">{user.email}</strong>
+                </span>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
                 <input
@@ -96,7 +155,9 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nume@domeniu.ro"
-                  className="w-full bg-zinc-900/90 border border-zinc-700/80 rounded-2xl px-4 py-3 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                  className={`w-full bg-zinc-900/90 border rounded-2xl px-4 py-3 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all ${
+                    user?.email ? "border-amber-400/50 bg-amber-950/10" : "border-zinc-700/80"
+                  }`}
                 />
                 <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
               </div>
@@ -119,12 +180,12 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
             )}
 
             <div className="flex items-center gap-4 text-[11px] font-semibold text-zinc-400 pt-1">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                0% Spam (Double Opt-In)
+                0% Spam
               </span>
               <span>•</span>
-              <span>Deabonare în 1-click oricând</span>
+              <span>1-Click Dezabonare Orice Moment</span>
             </div>
           </form>
         )}
@@ -132,4 +193,3 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
     </div>
   );
 }
-
