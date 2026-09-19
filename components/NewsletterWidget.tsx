@@ -3,9 +3,36 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Mail, Send, CheckCircle2, Sparkles, ShieldCheck, AlertCircle, UserCheck, Check } from "lucide-react";
+import { Mail, Send, CheckCircle2, AlertCircle, UserCheck } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useAuth } from "@/context/AuthContext";
+
+// ICONIȚE SVG CUSTOM PREMIUM CREATE PENTRU REZNEX
+function CustomSparkleIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor" fillOpacity="0.25" />
+    </svg>
+  );
+}
+
+function VerifiedShieldIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.8 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fillOpacity="0.15" />
+      <path d="m9 12 2 2 4-4" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+function MailBadgeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect width="20" height="16" x="2" y="4" rx="4" fill="currentColor" fillOpacity="0.1" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
 
 export default function NewsletterWidget({ className = "" }: { className?: string }) {
   const { user } = useAuth();
@@ -22,7 +49,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
         setEmail(user.email);
       }
 
-      // Verificare proactivă în baza de date
+      // Verificare proactivă în baza de date Supabase
       fetch(`/api/newsletter/subscribe?email=${encodeURIComponent(user.email)}`)
         .then((res) => res.json())
         .then((data) => {
@@ -61,8 +88,8 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
         } else {
           setIsSuccess(true);
           confetti({
-            particleCount: 60,
-            spread: 60,
+            particleCount: 65,
+            spread: 65,
             origin: { y: 0.8 },
             colors: ["#facc15", "#eab308", "#10b981", "#000000"],
           });
@@ -79,13 +106,14 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
 
   return (
     <div className={`p-6 sm:p-8 rounded-3xl bg-zinc-950 text-white border border-zinc-800/90 shadow-2xl relative overflow-hidden ${className}`}>
-      {/* Background Subtle Glow */}
+      {/* Background Subtle Glows */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 blur-[90px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-400/5 blur-[90px] rounded-full pointer-events-none" />
 
       <div className="relative z-10 max-w-xl space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-[#facc15] font-black text-[10px] uppercase tracking-wider">
-          <Sparkles className="w-3 h-3 text-amber-400" />
+        {/* INSIGNĂ HEADER CU SVG CUSTOM */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[#facc15] font-black text-[10px] uppercase tracking-wider">
+          <CustomSparkleIcon className="w-3.5 h-3.5 text-amber-400" />
           <span>REZNEX NEWSLETTER</span>
         </div>
 
@@ -137,7 +165,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
         ) : (
           /* STARE 3: FORMULAR ABONARE */
           <form onSubmit={handleSubmit} className="space-y-3">
-            {/* INSIGNĂ UTILIZATOR AUTENTIFICAT */}
+            {/* INSIGNĂ UTILIZATOR AUTENTIFICAT / AUTOCOMPLETARE PREMIUM */}
             {user?.email && (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
                 <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -159,7 +187,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                     user?.email ? "border-amber-400/50 bg-amber-950/10" : "border-zinc-700/80"
                   }`}
                 />
-                <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
+                <MailBadgeIcon className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
               </div>
 
               <button
@@ -181,7 +209,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
 
             <div className="flex items-center gap-4 text-[11px] font-semibold text-zinc-400 pt-1">
               <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <VerifiedShieldIcon className="w-4 h-4 text-emerald-400" />
                 0% Spam
               </span>
               <span>•</span>

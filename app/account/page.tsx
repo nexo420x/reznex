@@ -7,6 +7,7 @@ import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
+import NewsletterWidget from "@/components/NewsletterWidget";
 import { useFavorites } from "@/context/FavoritesContext";
 import {
   User,
@@ -1047,6 +1048,14 @@ export default function AccountPage() {
                     projects={projects}
                   />
                 </div>
+              </div>
+
+              {/* SECTION NEWSLETTER REZNEX */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider px-1">
+                  Abonare Newsletter &amp; Notificări Tehnice
+                </h3>
+                <NewsletterWidget className="w-full" />
               </div>
 
               {/* FORMULAR 2: SCHIMBARE PAROLĂ CU STRENGTH METER */}
