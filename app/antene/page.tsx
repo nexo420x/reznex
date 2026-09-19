@@ -1082,7 +1082,7 @@ export default function AntennasPage() {
                     >
                       <option value="Yagi Directivă">Yagi Directivă</option>
                       <option value="Dipol Filar">Dipol Filar</option>
-                      <option value="Verticală / Piatra">Verticală / Piatra</option>
+                      <option value="Verticală / Piatra">Verticală / Ground Plane</option>
                       <option value="Parabolică Satelit">Parabolică Satelit</option>
                       <option value="Magnetic Loop">Magnetic Loop</option>
                       <option value="Stație Fixă Pilon">Stație Fixă Pilon</option>
