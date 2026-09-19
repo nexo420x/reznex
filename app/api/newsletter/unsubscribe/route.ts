@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -7,18 +7,18 @@ export async function GET(req: Request) {
   const baseUrl = process.env.NEXTAUTH_URL || "https://www.reznex.ro";
 
   if (!token) {
-    return NextResponse.redirect(`${baseUrl}/?newsletter_error=missing_token`);
+    return NextResponse.redirect(`${baseUrl}/newsletter/unsubscribe?status=error`);
   }
 
   try {
-    const { data: subscriber } = await supabase
+    const { data: subscriber } = await supabaseAdmin
       .from("newsletter_subscribers")
       .select("id")
       .eq("token", token)
       .maybeSingle();
 
     if (subscriber) {
-      await supabase
+      await supabaseAdmin
         .from("newsletter_subscribers")
         .update({
           is_confirmed: false,
@@ -27,10 +27,9 @@ export async function GET(req: Request) {
         .eq("id", subscriber.id);
     }
 
-    return NextResponse.redirect(`${baseUrl}/?newsletter=unsubscribed`);
+    return NextResponse.redirect(`${baseUrl}/newsletter/unsubscribe?status=success`);
   } catch (err) {
     console.error("Unsubscribe error:", err);
-    return NextResponse.redirect(`${baseUrl}/?newsletter_error=server_error`);
+    return NextResponse.redirect(`${baseUrl}/newsletter/unsubscribe?status=error`);
   }
 }
-

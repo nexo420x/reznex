@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Send,
   Sparkles,
@@ -19,6 +19,11 @@ import {
   Globe,
   Users,
   ShieldCheck,
+  Power,
+  PauseCircle,
+  PlayCircle,
+  Code,
+  FileText,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 
@@ -40,12 +45,75 @@ export default function AdminNewsletterPage() {
   const [featuredTitle, setFeaturedTitle] = useState("Calculator Antene & Sisteme RF");
   const [featuredUrl, setFeaturedUrl] = useState("https://www.reznex.ro/radio/calculator-antene");
 
+  // Mode editor: Text Curat vs HTML Custom
+  const [useCustomHtml, setUseCustomHtml] = useState(false);
+  const [customHtml, setCustomHtml] = useState("");
+
   const [activeTab, setActiveTab] = useState<"compose" | "schedule">("compose");
   const [previewTab, setPreviewTab] = useState<"desktop" | "mobile">("desktop");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Stare Pausă / Oprit (Master Emergency Switch)
+  const [isPaused, setIsPaused] = useState(false);
+  const [isLoadingStatus, setIsLoadingStatus] = useState(true);
+
+  // Incarcare initiala stare pauza din server Supabase
+  useEffect(() => {
+    fetch("/api/newsletter/status")
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data.isPaused === "boolean") {
+          setIsPaused(data.isPaused);
+        }
+      })
+      .catch((err) => console.error("Eroare la preluarea stării pauză:", err))
+      .finally(() => setIsLoadingStatus(false));
+  }, []);
+
+  // Schimbare stare Oprit / Activat (Master Toggle)
+  const handleTogglePause = async () => {
+    triggerHaptic("click");
+    const newStatus = !isPaused;
+
+    if (newStatus) {
+      const confirmStop = confirm(
+        "Ești sigur că vrei să OPREȘTI complet newsletter-ul? Niciun e-mail nu va mai fi expediat până când nu îl activezi din nou."
+      );
+      if (!confirmStop) return;
+    }
+
+    setIsLoadingStatus(true);
+    setSuccessMsg(null);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/newsletter/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isPaused: newStatus }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsPaused(newStatus);
+        triggerHaptic("success");
+        setSuccessMsg(
+          newStatus
+            ? "⛔ SISTEM OPRIT COMPLEȚ: Newsletter-ul a fost suspendat. Niciun e-mail nu va mai fi expediat."
+            : "▶ SISTEM REACTIVAT: Newsletter-ul a fost repornit și funcționează normal!"
+        );
+      } else {
+        setErrorMsg("A apărut o eroare la salvarea stării în baza de date.");
+      }
+    } catch (err) {
+      setErrorMsg("Eroare de conexiune la server.");
+    } finally {
+      setIsLoadingStatus(false);
+    }
+  };
 
   // Lista de e-mailuri programate
   const [scheduledList, setScheduledList] = useState<ScheduledEmail[]>([
@@ -73,9 +141,21 @@ export default function AdminNewsletterPage() {
     month: "long",
   });
 
-  // Generare HTML exact 1:1 cu ce primește abonatul (LUMINOS, PREMIUM, LOGO REAL REZNEX)
+  // Generare HTML exact 1:1 cu ce primește abonatul (LUMINOS, PREMIUM, LOGO REAL REZNEX SAU CUSTOM HTML)
   const getExactHtmlPreview = () => {
     const unsubUrl = "https://www.reznex.ro/api/newsletter/unsubscribe?token=sample-preview-token";
+
+    if (useCustomHtml && customHtml.trim().length > 0) {
+      let processed = customHtml.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
+      if (!processed.includes("unsubscribe") && !processed.includes("Deabonează-te")) {
+        processed += `
+          <div style="text-align: center; padding: 24px; font-size: 11px; color: #64748b; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+            <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">Deabonează-te cu 1-click</a></p>
+          </div>
+        `;
+      }
+      return processed;
+    }
 
     return `
 <!DOCTYPE html>
@@ -179,8 +259,23 @@ export default function AdminNewsletterPage() {
   // Trimitere imediată
   const handleSendNow = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!subject.trim() || !title.trim() || !message.trim()) {
-      setErrorMsg("Toate câmpurile principale sunt obligatorii.");
+    if (isPaused) {
+      setErrorMsg("⛔ Sistemul este OPRIT! Re-activează newsletter-ul înainte de a trimite.");
+      return;
+    }
+
+    if (!subject.trim()) {
+      setErrorMsg("Subiectul este obligatoriu.");
+      return;
+    }
+
+    if (!useCustomHtml && (!title.trim() || !message.trim())) {
+      setErrorMsg("Titlul și mesajul sunt obligatorii când nu folosești HTML custom.");
+      return;
+    }
+
+    if (useCustomHtml && !customHtml.trim()) {
+      setErrorMsg("Introdu codul HTML custom sau comută pe editorul standard.");
       return;
     }
 
@@ -201,10 +296,11 @@ export default function AdminNewsletterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subject,
-          title,
-          message,
+          title: useCustomHtml ? subject : title,
+          message: useCustomHtml ? "Conținut custom HTML" : message,
           featuredTitle,
           featuredUrl,
+          customHtml: useCustomHtml ? customHtml : undefined,
           secret: secretKey,
         }),
       });
@@ -241,7 +337,7 @@ export default function AdminNewsletterPage() {
     const newSch: ScheduledEmail = {
       id: `sch-${Date.now()}`,
       subject,
-      title,
+      title: useCustomHtml ? "Design Custom HTML" : title,
       scheduledFor: formattedDate,
       status: "scheduled",
       recipientCount: 124,
@@ -249,7 +345,7 @@ export default function AdminNewsletterPage() {
 
     setScheduledList([newSch, ...scheduledList]);
     setScheduleDate("");
-    setSuccessMsg(`E-mailul "${title}" a fost programat pentru ${formattedDate}!`);
+    setSuccessMsg(`E-mailul "${subject}" a fost programat pentru ${formattedDate}!`);
   };
 
   // Anulare e-mail programat
@@ -273,7 +369,7 @@ export default function AdminNewsletterPage() {
             Gestionare Newsletter &amp; Campanii E-mail
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500">
-            Compune e-mailuri premium, vezi preview-ul live 1:1 și gestionează coada de trimiteri automate.
+            Compune e-mailuri premium, folosește design custom HTML și vezi preview-ul live 1:1.
           </p>
         </div>
 
@@ -311,6 +407,77 @@ export default function AdminNewsletterPage() {
         </div>
       </div>
 
+      {/* BANNER REZISTENT STOP / START (MASTER EMERGENCY SWITCH) */}
+      <div
+        className={`p-6 rounded-3xl border transition-all shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${
+          isPaused
+            ? "bg-rose-50 border-rose-200 text-rose-950"
+            : "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+        }`}
+      >
+        <div className="flex items-start gap-4">
+          <div
+            className={`p-3.5 rounded-2xl shrink-0 ${
+              isPaused
+                ? "bg-rose-600 text-white shadow-lg shadow-rose-600/30"
+                : "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
+            }`}
+          >
+            <Power size={24} className={isPaused ? "animate-pulse" : ""} />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  isPaused ? "bg-rose-600 animate-ping" : "bg-emerald-500 animate-pulse"
+                }`}
+              />
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-700">
+                {isPaused ? "STATUS: SISTEM SUSPENDAT / OPRIT ⛔" : "STATUS: SISTEM ACTIV & OPERAȚIONAL 🟢"}
+              </span>
+            </div>
+
+            <h2 className="text-lg font-black tracking-tight text-slate-900">
+              {isPaused
+                ? "Newsletter-ul este OPRIT complet! Niciun e-mail nu va fi expediat."
+                : "Newsletter-ul funcționează normal. Expedierea e-mailurilor este activă."}
+            </h2>
+
+            <p className="text-xs font-medium text-slate-600 leading-relaxed max-w-2xl">
+              {isPaused
+                ? "Butonul de pauză este ACTIVAT. Toate expedierile manuale, abonările noi și trimiterile automate sunt BLOCATE la nivel de server API până când apeși pe Butonul de Reactivare."
+                : "Apasă pe butonul roșu de mai jos dacă dorești să oprești temporar sau definitiv trimiterea e-mailurilor către abonați."}
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleTogglePause}
+          disabled={isLoadingStatus}
+          className={`px-6 py-3.5 rounded-2xl font-black text-xs transition-all shadow-md flex items-center justify-center gap-2.5 cursor-pointer shrink-0 border ${
+            isPaused
+              ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-emerald-600/20"
+              : "bg-rose-600 hover:bg-rose-700 text-white border-rose-700 shadow-rose-600/20"
+          }`}
+        >
+          {isLoadingStatus ? (
+            <RefreshCw className="animate-spin" size={16} />
+          ) : isPaused ? (
+            <PlayCircle size={18} />
+          ) : (
+            <PauseCircle size={18} />
+          )}
+          <span>
+            {isLoadingStatus
+              ? "Se procesează..."
+              : isPaused
+              ? "▶ RELANSEAZĂ & ACTIVEAZĂ NEWSLETTER-UL"
+              : "⛔ OPREȘTE / SUSPENDĂ TOATE MAILURILE"}
+          </span>
+        </button>
+      </div>
+
       {/* MESAJE NOTIFICARE */}
       {successMsg && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3 text-xs font-bold shadow-sm">
@@ -337,9 +504,36 @@ export default function AdminNewsletterPage() {
                 <Zap size={18} className="text-amber-500" />
                 <span>Editează Conținutul E-mailului</span>
               </h2>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded-full text-slate-600">
-                Text Curat &amp; HTML Auto
-              </span>
+
+              {/* SELECTOR MOD: TEXT CURAT vs CUSTOM HTML */}
+              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("click");
+                    setUseCustomHtml(false);
+                  }}
+                  className={`px-3 py-1 rounded-lg text-[10px] font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                    !useCustomHtml ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                  }`}
+                >
+                  <FileText size={12} />
+                  <span>Editor Standard</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("click");
+                    setUseCustomHtml(true);
+                  }}
+                  className={`px-3 py-1 rounded-lg text-[10px] font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                    useCustomHtml ? "bg-white text-amber-900 shadow-sm" : "text-slate-500"
+                  }`}
+                >
+                  <Code size={12} className="text-amber-600" />
+                  <span>Cod HTML Custom</span>
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSendNow} className="space-y-4">
@@ -353,80 +547,119 @@ export default function AdminNewsletterPage() {
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="ex: Reznex Newsletter #13 — Noutăți ESP32"
+                  placeholder="ex: Reznex Newsletter — Ediție Specială"
                   className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                 />
               </div>
 
-              {/* TITLU HEADER INTERN */}
-              <div className="space-y-1">
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
-                  Titlu Mare Ediție (H1 Header)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="ex: Ghiduri Noi de Antene & Microcontrollere"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
-                />
-              </div>
+              {!useCustomHtml ? (
+                <>
+                  {/* TITLU HEADER INTERN */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                      Titlu Mare Ediție (H1 Header)
+                    </label>
+                    <input
+                      type="text"
+                      required={!useCustomHtml}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="ex: Ghiduri Noi de Antene & Microcontrollere"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                    />
+                  </div>
 
-              {/* MESAJ CORP */}
-              <div className="space-y-1">
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
-                  Mesaj Principal (Format Text/Aparine)
-                </label>
-                <textarea
-                  rows={7}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Scrie mesajul tău aici..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
-                />
-              </div>
+                  {/* MESAJ CORP STANDARD */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                      Mesaj Principal (Format Text)
+                    </label>
+                    <textarea
+                      rows={7}
+                      required={!useCustomHtml}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Scrie mesajul tău aici..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
+                    />
+                  </div>
 
-              {/* RECOMANDARE OPȚIONALĂ (FEATURED ITEM) */}
-              <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-3">
-                <p className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                  <Sparkles size={13} className="text-amber-600" />
-                  <span>Recomandarea Ediției (Opțional)</span>
-                </p>
+                  {/* RECOMANDARE OPȚIONALĂ (FEATURED ITEM) */}
+                  <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <Sparkles size={13} className="text-amber-600" />
+                      <span>Recomandarea Ediției (Opțional)</span>
+                    </p>
 
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        value={featuredTitle}
+                        onChange={(e) => setFeaturedTitle(e.target.value)}
+                        placeholder="Titlu resursă recomandată (ex: Calculator Antene)"
+                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      />
+
+                      <input
+                        type="url"
+                        value={featuredUrl}
+                        onChange={(e) => setFeaturedUrl(e.target.value)}
+                        placeholder="URL resursă (ex: https://www.reznex.ro/...)"
+                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                /* MOD EDITOR HTML CUSTOM */
                 <div className="space-y-2">
-                  <input
-                    type="text"
-                    value={featuredTitle}
-                    onChange={(e) => setFeaturedTitle(e.target.value)}
-                    placeholder="Titlu resursă recomandată (ex: Calculator Antene)"
-                    className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                  <div className="flex items-center justify-between">
+                    <label className="block text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <Code size={14} className="text-amber-600" />
+                      <span>Cod HTML Custom (Design Complet Personalizat)</span>
+                    </label>
+                    <span className="text-[10px] font-bold text-slate-600">
+                      Variabilă link dezabonare: <code className="bg-slate-100 text-slate-800 px-1 py-0.5 rounded font-mono">{"{{UNSUBSCRIBE_URL}}"}</code>
+                    </span>
+                  </div>
+
+                  <textarea
+                    rows={12}
+                    value={customHtml}
+                    onChange={(e) => setCustomHtml(e.target.value)}
+                    placeholder="<!DOCTYPE html>&#10;<html>&#10;<body style='background:#f8fafc;'>&#10;  <h1 style='color:#0f172a;'>Titlu Custom...</h1>&#10;  <p>Designul tău HTML complet aici...</p>&#10;</body>&#10;</html>"
+                    className="w-full bg-slate-950 text-amber-300 font-mono text-xs rounded-2xl p-4 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-[#facc15] leading-relaxed shadow-inner"
                   />
 
-                  <input
-                    type="url"
-                    value={featuredUrl}
-                    onChange={(e) => setFeaturedUrl(e.target.value)}
-                    placeholder="URL resursă (ex: https://www.reznex.ro/...)"
-                    className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
-                  />
+                  <p className="text-[11px] font-medium text-slate-600">
+                    💡 <span className="font-bold text-slate-700">Notă Anti-Spam:</span> Dacă nu adaugi un link de dezabonare în HTML-ul tău, sistemul va anexa automat la final un subsol minimalist cu link-ul de Dezabonare 1-Click pentru conformitate.
+                  </p>
                 </div>
-              </div>
+              )}
 
               {/* BUTOANE ACȚIUNE */}
               <div className="pt-2 flex items-center justify-between gap-3">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 py-3.5 rounded-2xl bg-slate-900 hover:bg-black text-[#facc15] font-black text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  disabled={isSubmitting || isPaused}
+                  className={`flex-1 py-3.5 rounded-2xl font-black text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${
+                    isPaused
+                      ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300"
+                      : "bg-slate-900 hover:bg-black text-[#facc15]"
+                  }`}
                 >
                   {isSubmitting ? (
                     <RefreshCw className="animate-spin" size={16} />
                   ) : (
                     <Send size={16} />
                   )}
-                  <span>{isSubmitting ? "Se expediază..." : "Trimite Acum la Toți Abonații"}</span>
+                  <span>
+                    {isPaused
+                      ? "⛔ Trimiterile sunt SUSPENDATE"
+                      : isSubmitting
+                      ? "Se expediază..."
+                      : "Trimite Acum la Toți Abonații"}
+                  </span>
                 </button>
               </div>
             </form>
@@ -469,7 +702,7 @@ export default function AdminNewsletterPage() {
               </div>
             </div>
 
-            {/* CONTAINER CONTAINER FRAME PREVIEW */}
+            {/* CONTAINER FRAME PREVIEW */}
             <div
               className={`mx-auto transition-all duration-300 rounded-3xl overflow-hidden border border-slate-300 shadow-xl bg-slate-100 ${
                 previewTab === "mobile" ? "max-w-sm" : "w-full"
@@ -504,7 +737,7 @@ export default function AdminNewsletterPage() {
         </div>
       )}
 
-      {/* TAB 2: CALENDAR, STRATEGIE 4 ZILE & CONTROL COADĂ (QUEUE) */}
+      {/* TAB 2: CALENDAR & CONTROL COADĂ (QUEUE) */}
       {activeTab === "schedule" && (
         <div className="space-y-8">
           
@@ -540,7 +773,7 @@ export default function AdminNewsletterPage() {
             </div>
           </div>
 
-          {/* STATISTICI CHEIE LOR */}
+          {/* STATISTICI CHEIE */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-600">
@@ -605,10 +838,15 @@ export default function AdminNewsletterPage() {
 
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-2xl bg-slate-900 hover:bg-black text-[#facc15] font-black text-xs transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+                disabled={isPaused}
+                className={`px-6 py-2.5 rounded-2xl font-black text-xs transition-all shadow-sm flex items-center gap-2 cursor-pointer ${
+                  isPaused
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300"
+                    : "bg-slate-900 hover:bg-black text-[#facc15]"
+                }`}
               >
                 <Clock size={14} />
-                <span>Programează Trimiterea</span>
+                <span>{isPaused ? "Sistem Oprit" : "Programează Trimiterea"}</span>
               </button>
             </form>
           </div>

@@ -65,7 +65,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
 
         <div className="space-y-1">
           <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            Noutățile din tehnologie &amp; RF, o dată la 4 zile.
+            Noutățile din tehnologie &amp; RF, direct în inbox.
           </h3>
           <p className="text-xs sm:text-sm font-medium text-zinc-400 leading-relaxed">
             Primește în inbox top proiecte cu ESP32, ghiduri de cybersecurity și noutăți din comunitate. Fără spam, doar conținut tehnic curat.

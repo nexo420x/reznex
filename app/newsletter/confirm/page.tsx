@@ -71,7 +71,7 @@ function ConfirmContent() {
               Adresa <span className="font-extrabold text-slate-900 bg-amber-100 px-2 py-0.5 rounded-lg">{email}</span> a fost verificată cu succes. De acum ești conectat la comunitatea noastră!
             </>
           ) : (
-            "Adresa ta de e-mail a fost verificată cu succes. De acum vei primi o dată la 4 zile cele mai interesante noutăți din tehnologie, ghiduri RF & proiecte hardware!"
+            "Adresa ta de e-mail a fost verificată cu succes. De acum vei primi cele mai interesante noutăți din tehnologie, ghiduri RF & proiecte hardware!"
           )}
         </p>
       </div>

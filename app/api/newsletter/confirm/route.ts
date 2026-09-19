@@ -87,7 +87,7 @@ export async function GET(req: Request) {
           <!-- TEXT -->
           <tr>
             <td style="padding-bottom: 28px; color: #475569; font-size: 14.5px; font-weight: 500; line-height: 1.65;">
-              Îți mulțumim că te-ai alăturat comunității Reznex! De acum vei primi o dată la 4 zile cele mai interesante proiecte cu microcontrollere, ghiduri RF &amp; cybersecurity și noutăți din tehnologie.
+              Îți mulțumim că te-ai alăturat comunității Reznex! De acum vei primi cele mai interesante proiecte cu microcontrollere, ghiduri RF &amp; cybersecurity și noutăți din tehnologie.
             </td>
           </tr>
 

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: Request) {
   try {
-    const { subject, title, message, featuredUrl, featuredTitle, secret } = await req.json();
+    const { subject, title, message, featuredUrl, featuredTitle, secret, customHtml } = await req.json();
 
     // Verificare securitate cheie admin
     if (secret !== process.env.RESEND_API_KEY) {
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     }
 
     // Verificare dacă sistemul este OPRIT / SUSPENDAT din admin
-    const { data: statusSettings } = await supabase
+    const { data: statusSettings } = await supabaseAdmin
       .from("site_settings")
       .select("newsletter_paused")
       .eq("id", "global")
@@ -27,14 +27,18 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!subject || !title || !message) {
-      return NextResponse.json({ error: "Subiectul, titlul și mesajul sunt obligatorii." }, { status: 400 });
+    if (!subject) {
+      return NextResponse.json({ error: "Subiectul este obligatoriu." }, { status: 400 });
+    }
+
+    if (!customHtml && (!title || !message)) {
+      return NextResponse.json({ error: "Titlul și mesajul sunt obligatorii când nu folosești HTML custom." }, { status: 400 });
     }
 
     const baseUrl = process.env.NEXTAUTH_URL || "https://www.reznex.ro";
 
-    // Preluare abonați confirmați
-    const { data: subscribers, error: selectError } = await supabase
+    // Preluare abonați confirmați folosind clientul Admin (service_role)
+    const { data: subscribers, error: selectError } = await supabaseAdmin
       .from("newsletter_subscribers")
       .select("id, email, token")
       .eq("is_confirmed", true)
@@ -54,7 +58,20 @@ export async function POST(req: Request) {
     for (const sub of subscribers) {
       const unsubUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${sub.token}`;
 
-      const emailHtml = `
+      let emailHtml = "";
+
+      if (customHtml && typeof customHtml === "string" && customHtml.trim().length > 0) {
+        let processedHtml = customHtml.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
+        if (!processedHtml.includes("unsubscribe") && !processedHtml.includes("Deabonează-te")) {
+          processedHtml += `
+            <div style="text-align: center; padding: 24px; font-size: 11px; color: #64748b; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+              <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">Deabonează-te cu 1-click</a></p>
+            </div>
+          `;
+        }
+        emailHtml = processedHtml;
+      } else {
+        emailHtml = `
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -152,7 +169,8 @@ export async function POST(req: Request) {
   </table>
 </body>
 </html>
-      `;
+        `;
+      }
 
       try {
         await resend.emails.send({
