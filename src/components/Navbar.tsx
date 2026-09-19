@@ -31,6 +31,7 @@ import {
   RadioRepeaterIcon,
   RTLSDRIcon,
   AntennaCalculatorIcon,
+  AntennaRfIcon,
   QCodeIcon,
   RadiotechnicsIcon,
   RadioLegislationIcon,
@@ -43,7 +44,7 @@ import {
   AboutReznexIcon,
   PartnersIcon,
   ContactTerminalIcon,
-  // --- ICONIȚE NOI CYBERSECURITY ---
+  // --- ICONIȚE CYBERSECURITY ---
   CybersecurityDomainIcon,
   WifiRouterLessonIcon,
   DnsHttpLessonIcon,
@@ -113,7 +114,7 @@ const LEARN_CATEGORY: NavCategory = {
       links: [
         { name: "Microcontroller", href: "/learn/microcontroller", icon: MicrocontrollerIcon },
         { name: "ESP32", href: "/learn/esp32", icon: ESP32Icon },
-        { name: "Smarthome", href: "/smarthome", icon: Home, badge: "NOU" },
+        { name: "Smarthome", href: "/smarthome", icon: Home },
         { name: "Protocol I2C", href: "/learn/i2c", icon: I2CIcon },
         { name: "Protocol SPI", href: "/learn/spi", icon: SPIIcon },
         { name: "Senzor DHT", href: "/learn/senzordht", icon: DHTSensorIcon },
@@ -139,26 +140,26 @@ const CYBERSECURITY_CATEGORY: NavCategory = {
     {
       title: "Cursuri Specializate",
       links: [
-        { name: "Curs RFID & NFC", href: "/rfid", icon: RfidChipIcon, badge: "NOU" },
-        { name: "Wi-Fi & Routere", href: "/cybersecurity/wifi-router", icon: WifiRouterLessonIcon, badge: "NOU" },
-        { name: "DNS & HTTP/HTTPS", href: "/cybersecurity/dns-http", icon: DnsHttpLessonIcon, badge: "NOU" },
-        { name: "Man-in-the-Middle", href: "/cybersecurity/mitm", icon: MitmLessonIcon, badge: "NOU" },
+        { name: "Curs RFID & NFC", href: "/rfid", icon: RfidChipIcon },
+        { name: "Wi-Fi & Routere", href: "/cybersecurity/wifi-router", icon: WifiRouterLessonIcon },
+        { name: "DNS & HTTP/HTTPS", href: "/cybersecurity/dns-http", icon: DnsHttpLessonIcon },
+        { name: "Man-in-the-Middle", href: "/cybersecurity/mitm", icon: MitmLessonIcon },
       ],
     },
     {
       title: "Vulnerabilități & Atacuri",
       links: [
-        { name: "Social Engineering", href: "/cybersecurity/phishing", icon: PhishingLessonIcon, badge: "NOU" },
-        { name: "Atacuri DDoS", href: "/cybersecurity/ddos", icon: DdosLessonIcon, badge: "NOU" },
-        { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon, badge: "NOU" },
+        { name: "Social Engineering", href: "/cybersecurity/phishing", icon: PhishingLessonIcon },
+        { name: "Atacuri DDoS", href: "/cybersecurity/ddos", icon: DdosLessonIcon },
+        { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon },
       ],
     },
     {
       title: "Hardware & Defensivă",
       links: [
-        { name: "BadUSB & Ducky", href: "/cybersecurity/badusb", icon: BadUsbLessonIcon, badge: "NOU" },
-        { name: "Semnale RF & Garaj", href: "/cybersecurity/radio-signal", icon: RadioSignalLessonIcon, badge: "NOU" },
-        { name: "Ghid Fortificare", href: "/cybersecurity/ghid-fortificare", icon: FortificationGhidLessonIcon, badge: "NOU" },
+        { name: "BadUSB & Ducky", href: "/cybersecurity/badusb", icon: BadUsbLessonIcon },
+        { name: "Semnale RF & Garaj", href: "/cybersecurity/radio-signal", icon: RadioSignalLessonIcon },
+        { name: "Ghid Fortificare", href: "/cybersecurity/ghid-fortificare", icon: FortificationGhidLessonIcon },
       ],
     },
   ],
@@ -198,6 +199,7 @@ const RADIO_CATEGORY: NavCategory = {
     {
       title: "Echipamente & Instrumente",
       links: [
+        { name: "Antene & Sisteme RF", href: "/antene", icon: AntennaRfIcon, badge: "NOU" },
         { name: "Calculator Antene", href: "/radio/calculator-antene", icon: AntennaCalculatorIcon },
         { name: "Hartă Repetoare Radio", href: "/radio/repetoare", icon: RadioRepeaterIcon },
         { name: "Ghid RTL-SDR", href: "/radio/rtl-sdr", icon: RTLSDRIcon },
@@ -223,15 +225,15 @@ const RESURSE_CATEGORY: NavCategory = {
       links: [
         { name: "Reznex Vault", href: "/vault", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
-        { name: "Verificare Portofoliu", href: "/verify", icon: PortfolioVerifyIcon, badge: "NOU" },
-        { name: "Invită un prieten", href: "/invite", icon: ShareNodesIcon, badge: "NOU" },
+        { name: "Verificare Portofoliu", href: "/verify", icon: PortfolioVerifyIcon },
+        { name: "Invită un prieten", href: "/invite", icon: ShareNodesIcon },
       ],
     },
     {
       title: "Comunitate & Conținut",
       links: [
         { name: "Articole", href: "/articole", icon: TechArticlesIcon },
-        { name: "Memes", href: "/memes", icon: Smile, badge: "NOU" },
+        { name: "Memes", href: "/memes", icon: Smile },
         { name: "Biblioteca Tehnică", href: "/biblioteca", icon: PCBBoardIcon },
         { name: "Hub Resurse", href: "/resurse", icon: MicrocontrollerIcon },
       ],
@@ -257,10 +259,10 @@ const CATEGORIES: NavCategory[] = [
 
 // Opțiuni rapide pe mobil
 const QUICK_ACCES_LINKS: NavLink[] = [
-  { name: "Curs RFID & NFC", href: "/rfid", icon: RfidChipIcon, badge: "NOU" },
-  { name: "ESP32 Deauther", href: "/cybersecurity/deauth", icon: Esp32DeauthLessonIcon, badge: "NOU" },
-  { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
+  { name: "Antene & Sisteme RF", href: "/antene", icon: AntennaRfIcon, badge: "NOU" },
+  { name: "Reznex Vault", href: "/vault", icon: PortfolioGenerateIcon, badge: "NOU" },
   { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
+  { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
 ];
 
 function getInitial(label?: string | null) {
@@ -702,7 +704,7 @@ export default function Navbar() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Caută lecții, RFID, cybersecurity..."
+                placeholder="Caută lecții, antene, cybersecurity..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
@@ -853,17 +855,17 @@ export default function Navbar() {
                       </span>
                     </Link>
 
-                    {/* DĂ BĂTAIE DIRECT LA CURSUL RFID PE MOBIL */}
+                    {/* ACCES DIRECT LA MODULUL ANTENE PE MOBIL */}
                     <Link
-                      href="/rfid"
+                      href="/antene"
                       onClick={() => setOpen(false)}
                       className="flex items-center justify-between p-2.5 rounded-xl font-extrabold text-xs text-zinc-950 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all"
                     >
                       <span className="flex items-center gap-3">
                         <div className="p-1.5 rounded-lg bg-[#facc15] text-black shrink-0 shadow-xs">
-                          <RfidChipIcon className="w-3.5 h-3.5" />
+                          <AntennaRfIcon className="w-3.5 h-3.5" />
                         </div>
-                        <span>Curs RFID & NFC</span>
+                        <span>Antene &amp; Sisteme RF</span>
                       </span>
                       <span className="px-1.5 py-0.5 rounded-full bg-[#facc15] text-[8px] font-black text-black border border-[#eab308]">
                         NOU

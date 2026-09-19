@@ -513,4 +513,54 @@ export function LegalTermsShieldIcon({ className = "w-5 h-5", size }: IconProps)
       <path d="M12 18s4-2 4-5v-3.5L12 8l-4 1.5V13c0 3 4 5 4 5z" />
     </svg>
   );
+  
+}
+export function AntennaRfIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      xmlns="http://www.w3.org/2000/svg" 
+      className={className}
+    >
+      {/* Pilonul/Turnul central al antenei */}
+      <path 
+        d="M12 21V9M12 9L8 15M12 9L16 15M10 18H14" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+      />
+      {/* Vârful antenei (punctul de emisie) */}
+      <circle cx="12" cy="7" r="1.5" fill="currentColor" />
+      
+      {/* Undele RF Stânga */}
+      <path 
+        d="M7.5 4.5C6 6 6 8 7.5 9.5" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+      />
+      <path 
+        d="M4.5 2C2 4.5 2 9.5 4.5 12" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+      />
+
+      {/* Undele RF Dreapta */}
+      <path 
+        d="M16.5 4.5C18 6 18 8 16.5 9.5" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+      />
+      <path 
+        d="M19.5 2C22 4.5 22 9.5 19.5 12" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+      />
+    </svg>
+  );
 }
