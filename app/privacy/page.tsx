@@ -99,7 +99,7 @@ export default function PrivacyPolicyPage() {
                 <span className="text-gray-400 italic">Scop:</span> Permiterea autentificării securizate, gestionarea profilului de membru și prevenirea atacurilor de tip bot/spam.
               </li>
               <li>
-                <strong>Date transmise prin formulare de contact:</strong> Numele, adresa de e-mail și conținutul mesajului trimis prin pagina `/contact` sau direct la <code>reznex.contact@gmail.com</code>.
+                <strong>Date transmise prin formulare de contact:</strong> Numele, adresa de e-mail și conținutul mesajului trimis prin pagina `/contact` sau direct la <code>contact@reznex.ro</code>.
                 <br />
                 <span className="text-gray-400 italic">Scop:</span> Răspunsul direct la solicitările, întrebările tehnice sau cererile GDPR primite de la utilizatori.
               </li>
@@ -334,10 +334,10 @@ export default function PrivacyPolicyPage() {
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
-                  href="mailto:reznex.contact@gmail.com" 
+                  href="mailto:contact@reznex.ro" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>reznex.contact@gmail.com</span>
+                  <span>contact@reznex.ro</span>
                   <Mail className="h-3.5 w-3.5 text-gray-400" />
                 </a>
               </div>

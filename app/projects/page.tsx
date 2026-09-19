@@ -522,7 +522,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
               <button
                 type="button"
                 onClick={handleAuthorClick}
-                className="inline-flex items-center gap-1.5 text-zinc-800 hover:text-amber-600 font-extrabold truncate max-w-[140px] px-2 py-0.5 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer z-10 relative"
+                className="inline-flex items-center gap-1.5 text-zinc-900 hover:text-amber-600 font-extrabold px-2 py-0.5 rounded-lg hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-all cursor-pointer z-10 relative"
                 title={`Vezi profilul lui ${creatorLabel}`}
               >
                 {project.profiles?.avatar_url ? (
@@ -534,7 +534,10 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
                 ) : (
                   <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 )}
-                <span className="truncate">{creatorLabel}</span>
+                <span className="truncate max-w-[100px]">{creatorLabel}</span>
+                <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">
+                  Vezi Profil
+                </span>
               </button>
               {createdAt && (
                 <span className="inline-flex items-center gap-1">

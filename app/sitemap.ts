@@ -98,6 +98,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Pagini administrative & suport
     { url: `${baseUrl}/parteneri`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/despre`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/sugestii`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.4 },
 
     // Rutere dinamice pe categorii

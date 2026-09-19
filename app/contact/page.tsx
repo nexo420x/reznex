@@ -233,10 +233,10 @@ export default function ContactPage() {
                       Email principal
                     </p>
                     <a 
-                      href="mailto:reznex.contact@gmail.com" 
+                      href="mailto:contact@reznex.ro" 
                       className="mt-0.5 block text-xs sm:text-sm font-black text-zinc-950 hover:text-zinc-600 transition-colors whitespace-nowrap"
                     >
-                      reznex.contact@gmail.com
+                      contact@reznex.ro
                     </a>
                   </div>
                 </div>

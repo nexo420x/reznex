@@ -748,19 +748,32 @@ export default function AntennasPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 mb-2 text-xs font-bold text-zinc-500">
-                      {item.author_avatar ? (
-                        <img
-                          src={item.author_avatar}
-                          alt={item.author_name}
-                          className="w-5 h-5 rounded-full object-cover border border-zinc-200 shrink-0"
-                        />
-                      ) : (
-                        <div className="w-5 h-5 rounded-full bg-zinc-950 text-[#facc15] font-black text-[9px] flex items-center justify-center border border-zinc-800 shrink-0">
-                          {item.author_name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <span className="truncate">{item.author_name}</span>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <Link
+                        href={`/profile/${item.author_name || item.user_id}`}
+                        className="flex items-center gap-2 text-xs font-extrabold text-zinc-700 hover:text-amber-600 transition-colors group/author min-w-0"
+                        title={`Vezi profilul lui ${item.author_name}`}
+                      >
+                        {item.author_avatar ? (
+                          <img
+                            src={item.author_avatar}
+                            alt={item.author_name}
+                            className="w-5 h-5 rounded-full object-cover border border-zinc-200 shrink-0 group-hover/author:border-amber-400"
+                          />
+                        ) : (
+                          <div className="w-5 h-5 rounded-full bg-zinc-950 text-[#facc15] font-black text-[9px] flex items-center justify-center border border-zinc-800 shrink-0">
+                            {item.author_name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="truncate">{item.author_name}</span>
+                      </Link>
+
+                      <Link
+                        href={`/profile/${item.author_name || item.user_id}`}
+                        className="text-[10px] font-extrabold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors shrink-0"
+                      >
+                        Vezi Profil
+                      </Link>
                     </div>
 
                     <Link href={`/antene/${item.slug}`}>
@@ -927,6 +940,16 @@ export default function AntennasPage() {
               </div>
 
               <form onSubmit={handleSubmitAntenna} className="space-y-4">
+                {/* BANNER AVERTISMENT DE SECURITATE */}
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300/80 text-amber-950 text-xs flex items-start gap-3">
+                  <StrategicDefenseProhibitedIcon className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <p className="font-extrabold text-amber-950">Atenție: Strict Interzisă Postarea Obiectivelor Militare / Strategice!</p>
+                    <p className="text-[11px] text-amber-800 font-semibold leading-relaxed">
+                      Postează doar antene civile și proiecte de radioamatorism din spațiul public. Fotografierea sau publicarea echipamentelor din cadrul unităților militare, bazelor de apărare sau obiectivelor strategice ale statului este strict interzisă.
+                    </p>
+                  </div>
+                </div>
                 <div>
                   <label className="block text-xs font-black text-zinc-900 mb-1.5">
                     Titlu Antenă / Stație <span className="text-amber-600">*</span>

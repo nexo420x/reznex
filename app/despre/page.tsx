@@ -159,7 +159,7 @@ function StructuredData() {
     "contactPoint": [
       {
         "@type": "ContactPoint",
-        "email": "reznex.contact@gmail.com",
+        "email": "contact@reznex.ro",
         "contactType": "technical support",
         "availableLanguage": ["Romanian", "English"]
       },

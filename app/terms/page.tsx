@@ -110,7 +110,7 @@ export default function TermsPage() {
               <span>1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale</span>
             </h2>
             <p>
-              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>reznex.contact@gmail.com</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
+              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>contact@reznex.ro</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
             </p>
             <p>
               <strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere obligatorii și nu se rulează campanii publicitare plătite de terți.
@@ -242,8 +242,8 @@ export default function TermsPage() {
                 </li>
                 <li>
                   <strong>E-mail direct:</strong> Trimiteți un e-mail de pe adresa aferentă contului dumneavoastră la adresa oficială:{" "}
-                  <a href="mailto:reznex.contact@gmail.com" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
-                    reznex.contact@gmail.com
+                  <a href="mailto:contact@reznex.ro" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
+                    contact@reznex.ro
                   </a>{" "}
                   cu subiectul <em>„Solicitare Ștergere Cont Reznex”</em>.
                 </li>
@@ -293,7 +293,7 @@ export default function TermsPage() {
                 Mecanism de Notificare și Acțiune (Conform Regulamentului UE 2022/2065 - DSA):
               </p>
               <p>
-                Dacă identificați pe platformă conținut ilegal, defăimător, neautorizat sau care încalcă drepturile de autor, aveți posibilitatea de a trimite o notificare motivată la adresa <code>reznex.contact@gmail.com</code>. Administratorul va analiza sesizarea în cel mai scurt timp posibil și va dispune eliminarea sau blocarea accesului la conținutul vizat în cazul în care cererea este fondată.
+                Dacă identificați pe platformă conținut ilegal, defăimător, neautorizat sau care încalcă drepturile de autor, aveți posibilitatea de a trimite o notificare motivată la adresa <code>contact@reznex.ro</code>. Administratorul va analiza sesizarea în cel mai scurt timp posibil și va dispune eliminarea sau blocarea accesului la conținutul vizat în cazul în care cererea este fondată.
               </p>
             </div>
           </section>
@@ -661,7 +661,7 @@ export default function TermsPage() {
       <strong>Natura Diplomei / Certificatului de Finalizare:</strong> Diploma sau certificatul oferit la finalizarea celor 10 module Smart Home reprezintă un <strong>cadou simbolic și o recunoaștere morală</strong> oferită de comunitatea Reznex pentru parcurgerea conținutului educațional. Aceasta nu reprezintă o diplomă acreditată de stat, o certificare profesională sau o calificare oficială în domeniul instalațiilor electrice ori automatizărilor.
     </li>
     <li>
-      <strong>Preluarea și Reutilizarea Materialelor:</strong> Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include <strong>credite directe și mențiunea clară către platforma Reznex</strong> (cu link direct către <a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">https://www.reznex.ro/</a>) și notificarea în prealabil prin adresa de e-mail <a href="mailto:reznex.contact@gmail.com" className="underline font-semibold hover:text-cyan-600">reznex.contact@gmail.com</a> sau prin intermediul paginii de{" "}
+      <strong>Preluarea și Reutilizarea Materialelor:</strong> Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include <strong>credite directe și mențiunea clară către platforma Reznex</strong> (cu link direct către <a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">https://www.reznex.ro/</a>) și notificarea în prealabil prin adresa de e-mail <a href="mailto:contact@reznex.ro" className="underline font-semibold hover:text-cyan-600">contact@reznex.ro</a> sau prin intermediul paginii de{" "}
       <Link
         href="/contact"
         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-cyan-500/10 text-zinc-900 hover:text-cyan-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-cyan-500/30 shadow-2xs backdrop-blur-xs align-middle"
@@ -869,10 +869,10 @@ export default function TermsPage() {
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
-                  href="mailto:reznex.contact@gmail.com" 
+                  href="mailto:contact@reznex.ro" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>reznex.contact@gmail.com</span>
+                  <span>contact@reznex.ro</span>
                   <Mail className="h-3.5 w-3.5 text-gray-400" />
                 </a>
               </div>

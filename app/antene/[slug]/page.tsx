@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
+import DownloadSpecPDFButton from "@/src/components/DownloadSpecPDFButton";
+import EmbedWidgetModal from "@/src/components/EmbedWidgetModal";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/context/ToastContext";
@@ -15,6 +17,7 @@ import { triggerHaptic } from "@/lib/audio-haptics";
 import { INITIAL_ANTENNAS, AntennaItem } from "@/data/antennas-data";
 import { AntennaTowerIcon } from "@/components/icons/ElectronicIcons";
 import {
+  Code2,
   Radio,
   MapPin,
   Share2,
@@ -62,9 +65,10 @@ export default function AntennaDetailPage({ params }: PageProps) {
   const [copied, setCopied] = useState<boolean>(false);
   const [relatedAntennas, setRelatedAntennas] = useState<AntennaItem[]>([]);
 
-  // Stări pentru Editare și Ștergere
+  // Stări pentru Editare, Ștergere și Embed
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEmbedModal, setShowEmbedModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
@@ -1048,33 +1052,33 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full relative z-10">
         {/* BREADCRUMB & ACȚIUNI */}
-        <div className="flex items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 mb-6 sm:mb-8 min-w-0">
           <Link
             href="/antene"
             onClick={() => triggerHaptic("click")}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-zinc-700 font-semibold text-sm border border-zinc-200/80 hover:border-amber-400 hover:text-amber-600 transition-all shadow-xs group"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-zinc-700 font-bold text-xs sm:text-sm border border-zinc-200/80 hover:border-amber-400 hover:text-amber-600 transition-all shadow-xs group shrink-0 whitespace-nowrap"
           >
-            <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Înapoi la Antene
+            <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 shrink-0" />
+            <span>Înapoi la Antene</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* BUTOANE DE EDITARE ȘI ȘTERGERE DOAR PENTRU PROPRIETAR */}
             {isOwner && (
               <>
                 <button
                   onClick={handleOpenEditModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 font-extrabold text-xs transition-all shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 font-extrabold text-xs transition-all shadow-xs whitespace-nowrap cursor-pointer"
                 >
-                  <Pencil className="w-3.5 h-3.5 text-amber-600" />
+                  <Pencil className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   <span>Editează</span>
                 </button>
 
                 <button
                   onClick={() => { triggerHaptic("click"); setShowDeleteModal(true); }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs transition-all shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs transition-all shadow-xs whitespace-nowrap cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                  <Trash2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                   <span>Șterge</span>
                 </button>
               </>
@@ -1093,24 +1097,24 @@ export default function AntennaDetailPage({ params }: PageProps) {
         </div>
 
         {/* HEADER SECTION */}
-        <div className="mb-10">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-800 text-xs font-bold border border-amber-300/40">
+        <div className="mb-8 sm:mb-10 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-4 max-w-full">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-800 text-xs font-bold border border-amber-300/40 shrink-0">
               <Radio className="w-3.5 h-3.5 text-amber-600" />
               {antenna.antenna_type || "Sistem RF"}
             </span>
 
             {antenna.band && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 text-zinc-800 text-xs font-bold border border-zinc-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 text-zinc-800 text-xs font-bold border border-zinc-200 shrink-0">
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
                 {antenna.band}
               </span>
             )}
 
             {antenna.location && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold border border-zinc-200">
-                <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                {antenna.location}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold border border-zinc-200 max-w-full min-w-0">
+                <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="truncate">{antenna.location}</span>
               </span>
             )}
           </div>
@@ -1120,19 +1124,33 @@ export default function AntennaDetailPage({ params }: PageProps) {
           </h1>
 
           <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-500 border-b border-zinc-200/70 pb-6">
-            <div className="flex items-center gap-2.5">
-              {antenna.author_avatar ? (
-                <img
-                  src={antenna.author_avatar}
-                  alt={antenna.author_name}
-                  className="w-8 h-8 rounded-full object-cover border border-amber-400/40 shadow-xs"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-amber-200 flex items-center justify-center font-bold text-zinc-900 text-xs shadow-xs">
-                  {antenna.author_name.charAt(0).toUpperCase()}
-                </div>
-              )}
-              <span className="font-semibold text-zinc-900">{antenna.author_name}</span>
+            <div className="flex items-center gap-3">
+              <Link
+                href={`/profile/${antenna.author_name || antenna.user_id}`}
+                className="flex items-center gap-2.5 group hover:opacity-90 transition-opacity"
+                title={`Vezi profilul creatorului ${antenna.author_name}`}
+              >
+                {antenna.author_avatar ? (
+                  <img
+                    src={antenna.author_avatar}
+                    alt={antenna.author_name}
+                    className="w-8 h-8 rounded-full object-cover border border-amber-400/40 shadow-xs group-hover:border-amber-500 transition-colors"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-amber-200 flex items-center justify-center font-bold text-zinc-900 text-xs shadow-xs group-hover:ring-2 group-hover:ring-amber-400 transition-all">
+                    {antenna.author_name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="font-extrabold text-zinc-900 group-hover:text-amber-600 transition-colors">{antenna.author_name}</span>
+              </Link>
+
+              <Link
+                href={`/profile/${antenna.author_name || antenna.user_id}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 border border-amber-300/80 text-xs font-black transition-all shadow-xs"
+              >
+                <span>Vezi Profil</span>
+                <ChevronRight className="w-3.5 h-3.5 text-amber-800" />
+              </Link>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -1221,11 +1239,11 @@ export default function AntennaDetailPage({ params }: PageProps) {
             </div>
 
             {/* ACTION BAR (LIKE & SHARE) */}
-            <div className="bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent rounded-3xl p-6 border border-amber-300/40 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent rounded-3xl p-4 sm:p-6 border border-amber-300/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3 shrink-0">
                 <button
                   onClick={handleLike}
-                  className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm transition-all shadow-sm ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-sm cursor-pointer ${
                     hasLiked
                       ? "bg-rose-500 text-white shadow-rose-500/20"
                       : "bg-white text-zinc-800 border border-zinc-200 hover:border-rose-300 hover:text-rose-600"
@@ -1239,18 +1257,46 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <DownloadSpecPDFButton
+                  item={{
+                    id: antenna.id,
+                    slug: antenna.slug,
+                    title: antenna.title,
+                    type: "antenna",
+                    description: antenna.description,
+                    authorName: antenna.author_name,
+                    authorUsername: antenna.author_name,
+                    antennaType: antenna.antenna_type,
+                    frequency: antenna.frequency,
+                    band: antenna.band,
+                    location: antenna.location,
+                    imageUrl: selectedImage || antenna.images[0],
+                    createdAt: antenna.created_at,
+                  }}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic("click"); setShowEmbedModal(true); }}
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-zinc-900 text-amber-400 font-bold text-xs hover:bg-zinc-800 transition-all shadow-sm cursor-pointer"
+                  title="Încorporează widget pe site-ul tău sau pe GitHub"
+                >
+                  <Code2 className="w-4 h-4 text-amber-400" />
+                  <span>Widget Embed</span>
+                </button>
+
                 <button
                   onClick={handleWhatsAppShare}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-all shadow-sm cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Trimite pe WhatsApp</span>
+                  <span>WhatsApp</span>
                 </button>
 
                 <button
                   onClick={handleShare}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-900 text-amber-400 font-bold text-xs hover:bg-zinc-800 transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-zinc-900 text-amber-400 font-bold text-xs hover:bg-zinc-800 transition-all shadow-sm cursor-pointer"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
                   <span>{copied ? "Copiat!" : "Distribuie Link"}</span>
@@ -1319,23 +1365,34 @@ export default function AntennaDetailPage({ params }: PageProps) {
               </div>
 
               {/* AUTOR BANNER */}
-              <div className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 text-white flex items-center gap-3">
-                {antenna.author_avatar ? (
-                  <img
-                    src={antenna.author_avatar}
-                    alt={antenna.author_name}
-                    className="w-10 h-10 rounded-full object-cover border border-amber-400/40 shrink-0"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center font-black text-sm shrink-0">
-                    {antenna.author_name.charAt(0).toUpperCase()}
+              <Link
+                href={`/profile/${antenna.author_name || antenna.user_id}`}
+                className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 text-white flex items-center justify-between gap-3 group hover:border hover:border-amber-400/50 transition-all cursor-pointer shadow-md"
+                title={`Vezi profilul lui ${antenna.author_name}`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {antenna.author_avatar ? (
+                    <img
+                      src={antenna.author_avatar}
+                      alt={antenna.author_name}
+                      className="w-10 h-10 rounded-full object-cover border border-amber-400/40 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center font-black text-sm shrink-0">
+                      {antenna.author_name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="overflow-hidden">
+                    <p className="text-[10px] text-amber-400 font-extrabold uppercase tracking-wider">Publicat de</p>
+                    <p className="text-sm font-extrabold truncate group-hover:text-amber-300 transition-colors">{antenna.author_name}</p>
                   </div>
-                )}
-                <div className="overflow-hidden">
-                  <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider">Publicat de</p>
-                  <p className="text-sm font-bold truncate">{antenna.author_name}</p>
                 </div>
-              </div>
+
+                <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 text-zinc-950 text-xs font-black shrink-0 group-hover:bg-amber-300 transition-all shadow-xs">
+                  <span>Vezi Profil</span>
+                  <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </div>
+              </Link>
             </div>
           </div>
         </div>
@@ -1398,6 +1455,16 @@ export default function AntennaDetailPage({ params }: PageProps) {
           </div>
         )}
       </main>
+
+      {antenna && (
+        <EmbedWidgetModal
+          type="antenna"
+          slug={antenna.slug}
+          title={antenna.title}
+          isOpen={showEmbedModal}
+          onClose={() => setShowEmbedModal(false)}
+        />
+      )}
 
       <Footer />
     </div>

@@ -9,6 +9,7 @@ import Navbar from "@/src/components/Navbar";
 import { supabase } from "@/lib/supabase";
 import { computeUserBadges } from "@/src/lib/badges";
 import { BadgeCard } from "@/src/components/BadgeCard";
+import { AntennaTowerIcon } from "@/components/icons/ElectronicIcons";
 import {
   User,
   Radio,
@@ -116,6 +117,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [projects, setProjects] = useState<ProjectData[]>([]);
+  const [antennas, setAntennas] = useState<any[]>([]);
   const [copiedLink, setCopiedLink] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
@@ -152,7 +154,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
         if (profileRes.data) {
           setProfile(profileRes.data);
 
-          // Încărcăm proiectele autorului doar dacă contul NU este privat SAU utilizatorul conectat este proprietarul contului
+          // Încărcăm datele autorului doar dacă contul NU este privat SAU utilizatorul conectat este proprietarul contului
           const isOwner = sessionData?.session?.user?.id === profileRes.data.id;
           const isAccountPrivate = profileRes.data.is_private !== false;
 
@@ -168,6 +170,17 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               console.error("Eroare la preluare proiecte autor:", projErr);
             } else if (userProjects) {
               setProjects(userProjects);
+            }
+
+            // 3. Încărcăm antenele publicate de acest utilizator
+            const { data: userAntennas, error: antErr } = await supabase
+              .from("antennas")
+              .select("id, slug, title, description, images, location, frequency, band, antenna_type, likes_count, created_at")
+              .eq("user_id", profileRes.data.id)
+              .order("created_at", { ascending: false });
+
+            if (!antErr && userAntennas) {
+              setAntennas(userAntennas);
             }
           }
         }
@@ -560,6 +573,110 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                       <div className="p-5 pt-0 flex items-center justify-end">
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors">
                           <span>Vezi Proiectul</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* SECȚIUNEA DE ANTENE & STAȚII RF PUBLICATE */}
+          <div className="space-y-6 pt-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
+                  <AntennaTowerIcon className="w-4.5 h-4.5 text-amber-600" />
+                </div>
+                <h2 className="text-xl font-black text-zinc-950 tracking-tight">
+                  Antene &amp; Stații RF Publicate ({antennas.length})
+                </h2>
+              </div>
+
+              {antennas.length > 0 && (
+                <Link
+                  href="/antene"
+                  className="text-xs font-black text-amber-600 hover:text-amber-700 flex items-center gap-1"
+                >
+                  <span>Vezi Toate sistemele</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+
+            {antennas.length === 0 ? (
+              <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-zinc-200/80 p-8 text-center space-y-2 shadow-xs">
+                <Radio className="h-9 w-9 text-zinc-300 mx-auto" />
+                <h3 className="text-sm font-black text-zinc-800">Nicio antenă publicată încă</h3>
+                <p className="text-xs font-medium text-zinc-500 max-w-sm mx-auto">
+                  Acest utilizator nu a publicat încă antene sau stații radio pe Reznex.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {antennas.map((ant) => {
+                  const targetSlug = ant.slug || ant.id;
+                  const cover = Array.isArray(ant.images) && ant.images.length > 0 ? ant.images[0] : null;
+
+                  return (
+                    <Link
+                      key={ant.id}
+                      href={`/antene/${targetSlug}`}
+                      className="group rounded-3xl bg-white backdrop-blur-xl border border-zinc-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between hover:-translate-y-1"
+                    >
+                      <div>
+                        {/* COPERTA ANTENĂ */}
+                        <div className="relative h-44 w-full bg-zinc-900 overflow-hidden">
+                          {cover ? (
+                            <img
+                              src={cover}
+                              alt={ant.title}
+                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-zinc-900 text-zinc-600">
+                              <AntennaTowerIcon className="h-10 w-10 stroke-1 text-amber-500" />
+                            </div>
+                          )}
+                          {ant.band && (
+                            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-950/80 text-[#facc15] text-[10px] font-black uppercase tracking-wider backdrop-blur-md border border-zinc-800">
+                              {ant.band}
+                            </div>
+                          )}
+                          {ant.antenna_type && (
+                            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 text-zinc-900 text-[10px] font-black uppercase tracking-wider backdrop-blur-md">
+                              {ant.antenna_type}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* DETALII ANTENĂ */}
+                        <div className="p-5 space-y-2">
+                          <h3 className="text-base font-black text-zinc-950 group-hover:text-amber-600 transition-colors line-clamp-1">
+                            {ant.title}
+                          </h3>
+                          {ant.description && (
+                            <p className="text-xs font-medium text-zinc-500 line-clamp-2 leading-relaxed">
+                              {ant.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="p-5 pt-0 flex items-center justify-between border-t border-zinc-100/60 mt-3 pt-3">
+                        {ant.location ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 truncate max-w-[170px]">
+                            <MapPin className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                            <span className="truncate">{ant.location}</span>
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors shrink-0">
+                          <span>Detalii</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </span>
                       </div>

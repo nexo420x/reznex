@@ -442,7 +442,7 @@ function MemeCard({
       <div className="p-4 border-b border-zinc-100 flex items-center justify-between">
         <Link
           href={`/profile/${meme.profiles?.username || meme.user_id}`}
-          className="flex items-center gap-2 group hover:opacity-90 transition cursor-pointer"
+          className="flex items-center gap-2 group hover:opacity-90 transition cursor-pointer min-w-0"
           title={`Vezi profilul lui ${creatorLabel}`}
         >
           {meme.profiles?.avatar_url ? (
@@ -457,8 +457,11 @@ function MemeCard({
               <User className="h-3.5 w-3.5" />
             </div>
           )}
-          <span className="text-xs font-extrabold text-zinc-900 group-hover:text-amber-600 transition-colors truncate max-w-[130px]">
+          <span className="text-xs font-extrabold text-zinc-900 group-hover:text-amber-600 transition-colors truncate max-w-[120px]">
             {creatorLabel}
+          </span>
+          <span className="text-[10px] font-extrabold text-amber-800 bg-amber-50 group-hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors shrink-0">
+            Vezi Profil
           </span>
         </Link>
 

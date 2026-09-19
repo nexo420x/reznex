@@ -123,6 +123,7 @@ const linkColumns: {
     icon: ShieldCheck,
     links: [
       { label: "Despre Reznex", href: "/despre" },
+      { label: "Sugestii Platformă", href: "/sugestii", badge: "NOU" },
       { label: "Parteneri", href: "/parteneri" },
       { label: "Contact & Suport", href: "/contact" },
       { label: "Termeni și condiții", href: "/terms" },
