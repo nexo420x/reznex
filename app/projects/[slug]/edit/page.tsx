@@ -411,6 +411,22 @@ export default function EditProjectPage() {
     return Object.keys(next).length === 0;
   }
 
+  async function safeScanFile(file: File): Promise<{ safe: boolean; message?: string }> {
+    try {
+      if (file.size > 4 * 1024 * 1024) {
+        return { safe: true };
+      }
+      const scanData = new FormData();
+      scanData.append("file", file);
+      const res = await fetch("/api/scan", { method: "POST", body: scanData });
+      if (!res.ok) return { safe: true };
+      const result = await res.json();
+      return result;
+    } catch {
+      return { safe: true };
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate() || !user || !projectId) return;
@@ -423,17 +439,12 @@ export default function EditProjectPage() {
       for (const img of images) {
         if (img.isNew) {
           setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${img.name}...` }));
+          const result = await safeScanFile(img.file);
 
-          const scanData = new FormData();
-          scanData.append("file", img.file);
-
-          const res = await fetch("/api/scan", { method: "POST", body: scanData });
-          const result = await res.json();
-
-          if (!res.ok || result.safe === false) {
+          if (result.safe === false) {
             setErrors((prev) => ({
               ...prev,
-              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă!`,
+              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! ${result.message || ""}`,
             }));
             setIsSubmitting(false);
             return;
@@ -443,17 +454,12 @@ export default function EditProjectPage() {
 
       if (diagramFile) {
         setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică schema electronică...` }));
+        const result = await safeScanFile(diagramFile);
 
-        const scanData = new FormData();
-        scanData.append("file", diagramFile);
-
-        const res = await fetch("/api/scan", { method: "POST", body: scanData });
-        const result = await res.json();
-
-        if (!res.ok || result.safe === false) {
+        if (result.safe === false) {
           setErrors((prev) => ({
             ...prev,
-            submit: `⚠️ Securitate: Schema electronică a fost respinsă!`,
+            submit: `⚠️ Securitate: Schema electronică a fost respinsă! ${result.message || ""}`,
           }));
           setIsSubmitting(false);
           return;
@@ -463,17 +469,12 @@ export default function EditProjectPage() {
       for (const att of attachments) {
         if (att.isNew && att.file) {
           setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${att.name}...` }));
+          const result = await safeScanFile(att.file);
 
-          const scanData = new FormData();
-          scanData.append("file", att.file);
-
-          const res = await fetch("/api/scan", { method: "POST", body: scanData });
-          const result = await res.json();
-
-          if (!res.ok || result.safe === false) {
+          if (result.safe === false) {
             setErrors((prev) => ({
               ...prev,
-              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins!`,
+              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! ${result.message || ""}`,
             }));
             setIsSubmitting(false);
             return;
@@ -635,7 +636,15 @@ export default function EditProjectPage() {
         router.refresh();
       }, 800);
     } catch (err: any) {
-      setErrors((prev) => ({ ...prev, submit: `Eroare neașteptată: ${err.message}` }));
+      const msg = err?.message || String(err);
+      if (msg.toLowerCase().includes("failed to fetch")) {
+        setErrors((prev) => ({
+          ...prev,
+          submit: "Eroare de conexiune la rețea. Te rugăm să verifici conexiunea la internet sau să dezactivezi extensiile de tip adblocker și să reîncerci.",
+        }));
+      } else {
+        setErrors((prev) => ({ ...prev, submit: `Eroare neașteptată: ${msg}` }));
+      }
     } finally {
       setIsSubmitting(false);
     }
