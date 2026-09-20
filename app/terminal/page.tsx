@@ -1,0 +1,402 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { Inter } from "next/font/google";
+import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
+import { useToast } from "@/context/ToastContext";
+import { triggerHaptic } from "@/lib/audio-haptics";
+import {
+  Terminal,
+  Copy,
+  Check,
+  Download,
+  Key,
+  Cpu,
+  Radio,
+  Calculator,
+  Globe,
+  ExternalLink,
+  Sparkles,
+  Zap,
+  Code2,
+  Layers,
+  ChevronRight,
+  ShieldCheck,
+  FileText,
+  Play,
+  CheckCircle2,
+} from "lucide-react";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-sans",
+});
+
+interface CommandItem {
+  cmd: string;
+  desc: string;
+  category: "pinout" | "calc" | "radio" | "auth" | "open";
+  previewOutput?: string;
+}
+
+const COMMANDS_LIST: CommandItem[] = [
+  // Pinouts
+  {
+    cmd: "npx reznex pinout esp32",
+    desc: "Diagrama completă a pinilor ESP32 DevKit V1 (30/38 pini)",
+    category: "pinout",
+    previewOutput: `                     ┌──────────────┐
+              3V3 ───┤ 1         30 ├─── GND
+               EN ───┤ 2         29 ├─── GPIO23 (VSPI MOSI)
+      GPIO36 (VP) ───┤ 3         28 ├─── GPIO22 (I2C SCL)
+      GPIO39 (VN) ───┤ 4         27 ├─── GPIO1  (TX0)
+     GPIO34 (IN) ───┤ 5         26 ├─── GPIO3  (RX0)
+     GPIO35 (IN) ───┤ 6         25 ├─── GPIO21 (I2C SDA)
+                     └──────────────┘`,
+  },
+  {
+    cmd: "npx reznex pinout nano",
+    desc: "Schema pinilor Arduino Nano / Uno (ATmega328P)",
+    category: "pinout",
+  },
+  {
+    cmd: "npx reznex pinout pico",
+    desc: "Schema pinilor Raspberry Pi Pico (RP2040)",
+    category: "pinout",
+  },
+  {
+    cmd: "npx reznex pinout sx1276",
+    desc: "Conexiuni modul LoRa 868MHz / 433MHz SPI",
+    category: "pinout",
+  },
+  {
+    cmd: "npx reznex pinout rc522",
+    desc: "Conexiuni modul cititor RFID 13.56MHz",
+    category: "pinout",
+  },
+
+  // Calculatoare
+  {
+    cmd: "npx reznex calc dipole 145.5",
+    desc: "Calculează lungimea brațelor pentru o antenă dipol semi-undă (MHz)",
+    category: "calc",
+    previewOutput: `  Frecvență de calcul:  145.5 MHz
+  Lungime totală dipol: 0.979 metri (97.9 cm)
+  Fiecare braț (λ/4):   0.490 metri (49.0 cm)
+  Calculat cu factor de velocitate k=0.95`,
+  },
+  {
+    cmd: "npx reznex calc ohm 5 0.02",
+    desc: "Legea lui Ohm: rezistență și putere disipată (ex: LED 20mA la 5V)",
+    category: "calc",
+    previewOutput: `  Rezistență necesară: 250.00 Ω
+  Putere disipată:     0.100 W (100.0 mW)`,
+  },
+
+  // Radio
+  {
+    cmd: "npx reznex radio",
+    desc: "Ghidul complet al codurilor Q pentru radioamatori (ANCOM)",
+    category: "radio",
+  },
+  {
+    cmd: "npx reznex radio QTH",
+    desc: "Caută semnificația exactă a codului Q specificat (Locație)",
+    category: "radio",
+  },
+
+  // Auth & Profile
+  {
+    cmd: "npx reznex login rzx_live_CHEIA_TA",
+    desc: "Salvează API Key-ul tău local în siguranță",
+    category: "auth",
+  },
+  {
+    cmd: "npx reznex whoami",
+    desc: "Afișează profilul tău Reznex, numărul de proiecte și antenele active",
+    category: "auth",
+    previewOutput: `┌──────────────────────────────────────────────────────────────┐
+│  PROFIL MAKER REZNEX                                         │
+├──────────────────────────────────────────────────────────────┤
+│  Nume:        Numele tau                                 │
+│  Username:    @username                                  │
+│  Callsign:    YO8ABC                                         │
+│  Proiecte:    X active pe platformă                          │
+│  Antene:      Y sisteme RF înregistrate                      │
+└──────────────────────────────────────────────────────────────┘`,
+  },
+
+  // Navigare
+  {
+    cmd: "npx reznex open biblioteca",
+    desc: "Deschide Biblioteca Tehnică Reznex în browser",
+    category: "open",
+  },
+  {
+    cmd: "npx reznex open antene",
+    desc: "Deschide secțiunea de Antene & Echipamente RF",
+    category: "open",
+  },
+];
+
+export default function TerminalPage() {
+  const toast = useToast();
+  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    "all" | "pinout" | "calc" | "radio" | "auth"
+  >("all");
+  const [selectedPreview, setSelectedPreview] = useState<CommandItem>(
+    COMMANDS_LIST[0]
+  );
+
+  const copyCommand = (cmd: string) => {
+    triggerHaptic("click");
+    navigator.clipboard.writeText(cmd);
+    setCopiedCmd(cmd);
+    toast.success("Comandă copiată!", `Lipește în terminal: ${cmd}`);
+    setTimeout(() => setCopiedCmd(null), 2500);
+  };
+
+  const filteredCommands =
+    activeTab === "all"
+      ? COMMANDS_LIST
+      : COMMANDS_LIST.filter((c) => c.category === activeTab);
+
+  return (
+    <div
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
+    >
+      <Navbar />
+
+      <main className="pt-28 sm:pt-36 pb-20 px-4 sm:px-6 relative z-10 max-w-6xl mx-auto">
+        {/* ─── HERO & HEADER ──────────────────────────────────────────────── */}
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 border border-[#facc15]/40 text-xs font-black text-amber-950 mb-6 shadow-sm">
+            <Terminal className="w-3.5 h-3.5 text-amber-800" />
+            <span>GLOBAL NPM CLI • NPX REZNEX</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
+            Reznex direct în{" "}
+            <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
+              Terminalul tău.
+            </span>
+          </h1>
+
+          <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
+            Accesează diagrame pinout hardware, calculatoare de antene radio și datele contului tău Reznex direct din CMD, PowerShell sau Terminal pe orice calculator din lume, fără să instalezi nimic!
+          </p>
+
+          {/* BUTOANE CTA PRINCIPALE */}
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <button
+              onClick={() => copyCommand("npx reznex pinout esp32")}
+              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+            >
+              <Terminal className="w-4 h-4 stroke-[2.5]" />
+              <span>Rulează: npx reznex pinout esp32</span>
+              <Copy className="w-3.5 h-3.5 opacity-70" />
+            </button>
+
+            <a
+              href="/REZNEX_TERMINAL_GUIDE.txt"
+              download="REZNEX_TERMINAL_GUIDE.txt"
+              onClick={() => {
+                triggerHaptic("click");
+                toast.success("Descărcare inițiată!", "Fișierul REZNEX_TERMINAL_GUIDE.txt a fost descărcat.");
+              }}
+              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-zinc-800 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-[#facc15]" />
+              <span>Descarcă Ghidul .TXT</span>
+            </a>
+          </div>
+        </div>
+
+        {/* ─── SIMULATOR TERMINAL INTERACTIV ───────────────────────────────── */}
+        <div className="mb-14 rounded-3xl bg-zinc-950 text-white border-2 border-amber-500/30 shadow-2xl overflow-hidden relative">
+          {/* Bara de sus a ferestrei de terminal */}
+          <div className="px-5 py-3.5 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
+              <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
+              <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+              <span className="ml-3 text-xs font-mono text-zinc-400 font-bold">
+                reznex-cli — terminal
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/60">
+                v1.0.3 • Global NPM
+              </span>
+            </div>
+          </div>
+
+          {/* Conținut terminal */}
+          <div className="p-6 sm:p-8 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
+            <div className="text-zinc-400 mb-4 flex items-center gap-2">
+              <span className="text-[#facc15] font-bold">visitor@reznex-station:~$</span>
+              <span className="text-white font-bold">{selectedPreview.cmd}</span>
+            </div>
+
+            <pre className="text-zinc-200 whitespace-pre font-mono">
+              {selectedPreview.previewOutput || `  ██████╗ ███████╗███████╗███╗   ██╗███████╗██╗  ██╗
+  ██╔══██╗██╔════╝╚══███╔╝████╗  ██║██╔════╝╚██╗██╔╝
+  ██████╔╝█████╗    ███╔╝ ██╔██╗ ██║█████╗   ╚███╔╝ 
+  ██╔══██╗██╔══╝   ███╔╝  ██║╚██╗██║██╔══╝   ██╔██╗ 
+  ██║  ██║███████╗███████╗██║ ╚████║███████╗██╔╝ ██╗
+  ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝
+  CLI Oficial • Comunitatea Makerilor & Electroniștilor din România
+  https://www.reznex.ro`}
+            </pre>
+          </div>
+        </div>
+
+        {/* ─── EXPLORER COMENZI & CATEGORII ────────────────────────────────── */}
+        <div className="mb-14">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100/70 border border-amber-200 px-3 py-1 rounded-full mb-2 inline-block">
+                DOCUMENTAȚIE CLI
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+                Toate comenzile Reznex CLI
+              </h2>
+            </div>
+
+            {/* Selector Categorii */}
+            <div className="flex flex-wrap items-center gap-1.5 bg-zinc-100 p-1.5 rounded-2xl border border-zinc-200 text-xs font-black">
+              <button
+                onClick={() => setActiveTab("all")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "all"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Toate
+              </button>
+              <button
+                onClick={() => setActiveTab("pinout")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "pinout"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Pinouts
+              </button>
+              <button
+                onClick={() => setActiveTab("calc")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "calc"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Calculatoare
+              </button>
+              <button
+                onClick={() => setActiveTab("radio")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "radio"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Radio
+              </button>
+              <button
+                onClick={() => setActiveTab("auth")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "auth"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Cont
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredCommands.map((item, idx) => (
+              <div
+                key={idx}
+                onClick={() => setSelectedPreview(item)}
+                className="p-5 rounded-3xl bg-white border border-zinc-200 shadow-sm hover:border-[#facc15] hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer group"
+              >
+                <div className="mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
+                      {item.category.toUpperCase()}
+                    </span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyCommand(item.cmd);
+                      }}
+                      title="Copiază comanda"
+                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-[#facc15] hover:text-black text-zinc-600 transition-colors"
+                    >
+                      {copiedCmd === item.cmd ? (
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  <code className="text-xs sm:text-sm font-mono font-bold text-zinc-950 block select-all bg-zinc-50 p-2 rounded-xl border border-zinc-100 group-hover:border-amber-200 transition-colors">
+                    {item.cmd}
+                  </code>
+                </div>
+
+                <p className="text-xs text-zinc-600 font-medium leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ─── CASETĂ DESCARCARE MANUAL .TXT ──────────────────────────────── */}
+        <div className="p-8 sm:p-10 rounded-3xl bg-amber-50/80 border border-amber-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+          <div className="flex items-start gap-4 text-center md:text-left">
+            <div className="p-3.5 rounded-2xl bg-[#facc15] text-black font-black shadow-sm shrink-0 mx-auto md:mx-0">
+              <FileText className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight mb-1">
+                Descarcă Fișierul Complet de Comenzi (.TXT)
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed max-w-xl">
+                Salvează manualul pe calculatorul tău pentru a avea la îndemână toate comenzile, scurtăturile și instrucțiunile de configurare fără conexiune la internet.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="/REZNEX_TERMINAL_GUIDE.txt"
+            download="REZNEX_TERMINAL_GUIDE.txt"
+            onClick={() => {
+              triggerHaptic("click");
+              toast.success("Fișier descărcat!", "REZNEX_TERMINAL_GUIDE.txt este salvat.");
+            }}
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 shrink-0 border border-zinc-800"
+          >
+            <Download className="w-4 h-4 text-[#facc15]" />
+            <span>Descarcă REZNEX_TERMINAL_GUIDE.txt</span>
+          </a>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+

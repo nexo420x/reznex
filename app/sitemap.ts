@@ -82,6 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/projects`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/articole`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/api-key`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${baseUrl}/terminal`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.85 },
 
     // Pagini comunitate & vault
     { url: `${baseUrl}/portofoliu`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },

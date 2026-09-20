@@ -109,6 +109,7 @@ const linkColumns: {
     icon: Layers,
     links: [
       { label: "Cybersecurity", href: "/cybersecurity" },
+      { label: "Reznex CLI Terminal", href: "/terminal", badge: "CLI" },
       { label: "API Key & Sincronizare", href: "/api-key", badge: "NOU" },
       { label: "Memes", href: "/memes", badge: "NOU" },
       { label: "Portofoliu Tehnic", href: "/portofoliu" },

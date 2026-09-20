@@ -1,0 +1,64 @@
+================================================================================
+           REZNEX CLI (v1.0.3) — MANUAL RAPID & GHID DE CONFIGURARE
+================================================================================
+Platforma Oficiala: https://www.reznex.ro
+Pachet Global NPM:  https://www.npmjs.com/package/reznex
+Compatibilitate:    Windows (CMD/PowerShell), macOS, Linux (Zero instalare)
+================================================================================
+
+[ 1. CONFIGURARE INITIALA & CONECTARE CONT (1 MINUT) ]
+--------------------------------------------------------------------------------
+Pasul 1: Intra pe https://www.reznex.ro/api-key si genereaza un API Key nou.
+Pasul 2: Deschide orice terminal (CMD, PowerShell sau Bash).
+Pasul 3: Salveaza cheia pe calculatorul tau ruland comanda:
+
+   npx reznex login rzx_live_CHEIA_TA_AICI
+
+Pasul 4: Verifica conexiunea cu serverul:
+
+   npx reznex whoami
+
+
+================================================================================
+[ 2. TOATE COMENZILE DISPONIBILE IN TERMINAL ]
+================================================================================
+
+--- A. PROFIL & SINCRONIZARE CONT ---
+npx reznex whoami              -> Afiseaza profilul tau, numarul de proiecte si antenele
+npx reznex login [cheie_api]   -> Salveaza API Key-ul local in ~/.reznexrc
+npx reznex logout              -> Sterge cheia salvata local din calculator
+
+
+--- B. DIAGRAME PINOUT HARDWARE (ASCII ART) ---
+npx reznex pinout esp32        -> Schema pini ESP32 DevKit V1 (30 / 38 pini)
+npx reznex pinout nano         -> Schema pini Arduino Nano / Uno (ATmega328P)
+npx reznex pinout pico         -> Schema pini Raspberry Pi Pico (RP2040)
+npx reznex pinout sx1276       -> Conexiuni SPI Modul LoRa SX1276 / SX1278 (868MHz)
+npx reznex pinout rc522        -> Conexiuni Cititor RFID RC522 (13.56 MHz)
+
+
+--- C. CALCULATOARE RAPIDE DE LABORATOR ---
+npx reznex calc dipole 145.5   -> Calculeaza lungimea bratelor unei antene dipol (MHz)
+npx reznex calc ohm 5 0.02     -> Calculeaza rezistenta (Ohmi) si puterea (Watti)
+
+
+--- D. RADIOAMATORI & CODURI Q (ANCOM) ---
+npx reznex radio               -> Afiseaza lista codurilor Q esentiale (QTH, QSL, etc.)
+npx reznex radio QTH           -> Cauta semnificatia exacta a codului specificat
+
+
+--- E. NAVIGARE RAPIDA CATRE PLATFORMA ---
+npx reznex open biblioteca     -> Deschide Biblioteca Tehnica Reznex in browser
+npx reznex open antene         -> Deschide sectiunea de Antene & Echipamente RF
+npx reznex open proiecte       -> Deschide hub-ul de proiecte hardware
+npx reznex open api-key        -> Deschide panoul de generare chei API
+
+
+--- F. AJUTOR & MENIU ---
+npx reznex help                -> Afiseaza meniul principal cu toate optiunile
+
+
+================================================================================
+REZNEX ENGINEERING NETWORK
+================================================================================
+

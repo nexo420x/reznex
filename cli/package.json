@@ -1,0 +1,36 @@
+{
+  "name": "reznex",
+  "version": "1.0.3",
+  "description": "Reznex CLI — Official Terminal Tool for Romanian Makers, Hardware Engineers & Radio Enthusiasts",
+  "main": "bin/reznex.js",
+  "bin": {
+    "reznex": "bin/reznex.js"
+  },
+  "files": [
+    "bin/reznex.js"
+  ],
+  "keywords": [
+    "reznex",
+    "electronics",
+    "pinout",
+    "esp32",
+    "arduino",
+    "maker",
+    "radioamatori",
+    "ancom",
+    "rfid",
+    "hardware"
+  ],
+  "author": "Petru Hârjabă & Reznex Community",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nexo420x/reznex.git"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
