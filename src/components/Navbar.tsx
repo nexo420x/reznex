@@ -44,6 +44,8 @@ import {
   AboutReznexIcon,
   PartnersIcon,
   ContactTerminalIcon,
+  TerminalCliIcon,
+  ApiKeySyncIcon,
   // --- ICONIȚE CYBERSECURITY ---
   CybersecurityDomainIcon,
   WifiRouterLessonIcon,
@@ -223,6 +225,8 @@ const RESURSE_CATEGORY: NavCategory = {
     {
       title: "Portofoliu & Instrumente",
       links: [
+        { name: "Reznex CLI Terminal", href: "/terminal", icon: TerminalCliIcon, badge: "CLI" },
+        { name: "API Key & Sincronizare", href: "/api-key", icon: ApiKeySyncIcon, badge: "NOU" },
         { name: "Reznex Vault", href: "/vault", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Generare Portofoliu", href: "/portofoliu", icon: PortfolioGenerateIcon, badge: "NOU" },
         { name: "Verificare Portofoliu", href: "/verify", icon: PortfolioVerifyIcon },
@@ -608,8 +612,18 @@ export default function Navbar() {
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
                       >
-                        <Key className="h-4 w-4 text-amber-500" />
+                        <ApiKeySyncIcon className="h-4 w-4 text-amber-500" />
                         Chei API & Sincronizare
+                      </Link>
+
+                      <Link
+                        href="/terminal"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
+                      >
+                        <TerminalCliIcon className="h-4 w-4 text-emerald-600" />
+                        Reznex CLI Terminal
                       </Link>
 
                       <Link

@@ -564,3 +564,45 @@ export function AntennaRfIcon({ className = "w-3.5 h-3.5" }: { className?: strin
     </svg>
   );
 }
+
+export function TerminalCliIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className} 
+      style={{ width: size, height: size }}
+    >
+      <rect x="2" y="3" width="20" height="18" rx="4" />
+      <path d="M7 9l4 3-4 3" />
+      <line x1="13" y1="15" x2="17" y2="15" />
+      <circle cx="6" cy="6" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ApiKeySyncIcon({ className = "w-4 h-4", size }: IconProps) {
+  return (
+    <svg 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className} 
+      style={{ width: size, height: size }}
+    >
+      <circle cx="7.5" cy="15.5" r="4.5" />
+      <path d="M10.7 12.3L19 4" />
+      <path d="M15.5 7.5l2 2" />
+      <path d="M18.5 4.5l2 2" />
+      <path d="M19 14a5 5 0 0 1-5 5" />
+      <polyline points="15 19 19 19 19 15" />
+    </svg>
+  );
+}

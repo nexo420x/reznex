@@ -14,6 +14,10 @@ import {
   Sparkles,
   Library,
   ChevronRight,
+  Terminal,
+  Key,
+  Check,
+  Copy,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -382,6 +386,237 @@ function BibliotecaHubSection() {
   );
 }
 
+// ─── 4.5. Developer Ecosystem & Terminal CLI Section ──────────────────────────
+
+function DeveloperEcosystemSection() {
+  const [copiedCli, setCopiedCli] = React.useState(false);
+  const [copiedApi, setCopiedApi] = React.useState(false);
+
+  const handleCopyCli = () => {
+    navigator.clipboard.writeText("npx reznex");
+    setCopiedCli(true);
+    setTimeout(() => setCopiedCli(false), 2000);
+  };
+
+  const handleCopyApi = () => {
+    navigator.clipboard.writeText("https://reznex.ro/api/v1/activity");
+    setCopiedApi(true);
+    setTimeout(() => setCopiedApi(false), 2000);
+  };
+
+  return (
+    <section className="py-12 sm:py-16 px-4 sm:px-6 relative z-10">
+      <div className="max-w-5xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center mb-10">
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
+            Ecosistem de Dezvoltare & CLI
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-black text-zinc-950 tracking-tight mb-2">
+            Dezvoltă mai rapid: Terminal CLI & REST API
+          </h2>
+          <p className="text-zinc-600 text-xs sm:text-sm font-semibold max-w-xl mx-auto">
+            Instrumente directe pentru ingineri hardware și makeri, accesează pinout-uri din terminal sau sincronizează-ți portofoliul Reznex automat pe site-ul tău.
+          </p>
+        </div>
+
+        {/* 2-Card Showcase Grid */}
+        <motion.div
+          variants={fadeUpContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
+          {/* Card 1: Reznex CLI în Terminal */}
+          <motion.div
+            variants={fadeUpItem}
+            className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-2xl flex flex-col justify-between relative overflow-hidden group hover:border-zinc-700 transition-all duration-300"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#facc15]/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div>
+              {/* Terminal Window Header Bar */}
+              <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                  <span className="text-xs font-mono text-zinc-500 ml-2">bash ~ reznex-cli</span>
+                </div>
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#facc15]/10 text-[#facc15] border border-[#facc15]/30">
+                  npm: reznex
+                </span>
+              </div>
+
+              {/* Title & Description */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 rounded-xl bg-[#facc15] text-black shadow-md">
+                  <Terminal size={22} className="stroke-[2.5]" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                    Reznex CLI în Terminal
+                  </h3>
+                  <p className="text-xs text-zinc-400 font-medium">
+                    Fără instalare locală necesară
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed mb-6">
+                Rulează comenzi instantanee în PowerShell sau Bash pentru pinout-uri ESP32, STM32, Arduino, calculatoare de antene și proiecte maker direct din linia de comandă.
+              </p>
+
+              {/* Interactive Codebox */}
+              <div className="bg-black/90 border border-zinc-800 rounded-2xl p-3 sm:p-4 font-mono text-xs sm:text-sm text-zinc-200 mb-6 flex items-center justify-between gap-3 shadow-inner">
+                <div className="flex items-center gap-2 overflow-x-auto select-all">
+                  <span className="text-[#facc15] font-bold select-none">$</span>
+                  <span>npx reznex</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyCli}
+                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-bold transition-colors"
+                >
+                  {copiedCli ? (
+                    <>
+                      <Check size={13} className="text-green-400" />
+                      <span className="text-green-400">Copiat!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Checklist */}
+              <ul className="space-y-2 mb-8 text-xs font-semibold text-zinc-400">
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
+                  <span>Pinout-uri microcontrolere: ESP32, STM32, Arduino Nano, Pi Pico</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
+                  <span>Calculatoare RF: Antenă Dipol, Yagi-Uda, Helical, Bobine</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
+                  <span>Meniu interactiv complet cu navigare vizuală prin taste</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* CTA */}
+            <Link
+              href="/terminal"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <Terminal size={17} />
+              <span>Ghid & Toate Comenzile Terminal</span>
+              <ArrowRight size={16} className="stroke-[3]" />
+            </Link>
+          </motion.div>
+
+          {/* Card 2: API Key & Sincronizare Portofoliu */}
+          <motion.div
+            variants={fadeUpItem}
+            className="rounded-3xl bg-white text-zinc-950 p-6 sm:p-8 border border-zinc-200 shadow-xl flex flex-col justify-between relative overflow-hidden group hover:border-zinc-300 transition-all duration-300"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div>
+              {/* API Header Bar */}
+              <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-100">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-mono text-zinc-600 font-bold">REST API v1 • CORS Ready</span>
+                </div>
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
+                  Public Sync
+                </span>
+              </div>
+
+              {/* Title & Description */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 rounded-xl bg-black text-[#facc15] shadow-md">
+                  <Key size={22} className="stroke-[2.5]" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
+                    API Key & Sincronizare
+                  </h3>
+                  <p className="text-xs text-zinc-500 font-medium">
+                    Integrează activitatea pe site-ul tău
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-zinc-600 font-medium leading-relaxed mb-6">
+                Generează o cheie API personală securizată pentru a prelua automat proiectele publicate, antenele salvate și statisticile contului tău în propriul tău portofoliu.
+              </p>
+
+              {/* Interactive Codebox */}
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 sm:p-4 font-mono text-xs sm:text-sm text-zinc-200 mb-6 flex items-center justify-between gap-3 shadow-inner">
+                <div className="flex items-center gap-2 overflow-x-auto select-all">
+                  <span className="text-emerald-400 font-bold select-none">GET</span>
+                  <span className="text-zinc-300">/api/v1/activity</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyApi}
+                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-bold transition-colors"
+                >
+                  {copiedApi ? (
+                    <>
+                      <Check size={13} className="text-green-400" />
+                      <span className="text-green-400">Copiat!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Checklist */}
+              <ul className="space-y-2 mb-8 text-xs font-semibold text-zinc-600">
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
+                  <span>Chei criptate SHA-256 cu permisiuni custom (Scopes)</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
+                  <span>Cross-Origin Resource Sharing (CORS) activat nativ</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
+                  <span>Snippets gata scrise pentru Next.js, React, HTML & cURL</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* CTA */}
+            <Link
+              href="/api-key"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-black hover:bg-zinc-800 text-white font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <Key size={17} className="text-[#facc15]" />
+              <span>Generează API Key Personal</span>
+              <ArrowRight size={16} className="stroke-[3]" />
+            </Link>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 // ─── 5. Features Summary ──────────────────────────────────────────────────────
 
 const FEATURES = [
@@ -460,6 +695,7 @@ export default function App() {
       <main className="relative z-10 overflow-hidden">
         <Hero />
         <BibliotecaHubSection />
+        <DeveloperEcosystemSection />
         <FeaturesSection />
         <PWAHomepageSection />
       </main>
