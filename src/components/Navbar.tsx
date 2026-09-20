@@ -10,7 +10,7 @@ import {
   Menu, X, LogOut, UserPlus, User, Home,
   GraduationCap, Cpu, FileText, ChevronRight, ChevronDown,
   BookOpen, GitCompare, Radio, Sparkles, Award,
-  Layers, FileCode, Search, ArrowLeft, Zap, Smile, Lightbulb
+  Layers, FileCode, Search, ArrowLeft, Zap, Smile, Lightbulb, Key
 } from "lucide-react";
 import HapticsToggle from "@/components/HapticsToggle";
 
@@ -600,6 +600,16 @@ export default function Navbar() {
                       >
                         <User className="h-4 w-4 text-zinc-500" />
                         Contul meu
+                      </Link>
+
+                      <Link
+                        href="/api-key"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
+                      >
+                        <Key className="h-4 w-4 text-amber-500" />
+                        Chei API & Sincronizare
                       </Link>
 
                       <Link

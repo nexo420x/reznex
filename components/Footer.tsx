@@ -109,6 +109,7 @@ const linkColumns: {
     icon: Layers,
     links: [
       { label: "Cybersecurity", href: "/cybersecurity" },
+      { label: "API Key & Sincronizare", href: "/api-key", badge: "NOU" },
       { label: "Memes", href: "/memes", badge: "NOU" },
       { label: "Portofoliu Tehnic", href: "/portofoliu" },
       { label: "Verificare Portofoliu", href: "/verify" },
