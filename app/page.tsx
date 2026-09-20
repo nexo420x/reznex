@@ -10,24 +10,10 @@ import {
   Layers,
   Wrench,
   Users,
-  Radio,
-  ShieldCheck,
-  Calculator,
   CircuitBoard,
   Sparkles,
-  Briefcase,
-  ExternalLink,
-  ShieldAlert,
-  Lock,
-  Terminal,
   Library,
-  Compass,
-  Home,
-  Cpu,
-  Gift,
-  Award,
   ChevronRight,
-  Mail,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -36,7 +22,6 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
-import NewsletterWidget from "@/components/NewsletterWidget";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -44,50 +29,77 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-// ─── Custom SVG Icon Profesional pentru RFID & NFC ─────────────────────────
+// ─── ICONIȚE SVG CUSTOM PREMIUM CREATE DEDICAT PENTRU REZNEX ──────────────────
 
-function RfidChipSvgIcon({ className = "w-4 h-4" }: { className?: string }) {
+function RadioAncomSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      <path
-        d="M6 10C6 8.34315 7.34315 7 9 7H15C16.6569 7 18 8.34315 18 10V16C18 17.6569 16.6569 19 15 19H9C7.34315 19 6 17.6569 6 16V10Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10 11C10 10.4477 10.4477 10 11 10H13C13.5523 10 14 10.4477 14 11V13C14 13.5523 13.5523 14 13 14H11C10.4477 14 10 13.5523 10 13V11Z"
-        fill="currentColor"
-      />
-      <path
-        d="M3 8C4.5 6.2 6.8 5 9.5 5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M21 8C19.5 6.2 17.2 5 14.5 5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M1.5 5.5C3.5 3.2 6.5 1.8 10 1.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M22.5 5.5C20.5 3.2 17.5 1.8 14 1.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 2v13" />
+      <path d="M7 6l5-4 5 4" />
+      <path d="M4.5 10.5a10 10 0 0 1 15 0" strokeDasharray="2 2" />
+      <path d="M2 7.5a14 14 0 0 1 20 0" />
+      <circle cx="12" cy="18" r="3" fill="currentColor" fillOpacity="0.25" />
+      <path d="M9 22h6" />
+    </svg>
+  );
+}
+
+function SmartHomeSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z" />
+      <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6" fill="currentColor" fillOpacity="0.15" />
+      <circle cx="12" cy="9" r="1.5" fill="currentColor" />
+      <path d="M10.5 7.5a2.5 2.5 0 0 1 3 0" />
+    </svg>
+  );
+}
+
+function CybersecuritySvgIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-5.45 8-12V5l-8-3z" fill="currentColor" fillOpacity="0.15" />
+      <rect x="9" y="11" width="6" height="5" rx="1" fill="currentColor" />
+      <path d="M10 11V9a2 2 0 1 1 4 0v2" />
+    </svg>
+  );
+}
+
+function RfidChipSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect x="5" y="4" width="14" height="16" rx="2" fill="currentColor" fillOpacity="0.12" />
+      <rect x="9" y="8" width="6" height="6" rx="1" fill="currentColor" />
+      <path d="M2 9h3" />
+      <path d="M2 12h3" />
+      <path d="M2 15h3" />
+      <path d="M19 9h3" />
+      <path d="M19 12h3" />
+      <path d="M19 15h3" />
+    </svg>
+  );
+}
+
+function PortfolioPdfSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="currentColor" fillOpacity="0.1" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <line x1="10" y1="9" x2="8" y2="9" />
+    </svg>
+  );
+}
+
+function AntennaRfSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 22V8" />
+      <path d="M5 8l7-6 7 6" />
+      <path d="M2 13l10-8 10 8" strokeDasharray="3 3" />
+      <circle cx="12" cy="8" r="2" fill="currentColor" />
+      <path d="M8 22h8" />
     </svg>
   );
 }
@@ -130,7 +142,7 @@ const fadeUpItem: Variants = {
   },
 };
 
-// ─── 3. Hero Section Aerisit ──────────────────────────────────────────────────
+// ─── 3. Hero Section Impozant ────────────────────────────────────────────────
 
 function Hero() {
   return (
@@ -185,25 +197,25 @@ function Hero() {
           </Link>
         </motion.div>
 
-        {/* Quick Pills Overview */}
+        {/* Quick Pills Overview cu Iconițe Custom */}
         <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-center gap-2.5 max-w-3xl text-xs font-bold text-zinc-700">
           <Link href="/radio" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-200 hover:bg-amber-100 transition-colors">
-            <Radio size={14} className="text-amber-800" />
+            <RadioAncomSvgIcon className="w-4 h-4 text-amber-800" />
             <span>Grile ANCOM 2026</span>
           </Link>
 
           <Link href="/smarthome" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-100/80 border border-cyan-200 hover:bg-cyan-100 transition-colors">
-            <Home size={14} className="text-cyan-800" />
+            <SmartHomeSvgIcon className="w-4 h-4 text-cyan-800" />
             <span>Smart Home & Zigbee</span>
           </Link>
 
           <Link href="/cybersecurity" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 hover:bg-emerald-100 transition-colors">
-            <ShieldAlert size={14} className="text-emerald-800" />
+            <CybersecuritySvgIcon className="w-4 h-4 text-emerald-800" />
             <span>Cybersecurity</span>
           </Link>
 
           <Link href="/rfid" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-100/80 border border-purple-200 hover:bg-purple-100 transition-colors">
-            <RfidChipSvgIcon className="w-3.5 h-3.5 text-purple-800" />
+            <RfidChipSvgIcon className="w-4 h-4 text-purple-800" />
             <span>RFID & NFC</span>
           </Link>
         </motion.div>
@@ -220,7 +232,7 @@ const HUB_ITEMS = [
     badge: "EXAMEN & RF",
     desc: "Grile examen ANCOM 2026, calculatoare propagare și ghiduri unde scurte.",
     href: "/radio",
-    icon: Radio,
+    icon: RadioAncomSvgIcon,
     color: "bg-amber-50 text-amber-950 border-amber-200 hover:border-amber-400",
     badgeBg: "bg-amber-200 text-amber-950",
     iconColor: "text-amber-600",
@@ -230,7 +242,7 @@ const HUB_ITEMS = [
     badge: "ZIGBEE & HA",
     desc: "Protocoale Zigbee/MQTT, senzori, relee în doze și rutine Home Assistant.",
     href: "/smarthome",
-    icon: Home,
+    icon: SmartHomeSvgIcon,
     color: "bg-cyan-50 text-cyan-950 border-cyan-200 hover:border-cyan-400",
     badgeBg: "bg-cyan-200 text-cyan-950",
     iconColor: "text-cyan-600",
@@ -240,7 +252,7 @@ const HUB_ITEMS = [
     badge: "HARDWARE & NETWORKS",
     desc: "ESP32 deauth, atacuri MITM, vulnerabilități Wi-Fi și fortificarea rețelelor.",
     href: "/cybersecurity",
-    icon: ShieldAlert,
+    icon: CybersecuritySvgIcon,
     color: "bg-emerald-50 text-emerald-950 border-emerald-200 hover:border-emerald-400",
     badgeBg: "bg-emerald-200 text-emerald-950",
     iconColor: "text-emerald-600",
@@ -260,7 +272,7 @@ const HUB_ITEMS = [
     badge: "EXPORT RAPID",
     desc: "Transformă automat proiectele și realizările tale într-un PDF profesional.",
     href: "/portofoliu",
-    icon: Briefcase,
+    icon: PortfolioPdfSvgIcon,
     color: "bg-slate-50 text-slate-950 border-slate-200 hover:border-slate-400",
     badgeBg: "bg-slate-200 text-slate-950",
     iconColor: "text-slate-700",
@@ -270,7 +282,7 @@ const HUB_ITEMS = [
     badge: "UNELTE & SCHEMATICE",
     desc: "Calculatoare câștig antene, frecvențe, pinout-uri și postare de sisteme RF.",
     href: "/antene",
-    icon: Compass,
+    icon: AntennaRfSvgIcon,
     color: "bg-amber-50/70 text-amber-950 border-amber-200 hover:border-amber-400",
     badgeBg: "bg-[#facc15] text-black",
     iconColor: "text-amber-700",
@@ -294,7 +306,7 @@ function BibliotecaHubSection() {
           </p>
         </div>
 
-        {/* 6-Card Compact Grid */}
+        {/* 6-Card Compact Grid cu Iconițe Custom SVG */}
         <motion.div
           variants={fadeUpContainer}
           initial="hidden"
@@ -419,26 +431,16 @@ function FeaturesSection() {
   );
 }
 
-// ─── 6. Newsletter Subscription Section (Păstrat conform cerinței) ─────────────
-
-function NewsletterSection() {
-  return (
-    <section className="py-10 sm:py-14 px-4 sm:px-6 relative z-10">
-      <div className="max-w-3xl mx-auto">
-        <NewsletterWidget className="w-full" />
-      </div>
-    </section>
-  );
-}
-
-// ─── 7. Componenta Principală App ─────────────────────────────────────────────
+// ─── 6. Componenta Principală App cu Scroll Fluenta Lenis ─────────────────────
 
 export default function App() {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 1.15,
+      touchMultiplier: 1.5,
     });
 
     function raf(time: number) {
@@ -459,7 +461,6 @@ export default function App() {
         <Hero />
         <BibliotecaHubSection />
         <FeaturesSection />
-        <NewsletterSection />
         <PWAHomepageSection />
       </main>
 
