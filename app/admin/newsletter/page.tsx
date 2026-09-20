@@ -147,10 +147,10 @@ export default function AdminNewsletterPage() {
 
     if (useCustomHtml && customHtml.trim().length > 0) {
       let processed = customHtml.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
-      if (!processed.includes("unsubscribe") && !processed.includes("Deabonează-te")) {
+      if (!processed.includes("unsubscribe") && !processed.includes("Dezabonează-te")) {
         processed += `
           <div style="text-align: center; padding: 24px; font-size: 11px; color: #64748b; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
-            <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">Deabonează-te cu 1-click</a></p>
+            <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">Dezabonează-te cu 1-click</a></p>
           </div>
         `;
       }
@@ -229,7 +229,7 @@ export default function AdminNewsletterPage() {
               : ""
           }
 
-          <!-- FOOTER & DEABONARE -->
+          <!-- FOOTER & DEZABONARE -->
           <tr>
             <td style="padding-top: 24px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; line-height: 1.6;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
@@ -239,7 +239,7 @@ export default function AdminNewsletterPage() {
                   </td>
                   <td align="right">
                     <a href="${unsubUrl}" style="color: #64748b; font-weight: 600; text-decoration: underline; font-size: 11.5px;">
-                      Deabonează-te cu 1-click
+                      Dezabonează-te cu 1-click
                     </a>
                   </td>
                 </tr>

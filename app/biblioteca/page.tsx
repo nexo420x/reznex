@@ -45,6 +45,33 @@ const inter = Inter({
 
 // ─── Componente SVG Premium Custom ─────────────────────────────────────────
 
+const NewsletterCustomSvgIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M3 7L12 13L21 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13 2L10 9H14L11 16" stroke="#facc15" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const AntennaCustomSvgIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M12 2V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <path d="M7 6L12 2L17 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 10L12 4L19 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+    <path d="M4 14A10 10 0 0 1 20 14" stroke="#facc15" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M7 17A6 6 0 0 1 17 17" stroke="#facc15" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="12" cy="21" r="2" fill="currentColor" />
+  </svg>
+);
+
+const SuggestionsCustomSvgIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M9 21H15M10 24H14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M12 2A7 7 0 0 0 5 9C5 11.38 6.19 13.47 8 14.74V17C8 17.55 8.45 18 9 18H15C15.55 18 16 17.55 16 17V14.74C17.81 13.47 19 11.38 19 9A7 7 0 0 0 12 2Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M12 6V9M12 9L10 11M12 9L14 11" stroke="#facc15" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
 const DynamicIslandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
     <rect x="2" y="7" width="20" height="10" rx="5" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.5" />
@@ -98,45 +125,6 @@ const PublicProfileIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
     <circle cx="18" cy="6" r="3" fill="#facc15" stroke="currentColor" strokeWidth="1"/>
     <path d="M17 6L19 6" stroke="#000" strokeWidth="1.2" strokeLinecap="round"/>
-  </svg>
-);
-const ElectronicaIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <rect x="5" y="5" width="14" height="14" rx="2" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M9 9H15V15H9V9Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.2" />
-    <path d="M9 1H15M9 23H15M1 9V15M23 9V15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-);
-
-const RadioIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <path d="M4.93 4.93A10 10 0 0 1 19.07 4.93M7.76 7.76a6 6 0 0 1 8.48 0M10.59 10.59a2 2 0 0 1 2.83 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <circle cx="12" cy="17" r="1.5" fill="currentColor" />
-  </svg>
-);
-
-const CyberIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <path d="M12 2L3 7V12C3 17.52 6.84 22.74 12 24C17.16 22.74 21 17.52 21 12V7L12 2Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    <rect x="9" y="11" width="6" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M10.5 11V9.5C10.5 8.67 11.17 8 12 8C12.83 8 13.5 8.67 13.5 9.5V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const SmartHomeIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    <circle cx="12" cy="14" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M12 11.5V9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const RfidNfcIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M7 15C8.5 13.5 8.5 10.5 7 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M10 16.5C12.5 14 12.5 10 10 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M13 18C16.5 14.5 16.5 9.5 13 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
 
@@ -362,7 +350,7 @@ function ScatteredGlassBadge({
 export interface FeatureItem {
   id: string;
   title: string;
-  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome" | "badge" | "passkey" | "github" | "bookmarks" | "app" | "dynamic" | "profile";
+  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome" | "badge" | "passkey" | "github" | "bookmarks" | "app" | "dynamic" | "profile" | "antene" | "newsletter" | "sugestii";
   categoryLabel: string;
   description: string;
   featuresList: string[];
@@ -390,6 +378,60 @@ export const REZNEX_FEATURES: FeatureItem[] = [
     icon: FolderPlus,
     actions: [
       { label: "Vezi Proiecte", href: "/projects", primary: true },
+    ],
+  },
+  {
+    id: "17",
+    title: "Publicare Antene & Sisteme RF (/antene)",
+    category: "antene",
+    categoryLabel: "Radioamatorism & Antene DIY",
+    description: "Pagină dedicată (/antene) unde pasionații de radiofrecvență și radioamatori își pot publica, documenta și distribui antenele create (Dipol, Yagi, Moxon, MagLoop), schemele și fișierele de simulare MMANA-GAL.",
+    featuresList: [
+      "Publicare de antene cu specificații SWR, câștig dBi și banda de frecvență",
+      "Calculatoare de antene integrate direct pe platformă (/radio/calculator-antene)",
+      "Atașare fișiere de simulare, dimensiuni ale elementelor și fotografii HD",
+      "Filtrare pe benzi HF, VHF, UHF, LoRa, Sateliți și Repetoare",
+    ],
+    tag: "Antene & Radiofrecvență",
+    icon: AntennaCustomSvgIcon,
+    actions: [
+      { label: "Explorează Antenele", href: "/antene", primary: true },
+      { label: "Postează o Antenă", href: "/antene?action=new", primary: false },
+    ],
+  },
+  {
+    id: "18",
+    title: "Reznex Newsletter (Double Opt-In & 0% Spam)",
+    category: "newsletter",
+    categoryLabel: "Comunicare & Update-uri Tehnice",
+    description: "Sistem premium de abonare la newsletter-ul tehnic Reznex. Primești direct în inbox cele mai noi proiecte hardware, ghiduri RF & cybersecurity, fără spam (100% Double Opt-In, 0% Spam).",
+    featuresList: [
+      "Abonare Double Opt-In cu confirmare securizată pe mail",
+      "Autocompletare automată din contul tău Reznex",
+      "Dezabonare 1-Click în orice moment direct pe pagină dedicată",
+      "Design luminos, bold și premium cu livrabilitate maximă",
+    ],
+    tag: "Double Opt-In & 0% Spam",
+    icon: NewsletterCustomSvgIcon,
+    actions: [
+      { label: "Abonează-te din Cont", href: "/account", primary: true },
+    ],
+  },
+  {
+    id: "19",
+    title: "Platformă de Sugestii & Feedback (/sugestii)",
+    category: "sugestii",
+    categoryLabel: "Feedback Community",
+    description: "Pagină dedicată (/sugestii) unde poți trimite direct sugestii de îmbunătățire, idei pentru calculatoare RF noi sau ghiduri tehnice pe care dorești să le vezi pe Reznex.",
+    featuresList: [
+      "Formular rapid de trimitere idei și feedback pentru echipa Reznex",
+      "Votare și prioritizare directă din partea comunității",
+      "Badge 'NOU 💡' în Navbar pentru acces facil",
+    ],
+    tag: "Feedback & Propuneri",
+    icon: SuggestionsCustomSvgIcon,
+    actions: [
+      { label: "Trimite O Sugestie", href: "/sugestii", primary: true },
     ],
   },
   {
@@ -658,6 +700,9 @@ interface TabConfig {
 
 const TABS: TabConfig[] = [
   { id: "all", label: "Toate Funcțiile", icon: Zap },
+  { id: "antene", label: "Antene & RF", icon: AntennaCustomSvgIcon },
+  { id: "newsletter", label: "Reznex Newsletter", icon: NewsletterCustomSvgIcon },
+  { id: "sugestii", label: "Sugestii & Idei", icon: SuggestionsCustomSvgIcon },
   { id: "proiecte", label: "Publicare Proiecte", icon: FolderPlus },
   { id: "cybersecurity", label: "Cybersecurity & RFID", icon: ShieldAlert },
   { id: "smarthome", label: "Smart Home", icon: HomeIcon },
@@ -699,111 +744,126 @@ function FeatureCard({
   }, [item.actions]);
 
   return (
-    <motion.div variants={cardPopAnim}>
-      <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-              {item.categoryLabel}
-            </span>
+    <motion.div
+      variants={cardPopAnim}
+      className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
+        item.isAiCard
+          ? "bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 text-white border-2 border-amber-400/40 shadow-[0_15px_40px_rgba(250,204,21,0.15)] overflow-hidden"
+          : "bg-white/90 backdrop-blur-xl text-zinc-950 border border-zinc-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgba(0,0,0,0.07)] hover:border-amber-400/60"
+      }`}
+    >
+      {item.isAiCard && (
+        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 blur-[90px] rounded-full pointer-events-none" />
+      )}
 
-            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 bg-zinc-100 px-2.5 py-1 rounded-md">
-              {item.tag}
-            </span>
+      <div className="space-y-4 relative z-10">
+        <div className="flex items-center justify-between">
+          <div
+            className={`p-3 rounded-2xl flex items-center justify-center ${
+              item.isAiCard
+                ? "bg-amber-400 text-black shadow-[0_0_20px_rgba(250,204,21,0.4)]"
+                : "bg-zinc-100 text-zinc-900 group-hover:bg-[#facc15] group-hover:text-black transition-colors duration-300"
+            }`}
+          >
+            <Icon className="w-5 h-5" />
           </div>
 
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-2xl bg-zinc-950 text-[#facc15] border border-zinc-800 shrink-0 flex items-center justify-center">
-              <Icon className="h-5 w-5" />
-            </div>
-            <h3 className="text-base sm:text-lg font-black text-zinc-950 leading-snug">
-              {item.title}
-            </h3>
-          </div>
-
-          <p className="text-xs text-zinc-500 font-semibold leading-relaxed">
-            {item.description}
-          </p>
-
-          <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2 border border-zinc-800 shadow-xs relative overflow-hidden">
-            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
-              <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
-              <span>Ce include mai exact:</span>
-            </div>
-
-            <ul className="space-y-1.5 pt-1">
-              {item.featuresList.map((feat, idx) => (
-                <li key={idx} className="text-xs font-semibold text-zinc-300 flex items-start gap-2 leading-tight">
-                  <span className="text-[#facc15] font-bold">›</span>
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <span
+            className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
+              item.isAiCard
+                ? "bg-amber-400/20 text-amber-300 border border-amber-400/30"
+                : "bg-zinc-100 text-zinc-600 border border-zinc-200/60"
+            }`}
+          >
+            {item.tag}
+          </span>
         </div>
 
-        {/* Butonul Jucăuș pentru RezAI */}
-        {item.isAiCard && (
-          <div className="pt-4 mt-4 border-t border-zinc-100">
-            <button
-              onClick={onShowAiPointer}
-              className="group relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-zinc-900 to-black text-white text-xs font-black border border-zinc-800 hover:border-[#facc15] hover:shadow-[0_0_15px_rgba(250,204,21,0.3)] transition-all duration-300 cursor-pointer active:scale-95"
-            >
-              <span className="text-zinc-300 group-hover:text-white transition-colors">
-                Vrei să vezi unde e? 
-              </span>
-              <span className="text-[#facc15] underline underline-offset-2 font-black tracking-wide">
-                Apasă aici
-              </span>
-            </button>
-          </div>
-        )}
+        <div className="space-y-1.5">
+          <span
+            className={`text-[10px] font-black uppercase tracking-wider block ${
+              item.isAiCard ? "text-amber-400" : "text-amber-600"
+            }`}
+          >
+            {item.categoryLabel}
+          </span>
+          <h3 className="text-lg font-black tracking-tight leading-snug">
+            {item.title}
+          </h3>
+          <p
+            className={`text-xs font-medium leading-relaxed ${
+              item.isAiCard ? "text-zinc-300" : "text-zinc-600"
+            }`}
+          >
+            {item.description}
+          </p>
+        </div>
 
-        {/* Mesaj + Butoane de Login / Register pentru utilizatorii nelogați pe cardurile cu /account */}
-        {!isAuthenticated && hasAccountLink && (
-          <div className="pt-4 mt-4 border-t border-zinc-100 space-y-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-600 bg-amber-50 border border-amber-200/80 p-2.5 rounded-xl">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              <span>Trebuie să fii autentificat pe platformă pentru a accesa această opțiune!</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                href="/login"
-                className="flex-1 text-xs font-black px-3.5 py-2 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 transition-all inline-flex items-center justify-center gap-1.5 shadow-xs"
-              >
-                <LogIn className="h-3.5 w-3.5 text-[#facc15]" />
-                <span>Autentificare</span>
-              </Link>
-
-              <Link
-                href="/register"
-                className="flex-1 text-xs font-black px-3.5 py-2 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-200/80 transition-all inline-flex items-center justify-center gap-1.5"
-              >
-                <UserPlus className="h-3.5 w-3.5 text-zinc-700" />
-                <span>Creează Cont</span>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Action Buttons dacă sunt definite și vizibile */}
-        {visibleActions.length > 0 && (
-          <div className="pt-4 mt-4 border-t border-zinc-100 flex flex-wrap gap-2">
-            {visibleActions.map((act, idx) => (
-              <Link
+        <div className="space-y-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+          <span
+            className={`text-[10px] font-black uppercase tracking-wider block ${
+              item.isAiCard ? "text-zinc-400" : "text-zinc-400"
+            }`}
+          >
+            Ce include:
+          </span>
+          <ul className="space-y-1.5">
+            {item.featuresList.map((feat, idx) => (
+              <li
                 key={idx}
+                className={`text-[11px] font-semibold flex items-start gap-2 leading-tight ${
+                  item.isAiCard ? "text-zinc-200" : "text-zinc-700"
+                }`}
+              >
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                    item.isAiCard ? "text-amber-400" : "text-emerald-500"
+                  }`}
+                />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="pt-6 relative z-10 space-y-2">
+        {item.isAiCard ? (
+          <button
+            onClick={onShowAiPointer}
+            className="w-full py-3.5 px-4 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all duration-200 shadow-[0_8px_20px_rgba(250,204,21,0.3)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Bot className="w-4 h-4" />
+            <span>Deschide Asistentul RezAI →</span>
+          </button>
+        ) : visibleActions.length > 0 ? (
+          <div className="flex flex-col sm:flex-row gap-2">
+            {visibleActions.map((act, i) => (
+              <Link
+                key={i}
                 href={act.href}
-                className={`text-xs font-black px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 ${
+                className={`flex-1 py-3 px-4 rounded-2xl font-black text-xs text-center transition-all duration-200 flex items-center justify-center gap-1.5 active:scale-95 ${
                   act.primary
-                    ? "bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs"
-                    : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-200/80"
+                    ? "bg-zinc-950 hover:bg-black text-[#facc15] shadow-md"
+                    : "bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border border-zinc-200"
                 }`}
               >
                 <span>{act.label}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                {act.primary && <ArrowRight className="w-3.5 h-3.5" />}
               </Link>
             ))}
+          </div>
+        ) : null}
+
+        {!isAuthenticated && hasAccountLink && (
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 text-[10px] font-bold flex items-center justify-between gap-2">
+            <span>Necesită un cont Reznex pentru configurare.</span>
+            <Link
+              href="/login"
+              className="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-black hover:bg-amber-400 transition-colors shrink-0"
+            >
+              Autentificare
+            </Link>
           </div>
         )}
       </div>
@@ -811,333 +871,200 @@ function FeatureCard({
   );
 }
 
-// ─── Pagina Principală Biblioteca / Funcționalități Reznex ────────────────
+// ─── Pagina Principală Biblioteca ──────────────────────────────────────────
 
 export default function BibliotecaPage() {
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
-  const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [showAIPointer, setShowAIPointer] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showAiOverlay, setShowAiOverlay] = useState(false);
+  const [isDiscordOpen, setIsDiscordOpen] = useState(false);
 
   const filteredFeatures = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
     return REZNEX_FEATURES.filter((item) => {
-      const matchesTab = activeTab === "all" || item.category === activeTab;
+      const matchesCat =
+        selectedCategory === "all" || item.category === selectedCategory;
+
       const matchesSearch =
-        !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.featuresList.some((feat) => feat.toLowerCase().includes(q));
-      return matchesTab && matchesSearch;
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.tag.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.featuresList.some((f) =>
+          f.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+
+      return matchesCat && matchesSearch;
     });
-  }, [activeTab, searchQuery]);
+  }, [searchQuery, selectedCategory]);
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+    <div className={`min-h-screen bg-slate-50/50 text-zinc-950 font-sans relative ${inter.variable}`}>
       <ReznexBackgroundLogo />
+      <RezAIPointerOverlay
+        isVisible={showAiOverlay}
+        onComplete={() => setShowAiOverlay(false)}
+      />
+
       <Navbar />
 
-      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
+      {/* Hero Header Biblioteca */}
+      <section className="relative pt-28 pb-12 sm:pt-36 sm:pb-16 px-4 sm:px-6 max-w-7xl mx-auto text-center z-10">
         
-        {/* HERO SECTION */}
-        <motion.section
+        {/* Badges Plutitoare Sticlă */}
+        <ScatteredGlassBadge
+          className="hidden xl:block top-32 left-10"
+          variant="yellow"
+          rotateDeg={-6}
+          delay={0.1}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Toate Funcționalitățile Într-un Singur Loc</span>
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          className="hidden xl:block top-40 right-12"
+          variant="glass"
+          rotateDeg={8}
+          delay={0.3}
+        >
+          <AntennaCustomSvgIcon className="w-4 h-4 text-amber-500" />
+          <span>Antene &amp; Radiofrecvență</span>
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          className="hidden lg:block bottom-10 left-20"
+          variant="dark"
+          rotateDeg={4}
+          delay={0.5}
+        >
+          <NewsletterCustomSvgIcon className="w-4 h-4 text-[#facc15]" />
+          <span>Reznex Newsletter</span>
+        </ScatteredGlassBadge>
+
+        <ScatteredGlassBadge
+          className="hidden lg:block bottom-12 right-24"
+          variant="yellow"
+          rotateDeg={-5}
+          delay={0.4}
+        >
+          <SuggestionsCustomSvgIcon className="w-4 h-4" />
+          <span>Propuneri &amp; Feedback</span>
+        </ScatteredGlassBadge>
+
+        <motion.div
           initial="hidden"
           animate="visible"
           variants={premiumScrollReveal}
-          className="text-center flex flex-col items-center relative mb-12"
+          className="space-y-4 max-w-3xl mx-auto"
         >
-          <ScatteredGlassBadge
-            variant="yellow"
-            className="-top-4 -left-2 sm:left-12 hidden sm:flex"
-            rotateDeg={-4}
-            delay={0.1}
-          >
-            <Cpu size={14} /> Electronică & Hardware
-          </ScatteredGlassBadge>
-
-          <ScatteredGlassBadge
-            variant="dark"
-            className="-top-4 -right-2 sm:right-12 hidden sm:flex"
-            rotateDeg={4}
-            delay={0.2}
-          >
-            <Lock size={14} className="text-[#facc15]" /> Cybersecurity & Radio
-          </ScatteredGlassBadge>
-
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
-            <Sparkles size={13} className="text-[#facc15]" />
-            <span>Capabilități Platformă</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-950 text-white font-black text-xs uppercase tracking-wider shadow-lg border border-zinc-800">
+            <Zap className="w-3.5 h-3.5 text-[#facc15]" />
+            <span>Ghidul Complet Al Platformei Reznex</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-4xl">
-            Ce poți face pe Reznex. <br />
-            Toate funcționalitățile{" "}
-            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              într-un singur loc.
-            </span>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-[1.15]">
+            Biblioteca de Funcții &amp; Resurse Reznex
           </h1>
 
-          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-xl leading-relaxed mb-8">
-            Platformă dedicată pasiunii pentru tehnologie. Sintetizăm tot ce poți construi, publica, genera și învăța pe Reznex.
+          <p className="text-sm sm:text-base font-medium text-zinc-600 max-w-2xl mx-auto leading-relaxed">
+            Descoperă tot ce poți face pe Reznex: publicare de proiecte hardware, secțiunea de antene RF, newsletter-ul tehnic, cursuri de securitate, generatorul de portofoliu și multe altele.
           </p>
 
-          <div className="w-full max-w-md relative mb-4">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <input
-              type="text"
-              aria-label="Caută o funcționalitate"
-              placeholder="Caută o funcție (ex: Passkey, Dynamic Island, Insigne, GitHub)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
-            />
-          </div>
-        </motion.section>
-
-      {/* CELE 5 RAMURI PRINCIPALE */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="max-w-5xl mx-auto mb-12 rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl"
-        >
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center lg:text-left shrink-0">
-              <span className="text-xs font-black uppercase text-[#facc15] tracking-widest">Domenii de Activitate</span>
-              <h3 className="text-xl font-black text-white">Cele 5 Ramuri Principale Reznex</h3>
-              <p className="text-xs text-zinc-400 font-semibold max-w-xs">
-                Materiale explicative făcute fără jargon tehnic, accesibile oricui dorește să învețe sau să construiască.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
-                <ElectronicaIcon className="h-4 w-4 text-[#facc15]" />
-                <span>Electronică</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
-                <RadioIcon className="h-4 w-4 text-[#facc15]" />
-                <span>Radio & Radioamatorism</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
-                <CyberIcon className="h-4 w-4 text-[#facc15]" />
-                <span>Cybersecurity</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
-                <SmartHomeIcon className="h-4 w-4 text-[#facc15]" />
-                <span>Smart Home</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-black text-white hover:border-zinc-700 transition-colors">
-                <RfidNfcIcon className="h-4 w-4 text-[#facc15]" />
-                <span>RFID & NFC</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* TAB-URI DE FILTRARE */}
-        <div className="w-full max-w-full overflow-x-auto pb-4 mb-8 pt-2 scrollbar-thin scrollbar-thumb-zinc-300 scrollbar-track-transparent">
-          <div className="flex items-center justify-start sm:justify-center gap-2 min-w-max px-4">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
+          {/* Bara de Căutare Rapidă */}
+          <div className="pt-4 max-w-xl mx-auto relative">
+            <div className="relative flex items-center">
+              <Search className="w-5 h-5 text-zinc-400 absolute left-4 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Caută o funcție (ex: Antene, Newsletter, Passkey, Portofoliu)..."
+                className="w-full bg-white/90 backdrop-blur-xl border border-zinc-200/90 rounded-2xl py-4 pl-12 pr-10 text-xs sm:text-sm font-bold text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] shadow-lg transition-all"
+              />
+              {searchQuery && (
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? "bg-zinc-950 text-white shadow-md scale-105"
-                      : "bg-white/90 border border-zinc-200/90 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 shadow-xs"
-                  }`}
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-4 text-xs font-bold text-zinc-400 hover:text-zinc-700"
                 >
-                  <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
-                  <span>{tab.label}</span>
+                  Șterge
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>
-        </div>
-
-        {/* GRID FUNCȚIONALITĂȚI */}
-        <motion.div
-          variants={staggerCascade}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {filteredFeatures.map((item) => (
-            <FeatureCard
-              key={item.id}
-              item={item}
-              onShowAiPointer={() => setShowAIPointer(true)}
-              isAuthenticated={isAuthenticated}
-            />
-          ))}
         </motion.div>
+      </section>
 
-        {/* MESAJ FĂRĂ REZULTATE */}
-        {filteredFeatures.length === 0 && (
-          <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">Nu am găsit nicio funcționalitate conform căutării.</p>
+      {/* Meniu Tab-uri Categorii */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8 z-10 relative">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none scroll-smooth">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isSelected = selectedCategory === tab.id;
+
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setSelectedCategory(tab.id)}
+                className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer shrink-0 ${
+                  isSelected
+                    ? "bg-zinc-950 text-[#facc15] shadow-md scale-[1.02]"
+                    : "bg-white/80 hover:bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/60"
+                }`}
+              >
+                <Icon className={`w-4 h-4 ${isSelected ? "text-[#facc15]" : "text-zinc-500"}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Grid Carduri Funcționalități */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 z-10 relative">
+        {filteredFeatures.length === 0 ? (
+          <div className="p-12 rounded-3xl bg-white border border-zinc-200 text-center space-y-3 max-w-md mx-auto my-8">
+            <Search className="w-8 h-8 text-zinc-400 mx-auto" />
+            <h3 className="text-base font-black text-zinc-900">Nu am găsit nicio funcție potrivită</h3>
+            <p className="text-xs font-medium text-zinc-500">
+              Încearcă să schimbi termenul de căutare sau resetează filtrele de categorii.
+            </p>
             <button
               onClick={() => {
-                setActiveTab("all");
                 setSearchQuery("");
+                setSelectedCategory("all");
               }}
-              className="text-xs font-black text-zinc-950 underline cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-zinc-900 text-[#facc15] font-black text-xs mt-2"
             >
-              Resetează filtrele
+              Resetează Căutarea
             </button>
           </div>
+        ) : (
+          <motion.div
+            variants={staggerCascade}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            {filteredFeatures.map((item) => (
+              <FeatureCard
+                key={item.id}
+                item={item}
+                isAuthenticated={isAuthenticated}
+                onShowAiPointer={() => setShowAiOverlay(true)}
+              />
+            ))}
+          </motion.div>
         )}
-
-        {/* DETALII SECUNDARE & REZUMAT PLATFORMĂ */}
-        <section className="mt-20 border-t border-zinc-200/80 pt-12 space-y-8">
-          <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
-                <Zap className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-black tracking-tight">Sinteză Ecosistem Reznex</h3>
-            </div>
-
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Toate opțiunile de pe Reznex sunt dezvoltate pentru a oferi o experiență sigură, clară și utilă, facilitând crearea de proiecte reale, învățarea continuă și conectarea comunității tech.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-medium">
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
-                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <Table className="h-4 w-4" />
-                  <span>Replicare Proiecte</span>
-                </div>
-                <p className="text-zinc-400 leading-relaxed">Fiecare proiect include scheme de conectare, pinout între componente și arhive descărcabile pentru construcție ușoară.</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
-                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <ShieldAlert className="h-4 w-4" />
-                  <span>Curs RFID & Cadou</span>
-                </div>
-                <p className="text-zinc-400 leading-relaxed">Module practice de securitate radio și RFID. La finalul cursului primești diploma PDF și un cadou surpriză Reznex!</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
-                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <HomeIcon className="h-4 w-4" />
-                  <span>Smart Home & Cadou</span>
-                </div>
-                <p className="text-zinc-400 leading-relaxed">Ghiduri pas cu pas de automatizare cu senzori și microcontrollere plus un cadou surpriză exclusiv Reznex.</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-2">
-                <div className="flex items-center gap-2 text-[#facc15] font-extrabold text-sm">
-                  <Smile className="h-4 w-4" />
-                  <span>Comunitate & Memes</span>
-                </div>
-                <p className="text-zinc-400 leading-relaxed">Spațiu interactiv pentru partajarea de glume tech, comentarii, sistem de rating și invitații pentru prieteni.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* BLOC CADOU CURS RFID BANNER */}
-          <div className="rounded-3xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-amber-700 tracking-widest bg-amber-500/20 px-3 py-1 rounded-full mb-1">
-                <Gift className="h-3.5 w-3.5" />
-                <span>Cadou Exclusiv Reznex</span>
-              </div>
-              <h4 className="text-lg font-black text-zinc-950">Ai finalizat cursul RFID / Cybersecurity?</h4>
-              <p className="text-xs text-zinc-600 font-semibold max-w-lg">
-                La finalizarea celor 9 lecții aplicate îți poți genera diploma PDF oficială și primești un cadou special pregătit din partea echipei Reznex!
-              </p>
-            </div>
-
-            <Link
-              href="/rfid"
-              className="px-6 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md shrink-0 inline-flex items-center gap-2"
-            >
-              <Gift className="h-4 w-4 text-[#facc15]" />
-              <span>Deschide Cursul & Cadoul</span>
-            </Link>
-          </div>
-
-          {/* BLOC SUGESTII / CONTACT */}
-          <div className="rounded-3xl bg-white border border-zinc-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-[#facc15] tracking-widest bg-zinc-950 px-3 py-1 rounded-full mb-1">
-                <Mail className="h-3.5 w-3.5" />
-                <span>Feedback & Sugestii</span>
-              </div>
-              <h4 className="text-lg font-black text-zinc-950">Ai o idee sau o sugestie de îmbunătățire?</h4>
-              <p className="text-xs text-zinc-500 font-semibold max-w-lg">
-                Dacă vrei să vezi o funcționalitate nouă sau ai o propunere pentru Reznex, trimite-mi direct un mesaj.
-              </p>
-            </div>
-
-            <Link
-              href="/contact"
-              className="px-6 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md shrink-0 inline-flex items-center gap-2"
-            >
-              <Send className="h-4 w-4 text-[#facc15]" />
-              <span>Trimite o Sugestie</span>
-            </Link>
-          </div>
-
-          {/* BLOC FINAL PRIETENOS - EXPLOREAZĂ PLATFORMA */}
-          <div className="rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black text-white p-8 sm:p-10 border border-zinc-800 shadow-2xl text-center space-y-6 relative overflow-hidden">
-            <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-[#facc15]/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="space-y-3 max-w-2xl mx-auto relative z-10">
-              <span className="text-xs font-black uppercase tracking-widest bg-zinc-800/80 text-[#facc15] px-4 py-1.5 rounded-full border border-zinc-700/50 inline-block">
-                Ai Înțeles Cum Funcționează?
-              </span>
-
-              <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-                E timpul să treci la treabă. Explorează Reznex!
-              </h3>
-
-              <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-                Verifică ultimele proiecte publicate, râzi de meme-urile tech, citește ghidurile de cybersecurity sau generează-ți propriul portofoliu de activitate.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-4 relative z-10 pt-2">
-              <Link
-                href="/"
-                className="px-8 py-3.5 rounded-2xl bg-[#facc15] text-black text-xs font-black hover:bg-[#fde047] transition-all shadow-lg hover:scale-105 inline-flex items-center gap-2"
-              >
-                <Home className="h-4 w-4" />
-                <span>Mergi la Homepage</span>
-              </Link>
-
-              <Link
-                href="/projects"
-                className="px-8 py-3.5 rounded-2xl bg-zinc-800 text-white text-xs font-black hover:bg-zinc-700 transition-all border border-zinc-700 inline-flex items-center gap-2"
-              >
-                <CheckCircle2 className="h-4 w-4 text-[#facc15]" />
-                <span>Explorează Proiectele</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
       </main>
 
       <Footer />
-      <DiscordModal />
 
-      {/* OVERLAY INDICATOR REZAI */}
-      <RezAIPointerOverlay
-        isVisible={showAIPointer}
-        onComplete={() => setShowAIPointer(false)}
+      <DiscordModal
+        isOpen={isDiscordOpen}
+        onClose={() => setIsDiscordOpen(false)}
       />
     </div>
   );
