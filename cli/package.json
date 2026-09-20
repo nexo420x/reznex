@@ -1,6 +1,6 @@
 {
   "name": "reznex",
-  "version": "1.0.3",
+  "version": "1.2.0",
   "description": "Reznex CLI — Official Terminal Tool for Romanian Makers, Hardware Engineers & Radio Enthusiasts",
   "main": "bin/reznex.js",
   "bin": {

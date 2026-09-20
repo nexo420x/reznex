@@ -39,15 +39,38 @@ const inter = Inter({
 interface CommandItem {
   cmd: string;
   desc: string;
-  category: "pinout" | "calc" | "radio" | "auth" | "open";
+  category: "all" | "pinout" | "calc" | "radio" | "cyber" | "smarthome" | "rfid" | "dict" | "auth";
   previewOutput?: string;
 }
 
 const COMMANDS_LIST: CommandItem[] = [
+  // Interactive Menu
+  {
+    cmd: "npx reznex menu",
+    desc: "Meniu interactiv complet (TUI) cu navigare vizuală prin taste și instrumente",
+    category: "all",
+    previewOutput: `╔══════════════════════════════════════════════════════════════╗
+║               MENIU PRINCIPAL REZNEX INTERACTIV              ║
+╚══════════════════════════════════════════════════════════════╝
+
+  1. 👤 Profilul meu & Proiecte (whoami)
+  2. 📋 Pinout-uri Hardware (ESP32, Nano, Pico, STM32, LoRa)
+  3. 📐 Calculatoare Antene & Circuite Electrice
+  4. 📻 Simulator Examen ANCOM & Coduri Q
+  5. 📡 Lista Repetoare Radioamatori România
+  6. 🛡️ Ghiduri Cybersecurity & Atacuri Hardware
+  7. 🏡 Ghiduri Smart Home & IoT
+  8. 💳 Ghiduri RFID & Carduri Contactless
+  9. 📖 Dicționar Tehnic & Hardware
+  10. 📄 Descarcă Ghidul de Comenzi (.TXT)
+  11. 🌐 Deschide Reznex în Browser
+  0. ❌ Ieșire`,
+  },
+
   // Pinouts
   {
     cmd: "npx reznex pinout esp32",
-    desc: "Diagrama completă a pinilor ESP32 DevKit V1 (30/38 pini)",
+    desc: "Diagrama completă a pinilor ESP32 DevKit V1 (30/38 pini, I2C, SPI, ADC)",
     category: "pinout",
     previewOutput: `                     ┌──────────────┐
               3V3 ───┤ 1         30 ├─── GND
@@ -69,6 +92,11 @@ const COMMANDS_LIST: CommandItem[] = [
     category: "pinout",
   },
   {
+    cmd: "npx reznex pinout stm32",
+    desc: "Schema pinilor STM32 BluePill (ARM Cortex-M3)",
+    category: "pinout",
+  },
+  {
     cmd: "npx reznex pinout sx1276",
     desc: "Conexiuni modul LoRa 868MHz / 433MHz SPI",
     category: "pinout",
@@ -76,6 +104,11 @@ const COMMANDS_LIST: CommandItem[] = [
   {
     cmd: "npx reznex pinout rc522",
     desc: "Conexiuni modul cititor RFID 13.56MHz",
+    category: "pinout",
+  },
+  {
+    cmd: "npx reznex pinout nrf24l01",
+    desc: "Conexiuni transceiver RF 2.4GHz SPI",
     category: "pinout",
   },
 
@@ -90,17 +123,50 @@ const COMMANDS_LIST: CommandItem[] = [
   Calculat cu factor de velocitate k=0.95`,
   },
   {
+    cmd: "npx reznex calc yagi 433.92",
+    desc: "Calculează dimensiuni antenă Yagi-Uda 3 elemente UHF",
+    category: "calc",
+  },
+  {
+    cmd: "npx reznex calc coax h155 15 145",
+    desc: "Calculează atenuarea pe linie în dB și puterea livrată antenei",
+    category: "calc",
+  },
+  {
     cmd: "npx reznex calc ohm 5 0.02",
     desc: "Legea lui Ohm: rezistență și putere disipată (ex: LED 20mA la 5V)",
     category: "calc",
     previewOutput: `  Rezistență necesară: 250.00 Ω
   Putere disipată:     0.100 W (100.0 mW)`,
   },
-
-  // Radio
   {
-    cmd: "npx reznex radio",
-    desc: "Ghidul complet al codurilor Q pentru radioamatori (ANCOM)",
+    cmd: "npx reznex calc divider 5 10000 20000",
+    desc: "Divizor rezistiv de tensiune (Vin, R1, R2 -> Vout)",
+    category: "calc",
+  },
+
+  // Radio & ANCOM
+  {
+    cmd: "npx reznex exam",
+    desc: "Simulator interactiv de examen radioamator cu evaluare pe loc",
+    category: "radio",
+    previewOutput: `╔══════════════════════════════════════════════════════════════╗
+║        SIMULATOR EXAMEN RADIOAMATOR & ELECTRONICĂ REZNEX     ║
+╚══════════════════════════════════════════════════════════════╝
+
+Întrebarea 1/5: Care este impedanța caracteristică standard a unui dipol?
+  A) 50 Ω
+  B) 73 Ω
+  C) 300 Ω`,
+  },
+  {
+    cmd: "npx reznex bands",
+    desc: "Tabelul complet de benzi și frecvențe radioamatori ANCOM",
+    category: "radio",
+  },
+  {
+    cmd: "npx reznex repeaters",
+    desc: "Lista completă a repetoarelor VHF/UHF din România (subton, shift, locație)",
     category: "radio",
   },
   {
@@ -108,13 +174,66 @@ const COMMANDS_LIST: CommandItem[] = [
     desc: "Caută semnificația exactă a codului Q specificat (Locație)",
     category: "radio",
   },
-
-  // Auth & Profile
   {
-    cmd: "npx reznex login rzx_live_CHEIA_TA",
-    desc: "Salvează API Key-ul tău local în siguranță",
-    category: "auth",
+    cmd: "npx reznex radio NATO",
+    desc: "Tabela de deletraj fonetic ICAO / NATO pentru indicative",
+    category: "radio",
   },
+
+  // Cybersecurity
+  {
+    cmd: "npx reznex cyber badusb",
+    desc: "Ghid tehnic atacuri BadUSB HID injection și măsuri de apărare",
+    category: "cyber",
+  },
+  {
+    cmd: "npx reznex cyber deauth",
+    desc: "Atacuri WiFi deauthentication frame flooding și protecție 802.11w",
+    category: "cyber",
+  },
+  {
+    cmd: "npx reznex cyber mitm",
+    desc: "Man-in-the-Middle, ARP spoofing și măsuri de fortificare TLS/DoH",
+    category: "cyber",
+  },
+
+  // Smart Home
+  {
+    cmd: "npx reznex smarthome zigbee",
+    desc: "Ghid rețele MESH Zigbee 3.0 vs WiFi & Matter",
+    category: "smarthome",
+  },
+  {
+    cmd: "npx reznex smarthome homeassistant",
+    desc: "Ghid integrare Home Assistant și automatizări locale 100%",
+    category: "smarthome",
+  },
+
+  // RFID
+  {
+    cmd: "npx reznex rfid mifare",
+    desc: "Vulnerabilități carduri MIFARE Classic și algoritmi de atac",
+    category: "rfid",
+  },
+  {
+    cmd: "npx reznex rfid desfire",
+    desc: "Standarde securizate de carduri MIFARE DESFire EV2/EV3 (AES-128)",
+    category: "rfid",
+  },
+
+  // Dictionar
+  {
+    cmd: "npx reznex dict swr",
+    desc: "Explicație termen tehnic: SWR (Raport de Undă Staționară)",
+    category: "dict",
+  },
+  {
+    cmd: "npx reznex dict lora",
+    desc: "Explicație termen tehnic: Modulație LoRa CSS",
+    category: "dict",
+  },
+
+  // Auth & Profil
   {
     cmd: "npx reznex whoami",
     desc: "Afișează profilul tău Reznex, numărul de proiecte și antenele active",
@@ -122,24 +241,22 @@ const COMMANDS_LIST: CommandItem[] = [
     previewOutput: `┌──────────────────────────────────────────────────────────────┐
 │  PROFIL MAKER REZNEX                                         │
 ├──────────────────────────────────────────────────────────────┤
-│  Nume:        Numele tau                                 │
-│  Username:    @username                                  │
+│  Nume:        Numele tau                                     │
+│  Username:    @username                                      │
 │  Callsign:    YO8ABC                                         │
 │  Proiecte:    X active pe platformă                          │
 │  Antene:      Y sisteme RF înregistrate                      │
 └──────────────────────────────────────────────────────────────┘`,
   },
-
-  // Navigare
   {
-    cmd: "npx reznex open biblioteca",
-    desc: "Deschide Biblioteca Tehnică Reznex în browser",
-    category: "open",
+    cmd: "npx reznex login rzx_live_CHEIA_TA",
+    desc: "Salvează API Key-ul tău local în siguranță",
+    category: "auth",
   },
   {
-    cmd: "npx reznex open antene",
-    desc: "Deschide secțiunea de Antene & Echipamente RF",
-    category: "open",
+    cmd: "npx reznex guide",
+    desc: "Descarcă fișierul complet .TXT direct pe calculatorul tău",
+    category: "all",
   },
 ];
 
@@ -147,7 +264,7 @@ export default function TerminalPage() {
   const toast = useToast();
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "all" | "pinout" | "calc" | "radio" | "auth"
+    "all" | "pinout" | "calc" | "radio" | "cyber" | "smarthome" | "rfid" | "dict" | "auth"
   >("all");
   const [selectedPreview, setSelectedPreview] = useState<CommandItem>(
     COMMANDS_LIST[0]
@@ -188,17 +305,17 @@ export default function TerminalPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
-            Accesează diagrame pinout hardware, calculatoare de antene radio și datele contului tău Reznex direct din CMD, PowerShell sau Terminal pe orice calculator din lume, fără să instalezi nimic!
+            Tot site-ul Reznex în consola ta: pinout-uri hardware, calculatoare RF & antene, simulator examen ANCOM, repetoare radio, ghiduri cybersecurity, smart home și sincronizare profil prin API Key!
           </p>
 
           {/* BUTOANE CTA PRINCIPALE */}
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <button
-              onClick={() => copyCommand("npx reznex pinout esp32")}
+              onClick={() => copyCommand("npx reznex")}
               className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <Terminal className="w-4 h-4 stroke-[2.5]" />
-              <span>Rulează: npx reznex pinout esp32</span>
+              <span>Rulează: npx reznex</span>
               <Copy className="w-3.5 h-3.5 opacity-70" />
             </button>
 
@@ -231,7 +348,7 @@ export default function TerminalPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/60">
-                v1.0.3 • Global NPM
+                v1.2.0 • Global NPM
               </span>
             </div>
           </div>
@@ -250,7 +367,7 @@ export default function TerminalPage() {
   ██╔══██╗██╔══╝   ███╔╝  ██║╚██╗██║██╔══╝   ██╔██╗ 
   ██║  ██║███████╗███████╗██║ ╚████║███████╗██╔╝ ██╗
   ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝
-  CLI Oficial • Comunitatea Makerilor & Electroniștilor din România
+  CLI Complet • Toată Platforma Reznex în Terminalul Tău
   https://www.reznex.ro`}
             </pre>
           </div>
@@ -309,6 +426,46 @@ export default function TerminalPage() {
                 }`}
               >
                 Radio
+              </button>
+              <button
+                onClick={() => setActiveTab("cyber")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "cyber"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Cyber
+              </button>
+              <button
+                onClick={() => setActiveTab("smarthome")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "smarthome"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Smart Home
+              </button>
+              <button
+                onClick={() => setActiveTab("rfid")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "rfid"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                RFID
+              </button>
+              <button
+                onClick={() => setActiveTab("dict")}
+                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                  activeTab === "dict"
+                    ? "bg-white text-zinc-950 shadow-sm"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                Dicționar
               </button>
               <button
                 onClick={() => setActiveTab("auth")}
