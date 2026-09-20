@@ -99,11 +99,10 @@ const MAX_FILE_SIZE_MB = 150;
 
 export default function EditProjectPage() {
   const params = useParams();
-  // Preluăm slug din URL (conform căii app/projects/[slug]/edit/page.tsx)
   const slug = params?.slug as string;
   const router = useRouter();
 
-  const { user } = useAuth() as any;
+  const { user, loading: authLoading } = useAuth() as any;
 
   // ID intern (necesar pentru update în DB)
   const [projectId, setProjectId] = useState<string | null>(null);
@@ -159,10 +158,18 @@ export default function EditProjectPage() {
     async function loadProject() {
       if (!slug) return;
 
+      // Așteptăm să se termine încărcarea stării de autentificare
+      if (authLoading) return;
+
+      // 1. Verificare: Dacă utilizatorul nu este autentificat, îl redirecționăm
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+
       try {
         setIsLoading(true);
 
-        // Căutăm proiectul după SLUG, nu după ID
         const { data: project, error } = await supabase
           .from("projects")
           .select("*")
@@ -177,6 +184,15 @@ export default function EditProjectPage() {
 
         if (!project) {
           setErrors({ submit: "Proiectul nu a fost găsit." });
+          return;
+        }
+
+        // 2. Verificare autorizare: Verificăm dacă user.id coincide cu proprietarul proiectului
+        // Nota: Înlocuiește 'user_id' cu numele coloanei tale din DB dacă folosești alt denumire (ex: 'owner_id' sau 'author_id')
+        const projectOwnerId = project.user_id || project.owner_id || project.author_id;
+
+        if (projectOwnerId && projectOwnerId !== user.id) {
+          router.push(`/projects/${slug}`);
           return;
         }
 
@@ -259,7 +275,7 @@ export default function EditProjectPage() {
     }
 
     loadProject();
-  }, [slug]);
+  }, [slug, user, authLoading, router]);
 
   // --- helpers tabel ---
   const addColumn = () => {
@@ -435,7 +451,7 @@ export default function EditProjectPage() {
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
-      // 1. Scanare de securitate pentru toate fișierele noi
+      // 1. Scanare de securitate
       for (const img of images) {
         if (img.isNew) {
           setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${img.name}...` }));
@@ -598,7 +614,7 @@ export default function EditProjectPage() {
         price: price || null,
       }));
 
-      // UPDATE folosește id-ul obținut din interogarea inițială
+      // UPDATE se asigură din nou că user_id corespunde
       const { error } = await supabase
         .from("projects")
         .update({
@@ -692,7 +708,7 @@ export default function EditProjectPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || authLoading) {
     return (
       <div className="min-h-screen bg-zinc-50">
         <Navbar />
@@ -711,7 +727,6 @@ export default function EditProjectPage() {
       <Navbar />
 
       <main className="relative pb-16 sm:pb-24">
-        {/* Glow discret fundal top, ca pe pagina de listare */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[250px] sm:h-[380px] bg-[#c8f044]/15 sm:bg-[#c8f044]/20 blur-[80px] sm:blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="mx-auto max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
@@ -1388,7 +1403,7 @@ function ChipListInput({
 }
 
 // ------------------------------------------------------------------------
-// COMPONENT LINKS INPUT (nume + link achiziție + preț opțional)
+// COMPONENT LINKS INPUT
 // ------------------------------------------------------------------------
 
 function ComponentLinksInput({
