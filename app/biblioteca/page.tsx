@@ -1062,10 +1062,7 @@ export default function BibliotecaPage() {
 
       <Footer />
 
-      <DiscordModal
-        isOpen={isDiscordOpen}
-        onClose={() => setIsDiscordOpen(false)}
-      />
+      <DiscordModal />
     </div>
   );
 }
