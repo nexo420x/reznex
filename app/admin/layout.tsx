@@ -1,33 +1,25 @@
-import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+import { verifyAdminServer } from '@/lib/admin-auth';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
+  // ─── Guard Server Side imuabil pentru întreaga secțiune /admin ───
+  const authResult = await verifyAdminServer();
 
-  let displayName = 'Admin';
-  let role = 'Administrator';
-
-  try {
-    const { data: authData } = await supabase.auth.getUser();
-    if (authData?.user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('username, role')
-        .eq('id', authData.user.id)
-        .single();
-
-      if (profile?.username) displayName = profile.username;
-      if (profile?.role) role = profile.role;
-    }
-  } catch (err) {
-    console.error('Eroare la preluarea profilului admin (layout):', err);
+  if (!authResult.isAdmin) {
+    // Dacă utilizatorul nu este autentificat ca admin pe server, îl trimitem pe pagina principală
+    redirect('/');
   }
 
+  const displayName = authResult.profile?.username || authResult.user?.email || 'Admin';
+  const role = authResult.profile?.role || 'Administrator';
   const initial = displayName?.[0]?.toUpperCase() || 'A';
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f8fb] md:flex-row">
-      {/* ─── Design tokens comune: fonturi + clase utilitare partajate de toate paginile admin ─── */}
+      {/* ─── Design tokens comune: fonturi + clase utilitare partajate ─── */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap');
 

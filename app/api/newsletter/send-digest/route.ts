@@ -1,16 +1,37 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { verifyAdminServer } from "@/lib/admin-auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: Request) {
   try {
+    // ─── Rate Limiting & Protecție Anti Brute-Force (max 5 expedieri/minut) ───
+    const clientIp = getClientIp(req);
+    const rl = checkRateLimit(`send-digest-${clientIp}`, { limit: 5, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: `Prea multe cereri de expediere. Așteptați ${rl.resetInSeconds} secunde.` },
+        { status: 429 }
+      );
+    }
+
+    // ─── Verificare dublă: Sesiune Admin pe Server + Cheie secretă ───
+    const authResult = await verifyAdminServer();
+    if (!authResult.isAdmin) {
+      return NextResponse.json(
+        { error: authResult.error || "Neautorizat. Doar administratorul autentificat poate expedia e-mailuri." },
+        { status: 403 }
+      );
+    }
+
     const { subject, title, message, featuredUrl, featuredTitle, secret, customHtml } = await req.json();
 
     // Verificare securitate cheie admin
     if (secret !== process.env.RESEND_API_KEY) {
-      return NextResponse.json({ error: "Neautorizat." }, { status: 401 });
+      return NextResponse.json({ error: "Neautorizat. Cheie secretă invalidă." }, { status: 401 });
     }
 
     // Verificare dacă sistemul este OPRIT / SUSPENDAT din admin

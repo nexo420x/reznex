@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { verifyAdminServer } from "@/lib/admin-auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET() {
   try {
@@ -23,16 +26,35 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    // ─── Protecție Rate-Limiting & Anti Brute-Force per IP ───
+    const clientIp = getClientIp(req);
+    const rl = checkRateLimit(`newsletter-status-${clientIp}`, { limit: 15, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: `Prea multe cereri. Vă rugăm să așteptați ${rl.resetInSeconds} secunde.` },
+        { status: 429 }
+      );
+    }
+
+    // ─── Verificare securizată a sesiunii și permisiunilor de Admin ───
+    const authResult = await verifyAdminServer();
+    if (!authResult.isAdmin) {
+      return NextResponse.json(
+        { error: authResult.error || "Neautorizat. Doar administratorul poate modifica starea sistemului." },
+        { status: 403 }
+      );
+    }
+
     const { isPaused } = await req.json();
 
-    const { data: existing } = await supabase
+    const { data: existing } = await supabaseAdmin
       .from("site_settings")
       .select("id")
       .eq("id", "global")
       .maybeSingle();
 
     if (!existing) {
-      const { error: insertErr } = await supabase.from("site_settings").insert({
+      const { error: insertErr } = await supabaseAdmin.from("site_settings").insert({
         id: "global",
         newsletter_paused: !!isPaused,
       });
@@ -41,7 +63,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: insertErr.message }, { status: 500 });
       }
     } else {
-      const { error: updateErr } = await supabase
+      const { error: updateErr } = await supabaseAdmin
         .from("site_settings")
         .update({ newsletter_paused: !!isPaused })
         .eq("id", "global");
@@ -58,4 +80,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Eroare la schimbarea stării." }, { status: 500 });
   }
 }
-
