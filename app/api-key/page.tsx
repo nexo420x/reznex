@@ -8,6 +8,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations, useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { SCOPE_LABELS, VALID_SCOPES, ApiScope } from "@/lib/api-key";
@@ -57,6 +58,8 @@ interface ApiKeyItem {
 }
 
 export default function ApiKeyPage() {
+  const t = useTranslations();
+  const { locale } = useLocale();
   const { user, loading: authLoading } = useAuth();
   const toast = useToast();
 
@@ -207,7 +210,7 @@ export default function ApiKeyPage() {
 
   // Formatare dată în română
   const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "Niciodată";
+    if (!dateStr) return t("common.never", "Niciodată");
     try {
       const d = new Date(dateStr);
       return d.toLocaleDateString("ro-RO", {
@@ -237,7 +240,7 @@ export default function ApiKeyPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
-            Conectează-ți proiectele Reznex cu{" "}
+            {t("apiKey.title", "Conectează-ți proiectele Reznex cu")}{" "}
             <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
               site-ul tău.
             </span>
@@ -1049,4 +1052,3 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
     </div>
   );
 }
-

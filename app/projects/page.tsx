@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   Search,
   SlidersHorizontal,
@@ -120,6 +121,7 @@ function ImageWithFallback({
 }
 
 export default function ProjectsPage() {
+  const t = useTranslations();
   const { user } = useAuth();
   const isAuthenticated = !!user;
   const [isLoading, setIsLoading] = useState(true);
@@ -207,16 +209,15 @@ export default function ProjectsPage() {
             {/* Pill Badge Top */}
             <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white border border-zinc-200/90 shadow-xs text-[10px] sm:text-xs font-black text-zinc-800 mb-4 sm:mb-6">
               <span className="w-2 h-2 rounded-full bg-[#c8f044] animate-pulse" />
-              <span>HUB OPEN-SOURCE &amp; HARDWARE</span>
+              <span>{t("projects.badge", "HUB OPEN-SOURCE & HARDWARE")}</span>
             </div>
 
             <h1 className="text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-tight">
-              Proiecte Hardware &amp; Embedded
+              {t("projects.title", "Proiecte Hardware & Embedded")}
             </h1>
             
             <p className="mt-3 sm:mt-4 max-w-2xl mx-auto text-xs sm:text-base leading-relaxed font-medium text-zinc-600 px-2">
-              Explorează scheme electronice, cod sursă și prototipuri realizate de comunitate.
-              Sisteme IoT, ESP32, Arduino, PCB-uri custom și robotică.
+              {t("projects.description", "Explorează scheme electronice, cod sursă și prototipuri realizate de comunitate. Sisteme IoT, ESP32, Arduino, PCB-uri custom și robotică.")}
             </p>
 
             {isAuthenticated && (
@@ -227,7 +228,7 @@ export default function ProjectsPage() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black transition-all duration-300 shadow-lg active:scale-95 border border-zinc-800"
                 >
                   <Plus className="h-4 w-4 text-[#c8f044]" />
-                  <span>{showForm ? "Închide Formularul" : "Publică un Proiect Nou"}</span>
+                  <span>{showForm ? t("projects.closeForm", "Închide Formularul") : t("projects.publish", "Publică un Proiect Nou")}</span>
                 </button>
               </div>
             )}
@@ -243,7 +244,7 @@ export default function ProjectsPage() {
               <div className="space-y-1 max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-black text-zinc-900 uppercase tracking-wider mb-1">
                   <Sparkles size={14} className="text-[#88ba00]" />
-                  <span>Alătură-te Makerilor</span>
+                  <span>{t("projects.join", "Alătură-te Makerilor")}</span>
                 </div>
                 <h2 className="text-base sm:text-xl font-extrabold text-zinc-950 leading-snug">
                   Vrei să publici propriile scheme și codul sursă?
@@ -290,7 +291,7 @@ export default function ProjectsPage() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Caută proiecte, senzori, ESP32..."
+                placeholder={t("projects.search", "Caută proiecte, senzori, ESP32...")}
                 className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white py-3 pl-10 pr-4 text-xs sm:text-sm text-zinc-950 placeholder:text-zinc-400 shadow-xs outline-none transition-all focus:border-zinc-400 focus:ring-2 focus:ring-[#c8f044]/40"
                 suppressHydrationWarning
               />

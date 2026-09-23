@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { FileText, Loader2, Download } from "lucide-react";
 import TechnicalSpecPDF, { SpecItemData } from "./TechnicalSpecPDF";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface DownloadSpecPDFButtonProps {
   item: SpecItemData;
@@ -15,6 +16,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
   const [isClient, setIsClient] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
   const [isGeneratingQr, setIsGeneratingQr] = useState(true);
+  const t = useTranslations();
 
   // Link direct către pagina antenei sau a proiectului de pe Reznex
   const itemSlug = item.slug || item.id || "";
@@ -59,7 +61,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
         className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-bold text-zinc-400 shadow-xs cursor-wait"
       >
         <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500" />
-        <span>Se pregătește PDF...</span>
+        <span>{t("pdf.preparing", "Se pregătește PDF...")}</span>
       </button>
     );
   }
@@ -83,14 +85,14 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
           onClick={() => triggerHaptic("click")}
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-xl border border-amber-400/70 bg-amber-400/15 hover:bg-amber-400/25 text-amber-950 px-3.5 py-2 text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer"
-          title="Descarcă fișa tehnică PDF cu cod QR către pagina antenei"
+          title={t("pdf.downloadSpecTitle", "Descarcă fișa tehnică PDF cu cod QR către pagina antenei")}
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin text-amber-700" />
           ) : (
             <FileText className="h-4 w-4 text-amber-700" />
           )}
-          <span>{loading ? "Se generează PDF..." : "Fișă Tehnică PDF"}</span>
+          <span>{loading ? t("pdf.generating", "Se generează PDF...") : t("pdf.spec", "Fișă Tehnică PDF")}</span>
           <Download className="h-3.5 w-3.5 text-amber-800 opacity-80" />
         </button>
       )}

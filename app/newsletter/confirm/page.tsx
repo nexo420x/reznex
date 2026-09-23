@@ -6,9 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Radio, Cpu, Lightbulb, ArrowRight, ShieldCheck } from "lucide-react";
 import confetti from "canvas-confetti";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 function ConfirmContent() {
   const searchParams = useSearchParams();
+  const t = useTranslations();
   const email = searchParams.get("email");
   const status = searchParams.get("status");
 
@@ -32,17 +34,17 @@ function ConfirmContent() {
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Link-ul de Confirmare a Expirat sau este Invalid
+            {t("newsletter.confirm.invalidTitle", "Link-ul de Confirmare a Expirat sau este Invalid")}
           </h1>
           <p className="text-sm font-medium text-slate-600">
-            Abonarea nu a putut fi confirmată cu acest token. Te rugăm să introduci din nou adresa de e-mail în footer.
+            {t("newsletter.confirm.invalidText", "Abonarea nu a putut fi confirmată cu acest token. Te rugăm să introduci din nou adresa de e-mail în footer.")}
           </p>
         </div>
         <Link
           href="/"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-[#facc15] font-black text-xs transition-all hover:bg-black shadow-md"
         >
-          <span>Înapoi la Pagina Principală</span>
+          <span>{t("newsletter.confirm.backHome", "Înapoi la Pagina Principală")}</span>
           <ArrowRight size={14} />
         </Link>
       </div>
@@ -58,20 +60,20 @@ function ConfirmContent() {
       <div className="relative z-10 text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-900 font-black text-xs uppercase tracking-wider">
           <CheckCircle2 size={16} className="text-emerald-600" />
-          <span>ABONARE CONFIRMATĂ CU SUCCES! 🎉</span>
+          <span>{t("newsletter.confirm.successBadge", "ABONARE CONFIRMATĂ CU SUCCES! 🎉")}</span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-          Bine ai venit în Reznex Newsletter!
+          {t("newsletter.confirm.welcome", "Bine ai venit în Reznex Newsletter!")}
         </h1>
 
         <p className="text-sm sm:text-base font-medium text-slate-600 max-w-lg mx-auto leading-relaxed">
           {email ? (
             <>
-              Adresa <span className="font-extrabold text-slate-900 bg-amber-100 px-2 py-0.5 rounded-lg">{email}</span> a fost verificată cu succes. De acum ești conectat la comunitatea noastră!
+              {t("newsletter.confirm.emailText", "Adresa {email} a fost verificată cu succes. De acum ești conectat la comunitatea noastră!").replace("{email}", email)}
             </>
           ) : (
-            "Adresa ta de e-mail a fost verificată cu succes. De acum vei primi cele mai interesante noutăți din tehnologie, ghiduri RF & proiecte hardware!"
+            t("newsletter.confirm.defaultText", "Adresa ta de e-mail a fost verificată cu succes. De acum vei primi cele mai interesante noutăți din tehnologie, ghiduri RF & proiecte hardware!")
           )}
         </p>
       </div>
@@ -79,7 +81,7 @@ function ConfirmContent() {
       {/* SECTIUNE RAPIDA CE SA EXPLOREZI */}
       <div className="relative z-10 space-y-3">
         <p className="text-xs font-black uppercase tracking-wider text-slate-600 text-center">
-          ⚡ Descoperă Resursele Reznex:
+          {t("newsletter.confirm.resources", "⚡ Descoperă Resursele Reznex:")}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -88,8 +90,8 @@ function ConfirmContent() {
             className="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/60 border border-slate-200 hover:border-amber-300 transition-all text-center space-y-1.5 group"
           >
             <Radio className="w-6 h-6 text-amber-500 mx-auto group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-black text-slate-900">Calculatoare Antene</div>
-            <div className="text-[10px] text-slate-600 font-medium">SWR, Dipol, Yagi &amp; RF</div>
+            <div className="text-xs font-black text-slate-900">{t("newsletter.confirm.antennas", "Calculatoare Antene")}</div>
+            <div className="text-[10px] text-slate-600 font-medium">{t("newsletter.confirm.antennasDesc", "SWR, Dipol, Yagi &amp; RF")}</div>
           </Link>
 
           <Link
@@ -97,8 +99,8 @@ function ConfirmContent() {
             className="p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-300 transition-all text-center space-y-1.5 group"
           >
             <Cpu className="w-6 h-6 text-emerald-500 mx-auto group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-black text-slate-900">Proiecte ESP32</div>
-            <div className="text-[10px] text-slate-600 font-medium">Microcontrollere &amp; IoT</div>
+            <div className="text-xs font-black text-slate-900">{t("newsletter.confirm.projects", "Proiecte ESP32")}</div>
+            <div className="text-[10px] text-slate-600 font-medium">{t("newsletter.confirm.projectsDesc", "Microcontrollere &amp; IoT")}</div>
           </Link>
 
           <Link
@@ -106,8 +108,8 @@ function ConfirmContent() {
             className="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 transition-all text-center space-y-1.5 group"
           >
             <Lightbulb className="w-6 h-6 text-blue-500 mx-auto group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-black text-slate-900">Trimite O Sugestie</div>
-            <div className="text-[10px] text-slate-600 font-medium">Propune o idee pe site</div>
+            <div className="text-xs font-black text-slate-900">{t("newsletter.confirm.suggestion", "Trimite O Sugestie")}</div>
+            <div className="text-[10px] text-slate-600 font-medium">{t("newsletter.confirm.suggestionDesc", "Propune o idee pe site")}</div>
           </Link>
         </div>
       </div>
@@ -118,7 +120,7 @@ function ConfirmContent() {
           href="/"
           className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-slate-900 hover:bg-black text-[#facc15] font-black text-xs transition-all shadow-lg hover:shadow-xl cursor-pointer"
         >
-          <span>Mersi, Du-mă pe Pagina Principală →</span>
+          <span>{t("newsletter.confirm.homeButton", "Mersi, Du-mă pe Pagina Principală →")}</span>
         </Link>
       </div>
     </div>

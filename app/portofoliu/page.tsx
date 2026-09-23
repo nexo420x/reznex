@@ -24,6 +24,7 @@ import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -164,6 +165,7 @@ function ScatteredGlassBadge({
 // ─── Pagina Principală Portofoliu ─────────────────────────────────────────
 
 export default function PortofoliuPage() {
+  const t = useTranslations();
   const { user, loading } = useAuth();
 
   const formattedUser = user
@@ -217,7 +219,7 @@ export default function PortofoliuPage() {
               transition={{ duration: 0.7, delay: 0.1 }}
               className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter text-zinc-950 leading-[1.05] mb-6"
             >
-              Toate proiectele tale <br />
+              {t("portfolio.title", "Toate proiectele tale")} <br />
               într-o singură{" "}
               <motion.span
                 whileHover={{ scale: 1.08, rotate: 2 }}

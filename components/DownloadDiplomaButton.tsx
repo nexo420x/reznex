@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Download, Loader2, Sparkles, CheckCircle } from "lucide-react";
 import confetti from "canvas-confetti";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface DownloadDiplomaButtonProps {
   userName: string;
@@ -11,6 +12,7 @@ interface DownloadDiplomaButtonProps {
 
 export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButtonProps) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const t = useTranslations();
 
   const triggerConfetti = () => {
     confetti({
@@ -22,7 +24,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
 
   const handleDownloadPDF = async () => {
     if (!userName.trim()) {
-      alert("Te rugăm să îți introduci numele pentru a genera diploma!");
+      alert(t("diploma.enterName", "Te rugăm să îți introduci numele pentru a genera diploma!"));
       return;
     }
 
@@ -41,7 +43,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
       const element = document.getElementById("reznex-certificate-template");
 
       if (!element) {
-        alert("Eroare la identificarea diplomei în pagina curentă.");
+        alert(t("diploma.identifyError", "Eroare la identificarea diplomei în pagina curentă."));
         setIsGenerating(false);
         return;
       }
@@ -65,7 +67,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
       pdf.save(`Certificat_SmartHome_Reznex_${userName.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error("Eroare la generarea diplomei PDF:", err);
-      alert("A apărut o eroare la descărcarea PDF-ului.");
+      alert(t("diploma.downloadError", "A apărut o eroare la descărcarea PDF-ului."));
     } finally {
       setIsGenerating(false);
     }
@@ -82,12 +84,12 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
         {isGenerating ? (
           <>
             <Loader2 className="animate-spin" size={18} />
-            <span>Se generează diploma...</span>
+            <span>{t("diploma.generating", "Se generează diploma...")}</span>
           </>
         ) : (
           <>
             <Download size={18} />
-            <span>Descarcă Diploma PDF</span>
+            <span>{t("diploma.download", "Descarcă Diploma PDF")}</span>
           </>
         )}
       </button>

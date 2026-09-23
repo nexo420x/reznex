@@ -45,6 +45,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { computeUserBadges } from "@/src/lib/badges";
 import { BadgeCard } from "@/src/components/BadgeCard";
+import { useTranslations } from "@/context/LocaleContext";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -107,7 +108,7 @@ function ReznexBackgroundLogo() {
   );
 }
 
-function getFriendlyProfileError(err: any): string {
+function getFriendlyProfileError(err: any, t: (key: string, fallback: string) => string): string {
   const raw = (err?.message || "") as string;
   const lowered = raw.toLowerCase();
   if (
@@ -116,12 +117,12 @@ function getFriendlyProfileError(err: any): string {
     lowered.includes("already exists") ||
     lowered.includes("username")
   ) {
-    return "Acest nume de utilizator este deja folosit. Te rugăm să alegi altul.";
+    return t("account.usernameError", "Acest nume de utilizator este deja folosit. Te rugăm să alegi altul.");
   }
-  return raw || "Nu s-a putut actualiza profilul. Încearcă din nou.";
+  return raw || t("account.profileError", "Nu s-a putut actualiza profilul. Încearcă din nou.");
 }
 
-function getPasswordStrength(pass: string) {
+function getPasswordStrength(pass: string, t: (key: string, fallback: string) => string) {
   if (!pass) return { score: 0, label: "", color: "" };
   let score = 0;
   if (pass.length >= 6) score += 1;
@@ -130,12 +131,13 @@ function getPasswordStrength(pass: string) {
   if (/[0-9]/.test(pass)) score += 1;
   if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
-  if (score <= 2) return { score: 33, label: "Parolă Slabă", color: "bg-rose-500" };
-  if (score <= 4) return { score: 66, label: "Parolă Medie", color: "bg-amber-500" };
-  return { score: 100, label: "Parolă Puternică", color: "bg-emerald-500" };
+  if (score <= 2) return { score: 33, label: t("account.weakPassword", "Parolă Slabă"), color: "bg-rose-500" };
+  if (score <= 4) return { score: 66, label: t("account.mediumPassword", "Parolă Medie"), color: "bg-amber-500" };
+  return { score: 100, label: t("account.strongPassword", "Parolă Puternică"), color: "bg-emerald-500" };
 }
 
 export default function AccountPage() {
+  const t = useTranslations();
   const [loading, setLoading] = useState(true);
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
@@ -253,7 +255,7 @@ export default function AccountPage() {
 
     if (!USERNAME_REGEX.test(trimmed)) {
       setProfileMessage({
-        text: "Username-ul trebuie să aibă 3-20 caractere: litere, cifre, „_” sau „.”.",
+        text: t("account.usernameRules", "Username-ul trebuie să aibă 3-20 caractere: litere, cifre, „_” sau „.”."),
         isError: true,
       });
       return;
@@ -292,7 +294,7 @@ export default function AccountPage() {
       setUsername(trimmed);
       setProfileMessage({ text: "Profilul public a fost actualizat cu succes!", isError: false });
     } catch (err: any) {
-      setProfileMessage({ text: getFriendlyProfileError(err), isError: true });
+      setProfileMessage({ text: getFriendlyProfileError(err, t), isError: true });
     } finally {
       setUpdatingProfile(false);
     }
@@ -308,7 +310,7 @@ export default function AccountPage() {
     }
 
     if (newPassword.length < 6) {
-      setPasswordMessage({ text: "Parola trebuie să aibă cel puțin 6 caractere.", isError: true });
+      setPasswordMessage({ text: t("account.passwordMin", "Parola trebuie să aibă cel puțin 6 caractere."), isError: true });
       return;
     }
 
@@ -318,7 +320,7 @@ export default function AccountPage() {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
 
-      setPasswordMessage({ text: "Parola a fost modificată cu succes!", isError: false });
+      setPasswordMessage({ text: t("account.passwordChanged", "Parola a fost modificată cu succes!"), isError: false });
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: any) {
@@ -358,9 +360,9 @@ export default function AccountPage() {
           updated_at: new Date().toISOString(),
         });
 
-      setProfileMessage({ text: "Imaginea de profil a fost actualizată!", isError: false });
+      setProfileMessage({ text: t("account.avatarUpdated", "Imaginea de profil a fost actualizată!"), isError: false });
     } catch (err: any) {
-      setProfileMessage({ text: "Eroare la încărcarea imaginii. Încearcă din nou.", isError: true });
+      setProfileMessage({ text: t("account.avatarUploadError", "Eroare la încărcarea imaginii. Încearcă din nou."), isError: true });
     } finally {
       setUploadingAvatar(false);
     }
@@ -371,11 +373,11 @@ export default function AccountPage() {
     const file = e.target.files[0];
 
     if (!file.type.startsWith("image/")) {
-      setProfileMessage({ text: "Fișierul trebuie să fie o imagine.", isError: true });
+      setProfileMessage({ text: t("account.imageOnly", "Fișierul trebuie să fie o imagine."), isError: true });
       return;
     }
     if (file.size > MAX_AVATAR_MB * 1024 * 1024) {
-      setProfileMessage({ text: `Imaginea trebuie să aibă sub ${MAX_AVATAR_MB}MB.`, isError: true });
+      setProfileMessage({ text: `${t("account.imageSize", "Imaginea trebuie să aibă sub")} ${MAX_AVATAR_MB}MB.`, isError: true });
       return;
     }
 
@@ -485,21 +487,21 @@ export default function AccountPage() {
       if (error) {
         let msg = error.message;
         if (msg.includes("not allowed") || msg.includes("denied permission") || error.name === "NotAllowedError") {
-          msg = "Operațiunea a fost anulată sau browserul folosit (ex: WebView / In-App Browser) restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!";
+          msg = t("account.passkeyCancelled", "Operațiunea a fost anulată sau browserul folosit restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!");
         } else if (msg.includes("disabled")) {
           msg = "Passkeys nu sunt activate pe server.";
         }
         setPasskeyMessage({ text: msg, isError: true });
       } else {
-        setPasskeyMessage({ text: "Passkey adăugat cu succes!", isError: false });
+        setPasskeyMessage({ text: t("account.passkeyAdded", "Passkey adăugat cu succes!"), isError: false });
         // Refresh list
         const { data: pkData } = await supabase.auth.passkey.list();
         if (pkData) setPasskeys(pkData);
       }
     } catch (error: any) {
-      let msg = error?.message || "Eroare la adăugarea passkey-ului.";
+      let msg = error?.message || t("account.passkeyError", "Eroare la adăugarea passkey-ului.");
       if (msg.includes("not allowed") || msg.includes("denied permission") || error?.name === "NotAllowedError") {
-        msg = "Operațiunea a fost anulată sau browserul folosit restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!";
+        msg = t("account.passkeyCancelled", "Operațiunea a fost anulată sau browserul folosit restricționează Passkeys. Deschide site-ul direct în Safari sau Chrome!");
       }
       setPasskeyMessage({ text: msg, isError: true });
     } finally {
@@ -508,7 +510,7 @@ export default function AccountPage() {
   };
 
   const handleDeletePasskey = async (id: string) => {
-    if (!window.confirm("Ești sigur că vrei să ștergi acest passkey?")) return;
+    if (!window.confirm(t("account.deletePasskeyConfirm", "Ești sigur că vrei să ștergi acest passkey?"))) return;
     try {
       const { error } = await supabase.auth.passkey.delete({ passkeyId: id });
       if (!error) {
@@ -519,7 +521,7 @@ export default function AccountPage() {
     }
   };
 
-  const passStrength = getPasswordStrength(newPassword);
+  const passStrength = getPasswordStrength(newPassword, t);
 
   function UserFavoritesSection() {
     const { favorites, removeFavorite } = useFavorites();
@@ -529,19 +531,19 @@ export default function AccountPage() {
         <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
           <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
             <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-            <span>Resurse &amp; Favorite Salvate</span>
+            <span>{t("account.saved", "Resurse & Favorite Salvate")}</span>
           </h3>
           <span className="px-2.5 py-1 rounded-full bg-amber-50 text-[10px] font-black text-amber-700 border border-amber-200/60">
-            {favorites.length} {favorites.length === 1 ? "Resursă" : "Resurse"}
+            {favorites.length} {favorites.length === 1 ? t("account.savedResource", "Resursă") : t("account.savedResources", "Resurse")}
           </span>
         </div>
 
         {favorites.length === 0 ? (
           <div className="text-center py-8 px-4 rounded-2xl bg-zinc-50/80 border border-dashed border-zinc-200 space-y-2">
             <Bookmark className="h-8 w-8 text-zinc-300 mx-auto" />
-            <p className="text-xs font-bold text-zinc-700">Nu ai nicio resursă salvată încă</p>
+            <p className="text-xs font-bold text-zinc-700">{t("account.noSaved", "Nu ai nicio resursă salvată încă")}</p>
             <p className="text-[11px] font-medium text-zinc-400 max-w-sm mx-auto">
-              Apasă pe steluța / bookmark-ul de pe lecțiile de electronică, pinout-uri sau calculatoarele radio pentru a le păstra aici.
+              {t("account.savedHint", "Apasă pe steluța / bookmark-ul de pe lecțiile de electronică, pinout-uri sau calculatoarele radio pentru a le păstra aici.")}
             </p>
           </div>
         ) : (
@@ -568,7 +570,7 @@ export default function AccountPage() {
                     href={item.url}
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 hover:text-zinc-900 transition-colors"
                   >
-                    <span>Deschide</span>
+                    <span>{t("account.open", "Deschide")}</span>
                     <ExternalLink className="h-3 w-3" />
                   </Link>
 
@@ -576,7 +578,7 @@ export default function AccountPage() {
                     type="button"
                     onClick={() => removeFavorite(item.id)}
                     className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Șterge din favorite"
+                    title={t("account.deleteFavorite", "Șterge din favorite")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -612,14 +614,14 @@ export default function AccountPage() {
           <div className="space-y-0.5">
             <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
               <Award className="h-4 w-4 text-amber-500" />
-              <span>Realizările Tale Reznex ({unlockedCount}/{userBadges.length})</span>
+              <span>{t("account.achievements", "Realizările Tale Reznex")} ({unlockedCount}/{userBadges.length})</span>
             </h3>
             <p className="text-[11px] font-medium text-zinc-500">
-              Insignele se deblochează automat când îți completezi profilul și publici proiecte.
+              {t("account.badgesHint", "Insignele se deblochează automat când îți completezi profilul și publici proiecte.")}
             </p>
           </div>
           <span className="px-3 py-1 rounded-full bg-amber-50 text-[10px] font-black text-amber-800 border border-amber-200/60 shrink-0">
-            {Math.round((unlockedCount / userBadges.length) * 100)}% Progres
+            {Math.round((unlockedCount / userBadges.length) * 100)}% {t("account.progress", "Progres")}
           </span>
         </div>
 
@@ -637,7 +639,7 @@ export default function AccountPage() {
       <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-zinc-900" />
-          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">Se încărcă profilul...</p>
+          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("account.loadingProfile", "Se încărcă profilul...")}</p>
         </div>
       </div>
     );
@@ -656,16 +658,16 @@ export default function AccountPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200/80 bg-white/90 shadow-sm backdrop-blur-md">
               <ShieldCheck className="h-4 w-4 text-zinc-900" />
               <span className="text-[10px] font-black uppercase tracking-widest text-zinc-600">
-                Panou de Control Reznex
+                {t("account.controlPanel", "Panou de Control Reznex")}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
-              Setările Contului Tău
+              {t("account.settingsTitle", "Setările Contului Tău")}
             </h1>
 
             <p className="text-xs sm:text-sm font-bold text-zinc-500 leading-relaxed max-w-md mx-auto">
-              Gestionează datele publice, portofoliul de proiecte și securitatea parolei.
+              {t("account.settingsDescription", "Gestionează datele publice, portofoliul de proiecte și securitatea parolei.")}
             </p>
           </motion.div>
 
@@ -699,7 +701,7 @@ export default function AccountPage() {
                     {!uploadingAvatar && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-zinc-950/75 text-white opacity-0 transition-all duration-200 group-hover:opacity-100 backdrop-blur-[2px]">
                         <Camera className="h-6 w-6 text-[#facc15]" />
-                        <span className="mt-1 text-[10px] font-black uppercase tracking-wider">Schimbă</span>
+                        <span className="mt-1 text-[10px] font-black uppercase tracking-wider">{t("account.change", "Schimbă")}</span>
                       </div>
                     )}
                   </div>
@@ -715,7 +717,7 @@ export default function AccountPage() {
                 />
 
                 <h2 className="mt-4 text-xl font-black tracking-tight text-zinc-950">
-                  {username || "Utilizator"}
+                  {username || t("account.user", "Utilizator")}
                 </h2>
                 <p className="text-xs font-bold text-zinc-400 break-all max-w-[200px] mt-0.5">
                   {email}
@@ -724,14 +726,14 @@ export default function AccountPage() {
                 <div className="mt-6 w-full space-y-2">
                   <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-xs font-bold text-zinc-600 flex items-center justify-center gap-2">
                     <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
-                    <span>Apasă pe foto pentru ajustare &amp; zoom</span>
+                    <span>{t("account.adjustPhoto", "Apasă pe foto pentru ajustare & zoom")}</span>
                   </div>
 
                   <Link
                     href={`/profile/${username || userId}`}
                     className="w-full rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white py-3 px-4 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-md group"
                   >
-                    <span>Vezi Profilul Public</span>
+                    <span>{t("account.viewPublic", "Vezi Profilul Public")}</span>
                     <ExternalLink className="h-4 w-4 text-[#facc15] group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                 </div>
@@ -746,13 +748,13 @@ export default function AccountPage() {
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
                   <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
                     <User className="h-4 w-4 text-amber-500" />
-                    <span>Informații Profil Public</span>
+                    <span>{t("account.publicInfo", "Informații Profil Public")}</span>
                   </h3>
                   <Link
                     href={`/profile/${username || userId}`}
                     className="text-[11px] font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1"
                   >
-                    <span>Previzualizare Profil</span>
+                    <span>{t("account.preview", "Previzualizare Profil")}</span>
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
@@ -764,13 +766,13 @@ export default function AccountPage() {
                       <ShieldCheck className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                       <div className="space-y-1">
                         <h4 className="text-xs font-black text-zinc-950 flex items-center gap-1.5">
-                          <span>Confidențialitate &amp; Protecție Date</span>
+                          <span>{t("account.privacy", "Confidențialitate & Protecție Date")}</span>
                           <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 text-[10px] font-black uppercase">
                             Safe Mode
                           </span>
                         </h4>
                         <p className="text-xs font-medium text-zinc-600 leading-relaxed">
-                          Reznex pune securitatea ta pe primul loc. Profilul tău este <strong>Privat în mod prestabilit</strong>. Nimeni altcineva nu îți poate vedea biografia, rețelele sociale sau proiectele până când nu alegi explicit să îl schimbi în Public.
+                          {t("account.privateDescription", "Reznex pune securitatea ta pe primul loc. Profilul tău este Privat în mod prestabilit. Nimeni altcineva nu îți poate vedea biografia, rețelele sociale sau proiectele până când nu alegi explicit să îl schimbi în Public.")}
                         </p>
                       </div>
                     </div>
@@ -781,12 +783,12 @@ export default function AccountPage() {
                         {isPrivate ? (
                           <div className="flex items-center gap-1.5 text-xs font-black text-zinc-900">
                             <Lock className="h-4 w-4 text-amber-500" />
-                            <span>Cont Privat (Protejat - Recomandat)</span>
+                            <span>{t("account.private", "Cont Privat (Protejat - Recomandat)")}</span>
                           </div>
                         ) : (
                           <div className="flex items-center gap-1.5 text-xs font-black text-emerald-600">
                             <Globe className="h-4 w-4 text-emerald-500" />
-                            <span>Cont Public (Vizibil comunității)</span>
+                            <span>{t("account.public", "Cont Public (Vizibil comunității)")}</span>
                           </div>
                         )}
                       </div>
@@ -809,7 +811,7 @@ export default function AccountPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Adresă Email (Permanentă)
+                        {t("account.emailPermanent", "Adresă Email (Permanentă)")}
                       </label>
                       <div className="relative flex items-center">
                         <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -843,7 +845,7 @@ export default function AccountPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Nume Complet (Afișat pe Profil)
+                        {t("account.fullName", "Nume Complet (Afișat pe Profil)")}
                       </label>
                       <div className="relative flex items-center">
                         <User className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -859,7 +861,7 @@ export default function AccountPage() {
 
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Indicativ Radio / Callsign (Opțional)
+                        {t("account.callsign", "Indicativ Radio / Callsign (Opțional)")}
                       </label>
                       <div className="relative flex items-center">
                         <Radio className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -877,7 +879,7 @@ export default function AccountPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Locație / Oraș
+                        {t("account.location", "Locație / Oraș")}
                       </label>
                       <div className="relative flex items-center">
                         <MapPin className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -893,7 +895,7 @@ export default function AccountPage() {
 
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Rol în Comunitate
+                        {t("account.communityRole", "Rol în Comunitate")}
                       </label>
                       <select
                         value={communityRole}
@@ -919,7 +921,7 @@ export default function AccountPage() {
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         rows={3}
-                        placeholder="Spune câteva cuvinte despre pasiunile tale în electronică, proiectele la care lucrezi sau domeniile tale de interes..."
+                        placeholder={t("account.bioPlaceholder", "Spune câteva cuvinte despre pasiunile tale în electronică, proiectele la care lucrezi sau domeniile tale de interes...")}
                         className="w-full rounded-2xl border border-zinc-200 bg-white p-4 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       />
                     </div>
@@ -927,7 +929,7 @@ export default function AccountPage() {
 
                   <div>
                     <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Specializări &amp; Tehnologii (Separate prin virgulă)
+                      {t("account.skills", "Specializări & Tehnologii (Separate prin virgulă)")}
                     </label>
                     <div className="relative flex items-center">
                       <Cpu className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -944,7 +946,7 @@ export default function AccountPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Link GitHub (Opțional)
+                        {t("account.github", "Link GitHub (Opțional)")}
                       </label>
                       <div className="relative flex items-center">
                         <GithubIcon className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -960,7 +962,7 @@ export default function AccountPage() {
 
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Website Personal (Opțional)
+                        {t("account.website", "Website Personal (Opțional)")}
                       </label>
                       <div className="relative flex items-center">
                         <Globe className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -1006,7 +1008,7 @@ export default function AccountPage() {
                       ) : (
                         <>
                           <Save className="h-4 w-4 stroke-[2.5]" />
-                          <span>Salvează Profilul</span>
+                          <span>{t("account.save", "Salvează Profilul")}</span>
                         </>
                       )}
                     </button>
@@ -1025,7 +1027,7 @@ export default function AccountPage() {
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
                   <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
                     <FolderCode className="h-4 w-4 text-amber-500" />
-                    <span>Portofoliul Tău Tehnic</span>
+                    <span>{t("account.portfolio", "Portofoliul Tău Tehnic")}</span>
                   </h3>
                   <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-[10px] font-black text-zinc-600">
                     {projects.length} {projects.length === 1 ? "Proiect" : "Proiecte"}
@@ -1034,9 +1036,9 @@ export default function AccountPage() {
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-zinc-50/80 p-4 rounded-2xl border border-zinc-200/60">
                   <div className="space-y-1 text-center sm:text-left">
-                    <p className="text-xs font-black text-zinc-900">Descarcă PDF Portofoliu</p>
+                    <p className="text-xs font-black text-zinc-900">{t("account.downloadPortfolio", "Descarcă PDF Portofoliu")}</p>
                     <p className="text-[11px] font-semibold text-zinc-500">
-                      Generează documentul tehnic oficial cu toate proiectele tale Reznex.
+                      {t("account.generatingPortfolio", "Generează documentul tehnic oficial cu toate proiectele tale Reznex.")}
                     </p>
                   </div>
                   <DownloadPortfolioButton
@@ -1063,7 +1065,7 @@ export default function AccountPage() {
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
                   <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
                     <Lock className="h-4 w-4 text-amber-500" />
-                    <span>Securitate Parolă</span>
+                    <span>{t("account.passwordSecurity", "Securitate Parolă")}</span>
                   </h3>
                 </div>
 
@@ -1071,7 +1073,7 @@ export default function AccountPage() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Noua Parolă
+                        {t("account.newPassword", "Noua Parolă")}
                       </label>
                       <div className="relative flex items-center">
                         <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -1110,7 +1112,7 @@ export default function AccountPage() {
 
                     <div>
                       <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Confirmă Parola
+                        {t("account.confirmPasswordLabel", "Confirmă Parola")}
                       </label>
                       <div className="relative flex items-center">
                         <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -1163,7 +1165,7 @@ export default function AccountPage() {
                       ) : (
                         <>
                           <KeyRound className="h-4 w-4 stroke-[2.5]" />
-                          <span>Schimbă Parola</span>
+                          <span>{t("account.changePassword", "Schimbă Parola")}</span>
                         </>
                       )}
                     </button>
@@ -1176,13 +1178,13 @@ export default function AccountPage() {
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
                   <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-2">
                     <Fingerprint className="h-4 w-4 text-emerald-500" />
-                    <span>Passkeys (Autentificare Biometrică)</span>
+                    <span>{t("account.passkeys", "Passkeys (Autentificare Biometrică)")}</span>
                   </h3>
                 </div>
 
                 <div className="space-y-4">
                   <p className="text-xs text-zinc-500 font-semibold leading-relaxed">
-                    Loghează-te mai rapid și mai sigur folosind recunoașterea facială, amprenta sau codul PIN (Face ID, Touch ID, Windows Hello).
+                    {t("account.passwordHint", "Loghează-te mai rapid și mai sigur folosind recunoașterea facială, amprenta sau codul PIN (Face ID, Touch ID, Windows Hello).")}
                   </p>
 
                   {passkeyMessage.text && (
@@ -1208,12 +1210,12 @@ export default function AccountPage() {
                         <li key={pk.id} className="flex items-center justify-between p-4 rounded-2xl border border-zinc-200 bg-zinc-50/50">
                           <div>
                             <p className="text-xs font-black text-zinc-900">{pk.friendly_name || "Dispozitiv Passkey"}</p>
-                            <p className="text-[10px] font-bold text-zinc-400 mt-0.5">Adăugat pe: {new Date(pk.created_at).toLocaleDateString()}</p>
+                            <p className="text-[10px] font-bold text-zinc-400 mt-0.5">{t("account.addedOn", "Adăugat pe")}: {new Date(pk.created_at).toLocaleDateString()}</p>
                           </div>
                           <button
                             onClick={() => handleDeletePasskey(pk.id)}
                             className="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-                            title="Șterge Passkey"
+                            title={t("account.deletePasskey", "Delete passkey")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -1222,7 +1224,7 @@ export default function AccountPage() {
                     </ul>
                   ) : (
                     <div className="p-4 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 text-center">
-                      <p className="text-xs font-bold text-zinc-400">Nu ai niciun passkey salvat.</p>
+                      <p className="text-xs font-bold text-zinc-400">{t("account.noPasskeys", "Nu ai niciun passkey salvat.")}</p>
                     </div>
                   )}
 
@@ -1235,13 +1237,13 @@ export default function AccountPage() {
                     >
                       {registeringPasskey ? (
                         <>
-                          <span>Se adaugă...</span>
+                          <span>{t("account.adding", "Se adaugă...")}</span>
                           <Loader2 className="h-4 w-4 animate-spin text-white" />
                         </>
                       ) : (
                         <>
                           <Fingerprint className="h-4 w-4" />
-                          <span>Adaugă Passkey Nou</span>
+                          <span>{t("account.addPasskey", "Adaugă Passkey Nou")}</span>
                         </>
                       )}
                     </button>
@@ -1260,11 +1262,11 @@ export default function AccountPage() {
           <div className="w-full max-w-sm rounded-3xl bg-white border border-white p-6 shadow-2xl backdrop-blur-2xl">
             
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider">Ajustează Poza de Profil</h3>
+              <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider">{t("account.adjustProfilePhoto", "Ajustează Poza de Profil")}</h3>
               <button
                 onClick={closeCropModal}
                 className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors cursor-pointer"
-                aria-label="Închide"
+                aria-label={t("account.close", "Închide")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1321,8 +1323,8 @@ export default function AccountPage() {
             {/* Slider Zoom Profesional */}
             <div className="mt-5 space-y-2 px-1">
               <div className="flex items-center justify-between text-[10px] font-black uppercase text-zinc-400">
-                <span className="flex items-center gap-1"><ZoomOut size={12} /> Micșorează</span>
-                <span className="flex items-center gap-1">Mărește <ZoomIn size={12} /></span>
+                <span className="flex items-center gap-1"><ZoomOut size={12} /> {t("account.zoomOut", "Micșorează")}</span>
+                <span className="flex items-center gap-1">{t("account.zoomIn", "Mărește")} <ZoomIn size={12} /></span>
               </div>
               <input
                 type="range"
@@ -1337,7 +1339,7 @@ export default function AccountPage() {
             </div>
 
             <p className="mt-2 text-center text-[10px] font-extrabold text-zinc-400 uppercase tracking-wider">
-              Trage imaginea pentru încadrare
+              {t("account.dragPhoto", "Trage imaginea pentru încadrare")}
             </p>
 
             {/* Butoane Acțiuni Modal */}
@@ -1346,7 +1348,7 @@ export default function AccountPage() {
                 onClick={closeCropModal}
                 className="flex-1 rounded-2xl border border-zinc-200/80 py-3 text-xs font-extrabold text-zinc-700 hover:bg-zinc-100 transition cursor-pointer"
               >
-                Anulează
+                {t("account.cancel", "Anulează")}
               </button>
               <button
                 onClick={handleCropConfirm}
@@ -1354,7 +1356,7 @@ export default function AccountPage() {
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] py-3 text-xs font-black text-black shadow-[0_8px_20px_rgba(250,204,21,0.3)] transition cursor-pointer disabled:opacity-60 border border-[#eab308]"
               >
                 <Check className="h-4 w-4 stroke-[2.5]" />
-                <span>Aplică Poza</span>
+                <span>{t("account.applyPhoto", "Aplică Poza")}</span>
               </button>
             </div>
           </div>

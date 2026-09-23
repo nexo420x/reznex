@@ -20,6 +20,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface Message {
   role: "user" | "assistant";
@@ -44,6 +45,7 @@ const DEFAULT_INITIAL_MESSAGE: Message = {
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const [copied, setCopied] = useState(false);
+  const t = useTranslations();
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(code);
@@ -68,12 +70,12 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
           {copied ? (
             <>
               <Check size={12} className="text-emerald-400" />
-              <span className="text-emerald-400">Copiat!</span>
+              <span className="text-emerald-400">{t("rezai.copy", "Copiat!")}</span>
             </>
           ) : (
             <>
               <Copy size={12} />
-              <span>Copiază cod</span>
+              <span>{t("rezai.copyCode", "Copiază cod")}</span>
             </>
           )}
         </button>
@@ -86,6 +88,13 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 }
 
 export default function RezAIWidget() {
+  const t = useTranslations();
+  const thinkingSteps = [
+    { state: "working" as const, text: t("rezai.thinking.processing", "RezAI procesează întrebarea...") },
+    { state: "searching" as const, text: t("rezai.thinking.searching", "Caută în documentație...") },
+    { state: "solving" as const, text: t("rezai.thinking.solving", "Analizează circuitele și codul...") },
+    { state: "weaving" as const, text: t("rezai.thinking.formulating", "Formulează răspunsul...") },
+  ];
   const pathname = usePathname();
 
   const EXAM_ROUTES = [
@@ -212,13 +221,13 @@ export default function RezAIWidget() {
     if (isLoading) {
       setThinkingStepIndex(0);
       interval = setInterval(() => {
-        setThinkingStepIndex((prev) => (prev + 1) % THINKING_STEPS.length);
+        setThinkingStepIndex((prev) => (prev + 1) % thinkingSteps.length);
       }, 2500);
     } else {
       setThinkingStepIndex(0);
     }
     return () => clearInterval(interval);
-  }, [isLoading]);
+  }, [isLoading, thinkingSteps.length]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && messages.length > 0) {
@@ -321,7 +330,7 @@ export default function RezAIWidget() {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
-  const currentThinking = THINKING_STEPS[thinkingStepIndex];
+  const currentThinking = thinkingSteps[thinkingStepIndex];
 
   return (
     <div className="font-sans">
@@ -351,7 +360,7 @@ export default function RezAIWidget() {
                   <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse" />
                 </div>
                 <p className="text-[10px] text-slate-500 font-medium">
-                  Hardware & Electronics Assistant
+                  {t("rezai.assistant", "Hardware & Electronics Assistant")}
                 </p>
               </div>
             </div>
@@ -359,7 +368,7 @@ export default function RezAIWidget() {
             <button
               onClick={() => setIsOpen(false)}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition border border-slate-200 shadow-2xs active:scale-95"
-              aria-label="Închide"
+              aria-label={t("rezai.close", "Închide")}
             >
               <X size={16} />
             </button>
@@ -369,7 +378,7 @@ export default function RezAIWidget() {
           {isCheckingAuth ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 text-xs relative z-10 bg-white">
               <RefreshCw className="h-4 w-4 animate-spin text-amber-500" />
-              <span className="font-medium">Se verifică contul...</span>
+              <span className="font-medium">{t("rezai.checkingAccount", "Se verifică contul...")}</span>
             </div>
           ) : !user ? (
             <div className="flex-1 p-6 flex flex-col items-center justify-center text-center relative z-10 bg-white">
@@ -378,11 +387,11 @@ export default function RezAIWidget() {
               </div>
 
               <h4 className="text-sm font-bold text-slate-900 mb-1">
-                Autentificare Necesară
+                {t("rezai.authRequired", "Autentificare Necesară")}
               </h4>
 
               <p className="text-[11px] text-slate-600 leading-relaxed mb-6 max-w-[240px]">
-                Conectează-te pe Reznex pentru a accesa asistentul hardware.
+                {t("rezai.authDescription", "Conectează-te pe Reznex pentru a accesa asistentul hardware.")}
               </p>
 
               <div className="w-full space-y-2.5 max-w-[220px]">
@@ -391,7 +400,7 @@ export default function RezAIWidget() {
                   className="w-full py-2.5 px-4 bg-slate-950 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm active:scale-95 border border-slate-800"
                 >
                   <LogIn size={14} className="text-amber-400" />
-                  Intră în cont
+                  {t("rezai.signIn", "Intră în cont")}
                 </a>
 
                 <a
@@ -399,7 +408,7 @@ export default function RezAIWidget() {
                   className="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 active:scale-95"
                 >
                   <UserPlus size={14} />
-                  Creează cont
+                  {t("rezai.createAccount", "Creează cont")}
                 </a>
               </div>
             </div>
@@ -550,7 +559,7 @@ export default function RezAIWidget() {
                         <button
                           onClick={() => copyToClipboard(msg.content, index)}
                           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-all p-1 text-slate-400 hover:text-slate-700 rounded bg-slate-50 border border-slate-200"
-                          title="Copiază răspunsul"
+                          title={t("rezai.copyResponse", "Copiază răspunsul")}
                         >
                           {copiedIndex === index ? (
                             <Check size={12} className="text-emerald-600" />
@@ -616,7 +625,7 @@ export default function RezAIWidget() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Trimite un mesaj lui RezAI..."
+                    placeholder={t("rezai.sendPlaceholder", "Trimite un mesaj lui RezAI...")}
                     rows={1}
                     className="max-h-32 flex-1 resize-none bg-transparent py-1 text-sm sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none font-normal leading-relaxed overflow-y-auto"
                   />

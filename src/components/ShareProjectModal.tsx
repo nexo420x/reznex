@@ -18,6 +18,7 @@ import {
   User,
   Terminal,
 } from "lucide-react";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface ShareProjectModalProps {
   isOpen: boolean;
@@ -77,6 +78,7 @@ export default function ShareProjectModal({
 }: ShareProjectModalProps) {
   const [activeTab, setActiveTab] = useState<"link" | "bbcode" | "markdown" | "html">("link");
   const [copiedType, setCopiedType] = useState<string | null>(null);
+  const t = useTranslations();
 
   if (!isOpen) return null;
 
@@ -85,14 +87,13 @@ export default function ShareProjectModal({
     ? `${window.location.origin}/projects/${projectSlug}`
     : `https://www.reznex.ro/projects/${projectSlug}`;
 
-  const shareTitle = `⚡ ${project.title} pe Reznex`;
-  const shareText = `${shareTitle} — Vezi proiectul tehnic creat de ${
-    project.author_name || project.author_username || "Maker Reznex"
+  const shareTitle = `⚡ ${project.title} ${t("share.onReznex", "pe Reznex")}`;
+  const shareText = `${shareTitle} — ${t("share.viewTechnical", "Vezi proiectul tehnic creat de")} ${
+    project.author_name || project.author_username || t("share.maker", "Maker Reznex")
   }`;
 
-  // Formate pentru Copy / Embed
-  const bbcodeSnippet = `[url=${projectUrl}][b]${project.title}[/b] — Proiect pe Reznex.ro[/url]`;
-  const markdownSnippet = `[![${project.title}](${project.image_url || "https://www.reznex.ro/logo.png"})](${projectUrl})\n\n**[${project.title}](${projectUrl})** — Creat de ${project.author_name || "Maker Reznex"} pe Reznex.ro`;
+  const bbcodeSnippet = `[url=${projectUrl}][b]${project.title}[/b] — ${t("share.projectOnReznex", "Proiect pe Reznex.ro")}[/url]`;
+  const markdownSnippet = `[![${project.title}](${project.image_url || "https://www.reznex.ro/logo.png"})](${projectUrl})\n\n**[${project.title}](${projectUrl})** — ${t("share.createdBy", "Creat de")} ${project.author_name || t("share.maker", "Maker Reznex")} ${t("share.onReznex", "pe Reznex.ro")}`;
   const htmlSnippet = `<a href="${projectUrl}" target="_blank" rel="noopener noreferrer" style="font-weight:bold;color:#facc15;">${project.title} — Reznex.ro</a>`;
 
   const copyToClipboard = (text: string, type: string) => {
@@ -150,8 +151,8 @@ export default function ShareProjectModal({
                 <Share2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-zinc-950">Distribuie Proiectul</h3>
-                <p className="text-xs font-semibold text-zinc-400">Generează legături rapide &amp; coduri de embed pentru comunități</p>
+                <h3 className="text-base font-black text-zinc-950">{t("share.title", "Distribuie Proiectul")}</h3>
+                <p className="text-xs font-semibold text-zinc-400">{t("share.description", "Generează legături rapide & coduri de embed pentru comunități")}</p>
               </div>
             </div>
 
@@ -200,7 +201,7 @@ export default function ShareProjectModal({
                 {/* AUTOR & LOGO HIGH-RES REZNEX */}
                 <div className="flex items-center justify-between pt-1 border-t border-zinc-800/80">
                   <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 truncate">
-                    <span>De: <strong>{project.author_name || project.author_username || "Maker"}</strong></span>
+                    <span>{t("share.by", "De")}: <strong>{project.author_name || project.author_username || "Maker"}</strong></span>
                     {project.author_callsign && (
                       <span className="text-amber-400 font-mono text-[11px] font-black">[{project.author_callsign}]</span>
                     )}
@@ -218,7 +219,7 @@ export default function ShareProjectModal({
           {/* ACȚIUNI DIRECTE RREȚELE SOCIALE (1-CLICK SHARE) */}
           <div className="space-y-2">
             <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-widest">
-              Distribuie Rapid pe Rețele &amp; Chat
+              {t("share.quickShare", "Distribuie Rapid pe Rețele & Chat")}
             </label>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -260,7 +261,7 @@ export default function ShareProjectModal({
           <div className="space-y-3 pt-2 border-t border-zinc-100">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
-                Formate Embed &amp; Link-uri Forum
+                {t("share.embedFormats", "Formate Embed & Link-uri Forum")}
               </label>
             </div>
 
@@ -272,7 +273,7 @@ export default function ShareProjectModal({
                   activeTab === "link" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
                 }`}
               >
-                Link Direct
+                {t("share.directLink", "Link Direct")}
               </button>
               <button
                 onClick={() => setActiveTab("bbcode")}
@@ -280,7 +281,7 @@ export default function ShareProjectModal({
                   activeTab === "bbcode" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
                 }`}
               >
-                BBCode (Forumuri)
+                {t("share.bbcode", "BBCode (Forumuri)")}
               </button>
               <button
                 onClick={() => setActiveTab("markdown")}
@@ -334,12 +335,12 @@ export default function ShareProjectModal({
                 {copiedType === activeTab ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Copiat!</span>
+                    <span>{t("common.copied", "Copiat!")}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-zinc-300" />
-                    <span>Copiază</span>
+                    <span>{t("common.copy", "Copiază")}</span>
                   </>
                 )}
               </button>

@@ -4,10 +4,14 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Cookie, ShieldCheck } from "lucide-react";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 export default function CookieBanner() {
   const [afiseazaBanner, setAfiseazaBanner] = useState(false);
   const pathname = usePathname();
+  const { locale } = useLocale();
+  const t = useTranslations();
+  const localizedHref = (path: string) => path;
 
   useEffect(() => {
     // Verificăm dacă utilizatorul a făcut deja o alegere
@@ -52,7 +56,7 @@ export default function CookieBanner() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h4 className="text-xs font-black uppercase tracking-wider text-white">
-              Confidențialitate
+              {t("cookies.title", "Confidențialitate")}
             </h4>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c8f044]/10 border border-[#c8f044]/20 text-[9px] font-extrabold text-[#c8f044]">
               <ShieldCheck className="h-2.5 w-2.5" />
@@ -60,19 +64,19 @@ export default function CookieBanner() {
             </span>
           </div>
           <p className="text-xs font-semibold text-zinc-400 leading-relaxed">
-            Folosim cookie-uri esențiale și analize anonime de trafic pentru a optimiza comunitatea Reznex. Fără reclame sau urmărire invazivă.
+            {t("cookies.description", "Folosim cookie-uri esențiale și analize anonime de trafic pentru a optimiza comunitatea Reznex. Fără reclame sau urmărire invazivă.")}
           </p>
         </div>
       </div>
 
       <div className="text-[11px] font-medium text-zinc-500 border-t border-white/5 pt-3">
-        Navigând pe site, ești de acord cu{" "}
-        <Link href="/terms" className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
-          Termenii
+        {t("cookies.browseAgreement", "Navigând pe site, ești de acord cu")}{" "}
+        <Link href={localizedHref("/terms")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
+          {t("common.terms", "Termenii")}
         </Link>{" "}
         și{" "}
-        <Link href="/privacy" className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
-          Politica de Confidențialitate
+        <Link href={localizedHref("/privacy")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
+          {t("common.privacy", "Politica de Confidențialitate")}
         </Link>.
       </div>
 
@@ -81,13 +85,13 @@ export default function CookieBanner() {
           onClick={handleRefuz}
           className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent hover:border-white/10 transition-all cursor-pointer"
         >
-          Doar esențiale
+          {t("cookies.essential", "Doar esențiale")}
         </button>
         <button
           onClick={handleAccept}
           className="px-5 py-2 rounded-xl text-xs font-black bg-[#c8f044] text-black hover:bg-[#b5db30] transition-all shadow-[0_8px_20px_rgba(200,240,68,0.2)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
         >
-          Acceptă tot
+          {t("cookies.acceptAll", "Acceptă tot")}
         </button>
       </div>
 

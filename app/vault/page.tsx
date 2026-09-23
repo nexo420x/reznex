@@ -29,10 +29,12 @@ import Vault3DViewer from "@/components/Vault3DViewer";
 import { VAULT_RESOURCES, VaultResource } from "@/data/vault-resources";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 type FilterTab = "all" | "code" | "model3d" | "esphome";
 
 export default function VaultPage() {
+  const t = useTranslations();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [selectedResource, setSelectedResource] = useState<VaultResource | null>(null);
@@ -123,7 +125,7 @@ export default function VaultPage() {
             transition={{ delay: 0.2 }}
             className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed"
           >
-            Schițe de cod C++ / MicroPython testate, fișiere ESPHome YAML și modele 3D parametrice (`.STL` &amp; `.scad`) gata de descărcat pentru atelierul tău hardware.
+            {t("vault.description", "Schițe de cod C++ / MicroPython testate, fișiere ESPHome YAML și modele 3D parametrice (`.STL` & .scad) gata de descărcat pentru atelierul tău hardware.")}
           </motion.p>
 
           {/* STATS BADGES */}
@@ -206,7 +208,7 @@ export default function VaultPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Caută ESP32, BME280, Carcasă..."
+                placeholder={t("vault.search", "Caută ESP32, BME280, Carcasă...")}
                 className="w-full bg-zinc-100/90 border border-zinc-200 rounded-full pl-10 pr-9 py-2 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
               />
               {searchQuery && (

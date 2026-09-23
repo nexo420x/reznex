@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { useAuth } from "@/context/AuthContext";
 import { useDynamicIsland } from "@/context/DynamicIslandContext";
 import Link from "next/link";
+import { useTranslations } from "@/context/LocaleContext";
 
 // ─── Custom Premium SVG Icon: RezAI Sparkle & Circuit Hybrid ────────────────
 function RezAiSparkleIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -61,6 +62,7 @@ interface SelectionPos {
 export default function RezAISelectionExplainer() {
   const { user } = useAuth();
   const { showIsland } = useDynamicIsland();
+  const t = useTranslations();
 
   const [selectedText, setSelectedText] = useState("");
   const [buttonPos, setButtonPos] = useState<SelectionPos | null>(null);
@@ -183,16 +185,16 @@ export default function RezAISelectionExplainer() {
       if (res.ok && data.reply) {
         setExplanation(data.reply);
         showIsland({
-          title: "RezAI a explicat termenul",
+          title: t("rezai.explained", "RezAI a explicat termenul"),
           detail: selectedText,
           type: "rezai",
         });
       } else {
-        setExplanation("Nu am putut genera explicația în acest moment. Te rugăm să încerci din nou.");
+        setExplanation(t("rezai.connectionError", "Nu am putut genera explicația în acest moment. Te rugăm să încerci din nou."));
       }
     } catch (error) {
       console.error("Eroare RezAI Explainer:", error);
-      setExplanation("A apărut o eroare de rețea la conectarea cu RezAI.");
+      setExplanation(t("rezai.connectionError", "A apărut o eroare de rețea la conectarea cu RezAI."));
     } finally {
       setIsLoading(false);
     }
@@ -203,8 +205,8 @@ export default function RezAISelectionExplainer() {
     navigator.clipboard.writeText(explanation);
     setCopied(true);
     showIsland({
-      title: "Explicație copiată!",
-      detail: "Text salvat în clipboard",
+      title: t("rezai.explanationCopied", "Explicație copiată!"),
+      detail: t("rezai.clipboardSaved", "Text salvat în clipboard"),
       type: "copy",
     });
     setTimeout(() => setCopied(false), 2000);
@@ -244,7 +246,7 @@ export default function RezAISelectionExplainer() {
               </div>
 
               <span className="text-xs font-black tracking-tight text-amber-300 group-hover:text-amber-200 transition-colors">
-                Explică cu RezAI
+                {t("rezai.explain", "Explică cu RezAI")}
               </span>
             </button>
           </motion.div>
@@ -284,14 +286,14 @@ export default function RezAISelectionExplainer() {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <h3 className="text-xs font-black tracking-wider uppercase text-slate-900">
-                        RezAI Explainer
+                        {t("rezai.explainer", "RezAI Explainer")}
                       </h3>
                       <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900">
-                        INSTANT
+                        {t("rezai.instant", "INSTANT")}
                       </span>
                     </div>
                     <p className="text-[11px] font-semibold text-slate-500">
-                      Asistent tehnic hardware & securitate
+                      {t("rezai.technicalAssistant", "Asistent tehnic hardware & securitate")}
                     </p>
                   </div>
                 </div>
@@ -299,7 +301,7 @@ export default function RezAISelectionExplainer() {
                 <button
                   onClick={handleClose}
                   className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-                  title="Închide"
+                  title={t("rezai.close", "Închide")}
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -307,7 +309,7 @@ export default function RezAISelectionExplainer() {
 
               {/* Termenul Selectat Tag */}
               <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-2 text-xs">
-                <span className="font-bold text-amber-900 shrink-0">Termen selectat:</span>
+                <span className="font-bold text-amber-900 shrink-0">{t("rezai.selectedTerm", "Termen selectat:")}</span>
                 <span className="font-black text-slate-900 italic break-words">
                   „{selectedText}”
                 </span>
@@ -322,10 +324,10 @@ export default function RezAISelectionExplainer() {
 
                   <div className="space-y-1 max-w-xs">
                     <h4 className="text-sm font-bold text-slate-900">
-                      Autentificare Necesară
+                      {t("rezai.authRequired", "Autentificare Necesară")}
                     </h4>
                     <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                      Conectează-te pe Reznex pentru a folosi asistentul RezAI Explainer.
+                      {t("rezai.authDescription", "Conectează-te pe Reznex pentru a folosi asistentul RezAI Explainer.")}
                     </p>
                   </div>
 
@@ -336,7 +338,7 @@ export default function RezAISelectionExplainer() {
                       className="w-full py-2.5 px-4 bg-slate-950 hover:bg-black text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm border border-slate-800"
                     >
                       <LogIn size={14} className="text-amber-400" />
-                      Intră în cont
+                      {t("rezai.signIn", "Intră în cont")}
                     </Link>
 
                     <Link
@@ -345,7 +347,7 @@ export default function RezAISelectionExplainer() {
                       className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2"
                     >
                       <UserPlus size={14} />
-                      Creează cont gratuit
+                      {t("rezai.createAccount", "Creează cont gratuit")}
                     </Link>
                   </div>
                 </div>
@@ -360,7 +362,7 @@ export default function RezAISelectionExplainer() {
                           <RefreshCw className="h-6 w-6 animate-spin text-amber-600 relative z-10" />
                         </div>
                         <span className="font-bold text-xs text-amber-950">
-                          RezAI analizează termenul...
+                          {t("rezai.analyzing", "RezAI analizează termenul...")}
                         </span>
                       </div>
                     ) : (
@@ -382,12 +384,12 @@ export default function RezAISelectionExplainer() {
                         {copied ? (
                           <>
                             <Check className="h-3.5 w-3.5 text-emerald-600" />
-                            <span className="text-emerald-700">Copiat!</span>
+                            <span className="text-emerald-700">{t("rezai.copy", "Copiat!")}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="h-3.5 w-3.5" />
-                            <span>Copiază Explicația</span>
+                            <span>{t("rezai.copyExplanation", "Copiază Explicația")}</span>
                           </>
                         )}
                       </button>
@@ -396,7 +398,7 @@ export default function RezAISelectionExplainer() {
                         onClick={handleClose}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 hover:bg-black text-amber-300 text-xs font-black transition-all shadow-sm cursor-pointer border border-slate-800"
                       >
-                        <span>Am înțeles</span>
+                        <span>{t("rezai.understood", "Am înțeles")}</span>
                         <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
                       </button>
                     </div>

@@ -22,6 +22,7 @@ import {
   X
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -317,6 +318,7 @@ function PasswordStrengthIndicator({ password }: { password: string }) {
 // ─── COMPONENTA PRINCIPALĂ REGISTER ──────────────────────────────────────
 
 export default function RegisterPage() {
+  const t = useTranslations();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -546,16 +548,16 @@ export default function RegisterPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
               <UserPlus className="h-4 w-4 text-zinc-900" />
               <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                membru nou
+                {t("auth.newMember", "membru nou")}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
-              creează un cont.
+              {t("auth.createAccount", "creează un cont.")}
             </h1>
 
             <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-xs mx-auto">
-              intră în comunitatea Reznex și începe să publici proiectele tale.
+              {t("auth.registerDescription", "intră în comunitatea Reznex și începe să publici proiectele tale.")}
             </p>
           </motion.div>
 
@@ -579,7 +581,7 @@ export default function RegisterPage() {
                 <div>
                   <FormField
                     id="username"
-                    label="Nume utilizator"
+                    label={t("auth.usernameLabel", "Nume utilizator")}
                     type="text"
                     placeholder="ex: maker_ionescu"
                     icon={User}
@@ -587,16 +589,16 @@ export default function RegisterPage() {
                     onChange={(e) => setUsername(e.target.value)}
                   />
                   {usernameStatus === "checking" && (
-                    <p className="text-[11px] text-zinc-400 mt-1.5 font-bold">Se verifică username-ul...</p>
+                    <p className="text-[11px] text-zinc-400 mt-1.5 font-bold">{t("auth.checkingUsername", "Se verifică username-ul...")}</p>
                   )}
                   {usernameStatus === "available" && (
                     <p className="text-[11px] text-emerald-600 mt-1.5 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Username disponibil
+                      <CheckCircle2 className="h-3.5 w-3.5" /> {t("auth.usernameAvailable", "Username disponibil")}
                     </p>
                   )}
                   {usernameStatus === "taken" && (
                     <p className="text-[11px] text-rose-600 mt-1.5 font-bold flex items-center gap-1">
-                      <AlertCircle className="h-3.5 w-3.5" /> Username deja folosit
+                      <AlertCircle className="h-3.5 w-3.5" /> {t("auth.usernameTaken", "Username deja folosit")}
                     </p>
                   )}
                 </div>
@@ -608,16 +610,16 @@ export default function RegisterPage() {
                     onChange={(newEmail) => setEmail(newEmail)}
                   />
                   {emailStatus === "checking" && (
-                    <p className="text-[11px] text-zinc-400 mt-1.5 font-bold">Se verifică emailul...</p>
+                    <p className="text-[11px] text-zinc-400 mt-1.5 font-bold">{t("auth.checkingEmail", "Se verifică emailul...")}</p>
                   )}
                   {emailStatus === "available" && (
                     <p className="text-[11px] text-emerald-600 mt-1.5 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Email disponibil
+                      <CheckCircle2 className="h-3.5 w-3.5" /> {t("auth.emailAvailable", "Email disponibil")}
                     </p>
                   )}
                   {emailStatus === "taken" && (
                     <p className="text-[11px] text-rose-600 mt-1.5 font-bold flex items-center gap-1">
-                      <AlertCircle className="h-3.5 w-3.5" /> Email deja folosit
+                      <AlertCircle className="h-3.5 w-3.5" /> {t("auth.emailTaken", "Email deja folosit")}
                     </p>
                   )}
                 </div>
@@ -626,14 +628,14 @@ export default function RegisterPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
-                      Parolă
+                      {t("auth.password", "Parolă")}
                     </span>
                     <button
                       type="button"
                       onClick={generateStrongPassword}
                       className="text-[10px] font-bold text-zinc-500 hover:text-black flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                      <Wand2 className="h-3 w-3 text-[#a2cc14]" /> Generază parolă sigură
+                      <Wand2 className="h-3 w-3 text-[#a2cc14]" /> {t("auth.generatePassword", "Generază parolă sigură")}
                     </button>
                   </div>
                   <FormField
@@ -650,10 +652,10 @@ export default function RegisterPage() {
                   <PasswordStrengthIndicator password={password} />
                 </div>
 
-                {/* Confirmă Parolă */}
+                {/* Confirmă parola */}
                 <FormField
                   id="confirm-password"
-                  label="Confirmă parola"
+                  label={t("auth.confirmPassword", "Confirmă parola")}
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="••••••••••••"
                   icon={Lock}
@@ -679,7 +681,7 @@ export default function RegisterPage() {
                   <span className="leading-relaxed">
                     Accept{" "}
                     <a href="/terms" className="font-black text-zinc-950 underline decoration-zinc-300 underline-offset-2 hover:text-[#a2cc14] transition-colors">
-                      Termenii
+                      {t("common.terms", "Termenii")}
                     </a>{" "}
                     și{" "}
                     <a href="/privacy" className="font-black text-zinc-950 underline decoration-zinc-300 underline-offset-2 hover:text-[#a2cc14] transition-colors">
@@ -718,7 +720,7 @@ export default function RegisterPage() {
                     </>
                   ) : (
                     <>
-                      <span>Creează cont</span>
+                      <span>{t("auth.create", "Creează cont")}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </>
                   )}
@@ -740,7 +742,7 @@ export default function RegisterPage() {
                 className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-950 bg-zinc-950 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-zinc-800 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 mb-2.5"
               >
                 <GithubIcon className="h-4 w-4 fill-white" />
-                <span>Continuă cu GitHub</span>
+                <span>{t("auth.continueGithub", "Continuă cu GitHub")}</span>
               </button>
 
               {/* Google */}
@@ -751,7 +753,7 @@ export default function RegisterPage() {
                 className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
               >
                 <GoogleIcon />
-                <span>Continuă cu Google</span>
+                <span>{t("auth.continueGoogle", "Continuă cu Google")}</span>
               </button>
 
               {/* Link Sign In */}

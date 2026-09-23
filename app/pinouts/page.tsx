@@ -18,6 +18,7 @@ import {
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
+import { useTranslations } from "@/context/LocaleContext";
 
 /* ----------------------------------------------------------------------- */
 /*  Animații Framer Motion cu tipizare explicită                           */
@@ -472,6 +473,22 @@ const CATEGORY_STYLES: Record<
 };
 
 export default function PinoutsPage() {
+  const t = useTranslations();
+  const categoryLabel = (category: PinCategory) => {
+    const labels: Record<PinCategory, string> = {
+      power: t("pinouts.category.power", "Alimentare"),
+      gnd: t("pinouts.category.gnd", "Masă (GND)"),
+      adc: t("pinouts.category.adc", "Analog (ADC)"),
+      pwm: "PWM",
+      i2c: "I2C",
+      spi: "SPI",
+      uart: t("pinouts.category.uart", "Serial (UART)"),
+      gpio: t("pinouts.category.gpio", "Digital (GPIO)"),
+      "input-only": t("pinouts.category.input", "Doar Intrare"),
+      strapping: t("pinouts.category.boot", "Boot Pin"),
+    };
+    return labels[category];
+  };
   const [selectedBoardId, setSelectedBoardId] = useState<BoardType>("esp32");
   const currentBoard = BOARDS[selectedBoardId];
 
@@ -509,7 +526,7 @@ export default function PinoutsPage() {
     {/* Breadcrumb - acum va fi mai aproape de Navbar */}
     <div className="flex items-center gap-2 text-xs font-mono text-slate-500 mb-6">
       <Link href="/" className="hover:text-slate-900 flex items-center gap-1 transition-colors">
-        <ArrowLeft className="h-3.5 w-3.5" /> Acasă
+        <ArrowLeft className="h-3.5 w-3.5" /> {t("pinouts.home", "Acasă")}
       </Link>
       <span>/</span>
       <span className="text-slate-900 font-semibold">Interactive Pinouts</span>
@@ -539,10 +556,10 @@ export default function PinoutsPage() {
               />
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-4">
-              Ghid Pinouts & Microcontrolere
+              {t("pinouts.title", "Ghid Pinouts & Microcontrolere")}
             </h1>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Explorează vizual configurația pinilor, funcțiile speciale și instrucțiunile de alimentare pentru cele mai utilizate plăci de dezvoltare.
+              {t("pinouts.description", "Explorează vizual configurația pinilor, funcțiile speciale și instrucțiunile de alimentare pentru cele mai utilizate plăci de dezvoltare.")}
             </p>
           </motion.div>
 
@@ -586,7 +603,7 @@ export default function PinoutsPage() {
             <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <strong className="font-bold block mb-0.5">
-                Atenție Tensiune Logică: {currentBoard.voltage}
+                {t("pinouts.logicWarning", "Atenție Tensiune Logică")}: {currentBoard.voltage}
               </strong>
               {currentBoard.warningNotice}
             </div>
@@ -595,7 +612,7 @@ export default function PinoutsPage() {
           {/* Bară Sticky de Filtre */}
           <div className="sticky top-20 z-30 mb-8 bg-white/80 backdrop-blur-xl border border-slate-200/80 p-2.5 rounded-2xl shadow-xs">
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
-              <span className="text-xs font-mono text-slate-400 font-bold uppercase px-2 shrink-0">Filtre:</span>
+              <span className="text-xs font-mono text-slate-400 font-bold uppercase px-2 shrink-0">{t("pinouts.filters", "Filtre")}:</span>
               <button
                 onClick={() => setActiveFilter("all")}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
@@ -604,7 +621,7 @@ export default function PinoutsPage() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                Toți Pinii ({currentBoard.pinCount})
+                {t("pinouts.allPins", "Toți Pinii")} ({currentBoard.pinCount})
               </button>
 
               {(Object.keys(CATEGORY_STYLES) as PinCategory[]).map((catKey) => {
@@ -621,7 +638,7 @@ export default function PinoutsPage() {
                       isActive ? "ring-2 ring-slate-900 font-bold shadow-xs scale-105" : "opacity-80 hover:opacity-100"
                     }`}
                   >
-                    {style.label}
+                    {categoryLabel(catKey)}
                   </button>
                 );
               })}
@@ -635,7 +652,7 @@ export default function PinoutsPage() {
             <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col items-center">
               <div className="w-full flex items-center justify-between mb-6 pb-3 border-b border-slate-100 text-xs font-mono text-slate-500">
                 <span className="font-bold text-slate-900">{currentBoard.name}</span>
-                <span className="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-semibold">{currentBoard.pinCount} PINI TOTAL</span>
+                <span className="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-semibold">{currentBoard.pinCount} {t("pinouts.totalPins", "PINI TOTAL")}</span>
               </div>
 
               {/* Visual Circuit Design */}
@@ -711,7 +728,7 @@ export default function PinoutsPage() {
               </div>
 
               <p className="mt-6 text-xs text-slate-400 font-medium text-center flex items-center justify-center gap-1">
-                <Info className="h-3.5 w-3.5" /> Apasă pe orice pin pentru detalii complete de conectare
+                <Info className="h-3.5 w-3.5" /> {t("pinouts.selectHint", "Apasă pe orice pin pentru detalii complete de conectare")}
               </p>
             </div>
 
@@ -732,7 +749,7 @@ export default function PinoutsPage() {
                     <div className="border-b border-slate-100 pb-5">
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono text-xs font-bold text-slate-400 uppercase tracking-wider">
-                          Pin Fizic #{selectedPin.pinNumber}
+                          {t("pinouts.physicalPin", "Pin Fizic")} #{selectedPin.pinNumber}
                         </span>
                         {selectedPin.gpio !== undefined && (
                           <span className="font-mono text-xs font-black text-slate-900 bg-[#c8f044] px-2.5 py-1 rounded-lg">
@@ -751,7 +768,7 @@ export default function PinoutsPage() {
                             key={t}
                             className={`text-[11px] font-mono px-2.5 py-1 rounded-lg border font-bold ${CATEGORY_STYLES[t].bg} ${CATEGORY_STYLES[t].border} ${CATEGORY_STYLES[t].text}`}
                           >
-                            {CATEGORY_STYLES[t].label}
+                            {categoryLabel(t)}
                           </span>
                         ))}
                       </div>
@@ -760,7 +777,7 @@ export default function PinoutsPage() {
                     {/* Descriere Extinsă */}
                     <div className="py-5 border-b border-slate-100">
                       <h3 className="text-xs font-mono font-bold uppercase text-slate-400 mb-2 flex items-center gap-1.5">
-                        <HelpCircle className="h-4 w-4 text-slate-600" /> Descriere & Utilitate:
+                        <HelpCircle className="h-4 w-4 text-slate-600" /> {t("pinouts.detailDescription", "Descriere & Utilitate")}:
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
                         {selectedPin.description}
@@ -772,7 +789,7 @@ export default function PinoutsPage() {
                       <div className="my-4 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs sm:text-sm text-rose-900 flex items-start gap-3">
                         <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                         <div>
-                          <strong className="font-bold block mb-0.5">Atenție la conectare:</strong>
+                          <strong className="font-bold block mb-0.5">{t("pinouts.connectionWarning", "Atenție la conectare")}:</strong>
                           {selectedPin.warning}
                         </div>
                       </div>
@@ -790,7 +807,7 @@ export default function PinoutsPage() {
                             className="inline-flex items-center gap-1 text-xs font-mono font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg transition-colors"
                           >
                             {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                            {copied ? "Copiat" : "Copiază"}
+                            {copied ? t("pinouts.copied", "Copiat") : t("pinouts.copy", "Copiază")}
                           </button>
                         </div>
                         <pre className="bg-slate-900 text-slate-100 p-4 rounded-2xl text-xs font-mono overflow-x-auto shadow-inner">
@@ -803,7 +820,7 @@ export default function PinoutsPage() {
                 ) : (
                   <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400">
                     <Info className="h-8 w-8 mx-auto text-slate-300 mb-2" />
-                    Selectează un pin din schemă pentru a vizualiza proprietățile.
+                    {t("pinouts.empty", "Selectează un pin din schemă pentru a vizualiza proprietățile.")}
                   </div>
                 )}
               </AnimatePresence>
@@ -813,7 +830,7 @@ export default function PinoutsPage() {
 
           {/* Subsol Informativ */}
           <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500 text-center shadow-xs">
-            <strong>Notă tehnică:</strong> Datele sunt conforme cu fișele oficiale Espressif, Raspberry Pi Foundation și Atmel.
+            <strong>{t("pinouts.technicalNote", "Notă tehnică")}:</strong> {t("pinouts.technicalNoteText", "Datele sunt conforme cu fișele oficiale Espressif, Raspberry Pi Foundation și Atmel.")}
           </div>
 
         </div>

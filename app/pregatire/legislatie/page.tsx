@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   ArrowLeft, 
   FileText, 
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 
 export default function LegislationPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<"framework" | "bands" | "callsigns" | "logbook" | "classes">("framework");
 
   return (
@@ -32,7 +34,7 @@ export default function LegislationPage() {
             href="/radio/licenta-ancom" 
             className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition"
           >
-            <ArrowLeft size={14} /> Înapoi la Modulele de Studiu
+            <ArrowLeft size={14} /> {t("pregatire.backToStudy", "Înapoi la Modulele de Studiu")}
           </Link>
         </div>
 
@@ -41,13 +43,13 @@ export default function LegislationPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                Modul Obligatoriu • ANCOM
+                {t("pregatire.moduleLabel", "Modul Obligatoriu • ANCOM")}
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Legislație & Reglementări Radioamator
+                {t("pregatire.legislationTitle", "Legislație & Reglementări Radioamator")}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-                Sinteza completă a normelor tehnice și legale stabilite de ANCOM pentru serviciul de amator din România.
+                {t("pregatire.legislationDescription", "Sinteza completă a normelor tehnice și legale stabilite de ANCOM pentru serviciul de amator din România.")}
               </p>
             </div>
             <div className="shrink-0">
@@ -55,7 +57,7 @@ export default function LegislationPage() {
                 href="/pregatire/simulare"
                 className="w-full sm:w-auto bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
               >
-                <Radio size={16} /> Testează Grile Legislație
+                <Radio size={16} /> {t("pregatire.legislationPractice", "Testează Grile Legislație")}
               </Link>
             </div>
           </div>

@@ -19,6 +19,7 @@ import {
   Fingerprint
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -130,6 +131,7 @@ function ScatteredGlassBadge({
 // ─── COMPONENTA PRINCIPALĂ LOGIN ──────────────────────────────────────────
 
 export default function LoginPage() {
+  const t = useTranslations();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -259,16 +261,16 @@ export default function LoginPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
               <ShieldCheck className="h-4 w-4 text-zinc-900" />
               <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                autentificare securizată
+                {t("auth.secure", "autentificare securizată")}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
-              bine ai revenit.
+              {t("auth.welcomeBack", "bine ai revenit.")}
             </h1>
 
             <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-xs mx-auto">
-              conectează-te pentru a publica proiecte, comenta și participa în comunitate.
+              {t("auth.loginDescription", "conectează-te pentru a publica proiecte, comenta și participa în comunitate.")}
             </p>
           </motion.div>
 
@@ -310,7 +312,7 @@ export default function LoginPage() {
                 {/* Parolă */}
                 <FormField
                   id="password"
-                  label="Parolă"
+                  label={t("auth.password", "Parolă")}
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••••••"
                   icon={Lock}
@@ -331,14 +333,14 @@ export default function LoginPage() {
                       type="checkbox"
                       className="h-4 w-4 rounded-md border-zinc-300 text-zinc-950 focus:ring-zinc-950 accent-zinc-950 cursor-pointer"
                     />
-                    Ține-mă minte
+                    {t("auth.remember", "Ține-mă minte")}
                   </label>
 
                   <a
                     href="/forgot-password"
                     className="font-black text-zinc-500 hover:text-zinc-950 transition-colors"
                   >
-                    Ai uitat parola?
+                    {t("auth.forgot", "Ai uitat parola?")}
                   </a>
                 </div>
 
@@ -350,12 +352,12 @@ export default function LoginPage() {
                 >
                   {loading ? (
                     <>
-                      <span>Se autentifică...</span>
+                      <span>{t("auth.signingIn", "Se autentifică...")}</span>
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
                     </>
                   ) : (
                     <>
-                      <span>Autentificare</span>
+                      <span>{t("nav.login", "Autentificare")}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </>
                   )}
@@ -366,7 +368,7 @@ export default function LoginPage() {
               <div className="my-5 flex items-center gap-4">
                 <div className="h-px flex-1 bg-zinc-200/60" />
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                  sau
+                  {t("common.or", "sau")}
                 </span>
                 <div className="h-px flex-1 bg-zinc-200/60" />
               </div>
@@ -379,7 +381,7 @@ export default function LoginPage() {
                 className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-950 bg-zinc-950 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-zinc-800 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 mb-2.5"
               >
                 <GithubIcon className="h-4 w-4 fill-white" />
-                <span>Continuă cu GitHub</span>
+                <span>{t("auth.github", "Continuă cu GitHub")}</span>
               </button>
 
               {/* Buton Google */}
@@ -390,7 +392,7 @@ export default function LoginPage() {
                 className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 mb-2.5"
               >
                 <GoogleIcon />
-                <span>Continuă cu Google</span>
+                <span>{t("auth.google", "Continuă cu Google")}</span>
               </button>
 
               {/* Buton Passkey */}
@@ -401,17 +403,17 @@ export default function LoginPage() {
                 className="w-full inline-flex items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 py-3 text-xs font-extrabold text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
               >
                 <Fingerprint className="h-4 w-4" />
-                Conectează-te cu Passkey
+                {t("auth.passkey", "Conectează-te cu Passkey")}
               </button>
 
               {/* Sign up Link */}
               <p className="pt-2 text-center text-xs text-zinc-500 font-bold">
-                Nu ai cont?{" "}
+                {t("auth.noAccount", "Nu ai cont?")}{" "}
                 <Link
                   href="/register"
                   className="font-black text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:text-[#a2cc14] transition-colors"
                 >
-                  Creează unul
+                  {t("auth.createOne", "Creează unul")}
                 </Link>
               </p>
 
@@ -420,13 +422,13 @@ export default function LoginPage() {
 
           {/* Disclaimer */}
           <p className="mt-6 text-center text-[10px] font-semibold leading-relaxed text-zinc-400">
-            Prin autentificare accepți{" "}
+            {t("auth.acceptLogin", "Prin autentificare accepți")}{" "}
             <a href="/terms" className="underline decoration-zinc-300 hover:text-zinc-600">
-              Termenii
+              {t("common.terms", "Termenii")}
             </a>{" "}
             și{" "}
             <a href="/privacy" className="underline decoration-zinc-300 hover:text-zinc-600">
-              Politica de confidențialitate
+              {t("common.privacy", "Politica de confidențialitate")}
             </a>
             .
           </p>

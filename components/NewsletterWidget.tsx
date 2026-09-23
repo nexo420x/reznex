@@ -6,6 +6,7 @@ import confetti from "canvas-confetti";
 import { Mail, Send, CheckCircle2, AlertCircle, UserCheck } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 // ICONIȚE SVG CUSTOM PREMIUM CREATE PENTRU REZNEX
 function CustomSparkleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -36,6 +37,7 @@ function MailBadgeIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function NewsletterWidget({ className = "" }: { className?: string }) {
   const { user } = useAuth();
+  const t = useTranslations();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -64,7 +66,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !email.includes("@")) {
-      setErrorMsg("Introdu o adresă de email validă.");
+      setErrorMsg(t("newsletter.invalid", "Introdu o adresă de email validă."));
       return;
     }
 
@@ -95,34 +97,34 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
           });
         }
       } else {
-        setErrorMsg(data.error || "A apărut o eroare la abonare.");
+        setErrorMsg(data.error || t("newsletter.error", "A apărut o eroare la abonare."));
       }
     } catch (err) {
-      setErrorMsg("Eroare de rețea. Te rugăm să încerci din nou.");
+      setErrorMsg(t("newsletter.network", "Eroare de rețea. Te rugăm să încerci din nou."));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className={`p-6 sm:p-8 rounded-3xl bg-zinc-950 text-white border border-zinc-800/90 shadow-2xl relative overflow-hidden ${className}`}>
+    <div className={`w-full max-w-2xl mx-auto p-4 sm:p-5 rounded-2xl bg-zinc-950 text-white border border-zinc-800/90 shadow-[0_12px_35px_rgba(0,0,0,0.12)] relative overflow-hidden ${className}`}>
       {/* Background Subtle Glows */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 blur-[90px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-400/5 blur-[90px] rounded-full pointer-events-none" />
+      <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/10 blur-[75px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-40 h-40 bg-emerald-400/5 blur-[70px] rounded-full pointer-events-none" />
 
-      <div className="relative z-10 max-w-xl space-y-4">
+      <div className="relative z-10 max-w-xl mx-auto space-y-3">
         {/* INSIGNĂ HEADER CU SVG CUSTOM */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[#facc15] font-black text-[10px] uppercase tracking-wider">
-          <CustomSparkleIcon className="w-3.5 h-3.5 text-amber-400" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-[#facc15] font-bold text-[9px] uppercase tracking-[0.12em]">
+          <CustomSparkleIcon className="w-3 h-3 text-amber-400" />
           <span>REZNEX NEWSLETTER</span>
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            Noutățile din tehnologie &amp; RF, direct în inbox.
+          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+            {t("newsletter.title", "Noutățile din tehnologie & RF, direct în inbox.")}
           </h3>
-          <p className="text-xs sm:text-sm font-medium text-zinc-400 leading-relaxed">
-            Primește în inbox top proiecte cu ESP32, ghiduri de cybersecurity și noutăți din comunitate. Fără spam, doar conținut tehnic curat.
+          <p className="text-xs font-medium text-zinc-400 leading-relaxed max-w-2xl">
+            {t("newsletter.description", "Proiecte, ghiduri și noutăți tehnice. Fără spam, doar conținut curat.")}
           </p>
         </div>
 
@@ -131,11 +133,11 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-300 space-y-2 text-xs font-bold"
+            className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-300 space-y-1.5 text-xs font-bold"
           >
             <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm">
               <CheckCircle2 className="w-5 h-5 shrink-0 text-amber-400" />
-              <span>Ești deja abonat la Reznex Newsletter! 🎉</span>
+              <span>{t("newsletter.already", "Ești deja abonat la Reznex Newsletter!")} 🎉</span>
             </div>
             <p className="text-zinc-300 font-medium leading-relaxed">
               Adresa <span className="text-amber-300 font-extrabold">{email || user?.email}</span> este activă în baza noastră de date. Vei primi toate edițiile viitoare direct în inbox!
@@ -144,7 +146,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
               onClick={() => setIsAlreadySubscribed(false)}
               className="text-[11px] text-zinc-400 hover:text-white underline transition-colors cursor-pointer pt-1 block"
             >
-              Vrei să abonezi o altă adresă de e-mail?
+              {t("newsletter.subscribeAnother", "Vrei să abonezi o altă adresă de e-mail?")}
             </button>
           </motion.div>
         ) : isSuccess ? (
@@ -152,14 +154,14 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 space-y-1 text-xs font-bold"
+            className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 space-y-1 text-xs font-bold"
           >
             <div className="flex items-center gap-2 text-emerald-400 font-extrabold text-sm">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>Verifică-ți Inbox-ul! 📩</span>
+              <span>{t("newsletter.confirm", "Verifică-ți Inbox-ul!")} 📩</span>
             </div>
             <p className="text-zinc-300 font-medium">
-              Am trimis un link de confirmare la <span className="text-amber-400 font-extrabold">{email}</span>. Apasă pe el pentru a activa abonarea gratuită!
+              {t("newsletter.confirmDescription", "Am trimis un link de confirmare la")} <span className="text-amber-400 font-extrabold">{email}</span>. Apasă pe el pentru a activa abonarea gratuită!
             </p>
           </motion.div>
         ) : (
@@ -175,7 +177,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
                 <input
                   type="email"
@@ -183,17 +185,17 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nume@domeniu.ro"
-                  className={`w-full bg-zinc-900/90 border rounded-2xl px-4 py-3 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all ${
+                  className={`w-full bg-zinc-900/90 border rounded-xl px-4 py-2.5 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all ${
                     user?.email ? "border-amber-400/50 bg-amber-950/10" : "border-zinc-700/80"
                   }`}
                 />
-                <MailBadgeIcon className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
+                <MailBadgeIcon className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all duration-200 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#ebd024] text-black font-bold text-xs transition-all duration-200 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
               >
                 <span>{isSubmitting ? "Se trimite..." : "Abonează-te Gratuit"}</span>
                 <Send className="w-3.5 h-3.5" />

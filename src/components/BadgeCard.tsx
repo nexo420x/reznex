@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { UserBadgeState } from "@/src/lib/badges";
+import { useTranslations } from "@/context/LocaleContext";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -40,6 +41,7 @@ interface BadgeCardProps {
 
 export function BadgeCard({ item, compact = false }: BadgeCardProps) {
   const { badge, isUnlocked } = item;
+  const t = useTranslations();
 
   const renderIcon = (className: string) => {
     switch (badge.iconName) {
@@ -112,12 +114,12 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
             {isUnlocked ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-950 text-[10px] font-black uppercase tracking-wider">
                 <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                <span>Obținut</span>
+                <span>{t("badges.unlocked", "Obținut")}</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-200/80 text-zinc-600 text-[10px] font-bold uppercase tracking-wider">
                 <Lock className="h-3 w-3 text-zinc-400" />
-                <span>Închis</span>
+                <span>{t("badges.locked", "Închis")}</span>
               </span>
             )}
           </div>
@@ -139,11 +141,11 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
         {isUnlocked ? (
           <span className="text-emerald-950 font-bold flex items-center gap-1">
             <Sparkles className="h-3 w-3 text-amber-500" />
-            <span>Deblocat pe Reznex</span>
+            <span>{t("badges.unlockedOn", "Deblocat pe Reznex")}</span>
           </span>
         ) : (
           <span className="text-zinc-600 flex items-center gap-1">
-            <span>Cum deblochezi:</span>
+            <span>{t("badges.unlockHow", "Cum deblochezi:")}</span>
             <strong className="text-zinc-900 font-bold">{badge.unlockHint}</strong>
           </span>
         )}
@@ -151,4 +153,3 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
     </div>
   );
 }
-

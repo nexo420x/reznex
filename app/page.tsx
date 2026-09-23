@@ -20,12 +20,12 @@ import {
   Copy,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -112,17 +112,14 @@ function AntennaRfSvgIcon({ className = "w-5 h-5" }: { className?: string }) {
 
 function ReznexBackgroundLogo() {
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
       <div
-        className="absolute inset-0 opacity-[0.015]"
+        className="absolute inset-0 opacity-[0.022]"
         style={{
-          backgroundImage: `radial-gradient(#000 1.2px, transparent 1.2px)`,
-          backgroundSize: "32px 32px",
+          backgroundImage: `radial-gradient(#18181b 0.8px, transparent 0.8px)`,
+          backgroundSize: "36px 36px",
         }}
       />
-      <div className="w-[700px] h-[700px] relative opacity-[0.012] grayscale mix-blend-multiply">
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </div>
     </div>
   );
 }
@@ -142,86 +139,71 @@ const fadeUpItem: Variants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
 // ─── 3. Hero Section Impozant ────────────────────────────────────────────────
 
 function Hero() {
+  const { locale } = useLocale();
+  const t = useTranslations();
+  const href = (path: string) => path === "/" ? "/" : path;
+
   return (
-    <section className="pt-32 sm:pt-36 pb-16 sm:pb-20 px-4 sm:px-6 relative flex flex-col items-center text-center z-10">
+    <section className="pt-32 sm:pt-44 pb-24 sm:pb-32 px-4 sm:px-6 relative flex flex-col items-center text-center z-10">
       <motion.div
         variants={fadeUpContainer}
         initial="hidden"
         animate="visible"
-        className="max-w-4xl mx-auto relative z-10 flex flex-col items-center"
+        className="max-w-5xl mx-auto relative z-10 flex flex-col items-center"
       >
         {/* Top Tagline */}
-        <motion.div variants={fadeUpItem} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#facc15]/20 border border-[#facc15]/40 text-xs font-black text-amber-950 mb-8 shadow-sm">
-          <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
-            GRATUIT
-          </span>
-          <span>Comunitatea Makerilor & Inginerilor din România</span>
+        <motion.div variants={fadeUpItem} className="inline-flex items-center gap-2.5 mb-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
+          <span>{t("home.tagline", "Comunitatea tehnică Reznex")}</span>
         </motion.div>
 
         {/* H1 Headline - Large & Imposing Original Scale */}
         <motion.h1
           variants={fadeUpItem}
-          className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter text-zinc-950 leading-[1.08] mb-6 max-w-4xl"
+          className="text-5xl sm:text-7xl md:text-[5.8rem] font-bold tracking-[-0.07em] text-zinc-950 leading-[0.94] mb-7 max-w-4xl"
         >
-          Unde ideile makerilor <br className="hidden sm:inline" />
-          din România prind{" "}
-          <span className="text-black bg-[#facc15] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_8px_25px_rgba(250,204,21,0.35)] border border-[#eab308]">
-            formă.
+          {t("home.heroBefore", "Construiește idei care")}{" "}
+          <span className="relative inline-block">
+            {t("home.heroAfter", "funcționează.")}
+            <span className="absolute -bottom-2 left-1/2 h-1.5 w-16 -translate-x-1/2 rounded-full bg-[#facc15]" />
           </span>
         </motion.h1>
 
         {/* Original Subheadline */}
-        <motion.p variants={fadeUpItem} className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed mb-10 max-w-2xl mx-auto tracking-tight">
-          Află problemele schemelor tale electronice, găsește grile ANCOM actualizate și descarcă cod sursă optimizat direct de la profesioniști.
+        <motion.p variants={fadeUpItem} className="text-base sm:text-lg text-zinc-500 font-medium leading-relaxed mb-10 max-w-lg mx-auto tracking-[-0.015em]">
+          {t("home.heroDescription", "Învață, construiește și documentează proiecte tehnice într-un spațiu făcut pentru makers.")}
         </motion.p>
 
         {/* Main CTA Buttons - Directing to /biblioteca and /projects */}
-        <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-center gap-4 mb-12">
+        <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-center gap-3 mb-12">
           <Link
-            href="/biblioteca"
-            className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm sm:text-base transition-all duration-200 shadow-[0_10px_25px_rgba(250,204,21,0.3)] hover:-translate-y-0.5 active:translate-y-0"
+            href={href("/biblioteca")}
+            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-semibold text-sm sm:text-base transition-colors duration-200 shadow-[0_8px_20px_rgba(250,204,21,0.18)]"
           >
             <Library size={20} className="stroke-[2.5]" />
-            <span>Intră în Biblioteca Reznex</span>
+            <span>{t("home.library", "Intră în Biblioteca Reznex")}</span>
             <ArrowRight size={18} className="stroke-[3]" />
           </Link>
 
           <Link
-            href="/projects"
-            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-black text-zinc-900 bg-white border border-zinc-200 shadow-sm transition-all duration-200 hover:bg-zinc-50 hover:border-zinc-300 hover:-translate-y-0.5 active:translate-y-0"
+            href={href("/projects")}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-medium text-zinc-700 bg-white border border-zinc-200 shadow-sm transition-colors duration-200 hover:bg-zinc-50 hover:border-zinc-300"
           >
-            <span>Explorează Proiectele</span>
+            <span>{t("home.projects", "Explorează Proiectele")}</span>
           </Link>
         </motion.div>
 
-        {/* Quick Pills Overview cu Iconițe Custom */}
-        <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-center gap-2.5 max-w-3xl text-xs font-bold text-zinc-700">
-          <Link href="/radio" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-200 hover:bg-amber-100 transition-colors">
-            <RadioAncomSvgIcon className="w-4 h-4 text-amber-800" />
-            <span>Grile ANCOM 2026</span>
-          </Link>
-
-          <Link href="/smarthome" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-100/80 border border-cyan-200 hover:bg-cyan-100 transition-colors">
-            <SmartHomeSvgIcon className="w-4 h-4 text-cyan-800" />
-            <span>Smart Home & Zigbee</span>
-          </Link>
-
-          <Link href="/cybersecurity" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 hover:bg-emerald-100 transition-colors">
-            <CybersecuritySvgIcon className="w-4 h-4 text-emerald-800" />
-            <span>Cybersecurity</span>
-          </Link>
-
-          <Link href="/rfid" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-100/80 border border-purple-200 hover:bg-purple-100 transition-colors">
-            <RfidChipSvgIcon className="w-4 h-4 text-purple-800" />
-            <span>RFID & NFC</span>
-          </Link>
+        <motion.div variants={fadeUpItem} className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+          <span className="h-px w-8 bg-zinc-200" />
+          <span>Electronica · Software · Comunitate</span>
+          <span className="h-px w-8 bg-zinc-200" />
         </motion.div>
       </motion.div>
     </section>
@@ -237,9 +219,9 @@ const HUB_ITEMS = [
     desc: "Grile examen ANCOM 2026, calculatoare propagare și ghiduri unde scurte.",
     href: "/radio",
     icon: RadioAncomSvgIcon,
-    color: "bg-amber-50 text-amber-950 border-amber-200 hover:border-amber-400",
-    badgeBg: "bg-amber-200 text-amber-950",
-    iconColor: "text-amber-600",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
+    badgeBg: "bg-zinc-100 text-zinc-600",
+    iconColor: "text-[#c49300]",
   },
   {
     title: "Smart Home & Automatizări",
@@ -247,9 +229,9 @@ const HUB_ITEMS = [
     desc: "Protocoale Zigbee/MQTT, senzori, relee în doze și rutine Home Assistant.",
     href: "/smarthome",
     icon: SmartHomeSvgIcon,
-    color: "bg-cyan-50 text-cyan-950 border-cyan-200 hover:border-cyan-400",
-    badgeBg: "bg-cyan-200 text-cyan-950",
-    iconColor: "text-cyan-600",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
+    badgeBg: "bg-zinc-100 text-zinc-600",
+    iconColor: "text-[#c49300]",
   },
   {
     title: "Securitate Cibernetică",
@@ -257,9 +239,9 @@ const HUB_ITEMS = [
     desc: "ESP32 deauth, atacuri MITM, vulnerabilități Wi-Fi și fortificarea rețelelor.",
     href: "/cybersecurity",
     icon: CybersecuritySvgIcon,
-    color: "bg-emerald-50 text-emerald-950 border-emerald-200 hover:border-emerald-400",
-    badgeBg: "bg-emerald-200 text-emerald-950",
-    iconColor: "text-emerald-600",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
+    badgeBg: "bg-zinc-100 text-zinc-600",
+    iconColor: "text-[#c49300]",
   },
   {
     title: "Curs RFID & NFC",
@@ -267,9 +249,9 @@ const HUB_ITEMS = [
     desc: "Cartele 125kHz vs 13.56MHz, Mifare, emulare Flipper Zero și diplome.",
     href: "/rfid",
     icon: RfidChipSvgIcon,
-    color: "bg-purple-50 text-purple-950 border-purple-200 hover:border-purple-400",
-    badgeBg: "bg-purple-200 text-purple-950",
-    iconColor: "text-purple-600",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
+    badgeBg: "bg-zinc-100 text-zinc-600",
+    iconColor: "text-[#c49300]",
   },
   {
     title: "Portofoliu Tehnic PDF",
@@ -277,9 +259,9 @@ const HUB_ITEMS = [
     desc: "Transformă automat proiectele și realizările tale într-un PDF profesional.",
     href: "/portofoliu",
     icon: PortfolioPdfSvgIcon,
-    color: "bg-slate-50 text-slate-950 border-slate-200 hover:border-slate-400",
-    badgeBg: "bg-slate-200 text-slate-950",
-    iconColor: "text-slate-700",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
+    badgeBg: "bg-zinc-100 text-zinc-600",
+    iconColor: "text-[#c49300]",
   },
   {
     title: "Antene & Calculatoare RF",
@@ -287,28 +269,38 @@ const HUB_ITEMS = [
     desc: "Calculatoare câștig antene, frecvențe, pinout-uri și postare de sisteme RF.",
     href: "/antene",
     icon: AntennaRfSvgIcon,
-    color: "bg-amber-50/70 text-amber-950 border-amber-200 hover:border-amber-400",
+    color: "bg-white text-zinc-950 border-zinc-200 hover:border-[#e4b400]",
     badgeBg: "bg-[#facc15] text-black",
-    iconColor: "text-amber-700",
+    iconColor: "text-[#c49300]",
   },
 ];
 
 function BibliotecaHubSection() {
+  const { locale } = useLocale();
+  const t = useTranslations();
+  const href = (path: string) => path;
+
   return (
     <section className="py-10 sm:py-14 px-4 sm:px-6 relative z-10">
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
-        <div className="text-center mb-8">
-          <span className="text-[11px] font-black uppercase tracking-widest text-zinc-900 bg-[#facc15] px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
-            Miezul Platformei Reznex
+        <motion.div
+          variants={fadeUpContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.35 }}
+          className="text-center mb-8"
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3 inline-block">
+            {t("home.libraryCore", "Explorează platforma")}
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-zinc-950 tracking-tight mb-2">
-            Tot ce găsești în Biblioteca Reznex
-          </h2>
-          <p className="text-zinc-600 text-xs sm:text-sm font-semibold max-w-lg mx-auto">
-            Toate ghidurile, grilele ANCOM, instrumentele și secțiunile noi sunt organizate într-un singur loc.
-          </p>
-        </div>
+          <motion.h2 variants={fadeUpItem} className="text-3xl sm:text-4xl font-bold text-zinc-950 tracking-[-0.05em] mb-3">
+            {t("home.libraryTitle", "Alege de unde vrei să începi")}
+          </motion.h2>
+          <motion.p variants={fadeUpItem} className="text-zinc-500 text-sm font-medium max-w-lg mx-auto leading-relaxed">
+            {t("home.libraryDescription", "Învață, construiește și găsește resursele potrivite pentru următorul tău proiect.")}
+          </motion.p>
+        </motion.div>
 
         {/* 6-Card Compact Grid cu Iconițe Custom SVG */}
         <motion.div
@@ -318,38 +310,49 @@ function BibliotecaHubSection() {
           viewport={{ once: true, amount: 0.15 }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"
         >
-          {HUB_ITEMS.map((item) => (
+          {HUB_ITEMS.map((item, index) => {
+            const localized = [
+              ["home.hub.radio.title", "Radioamatori & ANCOM"], ["home.hub.radio.badge", "EXAMEN & RF"], ["home.hub.radio.desc", "Grile examen ANCOM 2026, calculatoare propagare și ghiduri unde scurte."],
+              ["home.hub.smart.title", "Smart Home & Automatizări"], ["home.hub.smart.badge", "ZIGBEE & HA"], ["home.hub.smart.desc", "Protocoale Zigbee/MQTT, senzori, relee în doze și rutine Home Assistant."],
+              ["home.hub.cyber.title", "Securitate Cibernetică"], ["home.hub.cyber.badge", "HARDWARE & NETWORKS"], ["home.hub.cyber.desc", "ESP32 deauth, atacuri MITM, vulnerabilități Wi-Fi și fortificarea rețelelor."],
+              ["home.hub.rfid.title", "Curs RFID & NFC"], ["home.hub.rfid.badge", "HARDWARE SECURITY"], ["home.hub.rfid.desc", "Cartele 125kHz vs 13.56MHz, Mifare, emulare Flipper Zero și diplome."],
+              ["home.hub.portfolio.title", "Portofoliu Tehnic PDF"], ["home.hub.portfolio.badge", "EXPORT RAPID"], ["home.hub.portfolio.desc", "Transformă automat proiectele și realizările tale într-un PDF profesional."],
+              ["home.hub.antennas.title", "Antene & Calculatoare RF"], ["home.hub.antennas.badge", "UNELTE & SCHEMATICE"], ["home.hub.antennas.desc", "Calculatoare câștig antene, frecvențe, pinout-uri și postare de sisteme RF."],
+            ];
+            const offset = index * 3;
+            return (
             <motion.div key={item.title} variants={fadeUpItem}>
               <Link
                 href={item.href}
-                className={`group block p-5 rounded-2xl border transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-1 relative h-full flex flex-col justify-between ${item.color}`}
+                className={`group block p-5 rounded-2xl border transition-all duration-200 shadow-[0_5px_20px_rgba(24,24,27,0.035)] hover:shadow-[0_12px_30px_rgba(24,24,27,0.08)] relative h-full flex flex-col justify-between ${item.color}`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="p-2.5 rounded-xl bg-white shadow-sm border border-black/5">
+                    <div className="p-2.5 rounded-xl bg-[#fff8d9] border border-[#f5df78]">
                       <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                     </div>
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wide ${item.badgeBg}`}>
-                      {item.badge}
+                    <span className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full tracking-[0.08em] ${item.badgeBg}`}>
+                      {t(localized[offset + 1][0], localized[offset + 1][1])}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-black text-zinc-950 mb-1 tracking-tight group-hover:text-black">
-                    {item.title}
+                  <h3 className="text-base font-semibold text-zinc-950 mb-1 tracking-tight group-hover:text-black">
+                    {t(localized[offset + 0][0], localized[offset + 0][1])}
                   </h3>
 
-                  <p className="text-xs text-zinc-600 font-semibold leading-relaxed mb-4">
-                    {item.desc}
+                  <p className="text-xs text-zinc-500 font-normal leading-relaxed mb-4">
+                    {t(localized[offset + 2][0], localized[offset + 2][1])}
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                  <span>Accesează</span>
+                <div className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 group-hover:text-zinc-950 transition-colors">
+                  <span>{t("home.access", "Accesează")}</span>
                   <ChevronRight size={14} className="stroke-[3]" />
                 </div>
               </Link>
             </motion.div>
-          ))}
+            );
+          })}
         </motion.div>
 
         {/* Main Banner leading directly to /biblioteca */}
@@ -362,22 +365,22 @@ function BibliotecaHubSection() {
         >
           <div className="text-center sm:text-left">
             <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15] bg-amber-950/90 border border-amber-800 px-3 py-1 rounded-full mb-2.5 inline-block">
-              HUB CENTRALIZAT
+              {t("home.centralHub", "HUB CENTRALIZAT")}
             </span>
             <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-1">
-              Vezi toate resursele în Biblioteca Reznex
+              {t("home.allResources", "Vezi toate resursele în Biblioteca Reznex")}
             </h3>
             <p className="text-zinc-400 text-xs sm:text-sm font-semibold max-w-xl">
-              Descoperă toate tutorialele, fișierele de configurare, grilele și articolele noi publicate constant.
+              {t("home.allResourcesDescription", "Descoperă toate tutorialele, fișierele de configurare, grilele și articolele noi publicate constant.")}
             </p>
           </div>
 
           <Link
-            href="/biblioteca"
+            href={href("/biblioteca")}
             className="shrink-0 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-lg hover:-translate-y-0.5 active:translate-y-0"
           >
             <Library size={18} />
-            <span>Deschide Biblioteca</span>
+            <span>{t("home.openLibrary", "Deschide Biblioteca")}</span>
             <ArrowRight size={16} className="stroke-[3]" />
           </Link>
         </motion.div>
@@ -389,6 +392,8 @@ function BibliotecaHubSection() {
 // ─── 4.5. Developer Ecosystem & Terminal CLI Section ──────────────────────────
 
 function DeveloperEcosystemSection() {
+  const { locale } = useLocale();
+  const t = useTranslations();
   const [copiedCli, setCopiedCli] = React.useState(false);
   const [copiedApi, setCopiedApi] = React.useState(false);
 
@@ -409,14 +414,14 @@ function DeveloperEcosystemSection() {
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-10">
-          <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
-            Ecosistem de Dezvoltare & CLI
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3 inline-block">
+            Unelte pentru proiectele tale
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-zinc-950 tracking-tight mb-2">
-            Dezvoltă mai rapid: Terminal CLI & REST API
+          <h2 className="text-3xl sm:text-4xl font-bold text-zinc-950 tracking-[-0.05em] mb-3">
+            Când vrei să mergi mai departe
           </h2>
-          <p className="text-zinc-600 text-xs sm:text-sm font-semibold max-w-xl mx-auto">
-            Instrumente directe pentru ingineri hardware și makeri, accesează pinout-uri din terminal sau sincronizează-ți portofoliul Reznex automat pe site-ul tău.
+          <p className="text-zinc-500 text-sm font-normal max-w-xl mx-auto leading-relaxed">
+            Terminalul, API-ul și exporturile sunt acolo când proiectele tale au nevoie de ele.
           </p>
         </div>
 
@@ -547,16 +552,16 @@ function DeveloperEcosystemSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
-                    API Key & Sincronizare
+                    {t("home.apiTitle", "API Key & Sincronizare")}
                   </h3>
                   <p className="text-xs text-zinc-500 font-medium">
-                    Integrează activitatea pe site-ul tău
+                    {t("home.apiSubtitle", "Integrează activitatea pe site-ul tău")}
                   </p>
                 </div>
               </div>
 
               <p className="text-xs sm:text-sm text-zinc-600 font-medium leading-relaxed mb-6">
-                Generează o cheie API personală securizată pentru a prelua automat proiectele publicate, antenele salvate și statisticile contului tău în propriul tău portofoliu.
+                {t("home.apiDescription", "Generează o cheie API personală securizată pentru a prelua automat proiectele publicate, antenele salvate și statisticile contului tău în propriul tău portofoliu.")}
               </p>
 
               {/* Interactive Codebox */}
@@ -573,7 +578,7 @@ function DeveloperEcosystemSection() {
                   {copiedApi ? (
                     <>
                       <Check size={13} className="text-green-400" />
-                      <span className="text-green-400">Copiat!</span>
+                      <span className="text-green-400">{t("home.copied", "Copiat!")}</span>
                     </>
                   ) : (
                     <>
@@ -607,7 +612,7 @@ function DeveloperEcosystemSection() {
               className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-black hover:bg-zinc-800 text-white font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
             >
               <Key size={17} className="text-[#facc15]" />
-              <span>Generează API Key Personal</span>
+              <span>{t("home.apiGenerate", "Generează API Key Personal")}</span>
               <ArrowRight size={16} className="stroke-[3]" />
             </Link>
           </motion.div>
@@ -629,15 +634,24 @@ const FEATURES = [
 ];
 
 function FeaturesSection() {
+  const t = useTranslations();
+  const localizedFeatures = [
+    ["home.feature.projects", "Proiecte reale", "home.feature.projectsDesc", "Publicate de makeri din România, cu cod sursă și scheme."],
+    ["home.feature.publish", "Publici simplu", "home.feature.publishDesc", "Încarcă proiectul tău în câteva minute. Fără procese greoaie."],
+    ["home.feature.learn", "Tutoriale pas cu pas", "home.feature.learnDesc", "Ghiduri tehnice scrise pentru a învăța inginerie practică."],
+    ["home.feature.categories", "Categorii curate", "home.feature.categoriesDesc", "ESP32, Arduino, STM32, PCB Design, Senzori și Robotică."],
+    ["home.feature.hardware", "Resurse Hardware", "home.feature.hardwareDesc", "Pinout-uri, biblioteci testate și recomandări componente."],
+    ["home.feature.community", "Comunitate Directă", "home.feature.communityDesc", "Schimb de experiență și suport tehnic pe serverul Discord."],
+  ];
   return (
     <section className="py-10 sm:py-14 px-4 sm:px-6 relative z-10">
       <div className="max-w-5xl mx-auto text-center">
-        <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
-          Facilități Reznex
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3 inline-block">
+          {t("home.featured", "În interiorul Reznex")}
         </span>
 
-        <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight mb-8">
-          Construit pentru pasionații de inginerie & hardware
+        <h2 className="text-3xl sm:text-4xl font-bold text-zinc-950 tracking-[-0.05em] mb-8">
+        {t("home.featuredTitle", "Tot ce ai nevoie ca să construiești mai bine")}
         </h2>
 
         <motion.div
@@ -647,17 +661,17 @@ function FeaturesSection() {
           viewport={{ once: true, amount: 0.15 }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left"
         >
-          {FEATURES.map((f) => (
+          {FEATURES.map((f, index) => (
             <motion.div
               key={f.title}
               variants={fadeUpItem}
-              className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm hover:border-zinc-300 transition-colors"
+              className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-[0_5px_20px_rgba(24,24,27,0.035)] hover:border-[#e4b400] transition-colors"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#facc15] text-black font-extrabold flex items-center justify-center mb-3 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-[#fff8d9] text-zinc-950 font-semibold flex items-center justify-center mb-3 border border-[#f5df78]">
                 <f.Icon size={18} />
               </div>
-              <h3 className="text-sm font-black text-zinc-950 mb-1 tracking-tight">{f.title}</h3>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">{f.desc}</p>
+              <h3 className="text-sm font-semibold text-zinc-950 mb-1 tracking-tight">{t(localizedFeatures[index][0], localizedFeatures[index][1])}</h3>
+              <p className="text-xs text-zinc-500 font-normal leading-relaxed">{t(localizedFeatures[index][2], localizedFeatures[index][3])}</p>
             </motion.div>
           ))}
         </motion.div>

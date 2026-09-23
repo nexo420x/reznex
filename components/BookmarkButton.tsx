@@ -6,6 +6,7 @@ import { Star, Bookmark } from "lucide-react";
 import { useFavorites, FavoriteItem } from "@/context/FavoritesContext";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 type BookmarkButtonProps = {
   item: FavoriteItem;
@@ -22,6 +23,7 @@ export default function BookmarkButton({
 }: BookmarkButtonProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const toast = useToast();
+  const t = useTranslations();
   const [isProcessing, setIsProcessing] = useState(false);
 
   const favorited = isFavorite(item.id);
@@ -39,14 +41,14 @@ export default function BookmarkButton({
       if (added) {
         triggerHaptic("vote");
         toast.success(
-          "Adăugat la Favorite!",
-          `„${item.title}” a fost salvată în profilul tău.`
+          t("bookmark.addedTitle", "Adăugat la Favorite!"),
+          t("bookmark.addedDescription", `„${item.title}” a fost salvată în profilul tău.`).replace("{title}", item.title)
         );
       } else {
         triggerHaptic("click");
         toast.info(
-          "Eliminat din Favorite",
-          `„${item.title}” a fost ștearsă din lista ta.`
+          t("bookmark.removedTitle", "Eliminat din Favorite"),
+          t("bookmark.removedDescription", `„${item.title}” a fost ștearsă din lista ta.`).replace("{title}", item.title)
         );
       }
     } catch (err) {
@@ -68,7 +70,7 @@ export default function BookmarkButton({
             ? "bg-[#c8f044] text-black border-[#b5e033] shadow-[0_4px_16px_rgba(200,240,68,0.4)]"
             : "bg-white/80 backdrop-blur-md text-zinc-600 border-zinc-200/80 hover:bg-zinc-100 hover:text-zinc-900 shadow-xs"
         } ${className}`}
-        title={favorited ? "Elimină din favorite" : "Salvează la favorite"}
+        title={favorited ? t("bookmark.remove", "Elimină din favorite") : t("bookmark.save", "Salvează la favorite")}
       >
         <motion.div
           animate={{ scale: favorited ? [1, 1.3, 1] : 1, rotate: favorited ? [0, 15, 0] : 0 }}
@@ -94,7 +96,7 @@ export default function BookmarkButton({
         } ${className}`}
       >
         <Star className={`h-3.5 w-3.5 ${favorited ? "fill-black text-black" : "text-zinc-500"}`} />
-        <span>{favorited ? "Salvat" : "Salvează"}</span>
+        <span>{favorited ? t("bookmark.saved", "Salvat") : t("bookmark.saveShort", "Salvează")}</span>
       </motion.button>
     );
   }
@@ -118,9 +120,8 @@ export default function BookmarkButton({
         <Star className={`h-4 w-4 ${favorited ? "fill-black text-black" : "text-amber-500"}`} />
       </motion.div>
       {showText && (
-        <span>{favorited ? "Salvat în Profil" : "Adaugă la Favorite"}</span>
+        <span>{favorited ? t("bookmark.savedProfile", "Salvat în Profil") : t("bookmark.add", "Adaugă la Favorite")}</span>
       )}
     </motion.button>
   );
 }
-

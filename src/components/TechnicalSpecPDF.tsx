@@ -10,6 +10,7 @@ import {
   Image,
   Font,
 } from "@react-pdf/renderer";
+import { useTranslations } from "@/context/LocaleContext";
 
 // Înregistrăm fontul Roboto cu suport Latin Extended (diacritice românești کامل: ă, â, î, ș, ț, Ș, Ț)
 Font.register({
@@ -299,6 +300,7 @@ export default function TechnicalSpecPDF({
   qrCodeUrl,
   securityHash = "RZX-SPEC-8821",
 }: TechnicalSpecPDFProps) {
+  const t = useTranslations();
   const formattedDate = item.createdAt
     ? new Date(item.createdAt).toLocaleDateString("ro-RO", {
         day: "numeric",
@@ -321,15 +323,15 @@ export default function TechnicalSpecPDF({
               REZNEX ENGINEERING NETWORK<Text style={styles.accentDot}></Text>
             </Text>
             <Text style={styles.subtitleText}>
-              Platforma Makerilor &amp; Radioamatorilor din România
+              {t("pdf.makerPlatform", "Platforma Makerilor & Radioamatorilor din România")}
             </Text>
           </View>
 
           <View style={styles.docTypeBadge}>
             <Text style={styles.docTypeTitle}>
-              Fișă Tehnică Oficială — {item.type === "antenna" ? "Stație RF" : "Proiect"}
+              {t("pdf.officialSpec", "Fișă Tehnică Oficială")} — {item.type === "antenna" ? t("pdf.rfStation", "Stație RF") : t("pdf.project", "Proiect")}
             </Text>
-            <Text style={styles.docIdText}>COD SIGURANȚĂ: {securityHash}</Text>
+            <Text style={styles.docIdText}>{t("pdf.securityCode", "COD SIGURANȚĂ")}: {securityHash}</Text>
           </View>
         </View>
 
@@ -337,20 +339,20 @@ export default function TechnicalSpecPDF({
         <View style={styles.titleSection}>
           <Text style={styles.categoryBadge}>
             {item.type === "antenna"
-              ? `Antenă & Stație RF — ${item.antennaType || "Sistem Radio"}`
-              : `Proiect Hardware — ${item.category || "General"}`}
+              ? `${t("pdf.antennaRf", "Antenă & Stație RF")} — ${item.antennaType || t("pdf.radioSystem", "Sistem Radio")}`
+              : `${t("pdf.hardwareProject", "Proiect Hardware")} — ${item.category || t("pdf.general", "General")}`}
           </Text>
           <Text style={styles.itemTitle}>{item.title}</Text>
           <View style={styles.metaRow}>
             <Text style={styles.metaItem}>
-              Autor: <Text style={styles.metaBold}>{item.authorName || "Membru Reznex"}</Text>
+              {t("pdf.author", "Autor")}: <Text style={styles.metaBold}>{item.authorName || t("pdf.member", "Membru Reznex")}</Text>
             </Text>
             <Text style={styles.metaItem}>
-              Publicat: <Text style={styles.metaBold}>{formattedDate}</Text>
+              {t("pdf.published", "Publicat")}: <Text style={styles.metaBold}>{formattedDate}</Text>
             </Text>
             {item.location && (
               <Text style={styles.metaItem}>
-                Amplasare: <Text style={styles.metaBold}>{item.location}</Text>
+                {t("pdf.location", "Amplasare")}: <Text style={styles.metaBold}>{item.location}</Text>
               </Text>
             )}
           </View>
@@ -367,9 +369,9 @@ export default function TechnicalSpecPDF({
             )}
 
             <View style={styles.sectionBox}>
-              <Text style={styles.sectionHeading}>Descriere Tehnică &amp; Detalii Operare</Text>
+              <Text style={styles.sectionHeading}>{t("pdf.descriptionDetails", "Descriere Tehnică & Detalii Operare")}</Text>
               <Text style={styles.descText}>
-                {item.description || "Nicio descriere tehnică adăugată."}
+                {item.description || t("pdf.noDescription", "Nicio descriere tehnică adăugată.")}
               </Text>
             </View>
           </View>
@@ -377,31 +379,31 @@ export default function TechnicalSpecPDF({
           {/* COLOANA DREAPTA: SPECIFICAȚII TEHNICE */}
           <View style={styles.colRight}>
             <View style={styles.sectionBox}>
-              <Text style={styles.sectionHeading}>Parametri Tehnici</Text>
+              <Text style={styles.sectionHeading}>{t("pdf.technicalParameters", "Parametri Tehnici")}</Text>
 
               {item.type === "antenna" ? (
                 <>
                   {item.antennaType && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Tip Antenă:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.antennaType", "Tip Antenă")}:</Text>
                       <Text style={styles.tableValue}>{item.antennaType}</Text>
                     </View>
                   )}
                   {item.frequency && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Frecvență Operare:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.operatingFrequency", "Frecvență Operare")}:</Text>
                       <Text style={styles.tableValue}>{item.frequency}</Text>
                     </View>
                   )}
                   {item.band && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Bandă RF:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.rfBand", "Bandă RF")}:</Text>
                       <Text style={styles.tableValue}>{item.band}</Text>
                     </View>
                   )}
                   {item.location && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Amplasare / Locație:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.location", "Amplasare / Locație")}:</Text>
                       <Text style={styles.tableValue}>{item.location}</Text>
                     </View>
                   )}
@@ -410,19 +412,19 @@ export default function TechnicalSpecPDF({
                 <>
                   {item.category && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Categorie:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.category", "Categorie")}:</Text>
                       <Text style={styles.tableValue}>{item.category}</Text>
                     </View>
                   )}
                   {item.difficulty && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Dificultate:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.difficulty", "Dificultate")}:</Text>
                       <Text style={styles.tableValue}>{item.difficulty}</Text>
                     </View>
                   )}
                   {item.duration && (
                     <View style={styles.tableRow}>
-                      <Text style={styles.tableLabel}>Timp Estimat:</Text>
+                      <Text style={styles.tableLabel}>{t("pdf.estimatedTime", "Timp Estimat")}:</Text>
                       <Text style={styles.tableValue}>{item.duration}</Text>
                     </View>
                   )}
@@ -433,7 +435,7 @@ export default function TechnicalSpecPDF({
             {/* MATERIALE / UNELTE / COMPONENTE DACA EXISTA */}
             {Array.isArray(item.materials) && item.materials.length > 0 && (
               <View style={styles.sectionBox}>
-                <Text style={styles.sectionHeading}>Materiale &amp; Ustensile</Text>
+                <Text style={styles.sectionHeading}>{t("pdf.materialsTools", "Materiale & Ustensile")}</Text>
                 <View style={styles.chipContainer}>
                   {item.materials.map((m, idx) => (
                     <Text key={idx} style={styles.chip}>
@@ -446,7 +448,7 @@ export default function TechnicalSpecPDF({
 
             {Array.isArray(item.tools) && item.tools.length > 0 && (
               <View style={styles.sectionBox}>
-                <Text style={styles.sectionHeading}>Unelte Necesare</Text>
+                <Text style={styles.sectionHeading}>{t("pdf.requiredTools", "Unelte Necesare")}</Text>
                 <View style={styles.chipContainer}>
                   {item.tools.map((t, idx) => (
                     <Text key={idx} style={styles.chip}>
@@ -465,15 +467,15 @@ export default function TechnicalSpecPDF({
             {qrCodeUrl && <Image src={qrCodeUrl} style={styles.qrImage} />}
             <View style={styles.qrTextGroup}>
               <Text style={styles.qrTitle}>
-                {item.type === "antenna" ? "Pagina Antenei pe Reznex.ro" : "Pagina Proiectului pe Reznex.ro"}
+                {item.type === "antenna" ? t("pdf.antennaPage", "Pagina Antenei pe Reznex.ro") : t("pdf.projectPage", "Pagina Proiectului pe Reznex.ro")}
               </Text>
-              <Text style={styles.qrSubtitle}>Scanează codul QR pentru a accesa pagina oficială</Text>
+              <Text style={styles.qrSubtitle}>{t("pdf.scanQr", "Scanează codul QR pentru a accesa pagina oficială")}</Text>
               <Text style={styles.qrSubtitle}>{fullPageUrl}</Text>
             </View>
           </View>
 
           <View style={styles.footerRight}>
-            <Text style={styles.footerStamp}>DOCUMENT VERIFICAT — REZNEX PLATFORM</Text>
+            <Text style={styles.footerStamp}>{t("pdf.verifiedDocument", "DOCUMENT VERIFICAT — REZNEX PLATFORM")}</Text>
             <Text style={styles.footerNotice}>
               REZNEX ENGINEERING NETWORK © {new Date().getFullYear()}
             </Text>

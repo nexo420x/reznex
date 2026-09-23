@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -267,6 +268,7 @@ export const LESSONS_DATA: Lesson[] = [
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
 export default function LearnPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -316,7 +318,7 @@ export default function LearnPage() {
           <div className="flex items-center gap-3 mb-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest shadow-xs">
               <Sparkles size={13} className="text-[#facc15]" />
-              <span>Reznex Knowledge Base</span>
+              <span>{t("cyber.badge", "Reznex Knowledge Base")}</span>
             </div>
             <BookmarkButton
               variant="badge"
@@ -331,15 +333,15 @@ export default function LearnPage() {
 
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            Atacuri & Rețele. <br />
+            {t("cyber.title", "Atacuri & Rețele.")} <br />
             Explicate{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              pe românește.
+              {t("cyber.titleAccent", "pe românește.")}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta.
+            {t("cyber.description", "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta.")}
           </p>
 
           {/* Search Bar Clean */}
@@ -347,7 +349,7 @@ export default function LearnPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
             <input
               type="text"
-              placeholder="Caută o lecție (ex: Wi-Fi, Phishing, ESP32, Router)..."
+              placeholder={t("cyber.search", "Caută o lecție (ex: Wi-Fi, Phishing, ESP32, Router)...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -368,7 +370,7 @@ export default function LearnPage() {
             </div>
             <div className="space-y-2 text-left">
               <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>Avertisment Legal & Scop Educațional</span>
+                <span>{t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
                 Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constitue infracțiune gravă.
@@ -390,11 +392,11 @@ export default function LearnPage() {
         {/* CONTROALE TABS */}
         <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
           {[
-            { id: "all", label: "Toate Lecțiile", icon: Zap },
-            { id: "retele", label: "Cum Funcționează Rețelele", icon: Globe },
-            { id: "atacuri", label: "Tipuri de Atacuri", icon: ShieldAlert },
-            { id: "hardware", label: "Hardware & ESP32", icon: Cpu },
-            { id: "securitate", label: "Cum Te Protejezi", icon: Lock },
+            { id: "all", label: t("cyber.all", "Toate Lecțiile"), icon: Zap },
+            { id: "retele", label: t("cyber.networks", "Cum Funcționează Rețelele"), icon: Globe },
+            { id: "atacuri", label: t("cyber.attacks", "Tipuri de Atacuri"), icon: ShieldAlert },
+            { id: "hardware", label: t("cyber.hardware", "Hardware & ESP32"), icon: Cpu },
+            { id: "securitate", label: t("cyber.protect", "Cum Te Protejezi"), icon: Lock },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

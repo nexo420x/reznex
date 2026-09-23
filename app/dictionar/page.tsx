@@ -8,6 +8,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   BookOpen,
   Search,
@@ -435,6 +436,7 @@ const ALPHABET = ["Toate", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
 export default function DictionaryPage() {
+  const t = useTranslations();
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeLetter, setActiveLetter] = useState<string>("Toate");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -495,7 +497,7 @@ export default function DictionaryPage() {
 
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            Dicționar Cyber. <br />
+            {t("dictionary.title", "Dicționar Cyber.")} <br />
             Termeni Descifrați{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
               Cap-Coadă.
@@ -511,7 +513,7 @@ export default function DictionaryPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
             <input
               type="text"
-              placeholder="Caută un termen (ex: Payload, VPN, ESP32, Firewall)..."
+              placeholder={t("dictionary.search", "Caută un termen (ex: Payload, VPN, ESP32, Firewall)...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import {
   Radio,
@@ -146,6 +147,7 @@ const SECTIONS: RadioSection[] = [
 ];
 
 export default function RadioHubPage() {
+  const t = useTranslations();
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -236,7 +238,7 @@ export default function RadioHubPage() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </div>
                 <Radio size={14} className="text-amber-600" />
-                Noul Modul Reznex RF
+                {t("radio.badge", "Noul Modul Reznex RF")}
               </motion.div>
 
               {/* MAIN HERO TITLE */}
@@ -246,9 +248,9 @@ export default function RadioHubPage() {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="text-2xl sm:text-4xl lg:text-6xl font-black tracking-tight text-zinc-900 leading-[1.1]"
               >
-                Reznex a devenit și casa <br />
+                {t("radio.title", "Reznex a devenit și casa")} <br />
                 <span className="bg-gradient-to-r from-zinc-900 via-amber-800 to-amber-600 bg-clip-text text-transparent">
-                  pasionaților de radio.
+                  {t("radio.titleAccent", "pasionaților de radio.")}
                 </span>
               </motion.h1>
 
@@ -259,9 +261,7 @@ export default function RadioHubPage() {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="text-zinc-600 text-xs sm:text-base font-medium leading-relaxed max-w-lg"
               >
-                Sistemul tău complet pentru Radioamatorism, SDR și Microcontrollere.
-                Calculatoare de precizie pentru antene, ghiduri interactive,
-                proiecte DIY LoRa/ESP32 și baza de date cu repetoarele din România.
+                {t("radio.description", "Sistemul tău complet pentru Radioamatorism, SDR și Microcontrollere. Calculatoare de precizie pentru antene, ghiduri interactive, proiecte DIY LoRa/ESP32 și baza de date cu repetoarele din România.")}
               </motion.p>
 
               {/* MINI HERO STATS STRIP */}
@@ -273,11 +273,11 @@ export default function RadioHubPage() {
               >
                 <div className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/70 border border-white/80 backdrop-blur-md shadow-sm">
                   <Sparkles size={14} className="text-amber-600" />
-                  <span>Calculatoare Antene DIY</span>
+                  <span>{t("radio.antennas", "Calculatoare Antene DIY")}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/70 border border-white/80 backdrop-blur-md shadow-sm">
                   <Layers size={14} className="text-emerald-600" />
-                  <span>SDR & Decodare Semnale</span>
+                  <span>{t("radio.sdr", "SDR & Decodare Semnale")}</span>
                 </div>
               </motion.div>
             </div>

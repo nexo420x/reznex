@@ -10,6 +10,7 @@ import {
   Image,
   Font,
 } from "@react-pdf/renderer";
+import { useTranslations } from "@/context/LocaleContext";
 
 /*
 ===============================================================================
@@ -1101,6 +1102,7 @@ export default function PortfolioPDF({
   projects = [],
   qrCodeUrl,
 }: PortfolioPDFProps) {
+  const t = useTranslations();
   const displayName =
     user?.full_name ||
     user?.username ||
@@ -1592,22 +1594,18 @@ export default function PortfolioPDF({
               <View style={styles.authenticityMarker} />
 
               <Text style={styles.authenticityTitle}>
-                Authenticity Verification
+                        {t("portfolio.authenticityVerification", "Verificarea autenticității")}
               </Text>
             </View>
 
             <Text style={styles.authenticityDescription}>
-              This record is issued through the Reznex
-              verification network. The canonical identity
-              below must be checked against the authoritative
-              Reznex verification service before relying upon
-              this document.
+              {t("portfolio.authenticityDescription", "Acest document este emis prin rețeaua de verificare Reznex. Identitatea canonică de mai jos trebuie verificată în serviciul oficial Reznex înainte de a te baza pe acest document.")}
             </Text>
 
             <View style={styles.verificationDataRow}>
               <View style={styles.verificationData}>
                 <Text style={styles.verificationDataLabel}>
-                  Verification Code
+                  {t("portfolio.verificationCode", "Cod de verificare")}
                 </Text>
 
                 <Text style={styles.verificationDataValue}>
@@ -1617,7 +1615,7 @@ export default function PortfolioPDF({
 
               <View style={styles.verificationData}>
                 <Text style={styles.verificationDataLabel}>
-                  Canonical Identity
+                  {t("portfolio.canonicalIdentity", "Identitate canonică")}
                 </Text>
 
                 <Text style={styles.fullUUID}>
@@ -1629,7 +1627,7 @@ export default function PortfolioPDF({
             <View style={styles.verificationDataRow}>
               <View style={styles.verificationData}>
                 <Text style={styles.verificationDataLabel}>
-                  Verification
+                  {t("portfolio.verification", "Verificare")}
                 </Text>
 
                 <Text style={styles.verificationDataValue}>
@@ -1649,7 +1647,7 @@ export default function PortfolioPDF({
               </View>
 
               <Text style={styles.qrCaption}>
-                Scan to verify
+                {t("portfolio.scanToVerify", "Scanează pentru verificare")}
               </Text>
             </View>
           )}
@@ -1665,7 +1663,7 @@ export default function PortfolioPDF({
         >
           <View style={styles.authorizationCopy}>
             <Text style={styles.authorizationLabel}>
-              Authorized by
+              {t("portfolio.authorizedBy", "Autorizat de")}
             </Text>
 
             <Text style={styles.authorizationName}>
@@ -1673,7 +1671,7 @@ export default function PortfolioPDF({
             </Text>
 
             <Text style={styles.authorizationRole}>
-              Document-specific authorization · Reznex
+              {t("portfolio.authorizationRole", "Autorizare specifică documentului · Reznex")}
             </Text>
           </View>
 
@@ -1698,34 +1696,28 @@ export default function PortfolioPDF({
 
         <View style={styles.disclaimerBlock} wrap={false}>
           <Text style={styles.disclaimerTitle}>
-            DOCUMENT NOTICE · LEGAL DISCLAIMER & STATUTORY NOTICE
+            {t("portfolio.documentNotice", "NOTIFICARE DOCUMENT · DECLINARE LEGALĂ ȘI NOTIFICARE STATUTARĂ")}
           </Text>
 
           {/* 1. Statutul Legal & Serviciul de Verificare */}
           <Text style={styles.disclaimerText}>
-            <Text style={styles.disclaimerStrong}>1. NATURA JURIDICĂ A DOCUMENTULUI:</Text>{" "}
-            Prezentul document este un dosar tehnic de prezentare emis exclusiv în cadrul rețelei Reznex. Prezentul PDF nu constituie un certificat oficial emis de o autoritate publică, un act administrativ sau o certificare de competență profesională reglementată. În sensul Regulamentului (UE) nr. 910/2014 (eIDAS) și al Legii nr. 214/2024, reprezentarea grafică a semnăturii nu constituie o semnătură electronică calificată sau avansată. Autenticitatea datelor este garantată exclusiv prin identificatorul canonic transmis și validat prin serviciul oficial de verificare <Text style={styles.disclaimerStrong}>reznex.ro/verify</Text>. În caz de neconcordanță între acest fișier și registrul digital, datele din serviciul online Reznex prevalează.
+            {t("portfolio.legalNature", "1. NATURA JURIDICĂ A DOCUMENTULUI: Prezentul document este un dosar tehnic de prezentare emis exclusiv în cadrul rețelei Reznex. Prezentul PDF nu constituie un certificat oficial emis de o autoritate publică, un act administrativ sau o certificare de competență profesională reglementată. În sensul Regulamentului (UE) nr. 910/2014 (eIDAS) și al Legii nr. 214/2024, reprezentarea grafică a semnăturii nu constituie o semnătură electronică calificată sau avansată. Autenticitatea datelor este garantată exclusiv prin identificatorul canonic transmis și validat prin serviciul oficial de verificare reznex.ro/verify. În caz de neconcordanță între acest fișier și registrul digital, datele din serviciul online Reznex prevalează.")}
           </Text>
 
           {/* 2. Proprietate Intelectuală & Protecția Identității Vizuale */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
-            <Text style={styles.disclaimerStrong}>2. PROPRIETATE INTELECTUALĂ ȘI MARCI:</Text>{" "}
-            Denumirea Reznex, identitatea vizuală, marcajele de securitate și structura tehnică a prezentului dosar sunt protejate de Legea nr. 8/1996 privind dreptul de autor și drepturile conexe, precum și de Legea nr. 84/1998 privind mărcile și indicațiile geografice. Reproducerea, extragerea, modificarea, decuparea sau aplicarea neautorizată a elementelor grafice pe alte înscrisuri pentru a crea o aparență falsă de afiliere sau autorizare este strict interzisă și atrage răspunderea civilă și penală.
+            {t("portfolio.intellectualProperty", "2. PROPRIETATE INTELECTUALĂ ȘI MĂRCI: Denumirea Reznex, identitatea vizuală, marcajele de securitate și structura tehnică a prezentului dosar sunt protejate de Legea nr. 8/1996 privind dreptul de autor și drepturile conexe, precum și de Legea nr. 84/1998 privind mărcile și indicațiile geografice. Reproducerea, extragerea, modificarea, decuparea sau aplicarea neautorizată a elementelor grafice pe alte înscrisuri pentru a crea o aparență falsă de afiliere sau autorizare este strict interzisă și atrage răspunderea civilă și penală.")}
           </Text>
 
           {/* 3. Protecția Semnăturii & Nulitatea Extragerei Grafice */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
-            <Text style={styles.disclaimerStrong}>3. PROTECȚIA SEMNĂTURII ȘI INTERDICȚIA DE REUTILIZARE:</Text>{" "}
-            <Text style={styles.disclaimerStrong}>
-              Reprezentarea grafică a semnăturii (Petru Hârjabă) este incorporată exclusiv pentru contextul și scopul prezentului document.
-            </Text>{" "}
-            Extragerea, copierea, vectorizarea sau reutilizarea acestei imagini grafice pe contracte, oferte, certificate, comunicări comerciale sau orice alte înscrisuri este <Text style={styles.disclaimerStrong}>fără valoare juridică, neautorizată și nulă de drept</Text>. Utilizarea neautorizată a imaginii semnăturii sau a elementelor de identificare ale emitentului constituie fals în înscrisuri sub semnătură privată (Art. 322 Cod Penal) sau uz de fals (Art. 323 Cod Penal) și va fi sancționată conform legii.
+            {t("portfolio.signatureProtection", "3. PROTECȚIA SEMNĂTURII ȘI INTERDICȚIA DE REUTILIZARE: Reprezentarea grafică a semnăturii (Petru Hârjabă) este incorporată exclusiv pentru contextul și scopul prezentului document. Extragerea, copierea, vectorizarea sau reutilizarea acestei imagini grafice pe contracte, oferte, certificate, comunicări comerciale sau orice alte înscrisuri este fără valoare juridică, neautorizată și nulă de drept. Utilizarea neautorizată a imaginii semnăturii sau a elementelor de identificare ale emitentului constituie fals în înscrisuri sub semnătură privată (Art. 322 Cod Penal) sau uz de fals (Art. 323 Cod Penal) și va fi sancționată conform legii.")}
           </Text>
 
           {/* 4. Protecția Datelor & Drepturi Rezervate */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
             <Text style={styles.disclaimerStrong}>4. CADRU LEGAL APLICABIL:</Text>{" "}
-            Prelucrarea datelor tehnice și a identificatorilor din acest document respectă Regulamentul (UE) 2016/679 (GDPR). Prezentul aviz nu limitează remediile juridice disponibile titularului drepturilor în baza legislației privind concurența neloială (Legea nr. 11/1991), protecția identității și remediile de drept comun potrivit Codului Civil Român.
+            {t("portfolio.dataProtection", "4. PROTECȚIA DATELOR ȘI DREPTURI REZERVATE: Prelucrarea datelor tehnice și a identificatorilor din acest document respectă Regulamentul (UE) 2016/679 (GDPR). Prezentul aviz nu limitează remediile juridice disponibile titularului drepturilor în baza legislației privind concurența neloială (Legea nr. 11/1991), protecția identității și remediile de drept comun potrivit Codului Civil Român.")}
           </Text>
         </View>
 

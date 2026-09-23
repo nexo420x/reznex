@@ -15,6 +15,7 @@ import {
   Award,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 export default function PWAHomepageSection() {
   const [isIOS, setIsIOS] = useState(false);
@@ -22,6 +23,7 @@ export default function PWAHomepageSection() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const toast = useToast();
+  const t = useTranslations();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -59,8 +61,8 @@ export default function PWAHomepageSection() {
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === "accepted") {
           toast.success(
-            "Felicitări! 🎉",
-            "Aplicația Reznex a fost adăugată pe ecranul tău principal."
+            t("pwa.congratulations", "Felicitări! 🎉"),
+            t("pwa.installedToast", "Aplicația Reznex a fost adăugată pe ecranul tău principal.")
           );
           setIsInstalled(true);
         }
@@ -70,8 +72,8 @@ export default function PWAHomepageSection() {
       }
     } else {
       toast.info(
-        "Instalare Aplicație",
-        "Apasă pe meniul browserului tău (cele 3 puncte sau Share) și alege «Adaugă pe ecranul principal»."
+        t("pwa.installToastTitle", "Instalare Aplicație"),
+        t("pwa.installToastDescription", "Apasă pe meniul browserului tău (cele 3 puncte sau Share) și alege «Adaugă pe ecranul principal».")
       );
     }
   };
@@ -92,10 +94,10 @@ export default function PWAHomepageSection() {
                 <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_#f59e0b]" />
                 <span>
                   {isIOS
-                    ? "Dispozitiv: iPhone / iPad"
+                    ? t("pwa.deviceIos", "Dispozitiv: iPhone / iPad")
                     : isAndroid
-                    ? "Dispozitiv: Android"
-                    : "Dispozitiv: Desktop / PWA Ready"}
+                    ? t("pwa.deviceAndroid", "Dispozitiv: Android")
+                    : t("pwa.deviceDesktop", "Dispozitiv: Desktop / PWA Ready")}
                 </span>
               </div>
 
@@ -111,14 +113,14 @@ export default function PWAHomepageSection() {
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-center md:justify-start gap-2">
                     <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
-                      Aplicația Nativă Reznex
+                      {t("pwa.nativeApp", "Aplicația Nativă Reznex")}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900 uppercase">
                       PREMIUM
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-slate-600">
-                    Lecții, pinout-uri și calculatoare RF direct pe ecranul tău principal.
+                    {t("pwa.lessonsDescription", "Lecții, pinout-uri și calculatoare RF direct pe ecranul tău principal.")}
                   </p>
                 </div>
               </div>
@@ -127,15 +129,15 @@ export default function PWAHomepageSection() {
               <div className="grid grid-cols-3 gap-2 pt-1 max-w-md mx-auto md:mx-0">
                 <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
                   <Zap className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">Acces Instant</span>
+                  <span className="truncate">{t("pwa.instantAccess", "Acces Instant")}</span>
                 </div>
                 <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
                   <WifiOff className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">Offline Ready</span>
+                  <span className="truncate">{t("pwa.offlineReady", "Offline Ready")}</span>
                 </div>
                 <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
                   <ShieldCheck className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">Fără Store</span>
+                  <span className="truncate">{t("pwa.noStore", "Fără Store")}</span>
                 </div>
               </div>
             </div>
@@ -146,17 +148,17 @@ export default function PWAHomepageSection() {
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-1">
                   <CheckCircle2 className="h-6 w-6 text-emerald-600 mx-auto" />
                   <p className="text-xs font-black text-emerald-950">
-                    Aplicația Reznex este deja instalată!
+                    {t("pwa.alreadyInstalled", "Aplicația Reznex este deja instalată!")}
                   </p>
                   <p className="text-[11px] font-medium text-emerald-700">
-                    Deschide-o direct de pe ecranul tău principal.
+                    {t("pwa.openHome", "Deschide-o direct de pe ecranul tău principal.")}
                   </p>
                 </div>
               ) : isIOS ? (
                 // Pași specifici iOS (Safari) - Stil Auriu Deschis
                 <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5 text-left shadow-2xs">
                   <div className="text-[11px] font-black text-amber-950 uppercase tracking-wider flex items-center justify-between border-b border-amber-200/80 pb-1.5">
-                    <span>Cum instalezi pe iPhone:</span>
+                    <span>{t("pwa.installOnIphone", "Cum instalezi pe iPhone:")}</span>
                     <Smartphone className="h-3.5 w-3.5 text-amber-600" />
                   </div>
                   <div className="space-y-2 text-[11px] font-semibold text-slate-800">
@@ -192,11 +194,11 @@ export default function PWAHomepageSection() {
                     className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-black text-xs transition-all shadow-[0_10px_25px_rgba(245,158,11,0.35)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-amber-300"
                   >
                     <Download className="h-4 w-4 stroke-[2.5]" />
-                    <span>Instalează Aplicația Reznex</span>
+                    <span>{t("pwa.install", "Instalează Aplicația Reznex")}</span>
                   </button>
 
                   <p className="text-[10px] font-semibold text-slate-500 text-center">
-                    Compatibil Android & Chrome. Fără magazin de aplicații.
+                    {t("pwa.compatible", "Compatibil Android & Chrome. Fără magazin de aplicații.")}
                   </p>
                 </div>
               )}

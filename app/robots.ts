@@ -50,6 +50,6 @@ export default function robots(): MetadataRoute.Robots {
       })),
     ],
 
-    sitemap: 'https://reznex.ro/sitemap.xml',
+    sitemap: 'https://www.reznex.ro/sitemap.xml',
   };
 }

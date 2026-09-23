@@ -17,6 +17,7 @@ import {
   CircuitBoard
 } from "lucide-react";
 import { Inter } from "next/font/google";
+import { useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -269,6 +270,7 @@ const BOARDS_DATABASE: Microcontroller[] = [
 ];
 
 export default function ComparePage() {
+  const t = useTranslations();
   const [selectedIds, setSelectedIds] = useState<string[]>([
     "esp32-wroom",
     "pico-w",
@@ -371,7 +373,7 @@ export default function ComparePage() {
               className="text-4xl sm:text-6xl font-black tracking-tighter text-zinc-950 leading-[1.08] mb-4"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              Comparație{" "}
+              {t("compare.title", "Comparație Hardware")}{" "}
               <span className="text-black bg-[#facc15] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_8px_25px_rgba(250,204,21,0.35)] border border-[#eab308]">
                 Microcontrolere
               </span>

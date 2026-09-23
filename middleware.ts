@@ -3,19 +3,35 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  const localeMatch = pathname.match(/^\/(ro|en)(?=\/|$)/)
+  const locale = localeMatch?.[1] as 'ro' | 'en' | undefined
+  const appPathname = localeMatch
+    ? pathname.replace(/^\/(ro|en)(?=\/|$)/, '') || '/'
+    : pathname
+  if (locale) {
+    const redirectUrl = request.nextUrl.clone()
+    redirectUrl.pathname = appPathname
+    const redirectResponse = NextResponse.redirect(redirectUrl)
+    redirectResponse.cookies.set('NEXT_LOCALE', 'ro', {
+      maxAge: 31536000,
+      path: '/',
+      sameSite: 'lax',
+    })
+    return redirectResponse
+  }
 
   // 1. Verificăm mai întâi dacă utilizatorul are deja cookie-ul de bypass valid
   const hasBypass = request.cookies.get('maintenance_bypass')?.value === 'true'
 
   // 2. Rute excluse complet de la verificările de mentenanță
   const isExcludedFromMaintenance =
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/static') ||
-    pathname === '/favicon.ico' ||
-    pathname.startsWith('/admin') ||
-    pathname === '/login' ||
-    pathname === '/maintenance-login'
+    appPathname.startsWith('/_next') ||
+    appPathname.startsWith('/api') ||
+    appPathname.startsWith('/static') ||
+    appPathname === '/favicon.ico' ||
+    appPathname.startsWith('/admin') ||
+    appPathname === '/login' ||
+    appPathname === '/maintenance-login'
 
   let response = NextResponse.next({
     request: {
@@ -59,7 +75,7 @@ export async function middleware(request: NextRequest) {
       const isMaintenanceOn = settings?.maintenance_mode || false
 
       // SITUAȚIA A: Site-ul e LIVE, dar cineva accesează manual /maintenance-login
-      if (!isMaintenanceOn && pathname === '/maintenance-login') {
+      if (!isMaintenanceOn && appPathname === '/maintenance-login') {
         return redirectWithCookies('/')
       }
 
@@ -97,7 +113,7 @@ export async function middleware(request: NextRequest) {
   )
 
   // 5. Verificare protecție panou /admin securizat
-  if (pathname.startsWith('/admin')) {
+  if (appPathname.startsWith('/admin')) {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
     if (authError || !user) {

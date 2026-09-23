@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -200,6 +201,7 @@ const CULORI_BENZI = [
 // ─── Pagina Principală ─────────────────────────────────────────────────────
 
 export default function ResourcesPage() {
+  const t = useTranslations();
   const [ohmTarget, setOhmTarget] = useState<"V" | "I" | "R">("V");
   const [val1, setVal1] = useState("");
   const [val2, setVal2] = useState("");
@@ -430,11 +432,11 @@ export default function ResourcesPage() {
               </span>
 
               <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 mb-6 leading-tight">
-                Calculatoare & <br /> Convertoare Tehnice.
+                {t("resurse.title", "Calculatoare & Convertoare Tehnice.")}
               </h1>
 
               <div className="inline-block bg-zinc-950 text-white font-black text-xl sm:text-2xl md:text-3xl px-6 py-2 rounded-2xl mb-6 shadow-md">
-                Explicate pe românește.
+                {t("resurse.description", "Explicate pe românește.")}
               </div>
 
               <p className="max-w-xl mx-auto text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed tracking-tight">

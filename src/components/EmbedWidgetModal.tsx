@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Code2, Copy, Check, X, Code, ExternalLink, Sparkles } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface EmbedWidgetModalProps {
   type: "project" | "antenna";
@@ -21,6 +22,7 @@ export default function EmbedWidgetModal({
 }: EmbedWidgetModalProps) {
   const [activeTab, setActiveTab] = useState<"iframe" | "markdown">("iframe");
   const [copied, setCopied] = useState(false);
+  const t = useTranslations();
 
   if (!isOpen) return null;
 
@@ -60,9 +62,9 @@ export default function EmbedWidgetModal({
               <Code2 size={20} className="stroke-[2.2]" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-zinc-950">Încorporează Widget / Insignă</h3>
+              <h3 className="text-lg font-black text-zinc-950">{t("share.embedTitle", "Încorporează Widget / Insignă")}</h3>
               <p className="text-xs font-semibold text-zinc-500">
-                Afișează {type === "antenna" ? "antena" : "proiectul"} pe blogul tău sau în GitHub README
+                {t("share.embedDescription", `Afișează ${type === "antenna" ? "antena" : "proiectul"} pe blogul tău sau în GitHub README`).replace("{item}", type === "antenna" ? "antena" : "proiectul")}
               </p>
             </div>
           </div>
@@ -86,7 +88,7 @@ export default function EmbedWidgetModal({
                 : "text-zinc-600 hover:text-zinc-950"
             }`}
           >
-            Widget Iframe (Site Web / Blog)
+            {t("share.iframeTab", "Widget Iframe (Site Web / Blog)")}
           </button>
           <button
             type="button"
@@ -97,14 +99,14 @@ export default function EmbedWidgetModal({
                 : "text-zinc-600 hover:text-zinc-950"
             }`}
           >
-            Insignă GitHub (README.md)
+            {t("share.githubTab", "Insignă GitHub (README.md)")}
           </button>
         </div>
 
         {/* Preview Casetă */}
         <div className="space-y-2">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">
-            Apreciere Vizuală Preview:
+            {t("share.preview", "Apreciere Vizuală Preview:")}
           </span>
           {activeTab === "iframe" ? (
             <div className="border border-zinc-200 rounded-2xl p-4 bg-zinc-50 flex items-center justify-between gap-3 shadow-xs">
@@ -114,11 +116,11 @@ export default function EmbedWidgetModal({
                 </div>
                 <div>
                   <p className="text-xs font-extrabold text-zinc-900 truncate max-w-[240px]">{title}</p>
-                  <p className="text-[10px] text-zinc-500">Proiect creat pe Reznex.ro</p>
+                  <p className="text-[10px] text-zinc-500">{t("share.projectCreated", "Proiect creat pe Reznex.ro")}</p>
                 </div>
               </div>
               <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-lg">
-                Widget Live
+                {t("share.liveWidget", "Widget Live")}
               </span>
             </div>
           ) : (
@@ -135,11 +137,11 @@ export default function EmbedWidgetModal({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">
-              Cod Sursă de Copiat:
+              {t("share.sourceCode", "Cod Sursă de Copiat:")}
             </span>
             {copied && (
               <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                <Check size={14} /> Copiat în clipboard!
+                <Check size={14} /> {t("share.copiedClipboard", "Copiat în clipboard!")}
               </span>
             )}
           </div>
@@ -156,7 +158,7 @@ export default function EmbedWidgetModal({
               className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs flex items-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copied ? "Copiat!" : "Copiază Codul"}</span>
+              <span>{copied ? t("rezai.copy", "Copiat!") : t("share.copyCode", "Copiază Codul")}</span>
             </button>
           </div>
         </div>
@@ -164,11 +166,10 @@ export default function EmbedWidgetModal({
         {/* Footer Modal */}
         <div className="pt-2 text-center border-t border-zinc-100">
           <p className="text-[11px] text-zinc-500 font-semibold">
-            Atrage atenția utilizatorilor tăi direct pe site-ul tău cu widget-ul oficial Reznex.
+            {t("share.footer", "Atrage atenția utilizatorilor tăi direct pe site-ul tău cu widget-ul oficial Reznex.")}
           </p>
         </div>
       </div>
     </div>
   );
 }
-

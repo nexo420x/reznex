@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import { createClient } from "@/lib/supabase";
 import { 
   Mail, 
@@ -119,6 +120,7 @@ function ScatteredGlassBadge({
 // ─── COMPONENTA PRINCIPALĂ FORGOT PASSWORD ─────────────────────────────────
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -130,7 +132,7 @@ export default function ForgotPasswordPage() {
     if (e) e.preventDefault();
 
     if (!email) {
-      setError("Te rugăm să introduci adresa de email.");
+      setError(t("forgot.errorRequired", "Te rugăm să introduci adresa de email."));
       return;
     }
 
@@ -155,7 +157,7 @@ export default function ForgotPasswordPage() {
     }
 
     setMessage(
-      "Dacă există un cont asociat acestei adrese de email, vei primi în câteva minute un email cu instrucțiunile pentru resetarea parolei."
+      t("forgot.info", "Dacă există un cont asociat acestei adrese de email, vei primi în câteva minute un email cu instrucțiunile pentru resetarea parolei.")
     );
   };
 
@@ -177,16 +179,16 @@ export default function ForgotPasswordPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
               <KeyRound className="h-4 w-4 text-zinc-900" />
               <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                recuperare cont
+                {t("forgot.badge", "recuperare cont")}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
-              ai uitat parola?
+              {t("forgot.title", "ai uitat parola?")}
             </h1>
 
             <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-xs mx-auto">
-              introdu adresa de email asociată contului și îți vom trimite instrucțiunile de resetare.
+              {t("forgot.subtitle", "introdu adresa de email asociată contului și îți vom trimite instrucțiunile de resetare.")}
             </p>
           </motion.div>
 
@@ -208,14 +210,14 @@ export default function ForgotPasswordPage() {
                 {/* Email Input */}
                 <div className="space-y-1.5">
                   <label htmlFor="email" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
-                    Adresă email
+                    {t("forgot.labelEmail", "Adresă email")}
                   </label>
                   <div className="relative flex items-center">
                     <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                     <input
                       id="email"
                       type="email"
-                      placeholder="nume@exemplu.com"
+                      placeholder={t("forgot.placeholderEmail", "nume@exemplu.com")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
@@ -249,11 +251,11 @@ export default function ForgotPasswordPage() {
                   {loading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin stroke-[2.5]" />
-                      <span>Se trimite...</span>
+                      <span>{t("forgot.submitting", "Se trimite...")}</span>
                     </>
                   ) : (
                     <>
-                      <span>Trimite email de resetare</span>
+                      <span>{t("forgot.submit", "Trimite email de resetare")}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </>
                   )}
@@ -267,7 +269,7 @@ export default function ForgotPasswordPage() {
                   className="inline-flex items-center gap-2 text-xs font-black text-zinc-600 hover:text-zinc-950 transition-colors group"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-                  <span>Înapoi la Autentificare</span>
+                  <span>{t("forgot.backToLogin", "Înapoi la Autentificare")}</span>
                 </Link>
               </div>
 

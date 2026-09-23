@@ -11,6 +11,7 @@
 
 import React, { useState } from "react";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   BookOpen, 
   ArrowLeft, 
@@ -69,6 +70,7 @@ const LISTA_ARTICOLE: Articol[] = [
 ];
 
 export default function ArticlesPage() {
+  const t = useTranslations();
   const [articolSelectatId, setArticolSelectatId] = useState<string | null>(null);
  const articolCurent = LISTA_ARTICOLE.find(a => a.id === articolSelectatId);
 
@@ -87,7 +89,7 @@ export default function ArticlesPage() {
                   <BookOpen className="h-4 w-4 text-gray-600" />
                 </div>
                 <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                  Articole &amp; Note Tehnice
+                  {t("articles.title", "Articole & Note Tehnice")}
                 </h1>
                 <p className="mx-auto mt-3 max-w-xl text-base text-gray-500">
                   Ghiduri clare axate pe implementări reale, bune practici în inginerie și depanare hardware.

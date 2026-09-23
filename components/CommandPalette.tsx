@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { useDynamicIsland } from "@/context/DynamicIslandContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 type SearchScope = "all" | "page";
 
@@ -223,6 +224,7 @@ const GLOBAL_ITEMS: SearchItem[] = [
 ];
 
 export default function CommandPalette() {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
@@ -261,8 +263,8 @@ export default function CommandPalette() {
   useEffect(() => {
     if (open) {
       showIsland({
-        title: "Căutare Rapidă Activă",
-        detail: "Tastează orice termen pe Reznex",
+        title: t("command.activeTitle", "Căutare Rapidă Activă"),
+        detail: t("command.activeDetail", "Tastează orice termen pe Reznex"),
         type: "search",
         duration: 2500,
       });
@@ -427,8 +429,8 @@ export default function CommandPalette() {
                   onKeyDown={handleInputKeyDown}
                   placeholder={
                     scope === "all"
-                      ? "Caută pinout-uri, lecții, calculatoare RF..."
-                      : "Caută secțiuni în pagina curentă..."
+                      ? t("command.searchAllPlaceholder", "Caută pinout-uri, lecții, calculatoare RF...")
+                        : t("command.searchPagePlaceholder", "Caută secțiuni în pagina curentă...")
                   }
                   className="w-full pl-12 pr-12 py-3.5 bg-zinc-100/80 border border-zinc-200/60 rounded-2xl text-sm font-bold text-zinc-950 placeholder:text-zinc-400 outline-none focus:border-[#c8f044] focus:ring-2 focus:ring-[#c8f044]/40 transition-all"
                 />
@@ -459,7 +461,7 @@ export default function CommandPalette() {
                     }`}
                   >
                     <Globe className="h-3.5 w-3.5" />
-                    <span>🌐 Toată Platforma</span>
+                    <span>{t("command.allPlatform", "🌐 Toată Platforma")}</span>
                   </button>
 
                   <button
@@ -472,12 +474,12 @@ export default function CommandPalette() {
                     }`}
                   >
                     <FileText className="h-3.5 w-3.5" />
-                    <span>📄 Pagina Curentă</span>
+                    <span>{t("command.currentPage", "📄 Pagina Curentă")}</span>
                   </button>
                 </div>
 
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 hidden sm:inline-block">
-                  {filteredResults.length} Rezultate
+                  {filteredResults.length} {t("command.results", "Rezultate")}
                 </span>
               </div>
             </div>
@@ -487,9 +489,9 @@ export default function CommandPalette() {
               {filteredResults.length === 0 ? (
                 <div className="text-center py-12 space-y-2">
                   <Sparkles className="h-8 w-8 text-zinc-300 mx-auto" />
-                  <p className="text-xs font-bold text-zinc-700">Nu am găsit rezultate pentru „{query}”</p>
+                  <p className="text-xs font-bold text-zinc-700">{t("command.noResults", `Nu am găsit rezultate pentru „${query}”`).replace("{query}", query)}</p>
                   <p className="text-[11px] font-medium text-zinc-400">
-                    Încearcă un alt termen sau comută pe modul „Toată Platforma”.
+                    {t("command.tryAnother", "Încearcă un alt termen sau comută pe modul „Toată Platforma”.")}
                   </p>
                 </div>
               ) : (
@@ -546,7 +548,7 @@ export default function CommandPalette() {
                       <div className="flex items-center gap-2 shrink-0 ml-3">
                         {isSelected && (
                           <div className="hidden sm:flex items-center gap-1 text-[10px] font-black text-[#c8f044]">
-                            <span>Deschide</span>
+                            <span>{t("command.open", "Deschide")}</span>
                             <CornerDownLeft className="h-3 w-3" />
                           </div>
                         )}
@@ -568,17 +570,17 @@ export default function CommandPalette() {
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↑</kbd>
                   <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↓</kbd>
-                  <span>Navighează</span>
+                  <span>{t("command.navigate", "Navighează")}</span>
                 </span>
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↵</kbd>
-                  <span>Selectează</span>
+                  <span>{t("command.select", "Selectează")}</span>
                 </span>
               </div>
 
               <div className="flex items-center gap-1">
                 <Command className="h-3 w-3 text-zinc-400" />
-                <span>Reznex Quick Search</span>
+                <span>{t("command.quickSearch", "Reznex Quick Search")}</span>
               </div>
             </div>
           </motion.div>

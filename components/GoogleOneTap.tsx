@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 declare global {
   interface Window {
@@ -32,6 +33,7 @@ async function generateNonce(): Promise<{ rawNonce: string; hashedNonce: string 
 export default function GoogleOneTap() {
   const { user, loading } = useAuth();
   const toast = useToast();
+  const t = useTranslations();
   const hasInitialized = useRef(false);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export default function GoogleOneTap() {
               if (!response.credential) return;
 
               try {
-                toast.info("Autentificare...", "Se procesează datele Google.");
+                toast.info(t("google.signingIn", "Autentificare..."), t("google.processing", "Se procesează datele Google."));
 
                 const { data, error } = await supabase.auth.signInWithIdToken({
                   provider: "google",
@@ -81,8 +83,8 @@ export default function GoogleOneTap() {
 
                 if (error) {
                   toast.error(
-                    "Eroare Autentificare",
-                    "Nu am putut finaliza autentificarea: " + error.message
+                    t("google.authError", "Eroare Autentificare"),
+                    t("google.authFailed", "Nu am putut finaliza autentificarea: {error}").replace("{error}", error.message)
                   );
                   return;
                 }
@@ -94,8 +96,8 @@ export default function GoogleOneTap() {
                   "Maker";
 
                 toast.success(
-                  "Autentificat cu succes!",
-                  `Bine ai venit pe Reznex, ${displayName}!`
+                  t("google.success", "Autentificat cu succes!"),
+                  t("google.welcome", `Bine ai venit pe Reznex, ${displayName}!`).replace("{name}", displayName)
                 );
 
                 setTimeout(() => {
@@ -103,8 +105,8 @@ export default function GoogleOneTap() {
                 }, 1000);
               } catch (err: any) {
                 toast.error(
-                  "Eroare Autentificare",
-                  "A apărut o problemă la autentificare."
+                  t("google.authError", "Eroare Autentificare"),
+                  t("google.problem", "A apărut o problemă la autentificare.")
                 );
               }
             },

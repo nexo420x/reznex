@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { Download, Loader2 } from "lucide-react";
 import PortfolioPDF, { Project, UserProfile } from "./PortfolioPDF";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface Props {
   user: UserProfile;
@@ -17,6 +18,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
   const [fetchedProjects, setFetchedProjects] = useState<Project[]>(initialProjects);
   const [loadingProjects, setLoadingProjects] = useState(true);
+  const t = useTranslations();
 
   const userId = user?.id || "";
 
@@ -76,7 +78,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
     return (
       <button disabled className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-200 text-zinc-500 text-xs font-black">
         <Loader2 size={15} className="animate-spin" />
-        <span>Se încarcă datele...</span>
+        <span>{t("pdf.loadingData", "Se încarcă datele...")}</span>
       </button>
     );
   }
@@ -104,12 +106,12 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
           {loading ? (
             <>
               <Loader2 size={15} className="animate-spin" />
-              <span>Se generează PDF...</span>
+              <span>{t("pdf.generating", "Se generează PDF...")}</span>
             </>
           ) : (
             <>
               <Download size={15} />
-              <span>Descarcă Portofoliu PDF ({fetchedProjects.length})</span>
+              <span>{t("pdf.downloadPortfolio", "Descarcă Portofoliu PDF")} ({fetchedProjects.length})</span>
             </>
           )}
         </button>

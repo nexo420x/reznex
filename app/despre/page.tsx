@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   Users, 
   Lightbulb, 
@@ -195,13 +196,14 @@ function StructuredData() {
 }
 
 export default function AboutPage() {
+  const t = useTranslations();
   const VALUES = [
-    { Icon: Users, title: "Comunitate", desc: "Mediul în care creatorii se sprijină reciproc." },
-    { Icon: Lightbulb, title: "Inovație", desc: "Experimente tehnice și abordări noi." },
-    { Icon: BookOpen, title: "Învățare", desc: "Resurse constante pentru evoluție." },
-    { Icon: Heart, title: "Respect", desc: "Atmosferă civilizată și constructivă." },
-    { Icon: ShieldCheck, title: "Calitate", desc: "Standarde ridicate în documentații." },
-    { Icon: Compass, title: "Simplitate", desc: "Fără complexitate inutilă în calea creației." },
+    { Icon: Users, title: t("about.values.community", "Comunitate"), desc: t("about.values.communityDesc", "Mediul în care creatorii se sprijină reciproc.") },
+    { Icon: Lightbulb, title: t("about.values.innovation", "Inovație"), desc: t("about.values.innovationDesc", "Experimente tehnice și abordări noi.") },
+    { Icon: BookOpen, title: t("about.values.learning", "Învățare"), desc: t("about.values.learningDesc", "Resurse constante pentru evoluție.") },
+    { Icon: Heart, title: t("about.values.respect", "Respect"), desc: t("about.values.respectDesc", "Atmosferă civilizată și constructivă.") },
+    { Icon: ShieldCheck, title: t("about.values.quality", "Calitate"), desc: t("about.values.qualityDesc", "Standarde ridicate în documentații.") },
+    { Icon: Compass, title: t("about.values.simplicity", "Simplitate"), desc: t("about.values.simplicityDesc", "Fără complexitate inutilă în calea creației.") },
   ];
 
   return (
@@ -235,20 +237,20 @@ export default function AboutPage() {
               />
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 mb-3" style={{ fontFamily: "var(--font-sans)" }}>
-              Salut! Sunt Petru Hârjabă.
+              {t("about.greeting", "Salut! Sunt Petru Hârjabă.")}
             </h1>
 
             <p className="text-sm sm:text-base font-bold text-zinc-600 mb-4">
-              Fondator Reznex &amp; Tellnex
+              {t("about.role", "Fondator Reznex & Tellnex")}
             </p>
 
             {/* Badges rapide */}
             <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-zinc-200 text-xs font-extrabold text-zinc-800 shadow-sm">
-                <MapPin size={13} className="text-rose-500" /> Municipiul Bârlad
+                <MapPin size={13} className="text-rose-500" /> {t("about.location", "Municipiul Bârlad")}
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-zinc-200 text-xs font-extrabold text-zinc-800 shadow-sm">
-                <Calendar size={13} className="text-amber-500" /> 16 Ani
+                <Calendar size={13} className="text-amber-500" /> {t("about.age", "16 Ani")}
               </span>
               <a
                 href="https://www.linkedin.com/in/petru-h/"
@@ -261,7 +263,7 @@ export default function AboutPage() {
             </div>
 
             <p className="max-w-xl mx-auto text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed italic">
-              „Născut în Municipiul Bârlad, pasionat de inginerie, electronica și electricitate. Demonstrez că vârsta este doar un număr atunci când construiești din pasiune.”
+              {t("about.bio", "„Născut în Municipiul Bârlad, pasionat de inginerie, electronica și electricitate. Demonstrez că vârsta este doar un număr atunci când construiești din pasiune.”")}
             </p>
           </motion.section>
 
@@ -278,18 +280,18 @@ export default function AboutPage() {
             >
               <div>
                 <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-3 block">
-                  Cine sunt?
+                  {t("about.whoAmI", "Cine sunt?")}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-zinc-950 mb-4 tracking-tight">
-                  Construiesc tehnologie direct din practică.
+                  {t("about.whoAmITitle", "Construiesc tehnologie direct din practică.")}
                 </h2>
                 <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-4">
-                  Mă fascinează tot ce ține de circuite electronice, unde radio, rețelistică și software. În loc de teorie seacă, prefer să învăț construind soluții funcționale și tangibile. simple as that.
+                  {t("about.whoAmISubtitle", "Mă fascinează tot ce ține de circuite electronice, unde radio, rețelistică și software. În loc de teorie seacă, prefer să învăț construind soluții funcționale și tangibile. simple as that.")}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-black text-zinc-900">
-                <Code size={16} className="text-[#c8f044]" /> Software &amp; Hardware Engineering
+                <Code size={16} className="text-[#c8f044]" /> {t("about.softwareHardware", "Software & Hardware Engineering")}
               </div>
             </motion.div>
 
@@ -308,13 +310,13 @@ export default function AboutPage() {
                   <Cpu size={20} />
                 </div>
                 <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] mb-1 block">
-                  Proiect AI Personal
+                  {t("about.aiProject", "Proiect AI Personal")}
                 </span>
                 <h3 className="text-xl font-black mb-2 flex items-center gap-2">
                   Tellnex <span className="text-[10px] bg-zinc-800 text-zinc-300 font-bold px-2 py-0.5 rounded-full border border-zinc-700">Martie 2026</span>
                 </h3>
                 <p className="text-xs font-semibold text-zinc-400 leading-relaxed mb-6">
-                  Asistentul AI creat integral de mine, o aplicație practică prin care explorez inteligența artificială și produsele digitale moderne.
+                  {t("about.tellnexDescription", "Asistentul AI creat integral de mine, o aplicație practică prin care explorez inteligența artificială și produsele digitale moderne.")}
                 </p>
               </div>
 
@@ -324,7 +326,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-black font-black text-xs hover:bg-zinc-200 transition-colors shadow-md w-fit"
               >
-                <span>Vizitează Tellnex</span>
+                <span>{t("about.visitTellnex", "Vizitează Tellnex")}</span>
                 <ExternalLink size={14} />
               </a>
             </motion.div>
@@ -343,13 +345,13 @@ export default function AboutPage() {
             </ScatteredGlassBadge>
 
             <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-              de ce reznex?
+              {t("about.reznexWhy", "de ce reznex?")}
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
-              we ditched old forums. am construit reznex
+              {t("about.reznexWhyTitle", "we ditched old forums. am construit reznex")}
             </h2>
             <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
-              let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.
+              {t("about.reznexWhyText", "let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.")}
             </p>
           </motion.section>
 
@@ -370,11 +372,11 @@ export default function AboutPage() {
     </div>
     
     <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-3 tracking-tight">
-      Apariții în Media - Reznex
+      {t("about.mediaTitle", "Apariții în Media - Reznex")}
     </h2>
     
     <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-6 max-w-2xl">
-      Impactul platformei Reznex și misiunea de a aduce o alternativă modernă pentru comunitățile de electroniști și radioamatori din România au atras atenția presei locale și regionale.
+      {t("about.mediaDescription", "Impactul platformei Reznex și misiunea de a aduce o alternativă modernă pentru comunitățile de electroniști și radioamatori din România au atras atenția presei locale și regionale.")}
     </p>
 
     <div className="flex flex-wrap gap-3">
@@ -411,10 +413,10 @@ export default function AboutPage() {
           >
             <div className="p-8 rounded-3xl bg-zinc-900 text-white border border-zinc-800 shadow-xl">
               <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] mb-2 block">
-                Presă &amp; Media
+                {t("about.press", "Presă & Media")}
               </span>
               <h3 className="text-lg sm:text-xl font-black mb-6">
-                Apreciat în presa națională.
+                {t("about.pressPraise", "Apreciat în presa națională.")}
               </h3>
               <div className="flex flex-wrap gap-3">
                 {[
@@ -475,16 +477,16 @@ export default function AboutPage() {
             className="text-center max-w-xl mx-auto pt-8"
           >
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
-              Alătură-te comunității.
+              {t("about.joinTitle", "Alătură-te comunității.")}
             </h2>
             <p className="text-xs sm:text-sm font-semibold text-zinc-600 mb-8">
-              Contribuie la dezvoltarea primului ecosistem complet pentru makeri și radioamatori din România.
+              {t("about.joinDescription", "Contribuie la dezvoltarea primului ecosistem complet pentru makeri și radioamatori din România.")}
             </p>
             <Link
               href="/"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-xs sm:text-sm shadow-[0_10px_25px_rgba(200,240,68,0.4)] transition-all hover:scale-105"
             >
-              <span>Explorează Platforma</span>
+              <span>{t("about.explore", "Explorează Platforma")}</span>
               <ArrowRight size={16} className="stroke-[3]" />
             </Link>
           </motion.section>

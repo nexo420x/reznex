@@ -18,6 +18,7 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface VerifiedUser {
   id: string;
@@ -29,6 +30,7 @@ interface VerifiedUser {
 }
 
 export default function VerifyHashPage() {
+  const t = useTranslations();
   const [hashInput, setHashInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -115,15 +117,15 @@ export default function VerifyHashPage() {
         <div className="flex flex-col items-center text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c8f044]/20 border border-[#c8f044]/50 text-slate-900 text-[11px] font-mono font-bold uppercase tracking-widest mb-4 shadow-sm">
             <ShieldCheck size={14} className="text-slate-900" />
-            <span>Registru Public de Autenticitate</span>
+            <span>{t("verify.badge", "Registru Public de Autenticitate")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-wider text-slate-900 mb-2">
-            Verificare Portofoliu
+            {t("verify.title", "Verificare Portofoliu")}
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-md leading-relaxed">
-            Validează integritatea documentelor și a fișelor tehnice emise prin rețeaua Reznex.
+            {t("verify.description", "Validează integritatea documentelor și a fișelor tehnice emise prin rețeaua Reznex.")}
           </p>
         </div>
 
@@ -136,7 +138,7 @@ export default function VerifyHashPage() {
 
             <input
               type="text"
-              placeholder="Ex: RZX-C542-D8F7 sau ID Canonic"
+              placeholder={t("verify.placeholder", "Ex: RZX-C542-D8F7 sau ID Canonic")}
               value={hashInput}
               onChange={(e) => setHashInput(e.target.value)}
               className="w-full bg-transparent px-2 py-3 text-xs sm:text-sm font-mono font-bold uppercase text-slate-900 placeholder:text-slate-400 outline-none"
@@ -152,14 +154,14 @@ export default function VerifyHashPage() {
               ) : (
                 <>
                   <Search size={16} />
-                  <span className="hidden sm:inline">Caută</span>
+                  <span className="hidden sm:inline">{t("verify.search", "Caută")}</span>
                 </>
               )}
             </button>
           </div>
 
           <div className="flex items-center justify-between px-2 mt-2 text-[11px] text-slate-400 font-mono">
-            <span>FORMAT ACCEPTAT: SHORT CODE (RZX-XXXX-XXXX) SAU UUID CANONIC</span>
+            <span>{t("verify.format", "FORMAT ACCEPTAT: SHORT CODE (RZX-XXXX-XXXX) SAU UUID CANONIC")}</span>
           </div>
         </form>
 
@@ -271,14 +273,14 @@ export default function VerifyHashPage() {
                   {/* Acțiune / Footer Card */}
                   <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-[11px] text-slate-500 font-mono">
-                      Status Registru: <span className="text-emerald-700 font-bold">ACTIV & CERTIFICAT</span>
+                      Status Registru: <span className="text-emerald-700 font-bold">{t("verify.active", "ACTIV & CERTIFICAT")}</span>
                     </p>
 
                     <Link
                       href={`/verify/${foundUser.id}`}
                       className="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-black text-white font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all shadow-md group"
                     >
-                      <span>Deschide Pagina Oficială</span>
+                      <span>{t("verify.open", "Deschide Pagina Oficială")}</span>
                       <ExternalLink size={14} className="group-hover:translate-x-0.5 transition-transform text-[#c8f044]" />
                     </Link>
                   </div>

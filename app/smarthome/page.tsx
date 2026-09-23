@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -292,6 +293,7 @@ export const SMARTHOME_LESSONS: SmartHomeLesson[] = [
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
 export default function SmartHomePages() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -340,20 +342,20 @@ export default function SmartHomePages() {
           {/* Tag Central Header */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
             <Sparkles size={13} className="text-[#facc15]" />
-            <span>Reznex Smart Home Guide</span>
+            <span>{t("smart.badge", "Reznex Smart Home Guide")}</span>
           </div>
 
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            Automatizări Casnice. <br />
+            {t("smart.title", "Automatizări Casnice.")} <br />
             Explicate{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              pe înțelesul oricui.
+              {t("smart.titleAccent", "pe înțelesul oricui.")}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            Află cum îți faci casa mai confortabilă, mai sigură și mai economică, pas cu pas, fără termeni complicați.
+            {t("smart.description", "Află cum îți faci casa mai confortabilă, mai sigură și mai economică, pas cu pas, fără termeni complicați.")}
           </p>
 
           {/* Search Bar Clean */}
@@ -361,7 +363,7 @@ export default function SmartHomePages() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
             <input
               type="text"
-              placeholder="Caută un ghid (ex: Zigbee, Senzori, Becuri, Termostat)..."
+              placeholder={t("smart.search", "Caută un ghid (ex: Zigbee, Senzori, Becuri, Termostat)...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -382,7 +384,7 @@ export default function SmartHomePages() {
             </div>
             <div className="space-y-2 text-left">
               <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>Avertisment de Siguranță & Mod de Lucru</span>
+                <span>{t("smart.safetyTitle", "Avertisment de Siguranță & Mod de Lucru")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
                 Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma <strong>Reznex</strong> au un caracter <strong>pur informativ și educațional</strong>. Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.
@@ -404,12 +406,12 @@ export default function SmartHomePages() {
         {/* CONTROALE TABS */}
         <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
           {[
-            { id: "all", label: "Toate Ghidurile", icon: BookOpen },
-            { id: "baza", label: "Noțiuni de Bază", icon: Home },
-            { id: "confort", label: "Confort & Iluminat", icon: Lightbulb },
-            { id: "siguranta", label: "Siguranță & Senzori", icon: ShieldCheck },
-            { id: "eficienta", label: "Eficiență & Facturi", icon: Thermometer },
-            { id: "avansati", label: "Home Assistant", icon: Cpu },
+            { id: "all", label: t("smart.all", "Toate Ghidurile"), icon: BookOpen },
+            { id: "baza", label: t("smart.basics", "Noțiuni de Bază"), icon: Home },
+            { id: "confort", label: t("smart.comfort", "Confort & Iluminat"), icon: Lightbulb },
+            { id: "siguranta", label: t("smart.safety", "Siguranță & Senzori"), icon: ShieldCheck },
+            { id: "eficienta", label: t("smart.efficiency", "Eficiență & Facturi"), icon: Thermometer },
+            { id: "avansati", label: t("smart.assistant", "Home Assistant"), icon: Cpu },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

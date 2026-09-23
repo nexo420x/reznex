@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -267,6 +268,7 @@ export const RFID_LESSONS_DATA: RfidLesson[] = [
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
 export default function RfidLearnPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -315,20 +317,20 @@ export default function RfidLearnPage() {
           {/* Tag Central Header */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
             <Sparkles size={13} className="text-[#a855f7]" />
-            <span>Reznex RFID & NFC Knowledge Base</span>
+            <span>{t("rfid.badge", "Reznex RFID & NFC Knowledge Base")}</span>
           </div>
 
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            RFID, NFC & Clonare. <br />
+            {t("rfid.title", "RFID, NFC & Clonare.")} <br />
             Explicate{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              pe românește.
+              {t("rfid.titleAccent", "pe românește.")}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            Vezi cum funcționează undele radio pasive, cum se sparg cartelele de interfon și ce securitate au plățile cu telefonul.
+            {t("rfid.description", "Vezi cum funcționează undele radio pasive, cum se sparg cartelele de interfon și ce securitate au plățile cu telefonul.")}
           </p>
 
           {/* Search Bar Clean */}
@@ -336,7 +338,7 @@ export default function RfidLearnPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
             <input
               type="text"
-              placeholder="Caută o lecție (ex: NFC, Interfon, Flipper Zero, Mifare)..."
+              placeholder={t("rfid.search", "Caută o lecție (ex: NFC, Interfon, Flipper Zero, Mifare)...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -357,7 +359,7 @@ export default function RfidLearnPage() {
             </div>
             <div className="space-y-2 text-left">
               <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>Avertisment Legal & Scop Educațional</span>
+                <span>{t("rfid.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
                 Toate informațiile, uneltele hardware (Proxmark, Flipper Zero, T5577) și procedurile RFID/NFC prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional, de cercetare și audit defensiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru clonarea neautorizată sau accesul nepermis în clădiri și sisteme. Duplicarea cartelelor terților fără acord scris constituie infracțiune.
@@ -379,11 +381,11 @@ export default function RfidLearnPage() {
         {/* CONTROALE TABS */}
         <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
           {[
-            { id: "all", label: "Toate Lecțiile", icon: Zap },
-            { id: "fundamente", label: "Fundamente RFID", icon: Radio },
-            { id: "clonare", label: "Clonare & Vulnerabilități", icon: CreditCard },
-            { id: "nfc", label: "Protocol & Tehnologie NFC", icon: Smartphone },
-            { id: "securitate", label: "Protecție & Securizare", icon: Lock },
+            { id: "all", label: t("rfid.all", "Toate Lecțiile"), icon: Zap },
+            { id: "fundamente", label: t("rfid.fundamentals", "Fundamente RFID"), icon: Radio },
+            { id: "clonare", label: t("rfid.cloning", "Clonare & Vulnerabilități"), icon: CreditCard },
+            { id: "nfc", label: t("rfid.nfc", "Protocol & Tehnologie NFC"), icon: Smartphone },
+            { id: "securitate", label: t("rfid.protection", "Protecție & Securizare"), icon: Lock },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

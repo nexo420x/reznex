@@ -16,6 +16,7 @@ import React from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   ShieldCheck, 
   Eye, 
@@ -38,7 +39,8 @@ import {
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const dataActualizare = "14 Septembrie 2026";
+  const t = useTranslations();
+  const dataActualizare = t("privacy.updatedValue", "14 Septembrie 2026");
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 flex flex-col justify-between">
@@ -53,15 +55,15 @@ export default function PrivacyPolicyPage() {
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Politica de Confidențialitate
+              {t("privacy.title", "Politica de Confidențialitate")}
             </h1>
 
             <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-              Transparență totală privind modul în care colectăm, stocăm și protejăm datele dumneavoastră cu caracter personal în cadrul comunității Reznex.
+              {t("privacy.subtitle", "Transparență totală privind modul în care colectăm, stocăm și protejăm datele dumneavoastră cu caracter personal în cadrul comunității Reznex.")}
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Ultima actualizare: {dataActualizare}
+              {t("privacy.updated", "Ultima actualizare")}: {dataActualizare}
             </p>
           </div>
         </section>
@@ -73,13 +75,13 @@ export default function PrivacyPolicyPage() {
           <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/20 text-emerald-950 text-xs leading-relaxed space-y-2">
             <p className="font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
               <HeartHandshake className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>NOTĂ DE CONFORMITATE GDPR, ePRIVACY, EU AI ACT, STATUT JURIDIC ȘI GRATUITATE:</span>
+              <span>{t("privacy.gdpr", "NOTĂ DE CONFORMITATE GDPR, ePRIVACY, EU AI ACT, STATUT JURIDIC ȘI GRATUITATE:")}</span>
             </p>
             <p>
-              Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 (GDPR), Directiva 2002/58/CE (Directiva ePrivacy), Regulamentul (UE) 2024/1689 (EU AI Act), Legea nr. 190/2018 și directivele europene privind securitatea rețelelor (NIS2).
+              {t("privacy.gdprText", "Prezenta Politică de Confidențialitate descrie practicile noastre în conformitate cu Regulamentul (UE) 2016/679 (GDPR), Directiva 2002/58/CE (Directiva ePrivacy), Regulamentul (UE) 2024/1689 (EU AI Act), Legea nr. 190/2018 și directivele europene privind securitatea rețelelor (NIS2).")}
             </p>
             <p>
-              Platforma <strong>Reznex.ro</strong> este un proiect independent, <strong>complet gratuit</strong>, educațional și de hobby, creat, deținut și administrat de <strong>Petru Hârjabă</strong> în calitate de persoană fizică (Operator de date personale conform Art. 4 pct. 7 GDPR). Reznex <strong>nu desfășoară activități economice sau comerciale</strong>, nu percepe taxe, nu afișează reclame plătite și nu generează venituri din datele utilizatorilor. Chiar dacă este un proiect personal, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.
+              {t("privacy.gdprDescription", "Platforma Reznex.ro este un proiect independent, complet gratuit, educațional și de hobby, creat, deținut și administrat de Petru Hârjabă în calitate de persoană fizică (Operator de date personale conform Art. 4 pct. 7 GDPR). Reznex nu desfășoară activități economice sau comerciale, nu percepe taxe, nu afișează reclame plătite și nu generează venituri din datele utilizatorilor. Chiar dacă este un proiect personal, ne asumăm responsabilitatea de a vă proteja amprenta digitală cu aceeași strictețe și transparență ca o platformă profesională.")}
             </p>
           </div>
 
@@ -87,7 +89,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Eye className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>1. Datele pe care le colectăm și scopul colectării</span>
+              <span>{t("privacy.section1", "1. Datele pe care le colectăm și scopul colectării")}</span>
             </h2>
             <p>
               Nu colectăm date sensibile (cum ar fi CNP, detalii bancare, adrese de domiciliu sau locație geografică exactă). Colectăm doar datele strict necesare bunei funcționări tehnice a platformei și a comunității, împărțite în trei categorii:

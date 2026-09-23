@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { computeUserBadges } from "@/src/lib/badges";
 import { BadgeCard } from "@/src/components/BadgeCard";
 import { AntennaTowerIcon } from "@/components/icons/ElectronicIcons";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   User,
   Radio,
@@ -112,6 +113,7 @@ function ReznexBackgroundLogo() {
 
 export default function PublicProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const resolvedParams = use(params);
+  const t = useTranslations();
   const rawIdentifier = decodeURIComponent(resolvedParams.username || "");
 
   const [loading, setLoading] = useState(true);
@@ -207,7 +209,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
       <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-zinc-900" />
-          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">Se încarcă profilul Reznex...</p>
+          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("profile.loading", "Se încarcă profilul Reznex...")}</p>
         </div>
       </div>
     );
@@ -224,9 +226,9 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             <div className="w-16 h-16 rounded-full bg-zinc-100 mx-auto flex items-center justify-center text-zinc-400">
               <User className="h-8 w-8" />
             </div>
-            <h1 className="text-2xl font-black text-zinc-950">Profil Negăsit</h1>
+            <h1 className="text-2xl font-black text-zinc-950">{t("profile.notFound", "Profil Negăsit")}</h1>
             <p className="text-xs font-bold text-zinc-500">
-              Utilizatorul <span className="text-zinc-900 font-mono">@{rawIdentifier}</span> nu există sau nu și-a configurat un profil public.
+              {t("profile.userNotFound", "Utilizatorul {handle} nu există sau nu și-a configurat un profil public.").replace("{handle}", `@${rawIdentifier}`)}
             </p>
             <div className="pt-2">
               <Link
@@ -234,7 +236,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-900 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
               >
                 <ArrowLeft className="h-4 w-4" />
-                <span>Înapoi la Proiecte</span>
+                <span>{t("profile.backToProjects", "Înapoi la Proiecte")}</span>
               </Link>
             </div>
           </div>
@@ -287,11 +289,11 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
 
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs font-black uppercase tracking-wider">
                 <ShieldCheck className="h-4 w-4 text-amber-600" />
-                <span>Cont Privat</span>
+                <span>{t("profile.private", "Cont Privat")}</span>
               </div>
 
               <p className="text-xs sm:text-sm font-medium text-zinc-600 leading-relaxed max-w-md mx-auto pt-2">
-                Reznex respectă intimitatea utilizatorilor. Profilul lui <strong>{displayName}</strong> este setat pe privat. Informațiile personale, biografia, rețelele sociale și proiectele sunt protejate.
+                {t("profile.privateDescription", "Reznex respectă intimitatea utilizatorilor. Profilul lui {name} este setat pe privat. Informațiile personale, biografia, rețelele sociale și proiectele sunt protejate.").replace("{name}", displayName)}
               </p>
 
               <div className="pt-4 flex items-center justify-center gap-3">
@@ -326,7 +328,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                 <span>Profilul tău este în prezent <strong>Privat (Prestabilit)</strong>. Doar tu poți vedea aceste informații. Îl poți schimba în Public oricând din Setările Contului.</span>
               </div>
               <Link href="/account" className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-[11px] font-black hover:bg-amber-700 transition shadow-xs">
-                Setări Cont
+                {t("profile.accountSettings", "Setări Cont")}
               </Link>
             </div>
           )}
@@ -338,7 +340,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors bg-white/80 px-3.5 py-2 rounded-xl border border-zinc-200/80 shadow-xs"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Explorează Comunitatea</span>
+              <span>{t("profile.exploreCommunity", "Explorează Comunitatea")}</span>
             </Link>
 
             <button
@@ -348,12 +350,12 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               {copiedLink ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-600" />
-                  <span>Link Copiat!</span>
+                  <span>{t("profile.linkCopied", "Link Copiat!")}</span>
                 </>
               ) : (
                 <>
                   <Share2 className="h-4 w-4 text-zinc-600" />
-                  <span>Distribuie Profilul</span>
+                  <span>{t("profile.shareProfile", "Distribuie Profilul")}</span>
                 </>
               )}
             </button>
@@ -449,7 +451,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               <div className="pt-4 border-t border-zinc-100 space-y-2">
                 <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-zinc-500" />
-                  <span>Despre {profile.full_name?.split(" ")[0] || profile.username}</span>
+                  <span>{t("profile.aboutUser", "Despre {name}").replace("{name}", profile.full_name?.split(" ")[0] || profile.username)}</span>
                 </h3>
                 <p className="text-xs sm:text-sm font-medium text-zinc-700 leading-relaxed bg-zinc-50/80 p-4 rounded-2xl border border-zinc-200/60 whitespace-pre-line">
                   {profile.bio}
@@ -462,7 +464,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               <div className="pt-4 border-t border-zinc-100 space-y-2.5">
                 <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                   <Cpu className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Specializări &amp; Tehnologii</span>
+                  <span>{t("profile.specializations", "Specializări &amp; Tehnologii")}</span>
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {skillsArray.map((skill, index) => (
@@ -488,7 +490,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                 <div className="pt-4 border-t border-zinc-100 space-y-2.5">
                   <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                     <Award className="h-3.5 w-3.5 text-amber-500" />
-                    <span>Insigne &amp; Realizări ({unlockedBadges.length})</span>
+                    <span>{t("profile.badges", "Insigne &amp; Realizări")} ({unlockedBadges.length})</span>
                   </h3>
                   <div className="flex flex-wrap gap-2.5">
                     {unlockedBadges.map((item) => (
@@ -506,7 +508,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               <div className="flex items-center gap-2">
                 <FolderCode className="h-5 w-5 text-amber-500" />
                 <h2 className="text-xl font-black text-zinc-950 tracking-tight">
-                  Proiecte Publicate ({projects.length})
+                  {t("profile.projectsPublished", "Proiecte Publicate")} ({projects.length})
                 </h2>
               </div>
             </div>
@@ -514,9 +516,9 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {projects.length === 0 ? (
               <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-zinc-200/80 p-10 text-center space-y-3 shadow-xs">
                 <Layers className="h-10 w-10 text-zinc-300 mx-auto" />
-                <h3 className="text-sm font-black text-zinc-800">Niciun proiect publicat încă</h3>
+                <h3 className="text-sm font-black text-zinc-800">{t("profile.noProjectsYet", "Niciun proiect publicat încă")}</h3>
                 <p className="text-xs font-medium text-zinc-500 max-w-sm mx-auto">
-                  Acest maker nu a încărcat încă proiecte publice pe Reznex. Reveniți mai târziu!
+                  {t("profile.noProjectsYetDesc", "Acest maker nu a încărcat încă proiecte publice pe Reznex. Reveniți mai târziu!")}
                 </p>
               </div>
             ) : (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   ArrowLeft, 
   Zap, 
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 export default function RadiotechnicsPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<"electronics" | "propagation" | "modulation" | "antennas">("electronics");
 
   // Calculator Frecvență / Lungime de undă
@@ -39,7 +41,7 @@ export default function RadiotechnicsPage() {
             href="/radio/licenta-ancom" 
             className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition"
           >
-            <ArrowLeft size={14} /> Înapoi la Modulele de Studiu
+            <ArrowLeft size={14} /> {t("pregatire.backToStudy", "Înapoi la Modulele de Studiu")}
           </Link>
         </div>
 
@@ -48,13 +50,13 @@ export default function RadiotechnicsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                Modul Teoretic • ANCOM
+                {t("pregatire.moduleLabel", "Modul Teoretic • ANCOM")}
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Radiotehnică & Antene
+                {t("pregatire.radiotechTitle", "Radiotehnică & Antene")}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-                Sinteză completă a principiilor de electronică, propagarea undelor electromagnetice, tipuri de modulații, antene și linii de transmisie.[cite: 1]
+                {t("pregatire.radiotechDescription", "Sinteză completă a principiilor de electronică, propagarea undelor electromagnetice, tipuri de modulații, antene și linii de transmisie.")}
               </p>
             </div>
             <div className="shrink-0">
@@ -62,7 +64,7 @@ export default function RadiotechnicsPage() {
                 href="/pregatire/simulare"
                 className="w-full sm:w-auto bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
               >
-                <Radio size={16} /> Testează Grile Teorie
+                <Radio size={16} /> {t("pregatire.radiotechPractice", "Testează Grile Teorie")}
               </Link>
             </div>
           </div>

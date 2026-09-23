@@ -7,6 +7,7 @@ import confetti from "canvas-confetti";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import {
   Lightbulb,
@@ -66,12 +67,46 @@ const PRESET_SUBJECTS = [
 
 export default function SugestiiPage() {
   const { user } = useAuth();
+  const t = useTranslations();
   const isAuthenticated = !!user;
+
+  const PRESET_SUBJECTS = [
+    {
+      id: "Idee Funcționalitate Nouă 💡",
+      label: t("suggestions.subject.newFeature", "Funcționalitate Nouă"),
+      icon: Lightbulb,
+      desc: t("suggestions.subject.newFeatureDesc", "Ce altceva ți-ai dori să vezi creat pe Reznex?"),
+    },
+    {
+      id: "Design & Experiență Vizuală 🎨",
+      label: t("suggestions.subject.design", "Design & UI/UX"),
+      icon: Palette,
+      desc: t("suggestions.subject.designDesc", "Cum putem face interfața mai intuitivă sau mai rapidă?"),
+    },
+    {
+      id: "Antene & Calculator RF 📡",
+      label: t("suggestions.subject.rf", "Antene & Telecomunicații"),
+      icon: Radio,
+      desc: t("suggestions.subject.rfDesc", "Propuneri pentru modulul RF, calculator sau repetoare."),
+    },
+    {
+      id: "Raportare Bug / Problemă 🐛",
+      label: t("suggestions.subject.bug", "Raportare Bug"),
+      icon: Bug,
+      desc: t("suggestions.subject.bugDesc", "Ai găsit ceva care nu funcționează corect?"),
+    },
+    {
+      id: "Altă Sugestie 💬",
+      label: t("suggestions.subject.other", "Altă Propunere"),
+      icon: Sparkles,
+      desc: t("suggestions.subject.otherDesc", "Orice alt gând sau feedback pentru comunitate."),
+    },
+  ];
 
   const [userProfile, setUserProfile] = useState<{ username?: string; avatar_url?: string; full_name?: string } | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedSubject, setSelectedSubject] = useState("Idee Funcționalitate Nouă 💡");
+  const [selectedSubject, setSelectedSubject] = useState(PRESET_SUBJECTS[0].id);
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
 
@@ -104,7 +139,7 @@ export default function SugestiiPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setErrorMsg("Te rugăm să completezi toate câmpurile obligatorii.");
+      setErrorMsg(t("suggestions.requiredFields", "Te rugăm să completezi toate câmpurile obligatorii."));
       return;
     }
 
@@ -169,18 +204,18 @@ export default function SugestiiPage() {
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/60 text-amber-900 font-black text-xs uppercase tracking-wider mb-5 shadow-xs animate-bounce">
             <Lightbulb className="w-4 h-4 text-amber-600 stroke-[2.2]" />
-            <span>MEREU ÎN EVOLUȚIE PE REZNEX</span>
+            <span>{t("suggestions.badge", "MEREU ÎN EVOLUȚIE PE REZNEX")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.15] mb-5">
-            Avem multe pe Reznex... <br className="hidden sm:inline" />
+            {t("suggestions.title", "Avem multe pe Reznex...")} <br className="hidden sm:inline" />
             <span className="inline-block bg-zinc-950 text-[#facc15] px-4 py-1 rounded-2xl shadow-lg mt-1">
-              dar vrem și mai mult!
+              {t("suggestions.titleAccent", "dar vrem și mai mult!")}
             </span>
           </h1>
 
           <p className="text-xs sm:text-base text-zinc-600 font-medium leading-relaxed max-w-2xl mx-auto">
-            Deși avem deja proiecte cu ESP32, stații RF pe munți, ghiduri de securitate și cele mai tari glume IT, comunitatea noastră nu se oprește aici! Ai o idee genială, un bug de raportat sau o sugestie legată de platformă? Lasă-ne mai jos părerea ta!
+            {t("suggestions.subtitle", "Deși avem deja proiecte cu ESP32, stații RF pe munți, ghiduri de securitate și cele mai tari glume IT, comunitatea noastră nu se oprește aici! Ai o idee genială, un bug de raportat sau o sugestie legată de platformă? Lasă-ne mai jos părerea ta!")}
           </p>
         </div>
 
@@ -199,16 +234,16 @@ export default function SugestiiPage() {
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-2xl font-black text-zinc-950">Sugestie Trimisă cu Succes! 🎉</h2>
+                <h2 className="text-2xl font-black text-zinc-950">{t("suggestions.successTitle", "Sugestie Trimisă cu Succes! 🎉")}</h2>
                 <p className="text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed">
-                  Mulțumim că ne ajuți să facem Reznex și mai bun! Mesajul tău a ajuns direct în inbox-ul echipei.
+                  {t("suggestions.successText", "Mulțumim că ne ajuți să facem Reznex și mai bun! Mesajul tău a ajuns direct în inbox-ul echipei.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold text-left space-y-1">
-                <p className="text-amber-800 font-black uppercase text-[10px]">Rezumat trimitere:</p>
-                <p>• Subiect: <span className="font-extrabold">{selectedSubject}</span></p>
-                <p>• Trimis de: <span className="font-extrabold">{name} ({email})</span></p>
+                <p className="text-amber-800 font-black uppercase text-[10px]">{t("suggestions.summary", "Rezumat trimitere:")}</p>
+                <p>• {t("suggestions.subjectLabel", "Subiect")}: <span className="font-extrabold">{selectedSubject}</span></p>
+                <p>• {t("suggestions.sentBy", "Trimis de")}: <span className="font-extrabold">{name} ({email})</span></p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -218,14 +253,14 @@ export default function SugestiiPage() {
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-bold text-xs transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
-                  <span>Trimite o Altă Sugestie</span>
+                  <span>{t("suggestions.reset", "Trimite o Altă Sugestie")}</span>
                 </button>
 
                 <Link
                   href="/projects"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-zinc-950 hover:bg-zinc-900 text-[#facc15] font-black text-xs transition-all shadow-md"
                 >
-                  <span>Explorează Proiectele</span>
+                  <span>{t("home.projects", "Explorează Proiectele")}</span>
                 </Link>
               </div>
             </motion.div>
@@ -262,7 +297,7 @@ export default function SugestiiPage() {
                       <div className="flex items-center gap-1.5">
                         <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span className="text-xs font-extrabold text-zinc-950 truncate">
-                          Conectat ca @{userProfile?.username || name}
+                          {t("suggestions.connectedAs", "Conectat ca")} @{userProfile?.username || name}
                         </span>
                       </div>
                       <p className="text-[11px] text-zinc-500 font-semibold truncate">{email}</p>
@@ -270,7 +305,7 @@ export default function SugestiiPage() {
                   </div>
 
                   <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-black text-amber-900 bg-amber-400/40 px-2.5 py-1 rounded-full border border-amber-400/50 shrink-0">
-                    <Sparkles className="w-3 h-3" /> Auto-completat
+                    <Sparkles className="w-3 h-3" /> {t("suggestions.autocomplete", "Auto-completat")}
                   </span>
                 </motion.div>
               ) : (

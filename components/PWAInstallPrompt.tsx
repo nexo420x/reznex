@@ -15,6 +15,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { useTranslations } from "@/context/LocaleContext";
 
 const DISMISS_KEY = "reznex_pwa_prompt_dismissed_until";
 
@@ -24,6 +25,7 @@ export default function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showIOSModal, setShowIOSModal] = useState(false);
   const toast = useToast();
+  const t = useTranslations();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -92,8 +94,8 @@ export default function PWAInstallPrompt() {
 
     if (!deferredPrompt) {
       toast.info(
-        "Aplicația Reznex",
-        "Pentru a instala, folosește opțiunea «Adaugă pe ecranul principal» din meniul browserului."
+        t("pwa.installToastTitle", "Aplicația Reznex"),
+        t("pwa.installToastDescription", "Pentru a instala, folosește opțiunea «Adaugă pe ecranul principal» din meniul browserului.")
       );
       return;
     }
@@ -102,7 +104,7 @@ export default function PWAInstallPrompt() {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === "accepted") {
-        toast.success("Felicitări!", "Aplicația Reznex a fost instalată pe ecranul tău principal.");
+        toast.success(t("pwa.congratulations", "Felicitări!"), t("pwa.installedToast", "Aplicația Reznex a fost instalată pe ecranul tău principal."));
         setShowPrompt(false);
       }
       setDeferredPrompt(null);
@@ -133,7 +135,7 @@ export default function PWAInstallPrompt() {
               <button
                 onClick={handleDismiss}
                 className="absolute top-3.5 right-3.5 p-1.5 rounded-full text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer"
-                title="Închide"
+                title={t("rezai.close", "Închide")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -157,19 +159,19 @@ export default function PWAInstallPrompt() {
                 <div className="space-y-1 min-w-0 pr-4">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-black uppercase tracking-widest text-zinc-900">
-                      Reznex App
+                      {t("pwa.app", "Reznex App")}
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-[#c8f044] text-[9px] font-black text-black border border-[#b5e033]">
-                      OFICIAL
+                      {t("pwa.official", "OFICIAL")}
                     </span>
                   </div>
 
                   <h4 className="text-xs font-black text-zinc-950 truncate">
-                    Adaugă pe Ecranul Principal
+                    {t("pwa.addToHome", "Adaugă pe Ecranul Principal")}
                   </h4>
 
                   <p className="text-[11px] font-semibold text-zinc-500 leading-snug">
-                    Acces instantaneu la lecții, pinout-uri și calculatoare RF direct din telefon.
+                    {t("pwa.description", "Acces instantaneu la lecții, pinout-uri și calculatoare RF direct din telefon.")}
                   </p>
                 </div>
               </div>
@@ -180,7 +182,7 @@ export default function PWAInstallPrompt() {
                   onClick={handleDismiss}
                   className="px-3 py-2 rounded-xl text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
                 >
-                  Mai târziu
+                  {t("pwa.later", "Mai târziu")}
                 </button>
 
                 <button
@@ -188,7 +190,7 @@ export default function PWAInstallPrompt() {
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-black text-white text-xs font-black transition-all shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-zinc-800"
                 >
                   <Download className="h-3.5 w-3.5 text-[#c8f044]" />
-                  <span>{isIOS ? "Instalează pe iOS" : "Instalează Aplicația"}</span>
+                  <span>{isIOS ? t("pwa.installIos", "Instalează pe iOS") : t("pwa.install", "Instalează Aplicația")}</span>
                 </button>
               </div>
             </div>
@@ -221,7 +223,7 @@ export default function PWAInstallPrompt() {
                 <div className="flex items-center gap-2">
                   <Smartphone className="h-5 w-5 text-amber-500" />
                   <h3 className="text-sm font-black text-zinc-950 uppercase tracking-wider">
-                    Instalare Reznex pe iPhone
+                    {t("pwa.installTitle", "Instalare Reznex pe iPhone")}
                   </h3>
                 </div>
                 <button
@@ -240,11 +242,11 @@ export default function PWAInstallPrompt() {
                   </div>
                   <div className="space-y-0.5">
                     <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                      Apasă pe butonul Trimite / Share
+                      {t("pwa.shareStep", "Apasă pe butonul Trimite / Share")}
                       <Share className="h-4 w-4 text-blue-600 inline" />
                     </p>
                     <p className="text-[11px] font-semibold text-zinc-500">
-                      În bara de navigare Safari (jos pe iPhone sau sus pe iPad).
+                      {t("pwa.shareDescription", "În bara de navigare Safari (jos pe iPhone sau sus pe iPad).")}
                     </p>
                   </div>
                 </div>
@@ -255,11 +257,11 @@ export default function PWAInstallPrompt() {
                   </div>
                   <div className="space-y-0.5">
                     <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                      Derulează și alege „Adaugă pe ecranul principal”
+                      {t("pwa.addStep", "Derulează și alege „Adaugă pe ecranul principal”")}
                       <PlusSquare className="h-4 w-4 text-zinc-900 inline" />
                     </p>
                     <p className="text-[11px] font-semibold text-zinc-500">
-                      Căutând opțiunea „Add to Home Screen”.
+                      {t("pwa.addDescription", "Căutând opțiunea „Add to Home Screen”.")}
                     </p>
                   </div>
                 </div>
@@ -270,11 +272,11 @@ export default function PWAInstallPrompt() {
                   </div>
                   <div className="space-y-0.5">
                     <p className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
-                      Apasă „Adaugă / Add”
+                      {t("pwa.confirmStep", "Apasă „Adaugă / Add”")}
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 inline" />
                     </p>
                     <p className="text-[11px] font-semibold text-emerald-800">
-                      Aplicația Reznex va fi adăugată instant pe ecranul tău principal!
+                      {t("pwa.confirmDescription", "Aplicația Reznex va fi adăugată instant pe ecranul tău principal!")}
                     </p>
                   </div>
                 </div>
@@ -285,7 +287,7 @@ export default function PWAInstallPrompt() {
                   onClick={handleDismiss}
                   className="w-full py-3 rounded-2xl bg-zinc-950 hover:bg-black text-white text-xs font-black transition-all cursor-pointer"
                 >
-                  Am înțeles!
+                  {t("pwa.done", "Am înțeles!")}
                 </button>
               </div>
             </motion.div>
@@ -295,4 +297,3 @@ export default function PWAInstallPrompt() {
     </>
   );
 }
-

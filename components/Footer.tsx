@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import HapticsToggle from "./HapticsToggle";
 import NewsletterWidget from "./NewsletterWidget";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
 const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";
@@ -145,6 +146,10 @@ export default function Footer({
   logoHeight = 54,
 }: FooterProps) {
   const year = new Date().getFullYear();
+  const { locale } = useLocale();
+  const t = useTranslations();
+  const localizedHref = (href: string) =>
+    href;
 
   return (
     <footer className="relative z-10 border-t border-white/60 bg-white/35 backdrop-blur-md text-zinc-700 pt-16 pb-10 overflow-hidden shadow-[0_-10px_30px_rgba(255,255,255,0.4)]">
@@ -159,7 +164,7 @@ export default function Footer({
           <div className="lg:col-span-4 flex flex-col justify-between">
             <div className="space-y-4">
               <Link
-                href="/"
+                href={localizedHref("/")}
                 className="inline-block transition-transform duration-300 hover:scale-105"
               >
                 <Image
@@ -173,24 +178,26 @@ export default function Footer({
               </Link>
 
               <p className="max-w-sm text-xs sm:text-sm font-semibold leading-relaxed text-zinc-600">
-                Platformă completă dedicată electronicii, sistemelor embedded, IoT, cybersecurity
-                și pregătirii pentru examenul de radioamator din România.
+                {t(
+                  "footer.description",
+                  "Platformă completă dedicată electronicii, sistemelor embedded, IoT, cybersecurity și pregătirii pentru examenul de radioamator din România."
+                )}
               </p>
             </div>
 
             {/* Butoane de acțiune și social media */}
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
               <Link
-                href="/radio"
+                href={localizedHref("/radio")}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-black text-xs font-black transition-all duration-300 shadow-[0_8px_25px_rgba(251,146,60,0.4)] hover:scale-105 active:scale-95 border border-amber-300/80"
               >
                 <Radio size={15} className="stroke-[2.5]" />
-                <span>Secțiunea Radio</span>
+                <span>{t("footer.radio", "Secțiunea Radio")}</span>
                 <ArrowUpRight size={13} className="stroke-[3]" />
               </Link>
 
               <Link
-                href="/cybersecurity"
+                href={localizedHref("/cybersecurity")}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-black text-xs font-black transition-all duration-300 shadow-[0_8px_25px_rgba(251,146,60,0.4)] hover:scale-105 active:scale-95 border border-amber-300/80"
               >
                 <Shield size={15} className="stroke-[2.5]" />
@@ -257,14 +264,23 @@ export default function Footer({
                 <div key={col.title}>
                   <h3 className="text-[11px] font-black uppercase tracking-wider text-zinc-950 mb-4 flex items-center gap-1.5">
                     <Icon size={14} className="text-amber-500" />
-                    {col.title}
+                    {t(
+                      col.title === "Învățare & Hardware"
+                        ? "footer.learningHardware"
+                        : col.title === "Radio & ANCOM"
+                          ? "footer.radioAncom"
+                          : col.title === "Comunitate & Hub"
+                            ? "footer.communityHub"
+                            : "footer.companyLegal",
+                      col.title
+                    )}
                   </h3>
                   <ul className="space-y-2.5">
                     {col.links.map((link, idx) => (
                       <li key={`${link.label}-${idx}`}>
                         {link.external ? (
                           <a
-                            href={link.href}
+                            href={localizedHref(link.href)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-bold text-zinc-600 transition-colors hover:text-zinc-950"
@@ -274,7 +290,7 @@ export default function Footer({
                           </a>
                         ) : (
                           <Link
-                            href={link.href}
+                            href={localizedHref(link.href)}
                             className="inline-flex items-center gap-1.5 text-xs font-bold transition-all text-zinc-600 hover:text-zinc-950"
                           >
                             <span>{link.label}</span>

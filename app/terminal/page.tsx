@@ -8,6 +8,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   Terminal,
   Copy,
@@ -261,6 +262,7 @@ const COMMANDS_LIST: CommandItem[] = [
 ];
 
 export default function TerminalPage() {
+  const t = useTranslations();
   const toast = useToast();
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
@@ -298,7 +300,7 @@ export default function TerminalPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
-            Reznex direct în{" "}
+            {t("terminal.title", "Reznex direct în")}{" "}
             <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
               Terminalul tău.
             </span>
@@ -556,4 +558,3 @@ export default function TerminalPage() {
     </div>
   );
 }
-

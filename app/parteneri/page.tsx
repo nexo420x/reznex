@@ -7,6 +7,7 @@ import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import quixilirLogo from "@/public/quixilir.png";
 import { 
   Phone, 
@@ -168,6 +169,7 @@ function ScatteredGlassBadge({
 // ─── Componenta Principală ────────────────────────────────────────────────
 
 export default function PartnersPage() {
+  const t = useTranslations();
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
       <ReznexBackgroundLogo />
@@ -186,16 +188,16 @@ export default function PartnersPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
               <Handshake className="h-4 w-4 text-zinc-900" />
               <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                colaborări reznex
+                {t("partners.badge", "colaborări reznex")}
               </span>
             </div>
             
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950">
-              parteneri oficiali.
+              {t("partners.title", "parteneri oficiali.")}
             </h1>
             
             <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed px-2">
-              lucrăm îndeaproape cu experți și business-uri de încredere pentru a aduce soluții de calitate comunității noastre.
+              {t("partners.subtitle", "lucrăm îndeaproape cu experți și business-uri de încredere pentru a aduce soluții de calitate comunității noastre.")}
             </p>
           </motion.div>
 
@@ -255,7 +257,7 @@ export default function PartnersPage() {
                         className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/10 hover:bg-teal-500/20 px-3 py-1.5 text-xs font-extrabold text-teal-300 transition-all"
                       >
                         <ShoppingBag className="h-3.5 w-3.5 text-teal-400" />
-                        <span>Vinted Shop</span>
+                        <span>{t("partners.vintedShop", "Vinted Shop")}</span>
                         <ArrowUpRight className="h-3 w-3 text-teal-400" />
                       </a>
                     )}
@@ -270,7 +272,7 @@ export default function PartnersPage() {
                         <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
                           <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                         </svg>
-                        <span>GitHub</span>
+                        <span>{t("partners.github", "GitHub")}</span>
                       </a>
                     )}
 
@@ -284,7 +286,7 @@ export default function PartnersPage() {
                         <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
                           <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                         </svg>
-                        <span>YouTube</span>
+                        <span>{t("partners.youtube", "YouTube")}</span>
                       </a>
                     )}
 
@@ -298,7 +300,7 @@ export default function PartnersPage() {
                         <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
                           <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.02 1.59 4.23.94 1.15 2.27 1.95 3.71 2.26v3.85c-1.78-.05-3.5-.67-4.9-1.8-.1-.08-.18-.17-.28-.27v7.24c0 3.81-2.48 7.37-6.2 8.16-3.83.95-7.98-1.2-9.15-4.97-1.32-3.97.94-8.5 5.16-9.35.53-.12 1.07-.16 1.61-.16v3.91c-1.59.04-3.15.93-3.79 2.4-.76 1.63-.12 3.73 1.45 4.6 1.52.92 3.65.26 4.39-1.38.16-.34.22-.72.22-1.1V0h3.99z"/>
                         </svg>
-                        <span>TikTok</span>
+                        <span>{t("partners.tiktok", "TikTok")}</span>
                       </a>
                     )}
                   </div>
@@ -329,7 +331,7 @@ export default function PartnersPage() {
                       className="-top-3 -right-2" 
                       delay={0.1}
                     >
-                      <Crown size={13} className="fill-black" /> Ambassador
+                      <Crown size={13} className="fill-black" /> {t("partners.ambassador", "Ambassador")}
                     </ScatteredGlassBadge>
                   )}
 

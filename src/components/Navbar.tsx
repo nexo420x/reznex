@@ -13,6 +13,7 @@ import {
   Layers, FileCode, Search, ArrowLeft, Zap, Smile, Lightbulb, Key
 } from "lucide-react";
 import HapticsToggle from "@/components/HapticsToggle";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 // --- IMPORT ICONIȚE ELECTRONICE, RADIO & CYBERSECURITY CUSTOM ---
 import {
@@ -309,6 +310,8 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const { user } = useAuth();
+  const { locale } = useLocale();
+  const t = useTranslations();
   const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -364,6 +367,51 @@ export default function Navbar() {
   }, [user?.id]);
 
   const displayName = profile.username || user?.email || "";
+  const localizedHref = (href: string) =>
+    href;
+
+  const localizeNavText = (value: string) => {
+    const translations: Record<string, string> = {
+      "Învățare": t("nav.learn", value),
+      "Pregătire ANCOM": t("nav.exam", value),
+      "Radioamatorism": t("nav.radio", value),
+      "Resurse": t("nav.resources", value),
+      "Lecții de Bază": t("nav.lessonBasics", value),
+      "Microcontrollere & PCB": t("nav.microcontrollers", value),
+      "Unelte & Ghiduri": t("nav.toolsGuides", value),
+      "Cursuri Specializate": t("nav.specializedCourses", value),
+      "Vulnerabilități & Atacuri": t("nav.vulnerabilities", value),
+      "Hardware & Defensivă": t("nav.defensiveHardware", value),
+      "Simulări & Teste": t("nav.simulations", value),
+      "Materiale Studiul Examenului": t("nav.examMaterials", value),
+      "Echipamente & Instrumente": t("nav.equipment", value),
+      "Ghiduri & Licențiere": t("nav.licensing", value),
+      "Portofoliu & Instrumente": t("nav.portfolioTools", value),
+      "Comunitate & Conținut": t("nav.communityContent", value),
+      "Informații Reznex": t("nav.reznexInfo", value),
+    };
+    return translations[value] ?? value;
+  };
+
+  const localizedCategories = CATEGORIES.map((category) => ({
+    ...category,
+    name: localizeNavText(category.name),
+    columns: category.columns.map((column) => ({
+      ...column,
+      title: localizeNavText(column.title),
+      links: column.links.map((link) => ({
+        ...link,
+        name: localizeNavText(link.name),
+        badge: link.badge === "NOU" ? t("nav.new", link.badge) : link.badge,
+      })),
+    })),
+  }));
+
+  const localizedQuickLinks = QUICK_ACCES_LINKS.map((link) => ({
+    ...link,
+    name: localizeNavText(link.name),
+    badge: link.badge === "NOU" ? t("nav.new", link.badge) : link.badge,
+  }));
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 15);
@@ -445,7 +493,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-12">
 
             {/* LOGO DESKTOP & MOBILE HEADER */}
-            <Link href="/" className="flex items-center gap-2 group transition-transform duration-300 hover:scale-105">
+            <Link href={localizedHref("/")} className="flex items-center gap-2 group transition-transform duration-300 hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="Reznex"
@@ -459,18 +507,18 @@ export default function Navbar() {
             {/* DESKTOP NAVIGATION BAR */}
             <div className="hidden lg:flex items-center gap-1 bg-white/40 hover:bg-white/80 backdrop-blur-md p-1.5 rounded-full border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all duration-300">
               <Link
-                href="/"
+                href={localizedHref("/")}
                 className={`px-3.5 py-2 text-xs font-extrabold tracking-tight rounded-full transition-all duration-200 ${
                   pathname === "/"
                     ? "bg-zinc-950 text-white shadow-md"
                     : "text-zinc-800 hover:text-zinc-950 hover:bg-white/80"
                 }`}
               >
-                Acasă
+                {t("nav.home", "Acasă")}
               </Link>
 
-              {CATEGORIES.map((cat) => {
-                const active = isActive(cat.href);
+              {localizedCategories.map((cat) => {
+                const active = isActive(localizedHref(cat.href));
                 const isOpen = activeDropdown === cat.name;
                 const CatIcon = cat.icon;
 
@@ -510,7 +558,7 @@ export default function Navbar() {
                                   return (
                                     <Link
                                       key={link.name}
-                                      href={link.href}
+                                      href={localizedHref(link.href)}
                                       className="flex items-center justify-between p-2 rounded-xl text-xs font-extrabold text-zinc-800 hover:bg-zinc-100/80 hover:text-zinc-950 transition-all group"
                                     >
                                       <span className="flex items-center gap-2.5">
@@ -544,14 +592,14 @@ export default function Navbar() {
               {!user ? (
                 <>
                   <Link
-                    href="/login"
+                    href={localizedHref("/login")}
                     className="px-4 py-2 text-xs font-extrabold text-zinc-800 hover:text-zinc-950 hover:bg-white/40 rounded-full transition-colors backdrop-blur-sm"
                   >
                     Autentificare
                   </Link>
 
                   <Link
-                    href="/register"
+                    href={localizedHref("/register")}
                     className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black bg-[#facc15] hover:bg-[#ebd024] text-black rounded-full shadow-[0_8px_20px_rgba(250,204,21,0.35)] backdrop-blur-md transition-all hover:scale-105 active:scale-95 border border-[#eab308]"
                   >
                     <UserPlus className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -597,7 +645,7 @@ export default function Navbar() {
 
                     <div className="space-y-0.5">
                       <Link
-                        href="/account"
+                        href={localizedHref("/account")}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
@@ -607,7 +655,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        href="/api-key"
+                        href={localizedHref("/api-key")}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
@@ -617,7 +665,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        href="/terminal"
+                        href={localizedHref("/terminal")}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
@@ -627,7 +675,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        href="/sugestii"
+                        href={localizedHref("/sugestii")}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
@@ -637,7 +685,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        href="/invite"
+                        href={localizedHref("/invite")}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
@@ -664,7 +712,7 @@ export default function Navbar() {
             <div className="flex items-center gap-2 lg:hidden">
               <HapticsToggle variant="icon" />
               {user && (
-                <Link href="/account" aria-label="Contul meu" className="active:scale-90 transition-transform">
+                <Link href={localizedHref("/account")} aria-label="Contul meu" className="active:scale-90 transition-transform">
                   <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={34} className="ring-2 ring-[#facc15]" />
                 </Link>
               )}
@@ -711,7 +759,7 @@ export default function Navbar() {
                 <span>Înapoi la Meniu</span>
               </button>
             ) : (
-              <Link href="/" onClick={() => setOpen(false)} className="flex items-center h-full">
+              <Link href={localizedHref("/")} onClick={() => setOpen(false)} className="flex items-center h-full">
                 <div className="relative w-44 h-16 flex items-center justify-start">
                   <Image
                     src="/logo.png"
@@ -775,7 +823,7 @@ export default function Navbar() {
                       return (
                         <Link
                           key={link.href + link.name}
-                          href={link.href}
+                          href={localizedHref(link.href)}
                           onClick={() => { setOpen(false); setSearchQuery(""); }}
                           className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-100/60 hover:bg-zinc-100 text-xs font-bold text-zinc-900 transition-colors border border-zinc-200/50"
                         >
@@ -819,7 +867,7 @@ export default function Navbar() {
                         </div>
                       </div>
                       <Link
-                        href="/account"
+                        href={localizedHref("/account")}
                         onClick={() => setOpen(false)}
                         className="p-2 bg-zinc-200/60 rounded-xl text-zinc-700 hover:text-zinc-950 transition-colors"
                       >
@@ -830,7 +878,7 @@ export default function Navbar() {
                     <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#facc15]/20 to-amber-50/40 border border-[#facc15]/40 text-center shadow-sm">
                       <p className="text-xs font-black text-zinc-900 mb-2">Comunitate &amp; Unelte Reznex</p>
                       <Link
-                        href="/register"
+                        href={localizedHref("/register")}
                         onClick={() => setOpen(false)}
                         className="block w-full py-2 bg-[#facc15] text-black text-xs font-black rounded-xl hover:bg-[#ebd024] transition-all shadow-sm border border-[#eab308]"
                       >
@@ -845,7 +893,7 @@ export default function Navbar() {
                       <Zap size={11} className="text-amber-500" /> Acces Rapid
                     </p>
                     <div className="grid grid-cols-2 gap-2">
-                      {QUICK_ACCES_LINKS.map((quick) => {
+                      {localizedQuickLinks.map((quick) => {
                         const QIcon = quick.icon;
                         return (
                           <Link
@@ -878,7 +926,7 @@ export default function Navbar() {
                     </p>
 
                     <Link
-                      href="/"
+                      href={localizedHref("/")}
                       onClick={() => setOpen(false)}
                       className="flex items-center justify-between p-3 rounded-xl font-extrabold text-xs text-zinc-800 hover:bg-zinc-100 transition-colors"
                     >
@@ -886,13 +934,13 @@ export default function Navbar() {
                         <div className="p-1.5 rounded-lg bg-zinc-100 text-zinc-700">
                           <Home size={15} />
                         </div>
-                        Acasă
+                        {t("nav.home", "Acasă")}
                       </span>
                     </Link>
 
                     {/* ACCES DIRECT LA MODULUL ANTENE PE MOBIL */}
                     <Link
-                      href="/antene"
+                      href={localizedHref("/antene")}
                       onClick={() => setOpen(false)}
                       className="flex items-center justify-between p-2.5 rounded-xl font-extrabold text-xs text-zinc-950 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all"
                     >
@@ -907,7 +955,7 @@ export default function Navbar() {
                       </span>
                     </Link>
 
-                    {CATEGORIES.map((cat) => {
+                    {localizedCategories.map((cat) => {
                       const CatIcon = cat.icon;
                       return (
                         <button
@@ -947,7 +995,7 @@ export default function Navbar() {
                             return (
                               <Link
                                 key={link.name}
-                                href={link.href}
+                                href={localizedHref(link.href)}
                                 onClick={() => { setOpen(false); setActiveMobileCategory(null); }}
                                 className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-xs font-extrabold text-zinc-800 transition-colors border border-zinc-200/60"
                               >
@@ -980,14 +1028,14 @@ export default function Navbar() {
             {!user ? (
               <div className="grid grid-cols-2 gap-2">
                 <Link
-                  href="/login"
+                  href={localizedHref("/login")}
                   onClick={() => setOpen(false)}
                   className="py-2.5 text-center text-xs font-extrabold text-zinc-800 bg-zinc-100 rounded-xl hover:bg-zinc-200 transition-colors border border-zinc-200/80"
                 >
                   Autentificare
                 </Link>
                 <Link
-                  href="/register"
+                  href={localizedHref("/register")}
                   onClick={() => setOpen(false)}
                   className="py-2.5 text-center text-xs font-black text-black bg-[#facc15] rounded-xl hover:bg-[#ebd024] transition-colors border border-[#eab308]"
                 >

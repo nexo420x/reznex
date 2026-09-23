@@ -22,6 +22,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 
 // ─── Animații ─────────────────────────────────────────────────────────────
 
@@ -160,6 +161,7 @@ export default function InviteClientPage({
   senderName?: string | null;
   isLoggedIn: boolean;
 }) {
+  const t = useTranslations();
   const [friendName, setFriendName] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -185,7 +187,7 @@ export default function InviteClientPage({
 
       setStatus({
         type: "success",
-        msg: `Invitația a fost trimisă cu succes către ${friendName}!`,
+        msg: t("invite.sendSuccess", "Invitația a fost trimisă cu succes către {name}!").replace("{name}", friendName || "prietenul"),
       });
       setEmail("");
       setFriendName("");
@@ -219,7 +221,7 @@ export default function InviteClientPage({
             delay={0.2}
             floatDuration={4.2}
           >
-            <Users size={16} /> Comunitatea Reznex
+            <Users size={16} /> {t("nav.community", "Comunitatea Reznex")}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -229,7 +231,7 @@ export default function InviteClientPage({
             delay={0.4}
             floatDuration={3.8}
           >
-            <Gift size={16} /> Acces Gratuit
+            <Gift size={16} /> {t("invite.membersOnly", "Acces Gratuit")}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -239,7 +241,7 @@ export default function InviteClientPage({
             delay={0.6}
             floatDuration={4.5}
           >
-            <Zap size={16} className="text-[#c8f044]" /> Invitație Instantă
+            <Zap size={16} className="text-[#c8f044]" /> {t("invite.growCommunity", "Invitație Instantă")}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -266,15 +268,15 @@ export default function InviteClientPage({
                   whileHover={{ rotate: 4, scale: 1.05 }}
                   className="text-xs font-black uppercase tracking-widest text-rose-600 bg-rose-50 border border-rose-200 px-4 py-1.5 rounded-full mb-4 shadow-sm inline-flex items-center gap-1.5 cursor-default"
                 >
-                  <Lock size={13} /> Doar pentru Membri
+                  <Lock size={13} /> {t("invite.membersOnly", "Doar pentru Membri")}
                 </motion.div>
 
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950 mb-3">
-                  Ai nevoie de un cont Reznex
+                  {t("invite.needAccount", "Ai nevoie de un cont Reznex")}
                 </h1>
 
                 <p className="text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed mb-8">
-                  Pentru a trimite o invitație unui prieten și a o asocia cu numele tău de membru, trebuie mai întâi să fii autentificat în platformă.
+                  {t("invite.needAccountText", "Pentru a trimite o invitație unui prieten și a o asocia cu numele tău de membru, trebuie mai întâi să fii autentificat în platformă.")}
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -283,14 +285,14 @@ export default function InviteClientPage({
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_12px_30px_rgba(200,240,68,0.4)] hover:scale-105 active:scale-95"
                   >
                     <LogIn size={16} />
-                    <span>Autentifică-te</span>
+                    <span>{t("invite.login", "Autentifică-te")}</span>
                   </Link>
 
                   <Link
                     href="/register"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-xs sm:text-sm font-black text-zinc-900 bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 shadow-sm transition-all duration-300 hover:scale-105 active:scale-95"
                   >
-                    <span>Creează un cont nou</span>
+                    <span>{t("invite.register", "Creează un cont nou")}</span>
                     <ArrowRight size={16} />
                   </Link>
                 </div>
@@ -303,31 +305,28 @@ export default function InviteClientPage({
                     whileHover={{ rotate: 4, scale: 1.05 }}
                     className="text-xs font-black uppercase tracking-widest text-[#c8f044] bg-black px-4 py-1.5 rounded-full mb-4 shadow-sm inline-flex items-center gap-1.5 cursor-default"
                   >
-                    <Sparkles size={14} /> Crește Comunitatea
+                    <Sparkles size={14} /> {t("invite.growCommunity", "Crește Comunitatea")}
                   </motion.div>
 
                   <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 mb-3">
-                    Invită un prieten
+                    {t("invite.inviteFriend", "Invită un prieten")}
                   </h1>
 
                   <p className="text-xs sm:text-sm text-zinc-600 font-semibold max-w-md mx-auto leading-relaxed">
-                    Invitația va fi trimisă personalizat din partea ta:{" "}
-                    <span className="inline-block px-3 py-1 bg-[#c8f044] text-black font-black rounded-xl text-xs shadow-sm">
-                      {senderName}
-                    </span>
+                    {t("invite.senderText", "Invitația va fi trimisă personalizat din partea ta: {senderName}").replace("{senderName}", String(senderName || ""))}
                   </p>
                 </div>
 
                 <form onSubmit={handleInvite} className="space-y-4 max-w-md mx-auto">
                   <div>
                     <label className="block text-xs font-extrabold uppercase tracking-wider text-zinc-700 mb-1.5 ml-1">
-                      Numele prietenului
+                      {t("invite.friendName", "Numele prietenului")}
                     </label>
                     <div className="relative flex items-center">
                       <User className="absolute left-4 w-4 h-4 text-zinc-400" />
                       <input
                         type="text"
-                        placeholder="Ex: Andrei Popescu"
+                        placeholder={t("invite.friendPlaceholder", "Ex: Andrei Popescu")}
                         value={friendName}
                         onChange={(e) => setFriendName(e.target.value)}
                         disabled={loading}
@@ -339,13 +338,13 @@ export default function InviteClientPage({
 
                   <div>
                     <label className="block text-xs font-extrabold uppercase tracking-wider text-zinc-700 mb-1.5 ml-1">
-                      Adresa de e-mail
+                      {t("invite.emailAddress", "Adresa de e-mail")}
                     </label>
                     <div className="relative flex items-center">
                       <Mail className="absolute left-4 w-4 h-4 text-zinc-400" />
                       <input
                         type="email"
-                        placeholder="andrei@exemplu.ro"
+                        placeholder={t("invite.emailPlaceholder", "andrei@exemplu.ro")}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         disabled={loading}
@@ -383,13 +382,13 @@ export default function InviteClientPage({
                   >
                     {loading ? (
                       <>
-                        <span>Se trimite invitația...</span>
+                        <span>{t("invite.sending", "Se trimite invitația...")}</span>
                         <Loader2 className="h-4 w-4 animate-spin" />
                       </>
                     ) : (
                       <>
                         <UserPlus className="h-4 w-4 stroke-[2.5]" />
-                        <span>Trimite Invitația Acum</span>
+                        <span>{t("invite.sendNow", "Trimite Invitația Acum")}</span>
                       </>
                     )}
                   </motion.button>

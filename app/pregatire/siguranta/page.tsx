@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import  Navbar  from "@/src/components/Navbar";
 import  Footer  from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 export default function SigurantaProtectiaMunciiPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<"impamantare" | "trasnet" | "inaltime" | "rf-primajutor">("impamantare");
 
   // State-uri pentru Calculator Distanță Siguranță LEA
@@ -51,7 +53,7 @@ export default function SigurantaProtectiaMunciiPage() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Înapoi la Centrul de Învățare
+            {t("pregatire.backToStudy", "Înapoi la Centrul de Învățare")}
           </Link>
         </div>
 
@@ -62,15 +64,15 @@ export default function SigurantaProtectiaMunciiPage() {
           <div className="relative z-10 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Programa Examen ANCOM • SSM & Protecție
+              {t("pregatire.moduleLabel", "Programa Examen ANCOM • SSM & Protecție")}
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Siguranță & Protecția Muncii în Radioamatorism
+              {t("pregatire.safetyTitle", "Siguranță & Protecția Muncii în Radioamatorism")}
             </h1>
 
             <p className="text-slate-600 text-base sm:text-lg max-w-3xl leading-relaxed">
-              Ghidul normativ complet privind protecția electrică, lucrul la înălțime, securitatea împotriva descărcărilor atmosferice și expunerea la câmpuri electromagnetice RF.
+              {t("pregatire.safetyDescription", "Ghidul normativ complet privind protecția electrică, lucrul la înălțime, securitatea împotriva descărcărilor atmosferice și expunerea la câmpuri electromagnetice RF.")}
             </p>
 
             {/* Cadrul Legislativ Compact */}

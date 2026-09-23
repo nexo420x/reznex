@@ -6,6 +6,7 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   Search,
   Plus,
@@ -71,6 +72,7 @@ function ImageWithFallback({ src, alt, className }: { src?: string | null; alt: 
 }
 
 export default function MemesPage() {
+  const t = useTranslations();
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
@@ -161,14 +163,14 @@ export default function MemesPage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-[1.15] max-w-3xl mx-auto">
-              Cele mai bune glume IT. <br />
+              {t("memes.title", "Cele mai bune glume IT.")} <br />
               <span className="inline-block bg-black text-white px-5 py-1.5 rounded-3xl mt-2 shadow-lg">
                 Toate într-un singur loc.
               </span>
             </h1>
 
             <p className="mt-5 max-w-xl mx-auto text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed px-2">
-              Platformă dedicată umorului din tehnologie. Explorează glume despre hardware, bug-uri, rețele și securitate cibernetică sau publică propriul tau meme.
+              {t("memes.description", "Platformă dedicată umorului din tehnologie. Explorează glume despre hardware, bug-uri, rețele și securitate cibernetică sau publică propriul tau meme.")}
             </p>
 
             <div className="mt-8 flex justify-center">
@@ -224,7 +226,7 @@ export default function MemesPage() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Caută un meme (ex: Portofoliu, AI, Scanner, Linux)..."
+                placeholder={t("memes.search", "Caută un meme (ex: Portofoliu, AI, Scanner, Linux)...")}
                 className="w-full rounded-full border border-zinc-200 bg-white py-3.5 pl-11 pr-5 text-xs sm:text-sm text-zinc-950 placeholder:text-zinc-400 shadow-xs outline-none transition-all focus:border-zinc-400 focus:ring-2 focus:ring-amber-300/40"
               />
             </div>

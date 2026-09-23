@@ -16,6 +16,7 @@ import CommandPalette from "@/components/CommandPalette";
 import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
 import { DynamicIslandProvider } from "@/context/DynamicIslandContext";
 import ReznexDynamicIsland from "@/components/ReznexDynamicIsland";
+import { LocaleProvider } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -57,6 +58,10 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "https://www.reznex.ro",
+    languages: {
+      ro: "https://www.reznex.ro",
+      "x-default": "https://www.reznex.ro",
+    },
   },
   openGraph: {
     title: "Reznex | Comunitatea Makerilor & Electroniștilor din România",
@@ -163,10 +168,11 @@ export default function RootLayout({
         />
       </head>
       <body className={inter.className}>
-        <AuthProvider>
-          <ToastProvider>
-            <FavoritesProvider>
-              <DynamicIslandProvider>
+        <LocaleProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <FavoritesProvider>
+                <DynamicIslandProvider>
                 {/* REZNEX DYNAMIC ISLAND WIDGET */}
                 <ReznexDynamicIsland />
 
@@ -198,10 +204,11 @@ export default function RootLayout({
 
                 {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
                 <RezAISelectionExplainer />
-              </DynamicIslandProvider>
-            </FavoritesProvider>
-          </ToastProvider>
-        </AuthProvider>
+                </DynamicIslandProvider>
+              </FavoritesProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </LocaleProvider>
 
         {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
         <GoogleAnalytics gaId="G-LJSVHQP016" />

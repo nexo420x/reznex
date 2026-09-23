@@ -10,12 +10,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority = 0.8,
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly"
   ) =>
-    routes.map((slug) => ({
-      url: `${baseUrl}/${basePath}/${slug}`,
-      lastModified: buildDate,
-      changeFrequency,
-      priority,
-    }));
+    routes.flatMap((slug) =>
+      [{
+        url: `${baseUrl}/${basePath}/${slug}`,
+        lastModified: buildDate,
+        changeFrequency,
+        priority,
+      }]
+    );
 
   const lectii = [
     "cablaje", "condensator", "dioda", "esp32", "i2c", "microcontroller",
@@ -69,39 +71,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const sitemapPregatire = createSitemapEntries(paginiPregatire, "pregatire", 0.8);
   const sitemapRadio = createSitemapEntries(paginiRadio, "radio", 0.8);
 
+  const localized = (path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly") =>
+    [{
+      url: `${baseUrl}${path}`,
+      lastModified: buildDate,
+      changeFrequency,
+      priority,
+    }]
+
   return [
-    { url: `${baseUrl}`, lastModified: buildDate, changeFrequency: "daily", priority: 1.0 },
+    ...localized("", 1.0, "daily"),
 
     // Hub-uri & Module Principale (Conținut actualizat frecvent)
-    { url: `${baseUrl}/learn`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/rfid`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/smarthome`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/cybersecurity`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/radio`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/antene`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/projects`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/articole`, lastModified: buildDate, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/api-key`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${baseUrl}/terminal`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.85 },
+    ...localized("/learn", 0.9, "daily"),
+    ...localized("/rfid", 0.9, "daily"),
+    ...localized("/smarthome", 0.9, "daily"),
+    ...localized("/cybersecurity", 0.9, "daily"),
+    ...localized("/radio", 0.9, "daily"),
+    ...localized("/antene", 0.9, "daily"),
+    ...localized("/projects", 0.9, "daily"),
+    ...localized("/articole", 0.9, "daily"),
+    ...localized("/api-key", 0.85),
+    ...localized("/terminal", 0.85),
 
     // Pagini comunitate & vault
-    { url: `${baseUrl}/portofoliu`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/resurse`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/memes`, lastModified: buildDate, changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/verify`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/vault`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
+    ...localized("/portofoliu", 0.8),
+    ...localized("/resurse", 0.8),
+    ...localized("/memes", 0.8, "daily"),
+    ...localized("/verify", 0.8, "monthly"),
+    ...localized("/vault", 0.8),
 
     // Utilitare & Referințe tehnice
-    { url: `${baseUrl}/dictionar`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/pinouts`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/compare`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/biblioteca`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.7 },
+    ...localized("/dictionar", 0.7),
+    ...localized("/pinouts", 0.7),
+    ...localized("/compare", 0.7),
+    ...localized("/biblioteca", 0.7),
 
     // Pagini administrative & suport
-    { url: `${baseUrl}/parteneri`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/despre`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/sugestii`, lastModified: buildDate, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified: buildDate, changeFrequency: "monthly", priority: 0.4 },
+    ...localized("/parteneri", 0.5, "monthly"),
+    ...localized("/despre", 0.5, "monthly"),
+    ...localized("/sugestii", 0.8),
+    ...localized("/contact", 0.4, "monthly"),
 
     // Rutere dinamice pe categorii
     ...sitemapLectii,

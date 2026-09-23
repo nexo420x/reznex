@@ -7,6 +7,7 @@ import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   Mail, 
   MessageSquare, 
@@ -24,17 +25,6 @@ const inter = Inter({
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-sans",
 });
-
-// ─── OPȚIUNI FIXE PENTRU SUBIECT ───────────────────────────────────────────
-
-const SUBJECT_OPTIONS = [
-  "Parteneriat",
-  "Ștergere cont",
-  "Probleme website Reznex",
-  "Întrebare",
-  "Proiect",
-  "Altul..."
-];
 
 // ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
 
@@ -131,7 +121,17 @@ function ScatteredGlassBadge({
 // ─── COMPONENTA PRINCIPALĂ ────────────────────────────────────────────────
 
 export default function ContactPage() {
-  const [selectedSubject, setSelectedSubject] = useState<string>("Parteneriat");
+  const t = useTranslations();
+  const subjectOptions = [
+    t("contact.subject.partnership", "Parteneriat"),
+    t("contact.subject.accountDeletion", "Ștergere cont"),
+    t("contact.subject.websiteIssues", "Probleme website Reznex"),
+    t("contact.subject.question", "Întrebare"),
+    t("contact.subject.project", "Proiect"),
+    t("contact.subject.other", "Altul...")
+  ];
+
+  const [selectedSubject, setSelectedSubject] = useState<string>(subjectOptions[0]);
   const [customSubject, setCustomSubject] = useState<string>("");
   const [formState, setFormState] = useState({
     name: "",
@@ -148,7 +148,7 @@ export default function ContactPage() {
     setIsSubmitting(true);
     setErrorMessage(null);
     
-    const finalSubject = selectedSubject === "Altul..." ? customSubject : selectedSubject;
+    const finalSubject = selectedSubject === t("contact.subject.other", "Altul...") ? customSubject : selectedSubject;
 
     try {
       const response = await fetch("/api/contact", {
@@ -168,7 +168,7 @@ export default function ContactPage() {
 
       setIsSuccess(true);
       setFormState({ name: "", email: "", message: "" });
-      setSelectedSubject("Parteneriat");
+      setSelectedSubject(subjectOptions[0]);
       setCustomSubject("");
     } catch (error: any) {
       setErrorMessage(error.message || "Nu s-a putut stabili conexiunea cu serverul.");
@@ -195,16 +195,16 @@ export default function ContactPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
               <MessageSquare className="h-4 w-4 text-zinc-900" />
               <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
-                suport &amp; colaborare
+                {t("contact.badge", "suport & colaborare")}
               </span>
             </div>
             
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950">
-              hai să discutăm.
+              {t("contact.title", "hai să discutăm.")}
             </h1>
             
             <p className="text-xs sm:text-base font-semibold text-zinc-600 leading-relaxed px-2">
-              ai o sugestie, o propunere sau vrei să raportezi ceva? lasă-ne un mesaj mai jos și îți vom răspunde în cel mai scurt timp.
+              {t("contact.subtitle", "ai o sugestie, o propunere sau vrei să raportezi ceva? lasă-ne un mesaj mai jos și îți vom răspunde în cel mai scurt timp.")}
             </p>
           </motion.section>
 
@@ -221,7 +221,7 @@ export default function ContactPage() {
               <div className="relative rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-6">
                 
                 <span className="text-xs font-black uppercase tracking-widest text-zinc-400 block">
-                  contact direct
+                  {t("contact.direct", "contact direct")}
                 </span>
 
                 <div className="flex items-center gap-4">
@@ -230,7 +230,7 @@ export default function ContactPage() {
                   </div>
                   <div className="flex-1">
                     <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                      Email principal
+                      {t("contact.emailPrimary", "Email principal")}
                     </p>
                     <a 
                       href="mailto:contact@reznex.ro" 
@@ -243,7 +243,7 @@ export default function ContactPage() {
 
                 <div className="pt-4 border-t border-zinc-100 flex items-center gap-2.5 text-xs font-bold text-zinc-500">
                   <Clock className="h-4 w-4 text-zinc-800 shrink-0" />
-                  <span>Timp de răspuns: <strong className="text-zinc-900 font-extrabold">24 - 48 ore</strong></span>
+                  <span>{t("contact.responseTime", "Timp de răspuns")}: <strong className="text-zinc-900 font-extrabold">{t("contact.responseTimeValue", "24 - 48 ore")}</strong></span>
                 </div>
 
               </div>
@@ -254,7 +254,7 @@ export default function ContactPage() {
                 className="inline-flex items-center gap-2 px-3 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors group"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                <span>Înapoi pe prima pagină</span>
+                <span>{t("contact.backHome", "Înapoi pe prima pagină")}</span>
               </Link>
             </motion.div>
 
@@ -283,16 +283,16 @@ export default function ContactPage() {
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#c8f044] text-black shadow-[0_10px_25px_rgba(200,240,68,0.4)]">
                         <CheckCircle2 className="h-7 w-7" />
                       </div>
-                      <h3 className="text-2xl font-black text-zinc-950">Mesaj trimis cu succes!</h3>
+                      <h3 className="text-2xl font-black text-zinc-950">{t("contact.successTitle", "Mesaj trimis cu succes!")}</h3>
                       <p className="text-xs sm:text-sm font-semibold text-zinc-600 max-w-sm mx-auto leading-relaxed">
-                        îți mulțumim pentru mesaj. l-am recepționat și vom reveni cu un răspuns în 24-48 de ore.
+                        {t("contact.successText", "îți mulțumim pentru mesaj. l-am recepționat și vom reveni cu un răspuns în 24-48 de ore.")}
                       </p>
                       <button
                         type="button"
                         onClick={() => setIsSuccess(false)}
                         className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-zinc-900 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
                       >
-                        Trimite un alt mesaj
+                        {t("contact.sendAnother", "Trimite un alt mesaj")}
                       </button>
                     </motion.div>
                   ) : (
@@ -321,7 +321,7 @@ export default function ContactPage() {
                         {/* Nume */}
                         <div className="space-y-2">
                           <label htmlFor="name" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
-                            Nume / Prenume
+                            {t("contact.name", "Nume / Prenume")}
                           </label>
                           <input
                             type="text"
@@ -329,7 +329,7 @@ export default function ContactPage() {
                             required
                             value={formState.name}
                             onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                            placeholder="Ex: Andrei Popa"
+                            placeholder={t("contact.placeholderName", "Ex: Andrei Popa")}
                             className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                           />
                         </div>
@@ -337,7 +337,7 @@ export default function ContactPage() {
                         {/* Email */}
                         <div className="space-y-2">
                           <label htmlFor="email" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
-                            Adresă de email
+                            {t("contact.email", "Adresă de email")}
                           </label>
                           <input
                             type="email"
@@ -345,7 +345,7 @@ export default function ContactPage() {
                             required
                             value={formState.email}
                             onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                            placeholder="nume@exemplu.com"
+                            placeholder={t("contact.placeholderEmail", "nume@exemplu.com")}
                             className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                           />
                         </div>
@@ -354,11 +354,11 @@ export default function ContactPage() {
                       {/* SELECTOR SUBIECT PREMIUM */}
                       <div className="space-y-3">
                         <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
-                          Alege subiectul mesajului
+                          {t("contact.formTitle", "Alege subiectul mesajului")}
                         </label>
                         
                         <div className="flex flex-wrap gap-2">
-                          {SUBJECT_OPTIONS.map((opt) => {
+                          {subjectOptions.map((opt) => {
                             const isSelected = selectedSubject === opt;
                             return (
                               <button
@@ -380,7 +380,7 @@ export default function ContactPage() {
 
                         {/* CÂMP DINAMIC PENTRU "ALTUL..." */}
                         <AnimatePresence>
-                          {selectedSubject === "Altul..." && (
+                          {selectedSubject === t("contact.subject.other", "Altul...") && (
                             <motion.div
                               initial={{ opacity: 0, height: 0, marginTop: 0 }}
                               animate={{ opacity: 1, height: "auto", marginTop: 12 }}
@@ -392,7 +392,7 @@ export default function ContactPage() {
                                 required
                                 value={customSubject}
                                 onChange={(e) => setCustomSubject(e.target.value)}
-                                placeholder="Scrie cu ce te putem ajuta..."
+                                placeholder={t("contact.placeholderCustom", "Scrie cu ce te putem ajuta...")}
                                 className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                               />
                             </motion.div>
@@ -403,7 +403,7 @@ export default function ContactPage() {
                       {/* MESAJ */}
                       <div className="space-y-2">
                         <label htmlFor="message" className="block text-[11px] font-black text-zinc-500 uppercase tracking-wider">
-                          Mesajul tău
+                          {t("contact.message", "Mesajul tău")}
                         </label>
                         <textarea
                           id="message"
@@ -411,7 +411,7 @@ export default function ContactPage() {
                           rows={5}
                           value={formState.message}
                           onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                          placeholder="Scrie detaliile mesajului tău aici..."
+                          placeholder={t("contact.placeholderMessage", "Scrie detaliile mesajului tău aici...")}
                           className="w-full resize-none rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3.5 text-xs font-bold text-zinc-900 placeholder-zinc-400 shadow-sm outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                         />
                       </div>
@@ -425,12 +425,12 @@ export default function ContactPage() {
                         >
                           {isSubmitting ? (
                             <>
-                              <span>Se trimite...</span>
+                              <span>{t("contact.sending", "Se trimite...")}</span>
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
                             </>
                           ) : (
                             <>
-                              <span>Trimite mesajul</span>
+                              <span>{t("contact.submit", "Trimite mesajul")}</span>
                               <Send className="h-3.5 w-3.5" />
                             </>
                           )}

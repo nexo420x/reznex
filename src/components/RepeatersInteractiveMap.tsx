@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import { useTranslations } from "@/context/LocaleContext";
 
 export interface RepeaterItem {
   id?: string;
@@ -34,11 +35,11 @@ interface RepeatersInteractiveMapProps {
 }
 
 const REGIONS: Record<string, string[]> = {
-  "Toate Regiunile": [],
-  "București & Muntenia": ["București", "Prahova", "Argeș", "Dâmbovița", "Buzău"],
-  "Transilvania & Banat": ["Brașov", "Cluj", "Sibiu", "Timiș", "Arad", "Bihor", "Maramureș"],
-  "Moldova": ["Iași", "Neamț", "Suceava", "Bacău", "Galați"],
-  "Dobrogea & Oltenia": ["Constanța", "Tulcea", "Dolj", "Gorj"],
+  all: [],
+  muntenia: ["București", "Prahova", "Argeș", "Dâmbovița", "Buzău"],
+  transylvania: ["Brașov", "Cluj", "Sibiu", "Timiș", "Arad", "Bihor", "Maramureș"],
+  moldova: ["Iași", "Neamț", "Suceava", "Bacău", "Galați"],
+  dobrogea: ["Constanța", "Tulcea", "Dolj", "Gorj"],
 };
 
 export default function RepeatersInteractiveMap({
@@ -48,8 +49,16 @@ export default function RepeatersInteractiveMap({
   selectedType,
   onSelectType,
 }: RepeatersInteractiveMapProps) {
-  const [selectedRegion, setSelectedRegion] = useState("Toate Regiunile");
+  const [selectedRegion, setSelectedRegion] = useState("all");
   const [activeRepeaterModal, setActiveRepeaterModal] = useState<RepeaterItem | null>(null);
+  const t = useTranslations();
+  const regionLabels: Record<string, string> = {
+    all: t("repeaters.allRegions", "Toate Regiunile"),
+    muntenia: t("repeaters.muntenia", "București & Muntenia"),
+    transylvania: t("repeaters.transylvania", "Transilvania & Banat"),
+    moldova: t("repeaters.moldova", "Moldova"),
+    dobrogea: t("repeaters.dobrogea", "Dobrogea & Oltenia"),
+  };
 
   // Extragere județe unice ordonate alfabetic
   const allCounties = Array.from(
@@ -58,7 +67,7 @@ export default function RepeatersInteractiveMap({
 
   // Filtrare județe în funcție de regiunea selectată
   const availableCounties =
-    selectedRegion === "Toate Regiunile"
+    selectedRegion === "all"
       ? allCounties
       : allCounties.filter((c) => REGIONS[selectedRegion]?.includes(c));
 
@@ -81,14 +90,14 @@ export default function RepeatersInteractiveMap({
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-[11px] font-black uppercase tracking-wider">
               <ShieldCheck className="h-3.5 w-3.5 text-purple-400" />
-              <span>Căutare Safe &amp; Protejată — Fără GPS sau Urmărire</span>
+              <span>{t("repeaters.safeSearch", "Căutare Safe & Protejată — Fără GPS sau Urmărire")}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
               <Signal className="h-6 w-6 text-[#c8f044]" />
               <span>Harta &amp; Registrul Interactiv al Repetoarelor</span>
             </h2>
             <p className="text-xs font-semibold text-zinc-400">
-              Selectează regiunea sau județul pentru a vedea repetoarele din zona ta și parametrii tehnici de emisie.
+              {t("repeaters.description", "Selectează regiunea sau județul pentru a vedea repetoarele din zona ta și parametrii tehnici de emisie.")}
             </p>
           </div>
 
@@ -108,7 +117,7 @@ export default function RepeatersInteractiveMap({
         {/* CONTROALE SELECȚIE REGIUNI (PILLS) */}
         <div className="relative z-10 space-y-3">
           <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-widest">
-            1. Selectează Regiunea Geografică
+            {t("repeaters.regionFilter", "1. Selectează Regiunea Geografică")}
           </label>
 
           <div className="flex flex-wrap gap-2">
@@ -119,7 +128,7 @@ export default function RepeatersInteractiveMap({
                   key={regionName}
                   onClick={() => {
                     setSelectedRegion(regionName);
-                    onSelectCounty("all"); // Resetăm județul la schimbarea regiunii
+                    onSelectCounty("all");
                   }}
                   className={`px-3.5 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer border ${
                     isSelected
@@ -127,7 +136,7 @@ export default function RepeatersInteractiveMap({
                       : "bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900"
                   }`}
                 >
-                  {regionName}
+                  {regionLabels[regionName]}
                 </button>
               );
             })}
@@ -138,14 +147,14 @@ export default function RepeatersInteractiveMap({
         <div className="relative z-10 space-y-3 pt-2 border-t border-zinc-800/80">
           <div className="flex items-center justify-between">
             <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-widest">
-              2. Filtrează după Județ ({availableCounties.length} Județe Înregistrate)
+              {t("repeaters.countyFilter", "2. Filtrează după Județ")} ({availableCounties.length} {t("repeaters.countiesRegistered", "Județe Înregistrate")})
             </label>
             {selectedCounty !== "all" && (
               <button
                 onClick={() => onSelectCounty("all")}
                 className="text-[11px] font-bold text-[#c8f044] hover:underline cursor-pointer"
               >
-                Resetează la Toate Județele
+                {t("repeaters.resetCounties", "Resetează la Toate Județele")}
               </button>
             )}
           </div>
@@ -159,7 +168,7 @@ export default function RepeatersInteractiveMap({
                   : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
               }`}
             >
-              Toate Județele
+              {t("repeaters.allCounties", "Toate Județele")}
             </button>
 
             {availableCounties.map((county) => {
@@ -188,7 +197,7 @@ export default function RepeatersInteractiveMap({
         </div>
       </div>
 
-      {/* MODAL PROGRAMARE RAPIDĂ STAȚIE (Dacă utilizatorul apasă pe un repetor) */}
+      {/* MODAL PROGRAMARE RAPIDĂ STAȚIE */}
       {activeRepeaterModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-white border border-zinc-200 p-6 space-y-5 shadow-2xl animate-in fade-in">
@@ -203,37 +212,37 @@ export default function RepeatersInteractiveMap({
                 onClick={() => setActiveRepeaterModal(null)}
                 className="p-1.5 rounded-xl text-zinc-400 hover:bg-zinc-100 text-xs font-bold"
               >
-                Închide
+                {t("common.close", "Închide")}
               </button>
             </div>
 
             <div className="space-y-3 text-xs font-semibold text-zinc-700">
               <p className="text-zinc-500">
-                Setările exacte de introdus în meniul stației tale (Baofeng, Quansheng, Yaesu, Icom, Anytone):
+                {t("repeaters.programmingDescription", "Setările exacte de introdus în meniul stației tale (Baofeng, Quansheng, Yaesu, Icom, Anytone):")}
               </p>
 
               <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-2 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Frecvență RX (Recepție):</span>
+                  <span className="text-zinc-500">{t("repeaters.rxFrequency", "Frecvență RX (Recepție)") }:</span>
                   <strong className="text-purple-700">{activeRepeaterModal.freq_rx} MHz</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Frecvență TX (Emisie):</span>
+                  <span className="text-zinc-500">{t("repeaters.txFrequency", "Frecvență TX (Emisie)") }:</span>
                   <strong className="text-zinc-900">{activeRepeaterModal.freq_tx || activeRepeaterModal.freq_rx} MHz</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Subton CTCSS (T-CTCS):</span>
-                  <strong className="text-emerald-600">{activeRepeaterModal.ctcss || "Fără subton"}</strong>
+                  <span className="text-zinc-500">{t("repeaters.ctcss", "Subton CTCSS (T-CTCS)") }:</span>
+                  <strong className="text-emerald-600">{activeRepeaterModal.ctcss || t("repeaters.noTone", "Fără subton")}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Rețea / Mod:</span>
+                  <span className="text-zinc-500">{t("repeaters.networkMode", "Rețea / Mod")}:</span>
                   <strong className="text-purple-900">{activeRepeaterModal.type}</strong>
                 </div>
               </div>
 
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] space-y-1">
-                <strong>Notă de Siguranță ANCOM:</strong>
-                <p>Asigură-te că deții o autorizație de stație radioamator validă înainte de a emite pe acest repetor.</p>
+                <strong>{t("repeaters.ancomNote", "Notă de Siguranță ANCOM")}:</strong>
+                <p>{t("repeaters.authorizationWarning", "Asigură-te că deții o autorizație de stație radioamator validă înainte de a emite pe acest repetor.")}</p>
               </div>
             </div>
 
@@ -241,7 +250,7 @@ export default function RepeatersInteractiveMap({
               onClick={() => setActiveRepeaterModal(null)}
               className="w-full py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition"
             >
-              Gata / Am Înțeles
+              {t("common.done", "Gata / Am Înțeles")}
             </button>
           </div>
         </div>
@@ -249,4 +258,3 @@ export default function RepeatersInteractiveMap({
     </div>
   );
 }
-

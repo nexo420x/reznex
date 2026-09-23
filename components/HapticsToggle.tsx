@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { isHapticsEnabled, toggleHaptics } from "@/lib/audio-haptics";
+import { useTranslations } from "@/context/LocaleContext";
 
 interface HapticsToggleProps {
   variant?: "icon" | "compact" | "full";
@@ -15,6 +16,7 @@ export default function HapticsToggle({
 }: HapticsToggleProps) {
   const [enabled, setEnabled] = useState<boolean>(true);
   const [mounted, setMounted] = useState<boolean>(false);
+  const t = useTranslations();
 
   useEffect(() => {
     setMounted(true);
@@ -41,8 +43,8 @@ export default function HapticsToggle({
   };
 
   const titleText = enabled
-    ? "Sunete & Vibrații UI Active (Apasă pentru dezactivare)"
-    : "Sunete & Vibrații UI Dezactivate (Apasă pentru activare)";
+    ? t("haptics.activeTitle", "Sunete & Vibrații UI Active (Apasă pentru dezactivare)")
+    : t("haptics.inactiveTitle", "Sunete & Vibrații UI Dezactivate (Apasă pentru activare)");
 
   if (variant === "icon") {
     return (
@@ -82,12 +84,12 @@ export default function HapticsToggle({
         {enabled ? (
           <>
             <Volume2 size={14} className="stroke-[2.3] text-amber-600 shrink-0" />
-            <span>Sunete UI: Pornit</span>
+            <span>{t("haptics.on", "Sunete UI: Pornit")}</span>
           </>
         ) : (
           <>
             <VolumeX size={14} className="stroke-[2] text-zinc-400 shrink-0" />
-            <span>Sunete UI: Oprit</span>
+            <span>{t("haptics.off", "Sunete UI: Oprit")}</span>
           </>
         )}
       </button>
@@ -109,12 +111,12 @@ export default function HapticsToggle({
       {enabled ? (
         <>
           <Volume2 size={13} className="text-amber-600 stroke-[2.5]" />
-          <span>Sunete & Haptics ON</span>
+          <span>{t("haptics.onFull", "Sunete & Haptics ON")}</span>
         </>
       ) : (
         <>
           <VolumeX size={13} className="text-zinc-400 stroke-[2]" />
-          <span>Sunete & Haptics OFF</span>
+          <span>{t("haptics.offFull", "Sunete & Haptics OFF")}</span>
         </>
       )}
     </button>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   ArrowLeft, 
   Radio, 
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 export default function QCodeAndTrafficPage() {
+  const t = useTranslations();
   const [activeTab, setActiveTab] = useState<"qcode" | "phonetic" | "abbreviations" | "rst" | "procedures">("qcode");
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -100,7 +102,7 @@ export default function QCodeAndTrafficPage() {
             href="/radio/licenta-ancom" 
             className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition"
           >
-            <ArrowLeft size={14} /> Înapoi la Modulele de Studiu
+            <ArrowLeft size={14} /> {t("pregatire.backToStudy", "Înapoi la Modulele de Studiu")}
           </Link>
         </div>
 
@@ -109,13 +111,13 @@ export default function QCodeAndTrafficPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                Modul Practic • ITU / IARU
+                {t("pregatire.practical", "Modul Practic • ITU / IARU")}
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Codul Q & Proceduri de Trafic Radio
+                {t("pregatire.qcodeTitle", "Codul Q & Proceduri de Trafic Radio")}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-                Ghid complet pentru comunicarea radio: codul Q, alfabetul fonetic internațional, raportul RST și normele de conduită pe bandă.
+                {t("pregatire.qcodeDescription", "Ghid complet pentru comunicarea radio: codul Q, alfabetul fonetic internațional, raportul RST și normele de conduită pe bandă.")}
               </p>
             </div>
             <div className="shrink-0">
@@ -123,7 +125,7 @@ export default function QCodeAndTrafficPage() {
                 href="/pregatire/simulare"
                 className="w-full sm:w-auto bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
               >
-                <Radio size={16} /> Exersează Grile Trafic
+                  <Radio size={16} /> {t("pregatire.practiceTraffic", "Exersează Grile Trafic")}
               </Link>
             </div>
           </div>
@@ -132,11 +134,11 @@ export default function QCodeAndTrafficPage() {
         {/* NAVIGARE SUB-SECTIUNI */}
         <nav className="flex overflow-x-auto p-1 bg-slate-200/70 rounded-2xl text-xs font-bold gap-1 no-scrollbar">
           {[
-            { id: "qcode", label: "Codul Q", icon: Radio },
-            { id: "phonetic", label: "Alfabet Fonetic", icon: Volume2 },
-            { id: "abbreviations", label: "Abrevieri", icon: BookOpen },
-            { id: "rst", label: "Sistemul RST", icon: Zap },
-            { id: "procedures", label: "Proceduri & Pericol", icon: ShieldAlert },
+            { id: "qcode", label: t("pregatire.qcodeTab", "Codul Q"), icon: Radio },
+            { id: "phonetic", label: t("pregatire.phoneticTab", "Alfabet Fonetic"), icon: Volume2 },
+            { id: "abbreviations", label: t("pregatire.abbreviationsTab", "Abrevieri"), icon: BookOpen },
+            { id: "rst", label: t("pregatire.rstTab", "Sistemul RST"), icon: Zap },
+            { id: "procedures", label: t("pregatire.proceduresTab", "Proceduri & Pericol"), icon: ShieldAlert },
           ].map((tab) => {
             const Icon = tab.icon;
             return (

@@ -16,6 +16,7 @@ import {
   KeyRound,
   Sparkles,
 } from "lucide-react";
+import { useTranslations } from "@/context/LocaleContext";
 import { createClient } from "@/lib/supabase";
 
 const inter = Inter({
@@ -119,6 +120,7 @@ function ScatteredGlassBadge({
 // ─── PAGINA RESET PASSWORD ────────────────────────────────────────────────
 
 export default function ResetPasswordPage() {
+  const t = useTranslations();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -157,7 +159,7 @@ export default function ResetPasswordPage() {
         } else {
           const timer = setTimeout(() => {
             if (mounted && !ready) {
-              setError("Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou din pagina de autentificare.");
+            setError(t("auth.resetExpired", "Sesiune lipsă sau link expirat. Te rugăm să soliciți un link nou din pagina de autentificare."));
               setChecking(false);
             }
           }, 1500);
@@ -188,17 +190,17 @@ export default function ResetPasswordPage() {
     setMessage("");
 
     if (!password || !confirm) {
-      setError("Te rugăm să completezi ambele câmpuri.");
+      setError(t("auth.errorRequiredBoth", "Te rugăm să completezi ambele câmpuri."));
       return;
     }
 
     if (password !== confirm) {
-      setError("Parolele nu coincid.");
+      setError(t("auth.errorMismatch", "Parolele nu coincid."));
       return;
     }
 
     if (password.length < 6) {
-      setError("Parola trebuie să aibă cel puțin 6 caractere.");
+      setError(t("auth.errorShort", "Parola trebuie să aibă cel puțin 6 caractere."));
       return;
     }
 
@@ -215,7 +217,7 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(false);
-    setMessage("Parola a fost schimbată cu succes! Acum te poți autentifica.");
+    setMessage(t("auth.resetSuccess", "Parola a fost schimbată cu succes! Acum te poți autentifica."));
     setPassword("");
     setConfirm("");
 
@@ -231,7 +233,7 @@ export default function ResetPasswordPage() {
       <main className="relative z-10 w-full max-w-[440px]">
         <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="relative">
           <ScatteredGlassBadge variant="lime" className="-top-5 -right-3" rotateDeg={5} delay={0.1}>
-            <Sparkles size={14} /> Securitate
+            <Sparkles size={14} /> {t("auth.resetBadge", "Securitate")}
           </ScatteredGlassBadge>
 
           <div className="rounded-3xl p-6 sm:p-10 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-6">
@@ -251,16 +253,16 @@ export default function ResetPasswordPage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-200 bg-white/80 shadow-xs">
                 <KeyRound className="h-3.5 w-3.5 text-zinc-900" />
                 <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                  recuperare cont
+                  {t("forgot.badge", "recuperare cont")}
                 </span>
               </div>
 
               <h1 className="text-2xl font-black tracking-tight text-zinc-950">
-                Setează noua parolă
+                {t("auth.resetTitle", "Setează noua parolă")}
               </h1>
 
               <p className="text-xs font-semibold text-zinc-500 leading-relaxed max-w-[310px]">
-                Alege o parolă sigură pe care să o folosești pentru accesarea contului tău Reznex.
+                {t("auth.resetSubtitle", "Alege o parolă sigură pe care să o folosești pentru accesarea contului tău Reznex.")}
               </p>
             </div>
 
@@ -268,7 +270,7 @@ export default function ResetPasswordPage() {
             {checking && (
               <div className="flex flex-col items-center justify-center py-8 gap-3 text-xs font-bold text-zinc-500 rounded-2xl border border-zinc-200/80 bg-white/60">
                 <Loader2 className="h-5 w-5 animate-spin text-zinc-900" />
-                <span>Se autorizează sesiunea de resetare...</span>
+                <span>{t("auth.resetChecking", "Se autorizează sesiunea de resetare...")}</span>
               </div>
             )}
 
@@ -277,7 +279,7 @@ export default function ResetPasswordPage() {
               <form onSubmit={handleUpdate} className="space-y-4">
                 <div>
                   <label htmlFor="password" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                    Noua parolă
+                    {t("auth.resetPassword", "Noua parolă")}
                   </label>
                   <div className="relative flex items-center">
                     <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -302,7 +304,7 @@ export default function ResetPasswordPage() {
 
                 <div>
                   <label htmlFor="confirm" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                    Confirmă noua parolă
+                    {t("auth.resetConfirm", "Confirmă noua parolă")}
                   </label>
                   <div className="relative flex items-center">
                     <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
@@ -346,12 +348,12 @@ export default function ResetPasswordPage() {
                 >
                   {loading ? (
                     <>
-                      <span>Se salvează...</span>
+                      <span>{t("auth.resetSaving", "Se salvează...")}</span>
                       <Loader2 className="h-4 w-4 animate-spin text-black" />
                     </>
                   ) : (
                     <>
-                      <span>Schimbă parola</span>
+                      <span>{t("auth.resetSubmit", "Schimbă parola")}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </>
                   )}
@@ -375,7 +377,7 @@ export default function ResetPasswordPage() {
                 href="/login"
                 className="text-xs font-extrabold text-zinc-950 hover:text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors cursor-pointer"
               >
-                Mergi la Autentificare
+                {t("auth.resetBackToLogin", "Mergi la Autentificare")}
               </a>
             </div>
           </div>

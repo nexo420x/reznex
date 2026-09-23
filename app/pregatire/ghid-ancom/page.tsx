@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   FileText,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 export default function GhidAncomPage() {
+  const t = useTranslations();
   return (
     <div className="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
       <Navbar />
@@ -33,7 +35,7 @@ export default function GhidAncomPage() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Înapoi la Centrul de Pregătire
+            {t("pregatire.backToStudy", "Înapoi la Centrul de Pregătire")}
           </Link>
         </div>
 
@@ -41,13 +43,13 @@ export default function GhidAncomPage() {
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
             <FileText className="w-3.5 h-3.5" />
-            Ghid Oficial de Înscriere
+            {t("pregatire.officialGuide", "Ghid Oficial de Înscriere")}
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Cum te înscrii la Examenul ANCOM?
+            {t("pregatire.legislationTitle", "Cum te înscrii la Examenul ANCOM?")}
           </h1>
           <p className="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
-            Obținerea certificatului de operator radioamator se face în urma susținerii examenului organizat de Autoritatea Națională pentru Administrare și Reglementare în Comunicații (ANCOM). Urmează pașii de mai jos pentru a-ți pregăti dosarul de înscriere fără griji.
+            {t("pregatire.legislationDescription", "Obținerea certificatului de operator radioamator se face în urma susținerii examenului organizat de Autoritatea Națională pentru Administrare și Reglementare în Comunicații (ANCOM). Urmează pașii de mai jos pentru a-ți pregăti dosarul de înscriere fără griji.")}
           </p>
         </div>
 

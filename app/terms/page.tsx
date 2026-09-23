@@ -13,6 +13,7 @@ import React from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import { useTranslations } from "@/context/LocaleContext";
 import { 
   Shield, 
   Scale, 
@@ -61,7 +62,8 @@ function StrategicAntennaShieldIcon({ className = "h-4 w-4" }: { className?: str
 }
 
 export default function TermsPage() {
-  const dataActualizare = "14 septembrie 2026";
+  const t = useTranslations();
+  const dataActualizare = t("terms.updatedValue", "14 septembrie 2026");
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -76,15 +78,15 @@ export default function TermsPage() {
             </div>
             
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Termeni și Condiții Contractuale
+              {t("terms.title", "Termeni și Condiții Contractuale")}
             </h1>
             
             <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-              Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare, descărcarea portofoliului PDF sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.
+              {t("terms.subtitle", "Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare, descărcarea portofoliului PDF sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.")}
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              Ultima actualizare: {dataActualizare}
+              {t("terms.updated", "Ultima actualizare")}: {dataActualizare}
             </p>
           </div>
         </section>
@@ -96,10 +98,10 @@ export default function TermsPage() {
           <div className="p-5 rounded-xl border border-red-100 bg-red-50/30 text-red-950 text-xs leading-relaxed space-y-2">
             <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
-              <span>Avertisment privind caracterul obligatoriu:</span>
+              <span>{t("terms.warning", "Avertisment privind caracterul obligatoriu:")}</span>
             </p>
             <p>
-              Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.
+              {t("terms.warningText", "Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.")}
             </p>
           </div>
 
@@ -107,7 +109,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Shield className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale</span>
+              <span>{t("terms.section1", "1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale")}</span>
             </h2>
             <p>
               Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>contact@reznex.ro</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.

@@ -10,6 +10,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "@/context/LocaleContext";
 import {
   Search,
   Sparkles,
@@ -874,6 +875,7 @@ function FeatureCard({
 // ─── Pagina Principală Biblioteca ──────────────────────────────────────────
 
 export default function BibliotecaPage() {
+  const t = useTranslations();
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
@@ -966,11 +968,11 @@ export default function BibliotecaPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-[1.15]">
-            Biblioteca de Funcții &amp; Resurse Reznex
+            {t("biblioteca.title", "Biblioteca de Funcții & Resurse Reznex")}
           </h1>
 
           <p className="text-sm sm:text-base font-medium text-zinc-600 max-w-2xl mx-auto leading-relaxed">
-            Descoperă tot ce poți face pe Reznex: publicare de proiecte hardware, secțiunea de antene RF, newsletter-ul tehnic, cursuri de securitate, generatorul de portofoliu și multe altele.
+            {t("biblioteca.description", "Descoperă tot ce poți face pe Reznex: publicare de proiecte hardware, secțiunea de antene RF, newsletter-ul tehnic, cursuri de securitate, generatorul de portofoliu și multe altele.")}
           </p>
 
           {/* Bara de Căutare Rapidă */}
@@ -981,7 +983,7 @@ export default function BibliotecaPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Caută o funcție (ex: Antene, Newsletter, Passkey, Portofoliu)..."
+                placeholder={t("biblioteca.search", "Caută o funcție (ex: Antene, Newsletter, Passkey, Portofoliu)...")}
                 className="w-full bg-white/90 backdrop-blur-xl border border-zinc-200/90 rounded-2xl py-4 pl-12 pr-10 text-xs sm:text-sm font-bold text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] shadow-lg transition-all"
               />
               {searchQuery && (

@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
+import { useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
 import {
@@ -306,6 +307,7 @@ const LECTIE_STYLE: Record<
 };
 
 export default function LearnIndex() {
+  const t = useTranslations();
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -379,7 +381,7 @@ export default function LearnIndex() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#a3cc20]"></span>
                 </div>
                 <BookOpen size={14} className="text-zinc-900" />
-                Ghiduri &amp; Tutoriale Interactive
+                {t("learn.badge", "Ghiduri & Tutoriale Interactive")}
               </motion.div>
 
               {/* TITLU PRINCIPAL CENTRAT */}
@@ -389,9 +391,9 @@ export default function LearnIndex() {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-900 leading-[1.15]"
               >
-                Înțelege electronica <br />
+                {t("learn.title", "Înțelege electronica")} <br />
                 <span className="bg-gradient-to-r from-zinc-900 via-amber-800 to-amber-600 bg-clip-text text-transparent">
-                  din spatele proiectelor tale.
+                  {t("learn.titleAccent", "din spatele proiectelor tale.")}
                 </span>
               </motion.h1>
 
@@ -402,8 +404,7 @@ export default function LearnIndex() {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="text-zinc-600 text-sm sm:text-lg font-medium leading-relaxed max-w-2xl"
               >
-                Explicații clare, pas cu pas, concepute special pentru makeri. Fără
-                teorie inutilă – doar fundamente solide, schematice simple și exemple practice.
+                {t("learn.description", "Explicații clare, pas cu pas, concepute special pentru makeri. Fără teorie inutilă – doar fundamente solide, schematice simple și exemple practice.")}
               </motion.p>
 
               {/* STATS / FEATURE STRIP CENTRAT */}
@@ -415,15 +416,15 @@ export default function LearnIndex() {
               >
                 <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 border border-white/90 backdrop-blur-md shadow-sm">
                   <Sparkles size={14} className="text-amber-600" />
-                  <span>12+ Ghiduri Practice</span>
+                  <span>{t("learn.guides", "12+ Ghiduri Practice")}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 border border-white/90 backdrop-blur-md shadow-sm">
                   <CheckCircle2 size={14} className="text-emerald-600" />
-                  <span>Concepte Esențiale</span>
+                  <span>{t("learn.concepts", "Concepte Esențiale")}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#c8f044] border border-[#e1f88a] text-zinc-950 font-bold shadow-sm">
                   <Zap size={14} className="text-zinc-950" />
-                  <span>Zero Copiat Orbeste</span>
+                  <span>{t("learn.noCopy", "Zero Copiat Orbeste")}</span>
                 </div>
               </motion.div>
             </div>
