@@ -454,6 +454,17 @@ export default function ProjectPage() {
   const [showCopied, setShowCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("reznex:image-viewer", { detail: { open: lightboxOpen } })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("reznex:image-viewer", { detail: { open: false } })
+      );
+    };
+  }, [lightboxOpen]);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [embedModalOpen, setEmbedModalOpen] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -733,6 +744,7 @@ export default function ProjectPage() {
                       materials: materials,
                       tools: tools,
                       imageUrl: allImages[0],
+                      imageUrls: allImages.slice(0, 4),
                       createdAt: project.created_at,
                     }}
                   />

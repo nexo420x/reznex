@@ -112,6 +112,18 @@ export default function RezAIWidget() {
   const [user, setUser] = useState<any>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
+
+  useEffect(() => {
+    const handleImageViewerChange = (event: Event) => {
+      setIsImageViewerOpen(
+        (event as CustomEvent<{ open?: boolean }>).detail?.open === true
+      );
+    };
+
+    window.addEventListener("reznex:image-viewer", handleImageViewerChange);
+    return () => window.removeEventListener("reznex:image-viewer", handleImageViewerChange);
+  }, []);
 
   // Referințe
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -331,6 +343,8 @@ export default function RezAIWidget() {
   };
 
   const currentThinking = thinkingSteps[thinkingStepIndex];
+
+  if (isImageViewerOpen) return null;
 
   return (
     <div className="font-sans">

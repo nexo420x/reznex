@@ -60,6 +60,17 @@ export default function AntennaDetailPage({ params }: PageProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("reznex:image-viewer", { detail: { open: lightboxOpen } })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("reznex:image-viewer", { detail: { open: false } })
+      );
+    };
+  }, [lightboxOpen]);
   const [likesCount, setLikesCount] = useState<number>(0);
   const [hasLiked, setHasLiked] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
@@ -1272,6 +1283,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     band: antenna.band,
                     location: antenna.location,
                     imageUrl: selectedImage || antenna.images[0],
+                    imageUrls: antenna.images.slice(0, 4),
                     createdAt: antenna.created_at,
                   }}
                 />

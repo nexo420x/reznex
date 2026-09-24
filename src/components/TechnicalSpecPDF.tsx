@@ -10,20 +10,12 @@ import {
   Image,
   Font,
 } from "@react-pdf/renderer";
-import { useTranslations } from "@/context/LocaleContext";
 
-// Înregistrăm fontul Roboto cu suport Latin Extended (diacritice românești کامل: ă, â, î, ș, ț, Ș, Ț)
 Font.register({
-  family: "Roboto",
+  family: "ReznexSans",
   fonts: [
-    {
-      src: "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Regular.ttf",
-      fontWeight: "normal",
-    },
-    {
-      src: "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Medium.ttf",
-      fontWeight: "bold",
-    },
+    { src: "/fonts/segoeui.ttf", fontWeight: 400 },
+    { src: "/fonts/segoeuib.ttf", fontWeight: 700 },
   ],
 });
 
@@ -46,6 +38,7 @@ export interface SpecItemData {
   tools?: string[];
   components?: string[];
   imageUrl?: string;
+  imageUrls?: string[];
   createdAt?: string;
 }
 
@@ -55,29 +48,33 @@ interface TechnicalSpecPDFProps {
   securityHash?: string;
 }
 
+function cleanPdfTitle(value: string) {
+  return value.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+}
+
 const styles = StyleSheet.create({
   page: {
-    padding: 32,
-    fontSize: 9,
-    fontFamily: "Roboto",
+    padding: 36,
+    fontSize: 9.5,
+    fontFamily: "ReznexSans",
     backgroundColor: "#FFFFFF",
     color: "#0F172A",
   },
   headerContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: "column",
     alignItems: "center",
     borderBottomWidth: 2,
     borderBottomColor: "#E2E8F0",
     borderBottomStyle: "solid",
-    paddingBottom: 14,
+    paddingBottom: 16,
     marginBottom: 16,
   },
   brandBox: {
     flexDirection: "column",
+    alignItems: "center",
   },
   logoText: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "bold",
     color: "#0F172A",
     letterSpacing: -0.5,
@@ -86,7 +83,7 @@ const styles = StyleSheet.create({
     color: "#D97706",
   },
   subtitleText: {
-    fontSize: 8,
+    fontSize: 8.5,
     color: "#64748B",
     marginTop: 2,
     textTransform: "uppercase",
@@ -99,10 +96,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    alignItems: "flex-end",
+    alignItems: "center",
+    marginTop: 10,
   },
   docTypeTitle: {
-    fontSize: 8,
+    fontSize: 8.5,
     fontWeight: "bold",
     color: "#78350F",
     textTransform: "uppercase",
@@ -137,12 +135,15 @@ const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    marginTop: 2,
   },
   metaItem: {
-    fontSize: 8,
+    fontSize: 8.5,
     color: "#475569",
+    marginRight: 12,
+    marginBottom: 3,
   },
   metaBold: {
     fontWeight: "bold",
@@ -151,14 +152,13 @@ const styles = StyleSheet.create({
 
   // Layout Columns
   bodyGrid: {
-    flexDirection: "row",
-    gap: 16,
+    flexDirection: "column",
   },
   colLeft: {
-    flex: 1.4,
+    width: "100%",
   },
   colRight: {
-    flex: 1,
+    width: "100%",
   },
 
   // Section Box
@@ -191,17 +191,17 @@ const styles = StyleSheet.create({
     minHeight: 18,
   },
   tableLabel: {
-    width: "38%",
-    fontSize: 7.5,
+    width: "42%",
+    fontSize: 8.5,
     color: "#64748B",
     paddingRight: 4,
   },
   tableValue: {
-    width: "62%",
-    fontSize: 7.5,
+    width: "58%",
+    fontSize: 8.5,
     fontWeight: "bold",
     color: "#0F172A",
-    textAlign: "right",
+    textAlign: "left",
     lineHeight: 1.3,
   },
 
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   // Cover Image
   imageContainer: {
     width: "100%",
-    height: 160,
+    height: 178,
     borderRadius: 8,
     marginBottom: 14,
     overflow: "hidden",
@@ -226,6 +226,19 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     objectFit: "cover",
+  },
+  galleryRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 14,
+  },
+  galleryImage: {
+    width: "24%",
+    height: 82,
+    objectFit: "cover",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
   },
 
   // Chips
@@ -300,7 +313,9 @@ export default function TechnicalSpecPDF({
   qrCodeUrl,
   securityHash = "RZX-SPEC-8821",
 }: TechnicalSpecPDFProps) {
-  const t = useTranslations();
+  // PDF documents are rendered by react-pdf outside the application's React
+  // tree, so they must not read providers or browser-only context.
+  const t = (_key: string, fallback: string) => fallback;
   const formattedDate = item.createdAt
     ? new Date(item.createdAt).toLocaleDateString("ro-RO", {
         day: "numeric",
@@ -312,6 +327,7 @@ export default function TechnicalSpecPDF({
   const itemSlug = item.slug || item.id || "";
   const pagePath = item.type === "antenna" ? `antene/${itemSlug}` : `projects/${itemSlug}`;
   const fullPageUrl = `https://reznex.ro/${pagePath}`;
+  const images = (item.imageUrls?.length ? item.imageUrls : item.imageUrl ? [item.imageUrl] : []).slice(0, 4);
 
   return (
     <Document>
@@ -342,7 +358,7 @@ export default function TechnicalSpecPDF({
               ? `${t("pdf.antennaRf", "Antenă & Stație RF")} — ${item.antennaType || t("pdf.radioSystem", "Sistem Radio")}`
               : `${t("pdf.hardwareProject", "Proiect Hardware")} — ${item.category || t("pdf.general", "General")}`}
           </Text>
-          <Text style={styles.itemTitle}>{item.title}</Text>
+          <Text style={styles.itemTitle}>{cleanPdfTitle(item.title)}</Text>
           <View style={styles.metaRow}>
             <Text style={styles.metaItem}>
               {t("pdf.author", "Autor")}: <Text style={styles.metaBold}>{item.authorName || t("pdf.member", "Membru Reznex")}</Text>
@@ -362,9 +378,16 @@ export default function TechnicalSpecPDF({
         <View style={styles.bodyGrid}>
           {/* COLOANA STÂNGA: DESCRIERE & POZĂ */}
           <View style={styles.colLeft}>
-            {item.imageUrl && (
+            {images.length > 0 && (
               <View style={styles.imageContainer}>
-                <Image src={item.imageUrl} style={styles.coverImage} />
+                <Image src={images[0]} style={styles.coverImage} />
+              </View>
+            )}
+            {images.length > 1 && (
+              <View style={styles.galleryRow}>
+                {images.slice(1, 4).map((image, index) => (
+                  <Image key={`${image}-${index}`} src={image} style={styles.galleryImage} />
+                ))}
               </View>
             )}
 

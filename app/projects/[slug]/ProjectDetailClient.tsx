@@ -107,6 +107,17 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("reznex:image-viewer", { detail: { open: lightboxOpen } })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("reznex:image-viewer", { detail: { open: false } })
+      );
+    };
+  }, [lightboxOpen]);
+
+  useEffect(() => {
     let active = true;
 
     async function fetchProject() {

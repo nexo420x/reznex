@@ -48,6 +48,12 @@ export default function GoogleOneTap() {
 
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
     if (!clientId) return;
+    // Google One Tap's FedCM request is rejected by several local browser
+    // profiles and only creates a development-console error. Explicit login
+    // buttons remain available during local development.
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return;
+    }
 
     const timer = setTimeout(() => {
       const initializeOneTap = async () => {
