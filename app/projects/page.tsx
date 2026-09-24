@@ -93,6 +93,66 @@ type FormErrors = {
 const IMAGES_BUCKET = "project-images";
 const MAX_IMAGE_SIZE_MB = 8;
 const MAX_FILE_SIZE_MB = 150;
+const MAX_UPLOAD_IMAGE_DIMENSION = 2400;
+const MAX_UPLOAD_IMAGE_QUALITY = 0.82;
+
+async function optimizeProjectImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(
+      1,
+      MAX_UPLOAD_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      return file;
+    }
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", MAX_UPLOAD_IMAGE_QUALITY)
+    );
+    if (!blob) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, {
+      type: "image/jpeg",
+      lastModified: Date.now(),
+    });
+  } catch {
+    return file;
+  }
+}
+
+async function uploadProjectFile(
+  file: File,
+  path: string,
+  options: { contentType?: string; cacheControl?: string }
+) {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const result = await supabase.storage.from(IMAGES_BUCKET).upload(path, file, {
+        contentType: options.contentType || file.type || "application/octet-stream",
+        cacheControl: options.cacheControl || "3600",
+        upsert: false,
+      });
+      if (!result.error) return result;
+      lastError = result.error;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+  }
+  return { data: null, error: lastError };
+}
 
 function ImageWithFallback({
   src,
@@ -1080,25 +1140,25 @@ function NewProjectForm({
       setErrors((prev) => ({ ...prev, submit: "Se încarcă imaginile..." }));
       const uploadedUrls: string[] = [];
       for (const img of images) {
-        const extension = img.file.name.split(".").pop() || "jpg";
+        const optimizedFile = await optimizeProjectImage(img.file);
+        const extension = optimizedFile.name.split(".").pop() || "jpg";
         const path = `${user.id}/gallery-${Date.now()}-${Math.random()
           .toString(36)
           .slice(2)}.${extension}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from(IMAGES_BUCKET)
-          .upload(path, img.file, {
-            contentType: img.file.type || "image/jpeg",
-            cacheControl: "3600",
-            upsert: false,
-          });
+        const { error: uploadError } = await uploadProjectFile(optimizedFile, path, {
+          contentType: optimizedFile.type,
+        });
 
         if (uploadError) {
           const isMissingBucket = /bucket not found/i.test(uploadError.message);
+          const isNetworkError = /failed to fetch|network|timeout/i.test(uploadError.message);
           setErrors((prev) => ({
             ...prev,
             submit: isMissingBucket
               ? `Bucket-ul "${IMAGES_BUCKET}" nu există în Supabase.`
+              : isNetworkError
+                ? `Conexiunea s-a întrerupt la încărcarea "${img.name}". Am încercat automat de 3 ori; verifică internetul și apasă din nou Publică.`
               : `Încărcarea "${img.name}" a eșuat: ${uploadError.message}`,
           }));
           setIsSubmitting(false);
@@ -1160,11 +1220,13 @@ function NewProjectForm({
         .replace(/[^a-z0-9\s-]/g, "")
         .replace(/[\s_]+/g, "-")
         .replace(/^-+|-+$/g, "");
+      const projectSlug =
+        generatedSlug || `proiect-${Date.now().toString(36)}`;
 
       const { error } = await supabase.from("projects").insert({
         title,
         description,
-        slug: generatedSlug,
+        slug: projectSlug,
         image_url: uploadedUrls[0] || null,
         gallery: uploadedUrls,
         user_id: user.id,
