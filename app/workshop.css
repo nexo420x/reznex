@@ -177,3 +177,29 @@
 .app-guest-note { display: block; margin-top: 15px; color: #85857f; font-size: 11px; }
 @media (min-width: 760px) { .workshop-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .workshop-destination { gap: 12px; padding: 15px; } .workshop-destination-copy > span { font-size: 11px; } .app-guest-actions { display: grid; } }
+
+.workshop-hero-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+.workshop-hero-actions .workshop-button, .workshop-hero-actions .workshop-secondary { min-height: 46px; }
+.workshop-hero-actions .workshop-secondary { border: 1px solid #e8e3d9; background: #ffffffb8; }
+.reznex-app .workshop-hero[data-daypart="morning"] { background: linear-gradient(118deg, #fff 12%, #fff6e7 100%); }
+.reznex-app .workshop-hero[data-daypart="day"] { background: linear-gradient(118deg, #fff 12%, #fff9e8 100%); }
+.reznex-app .workshop-hero[data-daypart="evening"] { background: linear-gradient(118deg, #fff 12%, #f5f2ff 100%); }
+.app-launch-overlay { position: fixed; z-index: 1000; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 28px; text-align: center; background: radial-gradient(ellipse at 50% 42%, #fff 0%, #fffdf8 42%, #f7f6f1 100%); animation: app-launch-in .38s ease-out both; }
+.app-launch-overlay::before { position: absolute; width: min(82vw, 520px); aspect-ratio: 1; content: ""; border: 1px solid #e1b86635; border-radius: 50%; box-shadow: 0 0 0 42px #e1b8660d, 0 0 0 84px #e1b86608; }
+.app-launch-mark { position: relative; display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 20px; border: 1px solid #f0d8a8; border-radius: 23px; background: linear-gradient(145deg, #fff, #fff4dc); color: #9f5100; box-shadow: 0 15px 44px #8b530017; }
+.app-launch-mark span { font-size: 27px; font-weight: 900; letter-spacing: -.08em; }
+.app-launch-mark i { position: absolute; right: 9px; bottom: 11px; width: 4px; height: 4px; border-radius: 50%; background: #e58b16; animation: app-launch-pulse 1s ease-in-out infinite; }
+.app-launch-mark i:nth-child(2) { right: 16px; animation-delay: .14s; }
+.app-launch-mark i:nth-child(3) { right: 23px; animation-delay: .28s; }
+.app-launch-overlay .workshop-eyebrow, .app-launch-overlay h2, .app-launch-overlay > p, .app-launch-progress { position: relative; }
+.app-launch-overlay .workshop-eyebrow { color: #a66a17; font-size: 9px; }
+.app-launch-overlay h2 { max-width: 540px; margin-top: 5px; color: #1d1b17; font-size: clamp(27px, 6vw, 42px); font-weight: 850; letter-spacing: -.055em; line-height: 1.12; animation: app-greeting-in .38s ease-out both; }
+.app-launch-overlay > p:not(.workshop-eyebrow) { color: #79766f; font-size: 13px; line-height: 1.6; }
+.app-launch-progress { display: block; width: 88px; height: 2px; overflow: hidden; margin-top: 18px; border-radius: 9px; background: #e9e5dc; }
+.app-launch-progress i { display: block; width: 34%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f39b28, #ffd34d); animation: app-launch-load 1.3s cubic-bezier(.4,0,.2,1) both; }
+.app-launch-overlay.is-greeting .app-launch-mark { transform: scale(1.04); }
+@keyframes app-launch-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-launch-pulse { 0%,100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.35); } }
+@keyframes app-greeting-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes app-launch-load { from { transform: translateX(-120%); } to { transform: translateX(300%); } }
+@media (max-width: 520px) { .workshop-hero-actions { align-items: stretch; } .workshop-hero-actions > :is(a,button) { width: 100%; } .app-launch-mark { width: 60px; height: 60px; } }

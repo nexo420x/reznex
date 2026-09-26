@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, BookOpen, Download, NotebookPen, Trash2, WifiOff, Wrench } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, BookOpen, Download, FolderKanban, NotebookPen, Trash2, WifiOff, Wrench } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { usePWA } from "@/context/PWAContext";
 import { cleanReadingHTML, dbRead, dbWrite, type Resource, type Note } from "@/lib/workshop-db";
@@ -21,12 +21,15 @@ const destinations = [
 ];
 export default function Workshop() {
   const { preferences, ready: preferencesReady } = useAppPreferences();
-  const { user } = useAuth(); const { online, offlineReady, storageError } = usePWA();
+  const { user, loading: authLoading } = useAuth(); const { online, offlineReady, storageError } = usePWA();
   const [tab, setTab] = useState("home"); const [resources, setResources] = useState<Resource[]>([]);
   const [recentNotes, setRecentNotes] = useState<Note[]>([]);
   const noteCount = recentNotes.length; const [reading, setReading] = useState<Resource | null>(null);
   const [status, setStatus] = useState(""); const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<{ path: string; title: string } | null>(null);
+  const [dayGreeting, setDayGreeting] = useState("Bun venit");
+  const [launchPhase, setLaunchPhase] = useState<"preparing" | "greeting" | "done">("done");
+  const startedLaunches = useRef(new Set<string>());
   useEffect(() => {
     if (!preferencesReady) return;
     if (!new URLSearchParams(location.search).has("tab")) history.replaceState(null, "", `/atelier?tab=${preferences.startTab}`);
@@ -35,6 +38,35 @@ export default function Workshop() {
     refreshTab(); window.addEventListener("popstate", refreshTab); window.addEventListener("reznex:tab", refreshTab);
     return () => { window.removeEventListener("popstate", refreshTab); window.removeEventListener("reznex:tab", refreshTab); };
   }, [preferencesReady, preferences.startTab]);
+  useEffect(() => {
+    if (!preferencesReady || authLoading) return;
+    const updateGreeting = () => {
+      const hour = new Date().getHours();
+      setDayGreeting(hour >= 5 && hour < 12 ? "Bună dimineața" : hour >= 12 && hour < 18 ? "Bună ziua" : "Bună seara");
+    };
+    updateGreeting();
+    window.addEventListener("focus", updateGreeting);
+    return () => window.removeEventListener("focus", updateGreeting);
+  }, [preferencesReady, authLoading]);
+  useEffect(() => {
+    if (!preferencesReady || authLoading) return;
+    const owner = user?.id || "guest";
+    if (startedLaunches.current.has(owner)) return;
+    startedLaunches.current.add(owner);
+    const key = `reznex:launch-seen:${owner}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch { /* Launch animation is optional when storage is unavailable. */ }
+    let greetingTimer = 0;
+    let closeTimer = 0;
+    const preparationTimer = window.setTimeout(() => {
+      setLaunchPhase("preparing");
+      greetingTimer = window.setTimeout(() => setLaunchPhase("greeting"), 620);
+      closeTimer = window.setTimeout(() => setLaunchPhase("done"), 1620);
+    }, 0);
+    return () => { window.clearTimeout(preparationTimer); window.clearTimeout(greetingTimer); window.clearTimeout(closeTimer); };
+  }, [preferencesReady, authLoading, user?.id]);
   useEffect(() => {
     let alive = true; const owner = user?.id || "guest";
     const refresh = async () => { try { const [saved, notes] = await Promise.all([dbRead<Resource>("resources"), dbRead<Note>("notes")]); if (alive) { setResources(saved); setRecentNotes(notes.filter(n => n.owner === owner && !n.deleted).sort((a, b) => b.updatedAt - a.updatedAt)); } } catch { if (alive) setStatus("Stocarea locală nu este disponibilă în acest browser."); } };
@@ -46,10 +78,15 @@ export default function Workshop() {
   }, [user?.id]);
   function go(next: string) { history.pushState(null, "", `/atelier?tab=${next}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0); }
   async function prepare() { setBusy(true); setStatus("Pregătesc atelierul și calculatoarele pentru utilizare offline…"); try { await prepareOffline(); setStatus("Atelier pregătit. Deschide o lecție și apasă «Păstrează offline» pentru a o adăuga în bibliotecă."); } catch (error) { setStatus(error instanceof Error ? error.message : "Pregătirea nu a reușit."); } finally { setBusy(false); } }
-  const name = String(user?.user_metadata?.full_name || user?.user_metadata?.name || "maker").split(" ")[0];
-  return <main className="workshop mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8">
+  const displayName = String(user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split("@")[0] || "").trim();
+  const firstName = displayName.split(/[\s._-]+/)[0];
+  const publishHref = user ? "/projects?new=1" : "/login?next=%2Fprojects%3Fnew%3D1";
+  const greetingTitle = user ? `${dayGreeting}, ${firstName || "maker"}.` : "Bine ai venit în Reznex.";
+  return <>
+    {launchPhase !== "done" && <div className={`app-launch-overlay ${launchPhase === "greeting" ? "is-greeting" : ""}`} role="status" aria-live="polite"><div className="app-launch-mark"><span>R</span><i/><i/><i/></div><p className="workshop-eyebrow">REZNEX · ENGINEERING NETWORK</p><h2 key={launchPhase}>{launchPhase === "preparing" ? "Îți pregătim spațiul." : greetingTitle}</h2><p>{launchPhase === "preparing" ? "Așezăm totul la îndemână." : user ? "Atelierul tău e gata. Spor la idei." : "Proiecte, învățare și comunitate. Toate aici."}</p><span className="app-launch-progress"><i/></span></div>}
+    <main className="workshop mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8">
     {tab === "home" && <div className={`workshop-dashboard ${preferences.showStats ? "" : "without-stats"}`}>
-      <section className="workshop-hero"><p className="workshop-eyebrow">SPAȚIUL TĂU DE CONSTRUIT</p><h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-[-.06em] sm:text-6xl">Salut, {name}.<br/><span className="text-zinc-500">Ce vrei să construiești?</span></h1><p className="mt-5 max-w-md text-sm leading-6 text-zinc-600">Idei, unelte și lecturi. Un atelier pe care îl iei cu tine.</p><button onClick={() => go("notebook")} className="workshop-button mt-6"><NotebookPen size={18}/>Deschide caietul<ArrowUpRight size={17}/></button><div aria-hidden="true" className="workshop-orbit"><Wrench size={70} strokeWidth={1.3}/></div></section>
+      <section className="workshop-hero" data-daypart={dayGreeting === "Bună dimineața" ? "morning" : dayGreeting === "Bună ziua" ? "day" : "evening"}><p className="workshop-eyebrow">SPAȚIUL TĂU DE CONSTRUIT</p><h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-[-.06em] sm:text-6xl">{greetingTitle}<br/><span>{user ? "Ce punem în mișcare azi?" : "Ce ai vrea să descoperi?"}</span></h1><p className="mt-5 max-w-md text-sm leading-6 text-zinc-600">{user ? "Atelierul tău e pregătit. Ideile, uneltele și comunitatea sunt la un singur pas." : "Explorează proiecte, învață ceva nou și găsește inspirație pentru următoarea idee."}</p><div className="workshop-hero-actions"><a href={publishHref} className="workshop-button"><FolderKanban size={18}/>{user ? "Publică un proiect" : "Intră și publică un proiect"}<ArrowUpRight size={17}/></a><button onClick={() => go("notebook")} className="workshop-secondary"><NotebookPen size={17}/>Caietul meu</button></div><div aria-hidden="true" className="workshop-orbit"><Wrench size={70} strokeWidth={1.3}/></div></section>
       <div className="workshop-stats grid grid-cols-2 gap-3"><button className="workshop-card text-left" onClick={() => go("saved")}><BookOpen size={20}/><p className="mt-4 text-3xl font-black">{resources.length.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">lecturi pe dispozitiv</p></button><button className="workshop-card text-left" onClick={() => go("notebook")}><NotebookPen size={20}/><p className="mt-4 text-3xl font-black">{noteCount.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">idei în caietul tău</p></button></div>
       {last && online && <a className="workshop-card workshop-resume block" href={last.path}><p className="workshop-eyebrow">CONTINUĂ DE UNDE AI RĂMAS</p><p className="mt-3 flex items-center justify-between font-bold">{last.title}<ArrowUpRight size={18}/></p></a>}
       <section className="workshop-card workshop-offline"><div className="flex gap-3"><WifiOff size={22}/><div><h2 className="font-black">Atelierul merge cu tine.</h2><p className="mt-2 text-sm leading-6 text-zinc-500">Caiet și calculatoare fără internet. Adaugă lecturi din paginile lecțiilor; textul și tabelele rămân disponibile offline.</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? "Se pregătește…" : offlineReady ? "Actualizează copia offline" : "Pregătește accesul offline"}</button></section>
@@ -62,5 +99,6 @@ export default function Workshop() {
     {tab === "profile" && <AppAccount go={go}/>}
     {(status || storageError) && <p role="status" className="mt-5 rounded-xl bg-zinc-100 p-4 text-xs leading-6 text-zinc-600">{status || "Accesul offline nu a putut fi inițializat. Reîncearcă după actualizarea paginii."}</p>}
     <p className="mt-10 text-center text-[9px] font-bold tracking-[.22em] text-zinc-400">REZNEX ENGINEERING NETWORK</p>
-  </main>;
+    </main>
+  </>;
 }
