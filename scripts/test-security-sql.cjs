@@ -10,6 +10,7 @@ async function setup(t){
  await db.exec(fs.readFileSync('supabase/migrations/20260926_workshop.sql','utf8'));
  await db.exec('create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[])');
  for(const name of ['foundation','access','notebook','uploads','votes']) await db.exec(fs.readFileSync(`supabase/migrations/${{"foundation":"20260926100000","access":"20260926110000","notebook":"20260926120000","uploads":"20260926130000","votes":"20260926140000"}[name]}_security_${name}.sql`,'utf8'));
+ await db.exec(fs.readFileSync('supabase/migrations/20260926150000_fix_public_creator_profiles.sql','utf8'));
  await db.exec(`insert into auth.users values('${A}','a@example.invalid'),('${B}','b@example.invalid'),('${ADMIN}','admin@example.invalid');
  insert into profiles(id,username,email,role,is_private,bio) values('${A}','alice','a@example.invalid','user',true,'private biography'),('${B}','bob','b@example.invalid','user',false,'public biography'),('${ADMIN}','admin','admin@example.invalid','admin',true,null);
  insert into newsletter_subscribers(email,token) values('synthetic@example.invalid',gen_random_uuid());
@@ -21,8 +22,9 @@ const doc=JSON.stringify({title:'Test',body:'Synthetic',photos:[],checklist:[]})
 test('SEC-13/14/03: public projection excludes secrets; own email and public authors remain readable',async t=>{
  const db=await setup(t); await as(db,'anon');
  for(const query of ['select email from profiles','select token from newsletter_subscribers','select maintenance_password from site_settings']) await assert.rejects(db.query(query),/permission denied/);
- const result=(await db.query('select username,bio from public_profiles order by username')).rows;
+ const result=(await db.query('select username,avatar_url,bio from public_profiles order by username')).rows;
  assert.equal(result.find(r=>r.username==='alice').bio,null);assert.equal(result.find(r=>r.username==='bob').bio,'public biography');
+ assert.equal((await db.query('select username from public_profiles where id=$1',[A])).rows[0].username,'alice');
  assert.equal((await db.query('select maintenance_mode from site_settings')).rows.length,1);
  await as(db,'authenticated',B);assert.equal((await db.query('select email from profiles')).rows.length,1);
  assert.equal((await db.query('select email from profiles')).rows[0].email,'b@example.invalid');

@@ -214,9 +214,8 @@ export default function ProjectsPage() {
       const profiles = new Map<string, { username: string | null; avatar_url: string | null }>();
       for (const batch of profileBatches) {
         if (batch.error) {
-          console.warn("Nu s-au putut încărca profilurile publice ale creatorilor.", batch.error.message);
-          profiles.clear();
-          break;
+          console.warn("Nu s-au putut încărca profilurile publice ale creatorilor.", batch.error.code);
+          continue;
         }
         for (const profile of batch.data || []) {
           profiles.set(profile.id, {
@@ -523,7 +522,8 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
     }
   };
 
-  const creatorLabel: string = project.profiles?.username || "Creator Reznex";
+  const creatorLabel: string = project.profiles?.username ||
+    (project.user_id ? `Maker #${project.user_id.slice(0, 6)}` : "Creator Reznex");
 
   const createdAt = project.created_at
     ? new Date(project.created_at).toLocaleDateString("ro-RO", {

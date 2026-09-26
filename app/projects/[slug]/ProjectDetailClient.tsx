@@ -144,12 +144,15 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
       setIsLoading(false);
 
       if (data.user_id) {
-        const { data: profileData } = await supabase
+        const { data: profileData, error: profileError } = await supabase
           .from("public_profiles")
           .select("username, avatar_url")
           .eq("id", data.user_id)
           .single();
-        
+
+        if (profileError) {
+          console.warn("Nu s-a putut încărca profilul public al creatorului.", profileError.code);
+        }
         if (active && profileData) {
           setAuthorProfile(profileData);
         }
