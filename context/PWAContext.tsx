@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { syncNotes } from "@/lib/workshop-sync";
+import { Capacitor } from "@capacitor/core";
 
 type PWAState = { ready: boolean; installed: boolean; appMode: boolean; online: boolean; offlineReady: boolean; storageError: boolean; update: ServiceWorker | null };
 const Context = createContext<PWAState>({ ready: false, installed: false, appMode: false, online: true, offlineReady: false, storageError: false, update: null });
@@ -17,7 +18,7 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
     const refresh = () => {
       let offlineReady = false;
       try { offlineReady = localStorage.getItem("reznex:offline-ready") === "1"; } catch { /* Storage optional. */ }
-      setState(previous => ({ ...previous, ready: true, installed: media.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true, online: navigator.onLine, offlineReady }));
+      setState(previous => ({ ...previous, ready: true, installed: Capacitor.isNativePlatform() || media.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true, online: navigator.onLine, offlineReady }));
     };
     refresh();
     media.addEventListener("change", refresh);

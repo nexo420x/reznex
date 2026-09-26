@@ -8,7 +8,7 @@ Pagina de pornire a aplicației instalate este `/atelier`, inclusiv pe desktop. 
 - Antetul folosește chiar `public/logo.png`, decupat vizual prin CSS și inclus în cache-ul offline.
 - Profil → Aspect: portocaliu neon sau galben solar, spațiere aerisită/compactă, text standard/mărit.
 - Profil → Acasă: alegerea ecranului de pornire și activarea separată a statisticilor, notițelor recente, traseelor de învățare și comunității. Implicit sunt afișate doar secțiunile esențiale.
-- Profil → Interacțiuni: vibrații dezactivate/foarte discrete/discrete și animații reduse. Setarea sistemului pentru mișcare redusă este respectată. Vibrațiile folosesc Vibration API, doar la interacțiuni reale; pe browsere fără suport (inclusiv Safari/iOS) nu se simulează cu sunete sau alte artificii. Testul din setări arată dacă API-ul a acceptat cererea, fără să garanteze vibrația fizică.
+- Profil → Interacțiuni: vibrații dezactivate/foarte discrete/discrete și animații reduse. Setarea sistemului pentru mișcare redusă este respectată. Feedbackul folosește Capacitor Haptics în aplicația nativă și Vibration API în browserele care îl oferă; Safari/iOS nu expune vibrații PWA. Aplicația arată când motorul haptic nu poate fi accesat, fără să simuleze vibrația cu sunet.
 - Profil → Cont: editarea numelui, biografiei, localității și vizibilității profilului, plus deconectare. Folosește tabela existentă `profiles`; nu necesită SQL suplimentar.
 - Preferințele de interfață sunt locale, separate pe cont și dispozitiv. Nu se sincronizează între dispozitive. Resetarea lor nu șterge caietul sau contul.
 - Testul `node scripts/test-app-experience.cjs` verifică separarea site/aplicație, navigarea adaptivă, persistența setărilor și comutatorul haptic cu un API simulat; nu testează hardware fizic.

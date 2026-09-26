@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { usePWA } from "./PWAContext";
 import { DEFAULT_APP_PREFERENCES, parseAppPreferences, type AppPreferences } from "@/lib/app-preferences";
+import { triggerAppHaptic } from "@/lib/pwa-haptics";
 
 const Context = createContext<{ preferences: AppPreferences; ready: boolean; error: string; update: (change: Partial<AppPreferences>) => void; reset: () => void }>({ preferences: DEFAULT_APP_PREFERENCES, ready: false, error: "", update: () => {}, reset: () => {} });
 export function AppPreferencesProvider({ children }: { children: React.ReactNode }) {
@@ -31,12 +32,12 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
     return () => { delete html.dataset.appAccent; delete html.dataset.appDensity; delete html.dataset.appText; delete html.dataset.appMotion; };
   }, [appMode, preferences]);
   useEffect(() => {
-    if (!appMode || preferences.haptics === "off" || !("vibrate" in navigator)) return;
+    if (!appMode || preferences.haptics === "off") return;
     let last = 0;
     const tap = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest("button,a,input[type=checkbox],summary") : null;
       if (!event.isTrusted || !target || target.hasAttribute("disabled") || target.closest('[data-haptic="off"]') || Date.now() - last < 80) return;
-      last = Date.now(); try { navigator.vibrate(preferences.haptics === "medium" ? 14 : 7); } catch { /* Unsupported hardware is silent. */ }
+      last = Date.now(); void triggerAppHaptic(preferences.haptics === "medium" ? "medium" : "light");
     };
     document.addEventListener("click", tap, true); return () => document.removeEventListener("click", tap, true);
   }, [appMode, preferences.haptics]);
