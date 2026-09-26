@@ -29,7 +29,11 @@ const inter = Inter({
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f7f7f5" };
 export const metadata: Metadata = {
-  icons: { apple: "/icons/apple-180.png", icon: "/icons/app-192.png" },
+  icons: {
+    apple: "/icons/apple-180.png",
+    icon: { url: "/logo-circle.png", type: "image/png" },
+    shortcut: "/logo-circle.png",
+  },
   metadataBase: new URL("https://www.reznex.ro"),
   title: {
     default: "Reznex | Comunitatea Makerilor & Electroniștilor din România",
