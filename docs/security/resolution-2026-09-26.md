@@ -1,6 +1,6 @@
 # Rezultatul remedierii de securitate — 26 septembrie 2026
 
-Remedierile prioritare sunt publicate în producție la commitul `06b8d412d49a9d8997ce63808759468e7a7c2c72`. La această reluare am aplicat și verificat separat TLS obligatoriu pentru baza de date Supabase și validarea JWT pentru funcția Edge `moderate-meme`. Ultimele schimbări pentru parole sunt pregătite și trec buildul local; se activează în Auth după publicarea commitului următor.
+Remedierile prioritare sunt publicate în producție la commitul `a1f4d6e6ee3ad4ba04c84a811be142e3dc718814`, deployment `dpl_BwdM3DfQHzaXNdD56c3jYQVfDwdF`. Supabase Auth impune acum parole de minimum 12 caractere și coduri OTP cu expirare la 10 minute. Buildul Vercel și CI sunt READY/succes.
 
 ## Schimbări confirmate în producție
 
@@ -12,7 +12,7 @@ Remedierile prioritare sunt publicate în producție la commitul `06b8d412d49a9d
 - Cheia API respectă scope-ul, revocarea și `private, no-store`. SVG-ul badge-ului escapează ghilimelele și are politică proprie fără script.
 - Baza de date Supabase impune acum TLS. Funcția Edge `moderate-meme`, prezentă activă deși codul local o dezactivează, cere acum JWT valid.
 - Toate deploymenturile Vercel rămân protejate prin SSO; nu am schimbat protecția deploymenturilor.
-- Endpointul `moderate-meme` returnează acum `500` cu un răspuns fail-closed la o cerere anonimă fără conținut. Răspunsul a arătat însă că handlerul live încă se execută, deși nu există apelant în repository. `verify_jwt=true` nu oprește cheia `anon`, fiindcă aceasta este un JWT Supabase valid.
+- Endpointul `moderate-meme` este încă activ și returnează `500` cu un răspuns fail-closed la o cerere fără conținut. `verify_jwt=true` nu oprește cheia `anon`, fiindcă aceasta este un JWT Supabase valid.
 
 ## Teste
 
@@ -23,13 +23,13 @@ Remedierile prioritare sunt publicate în producție la commitul `06b8d412d49a9d
 - Producție: cererile anonime de citire a câmpurilor private și secrete au fost refuzate; TLS în DB este activ; funcția Edge cere JWT. Detalii fără valori secrete în `readonly-remediation-2026-09-26.json` și `provider-configuration-2026-09-26.json`.
 - Dependențele au fost actualizate; auditul npm final al remedierii anterioare a raportat 0 advisories.
 
-## Activare imediat după următorul deploy
+## Politica parolelor și OTP
 
-UI-ul de schimbare/resetare a parolei cere acum minimum 12 caractere. După ce Vercel publică commitul care conține acest formular, setează în Supabase Auth `password_min_length=12` și `mailer_otp_exp=600` și citește din nou valorile prin Management API. Până la acel deploy, setările Auth de producție rămân `6` caractere și `3600` secunde, deci schimbarea nu este încă completă.
+UI-ul de schimbare/resetare a parolei și Supabase Auth cer minimum 12 caractere. Codurile/linkurile OTP expiră după 600 secunde. Setările au fost recitite după actualizarea deploymentului.
 
 ## Limite rămase
 
-- API-urile autentificate nu au fost validate prin browser în testul live staging; harnessul local nu a terminat autentificarea UI și cererile HTTP au fost excluse din rezultatul pozitiv. Comportamentul handlerelor este acoperit de testele locale; stagingul live confirmă RLS direct în baza reală.
+- API-urile autentificate nu au fost validate prin browser în testul live staging; rețeaua Chromium din mediul de test nu a terminat autentificarea UI, iar cererile HTTP nu sunt incluse în rezultatul pozitiv. Comportamentul handlerelor este acoperit de testele locale; stagingul live confirmă RLS direct în baza reală. Producția a trecut smoke testurile anonime: homepage/login `200` cu CSP, `/api/check-email` `410`, chat/scan/upload `401`.
 - Nu am construit un APK, nu am executat livrare reală de e-mail/push și nu am testat restaurarea backupului ori MFA la conturile Supabase/Vercel. Configurația sursă Android dezactivează backup și cleartext.
 - Funcția Edge legacy este încă activă. Încercarea de ștergere prin Management API a fost respinsă de verificarea automată fiindcă putea întrerupe consumatori externi necunoscuți. Niciun apelant nu apare în repo, iar sursa locală a funcției este goală/dezactivată. Dezactivarea finală cere confirmarea proprietarului proiectului.
 - Proiectul nu avea schema standard `supabase_migrations.schema_migrations`; SQL-ul de securitate a fost aplicat direct în tranzacție. Nu folosi `supabase db push` până când istoricul acestor versiuni și migrarea istorică sunt reconciliate cu CLI-ul.

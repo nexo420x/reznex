@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-09-26T15:07:10.916Z",
-  "password_min_length": 6,
-  "mailer_otp_exp": 3600,
+  "checkedAt": "2026-09-26T15:13:19.203Z",
+  "password_min_length": 12,
+  "mailer_otp_exp": 600,
   "mfa_totp_enroll_enabled": true,
   "mfa_totp_verify_enabled": true,
   "security_manual_linking_enabled": false,
