@@ -155,3 +155,25 @@
 @media (min-width: 900px) and (max-width: 1099px) { .without-stats .workshop-hero, .without-stats .workshop-offline { grid-row: 1; } .app-tab { padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 480px) { .app-logo { width: 135px; height: 39px; } .app-logo img { width: 162px; height: 108px; left: -12px; top: -32px; } .app-setting-row { align-items: flex-start; flex-direction: column; } .app-setting-row select { width: 100%; } .workshop-shortcuts { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .reznex-app *, .reznex-app *::before, .reznex-app *::after { animation: none !important; transition: none !important; } }
+
+/* Clear, compact domain index for the installed app. */
+.workshop-explore { max-width: 1020px; margin: 0 auto; }
+.workshop-explore-intro { margin: 8px 0 24px; }
+.workshop-explore-intro h1 { margin-top: 8px; font-size: clamp(34px, 5vw, 48px); font-weight: 850; letter-spacing: -.055em; line-height: 1.05; }
+.workshop-explore-intro > p:last-child { margin-top: 10px; color: #71717a; font-size: 14px; line-height: 1.7; }
+.workshop-destinations { display: grid; gap: 10px; }
+.workshop-destination { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 17px 19px; border: 1px solid #e9e9e5; border-radius: 16px; background: #fff; transition: border-color .16s, transform .16s, background .16s; }
+.workshop-destination:hover { border-color: #e9bd70; background: #fffdf8; transform: translateY(-1px); }
+.workshop-destination-number { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; background: #fff4df; color: #a95700; font-size: 11px; font-weight: 800; }
+.workshop-destination-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.workshop-destination-copy strong { color: #20201e; font-size: 14px; font-weight: 800; }
+.workshop-destination-copy > span { color: #777773; font-size: 12px; line-height: 1.55; }
+.workshop-destination-arrow { flex: 0 0 auto; color: #a1a19b; }
+.workshop-explore-footer { display: flex; flex-wrap: wrap; gap: 18px; padding: 21px 4px; color: #777773; font-size: 11px; }
+.workshop-explore-footer a { color: #555550; font-weight: 700; text-decoration: underline; text-decoration-color: #deded8; text-underline-offset: 3px; }
+.app-guest-account { position: relative; overflow: hidden; }
+.app-guest-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 18px; border-radius: 14px; background: var(--app-accent-soft); color: var(--app-accent-ink); }
+.app-guest-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.app-guest-note { display: block; margin-top: 15px; color: #85857f; font-size: 11px; }
+@media (min-width: 760px) { .workshop-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .workshop-destination { gap: 12px; padding: 15px; } .workshop-destination-copy > span { font-size: 11px; } .app-guest-actions { display: grid; } }

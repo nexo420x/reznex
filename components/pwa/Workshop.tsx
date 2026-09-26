@@ -12,12 +12,12 @@ import { useAppPreferences } from "@/context/AppPreferencesContext";
 import WorkshopHomeContent from "./WorkshopHomeContent";
 
 const destinations = [
-  ["Electronică", "De la primul rezistor la ESP32.", "/learn"],
-  ["Proiecte", "Construite de comunitatea makerilor.", "/projects"],
-  ["Radio", "Antene, propagare și pregătire ANCOM.", "/radio"],
-  ["Cybersecurity", "Înțelege și protejează sistemele.", "/cybersecurity"],
-  ["Resurse & pinouts", "Referințe pentru masa de lucru.", "/resurse"],
-  ["Portofoliu", "Arată lumii ce ai construit.", "/portofoliu"],
+  ["Electronică & proiecte", "Învață, construiește și urmărește proiectele comunității.", "/learn", "01"],
+  ["Radio & comunicații", "Antene, calculatoare RF și pregătire pentru licența ANCOM.", "/radio", "02"],
+  ["Cybersecurity & RFID", "Ghiduri de securitate, NFC și sisteme de acces.", "/cybersecurity", "03"],
+  ["Unelte & referințe", "Pinout-uri, dicționar și resurse pentru bancul de lucru.", "/resurse", "04"],
+  ["Bibliotecă & articole", "Lecturi, tutoriale și idei pentru următoarea etapă.", "/biblioteca", "05"],
+  ["Comunitatea Reznex", "Portofolii, makerii din comunitate și povestea Reznex.", "/portofoliu", "06"],
 ];
 export default function Workshop() {
   const { preferences, ready: preferencesReady } = useAppPreferences();
@@ -55,7 +55,7 @@ export default function Workshop() {
       <section className="workshop-card workshop-offline"><div className="flex gap-3"><WifiOff size={22}/><div><h2 className="font-black">Atelierul merge cu tine.</h2><p className="mt-2 text-sm leading-6 text-zinc-500">Caiet și calculatoare fără internet. Adaugă lecturi din paginile lecțiilor; textul și tabelele rămân disponibile offline.</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? "Se pregătește…" : offlineReady ? "Actualizează copia offline" : "Pregătește accesul offline"}</button></section>
     </div>}
     {tab === "home" && <WorkshopHomeContent notes={recentNotes} resources={resources} online={online} go={go} read={resource => { go("saved"); setReading(resource); }}/> }
-    {tab === "explore" && <><p className="workshop-eyebrow">CURIOS AZI. MAKER MÂINE.</p><h1 className="my-4 text-4xl font-black tracking-tight">Explorează.</h1>{!online && <p className="mb-4 text-sm text-zinc-500">Aceste secțiuni necesită internet. Lecturile descărcate sunt în Salvate.</p>}<div className="grid gap-3 sm:grid-cols-2">{destinations.map(([title, subtitle, href]) => <a key={href} href={href} className="workshop-card"><ArrowUpRight size={20} className="mb-6"/><h2 className="font-black">{title}</h2><p className="mt-2 text-xs leading-5 text-zinc-500">{subtitle}</p></a>)}</div></>}
+    {tab === "explore" && <section className="workshop-explore"><div className="workshop-explore-intro"><p className="workshop-eyebrow">LUMEA REZNEX, ÎNTR-UN SINGUR LOC</p><h1>Explorează.</h1><p>Alege un domeniu și intră direct în secțiunile site-ului.</p></div>{!online && <p className="mb-4 text-sm text-zinc-500">Secțiunile au nevoie de internet. Caietul și lecturile salvate rămân aici.</p>}<div className="workshop-destinations">{destinations.map(([title, subtitle, href, number]) => <a key={href} href={href} className="workshop-destination"><span className="workshop-destination-number">{number}</span><span className="workshop-destination-copy"><strong>{title}</strong><span>{subtitle}</span></span><ArrowUpRight size={18} className="workshop-destination-arrow"/></a>)}</div><div className="workshop-explore-footer"><span>Mai ai nevoie de ceva?</span><a href="/contact">Contact</a><a href="/parteneri">Parteneri</a></div></section>}
     {tab === "tools" && <ToolsPanel/>}
     {tab === "notebook" && <Notebook/>}
     {tab === "saved" && <><p className="workshop-eyebrow">BIBLIOTECA DE BUZUNAR</p><h1 className="my-4 text-4xl font-black tracking-tight">Salvate offline.</h1>{reading ? <article className="workshop-card"><button className="workshop-secondary mb-5" onClick={() => setReading(null)}>← Biblioteca mea</button><h2 className="mb-3 text-2xl font-black">{reading.title}</h2><p className="mb-6 text-xs text-zinc-500">Copie text din {new Date(reading.savedAt).toLocaleDateString("ro-RO")}. Imaginile și simulările sunt disponibile în versiunea online.</p><div className="workshop-reading" dangerouslySetInnerHTML={{ __html: cleanReadingHTML(new DOMParser().parseFromString(reading.html, "text/html").body) }}/></article> : <><p className="mb-5 text-sm leading-6 text-zinc-500">{resources.length ? `${resources.length} lecturi · ${(resources.reduce((n, r) => n + r.bytes, 0) / 1024).toFixed(0)} KB de text` : "Deschide o lecție din aplicație și apasă «Păstrează offline». Biblioteca este comună pe acest dispozitiv."}</p>{resources.map(resource => <div key={resource.id} className="workshop-card mb-3 flex items-center gap-3"><button className="flex-1 text-left font-bold" onClick={() => setReading(resource)}>{resource.title}<span className="mt-2 block text-[11px] font-normal text-zinc-500">Disponibil fără internet</span></button><button aria-label={`Șterge ${resource.title}`} onClick={async () => { try { await dbWrite("resources", resource.id, true); } catch { setStatus("Ștergerea nu a reușit."); } }} className="p-3 text-zinc-400"><Trash2 size={17}/></button></div>)}<button className="workshop-button mt-3" onClick={() => go("explore")}>Descoperă lecții<ArrowUpRight size={16}/></button></>}</>}
