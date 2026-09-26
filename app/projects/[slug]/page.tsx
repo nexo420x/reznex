@@ -18,7 +18,6 @@ import {
   Heart,
   ArrowLeft,
   User,
-  LockKeyhole,
   CalendarDays,
   Gauge,
   Clock,
@@ -506,7 +505,7 @@ export default function ProjectPage() {
       if (data.user_id) {
         const { data: profileData } = await supabase
           .from("public_profiles")
-          .select("username, avatar_url, is_private")
+          .select("username, avatar_url")
           .eq("id", data.user_id)
           .single();
 
@@ -524,7 +523,6 @@ export default function ProjectPage() {
     notFound();
   }
 
-  const creatorIsPrivate = authorProfile?.is_private === true;
   const creatorLabel: string | null = project
     ? authorProfile?.username || "Creator Reznex"
     : null;
@@ -794,12 +792,6 @@ export default function ProjectPage() {
                             </div>
                           )}
                           <span className="font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors truncate">{creatorLabel}</span>
-                          {creatorIsPrivate && (
-                            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-800" title="Acest cont este privat">
-                              <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-                              Cont privat
-                            </span>
-                          )}
                         </Link>
                         <Link href={authorHref} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
                           <User className="w-3.5 h-3.5 text-amber-600" />
@@ -811,7 +803,6 @@ export default function ProjectPage() {
                       <span className="inline-flex items-center gap-2 font-extrabold text-slate-700">
                         <User className="h-4 w-4 text-slate-400" />
                         {creatorLabel}
-                        {creatorIsPrivate && <LockKeyhole className="h-3.5 w-3.5 text-amber-700" aria-label="Cont privat" />}
                       </span>
                     )}
                   </div>

@@ -34,7 +34,6 @@ import {
   Check,
   ChevronDown,
   User,
-  LockKeyhole,
   CalendarDays,
   ImageOff,
   Tag,
@@ -208,11 +207,11 @@ export default function ProjectsPage() {
         Array.from({ length: Math.ceil(authorIds.length / 100) }, (_, index) =>
           supabase
             .from("public_profiles")
-            .select("id, username, avatar_url, is_private")
+            .select("id, username, avatar_url")
             .in("id", authorIds.slice(index * 100, (index + 1) * 100))
         )
       );
-      const profiles = new Map<string, { username: string | null; avatar_url: string | null; is_private: boolean }>();
+      const profiles = new Map<string, { username: string | null; avatar_url: string | null }>();
       for (const batch of profileBatches) {
         if (batch.error) {
           console.warn("Nu s-au putut încărca profilurile publice ale creatorilor.", batch.error.message);
@@ -223,7 +222,6 @@ export default function ProjectsPage() {
           profiles.set(profile.id, {
             username: profile.username,
             avatar_url: profile.avatar_url,
-            is_private: profile.is_private !== false,
           });
         }
       }
@@ -515,7 +513,6 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
   const [showCode, setShowCode] = useState(false);
   const router = useRouter();
 
-  const creatorIsPrivate = project.profiles?.is_private === true;
   const authorTarget = project.profiles?.username || project.user_id || null;
 
   const handleAuthorClick = (e: React.MouseEvent) => {
@@ -606,12 +603,6 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
                     <img src={project.profiles.avatar_url} alt={creatorLabel} className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200" />
                   ) : <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />}
                   <span className="truncate max-w-[100px]">{creatorLabel}</span>
-                  {creatorIsPrivate && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-black text-amber-800" title="Cont privat">
-                      <LockKeyhole className="h-3 w-3" aria-hidden="true" />
-                      Privat
-                    </span>
-                  )}
                   <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">Vezi Profil</span>
                 </button>
               ) : (
