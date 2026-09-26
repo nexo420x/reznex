@@ -18,6 +18,7 @@ import {
   Heart,
   ArrowLeft,
   User,
+  LockKeyhole,
   CalendarDays,
   Gauge,
   Clock,
@@ -525,12 +526,13 @@ export default function ProjectPage() {
 
   const creatorIsPrivate = authorProfile?.is_private === true;
   const creatorLabel: string | null = project
-    ? creatorIsPrivate
-      ? "Cont privat"
-      : authorProfile?.username || "Creator Reznex"
+    ? authorProfile?.username || "Creator Reznex"
     : null;
 
-  const avatarUrl: string | null = creatorIsPrivate ? null : authorProfile?.avatar_url || null;
+  const avatarUrl: string | null = authorProfile?.avatar_url || null;
+  const authorHref: string | null = authorProfile?.username || project?.user_id
+    ? `/profile/${authorProfile?.username || project.user_id}`
+    : null;
 
   const createdAt =
     project?.created_at &&
@@ -776,15 +778,10 @@ export default function ProjectPage() {
               <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6 border-t border-slate-100 pt-5 text-xs text-slate-500 min-w-0">
                 {creatorLabel && (
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    {creatorIsPrivate ? (
-                      <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600" title="Creatorul are profil privat">
-                        <User className="h-4 w-4 text-slate-400" />
-                        Cont privat
-                      </span>
-                    ) : authorProfile?.username ? (
+                    {authorHref ? (
                       <>
                         <Link
-                          href={`/profile/${authorProfile.username}`}
+                          href={authorHref}
                           className="group flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity"
                           title={`Vezi profilul creatorului ${creatorLabel}`}
                         >
@@ -797,8 +794,14 @@ export default function ProjectPage() {
                             </div>
                           )}
                           <span className="font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors truncate">{creatorLabel}</span>
+                          {creatorIsPrivate && (
+                            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-800" title="Acest cont este privat">
+                              <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                              Cont privat
+                            </span>
+                          )}
                         </Link>
-                        <Link href={`/profile/${authorProfile.username}`} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
+                        <Link href={authorHref} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
                           <User className="w-3.5 h-3.5 text-amber-600" />
                           <span>Vezi Profil</span>
                           <ExternalLink className="w-3 h-3 text-amber-600 opacity-80" />
@@ -808,6 +811,7 @@ export default function ProjectPage() {
                       <span className="inline-flex items-center gap-2 font-extrabold text-slate-700">
                         <User className="h-4 w-4 text-slate-400" />
                         {creatorLabel}
+                        {creatorIsPrivate && <LockKeyhole className="h-3.5 w-3.5 text-amber-700" aria-label="Cont privat" />}
                       </span>
                     )}
                   </div>

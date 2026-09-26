@@ -34,6 +34,7 @@ import {
   Check,
   ChevronDown,
   User,
+  LockKeyhole,
   CalendarDays,
   ImageOff,
   Tag,
@@ -515,7 +516,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
   const router = useRouter();
 
   const creatorIsPrivate = project.profiles?.is_private === true;
-  const authorTarget = creatorIsPrivate ? null : project.profiles?.username || null;
+  const authorTarget = project.profiles?.username || project.user_id || null;
 
   const handleAuthorClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -525,9 +526,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
     }
   };
 
-  const creatorLabel: string = creatorIsPrivate
-    ? "Cont privat"
-    : project.profiles?.username || "Creator Reznex";
+  const creatorLabel: string = project.profiles?.username || "Creator Reznex";
 
   const createdAt = project.created_at
     ? new Date(project.created_at).toLocaleDateString("ro-RO", {
@@ -607,10 +606,16 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
                     <img src={project.profiles.avatar_url} alt={creatorLabel} className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200" />
                   ) : <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />}
                   <span className="truncate max-w-[100px]">{creatorLabel}</span>
+                  {creatorIsPrivate && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-black text-amber-800" title="Cont privat">
+                      <LockKeyhole className="h-3 w-3" aria-hidden="true" />
+                      Privat
+                    </span>
+                  )}
                   <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">Vezi Profil</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-extrabold text-zinc-600" title="Creatorul are profil privat">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-extrabold text-zinc-600">
                   <User className="h-3.5 w-3.5 text-zinc-400" />
                   {creatorLabel}
                 </span>
