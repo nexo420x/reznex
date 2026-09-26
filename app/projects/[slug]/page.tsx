@@ -488,7 +488,7 @@ export default function ProjectPage() {
 
       const { data, error } = await supabase
         .from("projects")
-        .select("*")
+        .select("id, slug, title, description, image_url, user_id, created_at, category, difficulty, duration, code, gallery, materials, electronic_components, tools, languages, libraries, links, diagram_url, custom_tables, attachments, component_links")
         .eq("slug", params.slug)
         .single();
 
@@ -505,7 +505,7 @@ export default function ProjectPage() {
       if (data.user_id) {
         const { data: profileData } = await supabase
           .from("public_profiles")
-          .select("username, avatar_url, full_name, callsign")
+          .select("username, avatar_url, is_private")
           .eq("id", data.user_id)
           .single();
 
@@ -523,17 +523,14 @@ export default function ProjectPage() {
     notFound();
   }
 
+  const creatorIsPrivate = authorProfile?.is_private === true;
   const creatorLabel: string | null = project
-    ? authorProfile?.username ||
-      project.creator_name ||
-      project.author_name ||
-      project.user_email ||
-      (typeof project.user_id === "string"
-        ? `Maker #${project.user_id.slice(0, 6)}`
-        : null)
+    ? creatorIsPrivate
+      ? "Cont privat"
+      : authorProfile?.username || "Creator Reznex"
     : null;
 
-  const avatarUrl: string | null = authorProfile?.avatar_url || null;
+  const avatarUrl: string | null = creatorIsPrivate ? null : authorProfile?.avatar_url || null;
 
   const createdAt =
     project?.created_at &&
@@ -708,20 +705,20 @@ export default function ProjectPage() {
 
             {/* Titlu, Categorie & Meta Bar */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm min-w-0">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between min-w-0">
-                <div className="space-y-2.5 flex-1 min-w-0">
+              <div className="flex flex-col gap-5 min-w-0">
+                <div className="space-y-2.5 w-full min-w-0">
                   {hasContent(project.category) && (
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-lime-300 bg-lime-100/70 px-2.5 py-1 text-xs font-bold text-lime-900">
                       <Tag className="h-3 w-3 text-lime-700" />
                       {project.category}
                     </span>
                   )}
-                  <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 break-words">
+                  <h1 className="w-full whitespace-normal text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 [overflow-wrap:anywhere]">
                     {project.title}
                   </h1>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div className="flex w-full flex-wrap items-center gap-2.5">
                   <BookmarkButton item={{ id: `project:${project.id}`, title: project.title, category: "Proiecte", url: `/projects/${project.slug || params.slug}` }}/>
                   <button
                     type="button"
@@ -779,36 +776,40 @@ export default function ProjectPage() {
               <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6 border-t border-slate-100 pt-5 text-xs text-slate-500 min-w-0">
                 {creatorLabel && (
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    <Link
-                      href={`/profile/${authorProfile?.username || project.user_id}`}
-                      className="group flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity"
-                      title={`Vezi profilul creatorului ${creatorLabel}`}
-                    >
-                      {avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={avatarUrl}
-                          alt={creatorLabel}
-                          className="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover border border-slate-200 group-hover:border-amber-400 transition-colors"
-                        />
-                      ) : (
-                        <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-slate-100 border border-slate-200 group-hover:border-amber-400 transition-colors">
-                          <User className="h-3.5 w-3.5 text-slate-500" />
-                        </div>
-                      )}
-                      <span className="font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors truncate">
+                    {creatorIsPrivate ? (
+                      <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600" title="Creatorul are profil privat">
+                        <User className="h-4 w-4 text-slate-400" />
+                        Cont privat
+                      </span>
+                    ) : authorProfile?.username ? (
+                      <>
+                        <Link
+                          href={`/profile/${authorProfile.username}`}
+                          className="group flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity"
+                          title={`Vezi profilul creatorului ${creatorLabel}`}
+                        >
+                          {avatarUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={avatarUrl} alt={creatorLabel} className="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover border border-slate-200 group-hover:border-amber-400 transition-colors" />
+                          ) : (
+                            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-slate-100 border border-slate-200 group-hover:border-amber-400 transition-colors">
+                              <User className="h-3.5 w-3.5 text-slate-500" />
+                            </div>
+                          )}
+                          <span className="font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors truncate">{creatorLabel}</span>
+                        </Link>
+                        <Link href={`/profile/${authorProfile.username}`} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
+                          <User className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Vezi Profil</span>
+                          <ExternalLink className="w-3 h-3 text-amber-600 opacity-80" />
+                        </Link>
+                      </>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 font-extrabold text-slate-700">
+                        <User className="h-4 w-4 text-slate-400" />
                         {creatorLabel}
                       </span>
-                    </Link>
-
-                    <Link
-                      href={`/profile/${authorProfile?.username || project.user_id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all"
-                    >
-                      <User className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Vezi Profil</span>
-                      <ExternalLink className="w-3 h-3 text-amber-600 opacity-80" />
-                    </Link>
+                    )}
                   </div>
                 )}
                 {createdAt && (

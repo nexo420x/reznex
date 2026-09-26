@@ -194,37 +194,48 @@ export default function ProjectsPage() {
 
   const fetchProjects = useCallback(async () => {
     setIsLoading(true);
-    
-    const { data, error } = await supabase
-      .from("projects")
-      .select(`
-        *,
-        profiles:public_profiles!projects_user_id_fkey (
-          username,
-          avatar_url,
-          is_private
-        )
-      `)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.warn("A apărut o problemă la JOIN, încercăm fallback simplu...", error.message);
-      
-      const { data: fallbackData, error: fallbackError } = await supabase
+    try {
+      const { data: rows, error } = await supabase
         .from("projects")
-        .select("*")
+        .select("id, slug, title, description, image_url, user_id, created_at, category, difficulty, duration, code, materials, electronic_components")
         .order("created_at", { ascending: false });
+      if (error) throw error;
 
-      if (!fallbackError) {
-        setProjects(fallbackData || []);
-      } else {
-        console.error("Eroare critică la preluarea proiectelor:", fallbackError.message);
+      const projects = rows || [];
+      const authorIds = [...new Set(projects.map((project) => project.user_id).filter(Boolean))];
+      const profileBatches = await Promise.all(
+        Array.from({ length: Math.ceil(authorIds.length / 100) }, (_, index) =>
+          supabase
+            .from("public_profiles")
+            .select("id, username, avatar_url, is_private")
+            .in("id", authorIds.slice(index * 100, (index + 1) * 100))
+        )
+      );
+      const profiles = new Map<string, { username: string | null; avatar_url: string | null; is_private: boolean }>();
+      for (const batch of profileBatches) {
+        if (batch.error) {
+          console.warn("Nu s-au putut încărca profilurile publice ale creatorilor.", batch.error.message);
+          profiles.clear();
+          break;
+        }
+        for (const profile of batch.data || []) {
+          profiles.set(profile.id, {
+            username: profile.username,
+            avatar_url: profile.avatar_url,
+            is_private: profile.is_private !== false,
+          });
+        }
       }
-    } else {
-      setProjects(data || []);
+      setProjects(projects.map((project) => ({
+        ...project,
+        profiles: project.user_id ? profiles.get(project.user_id) || null : null,
+      })));
+    } catch (error) {
+      console.error("Eroare la preluarea proiectelor:", error instanceof Error ? error.message : error);
+      setProjects([]);
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   }, []);
 
   const [activeCategory, setActiveCategory] = useState("Toate");
@@ -503,7 +514,8 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
   const [showCode, setShowCode] = useState(false);
   const router = useRouter();
 
-  const authorTarget = project.profiles?.username || project.user_id;
+  const creatorIsPrivate = project.profiles?.is_private === true;
+  const authorTarget = creatorIsPrivate ? null : project.profiles?.username || null;
 
   const handleAuthorClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -513,13 +525,9 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
     }
   };
 
-  const creatorLabel: string =
-    project.profiles?.username ||
-    project.creator_name ||
-    project.author_name ||
-    (typeof project.user_id === "string"
-      ? `Maker #${project.user_id.slice(0, 6)}`
-      : "Maker");
+  const creatorLabel: string = creatorIsPrivate
+    ? "Cont privat"
+    : project.profiles?.username || "Creator Reznex";
 
   const createdAt = project.created_at
     ? new Date(project.created_at).toLocaleDateString("ro-RO", {
@@ -588,26 +596,25 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
 
             {/* Metadate */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-extrabold text-zinc-400 border-t border-zinc-100 pt-2.5">
-              <button
-                type="button"
-                onClick={handleAuthorClick}
-                className="inline-flex items-center gap-1.5 text-zinc-900 hover:text-amber-600 font-extrabold px-2 py-0.5 rounded-lg hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-all cursor-pointer z-10 relative"
-                title={`Vezi profilul lui ${creatorLabel}`}
-              >
-                {project.profiles?.avatar_url ? (
-                  <img
-                    src={project.profiles.avatar_url}
-                    alt={creatorLabel}
-                    className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200"
-                  />
-                ) : (
-                  <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                )}
-                <span className="truncate max-w-[100px]">{creatorLabel}</span>
-                <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">
-                  Vezi Profil
+              {authorTarget ? (
+                <button
+                  type="button"
+                  onClick={handleAuthorClick}
+                  className="inline-flex items-center gap-1.5 text-zinc-900 hover:text-amber-600 font-extrabold px-2 py-0.5 rounded-lg hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-all cursor-pointer z-10 relative"
+                  title={`Vezi profilul lui ${creatorLabel}`}
+                >
+                  {project.profiles?.avatar_url ? (
+                    <img src={project.profiles.avatar_url} alt={creatorLabel} className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200" />
+                  ) : <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />}
+                  <span className="truncate max-w-[100px]">{creatorLabel}</span>
+                  <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">Vezi Profil</span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-extrabold text-zinc-600" title="Creatorul are profil privat">
+                  <User className="h-3.5 w-3.5 text-zinc-400" />
+                  {creatorLabel}
                 </span>
-              </button>
+              )}
               {createdAt && (
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays className="h-3 w-3" />
