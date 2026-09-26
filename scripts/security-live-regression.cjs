@@ -2,13 +2,19 @@
 // SQL content mutations are rolled back. Cleanup only touches IDs created by this run.
 const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {createClient}=require('@supabase/supabase-js');const {Client}=require('pg');
-if(!process.argv.includes('--live'))throw Error('Explicit --live required');
-const env=require('dotenv').parse(fs.readFileSync('.env.local'));Object.assign(process.env,env);
+if(!process.argv.includes('--staging'))throw Error('Explicit --staging required; production accounts are forbidden');
+const production=require('dotenv').parse(fs.readFileSync('.env.local'));
+const env=require('dotenv').parse(fs.readFileSync('.env.security-staging.local'));
+const stagingRef=env.SECURITY_STAGING_REF;
+if(!stagingRef||new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname!==stagingRef+'.supabase.co'||env.NEXT_PUBLIC_SUPABASE_URL===production.NEXT_PUBLIC_SUPABASE_URL)throw Error('Isolated staging required');
+if(new URL(env.SUPABASE_DB_URL).username!=='postgres.'+stagingRef)throw Error('Staging SQL target mismatch');
+if(env.SECURITY_TEST_URL!=='http://127.0.0.1:3003')throw Error('Only isolated local staging app is allowed');
+Object.assign(process.env,env);
 const {loader}=require('./security-test-helpers.cjs');const cipher=loader()('lib/chat-crypto.ts');
 const service=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const sqlUrl=new URL(env.SUPABASE_DB_URL);for(const k of ['sslmode','sslcert','sslkey','sslrootcert'])sqlUrl.searchParams.delete(k);
 const sql=new Client({connectionString:sqlUrl.href,ssl:{rejectUnauthorized:true,ca:fs.readFileSync(env.SUPABASE_DB_CA_FILE,'utf8')},connectionTimeoutMillis:10000,statement_timeout:10000});
-const batch=crypto.randomUUID();const created=[];const results={};const root=process.env.SECURITY_TEST_URL||'https://www.reznex.ro';
+const batch=crypto.randomUUID();const created=[];const results={};const root=env.SECURITY_TEST_URL;
 function cookie(session){const key='sb-'+new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname.split('.')[0]+'-auth-token';const value='base64-'+Buffer.from(JSON.stringify(session)).toString('base64url');const chunks=[];for(let i=0;i<value.length;i+=3000)chunks.push(`${key}${value.length>3000?'.'+chunks.length:''}=${value.slice(i,i+3000)}`);return chunks.join('; ');}
 async function web(path,session,body,method){const response=await fetch(root+path,{method:method||(body?'POST':'GET'),redirect:'manual',headers:{origin:root,'content-type':'application/json',...(session?{cookie:cookie(session)}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});return response;}
 async function actor(label){const address=`security-${batch.slice(0,8)}-${label}@example.invalid`;const password=crypto.randomBytes(24).toString('hex');

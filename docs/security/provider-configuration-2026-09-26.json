@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-09-26T14:23:42.040Z",
+  "config/auth": {
+    "disable_signup": false,
+    "external_anonymous_users_enabled": false,
+    "mailer_otp_exp": 3600,
+    "mailer_otp_length": 8,
+    "mfa_totp_enroll_enabled": true,
+    "mfa_totp_verify_enabled": true,
+    "password_min_length": 6,
+    "refresh_token_rotation_enabled": true,
+    "security_manual_linking_enabled": false,
+    "security_refresh_token_reuse_interval": 10,
+    "security_update_password_require_reauthentication": false
+  },
+  "functions": [
+    {
+      "slug": "moderate-meme",
+      "status": "ACTIVE",
+      "verify_jwt": false
+    }
+  ],
+  "ssl-enforcement": {
+    "currentConfig": {
+      "database": false
+    },
+    "appliedSuccessfully": true
+  }
+}

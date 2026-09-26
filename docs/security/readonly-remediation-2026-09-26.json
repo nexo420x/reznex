@@ -1,0 +1,234 @@
+{
+  "checkedAt": "2026-09-26T14:13:09.749Z",
+  "results": [
+    {
+      "table": "site_settings",
+      "columns": "maintenance_password",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "profiles",
+      "columns": "email,is_private",
+      "filter": "private only",
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "chats",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "messages",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "user_api_keys",
+      "columns": "key_hash",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "newsletter_subscribers",
+      "columns": "token",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "audit_logs",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "invitations",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "workshop_notes",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "push_subscriptions",
+      "columns": "endpoint",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "storageStatus": 200,
+      "buckets": [
+        {
+          "name": "upload-quarantine",
+          "public": false,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "application/octet-stream"
+          ]
+        },
+        {
+          "name": "project-images",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png",
+            "application/octet-stream"
+          ]
+        },
+        {
+          "name": "avatars",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "name": "project-files",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png",
+            "application/octet-stream"
+          ]
+        },
+        {
+          "name": "project-attachments",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png",
+            "application/octet-stream"
+          ]
+        },
+        {
+          "name": "assets",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png",
+            "application/octet-stream"
+          ]
+        },
+        {
+          "name": "memes",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "name": "meme-images",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "name": "antennas",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "name": "ANTENNA_BUCKET",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "name": "antenna-images",
+          "public": true,
+          "file_size_limit": 8388608,
+          "allowed_mime_types": [
+            "image/png"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-ZWI4YTk2YTItZGVhOC00NTQ3LTlmNzYtNTUwYThiMzU1Njll' 'strict-dynamic' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": null,
+        "server": "cloudflare"
+      }
+    },
+    {
+      "path": "/admin",
+      "status": 307,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-ZTgyYWY0MzQtMjU1NC00NTNiLWIxNWYtNDNiMjcwNWQ2ZWU5' 'strict-dynamic' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "location": "/login",
+        "server": "cloudflare"
+      }
+    },
+    {
+      "path": "/api/pwa/push",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "private, no-store",
+        "location": null,
+        "server": "cloudflare"
+      }
+    }
+  ]
+}

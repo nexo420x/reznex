@@ -1,0 +1,12 @@
+{
+  "commit": "06b8d412d49a9d8997ce63808759468e7a7c2c72",
+  "deploymentId": "dpl_5pmRyuJbM6C7oz944NsjMfKit7Gb",
+  "url": "reznex-8ee5jiolp-nexo420xs-projects.vercel.app",
+  "ready": true,
+  "sqlApplied": true,
+  "checkedAt": "2026-09-26T14:12:04.798Z",
+  "ssoProtection": {
+    "deploymentType": "all_except_custom_domains"
+  },
+  "autoAssignCustomDomains": true
+}
