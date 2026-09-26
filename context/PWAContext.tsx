@@ -5,19 +5,19 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { syncNotes } from "@/lib/workshop-sync";
 
-type PWAState = { installed: boolean; appMode: boolean; online: boolean; offlineReady: boolean; storageError: boolean; update: ServiceWorker | null };
-const Context = createContext<PWAState>({ installed: false, appMode: false, online: true, offlineReady: false, storageError: false, update: null });
+type PWAState = { ready: boolean; installed: boolean; appMode: boolean; online: boolean; offlineReady: boolean; storageError: boolean; update: ServiceWorker | null };
+const Context = createContext<PWAState>({ ready: false, installed: false, appMode: false, online: true, offlineReady: false, storageError: false, update: null });
 
 export function PWAProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { user, loading } = useAuth();
-  const [state, setState] = useState<PWAState>({ installed: false, appMode: false, online: true, offlineReady: false, storageError: false, update: null });
+  const [state, setState] = useState<PWAState>({ ready: false, installed: false, appMode: false, online: true, offlineReady: false, storageError: false, update: null });
   useEffect(() => {
     const media = matchMedia("(display-mode: standalone)");
     const refresh = () => {
       let offlineReady = false;
       try { offlineReady = localStorage.getItem("reznex:offline-ready") === "1"; } catch { /* Storage optional. */ }
-      setState(previous => ({ ...previous, installed: media.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true, online: navigator.onLine, offlineReady }));
+      setState(previous => ({ ...previous, ready: true, installed: media.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true, online: navigator.onLine, offlineReady }));
     };
     refresh();
     media.addEventListener("change", refresh);
@@ -37,7 +37,7 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
     }
     return () => { media.removeEventListener("change", refresh); window.removeEventListener("online", refresh); window.removeEventListener("offline", refresh); window.removeEventListener("reznex:workshop-change", refresh); };
   }, []);
-  const appMode = state.installed || path === "/atelier";
+  const appMode = state.installed;
   useEffect(() => {
     if (!appMode || loading || !user?.id) return;
     const reconcile = () => {

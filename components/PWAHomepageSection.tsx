@@ -142,7 +142,6 @@ export default function PWAHomepageSection() {
               </div>
             </div>
 
-            <a href="/atelier" className="rounded-xl bg-[#ffb800] px-5 py-3 text-xs font-black text-zinc-950">Deschide atelierul ↗</a>
             {/* DREAPTA: Ghid Pași / Buton Auriu */}
             <div className="w-full md:w-auto shrink-0 md:max-w-xs space-y-3">
               {isInstalled ? (

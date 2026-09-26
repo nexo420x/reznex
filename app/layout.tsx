@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PWAProvider } from "@/context/PWAContext";
+import { AppPreferencesProvider } from "@/context/AppPreferencesContext";
 import AppChrome from "@/components/pwa/AppChrome";
 import "./workshop.css";
 import { Inter } from "next/font/google";
@@ -179,6 +180,7 @@ export default function RootLayout({
               <FavoritesProvider>
                 <DynamicIslandProvider>
                 <PWAProvider>
+                <AppPreferencesProvider>
                 <AppChrome />
                 {/* REZNEX DYNAMIC ISLAND WIDGET */}
                 <ReznexDynamicIsland />
@@ -211,6 +213,7 @@ export default function RootLayout({
 
                 {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
                 <RezAISelectionExplainer />
+                </AppPreferencesProvider>
                 </PWAProvider>
                 </DynamicIslandProvider>
               </FavoritesProvider>

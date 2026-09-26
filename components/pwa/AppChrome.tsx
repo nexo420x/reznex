@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import AppLogo from "./AppLogo";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Bell, Bookmark, Compass, Download, Home, WifiOff, Wrench, UserRound, Check } from "lucide-react";
@@ -59,7 +59,7 @@ export default function AppChrome() {
   return <>
     <header className="app-topbar" data-workshop-control>
       <div className="app-header-inner">
-        <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label="Înapoi la atelier" className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><Image src="/icons/app-192.png" width={34} height={34} alt="" unoptimized className="rounded-xl"/>reznex<span className="text-zinc-400">.</span></a></div>
+        <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label="Înapoi la atelier" className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><AppLogo/></a></div>
     <nav aria-label="Navigare aplicație" className="app-bottom-nav" data-workshop-control>{APP_TABS.map(({ id, label, Icon }) => {
       const active = path === "/atelier" && tab === id;
       return <a key={id} href={`/atelier?tab=${id}`} aria-current={active ? "page" : undefined} onClick={event => {
@@ -67,8 +67,9 @@ export default function AppChrome() {
         event.preventDefault(); history.pushState(null, "", `/atelier?tab=${id}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0);
       }} className={`app-tab ${active ? "is-active" : ""}`}><Icon size={20} strokeWidth={active ? 2.7 : 1.8}/>{label}</a>;
     })}</nav>
-        <a href="/atelier?tab=profile" aria-label="Notificări și setări" className="rounded-full border border-zinc-200 bg-white p-2.5"><Bell size={18}/></a>
+        <a href="/atelier?tab=profile&section=notifications" aria-label="Notificări și setări" className="rounded-full border border-zinc-200 bg-white p-2.5"><Bell size={18}/></a>
       </div>
+      <div className="app-sidebar-extra"><a href="/atelier?tab=notebook" className="workshop-button">+ O idee nouă</a><p>REZNEX ENGINEERING NETWORK</p><a href="/" target="_blank" rel="noopener noreferrer" className="app-website-link">Deschide site-ul ↗</a></div>
       {!online && <p role="status" className="mt-2 flex items-center gap-2 text-xs font-bold text-zinc-500"><WifiOff size={13}/>Offline · lecturile și uneltele salvate rămân aici.</p>}
     </header>
     <div className="app-top-spacer"/>
