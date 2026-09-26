@@ -5,14 +5,17 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, CircuitBoard, Cpu, FolderGit2, NotebookPen, Radio, Sparkles, Wrench } from "lucide-react";
 import type { Note, Resource } from "@/lib/workshop-db";
 
+type MakerProject = { id: string; slug: string | null; title: string; category: string | null; created_at: string };
+
 const paths = [
   { title: "Primul circuit", detail: "Rezistoare, tensiune și conexiuni explicate pas cu pas.", label: "BAZELE ELECTRONICII", href: "/learn/rezistor", Icon: CircuitBoard },
   { title: "Pornește cu ESP32", detail: "Cunoaște placa din centrul următorului tău proiect IoT.", label: "MICROCONTROLLERE", href: "/learn/esp32", Icon: Cpu },
   { title: "Intră în lumea radio", detail: "Explorează antene, receptoare și pregătirea ANCOM.", label: "RADIO & COMUNICAȚII", href: "/radio", Icon: Radio },
 ];
 
-export default function WorkshopHomeContent({ notes, resources, online, go, read }: {
+export default function WorkshopHomeContent({ notes, resources, online, go, read, projects, projectsLoading, projectsFailed, isLoggedIn }: {
   notes: Note[]; resources: Resource[]; online: boolean; go: (tab: string) => void; read: (resource: Resource) => void;
+  projects: MakerProject[]; projectsLoading: boolean; projectsFailed: boolean; isLoggedIn: boolean;
 }) {
   const { preferences } = useAppPreferences();
   return <div className="workshop-home-content">
@@ -27,6 +30,11 @@ export default function WorkshopHomeContent({ notes, resources, online, go, read
         <button disabled={!online} onClick={() => window.dispatchEvent(new Event("reznex:open-ai"))} className="workshop-shortcut"><Sparkles size={21}/><strong>Întreabă RezAI</strong><span>{online ? "Un ajutor pentru ideile tale · online" : "Disponibil când revine internetul"}</span><ArrowUpRight size={15} className="shortcut-arrow"/></button>
       </div>
     </section>
+
+    {isLoggedIn && <section className="workshop-card workshop-maker-projects" aria-labelledby="maker-projects-heading">
+      <div className="workshop-section-heading"><div><p className="workshop-eyebrow">SPAȚIUL TĂU</p><h2 id="maker-projects-heading">Proiectele tale.</h2></div><Link href="/projects" className="workshop-projects-all">Vezi toate<ArrowUpRight size={15}/></Link></div>
+      {projectsLoading ? <div className="workshop-project-skeleton" aria-label="Se încarcă proiectele"><i/><i/><i/></div> : projectsFailed ? <div className="workshop-project-empty"><p>Nu am putut încărca proiectele acum.</p><Link href="/projects">Deschide proiectele</Link></div> : projects.length ? <div className="workshop-maker-project-list">{projects.map((project, index) => <a key={project.id} href={project.slug ? `/projects/${project.slug}` : "/projects"} className="workshop-maker-project"><span className="workshop-project-index">0{index + 1}</span><span className="workshop-maker-project-copy"><strong>{project.title}</strong><span>{project.category || "Proiect Reznex"} · {new Date(project.created_at).toLocaleDateString("ro-RO", { day: "numeric", month: "short" })}</span></span><ArrowUpRight size={17}/></a>)}</div> : <div className="workshop-project-empty"><div><strong>Ai o idee în lucru?</strong><p>Public-o pe Reznex și adaug-o în portofoliul tău.</p></div><Link href="/projects?new=1" className="workshop-button">Publică primul proiect<ArrowUpRight size={15}/></Link></div>}
+    </section>}
 
     {preferences.recent && <div className="workshop-personal-grid">
       <section className="workshop-card" aria-labelledby="workshop-notes-heading">
