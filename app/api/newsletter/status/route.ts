@@ -1,3 +1,4 @@
+import { sameOrigin, json } from '@/lib/security';
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -14,13 +15,13 @@ export async function GET() {
 
     if (error) {
       console.warn("Could not fetch site_settings.newsletter_paused:", error.message);
-      return NextResponse.json({ isPaused: false });
+      return NextResponse.json({ isPaused: true });
     }
 
     return NextResponse.json({ isPaused: !!data?.newsletter_paused });
   } catch (err) {
     console.error("Newsletter status GET error:", err);
-    return NextResponse.json({ isPaused: false });
+    return NextResponse.json({ isPaused: true });
   }
 }
 
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   try {
     // ─── Protecție Rate-Limiting & Anti Brute-Force per IP ───
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`newsletter-status-${clientIp}`, { limit: 15, windowMs: 60 * 1000 });
+    const rl = await checkRateLimit(`newsletter-status-${clientIp}`, { limit: 15, windowMs: 60 * 1000 });
     if (!rl.success) {
       return NextResponse.json(
         { error: `Prea multe cereri. Vă rugăm să așteptați ${rl.resetInSeconds} secunde.` },
@@ -45,7 +46,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const { isPaused } = await req.json();
+    sameOrigin(req);
+    const { isPaused } = await json(req, 1024);
+    if (typeof isPaused !== "boolean") return NextResponse.json({ error: "Stare invalidă." }, { status: 400 });
 
     const { data: existing } = await supabaseAdmin
       .from("site_settings")
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
       });
       if (insertErr) {
         console.error("Error inserting site_settings row:", insertErr);
-        return NextResponse.json({ error: insertErr.message }, { status: 500 });
+        return NextResponse.json({ error: "Modificarea nu a reușit." }, { status: 500 });
       }
     } else {
       const { error: updateErr } = await supabaseAdmin
@@ -70,7 +73,7 @@ export async function POST(req: Request) {
 
       if (updateErr) {
         console.error("Error updating site_settings:", updateErr);
-        return NextResponse.json({ error: updateErr.message }, { status: 500 });
+        return NextResponse.json({ error: "Modificarea nu a reușit." }, { status: 500 });
       }
     }
 

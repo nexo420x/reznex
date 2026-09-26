@@ -284,11 +284,6 @@ export default function AdminNewsletterPage() {
     setSuccessMsg(null);
     triggerHaptic("send");
 
-    const secretKey = prompt("Introdu cheia secretă RESEND_API_KEY pentru autorizare:");
-    if (!secretKey) {
-      setIsSubmitting(false);
-      return;
-    }
 
     try {
       const res = await fetch("/api/newsletter/send-digest", {
@@ -301,7 +296,6 @@ export default function AdminNewsletterPage() {
           featuredTitle,
           featuredUrl,
           customHtml: useCustomHtml ? customHtml : undefined,
-          secret: secretKey,
         }),
       });
 

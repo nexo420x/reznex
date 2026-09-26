@@ -1,0 +1,201 @@
+{
+  "checkedAt": "2026-09-26T12:58:00.569Z",
+  "results": [
+    {
+      "table": "site_settings",
+      "columns": "maintenance_password",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": true,
+      "nonEmptyColumns": [
+        "maintenance_password"
+      ]
+    },
+    {
+      "table": "profiles",
+      "columns": "email,is_private",
+      "filter": "private only",
+      "status": 200,
+      "anonymousRowVisible": true,
+      "nonEmptyColumns": [
+        "email",
+        "is_private"
+      ]
+    },
+    {
+      "table": "chats",
+      "columns": "id",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": []
+    },
+    {
+      "table": "messages",
+      "columns": "id",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": []
+    },
+    {
+      "table": "user_api_keys",
+      "columns": "key_hash",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": []
+    },
+    {
+      "table": "newsletter_subscribers",
+      "columns": "token",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": true,
+      "nonEmptyColumns": [
+        "token"
+      ]
+    },
+    {
+      "table": "audit_logs",
+      "columns": "id",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": []
+    },
+    {
+      "table": "invitations",
+      "columns": "id",
+      "filter": null,
+      "status": 200,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": []
+    },
+    {
+      "table": "workshop_notes",
+      "columns": "id",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "table": "push_subscriptions",
+      "columns": "endpoint",
+      "filter": null,
+      "status": 401,
+      "anonymousRowVisible": false,
+      "nonEmptyColumns": [],
+      "errorCode": "42501"
+    },
+    {
+      "storageStatus": 200,
+      "buckets": [
+        {
+          "name": "project-images",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "avatars",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "project-files",
+          "public": true,
+          "file_size_limit": 157286400,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "project-attachments",
+          "public": true,
+          "file_size_limit": 157286400,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "assets",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "memes",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "meme-images",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "antennas",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "ANTENNA_BUCKET",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        {
+          "name": "antenna-images",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        }
+      ]
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "location": null,
+        "server": "cloudflare"
+      }
+    },
+    {
+      "path": "/admin",
+      "status": 307,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "location": "/login",
+        "server": "cloudflare"
+      }
+    },
+    {
+      "path": "/api/pwa/push",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "location": null,
+        "server": "cloudflare"
+      }
+    }
+  ]
+}

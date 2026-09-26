@@ -6,7 +6,7 @@ const os = require('os');
 const https = require('https');
 const http = require('http');
 const readline = require('readline');
-const { exec } = require('child_process');
+const { exec, execFileSync } = require('child_process');
 
 const c = {
   reset: '\x1b[0m',
@@ -44,7 +44,15 @@ function getStoredApiKey() {
 
 function saveApiKey(apiKey) {
   try {
-    fs.writeFileSync(CONFIG_PATH, JSON.stringify({ apiKey: apiKey.trim(), savedAt: new Date().toISOString() }, null, 2), 'utf8');
+    // Restrict the existing/empty file before placing credentials in it.
+    fs.closeSync(fs.openSync(CONFIG_PATH, 'a', 0o600));
+    if (process.platform === 'win32') {
+      const identity = execFileSync('whoami.exe', ['/user', '/fo', 'csv', '/nh'], { encoding: 'utf8', windowsHide: true });
+      const sid = identity.match(/S-1-\d+(?:-\d+)+/)?.[0];
+      if (!sid) throw new Error('Cannot determine file owner');
+      execFileSync('icacls.exe', [CONFIG_PATH, '/inheritance:r', '/grant:r', `${sid}:F`], { stdio: 'ignore', windowsHide: true });
+    } else fs.chmodSync(CONFIG_PATH, 0o600);
+    fs.writeFileSync(CONFIG_PATH, JSON.stringify({ apiKey: apiKey.trim(), savedAt: new Date().toISOString() }, null, 2), { encoding: 'utf8', mode: 0o600 });
     return true;
   } catch {
     return false;
@@ -66,7 +74,8 @@ function removeApiKey() {
 function fetchApi(endpoint, apiKey) {
   return new Promise((resolve, reject) => {
     const urlObj = new URL(endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`);
-    const client = urlObj.protocol === 'http:' ? http : https;
+    if (urlObj.protocol !== 'https:' || urlObj.username || urlObj.password) return reject(new Error('REZNEX_API_URL must use HTTPS without credentials'));
+    const client = https;
 
     const headers = {
       'User-Agent': 'Reznex-CLI-Full/1.2.0',

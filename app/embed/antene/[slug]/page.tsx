@@ -10,13 +10,7 @@ export default async function EmbedAntennaPage({ params }: EmbedAntennaProps) {
 
   const { data: antenna } = await supabase
     .from("antennas")
-    .select(`
-      *,
-      profiles (
-        username,
-        avatar_url
-      )
-    `)
+    .select('*')
     .eq("slug", slug)
     .maybeSingle();
 
@@ -28,7 +22,8 @@ export default async function EmbedAntennaPage({ params }: EmbedAntennaProps) {
     );
   }
 
-  const authorName = antenna.profiles?.username || antenna.author_name || "Membru Reznex";
+  const { data: author } = await supabase.from('public_profiles').select('username').eq('id', antenna.user_id).maybeSingle();
+  const authorName = author?.username || antenna.author_name || "Membru Reznex";
   const coverImage = Array.isArray(antenna.images) && antenna.images.length > 0 ? antenna.images[0] : "";
   const antennaUrl = `https://reznex.ro/antene/${antenna.slug}`;
   const profileUrl = `https://reznex.ro/profile/${authorName}`;
@@ -94,4 +89,3 @@ export default async function EmbedAntennaPage({ params }: EmbedAntennaProps) {
     </div>
   );
 }
-

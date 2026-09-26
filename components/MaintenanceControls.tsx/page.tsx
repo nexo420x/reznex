@@ -46,10 +46,8 @@ export default function MaintenanceControls() {
     setErrorMessage('');
     const nextState = !maintenanceMode;
 
-    const { error } = await supabase
-      .from('site_settings')
-      .update({ maintenance_mode: nextState })
-      .eq('id', 'global');
+    const response = await fetch('/api/admin/maintenance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ maintenance_mode: nextState }) });
+    const error = !response.ok;
 
     if (!error) {
       setMaintenanceMode(nextState);
@@ -65,10 +63,8 @@ export default function MaintenanceControls() {
     setLoading(true);
     setErrorMessage('');
 
-    const { error } = await supabase
-      .from('site_settings')
-      .update({ maintenance_password: newPassword.trim() })
-      .eq('id', 'global');
+    const response = await fetch('/api/admin/maintenance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: newPassword }) });
+    const error = !response.ok;
 
     if (!error) {
       setSavedSuccess(true);
@@ -183,7 +179,7 @@ export default function MaintenanceControls() {
           <div className="relative flex-1">
             <input
               id="bypass-password"
-              type="text"
+              type="password"
               placeholder="Introduceți noua parolă bypass..."
               className="w-full rounded-2xl border border-zinc-200/80 bg-white/90 py-3.5 px-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
               value={newPassword}

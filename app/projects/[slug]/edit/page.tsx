@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -95,7 +96,7 @@ type AttachmentItem = {
 const IMAGES_BUCKET = "project-images";
 const ATTACHMENTS_BUCKET = "project-attachments";
 const MAX_IMAGE_SIZE_MB = 8;
-const MAX_FILE_SIZE_MB = 150;
+const MAX_FILE_SIZE_MB = 8;
 
 export default function EditProjectPage() {
   const params = useParams();
@@ -427,22 +428,6 @@ export default function EditProjectPage() {
     return Object.keys(next).length === 0;
   }
 
-  async function safeScanFile(file: File): Promise<{ safe: boolean; message?: string }> {
-    try {
-      if (file.size > 4 * 1024 * 1024) {
-        return { safe: true };
-      }
-      const scanData = new FormData();
-      scanData.append("file", file);
-      const res = await fetch("/api/scan", { method: "POST", body: scanData });
-      if (!res.ok) return { safe: true };
-      const result = await res.json();
-      return result;
-    } catch {
-      return { safe: true };
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate() || !user || !projectId) return;
@@ -451,53 +436,6 @@ export default function EditProjectPage() {
     setErrors((prev) => ({ ...prev, submit: undefined }));
 
     try {
-      // 1. Scanare de securitate
-      for (const img of images) {
-        if (img.isNew) {
-          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${img.name}...` }));
-          const result = await safeScanFile(img.file);
-
-          if (result.safe === false) {
-            setErrors((prev) => ({
-              ...prev,
-              submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! ${result.message || ""}`,
-            }));
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      }
-
-      if (diagramFile) {
-        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică schema electronică...` }));
-        const result = await safeScanFile(diagramFile);
-
-        if (result.safe === false) {
-          setErrors((prev) => ({
-            ...prev,
-            submit: `⚠️ Securitate: Schema electronică a fost respinsă! ${result.message || ""}`,
-          }));
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      for (const att of attachments) {
-        if (att.isNew && att.file) {
-          setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică: ${att.name}...` }));
-          const result = await safeScanFile(att.file);
-
-          if (result.safe === false) {
-            setErrors((prev) => ({
-              ...prev,
-              submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! ${result.message || ""}`,
-            }));
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      }
-
       // 2. Upload imagini
       setErrors((prev) => ({ ...prev, submit: "Salvare imagini..." }));
       const finalUrls: string[] = [];
@@ -508,9 +446,7 @@ export default function EditProjectPage() {
           const extension = img.file.name.split(".").pop() || "jpg";
           const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
 
-          const { error: uploadError } = await supabase.storage
-            .from(IMAGES_BUCKET)
-            .upload(path, img.file, {
+          const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, img.file, {
               contentType: img.file.type || "image/jpeg",
               cacheControl: "3600",
               upsert: false,
@@ -537,9 +473,7 @@ export default function EditProjectPage() {
         const ext = diagramFile.name.split(".").pop() || "jpg";
         const path = `${user.id}/diagrams/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from(IMAGES_BUCKET)
-          .upload(path, diagramFile, {
+        const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, diagramFile, {
             contentType: diagramFile.type,
             cacheControl: "3600",
             upsert: false,
@@ -567,9 +501,7 @@ export default function EditProjectPage() {
           });
         } else if (att.file) {
           const path = `${user.id}/attachments/${Date.now()}-${att.file.name}`;
-          const { error: uploadError } = await supabase.storage
-            .from(ATTACHMENTS_BUCKET)
-            .upload(path, att.file, {
+          const { error: uploadError } = await uploadVerifiedFile(ATTACHMENTS_BUCKET, path, att.file, {
               cacheControl: "3600",
               upsert: false,
             });

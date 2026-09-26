@@ -1,10 +1,12 @@
+import { validBypass } from '@/lib/maintenance';
+import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-export async function middleware(request: NextRequest) {
+async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl
   // Public offline shell: no server-side user data or dependency on Supabase availability.
-  if (["/atelier", "/sw.js", "/manifest.json", "/offline.html"].includes(pathname)) return NextResponse.next()
+  if (["/atelier", "/sw.js", "/manifest.json", "/offline.html"].includes(pathname)) return NextResponse.next({ request: { headers: request.headers } })
   const localeMatch = pathname.match(/^\/(ro|en)(?=\/|$)/)
   const locale = localeMatch?.[1] as 'ro' | 'en' | undefined
   const appPathname = localeMatch
@@ -23,7 +25,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 1. Verificăm mai întâi dacă utilizatorul are deja cookie-ul de bypass valid
-  const hasBypass = request.cookies.get('maintenance_bypass')?.value === 'true'
+  const hasBypass = validBypass(request.cookies.get('maintenance_bypass')?.value)
 
   // 2. Rute excluse complet de la verificările de mentenanță
   const isExcludedFromMaintenance =
@@ -32,7 +34,7 @@ export async function middleware(request: NextRequest) {
     appPathname.startsWith('/static') ||
     appPathname === '/favicon.ico' ||
     appPathname.startsWith('/admin') ||
-    appPathname === '/login' ||
+    appPathname === '/login' || appPathname.startsWith('/auth/') ||
     appPathname === '/maintenance-login'
 
   let response = NextResponse.next({
@@ -134,6 +136,20 @@ export async function middleware(request: NextRequest) {
   }
 
   return response
+}
+
+export async function proxy(request: NextRequest) {
+  const isApi = request.nextUrl.pathname.startsWith('/api/');
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV !== 'production');
+  if (!isApi) {
+    request.headers.set('x-nonce', nonce);
+    request.headers.set('Content-Security-Policy', csp);
+  }
+  const response = await handleRequest(request);
+  if (!isApi) response.headers.set('Content-Security-Policy', csp);
+  if (isApi) response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
 
 export const config = {

@@ -3,7 +3,7 @@
 
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/export-sheet';
 import { FileText, FileSpreadsheet } from 'lucide-react';
 
 interface ChatSession {

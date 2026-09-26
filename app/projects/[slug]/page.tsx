@@ -504,7 +504,7 @@ export default function ProjectPage() {
 
       if (data.user_id) {
         const { data: profileData } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("username, avatar_url, full_name, callsign")
           .eq("id", data.user_id)
           .single();
@@ -581,13 +581,13 @@ export default function ProjectPage() {
 
     try {
       try {
-        await supabase.from("project_reports").insert({
+        await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
           project_id: project.id,
           project_title: project.title,
           reporter_email: reporterEmail,
           reason: reportReason,
           details: reportDetails,
-        });
+        }) });
       } catch (supabaseErr) {
         console.warn("Supabase insert skipped:", supabaseErr);
       }
@@ -1351,7 +1351,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     const commentsWithVotes = await Promise.all(
       commentsData.map(async (comment: any) => {
         const { data: profileData } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("username, avatar_url")
           .eq("id", comment.user_id)
           .maybeSingle();

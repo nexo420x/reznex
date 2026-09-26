@@ -49,8 +49,8 @@ export default function VerifyHashPage() {
 
     try {
       const { data: profiles, error } = await supabase
-        .from("profiles")
-        .select("id, username, role, email");
+        .from("public_profiles")
+        .select("id, username, community_role").eq("is_private", false);
 
       if (error) throw error;
 
@@ -87,8 +87,8 @@ export default function VerifyHashPage() {
           setFoundUser({
             id: match.id,
             username: match.username?.trim() || null,
-            role: match.role?.trim() || null,
-            email: match.email?.trim() || null,
+            role: match.community_role?.trim() || null,
+            email: null,
             displayHash,
             projectsCount: count || 0,
           });

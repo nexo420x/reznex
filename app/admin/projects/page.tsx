@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { FolderKanban, Eye, Trash2, Calendar, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/export-sheet';
 
 // Helper pentru eliminarea diacriticelor speciale (previne artefactele grafice în jsPDF)
 const clean = (text: string) => {

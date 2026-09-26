@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { Users, Trash2, ShieldCheck, User, Calendar, Mail, UserCheck, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/export-sheet';
 
 // Definire interfață TypeScript pentru Utilizator
 interface UserProfile {

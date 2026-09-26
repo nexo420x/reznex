@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import crypto from "crypto";
+import { encryptText } from '@/lib/chat-crypto';
+import { authenticated, sameOrigin, json, limit, failure, HttpError, uuid, text } from '@/lib/security';
 
 export const dynamic = "force-dynamic";
 
@@ -11,23 +12,6 @@ interface ProjectItem {
 }
 
 /* ---------------- FUNCȚIE CRIPTARE (AES-256-CBC) ---------------- */
-function encryptText(text: string): string {
-  try {
-    const secret = process.env.CHAT_ENCRYPTION_KEY || "default_secret_key_32_characters_!";
-    // Ne asigurăm că cheia are exact 32 octeți
-    const key = crypto.createHash("sha256").update(secret).digest();
-    const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
-    
-    let encrypted = cipher.update(text, "utf8", "hex");
-    encrypted += cipher.final("hex");
-    
-    return iv.toString("hex") + ":" + encrypted;
-  } catch (err) {
-    console.error("Eroare la criptarea mesajului:", err);
-    return text; // Fallback în caz de eroare neașteptată
-  }
-}
 
 // Extragere proiecte reale pentru contextul RezAI
 async function getPublicSiteContext() {
@@ -63,13 +47,31 @@ async function getPublicSiteContext() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    sameOrigin(req);
+    const { user } = await authenticated();
+    await limit(req, 'chat', 15, 60000, user.id);
+    await limit(req, 'chat-daily', 150, 86400000, user.id);
+    await limit(req, 'chat-global', 5000, 86400000, 'all');
+    const body = await json(req, 64000);
 
-    const conversationMessages = body?.messages || [];
-    const userMessage = body?.message;
+    const input = body.messages;
+    const conversationMessages: { role: 'user' | 'assistant'; content: string }[] = Array.isArray(input) ? input.map(m => {
+      if (!m || !['user', 'assistant'].includes(m.role)) throw new HttpError(400, 'Rol invalid.');
+      return { role: m.role, content: text(m.content, 8000) };
+    }) : [];
+    if (conversationMessages.length > 30) throw new HttpError(400, 'Conversație prea lungă.');
+    const userMessage = typeof body.message === "string" ? text(body.message, 8000) : undefined;
     let chatId = body?.chatId;
     const generateTitleMode = body?.generateTitle === true;
-    const userId = body?.userId || null;
+    const userId = user.id;
+    if (chatId != null) {
+      if (!uuid(chatId)) throw new HttpError(400, 'Conversație invalidă.');
+      const { data: owned, error } = await supabaseAdmin.from('chats').select('id').eq('id', chatId).eq('user_id', userId).maybeSingle();
+      if (error) throw new Error('Database unavailable');
+      if (!owned) throw new HttpError(404, 'Conversație indisponibilă.');
+    }
+    // Validate key before spending vendor credits or creating a conversation.
+    encryptText('configuration check');
 
     const apiKey = process.env.REZAI_API_KEY || process.env.LLMAPI_API_KEY;
 
@@ -94,6 +96,7 @@ export async function POST(req: Request) {
         "https://internal.llmapi.ai/v1/chat/completions",
         {
           method: "POST",
+          signal: AbortSignal.timeout(25000),
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
@@ -101,6 +104,7 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             model: "gpt-5.5",
             temperature: 0.4,
+            max_completion_tokens: 40,
             messages: [
               {
                 role: "system",
@@ -109,7 +113,7 @@ export async function POST(req: Request) {
               },
               {
                 role: "user",
-                content: userMessage,
+                content: text(userMessage, 8000),
               },
             ],
           }),
@@ -134,7 +138,7 @@ export async function POST(req: Request) {
 
     const lastUserMessage = conversationMessages[conversationMessages.length - 1];
 
-    if (!lastUserMessage || !lastUserMessage.content) {
+    if (!lastUserMessage || lastUserMessage.role !== "user" || !lastUserMessage.content) {
       return NextResponse.json(
         { error: "Ultimul mesaj nu conține conținut valid" },
         { status: 400 }
@@ -149,6 +153,7 @@ export async function POST(req: Request) {
       "https://internal.llmapi.ai/v1/chat/completions",
       {
         method: "POST",
+          signal: AbortSignal.timeout(25000),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
@@ -156,6 +161,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           model: "gpt-5.5",
           temperature: 0.3,
+          max_completion_tokens: 2000,
           messages: [
             {
               role: "system",
@@ -314,22 +320,12 @@ ${liveSiteContext}
       "Momentan nu pot genera un răspuns.";
 
     /* ---------------- SALVARE ÎN SUPABASE DB ---------------- */
-    const firstUserMsg = conversationMessages.find(
-      (m: { role: string; content?: string }) => m.role === "user"
-    )?.content;
-
-    let chatTitle = "Conversație nouă";
-    if (firstUserMsg) {
-      chatTitle =
-        firstUserMsg.length > 28
-          ? firstUserMsg.substring(0, 28) + "..."
-          : firstUserMsg;
-    }
+    const chatTitle = 'Conversație RezAI';
 
     // Validare UUID Supabase pentru chatId
     const isUuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        chatId || ""
+        String(chatId || "")
       );
     if (!isUuid) {
       chatId = null;
@@ -340,14 +336,14 @@ ${liveSiteContext}
       const { data: newChat, error: createError } = await supabaseAdmin
         .from("chats")
         .insert({
-          title: chatTitle,
+          title: encryptText(chatTitle),
           ...(userId ? { user_id: userId } : {}),
         })
         .select("id")
         .single();
 
       if (createError) {
-        console.error("Eroare Supabase Inserare CHATS:", createError);
+        throw new Error("Chat storage unavailable");
       } else if (newChat) {
         chatId = newChat.id;
       }
@@ -369,7 +365,7 @@ ${liveSiteContext}
       ]);
 
       if (msgError) {
-        console.error("Eroare Supabase Inserare MESSAGES:", msgError);
+        throw new Error("Message storage unavailable");
       }
     } else {
       console.error(
@@ -383,10 +379,6 @@ ${liveSiteContext}
       title: chatTitle,
     });
   } catch (error) {
-    console.error("SERVER ERROR:", error);
-    return NextResponse.json(
-      { error: "Server error" },
-      { status: 500 }
-    );
+    return failure(error);
   }
 }

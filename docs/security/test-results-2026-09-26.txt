@@ -1,0 +1,96 @@
+AUDIT REPRODUCTIONS AND CONTROLS
+✔ SEC-16: deleted notes bypass the 200-note quota while retaining their document (1549.6059ms)
+✔ SEC-16: null revision bypasses optimistic conflict detection on an owned note (925.9901ms)
+✔ SEC-01: anonymous caller writes messages to a supplied victim chat ID (67.908ms)
+✔ SEC-01: anonymous caller assigns a new chat to a supplied victim user ID (13.3633ms)
+✔ SEC-02: SVG title becomes an executable onload attribute in a real browser (1004.3143ms)
+✔ SEC-03: forged maintenance cookie skips enabled maintenance check (11.511ms)
+✔ SEC-04: projects-only API key still returns full profile and public cache headers (15.2764ms)
+✔ SEC-05: inviting an unconfirmed account deletes it even when sender quota is exceeded (8.2417ms)
+✔ SEC-06: scanner reports safe on missing-key (9.3338ms)
+✔ SEC-06: scanner reports safe on unknown-hash (6.7006ms)
+✅ S-au găsit 0 conversații.
+✔ SEC-06: scanner reports safe on vendor-failure (5.4771ms)
+✔ SEC-07: contact HTML and claimed authenticated username are client-controlled (6.927ms)
+✔ SEC-08: chat ciphertext is decryptable with the hardcoded fallback when env key absent (7.9652ms)
+✔ SEC-09: anonymous email probe reaches privileged user directory (3.3463ms)
+✔ SEC-10: anonymous chat list has no user filter (actual disclosure depends on RLS) (3.0986ms)
+✔ SEC-10: chat delete relies solely on RLS for owner authorization (3.9732ms)
+✔ SEC-11: anonymous caller can request an LLM title (8.2045ms)
+✔ CONTROL: API key management rejects anonymous GET, POST and DELETE (7.6046ms)
+✔ CONTROL: API key revocation is scoped to the authenticated owner (6.812ms)
+✔ CONTROL: newsletter administration rejects a non-admin before privileged queries or emails (9.8843ms)
+✔ CONTROL: push subscription rejects a foreign origin and anonymous same-origin request (4.8796ms)
+✔ CONTROL: push dispatcher rejects a missing or incorrect bearer secret (6.2184ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2588.7904
+
+EXISTING UNIT TESTS
+✔ return destination preserves project query and fragment (1.076ms)
+✔ return destination rejects external URLs, control characters and auth loops (0.2573ms)
+✔ GitHub parser accepts only repository URLs on the fixed HTTPS host (0.922ms)
+✔ README summary omits code, headings, images and HTML markup (0.3401ms)
+✔ existing profile is never overwritten (0.2263ms)
+✔ new profile stays private, uses generated handle, and retries username collisions (0.6163ms)
+✔ failed profile write is surfaced instead of silently reporting success (0.2929ms)
+✔ GitHub import requires an authenticated user (34.426ms)
+✔ GitHub import enforces rate limit (9.4906ms)
+✔ GitHub import rejects malformed JSON and arbitrary host URLs (16.8182ms)
+✔ GitHub import returns editable preview without writing a project (15.4564ms)
+✔ missing README keeps repository description (13.7036ms)
+✔ oversized README is rejected while retaining repository preview (36.7329ms)
+✔ GitHub missing repository and upstream failures are recoverable (29.5434ms)
+✔ OAuth callback preserves a local publishing destination (13.8149ms)
+✔ password recovery retains its dedicated destination (5.2415ms)
+✔ email token-hash callback verifies the token before redirecting (5.5074ms)
+✔ invalid and absent callback tokens return to login (25.5277ms)
+✔ profile setup failure keeps the return destination for a retry (6.8157ms)
+✔ callback cannot redirect offsite or succeed without a user (48.427ms)
+✔ push accepts known HTTPS delivery providers only (0.6747ms)
+✔ confirmed synchronization advances revision and clears dirty flag (21.5677ms)
+✔ conflict preserves local content and reports exact note id (14.8402ms)
+✔ edits made during cloud request remain pending (9.1171ms)
+✔ changing accounts prevents synchronization under the wrong owner (10.6357ms)
+✔ missing migration never removes local notes (15.2643ms)
+✔ cloud tombstone hides a previously synchronized note (23.4055ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 582.4882
+
+APP EXPERIENCE
+PASS: browser redirect, installed desktop/mobile/tablet, full logo, preferences persist, configurable home/start screen, haptics off, no overflow at 320/390/820.
+
+PWA BROWSER
+home ready
+notebook saved
+reading saved
+{
+  "checks": [
+    "mobile layout",
+    "service worker install",
+    "explicit preparation",
+    "notebook text checklist photo",
+    "offline cold reload",
+    "offline reading",
+    "offline calculators",
+    "edits survive immediate tab switch and reload",
+    "no private URLs cached",
+    "sanitized offline HTML",
+    "offline pinouts",
+    "fresh offline window",
+    "desktop layout"
+  ],
+  "errors": [],
+  "cached": 29
+}

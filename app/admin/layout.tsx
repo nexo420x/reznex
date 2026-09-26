@@ -9,6 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const authResult = await verifyAdminServer();
 
   if (!authResult.isAdmin) {
+    if (authResult.error === 'MFA_REQUIRED') redirect('/auth/mfa');
     // Dacă utilizatorul nu este autentificat ca admin pe server, îl trimitem pe pagina principală
     redirect('/');
   }

@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import { supabase } from "@/lib/supabase";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
@@ -96,7 +97,7 @@ type FormErrors = {
 
 const IMAGES_BUCKET = "project-images";
 const MAX_IMAGE_SIZE_MB = 8;
-const MAX_FILE_SIZE_MB = 150;
+const MAX_FILE_SIZE_MB = 8;
 const MAX_UPLOAD_IMAGE_DIMENSION = 2400;
 const MAX_UPLOAD_IMAGE_QUALITY = 0.82;
 
@@ -143,7 +144,7 @@ async function uploadProjectFile(
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const result = await supabase.storage.from(IMAGES_BUCKET).upload(path, file, {
+      const result = await uploadVerifiedFile(IMAGES_BUCKET, path, file, {
         contentType: options.contentType || file.type || "application/octet-stream",
         cacheControl: options.cacheControl || "3600",
         upsert: false,
@@ -198,7 +199,7 @@ export default function ProjectsPage() {
       .from("projects")
       .select(`
         *,
-        profiles!projects_user_id_fkey (
+        profiles:public_profiles!projects_user_id_fkey (
           username,
           avatar_url,
           is_private
@@ -1089,22 +1090,6 @@ function NewProjectForm({
     return Object.keys(next).length === 0;
   }
 
-  async function safeScanFile(file: File): Promise<{ safe: boolean; message?: string }> {
-    try {
-      if (file.size > 4 * 1024 * 1024) {
-        return { safe: true };
-      }
-      const scanData = new FormData();
-      scanData.append("file", file);
-      const res = await fetch("/api/scan", { method: "POST", body: scanData });
-      if (!res.ok) return { safe: true };
-      const result = await res.json();
-      return result;
-    } catch {
-      return { safe: true };
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate()) return;
@@ -1119,48 +1104,6 @@ function NewProjectForm({
       if (!user) {
         window.location.assign(authHref("/projects?new=1#new-project", "publish"));
         return;
-      }
-
-      for (const img of images) {
-        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică imaginea: ${img.name}...` }));
-        const result = await safeScanFile(img.file);
-
-        if (result.safe === false) {
-          setErrors((prev) => ({
-            ...prev,
-            submit: `⚠️ Securitate: Imaginea "${img.name}" a fost respinsă! ${result.message || "Fișier nesigur."}`,
-          }));
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      if (diagram) {
-        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică diagrama: ${diagram.name}...` }));
-        const result = await safeScanFile(diagram.file);
-
-        if (result.safe === false) {
-          setErrors((prev) => ({
-            ...prev,
-            submit: `⚠️ Securitate: Diagrama "${diagram.name}" a fost respinsă! ${result.message || "Fișier nesigur."}`,
-          }));
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      for (const att of attachments) {
-        setErrors((prev) => ({ ...prev, submit: `🛡️ Se verifică atașamentul: ${att.name}...` }));
-        const result = await safeScanFile(att.file);
-
-        if (result.safe === false) {
-          setErrors((prev) => ({
-            ...prev,
-            submit: `⚠️ Securitate: Atașamentul "${att.name}" a fost respins! ${result.message || "Fișier nesigur."}`,
-          }));
-          setIsSubmitting(false);
-          return;
-        }
       }
 
       setErrors((prev) => ({ ...prev, submit: "Se încarcă imaginile..." }));
@@ -1202,8 +1145,9 @@ function NewProjectForm({
       if (diagram) {
         const ext = diagram.file.name.split(".").pop() || "jpg";
         const path = `${user.id}/diagram-${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from(IMAGES_BUCKET).upload(path, diagram.file);
-        if (!uploadError) {
+        const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, diagram.file);
+        if (uploadError) throw uploadError;
+        {
           const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
           diagramUrl = data.publicUrl;
         }
@@ -1213,8 +1157,9 @@ function NewProjectForm({
       for (const att of attachments) {
         const ext = att.file.name.split(".").pop() || "zip";
         const path = `${user.id}/files-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from(IMAGES_BUCKET).upload(path, att.file);
-        if (!uploadError) {
+        const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, att.file);
+        if (uploadError) throw uploadError;
+        {
           const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
           uploadedAttachments.push({ name: att.name, url: data.publicUrl });
         }

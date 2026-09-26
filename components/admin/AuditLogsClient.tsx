@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Radio, ShieldAlert, Calendar, User, Key, Server, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/export-sheet';
 
 // Sanitizare diacritice pentru PDF
 const clean = (text: string) => {

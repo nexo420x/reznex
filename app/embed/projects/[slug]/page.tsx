@@ -13,7 +13,7 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
     .from("projects")
     .select(`
       *,
-      profiles (
+      profiles:public_profiles (
         username,
         avatar_url
       )

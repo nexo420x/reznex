@@ -145,7 +145,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
 
       if (data.user_id) {
         const { data: profileData } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("username, avatar_url")
           .eq("id", data.user_id)
           .single();

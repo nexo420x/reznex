@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const client = await createClient();
     const { data: { user }, error } = await client.auth.getUser();
     if (error || !user) return Response.json({ error: "Intră în cont pentru a importa proiectul." }, { status: 401 });
-    const limit = checkRateLimit(`github-import:${user.id}`, { limit: 6 });
+    const limit = await checkRateLimit(`github-import:${user.id}`, { limit: 6 });
     if (!limit.success) return Response.json({ error: "Ai făcut mai multe importuri. Încearcă din nou într-un minut." }, { status: 429, headers: { "Retry-After": String(limit.resetInSeconds) } });
     if (Number(request.headers.get("content-length")) > 2048) return Response.json({ error: "Adresa este prea lungă." }, { status: 400 });
     let input: unknown;

@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 // ─── Headers CORS universale pentru apeluri din site-uri externe ────────────────
 const corsHeaders = {
+  'Cache-Control': 'private, no-store',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key',
@@ -28,7 +29,7 @@ export async function GET(req: Request) {
     const clientIp = getClientIp(req);
 
     // Rate Limiting: Max 120 cereri per minut per IP pentru API public
-    const rl = checkRateLimit(`v1-activity-${clientIp}`, { limit: 120, windowMs: 60 * 1000 });
+    const rl = await checkRateLimit(`v1-activity-${clientIp}`, { limit: 120, windowMs: 60 * 1000 });
     if (!rl.success) {
       return NextResponse.json(
         {
@@ -46,11 +47,9 @@ export async function GET(req: Request) {
       rawApiKey = authHeader.slice(7).trim();
     } else if (req.headers.get('x-api-key')) {
       rawApiKey = (req.headers.get('x-api-key') || '').trim();
-    } else if (url.searchParams.get('api_key')) {
-      rawApiKey = (url.searchParams.get('api_key') || '').trim();
     }
 
-    if (!rawApiKey) {
+    if (!rawApiKey || rawApiKey.length > 256) {
       return NextResponse.json(
         {
           success: false,
@@ -81,7 +80,7 @@ export async function GET(req: Request) {
     }
 
     const userId = keyRecord.user_id;
-    const scopes: string[] = Array.isArray(keyRecord.scopes) ? keyRecord.scopes : ['projects', 'antennas', 'profile'];
+    const scopes: string[] = Array.isArray(keyRecord.scopes) && keyRecord.scopes.every((s: unknown) => typeof s === 'string' && ['profile','projects','antennas','memes'].includes(s)) ? keyRecord.scopes : [];
     const limitParam = parseInt(url.searchParams.get('limit') || '20', 10);
     const limit = Math.min(Math.max(1, isNaN(limitParam) ? 20 : limitParam), 50);
 
@@ -211,6 +210,7 @@ export async function GET(req: Request) {
       },
     };
 
+    if (!scopes.includes('profile')) delete responsePayload.user;
     if (scopes.includes('projects')) {
       responsePayload.data.projects = projectsData;
     }
@@ -222,7 +222,7 @@ export async function GET(req: Request) {
       status: 200,
       headers: {
         ...corsHeaders,
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch (err: any) {

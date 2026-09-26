@@ -1,6 +1,8 @@
 // app/admin/chats/page.tsx
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import crypto from "crypto";
+import { decryptText as decryptMessage, decryptTitle } from '@/lib/chat-crypto';
+import { verifyAdminServer } from '@/lib/admin-auth';
+import { redirect } from 'next/navigation';
 import Link from "next/link";
 import ExportChatButtons from "@/components/admin/ExportChatButtons";
 import {
@@ -34,30 +36,9 @@ interface ChatSession {
   email?: string;
 }
 
-/* ---------------- FUNCȚIE DECRIPTARE (AES-256-CBC) ---------------- */
-function decryptText(encryptedText: string): string {
-  try {
-    if (!encryptedText || typeof encryptedText !== "string") return "";
-    if (!encryptedText.includes(":")) return encryptedText;
-
-    const secret =
-      process.env.CHAT_ENCRYPTION_KEY || "default_secret_key_32_characters_!";
-    const key = crypto.createHash("sha256").update(secret).digest();
-
-    const [ivHex, encryptedDataHex] = encryptedText.split(":");
-    if (!ivHex || !encryptedDataHex) return encryptedText;
-
-    const iv = Buffer.from(ivHex, "hex");
-    const encryptedTextBuffer = Buffer.from(encryptedDataHex, "hex");
-
-    const decipher = crypto.createDecipheriv("aes-256-cbc", key, iv);
-    let decrypted = decipher.update(encryptedTextBuffer);
-    decrypted = Buffer.concat([decrypted, decipher.final()]);
-
-    return decrypted.toString("utf8");
-  } catch {
-    return encryptedText;
-  }
+/* ---------------- FUNCȚIE DECRIPTARE (AES-256-GCM) ---------------- */
+function decryptText(value: string) {
+  try { return decryptMessage(value); } catch { return '[Mesaj indisponibil: necesită migrarea cheii]'; }
 }
 
 export default async function AdminChatsPage({
@@ -65,6 +46,10 @@ export default async function AdminChatsPage({
 }: {
   searchParams: Promise<{ chat_id?: string }>;
 }) {
+  const authorization = await verifyAdminServer();
+  if (!authorization.isAdmin) redirect(authorization.error === 'MFA_REQUIRED' ? '/auth/mfa' : '/login');
+  const { error: auditError } = await supabaseAdmin.from('audit_logs').insert({ user_id: authorization.user.id, actor_name: 'Verified server event', action: 'admin_chat_access', description: 'Administrator opened the chat viewer; at most 200 messages per conversation.' });
+  if (auditError) throw new Error('Security audit unavailable');
   const params = await searchParams;
   const selectedChatId = params?.chat_id || null;
 
@@ -105,6 +90,7 @@ export default async function AdminChatsPage({
     rawChats.forEach((c) => {
       chats.push({
         ...c,
+        title: decryptTitle(c.title),
         username: c.user_id ? profilesMap[c.user_id]?.username : "Anonim",
         email: c.user_id ? profilesMap[c.user_id]?.email : undefined,
       });
@@ -120,7 +106,7 @@ export default async function AdminChatsPage({
       .from("messages")
       .select("id, chat_id, role, content, created_at")
       .eq("chat_id", activeChatId)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true }).limit(200);
 
     if (msgError) {
       console.error("Eroare la preluarea mesajelor:", msgError);
@@ -133,7 +119,7 @@ export default async function AdminChatsPage({
   let allDecryptedMessages: ChatMessage[] = [];
   const { data: allRawMessages } = await supabaseAdmin
     .from("messages")
-    .select("id, chat_id, role, content, created_at");
+    .select("id, chat_id, role, content, created_at").eq("chat_id", activeChatId || "00000000-0000-0000-0000-000000000000").limit(200);
 
   if (allRawMessages) {
     allDecryptedMessages = allRawMessages.map((m) => ({
@@ -200,7 +186,7 @@ export default async function AdminChatsPage({
               <span className="h-1.5 w-1.5 rounded-full bg-[#c8f044] animate-pulse" />
             </div>
             <p className="text-xs font-medium text-slate-300">
-              Stocarea folosește cifrare <strong>AES-256-CBC</strong> pe disc. Mesajele sunt decriptate în memorie exclusiv pentru sesiunea ta de administrator.
+              Stocarea folosește cifrare <strong>AES-256-GCM</strong> pe disc. Mesajele sunt decriptate în memorie exclusiv pentru sesiunea ta de administrator.
             </p>
           </div>
         </div>

@@ -30,11 +30,9 @@ export default function MaintenanceControls() {
   const toggleMaintenance = async () => {
     setLoading(true);
     const nextState = !maintenanceMode;
-    const { error } = await supabase
-      .from('site_settings')
-      .update({ maintenance_mode: nextState })
-      .eq('id', 'global');
-    
+    const response = await fetch('/api/admin/maintenance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ maintenance_mode: nextState }) });
+    const error = !response.ok;
+
     if (!error) {
       setMaintenanceMode(nextState);
     } else {
@@ -47,11 +45,9 @@ export default function MaintenanceControls() {
   const updatePassword = async () => {
     if (!newPassword) return;
     setLoading(true);
-    const { error } = await supabase
-      .from('site_settings')
-      .update({ maintenance_password: newPassword })
-      .eq('id', 'global');
-    
+    const response = await fetch('/api/admin/maintenance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: newPassword }) });
+    const error = !response.ok;
+
     if (!error) {
       alert("Parola de deblocare a fost actualizată!");
       setNewPassword("");
@@ -76,7 +72,7 @@ export default function MaintenanceControls() {
             </p>
           </div>
         </div>
-        <button 
+        <button
           onClick={toggleMaintenance}
           disabled={loading}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
@@ -91,14 +87,14 @@ export default function MaintenanceControls() {
 
       {/* Câmp parolă bypass */}
       <div className="flex gap-2">
-        <input 
-          type="text" 
-          placeholder="Noua parolă bypass..." 
+        <input
+          type="password"
+          placeholder="Noua parolă bypass..."
           className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
         />
-        <button 
+        <button
           onClick={updatePassword}
           disabled={loading || !newPassword}
           className="rounded-xl bg-slate-900 p-3 text-white hover:bg-slate-800 disabled:opacity-50 transition-all"

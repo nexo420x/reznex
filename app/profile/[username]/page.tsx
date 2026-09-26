@@ -141,15 +141,15 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
 
         // 1. Căutăm profilul mai întâi după username, apoi după ID
         let profileRes = await supabase
-          .from("profiles")
-          .select("*")
+          .from("public_profiles")
+          .select("id,username,avatar_url,is_private,full_name,bio,callsign,location,github_url,website_url,skills,community_role,created_at")
           .eq("username", rawIdentifier)
           .maybeSingle();
 
         if (!profileRes.data) {
           profileRes = await supabase
-            .from("profiles")
-            .select("*")
+            .from("public_profiles")
+            .select("id,username,avatar_url,is_private,full_name,bio,callsign,location,github_url,website_url,skills,community_role,created_at")
             .eq("id", rawIdentifier)
             .maybeSingle();
         }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from 'next/headers';
 import { PWAProvider } from "@/context/PWAContext";
 import { AppPreferencesProvider } from "@/context/AppPreferencesContext";
 import AppChrome from "@/components/pwa/AppChrome";
@@ -94,11 +95,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get('x-nonce') || undefined;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -173,6 +175,7 @@ export default function RootLayout({
     <html lang="ro">
       <head>
         <script
+          nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
@@ -226,7 +229,7 @@ export default function RootLayout({
         </LocaleProvider>
 
         {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
-        <GoogleAnalytics gaId="G-LJSVHQP016" />
+        <GoogleAnalytics gaId="G-LJSVHQP016" nonce={nonce} />
       </body>
     </html>
   );

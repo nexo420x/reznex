@@ -1,3 +1,4 @@
+import { sameOrigin, json, failure, HttpError } from '@/lib/security';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -30,16 +31,17 @@ export async function GET(req: Request) {
     return NextResponse.json({ keys: keys || [] });
   } catch (err: any) {
     console.error('API Keys GET Error:', err);
-    return NextResponse.json({ error: 'Eroare internă server.' }, { status: 500 });
+    return failure(err);
   }
 }
 
 // ─── POST: Generarea unui API Key nou ───────────────────────────────────────────
 export async function POST(req: Request) {
   try {
+    sameOrigin(req);
     // Rate Limiting: Max 10 chei generate per minut per IP
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`apikey-generate-${clientIp}`, { limit: 10, windowMs: 60 * 1000 });
+    const rl = await checkRateLimit(`apikey-generate-${clientIp}`, { limit: 10, windowMs: 60 * 1000 });
     if (!rl.success) {
       return NextResponse.json(
         { error: `Prea multe cereri de generare. Așteaptă ${rl.resetInSeconds} secunde.` },
@@ -61,21 +63,23 @@ export async function POST(req: Request) {
       .eq('user_id', user.id)
       .eq('is_active', true);
 
-    if (!countErr && (count || 0) >= 10) {
+    if (countErr) throw new Error('Database unavailable');
+    if ((count || 0) >= 10) {
       return NextResponse.json(
         { error: 'Ai atins limita maximă de 10 chei API active. Te rugăm să revoci o cheie veche înainte de a genera una nouă.' },
         { status: 400 }
       );
     }
 
-    const body = await req.json().catch(() => ({}));
-    const keyName = (body.name || 'Personal Portfolio Key').trim().slice(0, 50);
+    const body = await json(req, 2048);
+    const keyName = (typeof body.name === 'string' ? body.name : 'Personal Portfolio Key').trim().slice(0, 50);
+    if (body.scopes !== undefined && (!Array.isArray(body.scopes) || body.scopes.some(s => typeof s !== 'string' || !VALID_SCOPES.includes(s as any)))) throw new HttpError(400, 'Permisiuni invalide.');
     const rawScopes = Array.isArray(body.scopes) ? body.scopes : ['projects', 'antennas', 'profile'];
     
     // Filtrăm doar permisiunile valide
     const scopes = rawScopes.filter((s: string) => VALID_SCOPES.includes(s as any));
     if (scopes.length === 0) {
-      scopes.push('projects', 'profile');
+      throw new HttpError(400, 'Selectează o permisiune validă.');
     }
 
     // Generăm cheia brută și hash-ul SHA-256
@@ -110,7 +114,7 @@ export async function POST(req: Request) {
     });
   } catch (err: any) {
     console.error('API Keys POST Error:', err);
-    return NextResponse.json({ error: 'Eroare internă la generarea cheii.' }, { status: 500 });
+    return failure(err);
   }
 }
 
@@ -124,7 +128,8 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Neautorizat.' }, { status: 401 });
     }
 
-    const { keyId } = await req.json().catch(() => ({}));
+    sameOrigin(req);
+    const { keyId } = await json(req, 1024);
     if (!keyId) {
       return NextResponse.json({ error: 'ID-ul cheii lipsește.' }, { status: 400 });
     }
@@ -144,7 +149,6 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: true, message: 'Cheia API a fost revocată cu succes.' });
   } catch (err: any) {
     console.error('API Keys DELETE Error:', err);
-    return NextResponse.json({ error: 'Eroare internă la revocarea cheii.' }, { status: 500 });
+    return failure(err);
   }
 }
-

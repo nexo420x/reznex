@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import { supabase } from "@/lib/supabase";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -90,7 +91,7 @@ export default function MemesPage() {
       .from("memes")
       .select(`
         *,
-        profiles!memes_user_id_fkey (
+        profiles:public_profiles!memes_user_id_fkey (
           username,
           avatar_url
         )
@@ -385,7 +386,7 @@ function MemeCard({
       if (nextVoted) {
         const { error } = await supabase
           .from("meme_votes")
-          .upsert({ meme_id: meme.id, user_id: currentUserId }, { onConflict: "meme_id,user_id" });
+          .insert({ meme_id: meme.id, user_id: currentUserId });
 
         if (error) throw error;
       } else {
@@ -398,7 +399,7 @@ function MemeCard({
         if (error) throw error;
       }
 
-      await supabase.from("memes").update({ likes_count: newCount }).eq("id", meme.id);
+
     } catch (e) {
       console.error("Eroare vot:", e);
       
@@ -568,32 +569,11 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
         return;
       }
 
-      setStatusMessage("Verificare siguranță conținut...");
-      const checkData = new FormData();
-      checkData.append("file", file);
-
-      const modResponse = await fetch("/api/moderate", {
-        method: "POST",
-        body: checkData,
-      });
-
-      const modResult = await modResponse.json();
-
-      if (!modResponse.ok || modResult.safe === false) {
-        const errorMsg = modResult.message || modResult.error || "Imaginea conține elemente neadecvate și a fost respinsă.";
-        setError(errorMsg);
-        setIsSubmitting(false);
-        setStatusMessage(null);
-        return;
-      }
-
       setStatusMessage("Se încarcă imaginea...");
       const ext = file.name.split(".").pop() || "jpg";
       const path = `${user.id}/meme-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from(MEMES_BUCKET)
-        .upload(path, file, { cacheControl: "3600", upsert: false });
+      const { error: uploadError } = await uploadVerifiedFile(MEMES_BUCKET, path, file, { cacheControl: "3600", upsert: false });
 
       if (uploadError) {
         setError(`Încărcarea a eșuat: ${uploadError.message}`);

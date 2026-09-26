@@ -36,6 +36,10 @@ export async function verifyAdminServer(): Promise<AdminAuthResult> {
       };
     }
 
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || assurance?.currentLevel !== 'aal2') {
+      return { isAdmin: false, user, profile, error: 'MFA_REQUIRED' };
+    }
     return {
       isAdmin: true,
       user,
@@ -52,4 +56,3 @@ export async function verifyAdminServer(): Promise<AdminAuthResult> {
     };
   }
 }
-

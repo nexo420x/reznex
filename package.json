@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:security": "node --test scripts/security-audit.cjs scripts/test-security-sql.cjs",
+    "test": "node --test scripts/test-access.cjs scripts/test-pwa.cjs scripts/security-audit.cjs scripts/test-security-sql.cjs"
   },
   "dependencies": {
-    "@auth/supabase-adapter": "^1.11.3",
-    "@next/third-parties": "^16.2.10",
+    "@next/third-parties": "^16.3.6",
     "@react-pdf/renderer": "^4.6.0",
     "@react-three/fiber": "^9.7.0",
     "@supabase/ssr": "^0.12.0",
@@ -31,8 +32,7 @@
     "jspdf-autotable": "^5.0.8",
     "lenis": "^1.3.26",
     "lucide-react": "^1.23.0",
-    "next": "16.2.10",
-    "next-auth": "^4.24.15",
+    "next": "^16.3.6",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -41,23 +41,32 @@
     "react-quick-pinch-zoom": "^5.1.1",
     "remark-gfm": "^4.0.1",
     "resend": "^6.17.1",
+    "sharp": "^0.35.4",
     "thinking-orbs": "^0.2.0",
     "three": "^0.185.1",
-    "web-push": "^3.6.7",
-    "xlsx": "^0.18.5"
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0",
+    "@capacitor/cli": "^8.5.2",
+    "@electric-sql/pglite": "^0.5.8",
     "@tailwindcss/postcss": "^4",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "^16.3.6",
+    "pg": "^8.23.0",
+    "playwright-core": "^1.63.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "xcode": {
+      "uuid": "^11.1.1"
+    }
   }
 }

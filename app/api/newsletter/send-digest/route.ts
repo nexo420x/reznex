@@ -1,3 +1,5 @@
+import { unsubscribeToken } from '@/lib/newsletter-token';
+import { sameOrigin, json, text, failure, HttpError } from '@/lib/security';
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -8,9 +10,10 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: Request) {
   try {
+    sameOrigin(req);
     // ─── Rate Limiting & Protecție Anti Brute-Force (max 5 expedieri/minut) ───
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`send-digest-${clientIp}`, { limit: 5, windowMs: 60 * 1000 });
+    const rl = await checkRateLimit(`send-digest-${clientIp}`, { limit: 5, windowMs: 60 * 1000 });
     if (!rl.success) {
       return NextResponse.json(
         { error: `Prea multe cereri de expediere. Așteptați ${rl.resetInSeconds} secunde.` },
@@ -27,21 +30,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const { subject, title, message, featuredUrl, featuredTitle, secret, customHtml } = await req.json();
+    const body = await json(req, 200000);
+    const subject = text(body.subject, 200);
+    const title = typeof body.title === 'string' ? text(body.title, 200, false) : '';
+    const message = typeof body.message === 'string' ? text(body.message, 20000, false) : '';
+    const featuredUrl = typeof body.featuredUrl === 'string' ? text(body.featuredUrl, 2048, false) : '';
+    const featuredTitle = typeof body.featuredTitle === 'string' ? text(body.featuredTitle, 200, false) : '';
+    const customHtml = typeof body.customHtml === 'string' ? text(body.customHtml, 150000, false) : '';
+    if (featuredUrl && !featuredUrl.startsWith('https://')) throw new HttpError(400, 'Link invalid.');
 
-    // Verificare securitate cheie admin
-    if (secret !== process.env.RESEND_API_KEY) {
-      return NextResponse.json({ error: "Neautorizat. Cheie secretă invalidă." }, { status: 401 });
-    }
+
 
     // Verificare dacă sistemul este OPRIT / SUSPENDAT din admin
-    const { data: statusSettings } = await supabaseAdmin
+    const { data: statusSettings, error: statusError } = await supabaseAdmin
       .from("site_settings")
       .select("newsletter_paused")
       .eq("id", "global")
       .maybeSingle();
 
-    if (statusSettings?.newsletter_paused) {
+    if (statusError || !statusSettings) throw new Error("Newsletter state unavailable");
+    if (statusSettings.newsletter_paused) {
       return NextResponse.json(
         { error: "⛔ SISTEM SUSPENDAT: Newsletter-ul este OPRIT din panoul de administrare. Niciun e-mail nu a fost trimis." },
         { status: 403 }
@@ -61,7 +69,7 @@ export async function POST(req: Request) {
     // Preluare abonați confirmați folosind clientul Admin (service_role)
     const { data: subscribers, error: selectError } = await supabaseAdmin
       .from("newsletter_subscribers")
-      .select("id, email, token")
+      .select("id, email")
       .eq("is_confirmed", true)
       .is("unsubscribed_at", null);
 
@@ -77,7 +85,7 @@ export async function POST(req: Request) {
     let sentCount = 0;
 
     for (const sub of subscribers) {
-      const unsubUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${sub.token}`;
+      const unsubUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${unsubscribeToken(String(sub.id))}`;
 
       let emailHtml = "";
 
@@ -194,12 +202,13 @@ export async function POST(req: Request) {
       }
 
       try {
-        await resend.emails.send({
+        const { error: deliveryError } = await resend.emails.send({
           from: "Reznex <contact@reznex.ro>",
           to: [sub.email],
           subject: subject,
           html: emailHtml,
         });
+        if (deliveryError) throw new Error('Delivery rejected');
         sentCount++;
       } catch (e) {
         console.error(`Eroare la trimiterea către ${sub.email}:`, e);
@@ -209,6 +218,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, count: sentCount }, { status: 200 });
   } catch (err: any) {
     console.error("Newsletter send error:", err);
-    return NextResponse.json({ error: "Eroare la trimiterea e-mailurilor." }, { status: 500 });
+    return failure(err);
   }
 }

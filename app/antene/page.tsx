@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -310,7 +311,7 @@ export default function AntennasPage() {
           let profilesMap: Record<string, { username?: string; avatar_url?: string }> = {};
           if (userIds.length > 0) {
             const { data: profilesData } = await supabase
-              .from("profiles")
+              .from("public_profiles")
               .select("id, username, avatar_url")
               .in("id", userIds);
 
@@ -384,9 +385,7 @@ export default function AntennasPage() {
       try {
         const fileExt = file.name.split(".").pop() || "jpg";
         const fileName = `${user?.id || "anon"}/ant-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-        const { data, error } = await supabase.storage
-          .from("antennas")
-          .upload(fileName, file, { cacheControl: "3600", upsert: true });
+        const { data, error } = await uploadVerifiedFile("antennas", fileName, file, { cacheControl: "3600", upsert: true });
 
         if (!error && data) {
           const { data: publicUrlData } = supabase.storage.from("antennas").getPublicUrl(fileName);
@@ -453,7 +452,7 @@ export default function AntennasPage() {
 
     if (user?.id) {
       const { data: prof } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("username, avatar_url")
         .eq("id", user.id)
         .maybeSingle();

@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
@@ -338,11 +339,9 @@ export default function AccountPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const filePath = `${user.id}-${Math.random()}.jpg`;
+      const filePath = `${user.id}/${crypto.randomUUID()}.jpg`;
 
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(filePath, file, { upsert: true, contentType: "image/jpeg" });
+      const { error: uploadError } = await uploadVerifiedFile("avatars", filePath, file, { upsert: true, contentType: "image/jpeg" });
 
       if (uploadError) throw uploadError;
 

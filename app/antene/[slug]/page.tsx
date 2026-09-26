@@ -1,4 +1,5 @@
 "use client";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
@@ -119,7 +120,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
           if (data.user_id) {
             const { data: prof } = await supabase
-              .from("profiles")
+              .from("public_profiles")
               .select("username, avatar_url")
               .eq("id", data.user_id)
               .maybeSingle();
@@ -339,70 +340,27 @@ export default function AntennaDetailPage({ params }: PageProps) {
     user?.id && antenna?.user_id && user.id === antenna.user_id
   );
 
+  const [likeBusy, setLikeBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (!user?.id || !antenna?.id) { setHasLiked(false); return; }
+    void supabase.from('antenna_votes').select('post_id').eq('post_id', antenna.id).eq('user_id', user.id).maybeSingle().then(({ data }) => { if (alive) setHasLiked(!!data); });
+    return () => { alive = false; };
+  }, [user?.id, antenna?.id]);
   const handleLike = async () => {
-    if (!antenna) return;
-    triggerHaptic("vote");
-
-    const storageKey = "reznex_liked_antennas";
-    const likedStr = typeof window !== "undefined" ? localStorage.getItem(storageKey) : null;
-    let likedIds: string[] = likedStr ? JSON.parse(likedStr) : [];
-
-    if (hasLiked) {
-      // UNLIKE
-      const newCount = Math.max(0, likesCount - 1);
-      setLikesCount(newCount);
-      setHasLiked(false);
-
-      likedIds = likedIds.filter((id) => id !== antenna.id);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(storageKey, JSON.stringify(likedIds));
-      }
-
-      try {
-        await supabase
-          .from("antennas")
-          .update({ likes_count: newCount })
-          .eq("id", antenna.id);
-
-        if (user?.id) {
-          await supabase
-            .from("antenna_likes")
-            .delete()
-            .eq("antenna_id", antenna.id)
-            .eq("user_id", user.id);
-        }
-      } catch (e) {
-        console.warn("Eroare la eliminarea aprecierii:", e);
-      }
-    } else {
-      // LIKE
-      const newCount = likesCount + 1;
-      setLikesCount(newCount);
-      setHasLiked(true);
-      toast.success("Apreciat!", "Mulțumim pentru feedback-ul oferit antenei.");
-
-      if (!likedIds.includes(antenna.id)) {
-        likedIds.push(antenna.id);
-        if (typeof window !== "undefined") {
-          localStorage.setItem(storageKey, JSON.stringify(likedIds));
-        }
-      }
-
-      try {
-        await supabase
-          .from("antennas")
-          .update({ likes_count: newCount })
-          .eq("id", antenna.id);
-
-        if (user?.id) {
-          await supabase
-            .from("antenna_likes")
-            .insert({ antenna_id: antenna.id, user_id: user.id });
-        }
-      } catch (e) {
-        console.warn("Eroare la adăugarea aprecierii:", e);
-      }
-    }
+    if (!antenna || likeBusy) return;
+    if (!user) { window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname); return; }
+    setLikeBusy(true);
+    try {
+      const result = hasLiked
+        ? await supabase.from('antenna_votes').delete().eq('post_id', antenna.id).eq('user_id', user.id)
+        : await supabase.from('antenna_votes').insert({ post_id: antenna.id, user_id: user.id });
+      if (result.error) throw result.error;
+      setHasLiked(!hasLiked); triggerHaptic('vote');
+      const { data } = await supabase.from('antennas').select('likes_count').eq('id', antenna.id).single();
+      if (data) setLikesCount(data.likes_count || 0);
+    } catch { toast.error('Aprecierea nu a fost salvată. Încearcă din nou.'); }
+    finally { setLikeBusy(false); }
   };
 
   const handleShare = () => {
@@ -459,9 +417,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
       try {
         const fileExt = file.name.split(".").pop() || "jpg";
         const fileName = `${user?.id || "anon"}/ant-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-        const { data, error } = await supabase.storage
-          .from("antennas")
-          .upload(fileName, file, { cacheControl: "3600", upsert: true });
+        const { data, error } = await uploadVerifiedFile("antennas", fileName, file, { cacheControl: "3600", upsert: true });
 
         if (!error && data) {
           const { data: publicUrlData } = supabase.storage.from("antennas").getPublicUrl(fileName);

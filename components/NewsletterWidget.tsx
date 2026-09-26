@@ -52,7 +52,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
       }
 
       // Verificare proactivă în baza de date Supabase
-      fetch(`/api/newsletter/subscribe?email=${encodeURIComponent(user.email)}`)
+      fetch('/api/newsletter/subscribe')
         .then((res) => res.json())
         .then((data) => {
           if (data.isSubscribed) {

@@ -18,7 +18,6 @@ export const dynamic = "force-dynamic";
 // Instanțiere client de server
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabaseServer = createClient(supabaseUrl, supabaseKey);
 
@@ -33,8 +32,8 @@ export default async function VerifyPage({ params }: Props) {
 
   // 1. Interogare date profil
   const { data: user, error: userError } = await supabaseServer
-    .from("profiles")
-    .select("id, username, role, email")
+    .from("public_profiles")
+    .select("id, username, community_role").eq("is_private", false)
     .eq("id", cleanId)
     .maybeSingle();
 
@@ -55,7 +54,6 @@ export default async function VerifyPage({ params }: Props) {
   const getDisplayName = () => {
     if (!user) return "";
     if (user.username) return user.username.trim();
-    if (user.email) return user.email.split("@")[0].trim();
     return "Utilizator Reznex";
   };
 
@@ -133,7 +131,7 @@ export default async function VerifyPage({ params }: Props) {
                     Specializare / Rol
                   </p>
                   <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">
-                    {user.role || "Inginer / Maker"}
+                    {user.community_role || "Inginer / Maker"}
                   </p>
                 </div>
               </div>

@@ -38,16 +38,16 @@ export default function AnalyticsTracker() {
       } catch (e) {}
 
       // Trimitem vizita în Supabase
-      await supabase.from("analytics_visits").insert({
+      await fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         path: pathname,
         referrer: document.referrer ? new URL(document.referrer).hostname : "Direct / Bookmark",
         device_type: device,
         os: os,
         country: country
-      });
+      }) });
     }
 
-    trackVisit();
+    void trackVisit().catch(() => {});
   }, [pathname, supabase]);
 
   return null;

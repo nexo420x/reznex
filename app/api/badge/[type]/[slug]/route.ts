@@ -27,17 +27,17 @@ export async function GET(
   }
 
   // Sanitizare text pentru SVG XML
-  const cleanTitle = title
+  const cleanTitle = title.substring(0, 36)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .substring(0, 36);
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-  const cleanCategory = categoryOrBand
+  const cleanCategory = categoryOrBand.substring(0, 16)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .substring(0, 16);
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="340" height="32" viewBox="0 0 340 32" role="img" aria-label="Reznex: ${cleanTitle}">
@@ -65,6 +65,8 @@ export async function GET(
   return new NextResponse(svg, {
     headers: {
       "Content-Type": "image/svg+xml",
+      "Content-Security-Policy": "default-src 'none'; script-src 'none'; sandbox",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
     },
   });
