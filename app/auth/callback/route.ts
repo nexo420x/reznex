@@ -1,68 +1,11 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { ensureUserProfile } from "@/lib/ensure-user-profile";
+import { safeNextPath } from "@/lib/auth-navigation";
+import type { EmailOtpType } from "@supabase/supabase-js";
 
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
-
-async function ensureUserProfile(supabase: any, user: any) {
-  if (!user) return;
-
-  try {
-    // 1. Verificăm dacă profilul există deja în baza de date
-    const { data: existingProfile } = await supabase
-      .from("profiles")
-      .select("id, username")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (existingProfile) return;
-
-    // 2. Extragere username de bază din metadata GitHub sau email
-    const meta = user.user_metadata || {};
-    const rawHandle = meta.preferred_username || meta.user_name || user.email?.split("@")[0] || "maker";
-
-    // Sanitize conform regulilor Reznex: doar litere, cifre și _
-    let cleanHandle = rawHandle.replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 18);
-    if (cleanHandle.length < 3) {
-      cleanHandle = `maker_${cleanHandle}`;
-    }
-
-    // 3. Verificare unicitate strictă pentru a evita coliziunile de username
-    let uniqueUsername = cleanHandle;
-    let attempt = 1;
-
-    while (attempt <= 10) {
-      const { data: collision } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("username", uniqueUsername)
-        .maybeSingle();
-
-      if (!collision) break;
-
-      const randomSuffix = Math.floor(100 + Math.random() * 900);
-      uniqueUsername = `${cleanHandle.slice(0, 14)}_${randomSuffix}`;
-      attempt++;
-    }
-
-    // 4. Inserăm noul profil securizat cu opțiunile prestabilite Reznex
-    const githubUserUrl = meta.preferred_username ? `https://github.com/${meta.preferred_username}` : null;
-
-    await supabase.from("profiles").insert({
-      id: user.id,
-      username: uniqueUsername,
-      full_name: meta.full_name || meta.name || null,
-      avatar_url: meta.avatar_url || null,
-      github_url: githubUserUrl,
-      community_role: "Maker",
-      is_private: true, // Politica Reznex: Privat în mod prestabilit
-      email: user.email,
-      role: "user"
-    });
-  } catch (err) {
-    console.error("Eroare la crearea profilului automat pentru GitHub OAuth:", err);
-  }
-}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -72,12 +15,17 @@ export async function GET(request: Request) {
 
   const origin = url.origin;
 
-  // Corecție dinamică: Citim parametrul 'next' primit în URL. Dacă lipsește, mergem pe prima pagină '/'
-  let nextPath = url.searchParams.get("next") || "/";
+  // Resume only a local app destination; account is the default landing page.
+  let nextPath = safeNextPath(url.searchParams.get("next"));
 
   // Siguranță suplimentară în caz că Supabase folosește fluxul direct de tip recovery
-  if (type === "recovery") {
+  if (type === "recovery" || url.searchParams.get("next") === "/auth/reset-password") {
     nextPath = "/auth/reset-password";
+  }
+
+  const validTypes = ["email", "signup", "magiclink", "invite", "recovery", "email_change"];
+  if (url.searchParams.has("error") || (!code && !token_hash) || (token_hash && !code && (!type || !validTypes.includes(type)))) {
+    return NextResponse.redirect(`${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`);
   }
 
   if (code || token_hash) {
@@ -118,7 +66,7 @@ export async function GET(request: Request) {
     } else if (token_hash && type) {
       const { error } = await supabase.auth.verifyOtp({
         token_hash,
-        type: type as any,
+        type: type as EmailOtpType,
       });
       authError = error;
     }
@@ -126,14 +74,21 @@ export async function GET(request: Request) {
     if (authError) {
       console.error("Auth callback error:", authError);
       return NextResponse.redirect(
-        `${origin}/login?error=callback_failed&details=${encodeURIComponent(authError.message)}`
+        `${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`
       );
     }
 
     // După schimbarea codului în sesiune, asigurăm profilul de utilizator
     const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.redirect(`${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`);
+    }
     if (user) {
-      await ensureUserProfile(supabase, user);
+      try {
+        await ensureUserProfile(supabase, user);
+      } catch {
+        return NextResponse.redirect(`${origin}/login?error=profile_failed&next=${encodeURIComponent(nextPath)}`);
+      }
     }
   }
 

@@ -1,0 +1,77 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, Bell, Bookmark, Compass, Download, Home, WifiOff, Wrench, UserRound, Check } from "lucide-react";
+import { usePWA } from "@/context/PWAContext";
+import { isReadingPath, saveReading } from "@/lib/workshop-db";
+import { useAuth } from "@/context/AuthContext";
+
+export const APP_TABS = [
+  { id: "home", label: "Acasă", Icon: Home }, { id: "explore", label: "Explorează", Icon: Compass },
+  { id: "tools", label: "Unelte", Icon: Wrench }, { id: "saved", label: "Salvate", Icon: Bookmark }, { id: "profile", label: "Profil", Icon: UserRound },
+] as const;
+
+export default function AppChrome() {
+  const { appMode, online, update } = usePWA();
+  const { user } = useAuth();
+  const path = usePathname();
+  const [tab, setTab] = useState("home");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    const refresh = () => setTab(new URLSearchParams(location.search).get("tab") || "home");
+    refresh(); window.addEventListener("popstate", refresh); window.addEventListener("reznex:tab", refresh);
+    return () => { window.removeEventListener("popstate", refresh); window.removeEventListener("reznex:tab", refresh); };
+  }, [path]);
+  useEffect(() => {
+    if (!appMode || path === "/atelier" || /\/(auth|login|register|admin|api)(\/|$)/.test(path)) return;
+    const owner = user?.id || "guest";
+    const record = () => {
+      try {
+        if (location.pathname !== path) return;
+        localStorage.setItem(`reznex:last:${owner}`, JSON.stringify({ path, title: document.querySelector("h1")?.textContent || document.title, scroll: scrollY, at: Date.now() }));
+        sessionStorage.setItem(`reznex:scroll:${path}`, String(scrollY));
+      } catch { /* Tracking is local and optional. */ }
+    };
+    const timer = setTimeout(() => {
+      try { const last = JSON.parse(localStorage.getItem(`reznex:last:${owner}`) || "null");
+        const value = sessionStorage.getItem(`reznex:scroll:${path}`) || (last?.path === path ? last.scroll : 0);
+        if (value && Number.isFinite(Number(value)) && !location.hash) window.scrollTo({ top: Number(value), behavior: "instant" }); } catch { /* Optional scroll restore. */ }
+      record();
+    }, 300);
+    window.addEventListener("pagehide", record); window.addEventListener("scrollend", record);
+    return () => { clearTimeout(timer); record(); window.removeEventListener("pagehide", record); window.removeEventListener("scrollend", record); };
+  }, [appMode, path, user?.id]);
+
+  async function download() {
+    setSaving(true); setMessage("");
+    try {
+      const root = document.querySelector("main") || document.querySelector("article");
+      await saveReading(path, document.querySelector("h1")?.textContent || undefined, root || undefined);
+      setMessage("Lectură salvată în Atelier → Salvate.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Salvarea nu a reușit."); }
+    finally { setSaving(false); }
+  }
+
+  if (!appMode) return null;
+  return <>
+    <header className="app-topbar" data-workshop-control>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label="Înapoi la atelier" className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><span className="rounded-lg bg-[#c8f044] p-1.5"><Wrench size={17}/></span>reznex<span className="text-zinc-400">.</span></a></div>
+        <a href="/atelier?tab=profile" aria-label="Notificări și setări" className="rounded-full border border-zinc-200 bg-white p-2.5"><Bell size={18}/></a>
+      </div>
+      {!online && <p role="status" className="mt-2 flex items-center gap-2 text-xs font-bold text-zinc-500"><WifiOff size={13}/>Offline · lecturile și uneltele salvate rămân aici.</p>}
+    </header>
+    <div className="app-top-spacer"/>
+    {update && <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-xl bg-[#c8f044] p-3 text-xs font-bold"><span>O versiune nouă este pregătită. Salvează ce ai început.</span><button onClick={() => { navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true }); update.postMessage({ type: "SKIP_WAITING" }); }}>Actualizează</button></div>}
+    {isReadingPath(path) && <div data-workshop-control className="mx-auto max-w-5xl px-4 pt-3"><button disabled={saving || !online} onClick={download} className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-black disabled:opacity-50">{message.startsWith("Lectură") ? <Check size={15}/> : <Download size={15}/>} {saving ? "Se salvează…" : "Păstrează offline"}</button><p role="status" className="mt-2 text-xs text-zinc-500">{message || "Se salvează textul și tabelele; simulările și imaginile necesită internet."}</p></div>}
+    <nav aria-label="Navigare aplicație" className="app-bottom-nav" data-workshop-control>{APP_TABS.map(({ id, label, Icon }) => {
+      const active = path === "/atelier" && tab === id;
+      return <a key={id} href={`/atelier?tab=${id}`} aria-current={active ? "page" : undefined} onClick={event => {
+        if (path !== "/atelier" || event.metaKey || event.ctrlKey) return;
+        event.preventDefault(); history.pushState(null, "", `/atelier?tab=${id}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0);
+      }} className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition ${active ? "bg-[#c8f044] text-zinc-950" : "text-zinc-500 hover:bg-zinc-100"}`}><Icon size={20} strokeWidth={active ? 2.7 : 1.8}/>{label}</a>;
+    })}</nav>
+  </>;
+}

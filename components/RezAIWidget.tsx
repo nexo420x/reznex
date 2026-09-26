@@ -16,11 +16,11 @@ import {
   Code2,
   Lock,
   LogIn,
-  UserPlus,
   RefreshCw,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useTranslations } from "@/context/LocaleContext";
+import AuthActionLink from "@/components/AuthActionLink";
 
 interface Message {
   role: "user" | "assistant";
@@ -98,6 +98,8 @@ export default function RezAIWidget() {
   const pathname = usePathname();
 
   const EXAM_ROUTES = [
+    "/login",
+    "/register",
     "/pregatire/simulare/clasa-4",
     "/pregatire/simulare",
     "/radio/examen",
@@ -109,10 +111,22 @@ export default function RezAIWidget() {
   );
 
   const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => { const open = () => setIsOpen(true); window.addEventListener("reznex:open-ai", open); return () => window.removeEventListener("reznex:open-ai", open); }, []);
   const [user, setUser] = useState<any>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
+  useEffect(() => {
+    if (!user || pathname === "/login" || pathname === "/register") return;
+    try {
+      if (sessionStorage.getItem("reznex:resume-rezai") === "1") {
+        sessionStorage.removeItem("reznex:resume-rezai");
+        // Resume the browser-stored action after auth hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsOpen(true);
+      }
+    } catch { /* Resume is optional when storage is unavailable. */ }
+  }, [user, pathname]);
 
   useEffect(() => {
     const handleImageViewerChange = (event: Event) => {
@@ -350,7 +364,7 @@ export default function RezAIWidget() {
     <div className="font-sans">
       {/* CHAT MODAL / WINDOW */}
       {isOpen && (
-        <div className="fixed inset-0 z-[99999] flex flex-col bg-white sm:bg-white/80 sm:backdrop-blur-xl sm:border sm:border-slate-200/80 sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] sm:rounded-3xl sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:w-[420px] transition-all duration-300 overflow-hidden">
+        <div data-rezai-panel className="fixed inset-0 z-[99999] flex flex-col bg-white sm:bg-white/80 sm:backdrop-blur-xl sm:border sm:border-slate-200/80 sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] sm:rounded-3xl sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:w-[420px] transition-all duration-300 overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 text-slate-800 backdrop-blur-md shrink-0 relative z-10">
             <div className="flex items-center gap-2.5">
@@ -408,23 +422,12 @@ export default function RezAIWidget() {
                 {t("rezai.authDescription", "Conectează-te pe Reznex pentru a accesa asistentul hardware.")}
               </p>
 
-              <div className="w-full space-y-2.5 max-w-[220px]">
-                <a
-                  href="/login"
-                  className="w-full py-2.5 px-4 bg-slate-950 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm active:scale-95 border border-slate-800"
-                >
-                  <LogIn size={14} className="text-amber-400" />
-                  {t("rezai.signIn", "Intră în cont")}
-                </a>
-
-                <a
-                  href="/register"
-                  className="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 active:scale-95"
-                >
-                  <UserPlus size={14} />
-                  {t("rezai.createAccount", "Creează cont")}
-                </a>
-              </div>
+              <div className="w-full max-w-xs space-y-3 pt-2">
+   <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-rezai", "1"); } catch {} }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 transition hover:bg-[#b5db30]">
+     <LogIn size={14}/>Intră gratuit și continuă cu RezAI
+   </AuthActionLink>
+   <p className="text-[11px] font-semibold text-zinc-500">Cont gratuit. Fără card.</p>
+ </div>
             </div>
           ) : (
             <>
@@ -658,10 +661,10 @@ export default function RezAIWidget() {
       )}
 
       {/* FLOATING BUTTON (FIXED NATURAL IN DREAPTA JOS) */}
-      {!isOpen && (
+      {!isOpen && pathname !== "/atelier" && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-5 z-[99999] cursor-pointer select-none"
+          data-rezai-launcher className="fixed bottom-6 right-5 z-[99999] cursor-pointer select-none"
         >
           <div className="group relative flex items-center gap-2.5 rounded-full bg-slate-950 px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] border border-slate-800/80 backdrop-blur-md transition-transform hover:scale-105 active:scale-95">
             {/* Ambient Glow */}

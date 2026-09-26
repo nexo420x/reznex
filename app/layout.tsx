@@ -1,4 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PWAProvider } from "@/context/PWAContext";
+import AppChrome from "@/components/pwa/AppChrome";
+import "./workshop.css";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -23,7 +26,9 @@ const inter = Inter({
   display: "swap",
 });
 
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f7f7f5" };
 export const metadata: Metadata = {
+  icons: { apple: "/icons/apple-180.png", icon: "/icons/app-192.png" },
   metadataBase: new URL("https://www.reznex.ro"),
   title: {
     default: "Reznex | Comunitatea Makerilor & Electroniștilor din România",
@@ -173,6 +178,8 @@ export default function RootLayout({
             <ToastProvider>
               <FavoritesProvider>
                 <DynamicIslandProvider>
+                <PWAProvider>
+                <AppChrome />
                 {/* REZNEX DYNAMIC ISLAND WIDGET */}
                 <ReznexDynamicIsland />
 
@@ -204,6 +211,7 @@ export default function RootLayout({
 
                 {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
                 <RezAISelectionExplainer />
+                </PWAProvider>
                 </DynamicIslandProvider>
               </FavoritesProvider>
             </ToastProvider>

@@ -1,4 +1,5 @@
 "use client";
+import FollowMaker from "@/components/pwa/FollowMaker";
 
 import React, { useEffect, useState, use } from "react";
 import Image from "next/image";
@@ -388,6 +389,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   <h1 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
                     {displayName}
                   </h1>
+                  <FollowMaker makerId={profile.id}/>
                   
                   {/* BADGE ROL */}
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">

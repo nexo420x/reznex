@@ -1,0 +1,31 @@
+.reznex-app { background: #f7f7f5; scroll-padding-top: 100px; }
+.reznex-app body { background: #f7f7f5; padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.reznex-app [data-site-chrome] { display: none !important; }
+.app-topbar { position: sticky; top: 0; z-index: 45; padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left)); background: #f7f7f5f5; backdrop-filter: blur(16px); border-bottom: 1px solid #e8e8e4; }
+.app-topbar > div, .app-topbar > p { max-width: 832px; margin-left: auto; margin-right: auto; }
+.app-top-spacer { display: none; }
+.app-bottom-nav { display: flex; gap: 5px; position: fixed; z-index: 60; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 896px); padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: #fffffff5; backdrop-filter: blur(20px); border: 1px solid #e4e4e7; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px #09090b06; }
+.workshop { color: #09090b; font-family: inherit; }
+.workshop-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .15em; color: #71717a; }
+.workshop-hero { position: relative; overflow: hidden; padding: 32px 28px; border-radius: 28px; background: #eeefea; border: 1px solid #e3e5dc; }
+.workshop-hero > :not(.workshop-orbit) { position: relative; z-index: 1; }
+.workshop-orbit { position: absolute; display: grid; place-items: center; right: -28px; bottom: -38px; width: 220px; height: 220px; background: #c8f044; border-radius: 50%; transform: rotate(-20deg); opacity: .4; }
+.workshop-card { padding: 24px; background: white; border: 1px solid #e7e7e4; border-radius: 22px; }
+.workshop-button, .workshop-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 13px; padding: 13px 17px; font-size: 12px; line-height: 20px; font-weight: 800; cursor: pointer; }
+.workshop-button { background: #c8f044; color: #09090b; }
+.workshop-secondary { background: #f4f4f5; color: #27272a; }
+.workshop button:disabled { opacity: .45; cursor: not-allowed; }
+.workshop :is(button,a,input,textarea):focus-visible, .app-bottom-nav a:focus-visible { outline: 2px solid #527200; outline-offset: 4px; }
+.workshop-input { display: block; width: 100%; border: 1px solid #e4e4e7; background: #fafafa; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 400; }
+.workshop-reading { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+.workshop-reading :is(h1,h2,h3,h4) { font-weight: 850; font-size: 1.25em; margin: 1.4em 0 .6em; line-height: 1.3; }
+.workshop-reading p { margin: .8em 0; }
+.workshop-reading ul, .workshop-reading ol { padding-left: 24px; list-style: revert; }
+.workshop-reading table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.workshop-reading :is(td,th) { padding: 8px; border: 1px solid #e4e4e7; }
+.workshop-reading pre { overflow-x: auto; padding: 15px; background: #f4f4f5; border-radius: 12px; }
+.reznex-app [data-rezai-launcher] { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
+.reznex-app [data-rezai-panel] { bottom: calc(94px + env(safe-area-inset-bottom)) !important; max-height: calc(100dvh - 185px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+@media (max-width: 480px) { .workshop-hero { padding: 28px 22px; } .workshop-card { padding: 20px; } .workshop-orbit { width: 150px; height: 150px; } }
+@media (display-mode: standalone) { [data-site-chrome] { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .reznex-app *, .reznex-app *::before, .reznex-app *::after { scroll-behavior: auto !important; } }

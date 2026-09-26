@@ -13,6 +13,7 @@ import {
   Layers, FileCode, Search, ArrowLeft, Zap, Smile, Lightbulb, Key
 } from "lucide-react";
 import HapticsToggle from "@/components/HapticsToggle";
+import AuthActionLink from "@/components/AuthActionLink";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 // --- IMPORT ICONIȚE ELECTRONICE, RADIO & CYBERSECURITY CUSTOM ---
@@ -481,7 +482,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav
+      <nav data-site-chrome
         ref={navRef}
         className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
           scrolled
@@ -591,20 +592,9 @@ export default function Navbar() {
               <HapticsToggle variant="icon" />
               {!user ? (
                 <>
-                  <Link
-                    href={localizedHref("/login")}
-                    className="px-4 py-2 text-xs font-extrabold text-zinc-800 hover:text-zinc-950 hover:bg-white/40 rounded-full transition-colors backdrop-blur-sm"
-                  >
-                    Autentificare
-                  </Link>
-
-                  <Link
-                    href={localizedHref("/register")}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black bg-[#facc15] hover:bg-[#ebd024] text-black rounded-full shadow-[0_8px_20px_rgba(250,204,21,0.35)] backdrop-blur-md transition-all hover:scale-105 active:scale-95 border border-[#eab308]"
-                  >
-                    <UserPlus className="h-3.5 w-3.5 stroke-[2.5]" />
-                    Înregistrare
-                  </Link>
+                  <AuthActionLink className="inline-flex items-center gap-2 rounded-full border border-[#b3ea13] bg-[#c8f044] px-5 py-2.5 text-xs font-black text-zinc-950 shadow-sm transition hover:bg-[#b5db30] active:scale-95">
+ <UserPlus className="h-3.5 w-3.5"/>Intră gratuit
+</AuthActionLink>
                 </>
               ) : (
                 <div className="relative" ref={menuRef}>
@@ -877,13 +867,11 @@ export default function Navbar() {
                   ) : (
                     <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#facc15]/20 to-amber-50/40 border border-[#facc15]/40 text-center shadow-sm">
                       <p className="text-xs font-black text-zinc-900 mb-2">Comunitate &amp; Unelte Reznex</p>
-                      <Link
-                        href={localizedHref("/register")}
-                        onClick={() => setOpen(false)}
+                      <AuthActionLink onContinue={() => setOpen(false)}
                         className="block w-full py-2 bg-[#facc15] text-black text-xs font-black rounded-xl hover:bg-[#ebd024] transition-all shadow-sm border border-[#eab308]"
                       >
                         Creează Cont Gratuit
-                      </Link>
+                      </AuthActionLink>
                     </div>
                   )}
 
@@ -1026,21 +1014,12 @@ export default function Navbar() {
           <div className="p-4 border-t border-zinc-200/80 bg-white/60 shrink-0">
             <HapticsToggle variant="compact" className="w-full justify-center mb-3" />
             {!user ? (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href={localizedHref("/login")}
-                  onClick={() => setOpen(false)}
-                  className="py-2.5 text-center text-xs font-extrabold text-zinc-800 bg-zinc-100 rounded-xl hover:bg-zinc-200 transition-colors border border-zinc-200/80"
+              <div className="grid gap-2">
+                <AuthActionLink onContinue={() => setOpen(false)}
+                  className="py-3 text-center text-xs font-black text-zinc-950 bg-[#c8f044] rounded-xl hover:bg-[#b5db30] transition-colors border border-[#b3ea13]"
                 >
-                  Autentificare
-                </Link>
-                <Link
-                  href={localizedHref("/register")}
-                  onClick={() => setOpen(false)}
-                  className="py-2.5 text-center text-xs font-black text-black bg-[#facc15] rounded-xl hover:bg-[#ebd024] transition-colors border border-[#eab308]"
-                >
-                  Înregistrare
-                </Link>
+                  Intră gratuit în Reznex
+                </AuthActionLink>
               </div>
             ) : (
               <button
@@ -1054,7 +1033,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="h-[68px]" />
+      <div data-site-chrome className="h-[68px]" />
     </>
   );
 }

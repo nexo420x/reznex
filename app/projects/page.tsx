@@ -8,6 +8,10 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "@/context/LocaleContext";
+import AuthActionLink from "@/components/AuthActionLink";
+import GithubProjectImport from "@/components/GithubProjectImport";
+import { useSessionDraft } from "@/lib/use-session-draft";
+import { authHref } from "@/lib/auth-navigation";
 import {
   Search,
   SlidersHorizontal,
@@ -225,6 +229,13 @@ export default function ProjectsPage() {
   const [activeCategory, setActiveCategory] = useState("Toate");
   const [query, setQuery] = useState("");
   const [showForm, setShowForm] = useState(false);
+  useEffect(() => {
+    if (user && new URLSearchParams(window.location.search).get("new") === "1") {
+      // Apply the client-only return destination after authentication hydrates.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowForm(true);
+    }
+  }, [user]);
   const placeholderCards = useMemo(() => Array.from({ length: 6 }), []);
   const hasProjects = projects.length > 0;
 
@@ -307,36 +318,32 @@ export default function ProjectsPage() {
                   <span>{t("projects.join", "Alătură-te Makerilor")}</span>
                 </div>
                 <h2 className="text-base sm:text-xl font-extrabold text-zinc-950 leading-snug">
-                  Vrei să publici propriile scheme și codul sursă?
+                  Proiectul tău merită să fie văzut.
                 </h2>
                 <p className="text-xs sm:text-sm font-medium text-zinc-500 leading-relaxed">
-                  Oricine poate explora proiectele. Creează un cont gratuit pentru a-ți stoca și distribui proiectele hardware cu comunitatea.
+                  Publică primul proiect sau pornește de la GitHub. Construiește-ți portofoliul alături de comunitate. Cont gratuit. Fără card.
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row w-full md:w-auto shrink-0 items-center justify-center gap-2.5 sm:gap-3">
-                <Link
-                  href="/login"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-extrabold text-zinc-900 shadow-xs transition-all hover:bg-zinc-50 active:scale-95"
-                >
-                  <LogIn className="h-3.5 w-3.5 text-zinc-500" />
-                  Autentificare
-                </Link>
-                <Link
-                  href="/register"
+                <AuthActionLink
+                  next="/projects?new=1#new-project"
+                  intent="publish"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-5 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  Creează cont
-                </Link>
+                  Publică primul tău proiect
+                </AuthActionLink>
               </div>
             </div>
           )}
 
           {/* Formular Proiect Nou */}
           {isAuthenticated && showForm && (
-            <div className="mb-8 sm:mb-14">
+            <div id="new-project" className="mb-8 sm:mb-14 scroll-mt-28">
               <NewProjectForm
+                key={user.id}
+                userId={user.id}
                 onCancel={() => setShowForm(false)}
                 onProjectCreated={fetchProjects}
               />
@@ -899,9 +906,11 @@ function ComponentLinksInput({
 function NewProjectForm({
   onCancel,
   onProjectCreated,
+  userId,
 }: {
   onCancel: () => void;
   onProjectCreated: () => void;
+  userId: string;
 }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -936,6 +945,27 @@ function NewProjectForm({
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const descriptionMax = 800;
+  const restoreDraft = useCallback((draft: Record<string, unknown>) => {
+    if (typeof draft.title === "string") setTitle(draft.title);
+    if (typeof draft.description === "string") setDescription(draft.description);
+    if (typeof draft.code === "string") setCode(draft.code);
+    if (typeof draft.duration === "string") setDuration(draft.duration);
+    if (typeof draft.category === "string" && FORM_CATEGORIES.includes(draft.category)) setCategory(draft.category);
+    if (typeof draft.difficulty === "string" && DIFFICULTIES.includes(draft.difficulty as Difficulty)) setDifficulty(draft.difficulty as Difficulty);
+    if (Array.isArray(draft.materials)) setMaterials(draft.materials.filter(v => typeof v === "string"));
+    if (Array.isArray(draft.electronicComponents)) setElectronicComponents(draft.electronicComponents.filter(v => typeof v === "string"));
+    if (Array.isArray(draft.componentLinks)) setComponentLinks(draft.componentLinks);
+    if (Array.isArray(draft.tableColumns)) setTableColumns(draft.tableColumns);
+    if (Array.isArray(draft.tableRows)) setTableRows(draft.tableRows);
+    if (typeof draft.linkGithub === "string") setLinkGithub(draft.linkGithub);
+    if (typeof draft.linkYoutube === "string") setLinkYoutube(draft.linkYoutube);
+    if (typeof draft.linkWebsite === "string") setLinkWebsite(draft.linkWebsite);
+    if (typeof draft.linkDocs === "string") setLinkDocs(draft.linkDocs);
+  }, []);
+  const draft = useSessionDraft(`reznex:project-draft:${userId}`, {
+    title, description, code, duration, category, difficulty, materials, electronicComponents,
+    componentLinks, tableColumns, tableRows, linkGithub, linkYoutube, linkWebsite, linkDocs,
+  }, restoreDraft);
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -1087,11 +1117,7 @@ function NewProjectForm({
       const user = userData?.user;
 
       if (!user) {
-        setErrors((prev) => ({
-          ...prev,
-          submit: "Trebuie să fii autentificat pentru a publica un proiect.",
-        }));
-        setIsSubmitting(false);
+        window.location.assign(authHref("/projects?new=1#new-project", "publish"));
         return;
       }
 
@@ -1252,6 +1278,7 @@ function NewProjectForm({
         return;
       }
 
+      draft.clear();
       setSubmitted(true);
       onProjectCreated();
       onCancel();
@@ -1292,6 +1319,15 @@ function NewProjectForm({
         </button>
       </div>
 
+      <GithubProjectImport disabled={isSubmitting} onImport={imported => {
+        setTitle(value => value.trim() ? value : imported.title);
+        setDescription(value => value.trim() ? value : imported.description);
+        setLinkGithub(value => value.trim() ? value : imported.github);
+        setLinkDocs(value => value.trim() ? value : imported.docs);
+      }}/>
+      <p role="status" className="mb-6 rounded-xl bg-zinc-50 px-4 py-3 text-xs font-medium leading-relaxed text-zinc-500">
+        {draft.storageError ? "Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici." : draft.restored ? "Am recuperat ciorna ta. Textele se păstrează pe acest dispozitiv; după reîncărcare, fotografiile și fișierele trebuie selectate din nou." : "Textele ciornei se păstrează pe acest dispozitiv, inclusiv după închiderea aplicației. Fotografiile și fișierele trebuie selectate din nou după reîncărcare."}
+      </p>
       <div className="space-y-6 sm:space-y-8">
         {/* Drag & Drop Galerie */}
         <div>

@@ -7,6 +7,9 @@ import { useFavorites, FavoriteItem } from "@/context/FavoritesContext";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useTranslations } from "@/context/LocaleContext";
+import { useAuth } from "@/context/AuthContext";
+import { authHref, currentDestination } from "@/lib/auth-navigation";
+import { rememberBookmark } from "@/lib/pending-bookmark";
 
 type BookmarkButtonProps = {
   item: FavoriteItem;
@@ -21,7 +24,8 @@ export default function BookmarkButton({
   className = "",
   showText = true,
 }: BookmarkButtonProps) {
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite, loading: favoritesLoading } = useFavorites();
+  const { user, loading: authLoading } = useAuth();
   const toast = useToast();
   const t = useTranslations();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -32,7 +36,16 @@ export default function BookmarkButton({
     e.preventDefault();
     e.stopPropagation();
 
-    if (isProcessing) return;
+    if (isProcessing || authLoading || favoritesLoading) return;
+    if (!user) {
+      try {
+        rememberBookmark(item);
+        window.location.assign(authHref(currentDestination(), "bookmark"));
+      } catch {
+        toast.error("Salvarea nu a început", "Permite stocarea în browser pentru a păstra resursa în timpul autentificării.");
+      }
+      return;
+    }
     setIsProcessing(true);
 
     try {
@@ -53,6 +66,7 @@ export default function BookmarkButton({
       }
     } catch (err) {
       console.error("Eroare la schimbarea stării favoritelor:", err);
+      toast.error("Resursa nu a fost salvată", "Verifică conexiunea și încearcă din nou.");
     } finally {
       setIsProcessing(false);
     }
@@ -120,7 +134,7 @@ export default function BookmarkButton({
         <Star className={`h-4 w-4 ${favorited ? "fill-black text-black" : "text-amber-500"}`} />
       </motion.div>
       {showText && (
-        <span>{favorited ? t("bookmark.savedProfile", "Salvat în Profil") : t("bookmark.add", "Adaugă la Favorite")}</span>
+        <span>{favorited ? t("bookmark.savedProfile", "Salvat în Profil") : !user ? (item.category === "Proiecte" ? "Salvează proiectul gratuit" : /^\/(learn|rfid|smarthome|cybersecurity)\//.test(item.url) ? "Păstrează lecția gratuit" : "Păstrează resursa gratuit") : t("bookmark.add", "Adaugă la Favorite")}</span>
       )}
     </motion.button>
   );

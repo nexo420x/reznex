@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Copy, Check, Lock, LogIn, UserPlus, ArrowRight, RefreshCw } from "lucide-react";
+import { X, Copy, Check, Lock, LogIn, ArrowRight, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/context/AuthContext";
 import { useDynamicIsland } from "@/context/DynamicIslandContext";
-import Link from "next/link";
 import { useTranslations } from "@/context/LocaleContext";
+import AuthActionLink from "@/components/AuthActionLink";
 
 // ─── Custom Premium SVG Icon: RezAI Sparkle & Circuit Hybrid ────────────────
 function RezAiSparkleIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -153,8 +153,8 @@ export default function RezAISelectionExplainer() {
   }, [showModal]);
 
   // Când utilizatorul apasă butonul "Explică cu RezAI"
-  const handleExplainClick = async () => {
-    if (!selectedText) return;
+  const handleExplainClick = async (text = selectedText) => {
+    if (!text) return;
 
     setShowTriggerButton(false);
     setShowModal(true);
@@ -170,7 +170,7 @@ export default function RezAISelectionExplainer() {
     setExplanation("");
 
     try {
-      const promptText = `Explică pe scurt (în maxim 3-4 paragrafe clare, pe românește), pe înțelesul unui pasionat de electronică/tehnologie sau student, ce înseamnă sau cum funcționează termenul sau pasajul extras din lecție: "${selectedText}". Dacă este un termen tehnic (ex: MOSFET, VSWR, Zigbee, ESP32, Deauth), oferă definiția exactă, rolul practic și un exemplu rapid de utilizare.`;
+      const promptText = `Explică pe scurt (în maxim 3-4 paragrafe clare, pe românește), pe înțelesul unui pasionat de electronică/tehnologie sau student, ce înseamnă sau cum funcționează termenul sau pasajul extras din lecție: "${text}". Dacă este un termen tehnic (ex: MOSFET, VSWR, Zigbee, ESP32, Deauth), oferă definiția exactă, rolul practic și un exemplu rapid de utilizare.`;
 
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -186,7 +186,7 @@ export default function RezAISelectionExplainer() {
         setExplanation(data.reply);
         showIsland({
           title: t("rezai.explained", "RezAI a explicat termenul"),
-          detail: selectedText,
+          detail: text,
           type: "rezai",
         });
       } else {
@@ -218,6 +218,22 @@ export default function RezAISelectionExplainer() {
     setSelectedText("");
   };
 
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("reznex:resume-explainer") || "null");
+      if (!saved || saved.path !== window.location.pathname) return;
+      sessionStorage.removeItem("reznex:resume-explainer");
+      if (typeof saved.text !== "string" || saved.text.length > 250 || Date.now() - saved.createdAt > 30 * 60 * 1000) return;
+      // Restore the external selection once after authentication.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedText(saved.text);
+      void handleExplainClick(saved.text);
+    } catch { /* Optional continuation. */ }
+    // Resume once when authentication is available, not on every text selection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   return (
     <div ref={containerRef} className="font-sans select-none z-[999999]">
       {/* 1. BUTON FLOTANT POPUP DEASUPRA SELECȚIEI */}
@@ -237,7 +253,7 @@ export default function RezAISelectionExplainer() {
             className="z-[999999] pointer-events-auto"
           >
             <button
-              onClick={handleExplainClick}
+              onClick={() => handleExplainClick()}
               className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/95 text-white shadow-[0_10px_25px_rgba(0,0,0,0.35)] border border-amber-400/60 backdrop-blur-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <div className="relative flex items-center justify-center shrink-0">
@@ -331,25 +347,12 @@ export default function RezAISelectionExplainer() {
                     </p>
                   </div>
 
-                  <div className="w-full max-w-xs space-y-2 pt-2">
-                    <Link
-                      href="/login"
-                      onClick={handleClose}
-                      className="w-full py-2.5 px-4 bg-slate-950 hover:bg-black text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm border border-slate-800"
-                    >
-                      <LogIn size={14} className="text-amber-400" />
-                      {t("rezai.signIn", "Intră în cont")}
-                    </Link>
-
-                    <Link
-                      href="/register"
-                      onClick={handleClose}
-                      className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2"
-                    >
-                      <UserPlus size={14} />
-                      {t("rezai.createAccount", "Creează cont gratuit")}
-                    </Link>
-                  </div>
+                  <div className="w-full max-w-xs space-y-3 pt-2">
+   <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-explainer", JSON.stringify({ text: selectedText, path: window.location.pathname, createdAt: Date.now() })); } catch {} }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 transition hover:bg-[#b5db30]">
+     <LogIn size={14}/>Intră gratuit și continuă cu RezAI
+   </AuthActionLink>
+   <p className="text-[11px] font-semibold text-zinc-500">Cont gratuit. Fără card.</p>
+ </div>
                 </div>
               ) : (
                 /* IF LOGGED IN: Corp Răspuns AI */

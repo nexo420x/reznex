@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  // Public offline shell: no server-side user data or dependency on Supabase availability.
+  if (["/atelier", "/sw.js", "/manifest.json", "/offline.html"].includes(pathname)) return NextResponse.next()
   const localeMatch = pathname.match(/^\/(ro|en)(?=\/|$)/)
   const locale = localeMatch?.[1] as 'ro' | 'en' | undefined
   const appPathname = localeMatch

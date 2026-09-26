@@ -4,6 +4,8 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import { useDynamicIsland } from "@/context/DynamicIslandContext";
+import { pendingBookmark, clearPendingBookmark } from "@/lib/pending-bookmark";
+import { useToast } from "@/context/ToastContext";
 
 export type FavoriteItem = {
   id: string;
@@ -37,64 +39,66 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const { showIsland } = useDynamicIsland();
+  const toast = useToast();
 
-  // 1. Încarcă favoritele la mount (din localStorage și din Supabase dacă e logat)
+  const userId = user?.id as string | undefined;
+  const toastRef = React.useRef(toast);
+  useEffect(() => { toastRef.current = toast; }, [toast]);
+
   useEffect(() => {
-    let initialFavs: FavoriteItem[] = [];
-
-    if (typeof window !== "undefined") {
+    let cancelled = false;
+    // Account changes invalidate the external storage snapshot until it is loaded.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
+    async function load() {
+      let items: FavoriteItem[] = [];
+      const storageKey = userId ? LOCAL_STORAGE_KEY + ':' + userId : LOCAL_STORAGE_KEY + ':guest';
       try {
-        const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (stored) {
-          initialFavs = JSON.parse(stored);
+        const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(stored)) items = stored;
+      } catch { /* Local storage is optional. */ }
+      try {
+        if (userId) {
+          const { data, error } = await supabase.auth.getUser();
+          if (error || data.user?.id !== userId) throw error || new Error('Session changed');
+          const remote = data.user.user_metadata.favorites;
+          items = Array.isArray(remote) ? remote : [];
+          const pending = pendingBookmark();
+          if (pending) {
+            const merged = items.some(item => item.id === pending.id) ? items : [{ ...pending, addedAt: new Date().toISOString() }, ...items];
+            const { error: saveError } = await supabase.auth.updateUser({ data: { favorites: merged } });
+            if (saveError) throw saveError;
+            items = merged;
+            clearPendingBookmark();
+            if (!cancelled) toastRef.current.success('Salvat!', pending.title);
+          }
         }
-      } catch (e) {
-        console.error("Eroare la citirea favoritelor din localStorage:", e);
-      }
+        if (!cancelled) {
+          setFavorites(items);
+          try { localStorage.setItem(storageKey, JSON.stringify(items)); } catch { /* Optional cache. */ }
+        }
+      } catch {
+        if (!cancelled) {
+          setFavorites(items);
+          toastRef.current.error('Sincronizarea nu a reușit', 'Verifică conexiunea și apasă din nou pe salvare.');
+        }
+      } finally { if (!cancelled) setLoading(false); }
     }
+    void load();
+    return () => { cancelled = true; };
+  }, [userId]);
 
-    // Dacă utilizatorul este logat, încercăm să citim din metadata contului Supabase
-    if (user) {
-      const userFavs = user?.user_metadata?.favorites;
-      if (Array.isArray(userFavs) && userFavs.length > 0) {
-        // Combinăm favoritele din Supabase cu cele din localStorage fără duplicate
-        const map = new Map<string, FavoriteItem>();
-        initialFavs.forEach((f) => map.set(f.id, f));
-        userFavs.forEach((f: FavoriteItem) => map.set(f.id, f));
-        initialFavs = Array.from(map.values());
-      }
+  const syncFavorites = useCallback(async (newFavs: FavoriteItem[]) => {
+    if (userId) {
+      const { error } = await supabase.auth.updateUser({ data: { favorites: newFavs } });
+      if (error) throw error;
+      clearPendingBookmark();
     }
-
-    setFavorites(initialFavs);
-    setLoading(false);
-  }, [user]);
-
-  // Sincronizează în localStorage și Supabase
-  const syncFavorites = useCallback(
-    async (newFavs: FavoriteItem[]) => {
-      setFavorites(newFavs);
-
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newFavs));
-        } catch (e) {
-          console.error("Eroare la salvarea favoritelor în localStorage:", e);
-        }
-      }
-
-      // Dacă utilizatorul e logat, actualizăm și în Supabase user_metadata
-      if (user) {
-        try {
-          await supabase.auth.updateUser({
-            data: { favorites: newFavs },
-          });
-        } catch (e) {
-          console.error("Eroare la sincronizarea favoritelor în Supabase:", e);
-        }
-      }
-    },
-    [user]
-  );
+    setFavorites(newFavs);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY + ':' + (userId || 'guest'), JSON.stringify(newFavs));
+    } catch { /* Optional cache. */ }
+  }, [userId]);
 
   const isFavorite = useCallback(
     (id: string) => {
@@ -110,25 +114,16 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
       if (exists) {
         updated = favorites.filter((f) => f.id !== item.id);
-        showIsland({
-          title: "Eliminat din Favorite",
-          detail: item.title,
-          type: "favorite",
-        });
       } else {
         const newItem: FavoriteItem = {
           ...item,
           addedAt: new Date().toISOString(),
         };
         updated = [newItem, ...favorites];
-        showIsland({
-          title: "Salvat la Favorite!",
-          detail: item.title,
-          type: "favorite",
-        });
       }
 
       await syncFavorites(updated);
+      showIsland({ title: exists ? "Eliminat din Favorite" : "Salvat la Favorite!", detail: item.title, type: "favorite" });
       return !exists; // true = adăugat, false = șters
     },
     [favorites, syncFavorites, showIsland]
@@ -160,4 +155,3 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useFavorites = () => useContext(FavoritesContext);
-

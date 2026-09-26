@@ -10,6 +10,8 @@ import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import ShareProjectModal from "@/src/components/ShareProjectModal";
+import BookmarkButton from "@/components/BookmarkButton";
+import { authHref, currentDestination } from "@/lib/auth-navigation";
 import DownloadSpecPDFButton from "@/src/components/DownloadSpecPDFButton";
 import EmbedWidgetModal from "@/src/components/EmbedWidgetModal";
 import {
@@ -720,6 +722,7 @@ export default function ProjectPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <BookmarkButton item={{ id: `project:${project.id}`, title: project.title, category: "Proiecte", url: `/projects/${project.slug || params.slug}` }}/>
                   <button
                     type="button"
                     onClick={() => setShareModalOpen(true)}
@@ -1316,6 +1319,16 @@ interface Comment {
 function ProjectCommentsSection({ projectId, currentUserId }: { projectId: string; currentUserId: string | null }) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newCommentText, setNewCommentText] = useState("");
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`reznex:comment:${projectId}`) || "null");
+      if (typeof saved?.text === "string" && Date.now() - saved.createdAt < 30 * 60 * 1000) {
+        // Restore the browser's external draft after hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setNewCommentText(saved.text);
+      }
+    } catch { /* Optional draft storage. */ }
+  }, [projectId]);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1372,7 +1385,13 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUserId) {
-      showToast("Conectează-te pentru a comenta.", "error");
+      try {
+        sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: newCommentText, createdAt: Date.now() }));
+      } catch {
+        showToast("Browserul nu poate păstra comentariul. Copiază textul înainte de autentificare.", "error");
+        return;
+      }
+      window.location.assign(authHref(currentDestination().split("#")[0] + "#comments", "comment"));
       return;
     }
     if (!newCommentText.trim()) return;
@@ -1387,6 +1406,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     setIsSubmitting(false);
     if (!error) {
       setNewCommentText("");
+      try { sessionStorage.removeItem(`reznex:comment:${projectId}`); } catch { /* Optional draft storage. */ }
       showToast("Comentariu adăugat!");
       fetchComments();
     } else {
@@ -1461,7 +1481,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
   };
 
   return (
-    <section className="mt-10 border-t border-slate-200 pt-6 space-y-5 min-w-0">
+    <section id="comments" className="mt-10 scroll-mt-28 border-t border-slate-200 pt-6 space-y-5 min-w-0">
       <h2 className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
         <MessageSquare className="h-4 w-4 text-lime-600" />
         Comunitate ({comments.length})
@@ -1471,19 +1491,22 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
         <textarea
           rows={3}
           value={newCommentText}
-          onChange={(e) => setNewCommentText(e.target.value)}
-          placeholder={currentUserId ? "Scrie un comentariu..." : "Conectează-te pentru a participa la discuție..."}
-          disabled={!currentUserId}
+          onChange={(e) => {
+            setNewCommentText(e.target.value);
+            try { sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: e.target.value, createdAt: Date.now() })); } catch { /* Optional draft storage. */ }
+          }}
+          aria-label="Comentariul tău"
+          placeholder="Scrie o întrebare sau spune-ne ce ai construit…"
           className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 disabled:bg-slate-50 resize-none placeholder:text-slate-400 shadow-sm"
         />
-        {currentUserId && (
+        {(
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={isSubmitting || !newCommentText.trim()}
-              className="rounded-xl bg-lime-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-lime-400 disabled:opacity-50 transition-colors shadow-sm"
+              className="rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 hover:bg-[#b5db30] disabled:opacity-50 transition-colors shadow-sm"
             >
-              {isSubmitting ? "Se trimite..." : "Adaugă comentariu"}
+              {isSubmitting ? "Se trimite..." : currentUserId ? "Adaugă comentariu" : "Intră gratuit și continuă discuția"}
             </button>
           </div>
         )}

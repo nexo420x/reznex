@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { PGlite } = require('../.tmp/browser-check/node_modules/@electric-sql/pglite');
+(async () => {
+  const db = new PGlite();
+  const alice = '11111111-1111-4111-8111-111111111111', bob = '22222222-2222-4222-8222-222222222222';
+  const note = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth;
+    create table auth.users(id uuid primary key); grant usage on schema auth to authenticated;
+    create function auth.uid() returns uuid language sql stable as 'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
+    create table public.projects(id uuid primary key default gen_random_uuid(),user_id uuid,title text,slug text);
+    create table public.project_comments(id uuid primary key default gen_random_uuid(),project_id uuid,user_id uuid,content text);
+    insert into auth.users values('${alice}'),('${bob}');`);
+  await db.exec(fs.readFileSync('supabase/migrations/20260926_workshop.sql','utf8'));
+  async function login(id) { await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${id}';`); }
+  const document = { title: 'Private', body: 'Idea', checklist: [], photos: [] };
+  async function sync(revision, deleted = false) { return (await db.query('select public.sync_workshop_note($1,$2,$3,$4) as result',[note,revision,document,deleted])).rows[0].result; }
+  await login(alice); assert.deepEqual(await sync(0),{conflict:false,revision:1});
+  assert.equal((await db.query('select * from public.workshop_notes')).rows.length,1);
+  assert.equal((await sync(0)).conflict,true); assert.equal((await sync(1)).revision,2);
+  await assert.rejects(()=>db.query('update public.workshop_notes set revision=999'));
+  await login(bob); assert.equal((await db.query('select * from public.workshop_notes')).rows.length,0);
+  await assert.rejects(()=>sync(2),/Access denied/);
+  await assert.rejects(()=>db.query('select * from public.push_subscriptions'),/permission denied/);
+  await assert.rejects(()=>db.query('insert into public.push_preferences(user_id) values($1)',[alice]),/row-level security/);
+  await login(alice); assert.equal((await sync(2,true)).revision,3);
+  assert.equal((await db.query('select deleted from public.workshop_notes')).rows[0].deleted,true);
+  await db.query('insert into public.maker_follows(follower_id,maker_id) values($1,$2)',[alice,bob]);
+  await db.exec('reset role');
+  await db.query('insert into public.projects(user_id,title,slug) values($1,$2,$3)',[bob,'ESP32','esp32']);
+  const project = (await db.query('insert into public.projects(user_id,title,slug) values($1,$2,$3) returning id',[alice,'Arduino','arduino'])).rows[0].id;
+  await db.query('insert into public.project_comments(project_id,user_id,content) values($1,$2,$3)',[project,bob,'Hello']);
+  await login(alice); const notices = (await db.query('select * from public.workshop_notifications')).rows; assert.equal(notices.length,2);
+  await db.query('update public.workshop_notifications set read_at=now()');
+  await assert.rejects(()=>db.query("update public.workshop_notifications set title='forged'"),/permission denied/);
+  await login(bob); assert.equal((await db.query('select * from public.workshop_notifications')).rows.length,0);
+  await assert.rejects(()=>db.query('select * from public.claim_workshop_notifications()'),/permission denied/);
+  await db.exec('reset role;set role service_role');
+  assert.equal((await db.query('select * from public.claim_workshop_notifications()')).rows.length,2);
+  assert.equal((await db.query('select * from public.claim_workshop_notifications()')).rows.length,0);
+  await db.close(); console.log('SQL PASS: migration, private RLS, guarded RPC, revision conflict, tombstone, follows, triggers, read-only columns, restricted subscriptions and queue leases.');
+})().catch(error=>{console.error(error);process.exit(1);});

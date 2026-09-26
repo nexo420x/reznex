@@ -152,7 +152,7 @@ export default function Footer({
     href;
 
   return (
-    <footer className="relative z-10 border-t border-white/60 bg-white/35 backdrop-blur-md text-zinc-700 pt-16 pb-10 overflow-hidden shadow-[0_-10px_30px_rgba(255,255,255,0.4)]">
+    <footer data-site-chrome className="relative z-10 border-t border-white/60 bg-white/35 backdrop-blur-md text-zinc-700 pt-16 pb-10 overflow-hidden shadow-[0_-10px_30px_rgba(255,255,255,0.4)]">
       {/* Glow ambiental portocaliu */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[350px] bg-gradient-to-b from-amber-400/15 via-orange-400/5 to-transparent blur-[140px] rounded-full pointer-events-none -z-10" />
 

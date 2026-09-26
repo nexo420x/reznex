@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ensureUserProfile } from "@/lib/ensure-user-profile";
+import { safeNextPath } from "@/lib/auth-navigation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -95,6 +97,8 @@ export default function GoogleOneTap() {
                   return;
                 }
 
+                if (data.user) await ensureUserProfile(supabase, data.user);
+
                 const displayName =
                   data.user?.user_metadata?.full_name ||
                   data.user?.user_metadata?.name ||
@@ -107,7 +111,11 @@ export default function GoogleOneTap() {
                 );
 
                 setTimeout(() => {
-                  window.location.reload();
+                  if (["/login", "/register"].includes(window.location.pathname)) {
+                    window.location.assign(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+                  } else {
+                    window.location.reload();
+                  }
                 }, 1000);
               } catch (err: any) {
                 toast.error(
