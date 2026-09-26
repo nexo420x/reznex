@@ -199,8 +199,8 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError(t("auth.errorShort", "Parola trebuie să aibă cel puțin 6 caractere."));
+    if (password.length < 12) {
+      setError(t("auth.errorShort", "Parola trebuie să aibă cel puțin 12 caractere."));
       return;
     }
 
@@ -286,6 +286,7 @@ export default function ResetPasswordPage() {
                     <input
                       id="password"
                       type={showPassword ? "text" : "password"}
+                      minLength={12}
                       placeholder="••••••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -311,6 +312,7 @@ export default function ResetPasswordPage() {
                     <input
                       id="confirm"
                       type={showConfirm ? "text" : "password"}
+                      minLength={12}
                       placeholder="••••••••••••"
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}

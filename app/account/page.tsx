@@ -310,8 +310,8 @@ export default function AccountPage() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setPasswordMessage({ text: t("account.passwordMin", "Parola trebuie să aibă cel puțin 6 caractere."), isError: true });
+    if (newPassword.length < 12) {
+      setPasswordMessage({ text: t("account.passwordMin", "Parola trebuie să aibă cel puțin 12 caractere."), isError: true });
       return;
     }
 
@@ -1078,6 +1078,7 @@ export default function AccountPage() {
                         <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                         <input
                           type={showNewPassword ? "text" : "password"}
+                          minLength={12}
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="••••••••••••"
@@ -1117,6 +1118,7 @@ export default function AccountPage() {
                         <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                         <input
                           type={showConfirmPassword ? "text" : "password"}
+                          minLength={12}
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="••••••••••••"
