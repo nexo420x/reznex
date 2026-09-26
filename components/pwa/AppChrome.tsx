@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Bell, Bookmark, Compass, Download, Home, WifiOff, Wrench, UserRound, Check } from "lucide-react";
@@ -57,21 +58,22 @@ export default function AppChrome() {
   if (!appMode) return null;
   return <>
     <header className="app-topbar" data-workshop-control>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label="Înapoi la atelier" className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><span className="rounded-lg bg-[#c8f044] p-1.5"><Wrench size={17}/></span>reznex<span className="text-zinc-400">.</span></a></div>
-        <a href="/atelier?tab=profile" aria-label="Notificări și setări" className="rounded-full border border-zinc-200 bg-white p-2.5"><Bell size={18}/></a>
-      </div>
-      {!online && <p role="status" className="mt-2 flex items-center gap-2 text-xs font-bold text-zinc-500"><WifiOff size={13}/>Offline · lecturile și uneltele salvate rămân aici.</p>}
-    </header>
-    <div className="app-top-spacer"/>
-    {update && <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-xl bg-[#c8f044] p-3 text-xs font-bold"><span>O versiune nouă este pregătită. Salvează ce ai început.</span><button onClick={() => { navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true }); update.postMessage({ type: "SKIP_WAITING" }); }}>Actualizează</button></div>}
-    {isReadingPath(path) && <div data-workshop-control className="mx-auto max-w-5xl px-4 pt-3"><button disabled={saving || !online} onClick={download} className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-black disabled:opacity-50">{message.startsWith("Lectură") ? <Check size={15}/> : <Download size={15}/>} {saving ? "Se salvează…" : "Păstrează offline"}</button><p role="status" className="mt-2 text-xs text-zinc-500">{message || "Se salvează textul și tabelele; simulările și imaginile necesită internet."}</p></div>}
+      <div className="app-header-inner">
+        <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label="Înapoi la atelier" className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><Image src="/icons/app-192.png" width={34} height={34} alt="" unoptimized className="rounded-xl"/>reznex<span className="text-zinc-400">.</span></a></div>
     <nav aria-label="Navigare aplicație" className="app-bottom-nav" data-workshop-control>{APP_TABS.map(({ id, label, Icon }) => {
       const active = path === "/atelier" && tab === id;
       return <a key={id} href={`/atelier?tab=${id}`} aria-current={active ? "page" : undefined} onClick={event => {
         if (path !== "/atelier" || event.metaKey || event.ctrlKey) return;
         event.preventDefault(); history.pushState(null, "", `/atelier?tab=${id}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0);
-      }} className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition ${active ? "bg-[#c8f044] text-zinc-950" : "text-zinc-500 hover:bg-zinc-100"}`}><Icon size={20} strokeWidth={active ? 2.7 : 1.8}/>{label}</a>;
+      }} className={`app-tab ${active ? "is-active" : ""}`}><Icon size={20} strokeWidth={active ? 2.7 : 1.8}/>{label}</a>;
     })}</nav>
+        <a href="/atelier?tab=profile" aria-label="Notificări și setări" className="rounded-full border border-zinc-200 bg-white p-2.5"><Bell size={18}/></a>
+      </div>
+      {!online && <p role="status" className="mt-2 flex items-center gap-2 text-xs font-bold text-zinc-500"><WifiOff size={13}/>Offline · lecturile și uneltele salvate rămân aici.</p>}
+    </header>
+    <div className="app-top-spacer"/>
+    {update && <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-xl bg-[#ffb800] p-3 text-xs font-bold"><span>O versiune nouă este pregătită. Salvează ce ai început.</span><button onClick={() => { navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true }); update.postMessage({ type: "SKIP_WAITING" }); }}>Actualizează</button></div>}
+    {isReadingPath(path) && <div data-workshop-control className="mx-auto max-w-5xl px-4 pt-3"><button disabled={saving || !online} onClick={download} className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-black disabled:opacity-50">{message.startsWith("Lectură") ? <Check size={15}/> : <Download size={15}/>} {saving ? "Se salvează…" : "Păstrează offline"}</button><p role="status" className="mt-2 text-xs text-zinc-500">{message || "Se salvează textul și tabelele; simulările și imaginile necesită internet."}</p></div>}
+
   </>;
 }

@@ -1,9 +1,10 @@
 /* Reznex caches only a public workshop shell and immutable assets. No API/auth responses. */
+/* Visual revision: amber application icons, refreshed on worker installation. */
 const VERSION = "reznex-shell-v1";
 const STATIC = "reznex-static-v1";
 const CORE = ["/offline.html", "/icons/app-192.png", "/icons/app-512.png", "/icons/badge-96.png"];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(CORE)));
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(CORE.map(url => new Request(url, { cache: "reload" })))));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(self.clients.claim());

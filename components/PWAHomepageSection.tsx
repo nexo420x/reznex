@@ -81,17 +81,17 @@ export default function PWAHomepageSection() {
   return (
     <section className="py-10 px-4 sm:px-6 relative z-10 select-none">
       <div className="max-w-4xl mx-auto">
-        <div className="relative rounded-3xl p-6 sm:p-8 bg-white border border-lime-200/80 shadow-[0_20px_50px_rgba(136,186,0,0.12)] overflow-hidden">
+        <div className="relative rounded-3xl p-6 sm:p-8 bg-white border border-amber-200/80 shadow-[0_20px_50px_rgba(255,160,0,0.12)] overflow-hidden">
           {/* Ambient Gold Glow Backgrounds */}
-          <div className="absolute -top-16 -right-16 w-56 h-56 bg-lime-400/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-lime-300/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-16 -right-16 w-56 h-56 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-amber-300/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
             {/* STÂNGA: Icon Auriu Premium & Detalii */}
             <div className="flex-1 space-y-4 text-center md:text-left">
               {/* Badge Detectare Dispozitiv */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-lime-50 border border-lime-200 text-[11px] font-black text-lime-950 shadow-2xs">
-                <span className="h-2 w-2 rounded-full bg-lime-500 animate-pulse shadow-[0_0_8px_#88ba00]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-black text-amber-950 shadow-2xs">
+                <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_#e58200]" />
                 <span>
                   {isIOS
                     ? t("pwa.deviceIos", "Dispozitiv: iPhone / iPad")
@@ -104,8 +104,8 @@ export default function PWAHomepageSection() {
               {/* Titlu & Icon Auriu Fără Logo */}
               <div className="flex items-center justify-center md:justify-start gap-3.5">
                 <div className="relative shrink-0">
-                  <div className="absolute -inset-1 rounded-2xl bg-lime-400 opacity-60 blur-xs" />
-                  <div className="relative h-12 w-12 rounded-2xl bg-gradient-to-br from-lime-400 via-lime-500 to-lime-600 text-slate-950 p-2.5 shadow-md flex items-center justify-center border border-lime-300">
+                  <div className="absolute -inset-1 rounded-2xl bg-amber-400 opacity-60 blur-xs" />
+                  <div className="relative h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 text-slate-950 p-2.5 shadow-md flex items-center justify-center border border-amber-300">
                     <Smartphone className="h-6 w-6 stroke-[2.5]" />
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export default function PWAHomepageSection() {
                     <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
                       {"Atelierul Reznex"}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full bg-lime-100 border border-lime-300 text-[9px] font-black text-lime-900 uppercase">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900 uppercase">
                       PREMIUM
                     </span>
                   </div>
@@ -127,22 +127,22 @@ export default function PWAHomepageSection() {
 
               {/* Avantaje Cheie Aurii */}
               <div className="grid grid-cols-3 gap-2 pt-1 max-w-md mx-auto md:mx-0">
-                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-lime-50/70 border border-lime-200/70 text-[11px] font-bold text-lime-950">
-                  <Zap className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
+                  <Zap className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                   <span className="truncate">{t("pwa.instantAccess", "Acces Instant")}</span>
                 </div>
-                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-lime-50/70 border border-lime-200/70 text-[11px] font-bold text-lime-950">
-                  <WifiOff className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
+                  <WifiOff className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                   <span className="truncate">{"Unelte offline"}</span>
                 </div>
-                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-lime-50/70 border border-lime-200/70 text-[11px] font-bold text-lime-950">
-                  <ShieldCheck className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
+                  <ShieldCheck className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                   <span className="truncate">{t("pwa.noStore", "Fără Store")}</span>
                 </div>
               </div>
             </div>
 
-            <a href="/atelier" className="rounded-xl bg-[#c8f044] px-5 py-3 text-xs font-black text-zinc-950">Deschide atelierul ↗</a>
+            <a href="/atelier" className="rounded-xl bg-[#ffb800] px-5 py-3 text-xs font-black text-zinc-950">Deschide atelierul ↗</a>
             {/* DREAPTA: Ghid Pași / Buton Auriu */}
             <div className="w-full md:w-auto shrink-0 md:max-w-xs space-y-3">
               {isInstalled ? (
@@ -157,14 +157,14 @@ export default function PWAHomepageSection() {
                 </div>
               ) : isIOS ? (
                 // Pași specifici iOS (Safari) - Stil Auriu Deschis
-                <div className="p-4 rounded-2xl bg-lime-50/80 border border-lime-200 space-y-2.5 text-left shadow-2xs">
-                  <div className="text-[11px] font-black text-lime-950 uppercase tracking-wider flex items-center justify-between border-b border-lime-200/80 pb-1.5">
+                <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5 text-left shadow-2xs">
+                  <div className="text-[11px] font-black text-amber-950 uppercase tracking-wider flex items-center justify-between border-b border-amber-200/80 pb-1.5">
                     <span>{t("pwa.installOnIphone", "Cum instalezi pe iPhone:")}</span>
-                    <Smartphone className="h-3.5 w-3.5 text-lime-600" />
+                    <Smartphone className="h-3.5 w-3.5 text-amber-600" />
                   </div>
                   <div className="space-y-2 text-[11px] font-semibold text-slate-800">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-lime-500 text-white font-black text-[10px]">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white font-black text-[10px]">
                         1
                       </span>
                       <span>
@@ -172,7 +172,7 @@ export default function PWAHomepageSection() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-lime-500 text-white font-black text-[10px]">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white font-black text-[10px]">
                         2
                       </span>
                       <span>
@@ -180,7 +180,7 @@ export default function PWAHomepageSection() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-lime-500 text-white font-black text-[10px]">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white font-black text-[10px]">
                         3
                       </span>
                       <span>Apasă <strong>„Adaugă”</strong> sus în dreapta</span>
@@ -192,7 +192,7 @@ export default function PWAHomepageSection() {
                 <div className="space-y-2 text-center md:text-right">
                   <button
                     onClick={handleInstallClick}
-                    className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-lime-400 via-lime-500 to-lime-600 hover:from-lime-500 hover:to-lime-700 text-slate-950 font-black text-xs transition-all shadow-[0_10px_25px_rgba(136,186,0,0.35)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-lime-300"
+                    className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-black text-xs transition-all shadow-[0_10px_25px_rgba(255,160,0,0.35)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer border border-amber-300"
                   >
                     <Download className="h-4 w-4 stroke-[2.5]" />
                     <span>{t("pwa.install", "Instalează Aplicația Reznex")}</span>

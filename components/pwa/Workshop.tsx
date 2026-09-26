@@ -8,6 +8,7 @@ import { prepareOffline } from "@/lib/pwa-client";
 import ToolsPanel from "./ToolsPanel";
 import Notebook from "./Notebook";
 import PushSettings from "./PushSettings";
+import WorkshopHomeContent from "./WorkshopHomeContent";
 
 const destinations = [
   ["Electronică", "De la primul rezistor la ESP32.", "/learn"],
@@ -20,7 +21,8 @@ const destinations = [
 export default function Workshop() {
   const { user } = useAuth(); const { online, offlineReady, storageError } = usePWA();
   const [tab, setTab] = useState("home"); const [resources, setResources] = useState<Resource[]>([]);
-  const [noteCount, setNoteCount] = useState(0); const [reading, setReading] = useState<Resource | null>(null);
+  const [recentNotes, setRecentNotes] = useState<Note[]>([]);
+  const noteCount = recentNotes.length; const [reading, setReading] = useState<Resource | null>(null);
   const [status, setStatus] = useState(""); const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<{ path: string; title: string } | null>(null);
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function Workshop() {
   }, []);
   useEffect(() => {
     let alive = true; const owner = user?.id || "guest";
-    const refresh = async () => { try { const [saved, notes] = await Promise.all([dbRead<Resource>("resources"), dbRead<Note>("notes")]); if (alive) { setResources(saved); setNoteCount(notes.filter(n => n.owner === owner && !n.deleted).length); } } catch { if (alive) setStatus("Stocarea locală nu este disponibilă în acest browser."); } };
+    const refresh = async () => { try { const [saved, notes] = await Promise.all([dbRead<Resource>("resources"), dbRead<Note>("notes")]); if (alive) { setResources(saved); setRecentNotes(notes.filter(n => n.owner === owner && !n.deleted).sort((a, b) => b.updatedAt - a.updatedAt)); } } catch { if (alive) setStatus("Stocarea locală nu este disponibilă în acest browser."); } };
     void refresh(); window.addEventListener("reznex:workshop-change", refresh);
     // Hydrate the device's last activity only after the authenticated owner is known.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -40,15 +42,14 @@ export default function Workshop() {
   function go(next: string) { history.pushState(null, "", `/atelier?tab=${next}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0); }
   async function prepare() { setBusy(true); setStatus("Pregătesc atelierul și calculatoarele pentru utilizare offline…"); try { await prepareOffline(); setStatus("Atelier pregătit. Deschide o lecție și apasă «Păstrează offline» pentru a o adăuga în bibliotecă."); } catch (error) { setStatus(error instanceof Error ? error.message : "Pregătirea nu a reușit."); } finally { setBusy(false); } }
   const name = String(user?.user_metadata?.full_name || user?.user_metadata?.name || "maker").split(" ")[0];
-  return <main className="workshop mx-auto max-w-4xl px-5 pb-12 pt-6 sm:px-8">
-    {tab === "home" && <>
-      <section className="workshop-hero"><p className="workshop-eyebrow">SPAȚIUL TĂU DE CONSTRUIT</p><h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-[-.06em] sm:text-6xl">Salut, {name}.<br/><span className="text-zinc-500">Ce facem azi?</span></h1><p className="mt-5 max-w-md text-sm leading-6 text-zinc-600">Idei, unelte și lecturi. Un atelier pe care îl iei cu tine.</p><button onClick={() => go("notebook")} className="workshop-button mt-6"><NotebookPen size={18}/>Deschide caietul<ArrowUpRight size={17}/></button><div aria-hidden="true" className="workshop-orbit"><Wrench size={70} strokeWidth={1.3}/></div></section>
-      <div className="my-4 grid grid-cols-2 gap-3"><button className="workshop-card text-left" onClick={() => go("saved")}><BookOpen size={20}/><p className="mt-4 text-3xl font-black">{resources.length.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">lecturi pe dispozitiv</p></button><button className="workshop-card text-left" onClick={() => go("notebook")}><NotebookPen size={20}/><p className="mt-4 text-3xl font-black">{noteCount.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">idei în caietul tău</p></button></div>
-      {last && online && <a className="workshop-card mb-4 block" href={last.path}><p className="workshop-eyebrow">CONTINUĂ DE UNDE AI RĂMAS</p><p className="mt-3 flex items-center justify-between font-bold">{last.title}<ArrowUpRight size={18}/></p></a>}
-      <section className="workshop-card"><div className="flex gap-3"><WifiOff size={22}/><div><h2 className="font-black">Atelierul merge cu tine.</h2><p className="mt-2 text-sm leading-6 text-zinc-500">Caiet și calculatoare fără internet. Adaugă lecturi din paginile lecțiilor; textul și tabelele rămân disponibile offline.</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? "Se pregătește…" : offlineReady ? "Actualizează copia offline" : "Pregătește accesul offline"}</button></section>
-      <button className="workshop-card mt-4 flex w-full items-center justify-between text-left" onClick={() => go("tools")}><span><span className="workshop-eyebrow">FĂRĂ INTERNET</span><strong className="mt-2 block">Unelte pentru următorul circuit.</strong></span><Wrench size={26}/></button>
-      <button disabled={!online} className="workshop-secondary mt-4" onClick={() => window.dispatchEvent(new Event("reznex:open-ai"))}>Întreabă RezAI · online<ArrowUpRight size={16}/></button>
-    </>}
+  return <main className="workshop mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8">
+    {tab === "home" && <div className="workshop-dashboard">
+      <section className="workshop-hero"><p className="workshop-eyebrow">SPAȚIUL TĂU DE CONSTRUIT</p><h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-[-.06em] sm:text-6xl">Salut, {name}.<br/><span className="text-zinc-500">Ce vrei să construiești?</span></h1><p className="mt-5 max-w-md text-sm leading-6 text-zinc-600">Idei, unelte și lecturi. Un atelier pe care îl iei cu tine.</p><button onClick={() => go("notebook")} className="workshop-button mt-6"><NotebookPen size={18}/>Deschide caietul<ArrowUpRight size={17}/></button><div aria-hidden="true" className="workshop-orbit"><Wrench size={70} strokeWidth={1.3}/></div></section>
+      <div className="workshop-stats grid grid-cols-2 gap-3"><button className="workshop-card text-left" onClick={() => go("saved")}><BookOpen size={20}/><p className="mt-4 text-3xl font-black">{resources.length.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">lecturi pe dispozitiv</p></button><button className="workshop-card text-left" onClick={() => go("notebook")}><NotebookPen size={20}/><p className="mt-4 text-3xl font-black">{noteCount.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">idei în caietul tău</p></button></div>
+      {last && online && <a className="workshop-card workshop-resume block" href={last.path}><p className="workshop-eyebrow">CONTINUĂ DE UNDE AI RĂMAS</p><p className="mt-3 flex items-center justify-between font-bold">{last.title}<ArrowUpRight size={18}/></p></a>}
+      <section className="workshop-card workshop-offline"><div className="flex gap-3"><WifiOff size={22}/><div><h2 className="font-black">Atelierul merge cu tine.</h2><p className="mt-2 text-sm leading-6 text-zinc-500">Caiet și calculatoare fără internet. Adaugă lecturi din paginile lecțiilor; textul și tabelele rămân disponibile offline.</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? "Se pregătește…" : offlineReady ? "Actualizează copia offline" : "Pregătește accesul offline"}</button></section>
+    </div>}
+    {tab === "home" && <WorkshopHomeContent notes={recentNotes} resources={resources} online={online} go={go} read={resource => { go("saved"); setReading(resource); }}/> }
     {tab === "explore" && <><p className="workshop-eyebrow">CURIOS AZI. MAKER MÂINE.</p><h1 className="my-4 text-4xl font-black tracking-tight">Explorează.</h1>{!online && <p className="mb-4 text-sm text-zinc-500">Aceste secțiuni necesită internet. Lecturile descărcate sunt în Salvate.</p>}<div className="grid gap-3 sm:grid-cols-2">{destinations.map(([title, subtitle, href]) => <a key={href} href={href} className="workshop-card"><ArrowUpRight size={20} className="mb-6"/><h2 className="font-black">{title}</h2><p className="mt-2 text-xs leading-5 text-zinc-500">{subtitle}</p></a>)}</div></>}
     {tab === "tools" && <ToolsPanel/>}
     {tab === "notebook" && <Notebook/>}
