@@ -40,6 +40,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unsupported content type." }, { status: 400 });
     }
     const entity = body.entity as EntityType;
+    // Browsing in English must never trigger a paid model call. Only explicit
+    // post-publish prefetches may generate and persist a missing translation.
+    const mode = body.mode === "generate" ? "generate" : "read";
     if (!Array.isArray(body.ids) || body.ids.length > 10) {
       return NextResponse.json({ error: "Provide up to 10 content IDs." }, { status: 400 });
     }
@@ -110,7 +113,7 @@ export async function POST(request: Request) {
     }
 
     const missing = records.filter((record) => !translations[record.id]);
-    if (missing.length) {
+    if (mode === "generate" && missing.length) {
       const apiKey = process.env.REZAI_API_KEY || process.env.LLMAPI_API_KEY;
       if (!apiKey) {
         return NextResponse.json({ translations }, { headers: { "Cache-Control": "private, no-store" } });

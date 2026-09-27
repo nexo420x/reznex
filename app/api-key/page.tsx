@@ -837,8 +837,8 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
               <pre>{`{
   "success": true,
   "user": {
-    "username": "petru_maker",
-    "full_name": "Petru Hârjabă",
+    "username": "nume_utilizator",
+    "full_name": "Nume complet",
     "avatar_url": "https://...",
     "bio": "Pasionat de robotică, ESP32 și securitate RF.",
     "callsign": "YO8XYZ",

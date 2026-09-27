@@ -10,11 +10,13 @@ export async function prefetchContentTranslation(entity: Entity, id: string | nu
     await fetch("/api/content-translation", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entity, ids: [String(id)] }),
+      // Generation is requested only after a successful publish. The normal
+      // English browsing path below is deliberately cache-read-only.
+      body: JSON.stringify({ entity, ids: [String(id)], mode: "generate" }),
       keepalive: true,
     });
   } catch {
-    // Translation is retried on the next English page visit.
+    // Leave the published source text in place if the one-time prefetch fails.
   }
 }
 
@@ -46,7 +48,7 @@ export function useContentTranslations(entity: Entity, ids: Array<string | numbe
         const response = await fetch("/api/content-translation", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entity, ids: batch }),
+          body: JSON.stringify({ entity, ids: batch, mode: "read" }),
           signal: controller.signal,
         });
         if (!response.ok) return {};
