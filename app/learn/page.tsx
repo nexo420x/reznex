@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
 import {
@@ -172,6 +172,21 @@ const LECTII: LectieIndex[] = [
   },
 ];
 
+const LESSONS_EN: Record<string, { title: string; description: string }> = {
+  dioda: { title: "The Diode: A One-Way Valve for Current", description: "The simplest electrical valve in a circuit. Learn what it does, why it shows up everywhere, and how to spot one on a board." },
+  tranzistor: { title: "The Transistor: An Electrically Controlled Switch", description: "The tiny switch that changed everything and made modern computers possible. Here's how it works, in plain English." },
+  rezistor: { title: "Resistance and the Voltage Divider", description: "Learn how resistors limit current and how a voltage divider lets you safely read a sensor with an Arduino's sensitive input pins." },
+  condensator: { title: "The Capacitor: Storing Electrical Energy", description: "A component that stores energy and releases it when needed. See how capacitors filter signals and where they're useful in practice." },
+  releu: { title: "The Relay: Bridging a Small Signal and a Large Current", description: "Learn how to switch a 230 V device with a tiny Arduino signal, while keeping both sides safely isolated." },
+  i2c: { title: "I²C: A Serial Communication Protocol", description: "A protocol that lets several modules share the same two wires. Learn how it works, why it's so popular, and how to use it in a real project." },
+  regulator: { title: "The Voltage Regulator: Keeping Power Steady", description: "Learn how to keep voltage stable as the rest of a circuit changes, so sensitive components stay safe." },
+  senzordht: { title: "The DHT Sensor: Measuring Temperature and Humidity", description: "A quick guide to DHT sensors: how they measure temperature and humidity, and how to add one to a monitoring project." },
+  cablaje: { title: "Wiring and Connectivity: Connecting Components the Right Way", description: "Wiring is where many projects run into trouble. Learn how to connect components properly and avoid unreliable connections." },
+  microcontroller: { title: "The Microcontroller: The Brain of Your Project", description: "Learn how microcontrollers work, why they matter in DIY projects, and how to choose one that fits your needs." },
+  esp32: { title: "ESP32: Powering Versatile IoT Projects", description: "Meet the ESP32, a capable microcontroller with Wi-Fi and Bluetooth, built for IoT projects and connected devices." },
+  spi: { title: "SPI: A High-Speed Serial Communication Protocol", description: "Learn how SPI works, why it's a good fit for high-speed communication, and how to use it in your projects." },
+};
+
 // --- STILURI ICONIȚE Dedicated ---
 const LECTIE_STYLE: Record<
   string,
@@ -308,6 +323,8 @@ const LECTIE_STYLE: Record<
 
 export default function LearnIndex() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -481,14 +498,14 @@ export default function LearnIndex() {
 
                           <div className="flex items-center gap-2">
                             <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/80 border border-zinc-200/80 text-zinc-700 backdrop-blur-md shadow-xs">
-                              {lectie.categorie}
+                              {isEnglish ? "Electronics" : lectie.categorie}
                             </span>
                             <BookmarkButton
                               variant="icon"
                               item={{
                                 id: `learn-${lectie.slug}`,
-                                title: lectie.titlu,
-                                category: `Lecție ${lectie.categorie}`,
+                                title: isEnglish ? LESSONS_EN[lectie.slug]?.title || lectie.titlu : lectie.titlu,
+                                category: `${isEnglish ? "Lesson" : "Lecție"} ${isEnglish ? "Electronics" : lectie.categorie}`,
                                 url: `/learn/${lectie.slug}`,
                               }}
                             />
@@ -497,12 +514,12 @@ export default function LearnIndex() {
 
                         {/* Titlu */}
                         <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 group-hover:text-black mb-2.5 leading-snug transition-colors">
-                          {lectie.titlu}
+                          {isEnglish ? LESSONS_EN[lectie.slug]?.title || lectie.titlu : lectie.titlu}
                         </h2>
 
                         {/* Descriere */}
                         <p className="text-xs sm:text-sm text-zinc-600 font-normal leading-relaxed mb-6">
-                          {lectie.descriere}
+                          {isEnglish ? LESSONS_EN[lectie.slug]?.description || lectie.descriere : lectie.descriere}
                         </p>
                       </div>
 
@@ -511,11 +528,11 @@ export default function LearnIndex() {
                         <div className="flex items-center gap-3 text-[11px] font-semibold text-zinc-600">
                           <span className="flex items-center gap-1">
                             <Calendar size={13} className="text-zinc-600" />
-                            {lectie.data}
+                            {isEnglish ? "July 20, 2026" : lectie.data}
                           </span>
                           <span className="flex items-center gap-1 font-mono">
                             <Clock size={13} className="text-zinc-600" />
-                            {lectie.timpCitire}
+                            {isEnglish ? `${lectie.timpCitire.replace(" min", " min read")}` : lectie.timpCitire}
                           </span>
                         </div>
 

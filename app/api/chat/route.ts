@@ -11,6 +11,64 @@ interface ProjectItem {
   description?: string;
 }
 
+type CompletionMessage = { role: "system" | "user" | "assistant"; content: string };
+
+async function requestCompletion(
+  apiKey: string,
+  messages: CompletionMessage[],
+  options: { temperature: number; max_completion_tokens: number }
+) {
+  const primaryModel = process.env.REZAI_MODEL || "gpt-5.5";
+  const fallbackModel = process.env.REZAI_FALLBACK_MODEL || "gpt-4o-mini";
+  const models = [primaryModel, ...(fallbackModel !== primaryModel ? [fallbackModel] : [])];
+
+  for (let index = 0; index < models.length; index++) {
+    const model = models[index];
+    const response = await fetch("https://internal.llmapi.ai/v1/chat/completions", {
+      method: "POST",
+      signal: AbortSignal.timeout(25000),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ model, ...options, messages }),
+    });
+
+    const responseText = await response.text();
+    let data: any = null;
+    try {
+      data = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      data = null;
+    }
+
+    // Retry only errors that commonly mean the selected model is unavailable
+    // or does not support this request. Auth, quota, and provider outages should
+    // remain visible as failures instead of causing a second paid request.
+    const mayRetryWithFallback = [400, 404, 422].includes(response.status);
+    if (!response.ok && mayRetryWithFallback && index < models.length - 1) {
+      console.warn("RezAI primary model rejected; trying configured fallback", {
+        status: response.status,
+        model,
+      });
+      continue;
+    }
+
+    if (!response.ok) {
+      console.error("RezAI provider request failed", {
+        status: response.status,
+        model,
+        requestId: response.headers.get("x-request-id"),
+      });
+      return { ok: false as const, status: response.status, data };
+    }
+
+    return { ok: true as const, status: response.status, data };
+  }
+
+  return { ok: false as const, status: 502, data: null };
+}
+
 /* ---------------- FUNCȚIE CRIPTARE (AES-256-CBC) ---------------- */
 
 // Extragere proiecte reale pentru contextul RezAI
@@ -149,20 +207,7 @@ export async function POST(req: Request) {
     const liveSiteContext = await getPublicSiteContext();
 
     /* ---------------- APELARE MODEL RezAI ---------------- */
-    const response = await fetch(
-      "https://internal.llmapi.ai/v1/chat/completions",
-      {
-        method: "POST",
-          signal: AbortSignal.timeout(25000),
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-5.5",
-          temperature: 0.3,
-          max_completion_tokens: 2000,
-          messages: [
+    const completion = await requestCompletion(apiKey, [
             {
               role: "system",
               content: `
@@ -300,20 +345,19 @@ ${liveSiteContext}
 `,
             },
             ...conversationMessages,
-          ],
-        }),
-      }
-    );
+          ], {
+      temperature: 0.3,
+      max_completion_tokens: 2000,
+    });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("LLM API ERROR:", data);
+    if (!completion.ok) {
       return NextResponse.json(
         { error: "Chat generation failed" },
-        { status: 500 }
+        { status: 502 }
       );
     }
+
+    const data = completion.data;
 
     const reply =
       data?.choices?.[0]?.message?.content ??

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -74,6 +75,8 @@ function ReznexBackgroundLogo() {
 // ─── Pagina Lecției 7 ────────────────────────────────────────────────────────
 
 export default function Lesson7Page() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
@@ -88,7 +91,7 @@ export default function Lesson7Page() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
-            <span>Înapoi la toate lecțiile RFID</span>
+            <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
           </Link>
         </div>
 
@@ -101,23 +104,23 @@ export default function Lesson7Page() {
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
-              Lecția 07
+              {tr("Lecția 07", "Lesson 07")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-              Protecție Practică
+              {tr("Protecție practică", "Practical security")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>7 min lectură</span>
+              <span>{tr("7 min lectură", "7-minute read")}</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
-            Atacul Relay pe Mașini Keyless Go
+            {tr("Atacurile relay asupra mașinilor cu acces keyless", "Relay attacks on keyless cars")}
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
-            "Doi hoți folosesc două stații radio ca să prelungească vocea cheii tale din casă până la mașina din parcare."
+            {tr("Un atac relay retransmite comunicația dintre mașină și cheie, făcându-le să pară mai aproape decât sunt.", "A relay attack forwards communication between a car and its key, making them seem closer than they are.")}
           </p>
         </motion.header>
 
@@ -130,29 +133,29 @@ export default function Lesson7Page() {
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
-            <span>Ce înveți din asta:</span>
+            <span>{tr("Ce înveți din această lecție:", "What you’ll learn:")}</span>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-300 leading-relaxed">
-            Înțelegi atacurile de tip amplificarea de semnal și de ce funcționează husele Faraday.
+            {tr("Înțelegi la nivel general riscul atacurilor relay și măsurile practice care pot reduce expunerea.", "Understand relay attacks at a high level and the practical steps that can reduce your exposure.")}
           </p>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold text-zinc-300 pt-2 border-t border-zinc-800/80">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Principiul de funcționare al sistemelor Keyless Entry și Keyless Go.</span>
+              <span>{tr("Cum funcționează, în linii mari, sistemele de acces keyless.", "How keyless entry systems work at a high level.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Anatomia atacului Relay: Emițătorul de lângă casă și Receptorul de lângă mașină.</span>
+              <span>{tr("Cum retransmite un atac relay semnalele dintre vehicul și cheie.", "How a relay attack forwards signals between a vehicle and its key.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>De ce atacatorii nu au nevoie să spargă criptografia cheii.</span>
+              <span>{tr("De ce un atac relay poate exploata proximitatea fără să descifreze cheia.", "Why a relay attack can exploit proximity without decrypting the key.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Soluții de protecție: huse Faraday, senzor de mișcare în cheie și tehnologia UWB.</span>
+              <span>{tr("Măsuri de protecție și limitele lor: setările vehiculului, huse ecranate și funcții de măsurare a distanței.", "Mitigations and their limits: vehicle settings, signal-blocking pouches, and distance-bounding features.")}</span>
             </li>
           </ul>
         </motion.div>
@@ -163,10 +166,10 @@ export default function Lesson7Page() {
           {/* HOOK INTRO */}
           <div className="space-y-3">
             <p>
-              Imaginează-ți următoarea scenă surprinsă frecvent pe camerele de supraveghere: o mașină premium este parcată în fața unei case. Un individ se apropie de ușa mașinii ținând o geantă, în timp ce un altul stă lângă ușa de la intrarea casei cu un dispozitiv similar. În 5 secunde, mașina clipește din faruri, se descuie, pornește din buton și pleacă, fără să declanșeze vreo alarmă și fără ca geamurile sau încuietorile să fie atinse.
+              {tr("Un atac relay poate face ca un sistem keyless să primească o comunicație retransmisă și să creadă că cheia se află în apropiere. Detaliile și efectele depind de vehicul; exemplul descrie conceptul, nu o procedură de reproducere.", "A relay attack can make a keyless system receive forwarded communication and believe its key is nearby. The details and impact vary by vehicle; this describes the concept, not a replication procedure.")}
             </p>
             <p>
-              Acesta este <span>Atacul Relay</span> (sau amplificarea de semnal), una dintre cele mai răspândite metode folosite pentru furtul vehiculelor dotate cu sisteme Keyless Go.
+              {tr("Acesta este un ", "This is a ")}<span>{tr("atac relay", "relay attack")}</span>{tr(", o clasă de atacuri care exploatează presupunerea că apropierea radio înseamnă apropiere fizică.", ", a class of attacks that exploits the assumption that radio proximity means physical proximity.")}
             </p>
           </div>
 
@@ -176,24 +179,24 @@ export default function Lesson7Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Car className="h-5 w-5 text-amber-500" />
-              <span>1. Cum funcționează normal sistemul Keyless Go?</span>
+              <span>{tr("1. Cum funcționează accesul keyless?", "1. How does keyless entry work?")}</span>
             </h2>
 
             <p>
-              La o mașină modernă, nu mai trebuie să apeși pe butonul cheii pentru a o descuia. Când pui mâna pe mânerul ușii, mașina emite un semnal radio pe frecvență joasă (de obicei <span>125 kHz</span>) pe o rază mică, de aproximativ 1-2 metri.
+              {tr("La multe vehicule cu acces keyless, mașina inițiază o comunicație radio când atingi mânerul. Frecvențele și raza diferă în funcție de producător și model.", "In many keyless vehicles, touching the handle starts a radio exchange. Frequencies and range vary by manufacturer and model.")}
             </p>
 
             <p>
-              Dacă cheia se află în buzunarul tău, ea recepționează semnalul și răspunde instant pe o frecvență înaltă (de obicei <span>433 MHz</span> sau <span>868 MHz</span>) cu un cod criptat. Mașina verifică codul și descuie ușile. Totul se întâmplă în fracțiuni de secundă, presupunând că tu te afli fizic lângă vehicul.
+              {tr("Cheia poate răspunde cu date de autentificare pe care vehiculul le verifică. Sistemul folosește această comunicare ca indiciu de proximitate, însă implementarea exactă diferă între vehicule.", "The key may respond with authentication data that the vehicle checks. The system uses this exchange as a proximity signal, but exact implementations vary.")}
             </p>
 
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-700">
                 <Key className="h-4 w-4" />
-                <span>Ipoteza de securitate greșită</span>
+                <span>{tr("Presupunerea de securitate", "The security assumption")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                Producătorii au presupus că, dacă mașina aude răspunsul cheii, înseamnă automat că proprietarul este chiar lângă mașină. Atacul Relay exploatează tocmai această presupunere legată de distanță.
+                {tr("Un sistem vulnerabil poate trata răspunsul valid al cheii ca dovadă că aceasta este aproape, fără să măsoare fiabil distanța fizică. Atacurile relay exploatează această limitare.", "A vulnerable system may treat a valid key response as proof that the key is nearby without reliably measuring physical distance. Relay attacks exploit this limitation.")}
               </p>
             </div>
           </section>
@@ -202,15 +205,15 @@ export default function Lesson7Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <RadioTower className="h-5 w-5 text-amber-500" />
-              <span>2. Mecanismul Atacului Relay: Puntea Radio</span>
+              <span>{tr("2. Conceptul atacului relay", "2. The relay attack concept")}</span>
             </h2>
 
             <p>
-              Marea problemă este că hoții <span>nu încearcă să spargă cifrul criptografic</span> al cheii. Ei doar păcălesc mașina și cheia să creadă că sunt una lângă cealaltă, deși le despart zeci de metri și câțiva pereți.
+              {tr("Un atac relay nu trebuie neapărat să spargă criptografia. În schimb, retransmite comunicația dintre vehicul și cheie, astfel încât sistemele să poată răspunde ca și cum ar fi în raza normală.", "A relay attack does not necessarily break the cryptography. Instead, it forwards communication between the vehicle and key so they can respond as if they were within normal range.")}
             </p>
 
             <p>
-              Atacul necesită doi operatori și două dispozitive radio numite transpondere:
+              {tr("La nivel conceptual, atacul implică retransmiterea comunicației între capetele legăturii radio. Detaliile operaționale sunt omise; lecția se concentrează pe recunoaștere și protecție.", "At a conceptual level, the attack forwards communication between the two ends of the radio link. Operational details are omitted; this lesson focuses on awareness and protection.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -218,20 +221,20 @@ export default function Lesson7Page() {
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-zinc-500 font-black text-xs uppercase tracking-wider">
                   <Radio className="h-4 w-4 text-amber-600" />
-                  <span>Atacatorul 1 (Lângă Mașină)</span>
+                  <span>{tr("Capătul din apropierea vehiculului", "The vehicle-side endpoint")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-600">
-                  Atinge mânerul ușii. Mașina emite cererea de 125 kHz. Dispozitivul atacatorului captează semnalul, îl amplifică și îl retransmite prin unde radio de mare putere către complice.
+                  {tr("Un dispozitiv neautorizat poate retransmite comunicația emisă de vehicul către celălalt capăt al legăturii.", "An unauthorized device may forward the vehicle’s communication to the other end of the link.")}
                 </p>
               </div>
 
               <div className="p-5 rounded-3xl bg-white border border-amber-500/40 shadow-xs space-y-2 bg-amber-500/5">
                 <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
                   <Wifi className="h-4 w-4" />
-                  <span>Atacatorul 2 (Lângă Casă)</span>
+                  <span>{tr("Capătul din apropierea cheii", "The key-side endpoint")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-700">
-                  Proiectează semnalul amplificat prin ușa sau geamul casei. Cheia aflată pe cuier sau pe masă recepționează semnalul, crede că e lângă mașină și răspunde. Răspunsul este retrimis înapoi la mașină.
+                  {tr("Legătura retransmisă poate ajunge la cheie, iar răspunsul acesteia poate fi transmis înapoi către vehicul.", "The forwarded link can reach the key, and its response can be relayed back to the vehicle.")}
                 </p>
               </div>
 
@@ -242,24 +245,24 @@ export default function Lesson7Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-500" />
-              <span>3. De ce pornește motorul și mașina poate fi condusă?</span>
+              <span>{tr("3. De ce poate vehiculul accepta cheia?", "3. Why might the vehicle accept the key?")}</span>
             </h2>
 
             <p>
-              Odată ușile deblocate, atacatorul intră în mașină și apasă butonul Start/Stop. Procesul de relay se repetă pentru verificarea pornirii motorului.
+              {tr("Unele sisteme verifică din nou cheia la pornire. Comportamentul depinde de model, iar această lecție nu oferă pași pentru reproducerea atacului.", "Some systems check for the key again when starting. Behavior varies by model, and this lesson does not provide steps to reproduce the attack.")}
             </p>
 
             <p>
-              Din motive de siguranță rutieră (de exemplu, dacă bateria cheii moare în timp ce conduci pe autostradă), mașinile sunt proiectate să <span>nu oprească motorul</span> în mers dacă pierd semnalul cheii. Pe bord va apărea doar un avertisment (Key Not Detected), dar vehiculul poate fi condus până când este oprit manual.
+              {tr("Comportamentul după pierderea semnalului diferă între vehicule. Consultă manualul mașinii pentru avertismentele și funcțiile de siguranță specifice; nu presupune că toate modelele reacționează la fel.", "Vehicle behavior after losing the key signal varies. Check your owner’s manual for model-specific warnings and safety behavior; don’t assume every car responds the same way.")}
             </p>
 
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
                 <Lightbulb className="h-4 w-4" />
-                <span>Cum funcționează o husă Faraday?</span>
+                <span>{tr("Ce face o husă de ecranare radio?", "What does a signal-blocking pouch do?")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                O husă sau o cutie Faraday contine o plasă din țesătură metalică conductoare (cum ar fi cuprul sau nichelul) care creează o cușcă electromagnetică. Aceasta blochează complet trecerea undelor radio în ambele sensuri, făcând cheia invizibilă pentru orice amplificator de semnal.
+                {tr("O husă ecranată poate atenua comunicațiile radio către și de la cheie, dar eficiența depinde de construcție, uzură și închidere. Testeaz-o în mod sigur și nu considera că oferă blocare garantată.", "A signal-blocking pouch can attenuate radio communication to and from a key, but performance depends on its construction, wear, and closure. Test it safely and don’t assume it blocks every signal.")}
               </p>
             </div>
           </section>
@@ -268,29 +271,29 @@ export default function Lesson7Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-amber-500" />
-              <span>4. Cum se apără producătorii și ce poți face tu?</span>
+              <span>{tr("4. Măsuri de protecție pe care le poți lua", "4. Steps you can take to reduce risk")}</span>
             </h2>
 
             <p>
-              Atât industria auto, cât și proprietarii au adoptat măsuri pentru a contracara acest tip de vulnerabilitate:
+              {tr("Opțiunile diferă în funcție de vehicul. Verifică documentația producătorului și alege măsuri pe care le poți testa:", "Available options vary by vehicle. Check the manufacturer’s documentation and choose mitigations you can test:")}
             </p>
 
             <ul className="space-y-2 bg-zinc-50 border border-zinc-200/80 p-4 rounded-2xl text-xs sm:text-sm font-semibold text-zinc-800">
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Senzori de mișcare în cheie:</strong> Cheile moderne intră în modul sleep dacă nu sunt mișcate timp de 2-3 minute. Dacă cheia stă pe cuier, ea nu mai răspunde la niciun semnal radio.</span>
+                <span><strong>{tr("Economisirea energiei în cheie:", "Key sleep features:")}</strong> {tr("Unele chei reduc sau întrerup comunicația după o perioadă de inactivitate. Verifică dacă modelul tău oferă această funcție și cum se activează.", "Some keys reduce or stop communication after a period of inactivity. Check whether your model supports this feature and how it works.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Tehnologia UWB (Ultra-Wideband):</strong> Modelele noi folosesc măsurarea timpului de zbor al undelor radio (Time-of-Flight). Mașina măsoară nanosecundele în care circulă semnalul și își dă seama dacă cheia este la 1 metru sau dacă semnalul a fost întârziat prin amplificare.</span>
+                <span><strong>{tr("UWB (Ultra-Wideband):", "Ultra-wideband (UWB):")}</strong> {tr("Unele sisteme folosesc măsurarea distanței pentru a verifica proximitatea. Disponibilitatea și nivelul de protecție depind de implementarea vehiculului.", "Some systems use distance measurement to check proximity. Availability and protection depend on the vehicle’s implementation.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Dezactivarea Keyless din meniu:</strong> Multe vehicule permit oprirea funcției Keyless Entry din setările de pe ecranul central sau printr-o combinație de taste de pe cheie.</span>
+                <span><strong>{tr("Dezactivarea accesului keyless:", "Disable keyless entry:")}</strong> {tr("Dacă manualul mașinii oferă această opțiune, dezactivează funcția când nu ai nevoie de ea.", "If your owner’s manual offers this option, turn the feature off when you don’t need it.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Păstrarea cheii în husă ecranată:</strong> Depozitarea cheii de rezervă și a celei principale în huse ecranate Faraday atunci când ești acasă.</span>
+                <span><strong>{tr("Depozitarea cheii:", "Store your keys carefully:")}</strong> {tr("Ține cheile departe de uși și ferestre și folosește o husă ecranată verificată dacă este potrivită pentru modelul tău.", "Keep keys away from doors and windows, and use a tested signal-blocking pouch if it suits your model.")}</span>
               </li>
             </ul>
           </section>
@@ -299,10 +302,10 @@ export default function Lesson7Page() {
           <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              <span>Avertisment Legal</span>
+                <span>{tr("Notă privind utilizarea legală", "Legal use notice")}</span>
             </div>
             <p className="text-xs sm:text-sm font-semibold text-amber-900/90">
-              Deținerea, fabricarea sau utilizarea neautorizată de echipamente destinate interceptării și retransmiterii semnalelor de acces auto reprezintă infracțiuni penale grave privind furtul calificat și operarea de dispozitive ilegale.
+              {tr("Nu încerca să interceptezi sau să retransmiți comunicațiile unui vehicul fără autorizare. Legile aplicabile depind de jurisdicție; testează doar sisteme pe care le deții sau pentru care ai permisiune explicită.", "Do not intercept or relay a vehicle’s communications without authorization. Applicable laws depend on your jurisdiction; test only systems you own or have explicit permission to assess.")}
             </p>
           </div>
 
@@ -310,25 +313,25 @@ export default function Lesson7Page() {
           <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
             <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-amber-500" />
-              <span>Recapitulare rapidă (Ce ai reținut):</span>
+              <span>{tr("Recapitulare rapidă", "Quick recap")}</span>
             </h3>
 
             <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Atacul Relay nu sparge codul criptat, ci <span>amplifică și prelungește semnalul</span> radio dintre mașină și cheie.</span>
+                <span>{tr("Un atac relay retransmite comunicația dintre mașină și cheie, fără să fie nevoie să descifreze mesajele.", "A relay attack forwards communication between the car and key without necessarily decrypting the messages.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Mașina este păcălită să creadă că proprietarul se află chiar lângă ușă.</span>
+                <span>{tr("Un sistem vulnerabil poate interpreta semnalul retransmis ca dovadă că cheia este aproape.", "A vulnerable system may interpret the forwarded signal as proof that the key is nearby.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>O <span>husă Faraday</span> blochează complet undele radio, oprind încercările de amplificare.</span>
+                <span>{tr("O husă ecranată poate reduce comunicațiile radio, dar eficiența ei trebuie verificată.", "A signal-blocking pouch may reduce radio communication, but its effectiveness should be tested.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Sistemele moderne contracarează atacul prin chei cu senzori de mișcare și tehnologie de măsurare a distanței <span>UWB</span>.</span>
+                <span>{tr("Unele vehicule oferă funcții precum repausul cheii sau măsurarea distanței; verifică dotările modelului tău.", "Some vehicles offer key sleep or distance-measurement features; check your model’s specifications.")}</span>
               </li>
             </ul>
           </div>
@@ -341,14 +344,14 @@ export default function Lesson7Page() {
             href="/rfid/nfc-plati-telefon"
             className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors order-2 sm:order-1 flex items-center gap-1"
           >
-            ← Înapoi la Lecția 06
+            {tr("← Înapoi la lecția 06", "← Back to lesson 06")}
           </Link>
 
           <Link
             href="/rfid/desfire-ultralight-securitate"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
           >
-            <span>Treci la Lecția 08: Mifare DESFire: Securitatea Modernă</span>
+            <span>{tr("Continuă la lecția 08: MIFARE DESFire și securitatea modernă", "Continue to lesson 08: MIFARE DESFire and modern security")}</span>
             <ChevronRight size={16} className="text-amber-400" />
           </Link>
         </div>

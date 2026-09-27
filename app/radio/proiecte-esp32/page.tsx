@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useLocale } from "@/context/LocaleContext";
 import {
   Cpu,
   Radio,
@@ -23,6 +24,8 @@ import {
 } from "lucide-react";
 
 export default function RadioMicrocontrollersPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   // Stare pentru Proiectul Selectat
   const [activeProject, setActiveProject] = useState<"lora" | "vfo" | "cw">("lora");
 
@@ -42,15 +45,15 @@ export default function RadioMicrocontrollersPage() {
         <header className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-semibold">
             <Cpu size={14} className="text-purple-600" />
-            <span>Hardware Radio DIY • ESP32 & Arduino</span>
+            <span>{tr("Proiecte radio DIY • ESP32 și Arduino", "DIY radio projects • ESP32 & Arduino")}</span>
           </div>
 
           <div className="space-y-4 max-w-3xl">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Când Radio-ul Clasic Întâlnește Codul
+              {tr("Când radioul întâlnește programarea", "Where radio meets code")}
             </h1>
             <p className="text-base text-slate-600 leading-relaxed font-normal">
-              Aici construiești propriul echipament radio folosind microcontrollere mici și ieftine (ESP32, Arduino). Fie că vrei să-ți trimiți locația GPS pe sute de kilometri fără internet, să-ți faci propriul emițător/receptor reglabil sau să traduci automat codul Morse pe un ecran, găsești totul explicat pas cu pas mai jos.
+              {tr("Explorează proiecte educaționale cu microcontrolere ESP32 și Arduino: telemetrie radio, generare de semnal pentru laborator și decodarea codului Morse. Vei găsi mai jos explicații, componente și scheme orientative.", "Explore educational ESP32 and Arduino projects: radio telemetry, lab signal generation, and Morse code decoding. Find project overviews, parts, and reference wiring below.")}
             </p>
           </div>
 
@@ -63,7 +66,7 @@ export default function RadioMicrocontrollersPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 font-medium text-xs hover:bg-purple-100 transition shadow-sm"
             >
               <Box size={16} className="text-purple-600" />
-              <span>Descarcă Modele 3D pentru Carcase (.STL)</span>
+              <span>{tr("Descarcă modele 3D pentru carcase (.STL)", "Download 3D enclosure models (.STL)")}</span>
               <ExternalLink size={12} className="text-purple-500" />
             </a>
           </div>
@@ -72,9 +75,9 @@ export default function RadioMicrocontrollersPage() {
         {/* 2. SELECȚIE PROIECTE RADIO */}
         <section className="space-y-4">
           <div>
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">Alege Proiectul</span>
-            <h2 className="text-2xl font-bold text-slate-900">Ce vrei să construiești astăzi?</h2>
-            <p className="text-xs text-slate-500 mt-1">Apasă pe un proiect ca să vezi piesele, schema de legături și explicațiile complete:</p>
+            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Alege un proiect", "Choose a project")}</span>
+            <h2 className="text-2xl font-bold text-slate-900">{tr("Ce vrei să construiești?", "What would you like to build?")}</h2>
+            <p className="text-xs text-slate-500 mt-1">{tr("Selectează un proiect pentru a vedea componentele, conexiunile și explicațiile:", "Select a project to explore its parts, connections, and explanations:")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -95,13 +98,13 @@ export default function RadioMicrocontrollersPage() {
                   <MapPin size={20} />
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
-                  Locație & Date
+                  {tr("Poziție și telemetrie", "Position & telemetry")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">1. Nod Radio LoRa APRS</h3>
+                <h3 className="font-bold text-sm text-slate-900">{tr("1. Nod de telemetrie LoRa", "1. LoRa telemetry node")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Trimiți coordonatele tale GPS prin unde radio direct pe hartă, complet offline.
+                  {tr("Transmite telemetrie de poziție prin radio, fără conexiune la internet. Recepția la distanță depinde de echipamente, teren și reglementări.", "Send position telemetry over radio without an internet connection. Range depends on equipment, terrain, and local regulations.")}
                 </p>
               </div>
             </button>
@@ -123,13 +126,13 @@ export default function RadioMicrocontrollersPage() {
                   <Radio size={20} />
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
-                  Generare Semnal
+                  {tr("Generare de semnal", "Signal generation")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">2. Generator Frecvență VFO</h3>
+                <h3 className="font-bold text-sm text-slate-900">{tr("2. Generator de semnal VFO", "2. VFO signal generator")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Inima electronică care generează semnal radio stabil de la 8 kHz la 160 MHz.
+                  {tr("Un proiect de laborator pentru generarea unui semnal cu Si5351. Gama efectivă și stabilitatea depind de circuit și configurație.", "A lab project for generating signals with the Si5351. Usable range and stability depend on the circuit and setup.")}
                 </p>
               </div>
             </button>
@@ -151,13 +154,13 @@ export default function RadioMicrocontrollersPage() {
                   <Code2 size={20} />
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                  Traducere Audio
+                  {tr("Decodare audio", "Audio decoding")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">3. Decoder Morse (CW)</h3>
+                <h3 className="font-bold text-sm text-slate-900">{tr("3. Decodor Morse (CW)", "3. Morse decoder (CW)")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Prinde beep-urile Morse din aer și le afișează automat ca text simplu pe ecran.
+                  {tr("Detectează tonuri Morse dintr-o sursă audio și afișează caracterele decodate pe ecran.", "Detect Morse tones from an audio source and display the decoded characters.")}
                 </p>
               </div>
             </button>
@@ -168,11 +171,11 @@ export default function RadioMicrocontrollersPage() {
         <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">Ghid Detaliat</span>
+              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Ghid detaliat", "Project guide")}</span>
               <h2 className="text-xl font-bold text-slate-900">
-                {activeProject === "lora" && "Nod Radio LoRa APRS (ESP32 + GPS + Radio)"}
-                {activeProject === "vfo" && "Generator de Semnal VFO (Si5351 + Arduino)"}
-                {activeProject === "cw" && "Decoder Morse Automulat (Arduino + Ecran LCD)"}
+                {activeProject === "lora" && tr("Nod de telemetrie LoRa (ESP32 + GPS)", "LoRa telemetry node (ESP32 + GPS)")}
+                {activeProject === "vfo" && tr("Generator de semnal VFO (Si5351 + Arduino)", "VFO signal generator (Si5351 + Arduino)")}
+                {activeProject === "cw" && tr("Decodor Morse (Arduino + ecran LCD)", "Morse decoder (Arduino + LCD)")}
               </h2>
             </div>
 
@@ -184,7 +187,7 @@ export default function RadioMicrocontrollersPage() {
                   activeTab === "why" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                La ce te ajută?
+                {tr("Cum funcționează?", "How does it work?")}
               </button>
               <button
                 onClick={() => setActiveTab("hardware")}
@@ -192,7 +195,7 @@ export default function RadioMicrocontrollersPage() {
                   activeTab === "hardware" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Lista de Piese
+                {tr("Componente", "Parts")}
               </button>
               <button
                 onClick={() => setActiveTab("pinout")}
@@ -200,7 +203,7 @@ export default function RadioMicrocontrollersPage() {
                   activeTab === "pinout" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Diagramă Conexiuni
+                {tr("Conexiuni", "Wiring")}
               </button>
               <button
                 onClick={() => setActiveTab("code")}
@@ -208,7 +211,7 @@ export default function RadioMicrocontrollersPage() {
                   activeTab === "code" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Cum funcționează
+                {tr("Exemplu de cod", "Code example")}
               </button>
               <button
                 onClick={() => setActiveTab("pitfalls")}
@@ -216,7 +219,7 @@ export default function RadioMicrocontrollersPage() {
                   activeTab === "pitfalls" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Greșeli de evitat
+                {tr("Siguranță și depanare", "Safety & troubleshooting")}
               </button>
             </div>
           </div>
@@ -227,10 +230,10 @@ export default function RadioMicrocontrollersPage() {
               {activeProject === "lora" && (
                 <>
                   <p>
-                    <strong>Ce face mai exact:</strong> Acest mic dispozitiv ia coordonatele tale GPS și le emite sub formă de pachete de date radio pe frecvența liberă de <strong>433 MHz</strong> (fără să ai nevoie de rețea de telefonie sau internet).
+                    <strong>{tr("Ce face:", "What it does:")}</strong> {tr("Dispozitivul citește coordonatele GPS și le transmite ca telemetrie radio. Frecvența și protocolul trebuie alese în funcție de echipament și de regulile locale; nu presupune că 433 MHz este liberă pentru orice utilizare.", "The device reads GPS coordinates and sends them as radio telemetry. Choose the frequency and protocol for your hardware and local rules; do not assume 433 MHz is unrestricted for every use.")}
                   </p>
                   <p>
-                    <strong>De ce te ajută:</strong> Dacă ești pe munte, în drumeție sau în zone izolate unde telefonul nu are semnal, un alt radioamator sau un repetor (iGate) aflat la 20-30 km distanță îți va recepționa semnalul și îți va afișa poziția exactă pe harta globală APRS.fi.
+                    <strong>{tr("La ce folosește:", "When it helps:")}</strong> {tr("Telemetria radio poate fi utilă în zone cu acoperire mobilă slabă, dacă există un receptor compatibil în raza de acțiune. Distanța depinde de antene, relief, putere și rețeaua de recepție; afișarea pe o hartă necesită un serviciu și un protocol compatibil.", "Radio telemetry can help where mobile coverage is poor, provided a compatible receiver is within range. Range depends on antennas, terrain, power, and receiver network; map display requires a compatible service and protocol.")}
                   </p>
                 </>
               )}
@@ -238,10 +241,10 @@ export default function RadioMicrocontrollersPage() {
               {activeProject === "vfo" && (
                 <>
                   <p>
-                    <strong>Ce face mai exact:</strong> Un VFO (Variable Frequency Oscillator) este „inima” oricărui radio. Cipul Si5351 generează unde radio extrem de stabile și precise, de la 8 kHz până la 160 MHz, controlat direct de butonul rotativ (encoder).
+                    <strong>{tr("Ce face:", "What it does:")}</strong> {tr("Un VFO (oscilator cu frecvență variabilă) furnizează semnalul de referință într-un radio. Modulul Si5351 poate genera semnale de ceas în limitele specificate de producător; stabilitatea și puritatea spectrală depind de montaj și de referința de frecvență.", "A VFO (variable-frequency oscillator) provides a tunable signal in a radio. The Si5351 can generate clock signals within its datasheet limits; stability and spectral purity depend on the circuit and reference clock.")}
                   </p>
                   <p>
-                    <strong>De ce te ajută:</strong> În loc să cumperi un generator de semnal scump de laborator, îți poți construi propriul modul cu 30 lei. Te ajută să acordezi receptoare de radio vechi, să-ți construiești propriul emițător de la zero sau să testezi filtre radio.
+                    <strong>{tr("La ce folosește:", "When it helps:")}</strong> {tr("Poți construi un instrument didactic pentru experimente cu circuite și filtre. Nu îl considera echivalentul unui generator de laborator calibrat și nu conecta ieșirea la o antenă pentru emisie fără să verifici regulile aplicabile.", "Build a learning tool for experimenting with circuits and filters. It is not a substitute for a calibrated lab generator; do not connect it to an antenna for transmission without checking the applicable rules.")}
                   </p>
                 </>
               )}
@@ -249,10 +252,10 @@ export default function RadioMicrocontrollersPage() {
               {activeProject === "cw" && (
                 <>
                   <p>
-                    <strong>Ce face mai exact:</strong> Plăcuța Arduino ascultă semnalul audio recepționat din radio (beep-urile din codul Morse / CW), măsoară durata punctelor și liniilor, iar cipul le traduce instantaneu în litere și cifre pe un ecran.
+                    <strong>{tr("Ce face:", "What it does:")}</strong> {tr("Arduino analizează tonurile audio Morse, estimează durata punctelor și liniilor și afișează caracterele recunoscute. Decodarea depinde de calitatea semnalului și de algoritm.", "Arduino analyzes Morse audio tones, estimates dot and dash timing, and displays the characters it recognizes. Decoding depends on signal quality and the algorithm.")}
                   </p>
                   <p>
-                    <strong>De ce te ajută:</strong> Transmisiile în cod Morse au cea mai mare rază de acoperire dintre toate tipurile de radio, dar durează timp să înveți să le descifrezi „după ureche”. Acest modul face traducerea automat în timp real.
+                    <strong>{tr("La ce folosește:", "When it helps:")}</strong> {tr("Un decodor poate fi un ajutor de învățare sau accesibilitate pentru semnale CW inteligibile. Nu garantează transcrierea corectă în condiții de zgomot sau fading.", "A decoder can help with learning or reading intelligible CW signals. It cannot guarantee accurate transcription in noise or fading.")}
                   </p>
                 </>
               )}
@@ -263,26 +266,26 @@ export default function RadioMicrocontrollersPage() {
           {activeTab === "hardware" && (
             <div className="space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <ShoppingBag size={14} className="text-purple-600" /> Componente necesare
+                <ShoppingBag size={14} className="text-purple-600" /> {tr("Componente necesare", "Parts you'll need")}
               </h3>
 
               {activeProject === "lora" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. Modul ESP32 + LoRa (SX1278)</span>
-                    <p className="text-slate-500">Procesorul principal care gestionează datele și le trimite prin unde radio pe 433 MHz.</p>
+                    <span className="font-bold text-slate-900 block">1. {tr("Modul ESP32 + LoRa (SX1278)", "ESP32 + LoRa module (SX1278)")}</span>
+                    <p className="text-slate-500">{tr("Procesează datele și comunică prin radio; verifică banda, puterea și antena permise local.", "Processes data and communicates over radio; check locally permitted bands, power, and antenna requirements.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. Modul GPS (u-blox NEO-6M)</span>
-                    <p className="text-slate-500">Află coordonatele tale exacte (latitudine, longitudine, altitudine) din spațiu.</p>
+                    <span className="font-bold text-slate-900 block">2. {tr("Modul GPS (u-blox NEO-6M)", "GPS module (u-blox NEO-6M)")}</span>
+                    <p className="text-slate-500">{tr("Furnizează poziția estimată prin sateliți GNSS; precizia variază în funcție de recepție și mediu.", "Provides a GNSS-based position estimate; accuracy varies with reception and surroundings.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. Antenă acordată pe 433 MHz</span>
-                    <p className="text-slate-500">Esențială pentru a proiecta energia radio în aer la distanță mare.</p>
+                    <span className="font-bold text-slate-900 block">3. {tr("Antenă potrivită pentru banda autorizată", "Antenna suited to the permitted band")}</span>
+                    <p className="text-slate-500">{tr("Folosește o antenă acordată pentru banda și modulul tău radio.", "Use an antenna tuned for your radio module and operating band.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. Acumulator Li-Ion 18650</span>
-                    <p className="text-slate-500">Asigură alimentarea portabilă fără să depinzi de nicio priză.</p>
+                    <span className="font-bold text-slate-900 block">4. {tr("Acumulator 18650 și circuit de protecție", "18650 cell and protection circuit")}</span>
+                    <p className="text-slate-500">{tr("Alege un acumulator compatibil și un încărcător adecvat. Respectă instrucțiunile de siguranță pentru celulele Li-ion.", "Choose a compatible cell and suitable charger. Follow Li-ion battery safety instructions.")}</p>
                   </div>
                 </div>
               )}
@@ -290,20 +293,20 @@ export default function RadioMicrocontrollersPage() {
               {activeProject === "vfo" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. Modul Cip Si5351</span>
-                    <p className="text-slate-500">Sintetizatorul de frecvență propriu-zis care scoate semnalul radio pe mufă.</p>
+                    <span className="font-bold text-slate-900 block">1. {tr("Modul Si5351", "Si5351 module")}</span>
+                    <p className="text-slate-500">{tr("Sintetizatorul de ceas programabil folosit în proiect.", "The programmable clock generator used in this project.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. Placă Arduino Nano / Uno</span>
-                    <p className="text-slate-500">Microcontrollerul care îi spune cipului ce frecvență să genereze.</p>
+                    <span className="font-bold text-slate-900 block">2. {tr("Placă Arduino Nano / Uno", "Arduino Nano / Uno board")}</span>
+                    <p className="text-slate-500">{tr("Controlează sintetizatorul prin magistrala I²C.", "Controls the synthesizer over the I²C bus.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. Rotary Encoder (Buton rotativ)</span>
-                    <p className="text-slate-500">Îți permite să schimbi frecvența pas cu pas rotind de buton.</p>
+                    <span className="font-bold text-slate-900 block">3. {tr("Encoder rotativ", "Rotary encoder")}</span>
+                    <p className="text-slate-500">{tr("Permite ajustarea frecvenței din interfața proiectului.", "Lets you adjust the frequency from the project interface.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. Ecran OLED I2C (0.96 inch)</span>
-                    <p className="text-slate-500">Afișează frecvența exactă pe care ești acordat (ex: 7.074.000 Hz).</p>
+                    <span className="font-bold text-slate-900 block">4. {tr("Ecran OLED I²C (0,96 inchi)", "I²C OLED display (0.96 inch)")}</span>
+                    <p className="text-slate-500">{tr("Afișează setarea selectată; precizia depinde de calibrarea hardware.", "Shows the selected setting; accuracy depends on hardware calibration.")}</p>
                   </div>
                 </div>
               )}
@@ -311,20 +314,20 @@ export default function RadioMicrocontrollersPage() {
               {activeProject === "cw" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. Placă Arduino Uno sau Nano</span>
-                    <p className="text-slate-500">Procesează semnalul audio și calculează timpii dintre beep-uri.</p>
+                    <span className="font-bold text-slate-900 block">1. {tr("Placă Arduino Uno sau Nano", "Arduino Uno or Nano board")}</span>
+                    <p className="text-slate-500">{tr("Analizează semnalul audio și estimează temporizarea tonurilor.", "Analyzes the audio signal and estimates tone timing.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. Ecran LCD 16x2 cu Modul I2C</span>
-                    <p className="text-slate-500">Afișează textul tradus pe 2 rânduri de caractere.</p>
+                    <span className="font-bold text-slate-900 block">2. {tr("Ecran LCD 16×2 cu adaptor I²C", "16×2 LCD with I²C adapter")}</span>
+                    <p className="text-slate-500">{tr("Afișează caracterele decodate pe două rânduri.", "Displays decoded characters on two lines.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. Modul Amplificator Audio / Filtru</span>
-                    <p className="text-slate-500">Curăță zgomotul de fond din radio ca să lase doar tonalitatea curată.</p>
+                    <span className="font-bold text-slate-900 block">3. {tr("Etaj de condiționare audio / filtru", "Audio conditioning stage / filter")}</span>
+                    <p className="text-slate-500">{tr("Adaptează nivelul audio și poate reduce zgomotul; proiectează intrarea pentru a proteja pinul microcontrolerului.", "Conditions the audio level and may reduce noise; design the input to protect the microcontroller pin.")}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. Mufă Jack Audio (3.5mm)</span>
-                    <p className="text-slate-500">Pentru legarea directă la ieșirea de căști a receptorului radio.</p>
+                    <span className="font-bold text-slate-900 block">4. {tr("Cablu audio și cuplaj adecvat", "Audio cable and suitable coupling")}</span>
+                    <p className="text-slate-500">{tr("Conectează ieșirea audio printr-un circuit de intrare sigur, potrivit nivelurilor plăcii.", "Connect the audio output through a safe input circuit matched to the board's voltage levels.")}</p>
                   </div>
                 </div>
               )}
@@ -336,7 +339,7 @@ export default function RadioMicrocontrollersPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-slate-900">
                 <span className="flex items-center gap-1.5">
-                  <Wrench size={16} className="text-purple-600" /> Schema de legare a firelor între piese:
+                  <Wrench size={16} className="text-purple-600" /> {tr("Conexiuni orientative între componente:", "Reference connections between components:")}
                 </span>
               </div>
 
@@ -344,7 +347,7 @@ export default function RadioMicrocontrollersPage() {
                 {activeProject === "lora" && (
                   <div className="space-y-2">
                     <div className="text-purple-400 font-bold border-b border-slate-800 pb-1">
-                      Conexiuni ESP32 ➔ Modul Radio LoRa & GPS
+                      {tr("ESP32 ➔ modul LoRa și GPS", "ESP32 ➔ LoRa and GPS modules")}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
                       <div><span className="text-amber-400">LoRa NSS (CS)</span> ➔ ESP32 Pin GPIO 18</div>
@@ -352,7 +355,7 @@ export default function RadioMicrocontrollersPage() {
                       <div><span className="text-amber-400">LoRa DIO0</span> ➔ ESP32 Pin GPIO 26</div>
                       <div><span className="text-sky-400">GPS TX</span> ➔ ESP32 Pin GPIO 34 (RX)</div>
                       <div><span className="text-sky-400">GPS RX</span> ➔ ESP32 Pin GPIO 12 (TX)</div>
-                      <div><span className="text-emerald-400">Alimentare</span> ➔ 3.3V și GND</div>
+                      <div><span className="text-emerald-400">{tr("Alimentare", "Power")}</span> ➔ {tr("3.3V și GND", "3.3V and GND")}</div>
                     </div>
                   </div>
                 )}
@@ -360,15 +363,15 @@ export default function RadioMicrocontrollersPage() {
                 {activeProject === "vfo" && (
                   <div className="space-y-2">
                     <div className="text-sky-400 font-bold border-b border-slate-800 pb-1">
-                      Conexiuni Arduino ➔ Cip Si5351 & Ecran
+                      {tr("Arduino ➔ modul Si5351 și ecran", "Arduino ➔ Si5351 module and display")}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
                       <div><span className="text-amber-400">Si5351 SDA</span> ➔ Arduino Pin A4</div>
                       <div><span className="text-amber-400">Si5351 SCL</span> ➔ Arduino Pin A5</div>
                       <div><span className="text-purple-400">Encoder Pin A</span> ➔ Arduino Pin D2</div>
                       <div><span className="text-purple-400">Encoder Pin B</span> ➔ Arduino Pin D3</div>
-                      <div><span className="text-sky-400">OLED SDA/SCL</span> ➔ Paralele pe A4/A5</div>
-                      <div><span className="text-emerald-400">Alimentare</span> ➔ 5V și GND</div>
+                      <div><span className="text-sky-400">OLED SDA/SCL</span> ➔ {tr("în paralel pe A4/A5", "in parallel on A4/A5")}</div>
+                      <div><span className="text-emerald-400">{tr("Alimentare", "Power")}</span> ➔ {tr("5V și GND", "5V and GND")}</div>
                     </div>
                   </div>
                 )}
@@ -376,20 +379,20 @@ export default function RadioMicrocontrollersPage() {
                 {activeProject === "cw" && (
                   <div className="space-y-2">
                     <div className="text-amber-400 font-bold border-b border-slate-800 pb-1">
-                      Conexiuni Arduino ➔ Intrare Audio & Ecran LCD
+                      {tr("Arduino ➔ intrare audio și ecran LCD", "Arduino ➔ audio input and LCD")}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
-                      <div><span className="text-amber-400">Intrare Audio Jack</span> ➔ Arduino Pin A0</div>
-                      <div><span className="text-sky-400">Ecran LCD SDA</span> ➔ Arduino Pin A4</div>
-                      <div><span className="text-sky-400">Ecran LCD SCL</span> ➔ Arduino Pin A5</div>
-                      <div><span className="text-purple-400">Potențometru Sensibilitate</span> ➔ Arduino Pin A1</div>
-                      <div><span className="text-emerald-400">Alimentare</span> ➔ 5V și GND</div>
+                      <div><span className="text-amber-400">{tr("Intrare audio", "Audio input")}</span> ➔ Arduino Pin A0</div>
+                      <div><span className="text-sky-400">{tr("Ecran LCD SDA", "LCD SDA")}</span> ➔ Arduino Pin A4</div>
+                      <div><span className="text-sky-400">{tr("Ecran LCD SCL", "LCD SCL")}</span> ➔ Arduino Pin A5</div>
+                      <div><span className="text-purple-400">{tr("Potențiometru de sensibilitate", "Sensitivity potentiometer")}</span> ➔ Arduino Pin A1</div>
+                      <div><span className="text-emerald-400">{tr("Alimentare", "Power")}</span> ➔ {tr("5V și GND", "5V and GND")}</div>
                     </div>
                   </div>
                 )}
               </div>
               <p className="text-[11px] text-slate-500 italic">
-                Sfat: Poți folosi fire de conexiune de tip "Dupont" pe o placă de teste (breadboard) fără să lipiți firele cu letconul.
+                {tr("Notă: verifică schema exactă pentru placa și modulele tale înainte de conectare. Tensiunile logice și atribuirea pinilor diferă între modele; întrerupe alimentarea înainte de recablare.", "Note: check the exact pinout for your board and modules before wiring. Logic levels and pin assignments vary by model; disconnect power before rewiring.")}
               </p>
             </div>
           )}
@@ -398,36 +401,36 @@ export default function RadioMicrocontrollersPage() {
           {activeTab === "code" && (
             <div className="space-y-3 font-mono text-xs">
               <span className="text-slate-600 font-sans font-bold text-xs block">
-                Cum procesează cipul undele radio:
+                {tr("Exemplu conceptual de procesare:", "Conceptual processing example:")}
               </span>
               <div className="p-4 rounded-2xl bg-slate-900 text-slate-200 overflow-x-auto leading-relaxed text-[11px]">
                 {activeProject === "lora" && (
                   <code>
-                    <span className="text-slate-500">// 1. Citește coordonatele de la satelit</span><br />
+                    <span className="text-slate-500">// {tr("1. Citește coordonatele GPS", "1. Read GPS coordinates")}</span><br />
                     String gpsData = <span className="text-amber-300">getGPSLocation</span>();<br />
                     <br />
-                    <span className="text-slate-500">// 2. Empachetează datele în format APRS radio</span><br />
+                    <span className="text-slate-500">// {tr("2. Pregătește mesajul pentru protocolul ales", "2. Prepare a message for your chosen protocol")}</span><br />
                     LoRa.<span className="text-sky-300">beginPacket</span>();<br />
-                    LoRa.<span className="text-amber-300">print</span>(<span className="text-emerald-300">"YO3ABC-9&gt;APRS:"</span> + gpsData);<br />
-                    LoRa.<span className="text-sky-300">endPacket</span>(); <span className="text-slate-500">// Emite în aer pe 433 MHz</span>
+                    LoRa.<span className="text-amber-300">print</span>(<span className="text-emerald-300">"POSITION:"</span> + gpsData);<br />
+                    LoRa.<span className="text-sky-300">endPacket</span>(); <span className="text-slate-500">// {tr("Transmite numai pe o frecvență și cu parametri autorizați", "Transmit only on an authorized frequency and with permitted settings")}</span>
                   </code>
                 )}
 
                 {activeProject === "vfo" && (
                   <code>
-                    <span className="text-slate-500">// Schimbă frecvența generatorului când rotești butonul</span><br />
+                    <span className="text-slate-500">// {tr("Actualizează setarea când rotești encoderul", "Update the setting when the encoder turns")}</span><br />
                     si5351.<span className="text-sky-300">set_freq</span>(frequency * 100ULL, SI5351_CLK0);<br />
-                    display.<span className="text-amber-300">print</span>(frequency / 1000000.0); <span className="text-slate-500">// Afișează MHz</span>
+                    display.<span className="text-amber-300">print</span>(frequency / 1000000.0); <span className="text-slate-500">// {tr("Afișează MHz", "Display MHz")}</span>
                   </code>
                 )}
 
                 {activeProject === "cw" && (
                   <code>
-                    <span className="text-slate-500">// Măsoară lungimea impulsului audio recepționat</span><br />
+                    <span className="text-slate-500">// {tr("Măsoară durata tonului audio", "Measure the audio tone duration")}</span><br />
                     <span className="text-purple-400">if</span> (audioSignal &gt; threshold) &#123;<br />
                     &nbsp;&nbsp;duration = <span className="text-sky-300">pulseIn</span>(audioPin, HIGH);<br />
-                    &nbsp;&nbsp;<span className="text-purple-400">if</span> (duration &lt; 200) <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"."</span>); <span className="text-slate-500">// Punct</span><br />
-                    &nbsp;&nbsp;<span className="text-purple-400">else</span> <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"-"</span>); <span className="text-slate-500">// Linie</span><br />
+                    &nbsp;&nbsp;<span className="text-purple-400">if</span> (duration &lt; 200) <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"."</span>); <span className="text-slate-500">// {tr("Punct", "Dot")}</span><br />
+                    &nbsp;&nbsp;<span className="text-purple-400">else</span> <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"-"</span>); <span className="text-slate-500">// {tr("Linie", "Dash")}</span><br />
                     &#125;
                   </code>
                 )}
@@ -441,17 +444,17 @@ export default function RadioMicrocontrollersPage() {
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
                 <div className="flex items-center gap-2 font-bold text-amber-800">
                   <AlertTriangle size={16} />
-                  <span>Cea mai mare greșeală: Emisia fără antenă montată!</span>
+                  <span>{tr("Risc major: emisia fără sarcina sau antena potrivită", "Major risk: transmitting without a suitable load or antenna")}</span>
                 </div>
                 <p className="leading-relaxed">
-                  Dacă alimentezi modulul LoRa sau generatorul VFO fără să ai o antenă înșurubată pe mufă, energia emisiilor radio nu are unde să se disipeze și se întoarce direct în cip, prăjindu-i etajul final în doar câteva secunde.
+                  {tr("Respectă cerințele producătorului pentru ieșirea RF. Unele etaje de emisie se pot deteriora dacă funcționează fără sarcina corectă; nu toate modulele și generatoarele au aceeași ieșire sau aceleași limite.", "Follow the manufacturer's requirements for the RF output. Some transmit stages can be damaged if operated without the correct load; modules and signal generators have different outputs and limits.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
-                <span className="font-bold text-slate-900 block">Lungimea firelor de conexiune:</span>
+                <span className="font-bold text-slate-900 block">{tr("Cablarea și interferențele:", "Wiring and interference:")}</span>
                 <p className="leading-relaxed">
-                  Frecvențele înalte urăsc firele lungi și întortocheate. Păstrează legăturile dintre microcontroler și modulele radio cât mai scurte posibile pentru a evita paraziții și pierderile de semnal.
+                  {tr("Păstrează conexiunile RF și de semnal conform documentației modulului. Cablarea necorespunzătoare poate introduce zgomot sau pierderi; folosește decuplarea și împământarea recomandate pentru circuit.", "Route RF and signal connections according to the module documentation. Poor wiring can add noise or loss; use the decoupling and grounding recommended for the circuit.")}
                 </p>
               </div>
             </div>
@@ -461,10 +464,10 @@ export default function RadioMicrocontrollersPage() {
         {/* 4. SECTIUNE MODEL 3D CARCASĂ */}
         <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">Protecție & Carcase</span>
-            <h3 className="text-lg font-bold text-slate-900">Ai nevoie de o carcasă rezistentă pentru teren?</h3>
+            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Carcase și protecție", "Enclosures & protection")}</span>
+            <h3 className="text-lg font-bold text-slate-900">{tr("Ai nevoie de o carcasă pentru utilizare în teren?", "Need an enclosure for field use?")}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Am proiectat carcase special optimizate pentru printare 3D, cu locașuri dedicate pentru bateria 18650, ecran și mufa de antenă SMA.
+              {tr("Poți găsi modele de carcase printabile 3D pe Printables. Verifică dimensiunile și compatibilitatea cu placa, bateria și conectorii tăi.", "Find 3D-printable enclosure designs on Printables. Check their dimensions and fit against your board, battery, and connectors.")}
             </p>
           </div>
 
@@ -475,7 +478,7 @@ export default function RadioMicrocontrollersPage() {
             className="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition shadow-sm shrink-0 flex items-center gap-2"
           >
             <Box size={16} className="text-purple-400" />
-            <span>Descarcă Carcasă (.STL)</span>
+            <span>{tr("Descarcă modele de carcase (.STL)", "Download enclosure models (.STL)")}</span>
             <ExternalLink size={12} className="text-slate-400" />
           </a>
         </section>
@@ -484,11 +487,11 @@ export default function RadioMicrocontrollersPage() {
         <section className="rounded-3xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
           <div className="space-y-2">
             <span className="text-xs font-bold text-purple-200 uppercase tracking-wider block">
-              Comunitatea Reznex Hardware
+              {tr("Comunitatea Reznex Hardware", "Reznex hardware community")}
             </span>
-            <h3 className="text-xl sm:text-2xl font-black">Ai construit unul dintre proiecte?</h3>
+            <h3 className="text-xl sm:text-2xl font-black">{tr("Ai construit unul dintre proiecte?", "Built one of these projects?")}</h3>
             <p className="text-xs sm:text-sm text-purple-100 max-w-lg leading-relaxed font-normal">
-              Trimite-ne o poză cu montaje tale radio sau cu carcasele printate și le publicăm în secțiunea proiectelor comunității!
+              {tr("Trimite-ne o fotografie cu proiectul sau carcasa ta; echipa o poate selecta pentru secțiunea comunității.", "Send us a photo of your project or enclosure; the team may feature it in the community projects section.")}
             </p>
           </div>
 
@@ -496,7 +499,7 @@ export default function RadioMicrocontrollersPage() {
             href="/contact"
             className="px-6 py-3 rounded-full bg-white text-purple-900 font-bold text-xs hover:bg-purple-50 transition shadow-sm shrink-0 flex items-center gap-2"
           >
-            <span>Trimite Proiectul</span>
+            <span>{tr("Trimite proiectul", "Submit your project")}</span>
             <ArrowRight size={14} />
           </Link>
         </section>

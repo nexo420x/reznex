@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -58,6 +59,8 @@ function ReznexBackgroundLogo() {
 }
 
 export default function LessonRadioSignalsPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [signalMode, setSignalMode] = useState<"fixed" | "rolling">("fixed");
   const [isCapturing, setIsCapturing] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
@@ -112,41 +115,41 @@ export default function LessonRadioSignalsPage() {
           className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Înapoi la toate lecțiile</span>
+          <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
         <div className="space-y-4 border-b border-zinc-200/80 pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-zinc-900 text-white px-3 py-1 rounded-full">
-              Hardware & Gadgeturi
+              {tr("Hardware și dispozitive", "Hardware & devices")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>7 min analiză RF</span>
+              <span>{tr("7 minute • analiză RF", "7-minute RF overview")}</span>
             </div>
             <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
-              Nivel: Avansat
+              {tr("Nivel: Intermediar", "Level: Intermediate")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
-            Semnale Radio: Garaje & Porți Automate
+            {tr("Semnale radio și telecomenzi pentru garaje", "Radio signals and garage remotes")}
           </h1>
 
           {/* QUOTE BANNER */}
           <div className="pl-4 border-l-4 border-[#facc15] italic font-semibold text-zinc-700 text-sm sm:text-base">
-            "Telecomanda de garaj strigă un cod secret prin aer pe care orice receptor îl poate auzi."
+            {tr("O telecomandă transmite un semnal radio; securitatea depinde de modul în care sistemul autentifică fiecare comandă.", "A remote sends a radio signal; security depends on how the system authenticates each command.")}
           </div>
 
           {/* BOX CE ÎNVEȚI */}
           <div className="rounded-2xl bg-zinc-950 text-white p-5 space-y-2 shadow-md">
             <div className="flex items-center gap-2 text-[#facc15] text-xs font-black uppercase tracking-widest">
               <Lock className="h-4 w-4" />
-              <span>Ce înveți din asta:</span>
+              <span>{tr("Ce înveți din această lecție:", "What you’ll learn:")}</span>
             </div>
             <p className="text-xs sm:text-sm font-medium text-zinc-200">
-              Înțelegi diferența dintre codurile fixe și cele săritoare (Rolling Code) la mașini și garaje.
+              {tr("Diferența dintre codurile fixe și cele variabile (rolling code) și cum acestea influențează securitatea telecomenzilor.", "The difference between fixed and rolling codes, and how they affect remote-control security.")}
             </p>
           </div>
         </div>
@@ -156,9 +159,9 @@ export default function LessonRadioSignalsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
               <Activity className="h-5 w-5 text-zinc-900" />
-              <h2>1. Simulator Interactiv: Replay Attack pe Frecvențe Sub-GHz</h2>
+              <h2>{tr("1. Simulator demonstrativ: cod fix și cod variabil", "1. Demo simulator: fixed and rolling codes")}</h2>
             </div>
-            <span className="text-xs font-bold text-zinc-400">Captură Sub-GHz (433MHz / 868MHz)</span>
+            <span className="text-xs font-bold text-zinc-400">{tr("Demonstrație vizuală", "Visual demonstration")}</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-950 text-white p-5 sm:p-6 space-y-6 shadow-xl border border-zinc-800">
@@ -177,7 +180,7 @@ export default function LessonRadioSignalsPage() {
                       : "bg-zinc-800 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  Sistem Vechi (Cod Fix)
+                  {tr("Sistem cu cod fix", "Fixed-code system")}
                 </button>
 
                 <button
@@ -192,7 +195,7 @@ export default function LessonRadioSignalsPage() {
                       : "bg-zinc-800 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  Sistem Modern (Rolling Code)
+                  {tr("Sistem cu rolling code", "Rolling-code system")}
                 </button>
               </div>
 
@@ -201,7 +204,7 @@ export default function LessonRadioSignalsPage() {
                   onClick={handlePressRemote}
                   className="px-3.5 py-1.5 rounded-full text-xs font-black bg-[#facc15] text-zinc-950 hover:bg-yellow-400 transition-all"
                 >
-                  Apasă Telecomanda
+                  {tr("Apasă telecomanda (demo)", "Press remote (demo)")}
                 </button>
 
                 <button
@@ -213,7 +216,7 @@ export default function LessonRadioSignalsPage() {
                       : "bg-zinc-800 text-zinc-600 cursor-not-allowed"
                   }`}
                 >
-                  Rejoacă Semnalul Capturat
+                  {tr("Simulează repetarea semnalului", "Simulate signal replay")}
                 </button>
               </div>
             </div>
@@ -222,15 +225,15 @@ export default function LessonRadioSignalsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center items-center">
               <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-xl space-y-2">
                 <Radio className="h-6 w-6 text-[#facc15] mx-auto" />
-                <strong className="text-xs font-black text-white block">Telecomandă Utilizator</strong>
-                <span className="text-[10px] text-zinc-400 font-mono block">Frecvență: 433.92 MHz</span>
+                <strong className="text-xs font-black text-white block">{tr("Telecomanda utilizatorului", "User remote")}</strong>
+                <span className="text-[10px] text-zinc-400 font-mono block">{tr("Frecvență demonstrativă: 433,92 MHz", "Demo frequency: 433.92 MHz")}</span>
               </div>
 
               <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-xl space-y-2">
                 <Zap className={`h-6 w-6 mx-auto ${capturedCode ? "text-red-500" : "text-zinc-600"}`} />
-                <strong className="text-xs font-black text-white block">SDR / Flipper Zero (Sniffer)</strong>
+                <strong className="text-xs font-black text-white block">{tr("Receptor demonstrativ", "Demo receiver")}</strong>
                 <span className="text-[10px] text-zinc-400 font-mono block">
-                  {capturedCode ? `Cod Inceput: ${capturedCode}` : "Așteaptă Semnal..."}
+                  {capturedCode ? tr(`Valoare demo: ${capturedCode}`, `Demo value: ${capturedCode}`) : tr("Așteaptă semnalul demo…", "Waiting for demo signal…")}
                 </span>
               </div>
 
@@ -238,37 +241,37 @@ export default function LessonRadioSignalsPage() {
                 gateOpen ? "border-emerald-500 bg-emerald-950/20" : "border-zinc-800"
               }`}>
                 <ShieldCheck className={`h-6 w-6 mx-auto ${gateOpen ? "text-emerald-400" : "text-zinc-600"}`} />
-                <strong className="text-xs font-black text-white block">Receptor Poartă / Garaj</strong>
+                <strong className="text-xs font-black text-white block">{tr("Receptorul porții / garajului", "Gate / garage receiver")}</strong>
                 <span className={`text-[10px] font-mono font-bold block ${
                   gateOpen ? "text-emerald-400" : "text-zinc-500"
                 }`}>
-                  {gateOpen ? "STARE: POARTĂ DESCHISĂ" : "STARE: ÎNCHISĂ"}
+                  {gateOpen ? tr("STARE: POARTĂ DESCHISĂ", "STATE: GATE OPEN") : tr("STARE: ÎNCHISĂ", "STATE: CLOSED")}
                 </span>
               </div>
             </div>
 
             {/* JURNAL EXECUȚIE RECEPTOR */}
             <div className="bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl font-mono text-xs">
-              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Jurnal Receptor Poartă</div>
+              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">{tr("Jurnalul receptorului", "Receiver log")}</div>
               {signalMode === "fixed" ? (
                 <div className="space-y-1">
-                  <span className="text-amber-400 font-bold">Mod Selectat: Cod Fix (Fixed Code / PT2262)</span>
+                  <span className="text-amber-400 font-bold">{tr("Mod selectat: cod fix (simulare)", "Selected mode: fixed code (simulation)")}</span>
                   <p className="text-zinc-400 text-[11px]">
                     {capturedCode 
-                      ? "Receptorul verifică doar dacă semnalul se potrivește cu codul stocat. Deoarece codul nu se schimbă niciodată, orice reluare a semnalului (Replay Attack) va deschide poarta garantat!"
+                      ? tr("În această simulare, receptorul acceptă din nou aceeași valoare. Sistemele reale diferă; codurile fixe pot fi vulnerabile la reluarea semnalului.", "In this simulation, the receiver accepts the same value again. Real systems vary; fixed codes can be vulnerable to replay.")
                       : "Apasă telecomanda pentru a transmite codul static prin aer."}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <span className="text-emerald-400 font-bold">Mod Selectat: Cod Săritor (Rolling Code / KeeLoq)</span>
+                  <span className="text-emerald-400 font-bold">{tr("Mod selectat: cod variabil (simulare)", "Selected mode: rolling code (simulation)")}</span>
                   <p className="text-zinc-400 text-[11px]">
                     {isReplaying ? (
-                      <span className="text-red-400 font-bold">ATAC EȘUAT: Receptorul a respins codul retransmis deoarece contorul este deja vechi!</span>
+                      <span className="text-red-400 font-bold">{tr("Cod demo respins: această valoare a fost deja folosită.", "Demo code rejected: this value has already been used.")}</span>
                     ) : capturedCode ? (
-                      `Telecomanda a generat codul unic cu contorul #${rollingCounter}. Fiecare apăsare invalidează codurile anterioare.`
+                      tr(`Valoare demonstrativă generată: #${rollingCounter}.`, `Demo value generated: #${rollingCounter}.`)
                     ) : (
-                      "Apasă telecomanda pentru a genera un pachet de date unic bazat pe un contor sincronizat."
+                      tr("Apasă telecomanda pentru a genera o valoare nouă în simulare.", "Press the remote to generate a new value in the simulation.")
                     )}
                   </p>
                 </div>
@@ -281,31 +284,31 @@ export default function LessonRadioSignalsPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <HelpCircle className="h-5 w-5 text-zinc-900" />
-            <h2>2. Cod Fix vs. Rolling Code (Cod Săritor)</h2>
+            <h2>{tr("2. Cod fix și cod variabil", "2. Fixed and rolling codes")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Evoluția securității sistemelor de acces radio se împarte în două mari generații tehnologice:
+            {tr("Sistemele de acces radio pot folosi coduri statice sau valori care se schimbă la fiecare utilizare:", "Radio access systems may use static codes or values that change with each use:")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
                 <Radio className="h-4 w-4 text-amber-600" />
-                <span className="text-xs font-black text-zinc-950">Cod Fix (Fixed Code)</span>
+                <span className="text-xs font-black text-zinc-950">{tr("Cod fix", "Fixed code")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Telecomanda transmite exact aceeași secvență de biți de fiecare dată când este apăsat butonul. Un atacator cu un receptor radio ieftin poate înregistra semnalul o singură dată și îl poate folosi la nesfârșit pentru a deschide garajul.
+                {tr("Telecomanda trimite aceeași valoare la fiecare apăsare. Dacă un sistem acceptă repetarea ei, o înregistrare poate prezenta un risc; implementările și protecțiile diferă.", "The remote sends the same value each time. If a system accepts a replay, a recording may pose a risk; implementations and protections vary.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
                 <RefreshCw className="h-4 w-4 text-emerald-600" />
-                <span className="text-xs font-black text-zinc-950">Rolling Code (Cod Săritor)</span>
+                <span className="text-xs font-black text-zinc-950">{tr("Cod variabil (rolling code)", "Rolling code")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Folosește un algoritm de criptare (cum ar fi KeeLoq) și un contor intern care crește la fiecare apăsare. Codul transmis se schimbă continuu, iar receptorul acceptă doar coduri viitoare valid.
+                {tr("Generează valori care se schimbă și le verifică folosind un mecanism sincronizat. Proiectarea și configurarea determină nivelul real de protecție.", "Generates changing values and checks them using a synchronized mechanism. Its design and setup determine the actual level of protection.")}
               </p>
             </div>
           </div>
@@ -315,20 +318,20 @@ export default function LessonRadioSignalsPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <Layers className="h-5 w-5 text-zinc-900" />
-            <h2>3. Cum se poate păcăli Rolling Code? Atacul RollJam</h2>
+            <h2>{tr("3. RollJam: concept și limite", "3. RollJam: concept and limitations")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Deși codurile săritoare blochează atacurile simple de tip Replay, atacatorii avansați folosesc o tehnică numită **RollJam**:
+            {tr("RollJam este un exemplu discutat în cercetarea securității telecomenzilor. Urmează o explicație generală, fără pași de reproducere:", "RollJam is an example discussed in remote-control security research. The overview below avoids reproduction steps:")}
           </p>
 
           <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-2xs space-y-3">
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Bruiere și Receptare Simultană</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Interferență și pierderea comenzii", "Interference and a missed command")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Când victima apăsă butonul telecomenzii, atacatorul emite un semnal de bruiaj pe o frecvență apropiată pentru a împiedica receptorul garajului să primească pachetul, în timp ce înregistrează codul valid #1.
+                  {tr("Interferențele radio pot împiedica recepția unei comenzi. O întrerupere neașteptată poate merita investigată, dar nu dovedește singură un atac.", "Radio interference can prevent a command from being received. An unexpected failure may warrant investigation, but does not by itself prove an attack.")}
                 </p>
               </div>
             </div>
@@ -336,9 +339,9 @@ export default function LessonRadioSignalsPage() {
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">2</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">A doua apăsare a victimei</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Riscul repetării comenzii", "The risk of repeated commands")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Crezând că poarta nu a auzit comanda, victima mai apăsă o dată butonul. Atacatorul bruiază din nou poarta și înregistrează codul valid #2.
+                  {tr("Apăsările repetate pot complica depanarea și pot indica o problemă de recepție. Urmează manualul producătorului și verifică vizual starea sistemului.", "Repeated presses can complicate troubleshooting and may indicate a reception issue. Follow the manufacturer's instructions and check the system's state visually.")}
                 </p>
               </div>
             </div>
@@ -346,9 +349,9 @@ export default function LessonRadioSignalsPage() {
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">3</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Execuție și Rămânerea cu un Cod Valabil în Rezervă</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("De ce contează proiectarea sistemului", "Why system design matters")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  În fracțiunea următoare de secundă, atacatorul transmite codul #1 către poartă pentru a o deschide (utilizatorul crede că a funcționat a doua apăsare), dar atacatorul păstrează codul valabil #2 în memorie pentru a-l folosi mai târziu.
+                  {tr("Cercetarea arată că unele implementări pot avea puncte slabe. Folosește echipamente actualizate și consultă producătorul pentru recomandări specifice modelului.", "Research shows that some implementations may have weaknesses. Use up-to-date equipment and ask the manufacturer for model-specific guidance.")}
                 </p>
               </div>
             </div>
@@ -359,27 +362,27 @@ export default function LessonRadioSignalsPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <ShieldCheck className="h-5 w-5 text-zinc-900" />
-            <h2>4. Cum îți securizezi accesul auto și garajul?</h2>
+            <h2>{tr("4. Recomandări pentru securizarea accesului", "4. Securing your access system")}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <ShieldCheck className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">Înlocuiește Receptoarele Vechi</span>
+                <span className="text-xs font-black text-white">{tr("Verifică generația echipamentului", "Check your equipment generation")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Dacă automatizarea ta de garaj sau poartă are peste 10-15 ani, cel mai probabil folosește dip-switch-uri sau coduri fixe. Schimbă modulul de recepție cu unul modern bazat pe Rolling Code.
+                {tr("Consultă manualul sau producătorul pentru tipul de cod și actualizările disponibile. Apelează la un instalator calificat înainte de a schimba receptorul.", "Check the manual or ask the manufacturer about the code type and available updates. Consult a qualified installer before replacing the receiver.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <ShieldAlert className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">Verifică Închiderea Fizică</span>
+                <span className="text-xs font-black text-white">{tr("Confirmă închiderea", "Confirm it is closed")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                În parcări aglomerate, asigură-te întotdeauna vizual că ușile mașinii s-au încuiat sau că poarta s-a închis complet, pentru a preveni atacurile bazate pe bruiere de semnal (Jamming).
+                {tr("Verifică vizual că poarta sau ușa s-a închis complet. Dacă observi interferențe repetate ori comportament neobișnuit, contactează administratorul sau producătorul.", "Visually confirm the gate or door has closed fully. If you notice repeated interference or unusual behavior, contact the administrator or manufacturer.")}
               </p>
             </div>
           </div>
@@ -387,7 +390,7 @@ export default function LessonRadioSignalsPage() {
           <div className="bg-amber-50 border border-amber-200/80 text-amber-950 p-4 rounded-xl text-xs font-semibold flex items-start gap-3 shadow-2xs">
             <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <strong>Avertisment:</strong> Capturarea și retransmiterea neautorizată a semnalelor radio destinate sistemelor de securitate private reprezintă o încălcare a legii și constituie acces neautorizat la o proprietate privată.
+              <strong>{tr("Notă legală:", "Legal note:")}</strong> {tr("Legile privind echipamentele radio și sistemele de acces diferă în funcție de jurisdicție. Testează numai sisteme proprii sau pentru care ai permisiune explicită și respectă instrucțiunile producătorului.", "Laws covering radio equipment and access systems vary by jurisdiction. Test only systems you own or have explicit permission to assess, and follow the manufacturer's instructions.")}
             </div>
           </div>
         </div>
@@ -399,14 +402,14 @@ export default function LessonRadioSignalsPage() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Lecția anterioară: USB-ul Troian</span>
+            <span>{tr("Lecția anterioară: USB-ul-capcană", "Previous lesson: USB baiting")}</span>
           </Link>
 
           <Link
             href="/cybersecurity/ghid-fortificare"
             className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
           >
-            <span>Următoarea Lecție: Ghid de Fortificare</span>
+            <span>{tr("Lecția următoare: ghid de securizare", "Next lesson: security hardening guide")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />
           </Link>
         </div>

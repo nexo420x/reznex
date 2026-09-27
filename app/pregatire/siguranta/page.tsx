@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import  Navbar  from "@/src/components/Navbar";
 import  Footer  from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -23,6 +23,8 @@ import {
 
 export default function SigurantaProtectiaMunciiPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [activeTab, setActiveTab] = useState<"impamantare" | "trasnet" | "inaltime" | "rf-primajutor">("impamantare");
 
   // State-uri pentru Calculator Distanță Siguranță LEA
@@ -77,7 +79,7 @@ export default function SigurantaProtectiaMunciiPage() {
 
             {/* Cadrul Legislativ Compact */}
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs sm:text-sm text-slate-600 space-y-2">
-              <span className="font-semibold text-slate-800 block mb-1">Cadrul Legislativ de Referință:</span>
+              <span className="font-semibold text-slate-800 block mb-1">{tr("Cadrul Legislativ de Referință:", "Relevant legislation:")}</span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -85,15 +87,15 @@ export default function SigurantaProtectiaMunciiPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Normativele I7 & I20 (Instalații & Paratrăsnet)</span>
+                  <span>{tr("Normativele I7 & I20 (Instalații & Paratrăsnet)", "I7 & I20 standards (electrical installations & lightning protection)")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Ord. MMPS 607/1996 & HG 1146/2006 (Înălțime)</span>
+                  <span>{tr("Ord. MMPS 607/1996 & HG 1146/2006 (Înălțime)", "MMPS Order 607/1996 & Government Decision 1146/2006 (working at height)")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Ord. MS 1193/2006 (Câmpuri CEM: 0Hz–300GHz)</span>
+                  <span>{tr("Ord. MS 1193/2006 (Câmpuri CEM: 0Hz–300GHz)", "Health Ministry Order 1193/2006 (EMF: 0 Hz–300 GHz)")}</span>
                 </div>
               </div>
             </div>
@@ -111,7 +113,7 @@ export default function SigurantaProtectiaMunciiPage() {
             }`}
           >
             <Zap className="w-4 h-4 text-amber-500" />
-            1. Împământare & Securitate Electrică
+            {tr("1. Împământare & Securitate Electrică", "1. Grounding & electrical safety")}
           </button>
 
           <button
@@ -123,7 +125,7 @@ export default function SigurantaProtectiaMunciiPage() {
             }`}
           >
             <CloudLightning className="w-4 h-4 text-blue-500" />
-            2. Protecție la Trăsnet
+            {tr("2. Protecție la Trăsnet", "2. Lightning protection")}
           </button>
 
           <button
@@ -135,7 +137,7 @@ export default function SigurantaProtectiaMunciiPage() {
             }`}
           >
             <HardHat className="w-4 h-4 text-orange-500" />
-            3. Lucrul la Înălțime
+            {tr("3. Lucrul la Înălțime", "3. Working at height")}
           </button>
 
           <button
@@ -147,7 +149,7 @@ export default function SigurantaProtectiaMunciiPage() {
             }`}
           >
             <HeartPulse className="w-4 h-4 text-rose-500" />
-            4. Radiații RF & Prim Ajutor
+            {tr("4. Radiații RF & Prim Ajutor", "4. RF exposure & first aid")}
           </button>
         </div>
 
@@ -161,10 +163,10 @@ export default function SigurantaProtectiaMunciiPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">
-                    1. Împământarea Echipamentelor & Securitate Electrică
+                    {tr("1. Împământarea Echipamentelor & Securitate Electrică", "1. Equipment grounding & electrical safety")}
                   </h2>
                   <p className="text-sm text-slate-500">
-                    Dublu rol: Protecția împotriva electrocutării și asigurarea masei RF (RF Ground).
+                    {tr("Dublu rol: Protecția împotriva electrocutării și asigurarea masei RF (RF Ground).", "Grounding serves two purposes: protection against electric shock and an RF ground.")}
                   </p>
                 </div>
               </div>
@@ -172,25 +174,25 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <span className="font-bold text-slate-900 block text-base">
-                    Reguli de Legare la Pământ
+                    {tr("Reguli de Legare la Pământ", "Grounding guidelines")}
                   </span>
                   <ul className="space-y-3 text-sm text-slate-600">
                     <li className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
                       <span>
-                        <strong>Conectare Busbar:</strong> Toate carcasele metalice (transceiver, linie de putere, sursă, tuner, comutatoare) se leagă la o bară principală de egalizare a potențialelor în stație.
+                        {tr("Conectare Busbar: Toate carcasele metalice (transceiver, linie de putere, sursă, tuner, comutatoare) se leagă la o bară principală de egalizare a potențialelor în stație.", "Bonding bar: Connect all metal enclosures (transceiver, power amplifier, power supply, tuner, and switches) to a single main equipotential bonding bar at the station.")}
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
                       <span>
-                        <strong>Conductor Carcasă-Bara:</strong> Conductor scurt, flexibil, de secțiune mare (tresă împletită sau conductor multifilar de cel puțin <strong>4 – 6 mm²</strong>).
+                        {tr("Conductor Carcasă-Bara: Conductor scurt, flexibil, de secțiune mare (tresă împletită sau conductor multifilar de cel puțin", "Equipment-to-bar conductor: use a short, flexible, heavy-gauge braided strap or stranded wire with a cross-section of at least")} <strong>4 – 6 mm²</strong>).
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
                       <span>
-                        <strong>Bara-Priza de Pământ Exterior:</strong> Conductor masiv din cupru (minimum <strong>16 mm²</strong>) sau bandă din oțel zincat (<strong>25 × 4 mm</strong>).
+                        {tr("Bara-Priza de Pământ Exterior: Conductor masiv din cupru (minimum", "Bonding bar to external earth electrode: use a solid copper conductor (at least")} <strong>16 mm²</strong>{tr(") sau bandă din oțel zincat (", ") or galvanized steel strip (")}<strong>25 × 4 mm</strong>).
                       </span>
                     </li>
                   </ul>
@@ -198,19 +200,19 @@ export default function SigurantaProtectiaMunciiPage() {
 
                 <div className="space-y-4">
                   <span className="font-bold text-slate-900 block text-base">
-                    Rezistența de Dispersie ($R_p$) & Protecția Diferențială
+                    {tr("Rezistența de Dispersie ($R_p$) & Protecția Diferențială", "Earth resistance ($R_p$) & residual-current protection")}
                   </span>
                   <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3 text-sm">
                     <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                      <span className="text-slate-600">Priză comună (Protecție + Paratrăsnet):</span>
+                      <span className="text-slate-600">{tr("Priză comună (Protecție + Paratrăsnet):", "Shared electrode (protective earth + lightning protection):")}</span>
                       <span className="font-bold text-slate-900">R_p ≤ 4 Ω</span>
                     </div>
                     <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                      <span className="text-slate-600">Priză exclusivă de protecție:</span>
+                      <span className="text-slate-600">{tr("Priză exclusivă de protecție:", "Protective-earth electrode only:")}</span>
                       <span className="font-bold text-slate-900">R_p ≤ 10 Ω</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-slate-600">Întrerupător diferențial (RCD):</span>
+                      <span className="text-slate-600">{tr("Întrerupător diferențial (RCD):", "Residual-current device (RCD):")}</span>
                       <span className="font-bold text-emerald-600">I_Δn ≤ 30 mA</span>
                     </div>
                   </div>
@@ -218,7 +220,7 @@ export default function SigurantaProtectiaMunciiPage() {
                   <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-900 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <strong>Atenție! Separarea Maselor:</strong> Este strict interzisă folosirea conductelor de apă, gaz sau a radiatoarelor (caloriferelor) pe post de priză de pământ de protecție.
+                      {tr("Atenție! Separarea Maselor: Este strict interzisă folosirea conductelor de apă, gaz sau a radiatoarelor (caloriferelor) pe post de priză de pământ de protecție.", "Warning — keep bonding separate: Never use water or gas pipes, or radiators, as a protective earth electrode.")}
                     </div>
                   </div>
                 </div>
@@ -227,7 +229,7 @@ export default function SigurantaProtectiaMunciiPage() {
               {/* Tensiuni Periculoase */}
               <div className="border-t border-slate-100 pt-4">
                 <span className="font-bold text-slate-900 block mb-3 text-sm">
-                  Praguri de Tensiune Periculoasă (Conform SSM)
+                  {tr("Praguri de Tensiune Periculoasă (Conform SSM)", "Dangerous voltage thresholds (occupational safety)")}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs">
                   <div className="p-3 bg-slate-100 rounded-xl">
@@ -258,10 +260,10 @@ export default function SigurantaProtectiaMunciiPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">
-                    2. Protecția la Trăsnet (Descărcări Atmosferice)
+                    {tr("2. Protecția la Trăsnet (Descărcări Atmosferice)", "2. Lightning protection")}
                   </h2>
                   <p className="text-sm text-slate-500">
-                    Normativul I20 și bunele practici de protecție coaxială &amp; paratrăsnet.
+                    {tr("Normativul I20 și bunele practici de protecție coaxială & paratrăsnet.", "I20 standard and good practices for coaxial cable and lightning protection.")}
                   </p>
                 </div>
               </div>
@@ -269,28 +271,28 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <span className="font-bold text-slate-900 block text-base">
-                    Sistemul de Paratrăsnet (LPS)
+                    {tr("Sistemul de Paratrăsnet (LPS)", "Lightning protection system (LPS)")}
                   </span>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Pilonii metalici și suporturile antenelor montate pe clădiri sunt captatoare naturale de trăsnet și trebuie legate direct la instalația de protecție a clădirii.
+                    {tr("Pilonii metalici și suporturile antenelor montate pe clădiri sunt captatoare naturale de trăsnet și trebuie legate direct la instalația de protecție a clădirii.", "Metal masts and antenna supports mounted on buildings can attract lightning and must be bonded directly to the building’s lightning protection system.")}
                   </p>
                   <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-700 space-y-2">
-                    <div className="font-semibold text-slate-900">Traseul Conductoarelor de Coborâre:</div>
+                    <div className="font-semibold text-slate-900">{tr("Traseul Conductoarelor de Coborâre:", "Down-conductor routing:")}</div>
                     <p>
-                      Trebuie să fie cât mai drepte posibile, fără coturi strânse (<strong>raza de curbură &gt; 20 cm</strong>), pentru a preveni arcurile electrice create de inductanța parazită.
+                      {tr("Trebuie să fie cât mai drepte posibile, fără coturi strânse (raza de curbură", "Keep the route as straight as possible, with no sharp bends (bend radius")} <strong>&gt; 20 cm</strong>{tr(") pentru a preveni arcurile electrice create de inductanța parazită.", ") to reduce the risk of electrical arcing caused by parasitic inductance.")}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   <span className="font-bold text-slate-900 block text-base">
-                    Descărcătoare de Supratensiune (GDT)
+                    {tr("Descărcătoare de Supratensiune (GDT)", "Gas-discharge surge protectors (GDTs)")}
                   </span>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Pe fiecare linie coaxială se montează descărcătoare cu tub cu gaz (<em>Gas Discharge Tube</em>) la punctul unic de intrare în clădire (<strong>Single Point Ground - SPG</strong>).
+                    {tr("Pe fiecare linie coaxială se montează descărcătoare cu tub cu gaz (Gas Discharge Tube) la punctul unic de intrare în clădire (Single Point Ground - SPG).", "Install a gas-discharge tube (GDT) on each coaxial line where it enters the building, and bond it to a single-point ground (SPG).")}
                   </p>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Carcasa descărcătorului coaxial se conectează ferm la priza de pământ exterioară pe cea mai scurtă cale posibilă.
+                    {tr("Carcasa descărcătorului coaxial se conectează ferm la priza de pământ exterioară pe cea mai scurtă cale posibilă.", "Bond the coaxial surge protector securely to the external earth electrode using the shortest practical route.")}
                   </p>
                 </div>
               </div>
@@ -299,20 +301,20 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="p-5 bg-blue-50/80 border border-blue-200 rounded-2xl space-y-3">
                 <div className="flex items-center gap-2 font-bold text-blue-900 text-sm">
                   <AlertTriangle className="w-5 h-5 text-blue-600" />
-                  Procedura Obligatorie pe Timp de Furtună
+                  {tr("Procedura Obligatorie pe Timp de Furtună", "What to do during a thunderstorm")}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-blue-950">
                   <div className="bg-white/80 p-3 rounded-xl border border-blue-100">
-                    <strong className="block mb-1 text-slate-900">1. Deconectare Cabluri</strong>
-                    Deconectați fizic toate cablurile coaxiale și liniile de alimentare din echipamente.
+                    <strong className="block mb-1 text-slate-900">{tr("1. Deconectare Cabluri", "1. Disconnect cables")}</strong>
+                    {tr("Deconectați fizic toate cablurile coaxiale și liniile de alimentare din echipamente.", "Physically disconnect all coaxial cables and power leads from the equipment.")}
                   </div>
                   <div className="bg-white/80 p-3 rounded-xl border border-blue-100">
-                    <strong className="block mb-1 text-slate-900">2. Scurtcircuitare la Exterior</strong>
-                    Plasați conectorii coaxiali afară sau legați miezul direct la bara de pământ exterioară.
+                    <strong className="block mb-1 text-slate-900">{tr("2. Scurtcircuitare la Exterior", "2. Ground the coax outdoors")}</strong>
+                    {tr("Plasați conectorii coaxiali afară sau legați miezul direct la bara de pământ exterioară.", "Keep the coax connectors outside, or bond the center conductor directly to the external grounding bar.")}
                   </div>
                   <div className="bg-white/80 p-3 rounded-xl border border-blue-100">
-                    <strong className="block mb-1 text-slate-900">3. Izolare Rețea 230V</strong>
-                    Deconectați toate sursele de alimentare ale stației de la priza de 230 V AC.
+                    <strong className="block mb-1 text-slate-900">{tr("3. Izolare Rețea 230V", "3. Disconnect mains power")}</strong>
+                    {tr("Deconectați toate sursele de alimentare ale stației de la priza de 230 V AC.", "Unplug all station power supplies from the 230 V AC mains.")}
                   </div>
                 </div>
               </div>
@@ -330,10 +332,10 @@ export default function SigurantaProtectiaMunciiPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">
-                    3. Montarea și Lucrul la Înălțime (Antene &amp; Piloni)
+                    {tr("3. Montarea și Lucrul la Înălțime (Antene & Piloni)", "3. Installing antennas and working at height")}
                   </h2>
                   <p className="text-sm text-slate-500">
-                    Conform Ord. MMPS 607/1996 &amp; HG 1146/2006: Înălțimea minimă este de <strong>2 metri</strong>.
+                    {tr("Conform Ord. MMPS 607/1996 & HG 1146/2006: Înălțimea minimă este de", "Under MMPS Order 607/1996 and Government Decision 1146/2006, work at height starts at")} <strong>2 {tr("metri", "metres")}</strong>.
                   </p>
                 </div>
               </div>
@@ -342,24 +344,24 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <span className="font-bold text-slate-900 block text-sm">
-                    Echipamentul Individual de Protecție (EIP)
+                    {tr("Echipamentul Individual de Protecție (EIP)", "Personal protective equipment (PPE)")}
                   </span>
                   <ul className="space-y-2 text-xs text-slate-600">
-                    <li>• <strong>Centură complexă (Ham anticădere):</strong> Obligatorie pe pilon/acoperiș, prevăzută cu lonjă dublă cu absorbitor de șoc și două carabine cu blocare automată.</li>
-                    <li>• <strong>Cască de protecție:</strong> Prevăzută obligatoriu cu chinstrap (jugulară) strânsă sub bărbie.</li>
-                    <li>• <strong>Încălțăminte &amp; Mănuși:</strong> Mănuși de protecție și încălțăminte antiderapantă cu bombeu mecanic.</li>
+                    <li>• {tr("Centură complexă (Ham anticădere): Obligatorie pe pilon/acoperiș, prevăzută cu lonjă dublă cu absorbitor de șoc și două carabine cu blocare automată.", "Full-body fall-arrest harness: required on masts and roofs; use a double lanyard with a shock absorber and two auto-locking carabiners.")}</li>
+                    <li>• {tr("Cască de protecție: Prevăzută obligatoriu cu chinstrap (jugulară) strânsă sub bărbie.", "Safety helmet: wear it with the chin strap fastened securely under your chin.")}</li>
+                    <li>• {tr("Încălțăminte & Mănuși: Mănuși de protecție și încălțăminte antiderapantă cu bombeu mecanic.", "Footwear & gloves: wear protective gloves and non-slip safety boots with reinforced toes.")}</li>
                   </ul>
                 </div>
 
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <span className="font-bold text-slate-900 block text-sm">
-                    Ancorare Pilon &amp; Condiții Interzise
+                    {tr("Ancorare Pilon & Condiții Interzise", "Mast anchoring & no-go conditions")}
                   </span>
                   <ul className="space-y-2 text-xs text-slate-600">
-                    <li>• <strong>Ancorare:</strong> Minimum 3 direcții (120°) sau 4 direcții (90°), asigurate contra deșurubării provocate de vânt.</li>
-                    <li>• <strong>Zona la sol:</strong> Delimitată sub pilon pe o rază egală cu înălțimea pilonului + 20%.</li>
-                    <li>• <strong>Vreme Interzisă:</strong> Noapte, vânt &gt; 10 m/s, precipitații, polei, ceață sau furtună.</li>
-                    <li>• <strong>Echipă minimă:</strong> Exclusiv 2 persoane (un executant pe pilon, un supraveghetor la sol).</li>
+                    <li>• {tr("Ancorare: Minimum 3 direcții (120°) sau 4 direcții (90°), asigurate contra deșurubării provocate de vânt.", "Guying: use at least three directions (120°) or four (90°), secured against wind-induced loosening.")}</li>
+                    <li>• {tr("Zona la sol: Delimitată sub pilon pe o rază egală cu înălțimea pilonului + 20%.", "Ground exclusion zone: mark an area around the mast with a radius of at least the mast height plus 20%.")}</li>
+                    <li>• {tr("Vreme Interzisă: Noapte, vânt > 10 m/s, precipitații, polei, ceață sau furtună.", "Do not work in: darkness, winds above 10 m/s, rain, freezing conditions, fog, or thunderstorms.")}</li>
+                    <li>• {tr("Echipă minimă: Exclusiv 2 persoane (un executant pe pilon, un supraveghetor la sol).", "Minimum crew: two people—one working on the mast and one supervising from the ground.")}</li>
                   </ul>
                 </div>
               </div>
@@ -368,16 +370,16 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="bg-orange-50/60 border border-orange-200 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
                   <Sliders className="w-4 h-4 text-orange-600" />
-                  Calculator Distanță Minimă față de Linii Electrice Aeriene (LEA)
+                  {tr("Calculator Distanță Minimă față de Linii Electrice Aeriene (LEA)", "Overhead power-line clearance calculator")}
                 </div>
                 <p className="text-xs text-slate-600">
-                  Conform normelor, zona de protecție împotriva prăbușirii pilonului trebuie să depășească înălțimea acestuia cu cel puțin 3 metri față de LEA.
+                  {tr("Conform normelor, zona de protecție împotriva prăbușirii pilonului trebuie să depășească înălțimea acestuia cu cel puțin 3 metri față de LEA.", "As a basic clearance check, keep the mast-fall zone at least 3 metres beyond the mast height from overhead power lines.")}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Înălțime Pilon/Antenă (metri):
+                      {tr("Înălțime Pilon/Antenă (metri):", "Mast / antenna height (metres):")}
                     </label>
                     <input
                       type="number"
@@ -390,12 +392,12 @@ export default function SigurantaProtectiaMunciiPage() {
                   </div>
 
                   <div className="p-3 bg-white rounded-xl border border-orange-200 text-center">
-                    <span className="text-xs text-slate-500 block">Distanța Minimă Admisă față de LEA:</span>
+                    <span className="text-xs text-slate-500 block">{tr("Distanța Minimă Admisă față de LEA:", "Minimum clearance from overhead lines:")}</span>
                     <span className="text-xl font-extrabold text-orange-600">
                       {safetyDistanceLEA} metri
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5">
-                      (Înălțime pilon + 3m)
+                      ({tr("Înălțime pilon + 3m", "mast height + 3 m")})
                     </span>
                   </div>
                 </div>
@@ -414,10 +416,10 @@ export default function SigurantaProtectiaMunciiPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">
-                    4. Expunerea la Radiații RF &amp; Prim Ajutor
+                    {tr("4. Expunerea la Radiații RF & Prim Ajutor", "4. RF exposure & first aid")}
                   </h2>
                   <p className="text-sm text-slate-500">
-                    Efecte termice, protecția populației (Ord. MS 1193/2006) și intervenția rapidă la urgențe.
+                    {tr("Efecte termice, protecția populației (Ord. MS 1193/2006) și intervenția rapidă la urgențe.", "Thermal effects, public exposure limits (Health Ministry Order 1193/2006), and emergency response.")}
                   </p>
                 </div>
               </div>
@@ -426,15 +428,15 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <span className="font-bold text-slate-900 block text-base">
-                    Efecte Termice &amp; Limitări SAR
+                    {tr("Efecte Termice & Limitări SAR", "Thermal effects & SAR limits")}
                   </span>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Radiația electromagnetică din RF este <strong>neionizantă</strong>. Principala problemă este efectul termic (încălzirea țesuturilor), cuantificat prin Rata Specifică de Absorbție (<strong>SAR</strong>, exprimată în W/kg).
+                    {tr("Radiația electromagnetică din RF este neionizantă. Principala problemă este efectul termic (încălzirea țesuturilor), cuantificat prin Rata Specifică de Absorbție (SAR, exprimată în W/kg).", "RF electromagnetic radiation is non-ionizing. The main concern is heating of body tissue, measured by the Specific Absorption Rate (SAR), expressed in W/kg.")}
                   </p>
                   <div className="p-3 bg-rose-50 border border-rose-100 rounded-xl text-xs text-rose-900 flex items-start gap-2">
                     <Flame className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                     <div>
-                      <strong>Arsura RF:</strong> Atingerea antenelor sau liniilor simetrice în emisie provoacă arsuri profunde și foarte dureroase ale pielii din cauza densității mari de curent.
+                      {tr("Arsura RF: Atingerea antenelor sau liniilor simetrice în emisie provoacă arsuri profunde și foarte dureroase ale pielii din cauza densității mari de curent.", "RF burns: touching an antenna or balanced feed line while transmitting can cause deep, painful skin burns because of the high current density.")}
                     </div>
                   </div>
                 </div>
@@ -443,12 +445,12 @@ export default function SigurantaProtectiaMunciiPage() {
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                   <span className="font-semibold text-slate-900 block text-sm flex items-center gap-1.5">
                     <Radio className="w-4 h-4 text-rose-500" />
-                    Estimator Orientativ Distanță Siguranță RF
+                    {tr("Estimator Orientativ Distanță Siguranță RF", "Approximate RF safety-distance estimator")}
                   </span>
                   
                   <div className="space-y-2 text-xs">
                     <div>
-                      <label className="block text-slate-600 mb-1">Putere Emisie (Watt PEP):</label>
+                      <label className="block text-slate-600 mb-1">{tr("Putere Emisie (Watt PEP):", "Transmit power (PEP watts):")}</label>
                       <input
                         type="number"
                         value={powerWatts}
@@ -465,13 +467,13 @@ export default function SigurantaProtectiaMunciiPage() {
                         className="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
                       />
                       <label htmlFor="vhfCheck" className="text-slate-700 cursor-pointer">
-                        Frecvență înaltă / directivă (VHF / UHF / SHF)
+                        {tr("Frecvență înaltă / directivă (VHF / UHF / SHF)", "Higher frequency / directional antenna (VHF / UHF / SHF)")}
                       </label>
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-slate-200 text-center mt-2">
-                      <span className="text-[11px] text-slate-500 block">Distanță minimă sugerată față de lobul antenei:</span>
-                      <span className="text-base font-bold text-rose-600">{recommendedDistanceRF} metri</span>
+                      <span className="text-[11px] text-slate-500 block">{tr("Distanță minimă sugerată față de lobul antenei:", "Suggested minimum distance from the antenna beam:")}</span>
+                      <span className="text-base font-bold text-rose-600">{recommendedDistanceRF} {tr("metri", "metres")}</span>
                     </div>
                   </div>
                 </div>
@@ -481,50 +483,50 @@ export default function SigurantaProtectiaMunciiPage() {
               <div className="space-y-3 border-t border-slate-100 pt-4">
                 <span className="font-bold text-slate-900 block text-base flex items-center gap-2">
                   <Activity className="w-4 h-4 text-rose-600" />
-                  Algoritm Prim Ajutor în Caz de Urgență
+                  {tr("Algoritm Prim Ajutor în Caz de Urgență", "Emergency first-aid steps")}
                 </span>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700 border-collapse">
                     <thead>
                       <tr className="bg-slate-100 border-b border-slate-200 text-slate-900">
-                        <th className="p-3 font-semibold rounded-l-xl">Tip Urgență</th>
-                        <th className="p-3 font-semibold rounded-r-xl">Pași Imediați de Acțiune</th>
+                        <th className="p-3 font-semibold rounded-l-xl">{tr("Tip Urgență", "Emergency")}</th>
+                        <th className="p-3 font-semibold rounded-r-xl">{tr("Pași Imediați de Acțiune", "Immediate action")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       <tr className="hover:bg-slate-50">
                         <td className="p-3 font-bold text-slate-900 align-top whitespace-nowrap">
-                          Electrocutare<br />(Șoc Electric)
+                          {tr("Electrocutare", "Electric shock")}<br />
                         </td>
                         <td className="p-3 space-y-1">
-                          <p>1. <strong>Siguranța salvatorului:</strong> Nu atingeți victima neizolat!</p>
-                          <p>2. <strong>Scoaterea de sub tensiune:</strong> Deconectați sursa sau îndepărtați conductorul cu un obiect electroizolant uscat (lemn/plastic).</p>
-                          <p>3. <strong>Apelați 112 imediat.</strong></p>
-                          <p>4. <strong>Evaluare &amp; Resuscitare:</strong> În caz de stop respirator, executați resuscitarea cardio-pulmonară (30 compresii : 2 respirații). Dacă respiră, treceți în poziția laterală de siguranță.</p>
+                          <p>1. {tr("Siguranța salvatorului: Nu atingeți victima neizolat!", "Rescuer safety: Do not touch the person until you are insulated from the electrical source!")}</p>
+                          <p>2. {tr("Scoaterea de sub tensiune: Deconectați sursa sau îndepărtați conductorul cu un obiect electroizolant uscat (lemn/plastic).", "Disconnect the power. If you cannot, move the conductor with a dry, non-conductive object such as wood or plastic.")}</p>
+                          <p>3. <strong>{tr("Apelați 112 imediat.", "Call 112 immediately.")}</strong></p>
+                          <p>4. {tr("Evaluare & Resuscitare: În caz de stop respirator, executați resuscitarea cardio-pulmonară (30 compresii : 2 respirații). Dacă respiră, treceți în poziția laterală de siguranță.", "Check the person and begin CPR if needed (30 chest compressions followed by 2 rescue breaths). If they are breathing, place them in the recovery position.")}</p>
                         </td>
                       </tr>
 
                       <tr className="hover:bg-slate-50">
                         <td className="p-3 font-bold text-slate-900 align-top whitespace-nowrap">
-                          Arsuri RF<br />(Contact Antenă)
+                          {tr("Arsuri RF", "RF burns")}<br />{tr("(Contact Antenă)", "(antenna contact)")}
                         </td>
                         <td className="p-3 space-y-1">
-                          <p>1. Întrerupeți imediat emisia radio.</p>
-                          <p>2. Răciți zona arsă sub jet de apă curată, călduță/rece timp de 10–15 minute (fără gheață directă).</p>
-                          <p>3. Nu aplicați unguente, uleiuri sau pulberi pe rană.</p>
-                          <p>4. Acoperiți cu pansament steril și transportați victima la spital.</p>
+                          <p>1. {tr("Întrerupeți imediat emisia radio.", "Stop transmitting immediately.")}</p>
+                          <p>2. {tr("Răciți zona arsă sub jet de apă curată, călduță/rece timp de 10–15 minute (fără gheață directă).", "Cool the burn under clean, cool-to-lukewarm running water for 10–15 minutes. Do not apply ice directly.")}</p>
+                          <p>3. {tr("Nu aplicați unguente, uleiuri sau pulberi pe rană.", "Do not apply ointments, oils, or powders to the wound.")}</p>
+                          <p>4. {tr("Acoperiți cu pansament steril și transportați victima la spital.", "Cover it with a sterile dressing and take the person to hospital.")}</p>
                         </td>
                       </tr>
 
                       <tr className="hover:bg-slate-50">
                         <td className="p-3 font-bold text-slate-900 align-top whitespace-nowrap">
-                          Traumatism Cădere<br />(De la Înălțime)
+                          {tr("Traumatism Cădere", "Fall injury")}<br />{tr("(De la Înălțime)", "(from height)")}
                         </td>
                         <td className="p-3 space-y-1">
-                          <p>1. <strong>Nu mișcați victima</strong> din poziția găsită (risc crescut de leziuni ale coloanei).</p>
-                          <p>2. Apelați 112 și specificați natura accidentului.</p>
-                          <p>3. Monitorizați respirația și opriți eventualele hemoragii externe prin compresie directă sterilă.</p>
+                          <p>1. {tr("Nu mișcați victima din poziția găsită (risc crescut de leziuni ale coloanei).", "Do not move the person from the position in which you found them; a spinal injury may be present.")}</p>
+                          <p>2. {tr("Apelați 112 și specificați natura accidentului.", "Call 112 and describe what happened.")}</p>
+                          <p>3. {tr("Monitorizați respirația și opriți eventualele hemoragii externe prin compresie directă sterilă.", "Monitor their breathing and control external bleeding with direct pressure using a sterile dressing.")}</p>
                         </td>
                       </tr>
                     </tbody>
@@ -539,17 +541,17 @@ export default function SigurantaProtectiaMunciiPage() {
         <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 text-center sm:text-left">
             <h3 className="text-lg sm:text-xl font-bold">
-              Pregătit pentru Verificarea Cunoștințelor?
+              {tr("Pregătit pentru Verificarea Cunoștințelor?", "Ready to check what you’ve learned?")}
             </h3>
             <p className="text-slate-400 text-xs sm:text-sm">
-              Testează-ți cunoștințele din Capitolul SSM &amp; Protecția Muncii prin simulatoarele de examen ANCOM.
+              {tr("Testează-ți cunoștințele din Capitolul SSM & Protecția Muncii prin simulatoarele de examen ANCOM.", "Test your knowledge of workplace health and safety with the ANCOM exam simulators.")}
             </p>
           </div>
           <Link
             href="/chestionare"
             className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-2xl text-sm transition-all whitespace-nowrap shrink-0 shadow-lg shadow-emerald-500/20"
           >
-            Rezolvă Chestionare ANCOM
+            {tr("Rezolvă Chestionare ANCOM", "Take ANCOM practice tests")}
           </Link>
         </div>
       </main>

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -74,6 +75,8 @@ function ReznexBackgroundLogo() {
 // ─── Pagina Lecției 6 ────────────────────────────────────────────────────────
 
 export default function Lesson6Page() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
@@ -88,7 +91,7 @@ export default function Lesson6Page() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
-            <span>Înapoi la toate lecțiile RFID</span>
+            <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
           </Link>
         </div>
 
@@ -101,23 +104,23 @@ export default function Lesson6Page() {
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
-              Lecția 06
+              {tr("Lecția 06", "Lesson 06")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
               Protocol NFC
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>5 min lectură</span>
+              <span>{tr("5 min lectură", "5-minute read")}</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
-            Securitatea NFC la Plățile cu Telefonul
+            {tr("Securitatea NFC la plățile cu telefonul", "NFC security for mobile payments")}
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
-            "Google/Apple Pay creează o cartelă bancară unică de unică folosință (token) pentru fiecare atingere."
+            {tr("Google Pay și Apple Pay folosesc tokenuri de plată în locul numărului real al cardului.", "Google Pay and Apple Pay use payment tokens instead of your actual card number.")}
           </p>
         </motion.header>
 
@@ -130,29 +133,29 @@ export default function Lesson6Page() {
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
-            <span>Ce înveți din asta:</span>
+            <span>{tr("Ce înveți din această lecție:", "What you’ll learn:")}</span>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-300 leading-relaxed">
-            Află cum funcționează Tokenizarea, Elementul Securizat (SE) și de ce nimeni nu îți poate fura banii doar trecând pe lângă tine.
+            {tr("Află cum funcționează tokenizarea și elementul securizat (SE) și ce protecții oferă plăților mobile.", "Learn how tokenization and the Secure Element (SE) work, and how they help protect mobile payments.")}
           </p>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold text-zinc-300 pt-2 border-t border-zinc-800/80">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Diferența dintre numărul real al cardului (PAN) și un Token virtual (DAN).</span>
+              <span>{tr("Diferența dintre numărul real al cardului (PAN) și numărul virtual al tokenului (DAN).", "The difference between your card’s real number (PAN) and its virtual token number (DAN).")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Rolul cipului izolat numit Secure Element (SE) și al arhitecturii HCE.</span>
+              <span>{tr("Rolul cipului izolat Secure Element (SE) și al arhitecturii HCE.", "The role of the isolated Secure Element (SE) and Host Card Emulation (HCE).")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Mecanismul din spatele cryptogramei dinamice unice generată la fiecare tranzacție.</span>
+              <span>{tr("Cum contribuie criptograma dinamică la verificarea tranzacțiilor.", "How a dynamic cryptogram helps verify each transaction.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Demontarea mitului POS-ului portabil din transportul în comun.</span>
+              <span>{tr("Ce poate și ce nu poate face un terminal POS contactless.", "What a contactless payment terminal can and can’t do.")}</span>
             </li>
           </ul>
         </motion.div>
@@ -163,10 +166,10 @@ export default function Lesson6Page() {
           {/* HOOK INTRO */}
           <div className="space-y-3">
             <p>
-              Circulă de ani de zile pe rețelele sociale tot felul de clipuri alarmiste cu oameni care merg prin autobuz sau metrou cu un POS pornit, încercând să fure bani de pe cardurile sau telefoanele trecătorilor.
+              {tr("De ani buni circulă pe rețelele sociale clipuri alarmiste despre persoane care ar folosi un terminal POS în autobuz sau metrou pentru a încasa bani de la călători.", "Alarmist videos have circulated for years, claiming that someone could use a payment terminal on a bus or train to charge passengers without their knowledge.")}
             </p>
             <p>
-              În realitate, plățile contactless făcute prin <span>Apple Pay</span> sau <span>Google Pay</span> sunt unele dintre cele mai bine protejate tranzacții din istoria sistemului financiar. Chiar dacă cineva ar reuși să intercepteze semnalul radio dintre telefonul tău și POS, datele obținute nu i-ar folosi la nimic.
+              {tr("Plățile cu Apple Pay sau Google Pay folosesc tokenuri și date de tranzacție dinamice. Interceptarea comunicației radio nu oferă, de una singură, acces la numărul real al cardului sau posibilitatea de a repeta plata.", "Apple Pay and Google Pay use payment tokens and dynamic transaction data. Intercepting the radio exchange alone does not reveal your actual card number or make the payment reusable.")}
             </p>
           </div>
 
@@ -176,15 +179,15 @@ export default function Lesson6Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-amber-500" />
-              <span>1. Tokenizarea: Cardul tău real nu părăsește niciodată telefonul</span>
+              <span>{tr("1. Tokenizarea: numărul real al cardului nu este transmis la fiecare plată", "1. Tokenization: your actual card number isn’t sent with every payment")}</span>
             </h2>
 
             <p>
-              Când adaugi un card bancar în telefon, aplicația nu stochează pe dispozitiv numărul fizic al cardului (cunoscut sub numele de <span>PAN - Primary Account Number</span>) și nici codul CVV de pe spate.
+              {tr("Când adaugi un card în telefon, furnizorul de plăți poate înlocui numărul cardului (PAN – Primary Account Number) cu un identificator de dispozitiv. Modul de stocare și procesare depinde de platformă și de emitent.", "When you add a card to your phone, the payment provider can replace its number (the PAN, or Primary Account Number) with a device-specific identifier. Storage and processing details depend on the platform and card issuer.")}
             </p>
 
             <p>
-              Aplicația trimite datele către rețeaua bancară (Visa sau Mastercard), iar aceasta generează un <span>Token</span> (sau Device Account Number - DAN). Acest token este practic un număr virtual de card care este asociat strict dispozitivului tău.
+              {tr("Rețeaua de plată și emitentul pot provisiona un token (Device Account Number, DAN) asociat dispozitivului. Acesta înlocuiește PAN-ul în anumite mesaje de plată; nu presupune că toate datele sunt gestionate identic pe orice telefon.", "The payment network and issuer can provision a device-specific token (Device Account Number, or DAN). It replaces the PAN in certain payment messages; exact handling varies by phone and provider.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -192,20 +195,20 @@ export default function Lesson6Page() {
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-zinc-500 font-black text-xs uppercase tracking-wider">
                   <CreditCard className="h-4 w-4" />
-                  <span>Cardul Fizic (Fizic)</span>
+                  <span>{tr("Card fizic", "Physical card")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-600">
-                  Are un număr fix de 16 cifre și un cod CVV static. Dacă cineva citește cipul sau le fotografiază, le poate refolosi online.
+                  {tr("Poartă datele tipărite și un cip contactless. Riscul depinde de datele expuse și de verificările cerute de emitent; simpla citire a cipului nu oferă automat toate datele necesare unei plăți online.", "It carries printed details and a contactless chip. Risk depends on what data is exposed and what checks the issuer requires; reading the chip alone does not automatically provide everything needed for an online purchase.")}
                 </p>
               </div>
 
               <div className="p-5 rounded-3xl bg-white border border-amber-500/40 shadow-xs space-y-2 bg-amber-500/5">
                 <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
                   <Smartphone className="h-4 w-4" />
-                  <span>Token-ul NFC (Mobil)</span>
+                  <span>{tr("Token de plată mobilă", "Mobile payment token")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-700">
-                  Un număr mascat care funcționează doar combinat cu un cod unic dinamic generat pe loc. Este inutil pe orice alt dispozitiv sau site.
+                  {tr("Un identificator de înlocuire folosit în fluxul de plată. Protecțiile și posibilitatea de utilizare depind de token, criptogramă, terminal și verificările emitentului.", "A replacement identifier used in the payment flow. Its protections and usability depend on the token, cryptogram, terminal, and issuer checks.")}
                 </p>
               </div>
 
@@ -216,24 +219,24 @@ export default function Lesson6Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Lock className="h-5 w-5 text-amber-500" />
-              <span>2. Secure Element (SE) și Cryptograma Dinamică</span>
+              <span>{tr("2. Secure Element (SE) și criptogramele de plată", "2. The Secure Element (SE) and payment cryptograms")}</span>
             </h2>
 
             <p>
-              Procesoarele telefoanelor moderne au o zonă hardware complet izolată fizic de sistemul de operare (Android sau iOS), numită <span>Secure Element (SE)</span>. Sistemul de operare nu are acces direct la cheile de criptare salvate acolo, ceea ce înseamnă că niciun virus sau aplicație 악성 (malware) nu le poate extrage.
+              {tr("Unele dispozitive folosesc un Secure Element (SE) sau alte componente de securitate pentru a proteja operațiile și materialul criptografic. Implementarea diferă între Android, iOS și furnizorii de portofele; nu este corect să afirmăm că orice malware este incapabil să afecteze o plată.", "Some devices use a Secure Element (SE) or other security components to protect cryptographic operations and key material. Implementations vary across Android, iOS, and wallet providers, so it would be inaccurate to claim that malware can never affect a payment.")}
             </p>
 
             <p>
-              Când apropii telefonul de POS și te autentifici cu amprenta sau Face ID, cipul Secure Element generează o <span>cryptogramă unică</span> (un cod criptografic de unică folosință).
+              {tr("În funcție de configurare, portofelul poate cere autentificare și generează date criptografice pentru tranzacție. Cerințele diferă în funcție de sumă, regiune, dispozitiv și regulile emitentului.", "Depending on its configuration, the wallet may request authentication and generate transaction-specific cryptographic data. Requirements vary by amount, region, device, and issuer rules.")}
             </p>
 
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
                 <Lightbulb className="h-4 w-4" />
-                <span>De ce nu funcționează atacurile de tip Sniffing?</span>
+                <span>{tr("Ce poate dezvălui interceptarea NFC?", "What can NFC interception reveal?")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                Dacă un atacator plasează o antenă lângă telefonul tău în timp ce plătești și capturează semnalul radio, va obține doar token-ul și cryptograma acelei tranzacții. Dacă încearcă să folosească aceste date pentru o altă plată, banca va respinge tranzacția instant, deoarece cryptograma expiră imediat după utilizare.
+                {tr("O captură radio poate expune date din schimbul NFC, în funcție de protocol și de context. Tokenizarea și criptogramele dinamice reduc riscul copierii simple, dar nu garantează că orice atac este imposibil; folosește un dispozitiv actualizat și raportează imediat tranzacțiile suspecte emitentului.", "A radio capture may expose data from the NFC exchange, depending on the protocol and context. Tokenization and dynamic cryptograms reduce the risk of simple copying, but they do not make every attack impossible. Keep your device updated and report suspicious transactions to your issuer promptly.")}
               </p>
             </div>
           </section>
@@ -242,33 +245,33 @@ export default function Lesson6Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Server className="h-5 w-5 text-amber-500" />
-              <span>3. Cum procesează banca o plată mobilă</span>
+              <span>{tr("3. Cum este procesată o plată mobilă", "3. How a mobile payment is processed")}</span>
             </h2>
 
             <p>
-              În spatele acelei secunde în care auzi bip-ul POS-ului, au loc următorii pași:
+              {tr("În linii mari, procesarea implică următoarele etape:", "At a high level, payment processing involves these steps:")}
             </p>
 
             <ol className="space-y-3 bg-zinc-900 text-white p-5 rounded-3xl text-xs sm:text-sm font-medium border border-zinc-800">
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">01</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Autentificarea Biometrică:</strong>
-                  <span className="text-zinc-300">Confirmi plata cu Face ID, amprentă sau cod. Fără acest pas, antena NFC a telefonului refuză să transmită datele de plată.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Autentificarea utilizatorului:", "User authentication:")}</strong>
+                  <span className="text-zinc-300">{tr("În funcție de setările portofelului și de regulile emitentului, plata poate necesita biometrie, cod sau altă verificare.", "Depending on wallet settings and issuer rules, a payment may require biometrics, a passcode, or another verification method.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">02</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Generarea cryptogramei:</strong>
-                  <span className="text-zinc-300">Cipul SE combină token-ul cardului cu suma de plată și un număr unic de sesiune, trimitând pachetul criptat prin NFC către POS.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Datele tranzacției:", "Transaction data:")}</strong>
+                  <span className="text-zinc-300">{tr("Telefonul comunică prin NFC cu terminalul, folosind datele și mecanismele de securitate prevăzute de portofel și de rețeaua de plată.", "The phone communicates with the terminal over NFC using the data and security mechanisms defined by the wallet and payment network.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">03</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Validarea în Cloud:</strong>
-                  <span className="text-zinc-300">Serviciul de Tokenizare al băncii decodifică pachetul, verifică cryptograma, traduce token-ul în numărul real de card și aprobă tranzacția.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Autorizarea:", "Authorization:")}</strong>
+                  <span className="text-zinc-300">{tr("Terminalul trimite cererea prin infrastructura comerciantului și a rețelei de plată către emitent, care o evaluează conform regulilor sale.", "The terminal sends the request through the merchant and payment network to the issuer, which evaluates it under its own rules.")}</span>
                 </div>
               </li>
             </ol>
@@ -278,25 +281,25 @@ export default function Lesson6Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-500" />
-              <span>4. De ce frica de POS-ul mobil este neîntemeiată</span>
+              <span>{tr("4. Ce trebuie să știi despre terminalele POS contactless", "4. What to know about contactless payment terminals")}</span>
             </h2>
 
             <p>
-              Ideea că cineva poate merge cu un POS într-un ghiozdan și îți va retrage bani din buzunar nu rezistă la o analiză tehnică simplă:
+              {tr("O plată contactless neautorizată nu trebuie tratată ca imposibilă. Riscul practic depinde de terminal, sumă, autentificare și controalele emitentului:", "Unauthorized contactless charges should not be treated as impossible. Practical risk depends on the terminal, amount, authentication, and issuer controls:")}
             </p>
 
             <ul className="space-y-2 bg-zinc-50 border border-zinc-200/80 p-4 rounded-2xl text-xs sm:text-sm font-semibold text-zinc-800">
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Distanța extrem de mică:</strong> NFC (Near Field Communication) funcționează de obicei la o distanță de sub 2-4 centimetri. Prin haine groase sau un portofel din piele, semnalul scade drastic.</span>
+                <span><strong>{tr("Distanța de comunicare:", "Communication range:")}</strong> {tr("NFC este o tehnologie de proximitate, însă raza exactă depinde de antene și de condițiile de utilizare.", "NFC is a short-range technology, but the exact range depends on the antennas and operating conditions.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Ecranul blocat oprește plățile:</strong> Telefoanele nu răspund la cererile de plată prin NFC dacă ecranul este stins sau blocate (cu excepția anumitor carduri de transport public configurate explicit).</span>
+                <span><strong>{tr("Starea dispozitivului contează:", "Device state matters:")}</strong> {tr("Regulile pentru ecran blocat și autentificare diferă între portofele și tipurile de carduri, inclusiv pentru transportul public.", "Rules for a locked screen and authentication vary by wallet and card type, including transit cards.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-black text-amber-500">•</span>
-                <span><strong>Identificarea comerciantului:</strong> Ca să procesezi plăți printr-un terminal POS, ai nevoie de un cont bancar verificat de firmă (KYC). Orice tranzacție frauduloasă ar duce la blocarea imediată a contului bancar al atacatorului.</span>
+                <span><strong>{tr("Raportează plățile suspecte:", "Report suspicious charges:")}</strong> {tr("Comercianții și furnizorii de plăți au procese de verificare, însă acestea nu previn automat orice fraudă. Contactează emitentul cardului dacă observi o tranzacție necunoscută.", "Merchants and payment providers have verification processes, but these do not automatically prevent all fraud. Contact your card issuer if you see an unfamiliar charge.")}</span>
               </li>
             </ul>
           </section>
@@ -305,10 +308,10 @@ export default function Lesson6Page() {
           <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              <span>Concluzie privind securitatea</span>
+              <span>{tr("Pe scurt, despre securitate", "Security takeaway")}</span>
             </div>
             <p className="text-xs sm:text-sm font-semibold text-amber-900/90">
-              Dacă îți pierzi cardul fizic, cineva poate face plăți contactless de valori mici până când îl blochezi. Dacă îți pierzi telefonul, nimeni nu poate plăti cu el fără amprenta, chipul sau codul tău PIN.
+              {tr("Dacă pierzi cardul sau telefonul, blochează-l și contactează imediat emitentul sau furnizorul portofelului. Autentificarea și limitele de plată diferă, așa că verifică setările și notificările contului.", "If you lose your card or phone, lock it and contact your issuer or wallet provider right away. Authentication and payment limits vary, so check your account settings and alerts.")}
             </p>
           </div>
 
@@ -316,25 +319,25 @@ export default function Lesson6Page() {
           <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
             <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-amber-500" />
-              <span>Recapitulare rapidă (Ce ai reținut):</span>
+              <span>{tr("Recapitulare rapidă", "Quick recap")}</span>
             </h3>
 
             <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Plățile cu telefonul folosesc <span>Tokenizare</span>, ascunzând numărul real al cardului.</span>
+                <span>{tr("Portofelele mobile pot folosi tokenizarea pentru a înlocui numărul real al cardului în mesajele de plată.", "Mobile wallets can use tokenization to replace your card number in payment messages.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Fiecare plată este semnată cu o <span>cryptogramă unică</span> care nu mai poate fi refolosită.</span>
+                <span>{tr("Datele criptografice dinamice ajută la validarea tranzacțiilor și la reducerea riscului de reutilizare.", "Dynamic cryptographic data helps validate transactions and reduce the risk of replay.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Informațiile critice sunt izolate hardware în cipul <span>Secure Element</span>.</span>
+                <span>{tr("Protecțiile hardware, precum Secure Element, depind de dispozitiv și de portofel.", "Hardware protections such as the Secure Element depend on the device and wallet.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Tranzacțiile fără acordul tău biometric pe telefon sunt imposibil de realizat la distanță.</span>
+                <span>{tr("Verifică setările de autentificare și notificările oferite de emitentul cardului.", "Review the authentication settings and alerts offered by your card issuer.")}</span>
               </li>
             </ul>
           </div>
@@ -347,14 +350,14 @@ export default function Lesson6Page() {
             href="/rfid/flipper-zero-rfid"
             className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors order-2 sm:order-1 flex items-center gap-1"
           >
-            ← Înapoi la Lecția 05
+            {tr("← Înapoi la lecția 05", "← Back to lesson 05")}
           </Link>
 
           <Link
             href="/rfid/relay-attack-automotive"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
           >
-            <span>Treci la Lecția 07: Atacul Relay pe Mașini Keyless Go</span>
+            <span>{tr("Continuă cu lecția 07: Atacuri relay asupra sistemelor auto keyless", "Continue to lesson 07: Relay attacks on keyless car systems")}</span>
             <ChevronRight size={16} className="text-amber-400" />
           </Link>
         </div>

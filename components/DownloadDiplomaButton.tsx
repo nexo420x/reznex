@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Download, Loader2, Sparkles, CheckCircle } from "lucide-react";
 import confetti from "canvas-confetti";
 import { triggerHaptic } from "@/lib/audio-haptics";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 interface DownloadDiplomaButtonProps {
   userName: string;
@@ -12,7 +12,9 @@ interface DownloadDiplomaButtonProps {
 
 export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButtonProps) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const { locale } = useLocale();
   const t = useTranslations();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
 
   const triggerConfetti = () => {
     confetti({
@@ -135,10 +137,10 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
 
             <div className="text-right">
               <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 block">
-                ID Certificat: RZN-SH-2026-10L
+                {tr("ID Certificat", "Certificate ID")}: RZN-SH-2026-10L
               </span>
               <span className="text-[10px] font-bold text-zinc-400 block">
-                Data: 03.09.2026
+                {tr("Data", "Date")}: 03.09.2026
               </span>
             </div>
           </div>
@@ -146,21 +148,21 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
           {/* BODY */}
           <div className="relative z-10 text-center my-auto space-y-6">
             <div className="inline-flex items-center gap-2 text-[#facc15] text-xs font-black uppercase tracking-widest bg-[#facc15]/10 px-4 py-1 rounded-full border border-[#facc15]/20">
-              <Sparkles size={14} /> CERTIFICAT DE ABSOLVIRE
+              <Sparkles size={14} /> {tr("CERTIFICAT DE ABSOLVIRE", "CERTIFICATE OF COMPLETION")}
             </div>
 
             <h1 className="text-2xl font-medium tracking-wide text-zinc-300">
-              Se atestă prin prezenta că
+              {tr("Se atestă prin prezenta că", "This certifies that")}
             </h1>
 
             <div className="py-2">
               <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight underline decoration-[#facc15] underline-offset-8">
-                {userName || "Numele Tău Aici"}
+                {userName || tr("Numele Tău Aici", "Your Name Here")}
               </h2>
             </div>
 
             <p className="max-w-2xl mx-auto text-sm text-zinc-300 font-medium leading-relaxed">
-              a parcurs cu succes cursul practic cuprinzând cele <strong className="text-white">10 lecții fundamentale Smart Home</strong> (structura valabilă până la data de 03.09.2026), dovedind cunoștințe în automatizări, ecosisteme, senzori, siguranță și climatizare inteligentă.
+              {tr("a parcurs cu succes cursul practic cuprinzând cele", "has successfully completed the practical course covering the")} <strong className="text-white">{tr("10 lecții fundamentale Smart Home", "10 core Smart Home lessons")}</strong> {tr("(structura valabilă până la data de 03.09.2026), dovedind cunoștințe în automatizări, ecosisteme, senzori, siguranță și climatizare inteligentă.", "(curriculum valid as of September 3, 2026), demonstrating knowledge of automation, ecosystems, sensors, safety, and smart climate control.")}
             </p>
           </div>
 
@@ -168,7 +170,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
           <div className="relative z-10 pt-6 border-t border-zinc-800/80 flex items-end justify-between">
             <div className="space-y-1 max-w-md">
               <p className="text-[9px] text-zinc-500 font-medium leading-tight">
-                * DISCLAIMER: Acest certificat atestă parcurgerea celor 10 ghiduri educaționale pe platforma Reznex până la data de 03.09.2026 și nu reprezintă o diplomă acreditată de stat. Este un simbol de recunoaștere oferit comunității noastre.
+                * {tr("NOTĂ: Acest certificat atestă parcurgerea celor 10 ghiduri educaționale pe platforma Reznex până la data de 03.09.2026 și nu reprezintă o diplomă acreditată de stat. Este un simbol de recunoaștere oferit comunității noastre.", "DISCLAIMER: This certificate recognizes completion of the 10 educational guides on Reznex as of September 3, 2026. It is not a state-accredited diploma; it is a token of recognition from our community.")}
               </p>
             </div>
 

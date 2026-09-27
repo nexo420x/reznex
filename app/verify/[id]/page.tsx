@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,9 @@ interface Props {
 }
 
 export default async function VerifyPage({ params }: Props) {
+  const locale = (await cookies()).get("NEXT_LOCALE")?.value === "en" ? "en" : "ro";
+  const isEnglish = locale === "en";
+  const tr = (ro: string, en: string) => isEnglish ? en : ro;
   const resolvedParams = await params;
   const rawId = resolvedParams?.id || "";
   const cleanId = decodeURIComponent(rawId).trim();
@@ -54,7 +58,7 @@ export default async function VerifyPage({ params }: Props) {
   const getDisplayName = () => {
     if (!user) return "";
     if (user.username) return user.username.trim();
-    return "Utilizator Reznex";
+    return tr("Utilizator Reznex", "Reznex member");
   };
 
   return (
@@ -65,10 +69,10 @@ export default async function VerifyPage({ params }: Props) {
         {/* TITLU MATUR SI CURAT */}
         <div className="text-center mb-8">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Verificare Certificat
+            {tr("Verificare Certificat", "Certificate verification")}
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-1">
-            Validarea autenticității în registrul tehnic Reznex
+            {tr("Validarea autenticității în registrul tehnic Reznex", "Verify this record against the Reznex technical registry")}
           </p>
         </div>
 
@@ -89,7 +93,7 @@ export default async function VerifyPage({ params }: Props) {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
-                      Document Autentic & Validat
+                      {tr("Document Autentic & Validat", "Authentic & verified document")}
                     </span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   </div>
@@ -113,7 +117,7 @@ export default async function VerifyPage({ params }: Props) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Titular Portofoliu
+                    {tr("Titular Portofoliu", "Portfolio owner")}
                   </p>
                   <p className="text-sm font-bold text-slate-900 truncate mt-0.5">
                     {getDisplayName()}
@@ -128,10 +132,10 @@ export default async function VerifyPage({ params }: Props) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Specializare / Rol
+                    {tr("Specializare / Rol", "Specialty / Role")}
                   </p>
                   <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">
-                    {user.community_role || "Inginer / Maker"}
+                    {user.community_role || tr("Inginer / Maker", "Engineer / Maker")}
                   </p>
                 </div>
               </div>
@@ -143,11 +147,11 @@ export default async function VerifyPage({ params }: Props) {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Proiecte Înregistrate
+                    {tr("Proiecte Înregistrate", "Published projects")}
                   </p>
                   <p className="text-sm font-bold text-slate-900 mt-0.5">
                     {projectsCount || 0}{" "}
-                    {projectsCount === 1 ? "Proiect" : "Proiecte"}
+                    {projectsCount === 1 ? tr("Proiect", "project") : tr("Proiecte", "projects")}
                   </p>
                 </div>
               </div>
@@ -159,7 +163,7 @@ export default async function VerifyPage({ params }: Props) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Sistem Emitent
+                    {tr("Sistem Emitent", "Issuing system")}
                   </p>
                   <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
                     Reznex Network
@@ -175,7 +179,7 @@ export default async function VerifyPage({ params }: Props) {
                 <span className="truncate">UUID: {user.id}</span>
               </div>
               <span className="text-emerald-700 font-bold shrink-0">
-                STATUS: ACTIV
+                {tr("STATUS: ACTIV", "STATUS: ACTIVE")}
               </span>
             </div>
           </div>
@@ -188,14 +192,14 @@ export default async function VerifyPage({ params }: Props) {
 
             <div>
               <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">
-                Document Negăsit sau Nevalidat
+                {tr("Document Negăsit sau Nevalidat", "Record not found or invalid")}
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto mt-2">
                 ID-ul interogat (
                 <code className="text-slate-900 font-mono bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 font-semibold">
                   {cleanId}
                 </code>
-                ) nu a putut fi identificat în registrul de certitudini Reznex.
+                ) {tr("nu a putut fi identificat în registrul de certitudini Reznex.", "could not be found in the Reznex verification registry.")}
               </p>
             </div>
           </div>
@@ -208,7 +212,7 @@ export default async function VerifyPage({ params }: Props) {
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors py-2 px-4 rounded-xl hover:bg-slate-200/50"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la registrul de căutare</span>
+            <span>{tr("Înapoi la registrul de căutare", "Back to the verification registry")}</span>
           </Link>
         </div>
       </main>

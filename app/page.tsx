@@ -394,6 +394,7 @@ function BibliotecaHubSection() {
 function DeveloperEcosystemSection() {
   const { locale } = useLocale();
   const t = useTranslations();
+  const tr = (romanian: string, english: string) => locale === "en" ? english : romanian;
   const [copiedCli, setCopiedCli] = React.useState(false);
   const [copiedApi, setCopiedApi] = React.useState(false);
 
@@ -415,13 +416,13 @@ function DeveloperEcosystemSection() {
         {/* Section Header */}
         <div className="text-center mb-10">
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3 inline-block">
-            Unelte pentru proiectele tale
+            {tr("Unelte pentru proiectele tale", "Tools for your projects")}
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-zinc-950 tracking-[-0.05em] mb-3">
-            Când vrei să mergi mai departe
+            {tr("Când vrei să mergi mai departe", "When you're ready to take things further")}
           </h2>
           <p className="text-zinc-500 text-sm font-normal max-w-xl mx-auto leading-relaxed">
-            Terminalul, API-ul și exporturile sunt acolo când proiectele tale au nevoie de ele.
+            {tr("Terminalul, API-ul și exporturile sunt acolo când proiectele tale au nevoie de ele.", "The terminal, API, and exports are ready when your projects need them.")}
           </p>
         </div>
 
@@ -461,16 +462,16 @@ function DeveloperEcosystemSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                    Reznex CLI în Terminal
+                    {tr("Reznex CLI în Terminal", "Reznex CLI in your browser")}
                   </h3>
                   <p className="text-xs text-zinc-400 font-medium">
-                    Fără instalare locală necesară
+                    {tr("Fără instalare locală necesară", "No local installation needed")}
                   </p>
                 </div>
               </div>
 
               <p className="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed mb-6">
-                Rulează comenzi instantanee în PowerShell sau Bash pentru pinout-uri ESP32, STM32, Arduino, calculatoare de antene și proiecte maker direct din linia de comandă.
+                {tr("Rulează comenzi instantanee în PowerShell sau Bash pentru pinout-uri ESP32, STM32, Arduino, calculatoare de antene și proiecte maker direct din linia de comandă.", "Run quick commands in PowerShell or Bash to look up ESP32, STM32, and Arduino pinouts, use antenna calculators, and explore maker projects—all from the command line.")}
               </p>
 
               {/* Interactive Codebox */}
@@ -487,7 +488,7 @@ function DeveloperEcosystemSection() {
                   {copiedCli ? (
                     <>
                       <Check size={13} className="text-green-400" />
-                      <span className="text-green-400">Copiat!</span>
+                      <span className="text-green-400">{tr("Copiat!", "Copied!")}</span>
                     </>
                   ) : (
                     <>
@@ -502,15 +503,15 @@ function DeveloperEcosystemSection() {
               <ul className="space-y-2 mb-8 text-xs font-semibold text-zinc-400">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
-                  <span>Pinout-uri microcontrolere: ESP32, STM32, Arduino Nano, Pi Pico</span>
+                  <span>{tr("Pinout-uri microcontrolere: ESP32, STM32, Arduino Nano, Pi Pico", "Microcontroller pinouts: ESP32, STM32, Arduino Nano, Pi Pico")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
-                  <span>Calculatoare RF: Antenă Dipol, Yagi-Uda, Helical, Bobine</span>
+                  <span>{tr("Calculatoare RF: Antenă Dipol, Yagi-Uda, Helical, Bobine", "RF calculators: dipole, Yagi-Uda, helical antennas, and coils")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" />
-                  <span>Meniu interactiv complet cu navigare vizuală prin taste</span>
+                  <span>{tr("Meniu interactiv complet cu navigare vizuală prin taste", "A fully interactive menu with keyboard navigation")}</span>
                 </li>
               </ul>
             </div>
@@ -521,7 +522,7 @@ function DeveloperEcosystemSection() {
               className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
             >
               <Terminal size={17} />
-              <span>Ghid & Toate Comenzile Terminal</span>
+              <span>{tr("Ghid & Toate Comenzile Terminal", "Guide & All Terminal Commands")}</span>
               <ArrowRight size={16} className="stroke-[3]" />
             </Link>
           </motion.div>
@@ -593,15 +594,15 @@ function DeveloperEcosystemSection() {
               <ul className="space-y-2 mb-8 text-xs font-semibold text-zinc-600">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
-                  <span>Chei criptate SHA-256 cu permisiuni custom (Scopes)</span>
+                  <span>{tr("Chei criptate SHA-256 cu permisiuni custom (Scopes)", "SHA-256 encrypted keys with custom scopes")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
-                  <span>Cross-Origin Resource Sharing (CORS) activat nativ</span>
+                  <span>{tr("Cross-Origin Resource Sharing (CORS) activat nativ", "Built-in Cross-Origin Resource Sharing (CORS)")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
-                  <span>Snippets gata scrise pentru Next.js, React, HTML & cURL</span>
+                  <span>{tr("Snippets gata scrise pentru Next.js, React, HTML & cURL", "Ready-to-use snippets for Next.js, React, HTML, and cURL")}</span>
                 </li>
               </ul>
             </div>

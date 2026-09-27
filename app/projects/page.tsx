@@ -8,10 +8,11 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import AuthActionLink from "@/components/AuthActionLink";
 import GithubProjectImport from "@/components/GithubProjectImport";
 import { useSessionDraft } from "@/lib/use-session-draft";
+import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
 import { authHref } from "@/lib/auth-navigation";
 import {
   Search,
@@ -168,13 +169,14 @@ function ImageWithFallback({
   alt: string;
   className?: string;
 }) {
+  const { locale } = useLocale();
   const [broken, setBroken] = useState(false);
 
   if (!src || broken) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-zinc-100 text-zinc-400 p-4 text-center">
         <ImageOff className="h-5 w-5 sm:h-6 sm:w-6 stroke-[1.5]" />
-        <span className="text-[11px] font-semibold">Fără imagine</span>
+        <span className="text-[11px] font-semibold">{locale === "en" ? "No image" : "Fără imagine"}</span>
       </div>
     );
   }
@@ -187,10 +189,21 @@ function ImageWithFallback({
 
 export default function ProjectsPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { user } = useAuth();
   const isAuthenticated = !!user;
   const [isLoading, setIsLoading] = useState(true);
   const [projects, setProjects] = useState<any[]>([]);
+  const projectTranslations = useContentTranslations("projects", projects.map((project) => project.id), locale);
+  const localizedProjects = useMemo(() => projects.map((project) => ({
+    ...project,
+    title: projectTranslations[String(project.id)]?.title || project.title,
+    description: projectTranslations[String(project.id)]?.description || project.description,
+    category: projectTranslations[String(project.id)]?.category || project.category,
+    difficulty: projectTranslations[String(project.id)]?.difficulty || project.difficulty,
+    duration: projectTranslations[String(project.id)]?.duration || project.duration,
+  })), [projects, projectTranslations]);
 
   const fetchProjects = useCallback(async () => {
     setIsLoading(true);
@@ -255,7 +268,7 @@ export default function ProjectsPage() {
 
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return projects.filter((project) => {
+    return localizedProjects.filter((project) => {
       const matchesQuery =
         !q ||
         project.title?.toLowerCase().includes(q) ||
@@ -272,7 +285,7 @@ export default function ProjectsPage() {
         activeCategory === "Toate" || project.category === activeCategory;
       return matchesQuery && matchesCategory;
     });
-  }, [projects, query, activeCategory]);
+  }, [localizedProjects, query, activeCategory]);
 
   const hasFilteredProjects = filteredProjects.length > 0;
 
@@ -328,10 +341,10 @@ export default function ProjectsPage() {
                   <span>{t("projects.join", "Alătură-te Makerilor")}</span>
                 </div>
                 <h2 className="text-base sm:text-xl font-extrabold text-zinc-950 leading-snug">
-                  Proiectul tău merită să fie văzut.
+                  {tr("Proiectul tău merită să fie văzut.", "Your project deserves to be seen.")}
                 </h2>
                 <p className="text-xs sm:text-sm font-medium text-zinc-500 leading-relaxed">
-                  Publică primul proiect sau pornește de la GitHub. Construiește-ți portofoliul alături de comunitate. Cont gratuit. Fără card.
+                  {tr("Publică primul proiect sau pornește de la GitHub. Construiește-ți portofoliul alături de comunitate. Cont gratuit. Fără card.", "Share your first project or import it from GitHub. Build your portfolio with the community. Free account. No card required.")}
                 </p>
               </div>
 
@@ -342,7 +355,7 @@ export default function ProjectsPage() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-5 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  Publică primul tău proiect
+                  {tr("Publică primul tău proiect", "Share your first project")}
                 </AuthActionLink>
               </div>
             </div>
@@ -392,7 +405,7 @@ export default function ProjectsPage() {
                         : "border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950"
                     }`}
                   >
-                    {category}
+                    {locale === "en" ? ({ "Toate": "All", "Robotică": "Robotics", "Automatizări": "Automation" } as Record<string, string>)[category] || category : category}
                   </button>
                 );
               })}
@@ -415,12 +428,12 @@ export default function ProjectsPage() {
                 <CircuitBoard className="h-6 w-6 sm:h-7 sm:w-7" />
               </div>
               <h3 className="mt-4 sm:mt-6 text-sm sm:text-base font-extrabold text-zinc-950">
-                Niciun proiect publicat încă.
+                {tr("Niciun proiect publicat încă.", "No projects have been published yet.")}
               </h3>
               <p className="mt-1.5 max-w-md text-xs sm:text-sm font-medium text-zinc-500">
                 {isAuthenticated
-                  ? "Fii primul maker din comunitate care își publică proiectul!"
-                  : "Autentifică-te pentru a adăuga primul proiect pe platformă."}
+                  ? tr("Fii primul maker din comunitate care își publică proiectul!", "Be the first maker in the community to share a project!")
+                  : tr("Autentifică-te pentru a adăuga primul proiect pe platformă.", "Sign in to add the first project to the platform.")}
               </p>
               {isAuthenticated ? (
                 <button
@@ -429,7 +442,7 @@ export default function ProjectsPage() {
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-black text-white shadow-md transition hover:bg-zinc-800"
                 >
                   <Plus className="h-4 w-4 text-[#c8f044]" />
-                  Adaugă Proiect
+                  {tr("Adaugă Proiect", "Add a Project")}
                 </button>
               ) : (
                 <Link
@@ -437,7 +450,7 @@ export default function ProjectsPage() {
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-black text-white shadow-md transition hover:bg-zinc-800"
                 >
                   <LogIn className="h-4 w-4" />
-                  Autentificare
+                  {tr("Autentificare", "Sign in")}
                 </Link>
               )}
             </div>
@@ -450,10 +463,10 @@ export default function ProjectsPage() {
                 <Search className="h-5 w-5" />
               </div>
               <h3 className="text-sm sm:text-base font-extrabold text-zinc-950">
-                Niciun rezultat găsit
+                {tr("Niciun rezultat găsit", "No results found")}
               </h3>
               <p className="mt-1 max-w-md text-xs text-zinc-500">
-                Încearcă să schimbi termenul de căutare sau selectează categoria &quot;Toate&quot;.
+                {tr("Încearcă să schimbi termenul de căutare sau selectează categoria „Toate”.", "Try changing your search or choose the “All” category.")}
               </p>
             </div>
           )}
@@ -511,6 +524,8 @@ const DIFFICULTY_STYLES: Record<string, string> = {
 function ProjectCard({ project, index }: { project: any; index: number }) {
   const [showCode, setShowCode] = useState(false);
   const router = useRouter();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
 
   const authorTarget = project.profiles?.username || project.user_id || null;
 
@@ -526,7 +541,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
     (project.user_id ? `Maker #${project.user_id.slice(0, 6)}` : "Creator Reznex");
 
   const createdAt = project.created_at
-    ? new Date(project.created_at).toLocaleDateString("ro-RO", {
+    ? new Date(project.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -567,7 +582,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
               }`}
             >
               <Gauge className="h-3 w-3" />
-              {difficulty}
+              {locale === "en" ? ({ "Începător": "Beginner", "Intermediar": "Intermediate", "Avansat": "Advanced" } as Record<string, string>)[difficulty] || difficulty : difficulty}
             </span>
           )}
 
@@ -597,13 +612,13 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
                   type="button"
                   onClick={handleAuthorClick}
                   className="inline-flex items-center gap-1.5 text-zinc-900 hover:text-amber-600 font-extrabold px-2 py-0.5 rounded-lg hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-all cursor-pointer z-10 relative"
-                  title={`Vezi profilul lui ${creatorLabel}`}
+                  title={tr(`Vezi profilul lui ${creatorLabel}`, `View ${creatorLabel}'s profile`)}
                 >
                   {project.profiles?.avatar_url ? (
                     <img src={project.profiles.avatar_url} alt={creatorLabel} className="h-4 w-4 rounded-full object-cover shrink-0 ring-1 ring-zinc-200" />
                   ) : <User className="h-3.5 w-3.5 shrink-0 text-amber-500" />}
                   <span className="truncate max-w-[100px]">{creatorLabel}</span>
-                  <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">Vezi Profil</span>
+                  <span className="text-[9px] font-black text-amber-800 bg-amber-100/80 px-1 py-0.2 rounded shrink-0">{tr("Vezi Profil", "View profile")}</span>
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-extrabold text-zinc-600">
@@ -663,7 +678,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Code2 className="h-3.5 w-3.5 text-[#c8f044]" />
-                  {showCode ? "Ascunde codul" : "Vezi cod"}
+                  {showCode ? tr("Ascunde codul", "Hide code") : tr("Vezi cod", "View code")}
                 </span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 ${
@@ -731,6 +746,7 @@ function ChipListInput({
   placeholder: string;
 }) {
   const [input, setInput] = useState("");
+  const { locale } = useLocale();
 
   function submit() {
     const value = input.trim();
@@ -760,7 +776,7 @@ function ChipListInput({
           onClick={submit}
           className="shrink-0 rounded-xl sm:rounded-2xl bg-zinc-950 px-3.5 text-xs font-black text-white hover:bg-zinc-800 transition"
         >
-          Adaugă
+          {locale === "en" ? "Add" : "Adaugă"}
         </button>
       </div>
 
@@ -800,6 +816,8 @@ function ComponentLinksInput({
   onAdd: (item: Omit<ComponentLink, "id">) => void;
   onRemove: (id: string) => void;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
@@ -810,11 +828,11 @@ function ComponentLinksInput({
     const trimmedUrl = url.trim();
 
     if (!trimmedName) {
-      setError("Numele componentei este obligatoriu.");
+      setError(tr("Numele componentei este obligatoriu.", "Component name is required."));
       return;
     }
     if (!trimmedUrl) {
-      setError("Link-ul de achiziție este obligatoriu.");
+      setError(tr("Link-ul de achiziție este obligatoriu.", "Purchase link is required."));
       return;
     }
 
@@ -822,7 +840,7 @@ function ComponentLinksInput({
       const parsed = new URL(trimmedUrl);
       if (!parsed.protocol.startsWith("http")) throw new Error();
     } catch {
-      setError("Link-ul nu este valid (ex: https://magazin.ro/produs).");
+      setError(tr("Link-ul nu este valid (ex: https://magazin.ro/produs).", "That link doesn't look valid (e.g. https://store.com/product)."));
       return;
     }
 
@@ -840,21 +858,21 @@ function ComponentLinksInput({
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Nume componentă (ex: ESP32 DevKit V1)"
+          placeholder={tr("Nume componentă (ex: ESP32 DevKit V1)", "Component name (e.g. ESP32 DevKit V1)")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <input
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Link de unde poate fi cumpărată"
+          placeholder={tr("Link de unde poate fi cumpărată", "Where to buy it")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <input
           type="text"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="Preț (opțional)"
+          placeholder={tr("Preț (opțional)", "Price (optional)")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <button
@@ -862,7 +880,7 @@ function ComponentLinksInput({
           onClick={submit}
           className="shrink-0 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-black text-white hover:bg-zinc-800 transition"
         >
-          Adaugă
+          {tr("Adaugă", "Add")}
         </button>
       </div>
 
@@ -916,6 +934,8 @@ function NewProjectForm({
   onProjectCreated: () => void;
   userId: string;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -999,7 +1019,7 @@ function NewProjectForm({
     if (tooLarge) {
       setErrors((prev) => ({
         ...prev,
-        images: `Unele imagini depășesc ${MAX_IMAGE_SIZE_MB}MB și au fost omise.`,
+        images: tr(`Unele imagini depășesc ${MAX_IMAGE_SIZE_MB}MB și au fost omise.`, `Some images exceed ${MAX_IMAGE_SIZE_MB} MB and were skipped.`),
       }));
     }
   }
@@ -1012,7 +1032,7 @@ function NewProjectForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-      setErrors(prev => ({ ...prev, diagram: `Diagrama depășește limita de ${MAX_IMAGE_SIZE_MB}MB.` }));
+      setErrors(prev => ({ ...prev, diagram: tr(`Diagrama depășește limita de ${MAX_IMAGE_SIZE_MB}MB.`, `The diagram exceeds the ${MAX_IMAGE_SIZE_MB} MB limit.`) }));
       return;
     }
     setDiagram({
@@ -1046,7 +1066,7 @@ function NewProjectForm({
       setAttachments(prev => [...prev, ...next]);
     }
     if (tooLarge) {
-      setErrors(prev => ({ ...prev, attachments: `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.` }));
+      setErrors(prev => ({ ...prev, attachments: tr(`Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.`, `Some files exceed the ${MAX_FILE_SIZE_MB} MB limit.`) }));
     }
   }
 
@@ -1084,11 +1104,11 @@ function NewProjectForm({
 
   function validate(): boolean {
     const next: FormErrors = {};
-    if (!title.trim()) next.title = "Titlul proiectului este obligatoriu.";
+    if (!title.trim()) next.title = tr("Titlul proiectului este obligatoriu.", "Project title is required.");
     if (!description.trim())
-      next.description = "Descrierea este obligatorie.";
+      next.description = tr("Descrierea este obligatorie.", "Description is required.");
     if (images.length === 0)
-      next.images = "Adaugă cel puțin o imagine a proiectului.";
+      next.images = tr("Adaugă cel puțin o imagine a proiectului.", "Add at least one project image.");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -1109,7 +1129,7 @@ function NewProjectForm({
         return;
       }
 
-      setErrors((prev) => ({ ...prev, submit: "Se încarcă imaginile..." }));
+    setErrors((prev) => ({ ...prev, submit: tr("Se încarcă imaginile...", "Uploading images...") }));
       const uploadedUrls: string[] = [];
       for (const img of images) {
         const optimizedFile = await optimizeProjectImage(img.file);
@@ -1128,10 +1148,10 @@ function NewProjectForm({
           setErrors((prev) => ({
             ...prev,
             submit: isMissingBucket
-              ? `Bucket-ul "${IMAGES_BUCKET}" nu există în Supabase.`
+              ? tr(`Bucket-ul "${IMAGES_BUCKET}" nu există în Supabase.`, `The "${IMAGES_BUCKET}" storage bucket wasn't found.`)
               : isNetworkError
-                ? `Conexiunea s-a întrerupt la încărcarea "${img.name}". Am încercat automat de 3 ori; verifică internetul și apasă din nou Publică.`
-              : `Încărcarea "${img.name}" a eșuat: ${uploadError.message}`,
+                ? tr(`Conexiunea s-a întrerupt la încărcarea "${img.name}". Am încercat automat de 3 ori; verifică internetul și apasă din nou Publică.`, `The connection dropped while uploading "${img.name}". We tried three times; check your connection and try publishing again.`)
+              : tr(`Încărcarea "${img.name}" a eșuat: ${uploadError.message}`, `Couldn't upload "${img.name}": ${uploadError.message}`),
           }));
           setIsSubmitting(false);
           return;
@@ -1197,7 +1217,7 @@ function NewProjectForm({
       const projectSlug =
         generatedSlug || `proiect-${Date.now().toString(36)}`;
 
-      const { error } = await supabase.from("projects").insert({
+      const { data: createdProject, error } = await supabase.from("projects").insert({
         title,
         description,
         slug: projectSlug,
@@ -1215,16 +1235,18 @@ function NewProjectForm({
         diagram_url: diagramUrl,
         custom_tables: cleanedCustomTable,
         attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null
-      });
+      }).select("id").single();
 
       if (error) {
         setErrors((prev) => ({
           ...prev,
-          submit: `Publicarea a eșuat: ${error.message}`,
+          submit: tr(`Publicarea a eșuat: ${error.message}`, `Couldn't publish the project: ${error.message}`),
         }));
         setIsSubmitting(false);
         return;
       }
+
+      if (createdProject?.id) void prefetchContentTranslation("projects", createdProject.id);
 
       draft.clear();
       setSubmitted(true);
@@ -1235,10 +1257,10 @@ function NewProjectForm({
       if (msg.toLowerCase().includes("failed to fetch")) {
         setErrors((prev) => ({
           ...prev,
-          submit: "Eroare de conexiune la rețea. Te rugăm să verifici conexiunea la internet sau să dezactivezi extensiile de tip adblocker și să reîncerci.",
+          submit: tr("Eroare de conexiune la rețea. Te rugăm să verifici conexiunea la internet sau să dezactivezi extensiile de tip adblocker și să reîncerci.", "Network error. Check your internet connection or disable ad-blocking extensions, then try again."),
         }));
       } else {
-        setErrors((prev) => ({ ...prev, submit: `Eroare: ${msg}` }));
+        setErrors((prev) => ({ ...prev, submit: tr(`Eroare: ${msg}`, `Error: ${msg}`) }));
       }
     } finally {
       setIsSubmitting(false);
@@ -1254,9 +1276,9 @@ function NewProjectForm({
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-zinc-900 uppercase tracking-wider mb-0.5">
             <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
-            <span>Formular Publicare</span>
+            <span>{tr("Formular Publicare", "Project submission")}</span>
           </div>
-          <h2 className="text-lg sm:text-2xl font-black text-zinc-950">Adaugă un Proiect Nou</h2>
+          <h2 className="text-lg sm:text-2xl font-black text-zinc-950">{tr("Adaugă un Proiect Nou", "Add a New Project")}</h2>
         </div>
         <button
           type="button"
@@ -1274,14 +1296,14 @@ function NewProjectForm({
         setLinkDocs(value => value.trim() ? value : imported.docs);
       }}/>
       <p role="status" className="mb-6 rounded-xl bg-zinc-50 px-4 py-3 text-xs font-medium leading-relaxed text-zinc-500">
-        {draft.storageError ? "Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici." : draft.restored ? "Am recuperat ciorna ta. Textele se păstrează pe acest dispozitiv; după reîncărcare, fotografiile și fișierele trebuie selectate din nou." : "Textele ciornei se păstrează pe acest dispozitiv, inclusiv după închiderea aplicației. Fotografiile și fișierele trebuie selectate din nou după reîncărcare."}
+        {draft.storageError ? tr("Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici.", "Your browser can't save this draft. Keep this page open until you publish.") : draft.restored ? tr("Am recuperat ciorna ta. Textele se păstrează pe acest dispozitiv; după reîncărcare, fotografiile și fișierele trebuie selectate din nou.", "Your draft is back. Text is saved on this device; after reloading, you'll need to select your photos and files again.") : tr("Textele ciornei se păstrează pe acest dispozitiv, inclusiv după închiderea aplicației. Fotografiile și fișierele trebuie selectate din nou după reîncărcare.", "Draft text is saved on this device, even after you close the app. You'll need to select your photos and files again after reloading.")}
       </p>
       <div className="space-y-6 sm:space-y-8">
         {/* Drag & Drop Galerie */}
         <div>
-          <FieldLabel required icon={ImagePlus}>Imagini Proiect</FieldLabel>
+          <FieldLabel required icon={ImagePlus}>{tr("Imagini Proiect", "Project Images")}</FieldLabel>
           <p className="mb-2.5 text-xs font-medium text-zinc-500">
-            Selectează fotografii cu proiectul tău. Prima imagine va deveni copertă.
+            {tr("Selectează fotografii cu proiectul tău. Prima imagine va deveni copertă.", "Choose photos of your project. The first image will be used as the cover.")}
           </p>
 
           <div
@@ -1308,9 +1330,9 @@ function NewProjectForm({
               <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700" />
             </div>
             <p className="mt-2.5 text-xs font-bold text-zinc-900">
-              Apasă pentru încărcare sau trage fișierele aici
+              {tr("Apasă pentru încărcare sau trage fișierele aici", "Click to upload or drag files here")}
             </p>
-            <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">PNG, JPG, WEBP (Max. 8MB per imagine)</span>
+            <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">PNG, JPG, WEBP ({tr("Max. 8MB per imagine", "Max. 8 MB per image")})</span>
             <input
               ref={fileInputRef}
               type="file"
@@ -1340,7 +1362,7 @@ function NewProjectForm({
                   />
                   {i === 0 && (
                     <span className="absolute left-1.5 top-1.5 rounded-full bg-zinc-950 px-2 py-0.5 text-[8px] font-black text-white">
-                      Copertă
+                      {tr("Copertă", "Cover")}
                     </span>
                   )}
                   <button
@@ -1363,14 +1385,14 @@ function NewProjectForm({
         <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
           <div>
             <FieldLabel required htmlFor="project-title">
-              Titlu Proiect
+              {tr("Titlu Proiect", "Project Title")}
             </FieldLabel>
             <input
               id="project-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="ex: Stație Meteo ESP32"
+              placeholder={tr("ex: Stație Meteo ESP32", "e.g. ESP32 Weather Station")}
               className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
             />
             {errors.title && <p className="mt-1 text-xs text-red-600 font-bold">{errors.title}</p>}
@@ -1378,7 +1400,7 @@ function NewProjectForm({
 
           <div>
             <FieldLabel required htmlFor="project-description">
-              Descriere (max {descriptionMax} caractere)
+              {tr("Descriere (max", "Description (max")} {descriptionMax} {tr("caractere)", "characters)")}
             </FieldLabel>
             <textarea
               id="project-description"
@@ -1386,7 +1408,7 @@ function NewProjectForm({
               maxLength={descriptionMax}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              placeholder="Scurtă prezentare a funcționalităților..."
+              placeholder={tr("Scurtă prezentare a funcționalităților...", "A short overview of what your project does...")}
               className="w-full resize-none rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
             />
             {errors.description && <p className="mt-1 text-xs text-red-600 font-bold">{errors.description}</p>}
@@ -1398,7 +1420,7 @@ function NewProjectForm({
         {/* Categorie & Dificultate */}
         <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
           <div>
-            <FieldLabel icon={Tag}>Categorie</FieldLabel>
+            <FieldLabel icon={Tag}>{tr("Categorie", "Category")}</FieldLabel>
             <div className="flex flex-wrap gap-1.5">
               {FORM_CATEGORIES.map((cat) => (
                 <button
@@ -1412,14 +1434,14 @@ function NewProjectForm({
                   }`}
                 >
                   {category === cat && <Check className="h-3 w-3 text-[#c8f044]" />}
-                  {cat}
+                  {locale === "en" ? ({ "Robotică": "Robotics", "Automatizări": "Automation" } as Record<string, string>)[cat] || cat : cat}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <FieldLabel icon={Gauge}>Dificultate</FieldLabel>
+            <FieldLabel icon={Gauge}>{tr("Dificultate", "Difficulty")}</FieldLabel>
             <div className="flex flex-wrap gap-1.5">
               {DIFFICULTIES.map((level) => (
                 <button
@@ -1433,7 +1455,7 @@ function NewProjectForm({
                   }`}
                 >
                   {difficulty === level && <Check className="h-3 w-3 text-[#c8f044]" />}
-                  {level}
+                  {locale === "en" ? ({ "Începător": "Beginner", "Intermediar": "Intermediate", "Avansat": "Advanced" } as Record<string, string>)[level] || level : level}
                 </button>
               ))}
             </div>
@@ -1442,7 +1464,7 @@ function NewProjectForm({
 
         {/* Diagramă Electronică */}
         <div>
-          <FieldLabel icon={CircuitBoard}>Schemă Electronică / Diagramă</FieldLabel>
+          <FieldLabel icon={CircuitBoard}>{tr("Schemă Electronică / Diagramă", "Circuit Schematic / Diagram")}</FieldLabel>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
             <button
               type="button"
@@ -1450,7 +1472,7 @@ function NewProjectForm({
               className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-100 transition"
             >
               <ImagePlus className="h-4 w-4 text-zinc-500" />
-              Alege Schemă
+              {tr("Alege Schemă", "Choose a Schematic")}
             </button>
             <input ref={diagramInputRef} type="file" accept="image/*" className="hidden" onChange={handleDiagramChange} />
             {diagram && <span className="text-xs font-bold text-zinc-700 truncate max-w-full">✓ {diagram.name}</span>}
@@ -1459,18 +1481,18 @@ function NewProjectForm({
 
         {/* Tabel Specificații Custom */}
         <div>
-          <FieldLabel icon={Table}>Tabel Specificații Pini / Date Tehnice</FieldLabel>
+          <FieldLabel icon={Table}>{tr("Tabel Specificații Pini / Date Tehnice", "Pinout / Technical Specifications Table")}</FieldLabel>
           
           <div className="flex flex-col sm:flex-row gap-2 mb-3 max-w-md">
             <input
               type="text"
               value={newColName}
               onChange={(e) => setNewColName(e.target.value)}
-              placeholder="Nume coloană nouă (ex: Pin)"
+              placeholder={tr("Nume coloană nouă (ex: Pin)", "New column name (e.g. Pin)")}
               className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
             />
             <button type="button" onClick={addColumn} className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-bold text-white shrink-0 hover:bg-zinc-800 transition">
-              + Coloană
+              + {tr("Coloană", "Column")}
             </button>
           </div>
 
@@ -1500,7 +1522,7 @@ function NewProjectForm({
                           type="text"
                           value={row[col] || ""}
                           onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
-                          placeholder="Adaugă valoare..."
+                          placeholder={tr("Adaugă valoare...", "Add a value...")}
                           className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none"
                         />
                       </td>
@@ -1516,13 +1538,13 @@ function NewProjectForm({
             </table>
           </div>
           <button type="button" onClick={addRow} className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline">
-            + Adaugă rând
+            + {tr("Adaugă rând", "Add row")}
           </button>
         </div>
 
         {/* Atașamente */}
         <div>
-          <FieldLabel icon={Paperclip}>Atașamente Arhivă Cod / Gerber (.zip, .rar)</FieldLabel>
+          <FieldLabel icon={Paperclip}>{tr("Atașamente Arhivă Cod / Gerber (.zip, .rar)", "Code / Gerber Archive Attachments (.zip, .rar)")}</FieldLabel>
           <div className="flex flex-col items-start gap-2">
             <button
               type="button"
@@ -1530,7 +1552,7 @@ function NewProjectForm({
               className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-extrabold text-zinc-800 hover:bg-zinc-50 shadow-xs"
             >
               <FileCode className="h-4 w-4 text-zinc-500" />
-              Selectează Arhivă (Max. 150MB)
+              {tr("Selectează Arhivă (Max. 150MB)", "Choose archive (max. 150 MB)")}
             </button>
             <input ref={attachmentInputRef} type="file" multiple className="hidden" onChange={handleAttachmentsChange} />
 
@@ -1550,22 +1572,22 @@ function NewProjectForm({
         {/* Componente & Tehnologii */}
         <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
           <div>
-            <FieldLabel icon={Cpu}>Componente Hardware</FieldLabel>
+            <FieldLabel icon={Cpu}>{tr("Componente Hardware", "Hardware Components")}</FieldLabel>
             <ChipListInput
               values={electronicComponents}
               onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
               onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
-              placeholder="ex: ESP32, Senzor BME280..."
+              placeholder={tr("ex: ESP32, Senzor BME280...", "e.g. ESP32, BME280 sensor...")}
             />
           </div>
 
           <div>
-            <FieldLabel icon={Wrench}>Ustensile / Materiale</FieldLabel>
+            <FieldLabel icon={Wrench}>{tr("Ustensile / Materiale", "Tools / Materials")}</FieldLabel>
             <ChipListInput
               values={materials}
               onAdd={(v) => setMaterials((prev) => [...prev, v])}
               onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
-              placeholder="ex: Breadboard..."
+              placeholder={tr("ex: Breadboard...", "e.g. breadboard...")}
             />
           </div>
         </div>
@@ -1573,12 +1595,10 @@ function NewProjectForm({
         {/* Componente cu link de achiziție + preț */}
         <div>
           <FieldLabel icon={ShoppingCart}>
-            Unde pot fi cumpărate componentele (opțional)
+            {tr("Unde pot fi cumpărate componentele (opțional)", "Where to buy the components (optional)")}
           </FieldLabel>
           <p className="mb-2.5 text-xs font-medium text-zinc-500">
-            Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine
-            (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea
-            da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.
+            {tr("Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.", "List the components you used and add a link where anyone can buy them (a store, AliExpress, and so on), plus an optional estimated price. Visitors can click a component to go straight to the seller.")}
           </p>
           <ComponentLinksInput
             values={componentLinks}
@@ -1597,18 +1617,18 @@ function NewProjectForm({
         {/* Timp & Linkuri */}
         <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
           <div>
-            <FieldLabel icon={Clock}>Timp estimat de execuție</FieldLabel>
+            <FieldLabel icon={Clock}>{tr("Timp estimat de execuție", "Estimated build time")}</FieldLabel>
             <input
               type="text"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
-              placeholder="ex: 2 ore, un weekend"
+              placeholder={tr("ex: 2 ore, un weekend", "e.g. 2 hours, a weekend")}
               className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none"
             />
           </div>
 
           <div>
-            <FieldLabel icon={ExternalLink}>Link-uri Proiect</FieldLabel>
+            <FieldLabel icon={ExternalLink}>{tr("Link-uri Proiect", "Project Links")}</FieldLabel>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="url"
@@ -1628,14 +1648,14 @@ function NewProjectForm({
                 type="url"
                 value={linkWebsite}
                 onChange={(e) => setLinkWebsite(e.target.value)}
-                placeholder="Website Proiect (opțional)"
+                placeholder={tr("Website Proiect (opțional)", "Project website (optional)")}
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
               />
               <input
                 type="url"
                 value={linkDocs}
                 onChange={(e) => setLinkDocs(e.target.value)}
-                placeholder="Documentație (opțional)"
+                placeholder={tr("Documentație (opțional)", "Documentation (optional)")}
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
               />
             </div>
@@ -1645,14 +1665,14 @@ function NewProjectForm({
         {/* Cod Sursă Quick-Paste */}
         <div>
           <FieldLabel icon={Code2} htmlFor="project-code">
-            Secvență Cod Sursă (Opțional)
+            {tr("Secvență Cod Sursă (Opțional)", "Source Code (Optional)")}
           </FieldLabel>
           <textarea
             id="project-code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             rows={4}
-            placeholder="// Lipește secvența principală de cod..."
+            placeholder={tr("// Lipește secvența principală de cod...", "// Paste the main code snippet here...")}
             className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-zinc-950 p-3 sm:p-4 font-mono text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-zinc-700"
           />
         </div>
@@ -1668,7 +1688,7 @@ function NewProjectForm({
         {submitted && !errors.submit && (
           <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600">
             <Check className="h-4 w-4" />
-            Proiectul a fost salvat cu succes!
+            {tr("Proiectul a fost salvat cu succes!", "Project saved successfully!")}
           </span>
         )}
         <button
@@ -1677,14 +1697,14 @@ function NewProjectForm({
           disabled={isSubmitting}
           className="w-full rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-black text-zinc-700 hover:bg-zinc-50 transition sm:w-auto"
         >
-          Anulează
+          {tr("Anulează", "Cancel")}
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
           className="w-full rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-6 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13] sm:w-auto"
         >
-          {isSubmitting ? "Se procesează..." : "Publică Proiectul"}
+          {isSubmitting ? tr("Se procesează...", "Publishing...") : tr("Publică Proiectul", "Publish Project")}
         </button>
       </div>
     </form>

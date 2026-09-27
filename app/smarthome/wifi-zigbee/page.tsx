@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -50,6 +51,8 @@ const staggerList: Variants = {
 };
 
 export default function WifiZigbeeLesson() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div
       className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
@@ -70,7 +73,7 @@ export default function WifiZigbeeLesson() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la toate ghidurile</span>
+            <span>{tr('Înapoi la toate ghidurile', 'Back to all guides')}</span>
           </Link>
         </motion.div>
 
@@ -84,19 +87,19 @@ export default function WifiZigbeeLesson() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-950 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
               <Wifi size={12} className="text-[#facc15]" />
-              Lecția 02 • Concepte De Bază
+              {tr('Lecția 02 • Concepte de bază', 'Lesson 02 • The basics')}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 6 minute de citit
+              <Clock size={13} /> {tr("6 minute de citit", "6 min read")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
-            Wi-Fi, Zigbee sau Matter: Cum alegi?
+            {tr("Wi-Fi, Zigbee sau Matter: Cum alegi?", "Wi-Fi, Zigbee, or Matter: which should you choose?")}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
-            Află cum comunică dispozitivele între ele și de ce cumpărarea exclusivă a senzorilor Wi-Fi îți poate bloca routerul din casă.
+            {tr('Află cum comunică dispozitivele între ele și de ce folosirea exclusivă a senzorilor Wi-Fi poate aglomera routerul de acasă.', 'Learn how smart devices communicate—and why relying only on Wi-Fi sensors can overload your home router.')}
           </p>
         </motion.header>
 
@@ -114,10 +117,10 @@ export default function WifiZigbeeLesson() {
             </div>
             <div className="space-y-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                Limbajul Dispozitivelor pe Scurt
+                {tr("Limbajul Dispozitivelor pe Scurt", "How smart devices talk")}
               </span>
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
-                "Wi-Fi este ca un TIR de mare tonaj: transportă streaming 4K și fișiere mari. Zigbee este ca o flotă de scutere electrice: transportă mesaje minuscule (ex: 'ușa s-a deschis') instant, fără să aglomereze șoseaua."
+                {tr("\"Wi-Fi este ca un TIR de mare tonaj: transportă streaming 4K și fișiere mari. Zigbee este ca o flotă de scutere electrice: transportă mesaje minuscule (ex: 'ușa s-a deschis') instant, fără să aglomereze șoseaua.\"", "Wi-Fi is like a heavy truck carrying 4K video and large files. Zigbee is like a fleet of electric scooters, quickly carrying small messages such as a door opening without clogging the road.")}
               </p>
             </div>
           </div>
@@ -135,28 +138,28 @@ export default function WifiZigbeeLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Router className="text-zinc-400 stroke-[2.5]" size={22} />
-              1. Dispozitivele Wi-Fi (Ușor de început, dar greu de extins)
+              {tr('1. Dispozitive Wi-Fi (ușor de început, greu de extins)', '1. Wi-Fi devices (easy to start, harder to scale)')}
             </h2>
             <p className="font-medium text-zinc-600">
-              Dispozitivele Wi-Fi se conectează direct la routerul tău de acasă. Sunt excelente pentru primii pași deoarece nu necesită niciun adaptor suplimentar (Hub/Gateway).
+              {tr('Dispozitivele Wi-Fi se conectează direct la routerul de acasă. Sunt ușor de configurat și nu necesită un hub sau gateway separat.', 'Wi-Fi devices connect directly to your home router. They are easy to set up and do not need a separate hub or gateway.')}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
                 <span className="text-xs font-black uppercase text-emerald-900 flex items-center gap-1">
-                  <CheckCircle2 size={14} /> Avantaje Wi-Fi
+                  <CheckCircle2 size={14} /> {tr("Avantaje Wi-Fi", "Wi-Fi advantages")}
                 </span>
                 <p className="text-xs font-semibold text-zinc-700">
-                  Preț mic, configurare rapidă din telefon, nu ai nevoie de echipamente în plus.
+                  {tr('Cost redus, configurare rapidă de pe telefon și fără echipamente suplimentare.', 'Low cost, quick phone setup, and no extra hardware.')}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-1">
                 <span className="text-xs font-black uppercase text-rose-900 flex items-center gap-1">
-                  <AlertTriangle size={14} /> Dezavantaje Wi-Fi
+                  <AlertTriangle size={14} /> {tr("Dezavantaje Wi-Fi", "Wi-Fi trade-offs")}
                 </span>
                 <p className="text-xs font-semibold text-zinc-700">
-                  Când depășești 20-30 de dispozitive, routerul începe să blocheze conexiunea la Netflix sau laptop. Consumă multă energie (nu există senzori pe baterii durabili pe Wi-Fi).
+                  {tr("Când depășești 20-30 de dispozitive, routerul începe să blocheze conexiunea la Netflix sau laptop. Consumă multă energie (nu există senzori pe baterii durabili pe Wi-Fi).", "With more than 20 to 30 devices, your router may become congested and affect streaming or laptop connections. Wi-Fi also uses more power, so battery-powered sensors need more frequent replacements.")}
                 </p>
               </div>
             </div>
@@ -166,28 +169,28 @@ export default function WifiZigbeeLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Radio className="text-zinc-400 stroke-[2.5]" size={22} />
-              2. Zigbee (Standardul de aur pentru senzori și stabilitate)
+              {tr("2. Zigbee (Standardul de aur pentru senzori și stabilitate)", "2. Zigbee (a strong choice for sensors and reliability)")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Zigbee folosește o rețea de tip <strong>Mesh (Pânză de păianjen)</strong>. Fiecare dispozitiv conectat la priză (becuri, prize inteligente) funcționează ca un repetor de semnal, dând informația mai departe până la Hub-ul central.
+              <>{tr('Zigbee folosește o rețea de tip ', 'Zigbee uses a ')}<strong>{tr('Mesh (plasă)', 'mesh network')}</strong>{tr('. Dispozitivele alimentate de la priză, precum becurile și prizele inteligente, pot retransmite semnalul către hub-ul central.', '. Mains-powered devices such as bulbs and smart plugs can relay signals back to the central hub.')}</>
             </p>
 
             <div className="p-5 rounded-3xl bg-zinc-950 text-white space-y-3 shadow-md border border-zinc-800">
               <span className="text-xs font-black uppercase tracking-wider text-[#facc15] flex items-center gap-2">
-                <Share2 size={16} /> De ce este Zigbee superior pentru o casă întreagă?
+                <Share2 size={16} /> {tr("De ce este Zigbee superior pentru o casă întreagă?", "Why choose Zigbee for a whole home?")}
               </span>
               <ul className="space-y-2 text-xs font-semibold text-zinc-300">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0" />
-                  <strong>Consum infim de energie:</strong> Bateriile senzorilor de mișcare sau geam pot ține până la 2-3 ani.
+                  <><strong>{tr('Consum foarte redus:', 'Very low power use:')}</strong> {tr('bateriile senzorilor de mișcare sau de geam pot ține până la 2–3 ani.', 'motion and window sensor batteries can last up to two or three years.')}</>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0" />
-                  <strong>Rețea mai puternică cu fiecare gadget adăugat:</strong> Dacă un senzor e prea departe de Hub, trimite semnalul prin cel mai apropiat bec.
+                  <><strong>{tr('Rețeaua se întărește pe măsură ce adaugi dispozitive:', 'The network gets stronger as you add devices:')}</strong> {tr('dacă un senzor este prea departe de hub, semnalul poate fi retransmis prin cel mai apropiat bec.', 'if a sensor is too far from the hub, its signal can be relayed through the nearest bulb.')}</>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0" />
-                  <strong>Nu încarcă Wi-Fi-ul:</strong> Routerul tău rămâne liber pentru telefoane, TV și muncă.
+                  <><strong>{tr('Nu aglomerează Wi-Fi-ul:', 'Keeps Wi-Fi free:')}</strong> {tr('routerul rămâne disponibil pentru telefoane, televizor și lucru.', 'your router stays available for phones, TVs, and work.')}</>
                 </li>
               </ul>
             </div>
@@ -197,45 +200,45 @@ export default function WifiZigbeeLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Layers className="text-zinc-400 stroke-[2.5]" size={22} />
-              3. Matter & Thread (Viitorul universului Smart Home)
+              {tr("3. Matter & Thread (Viitorul universului Smart Home)", "3. Matter & Thread (the future of smart homes)")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Până acum, brandurile vorbeau "limbi diferite" (un bec Apple nu funcționa nativ cu o priză Google sau Tuya). <strong>Matter</strong> este noul limbaj universal creat împreună de Apple, Google, Amazon și Samsung pentru ca toate echipamentele să funcționeze direct între ele.
+              <>{tr('Până acum, brandurile vorbeau „limbi diferite” (un bec Apple nu funcționa direct cu o priză Google sau Tuya). ', 'Until recently, brands spoke different “languages”: an Apple bulb might not work directly with a Google or Tuya plug. ')}<strong>Matter</strong>{tr(' este un standard comun dezvoltat de Apple, Google, Amazon și Samsung, astfel încât dispozitivele să poată funcționa împreună.', ' is a shared standard developed by Apple, Google, Amazon, and Samsung so devices can work together across ecosystems.')}</>
             </p>
           </div>
 
           {/* COMPARAȚIE TABELĂ STRUCTURATĂ */}
           <div className="space-y-4">
-            <h3 className="text-lg font-black text-zinc-950">Ghid Rapid de Decizie</h3>
+            <h3 className="text-lg font-black text-zinc-950">{tr("Ghid Rapid de Decizie", "Quick decision guide")}</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-medium border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-400 font-extrabold uppercase">
-                    <th className="py-3 px-2">Protocol</th>
-                    <th className="py-3 px-2">Nivel Energie</th>
-                    <th className="py-3 px-2">Necesită Hub?</th>
-                    <th className="py-3 px-2">Ideal Pentru</th>
+                    <th className="py-3 px-2">{tr("Protocol", "Protocol")}</th>
+                    <th className="py-3 px-2">{tr("Nivel Energie", "Power use")}</th>
+                    <th className="py-3 px-2">{tr('Necesită hub?', 'Hub required?')}</th>
+                    <th className="py-3 px-2">{tr("Ideal Pentru", "Best for")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-zinc-700">
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Wi-Fi</td>
-                    <td className="py-3 px-2 text-rose-600 font-bold">Mare</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">NU</td>
-                    <td className="py-3 px-2">Camere video, prize unice, TV</td>
+                    <td className="py-3 px-2 text-rose-600 font-bold">{tr('Mare', 'High')}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr('NU', 'No')}</td>
+                    <td className="py-3 px-2">{tr("Camere video, prize unice, TV", "Cameras, a single smart plug, and TVs")}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Zigbee</td>
-                    <td className="py-3 px-2 text-emerald-600 font-bold">Mici (Baterii)</td>
-                    <td className="py-3 px-2 font-bold text-amber-600">DA (Hub Zigbee)</td>
-                    <td className="py-3 px-2">Senzori, întrerupătoare, becuri multe</td>
+                    <td className="py-3 px-2 text-emerald-600 font-bold">{tr("Mici (Baterii)", "Low (battery-powered)")}</td>
+                    <td className="py-3 px-2 font-bold text-amber-600">{tr("DA (Hub Zigbee)", "Yes (Zigbee hub)")}</td>
+                    <td className="py-3 px-2">{tr("Senzori, întrerupătoare, becuri multe", "Sensors, switches, and multiple bulbs")}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Matter / Thread</td>
-                    <td className="py-3 px-2 text-emerald-600 font-bold">Foarte Mic</td>
-                    <td className="py-3 px-2 font-bold text-amber-600">DA (Border Router)</td>
-                    <td className="py-3 px-2">Echipamente de generație nouă cross-platform</td>
+                    <td className="py-3 px-2 text-emerald-600 font-bold">{tr("Foarte Mic", "Very low")}</td>
+                    <td className="py-3 px-2 font-bold text-amber-600">{tr("DA (Border Router)", "Yes (border router)")}</td>
+                    <td className="py-3 px-2">{tr("Echipamente de generație nouă cross-platform", "New cross-platform devices")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -246,10 +249,10 @@ export default function WifiZigbeeLesson() {
           <div className="p-6 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-950 space-y-3">
             <h3 className="text-base font-black flex items-center gap-2">
               <Zap className="text-amber-600 shrink-0" size={18} />
-              Recomandarea Reznex pentru Început:
+              {tr("Recomandarea Reznex pentru Început:", "Reznex recommendation for getting started:")}
             </h3>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed">
-              Dacă vrei doar o priză sau un bec, cumpără varianta <strong>Wi-Fi</strong>. Dacă vrei o casă întreagă cu senzori pe ușă, mișcare și întrerupătoare fără întârzieri, investește de la început într-un <strong>Hub Zigbee</strong> sau un sistem compatibil <strong>Matter</strong>.
+              <>{tr('Dacă vrei doar o priză sau un bec, alege varianta ', 'If you only need one smart plug or bulb, choose ')}<strong>Wi-Fi</strong>{tr('. Dacă amenajezi o casă întreagă cu senzori pentru uși și mișcare și întrerupătoare rapide, începe cu un ', '. If you are building a whole-home setup with door and motion sensors and responsive switches, start with a ')}<strong>Hub Zigbee</strong>{tr(' sau un sistem compatibil ', ' or a ')}<strong>Matter</strong>.</>
             </p>
           </div>
 
@@ -268,19 +271,19 @@ export default function WifiZigbeeLesson() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
           >
             <ArrowLeft size={14} />
-            <span>Lecția anterioară</span>
+            <span>{tr('Lecția anterioară', 'Previous lesson')}</span>
           </Link>
 
           <div className="text-center sm:text-right">
-            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Lecția Următoare</span>
-            <h4 className="text-sm font-extrabold text-zinc-950">Becuri, Benzi LED și Întrerupătoare Smart</h4>
+            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">{tr('Lecția următoare', 'Next lesson')}</span>
+            <h4 className="text-sm font-extrabold text-zinc-950">{tr("Becuri, Benzi LED și Întrerupătoare Smart", "Smart Bulbs, LED Strips & Switches")}</h4>
           </div>
 
           <Link
             href="/smarthome/iluminat-inteligent"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-zinc-950 text-white font-black text-xs hover:bg-zinc-800 transition-all shadow-md group"
           >
-            <span>Treci la Lecția 03</span>
+            <span>{tr('Treci la Lecția 03', 'Go to Lesson 03')}</span>
             <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform text-[#facc15]" />
           </Link>
         </motion.div>

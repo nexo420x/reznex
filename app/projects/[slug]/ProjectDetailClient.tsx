@@ -11,6 +11,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { useLocale } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 import Navbar from "@/src/components/Navbar";
 import {
   ArrowLeft,
@@ -53,11 +55,13 @@ function ImageWithFallback({
   alt,
   className,
   onClick,
+  missingLabel,
 }: {
   src?: string | null;
   alt: string;
   className?: string;
   onClick?: () => void;
+  missingLabel: string;
 }) {
   const [broken, setBroken] = useState(false);
 
@@ -65,7 +69,7 @@ function ImageWithFallback({
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gray-50 text-gray-300">
         <ImageOff className="h-8 w-8" />
-        <span className="text-sm font-medium">Fără imagine</span>
+        <span className="text-sm font-medium">{missingLabel}</span>
       </div>
     );
   }
@@ -98,6 +102,8 @@ function ChipRow({ items }: { items: string[] }) {
 }
 
 export default function ProjectDetailClient({ projectId }: { projectId: string }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [project, setProject] = useState<any>(null);
   const [authorProfile, setAuthorProfile] = useState<any>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -105,6 +111,10 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
   const [showCopied, setShowCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const projectTranslations = useContentTranslations("projects", project?.id ? [project.id] : [], locale);
+  const translatedProject = locale === "en" && project
+    ? { ...project, ...Object.fromEntries(Object.entries(projectTranslations[String(project.id)] || {}).filter(([key]) => ["title", "description", "category", "difficulty", "duration"].includes(key))) }
+    : project;
 
   useEffect(() => {
     window.dispatchEvent(
@@ -247,12 +257,13 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                   >
                     <ImageWithFallback
                       src={allImages[activeImage]}
-                      alt={project.title}
+                      alt={translatedProject.title}
                       className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
+                      missingLabel={tr("Fără imagine", "No image")}
                     />
                   </button>
 
-                  {project.difficulty && (
+                  {translatedProject.difficulty && (
                     <span
                       className={`absolute right-4 top-4 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm ${
                         DIFFICULTY_STYLES[project.difficulty] ||
@@ -260,7 +271,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                       }`}
                     >
                       <Gauge className="h-3 w-3" />
-                      {project.difficulty}
+                      {translatedProject.difficulty}
                     </span>
                   )}
                 </div>
@@ -281,6 +292,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                         <ImageWithFallback
                           src={img}
                           alt={`Miniatură ${i + 1}`}
+                          missingLabel={tr("Fără imagine", "No image")}
                           className="h-full w-full object-cover"
                         />
                       </button>
@@ -292,14 +304,14 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-3">
                   <div className="flex-1">
-                    {hasContent(project.category) && (
+                    {hasContent(translatedProject.category) && (
                       <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600">
                         <Tag className="h-3 w-3" />
-                        {project.category}
+                        {translatedProject.category}
                       </span>
                     )}
                     <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                      {project.title}
+                      {translatedProject.title}
                     </h1>
                   </div>
 
@@ -309,7 +321,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm self-start"
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      Editează Proiectul
+                      {tr("Editează Proiectul", "Edit project")}
                     </Link>
                   )}
                 </div>
@@ -344,19 +356,19 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                   {hasContent(project.duration) && (
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="h-4 w-4" />
-                      {project.duration}
+                      {translatedProject.duration}
                     </span>
                   )}
                 </div>
               </div>
 
-              {hasContent(project.description) && (
+              {hasContent(translatedProject.description) && (
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 text-base font-semibold text-gray-900">
-                    Descriere
+                    {tr("Descriere", "Description")}
                   </h2>
                   <p className="whitespace-pre-line text-[15px] leading-relaxed text-gray-600">
-                    {project.description}
+                    {translatedProject.description}
                   </p>
                 </section>
               )}
@@ -365,7 +377,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Wrench className="h-4 w-4 text-gray-400" />
-                    Materiale &amp; ustensile
+                    {tr("Materiale & ustensile", "Materials & tools")}
                   </h2>
                   <ChipRow items={materials} />
                 </section>
@@ -375,7 +387,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Cpu className="h-4 w-4 text-gray-400" />
-                    Componente electronice
+                    {tr("Componente electronice", "Electronic components")}
                   </h2>
                   <ChipRow items={electronicComponents} />
                 </section>
@@ -385,7 +397,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Wrench className="h-4 w-4 text-gray-400" />
-                    Unelte
+                    {tr("Unelte", "Tools")}
                   </h2>
                   <ChipRow items={tools} />
                 </section>
@@ -395,7 +407,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Languages className="h-4 w-4 text-gray-400" />
-                    Limbaje
+                    {tr("Limbaje", "Languages")}
                   </h2>
                   <ChipRow items={languages} />
                 </section>
@@ -405,7 +417,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Library className="h-4 w-4 text-gray-400" />
-                    Biblioteci
+                    {tr("Biblioteci", "Libraries")}
                   </h2>
                   <ChipRow items={libraries} />
                 </section>
@@ -415,12 +427,12 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Code2 className="h-4 w-4 text-gray-400" />
-                    Cod sursă
+                    {tr("Cod sursă", "Source code")}
                   </h2>
                   <div className="overflow-hidden rounded-xl border border-gray-200">
                     <div className="flex items-center justify-between bg-gray-900 px-4 py-2.5">
                       <span className="text-xs font-medium text-gray-400">
-                        cod sursă
+                        {tr("cod sursă", "Source code")}
                       </span>
                       <button
                         onClick={handleCopyCode}
@@ -429,7 +441,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                         {showCopied ? (
                           <>
                             <Check className="h-3.5 w-3.5" />
-                            Copiat
+                            {tr("Copiat", "Copied")}
                           </>
                         ) : (
                           <>
@@ -452,13 +464,13 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <Network className="h-4 w-4 text-blue-500" />
-                    Schemă de Conectare / Diagramă
+                    {tr("Schemă de Conectare / Diagramă", "Wiring diagram")}
                   </h2>
                   <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-4 flex justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={project.diagram_url}
-                      alt="Schemă conectare electronică"
+                      alt={tr("Schemă conectare electronică", "Electronic wiring diagram")}
                       className="max-h-[500px] rounded-xl object-contain shadow-sm transition hover:scale-[1.01]"
                     />
                   </div>
@@ -473,7 +485,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8 space-y-4">
                   <h2 className="mb-1 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <TableProperties className="h-4 w-4 text-emerald-500" />
-                    Tabel Specificații și Conexiuni
+                    {tr("Tabel Specificații și Conexiuni", "Specifications & connections")}
                   </h2>
                   
                   <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm bg-white">
@@ -520,15 +532,15 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <section className="border-t border-gray-100 pt-8">
                   <h2 className="mb-4 flex items-center gap-1.5 text-base font-semibold text-gray-900">
                     <FileArchive className="h-4 w-4 text-amber-500" />
-                    Dependințe și Fișiere Descărcabile
+                    {tr("Dependințe și Fișiere Descărcabile", "Dependencies & downloadable files")}
                   </h2>
                   <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
                     <table className="w-full text-left text-sm text-gray-500">
                       <thead className="bg-gray-50 text-xs uppercase text-gray-700 border-b border-gray-200">
                         <tr>
-                          <th className="px-6 py-3 font-semibold">Nume Fișier</th>
-                          <th className="px-6 py-3 font-semibold">Dimensiune</th>
-                          <th className="px-6 py-3 text-right font-semibold">Acțiune</th>
+                          <th className="px-6 py-3 font-semibold">{tr("Nume Fișier", "File name")}</th>
+                          <th className="px-6 py-3 font-semibold">{tr("Dimensiune", "Size")}</th>
+                          <th className="px-6 py-3 text-right font-semibold">{tr("Acțiune", "Action")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
@@ -552,7 +564,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-gray-800"
                               >
                                 <Download className="h-3.5 w-3.5" />
-                                Descărcare
+                                {tr("Descărcare", "Download")}
                               </a>
                             </td>
                           </tr>
@@ -575,7 +587,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={allImages[activeImage]}
-            alt="Imagine mărită"
+            alt={tr("Imagine mărită", "Enlarged image")}
             className="max-h-full max-w-full rounded-lg object-contain animate-fadeIn"
           />
         </div>

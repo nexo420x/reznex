@@ -46,7 +46,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { computeUserBadges } from "@/src/lib/badges";
 import { BadgeCard } from "@/src/components/BadgeCard";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -139,6 +139,8 @@ function getPasswordStrength(pass: string, t: (key: string, fallback: string) =>
 
 export default function AccountPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [loading, setLoading] = useState(true);
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
@@ -902,18 +904,18 @@ export default function AccountPage() {
                         className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 px-4 text-xs font-bold text-zinc-900 outline-none transition-all focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/30 shadow-xs"
                       >
                         <option value="Maker">Maker</option>
-                        <option value="Radioamator">Radioamator</option>
-                        <option value="Inginer Hardware">Inginer Hardware</option>
-                        <option value="Developer Embedded">Developer Embedded</option>
-                        <option value="Cyber Security Student">Cyber Security Student</option>
-                        <option value="Pasionat IoT">Pasionat IoT</option>
+                        <option value="Radioamator">{tr("Radioamator", "Amateur Radio Operator")}</option>
+                        <option value="Inginer Hardware">{tr("Inginer Hardware", "Hardware Engineer")}</option>
+                        <option value="Developer Embedded">{tr("Developer Embedded", "Embedded Developer")}</option>
+                        <option value="Cyber Security Student">{tr("Cyber Security Student", "Cybersecurity Student")}</option>
+                        <option value="Pasionat IoT">{tr("Pasionat IoT", "IoT Enthusiast")}</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Biografie / Despre Tine
+                      {tr("Biografie / Despre Tine", "Bio / About You")}
                     </label>
                     <div className="relative">
                       <textarea
@@ -1001,7 +1003,7 @@ export default function AccountPage() {
                     >
                       {updatingProfile ? (
                         <>
-                          <span>Se salvează...</span>
+                          <span>{tr("Se salvează...", "Saving...")}</span>
                           <Loader2 className="h-4 w-4 animate-spin text-black" />
                         </>
                       ) : (
@@ -1103,7 +1105,7 @@ export default function AccountPage() {
                             />
                           </div>
                           <p className="text-[10px] font-extrabold text-zinc-500 flex justify-between">
-                            <span>Complexitate:</span>
+                            <span>{tr("Complexitate:", "Strength:")}</span>
                             <span className="text-zinc-900">{passStrength.label}</span>
                           </p>
                         </div>
@@ -1160,7 +1162,7 @@ export default function AccountPage() {
                     >
                       {updatingPassword ? (
                         <>
-                          <span>Se schimbă...</span>
+                          <span>{tr("Se schimbă...", "Updating...")}</span>
                           <Loader2 className="h-4 w-4 animate-spin text-black" />
                         </>
                       ) : (

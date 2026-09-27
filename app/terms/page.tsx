@@ -13,7 +13,7 @@ import React from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { 
   Shield, 
   Scale, 
@@ -63,7 +63,10 @@ function StrategicAntennaShieldIcon({ className = "h-4 w-4" }: { className?: str
 
 export default function TermsPage() {
   const t = useTranslations();
-  const dataActualizare = t("terms.updatedValue", "14 septembrie 2026");
+  const { locale } = useLocale();
+  const en = locale === "en";
+  const tr = (ro: string, english: string) => en ? english : ro;
+  const dataActualizare = en ? "September 14, 2026" : t("terms.updatedValue", "14 septembrie 2026");
 
   return (
     <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
@@ -78,15 +81,15 @@ export default function TermsPage() {
             </div>
             
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              {t("terms.title", "Termeni și Condiții Contractuale")}
+              {tr(t("terms.title", "Termeni și Condiții Contractuale"), "Terms and Conditions")}
             </h1>
             
             <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-              {t("terms.subtitle", "Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare, descărcarea portofoliului PDF sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic.")}
+              {tr(t("terms.subtitle", "Vă rugăm să citiți cu atenție acest document. Navigarea pe site, utilizarea sistemelor AI, crearea unui cont, accesarea hărților de repetoare, descărcarea portofoliului PDF sau aplicarea ghidurilor tehnice și radio reprezintă o acceptare deplină și necondiționată a prezentului acord juridic."), "Please read this document carefully. Browsing the site, using its AI features, creating an account, viewing repeater maps, downloading a PDF portfolio, or following technical and radio guides means you accept these terms in full.")}
             </p>
 
             <p className="mt-2 text-xs text-gray-400">
-              {t("terms.updated", "Ultima actualizare")}: {dataActualizare}
+              {tr(t("terms.updated", "Ultima actualizare"), "Last updated")}: {dataActualizare}
             </p>
           </div>
         </section>
@@ -98,10 +101,10 @@ export default function TermsPage() {
           <div className="p-5 rounded-xl border border-red-100 bg-red-50/30 text-red-950 text-xs leading-relaxed space-y-2">
             <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
-              <span>{t("terms.warning", "Avertisment privind caracterul obligatoriu:")}</span>
+              <span>{tr(t("terms.warning", "Avertisment privind caracterul obligatoriu:"), "Important: these terms are binding")}</span>
             </p>
             <p>
-              {t("terms.warningText", "Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale.")}
+              {tr(t("terms.warningText", "Prezentul document reprezintă un contract de adeziune încheiat între dumneavoastră (în calitate de Utilizator, Membru sau Vizitator) și deținătorul platformei Reznex. Orice act de navigare pe paginile site-ului, interacțiune cu modelele AI, utilizare a uneltelor radio, transmitere de date prin formulare, descărcare de fișiere sau înregistrare a unui cont constituie o acceptare necondiționată a clauzelor stipulate mai jos. Dacă nu sunteți de acord cu prezentele reguli, aveți obligația legală de a părăsi imediat site-ul și de a opri utilizarea resurselor sale."), "This document is an agreement between you (as a user, member, or visitor) and the owner of Reznex. Browsing the site, interacting with AI models, using radio tools, submitting forms, downloading files, or creating an account means you accept the terms below. If you do not agree, you must leave the site and stop using its resources.")}
             </p>
           </div>
 
@@ -109,16 +112,16 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Shield className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>{t("terms.section1", "1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale")}</span>
+              <span>{tr(t("terms.section1", "1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale"), "1. Operator status and non-commercial activity")}</span>
             </h2>
             <p>
-              Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>contact@reznex.ro</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.
+              {en ? <>Reznex is an independent, non-profit digital project developed, funded, and operated solely by an <strong>individual</strong> resident in Romania, European Union (Petru Hârjabă, contact: <code>contact@reznex.ro</code>). It exists for personal hobby, teaching, education, and technical research.</> : <>Platforma digitală Reznex (accesibilă la adresa URL curentă) este un proiect independent, non-profit, dezvoltat, finanțat și administrat exclusiv de către o <strong>Persoană Fizică</strong> rezidentă în România, Uniunea Europeană (Petru Hârjabă, contact: <code>contact@reznex.ro</code>), în scopuri strict hobbyiste, didactice, educaționale și de cercetare tehnică personală.</>}
             </p>
             <p>
-              <strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere obligatorii și nu se rulează campanii publicitare plătite de terți.
+              {en ? <><strong>Non-commercial status:</strong> Reznex is not a company, commercial association, or foundation, and does not conduct economic activity for direct or indirect profit. The site sells no products or paid services, charges no mandatory membership fees, and runs no third-party paid advertising.</> : <><strong>Clauza de non-comercialitate:</strong> Reznex nu reprezintă o societate comercială (S.R.L., S.A.), nu este o asociație patrimonială sau o fundație și nu desfășoară activități economice aducătoare de profit direct sau indirect. Pe site nu se vând produse, nu se prestează servicii contra cost, nu se percep taxe de înscriere obligatorii și nu se rulează campanii publicitare plătite de terți.</>}
             </p>
             <p>
-              În consecință, utilizatorul recunoaște și acceptă că nu deține calitatea juridică de consumator comercial în raport cu această platformă. Legislația națională privind protecția consumatorilor (O.U.G. nr. 34/2014, Legea nr. 296/2004 privind Codul consumului, competențele ANPC sau ale platformelor de Soluționare Online a Litigiilor - SOL) nu are aplicabilitate juridică asupra interacțiunilor de pe acest site.
+              {tr("În consecință, utilizatorul recunoaște și acceptă că nu deține calitatea juridică de consumator comercial în raport cu această platformă. Legislația națională privind protecția consumatorilor (O.U.G. nr. 34/2014, Legea nr. 296/2004 privind Codul consumului, competențele ANPC sau ale platformelor de Soluționare Online a Litigiilor - SOL) nu are aplicabilitate juridică asupra interacțiunilor de pe acest site.", "Accordingly, users acknowledge that this platform is not a commercial consumer relationship. Romanian consumer-protection rules (including Emergency Ordinance No. 34/2014, Law No. 296/2004, ANPC jurisdiction, and online dispute-resolution procedures) do not apply to interactions on this site.")}
             </p>
           </section>
 
@@ -126,33 +129,33 @@ export default function TermsPage() {
 <section className="space-y-3">
   <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
     <Bot className="h-4 w-4 text-emerald-600 shrink-0" />
-    <span>2. Prelucrarea și Stocarea Datelor în Cadrul Serviciilor AI („RezAI”) &amp; Conformitatea EU AI Act</span>
+    <span>{tr("2. Prelucrarea și Stocarea Datelor în Cadrul Serviciilor AI („RezAI”) &amp; Conformitatea EU AI Act", "2. AI services (RezAI), data storage, and the EU AI Act")}</span>
   </h2>
   <p>
-    Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială (cum ar fi asistentul virtual <strong>RezAI</strong>) pentru a asista utilizatorii în înțelegerea schemelor tehnice, calculul RF, generarea de cod și suportul tehnic.
+    {en ? <>Reznex includes features powered by artificial intelligence models, such as the <strong>RezAI</strong> assistant, to help users understand technical schematics, perform RF calculations, generate code, and get technical support.</> : <>Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială (cum ar fi asistentul virtual <strong>RezAI</strong>) pentru a asista utilizatorii în înțelegerea schemelor tehnice, calculul RF, generarea de cod și suportul tehnic.</>}
   </p>
   <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-2 text-gray-700">
     <p className="font-bold text-gray-900 uppercase tracking-wide text-[10px]">
-      [TRANSPARENȚĂ, STOCARE ȘI PROTECȚIA DATELOR ÎN REZAI — ART. 50 EU AI ACT &amp; GDPR]:
+      {tr("[TRANSPARENȚĂ, STOCARE ȘI PROTECȚIA DATELOR ÎN REZAI — ART. 50 EU AI ACT &amp; GDPR]:", "[REZAI TRANSPARENCY, STORAGE &amp; DATA PROTECTION — EU AI ACT ARTICLE 50 &amp; GDPR]:")}
     </p>
     <ul className="list-disc pl-5 space-y-2">
       <li>
-        <strong>Notificare privind conținutul generat de AI:</strong> În conformitate cu Regulamentul (UE) 2024/1689 (EU AI Act), vă informăm că interacționați cu un sistem de inteligență artificială automatizat, iar răspunsurile generate reprezintă conținut sintetic cu rol exclusiv consultativ și educațional.
+        {en ? <><strong>AI-generated content notice:</strong> Under Regulation (EU) 2024/1689 (the EU AI Act), you are interacting with an automated AI system. Its responses are synthetic content for informational and educational purposes only.</> : <><strong>Notificare privind conținutul generat de AI:</strong> În conformitate cu Regulamentul (UE) 2024/1689 (EU AI Act), vă informăm că interacționați cu un sistem de inteligență artificială automatizat, iar răspunsurile generate reprezintă conținut sintetic cu rol exclusiv consultativ și educațional.</>}
       </li>
       <li>
-        <strong>Stocarea istoricului de chat (Database Logging):</strong> Pentru a vă oferi posibilitatea de a revedea conversațiile anterioare, pentru asigurarea continuității sesiunilor, moderarea securității și prevenirea abuzurilor, mesajele transmise (prompts) și răspunsurile generate de AI sunt stocate în baza noastră de date securizată (Supabase), fiind asociate contului dumneavoastră.
+        {en ? <><strong>Chat history storage:</strong> To let you review past conversations, maintain session continuity, moderate security, and prevent abuse, prompts and AI responses are stored in our secured Supabase database and associated with your account.</> : <><strong>Stocarea istoricului de chat (Database Logging):</strong> Pentru a vă oferi posibilitatea de a revedea conversațiile anterioare, pentru asigurarea continuității sesiunilor, moderarea securității și prevenirea abuzurilor, mesajele transmise (prompts) și răspunsurile generate de AI sunt stocate în baza noastră de date securizată (Supabase), fiind asociate contului dumneavoastră.</>}
       </li>
       <li>
-        <strong>Procesarea mesajelor prin API terț:</strong> Pentru generarea răspunsurilor, conținutul casetei de chat este transmis prin conexiune criptată (SSL/TLS) către furnizorii de modele AI (ex: OpenAI, Anthropic, Google Cloud).
+        {en ? <><strong>Third-party API processing:</strong> To generate a response, chat content is sent over an encrypted SSL/TLS connection to AI model providers such as OpenAI, Anthropic, or Google Cloud.</> : <><strong>Procesarea mesajelor prin API terț:</strong> Pentru generarea răspunsurilor, conținutul casetei de chat este transmis prin conexiune criptată (SSL/TLS) către furnizorii de modele AI (ex: OpenAI, Anthropic, Google Cloud).</>}
       </li>
       <li>
-        <strong>Dezactivarea antrenării pe datele dumneavoastră:</strong> Integrările noastre folosesc canale oficiale API/Enterprise ce au dezactivată opțiunea de antrenare publică a modelelor terțe pe datele sau mesajele furnizate de dumneavoastră.
+        {en ? <><strong>No public model training on your data:</strong> Our integrations use official API or Enterprise channels that disable public training of third-party models on the data or messages you provide.</> : <><strong>Dezactivarea antrenării pe datele dumneavoastră:</strong> Integrările noastre folosesc canale oficiale API/Enterprise ce au dezactivată opțiunea de antrenare publică a modelelor terțe pe datele sau mesajele furnizate de dumneavoastră.</>}
       </li>
       <li>
-        <strong>Dreptul la ștergere și anonimizare:</strong> Istoricul conversațiilor stocate beneficiază de toate drepturile GDPR (Capitolul 5). În cazul ștergerii contului de utilizator sau a sesiunilor de chat, mesajele asociate sunt eliminate definitiv din baza noastră de date.
+        {en ? <><strong>Erasure and anonymization:</strong> Stored conversation history is covered by the GDPR rights described in Section 5. If you delete your account or chat sessions, the associated messages are permanently removed from our database.</> : <><strong>Dreptul la ștergere și anonimizare:</strong> Istoricul conversațiilor stocate beneficiază de toate drepturile GDPR (Capitolul 5). În cazul ștergerii contului de utilizator sau a sesiunilor de chat, mesajele asociate sunt eliminate definitiv din baza noastră de date.</>}
       </li>
       <li>
-        <strong>Interdicție strictă privind Datele Confidențiale:</strong> Este strict interzisă introducerea în fereastra de dialog AI a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei private API sau tokens de acces. Administratorul nu își asumă răspunderea pentru datele confidențiale introduse din proprie inițiativă de utilizator.
+        {en ? <><strong>Do not enter confidential information:</strong> Never enter sensitive personal information (national ID or bank details), passwords, private API keys, access tokens, or confidential business data into the AI chat. The administrator is not responsible for confidential information users choose to submit.</> : <><strong>Interdicție strictă privind Datele Confidențiale:</strong> Este strict interzisă introducerea în fereastra de dialog AI a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei private API sau tokens de acces. Administratorul nu își asumă răspunderea pentru datele confidențiale introduse din proprie inițiativă de utilizator.</>}
       </li>
     </ul>
   </div>
@@ -161,316 +164,102 @@ export default function TermsPage() {
 <section className="space-y-3">
   <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
     <Bot className="h-4 w-4 text-gray-800 shrink-0" />
-    <span>3. Serviciile AI, Stocarea Istoricului de Chat și Confidențialitatea Datelor</span>
+    <span>{tr("3. Serviciile AI, Stocarea Istoricului de Chat și Confidențialitatea Datelor", "3. AI services, chat history, and data privacy")}</span>
   </h2>
   <p>
-    Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.
+    {en ? <>Reznex uses <strong>artificial intelligence (AI)</strong> tools and assistants to help users understand technical documentation, generate code, and troubleshoot electrical engineering problems.</> : <>Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.</>}
   </p>
   
   <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1">
     <p className="font-bold">
-      Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):
+      {tr("Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):", "Transparency notice (EU AI Act Article 50 / Regulation (EU) 2024/1689):")}
     </p>
     <p>
-      Utilizatorii sunt informați în mod expres că interacțiunile din cadrul secțiunilor de chat, asistență tehnică sau generare de cod sunt intermediate direct și automatizat de către un sistem de Inteligență Artificială și nu constituie un dialog cu o persoană umană.
+      {tr("Utilizatorii sunt informați în mod expres că interacțiunile din cadrul secțiunilor de chat, asistență tehnică sau generare de cod sunt intermediate direct și automatizat de către un sistem de Inteligență Artificială și nu constituie un dialog cu o persoană umană.", "Chat, technical support, and code-generation interactions are handled automatically by an AI system; you are not speaking with a human.")}
     </p>
   </div>
 
   <p>
-    <strong>Clauze privind stocarea datelor, utilizarea și exonerarea sistemului AI:</strong>
+    {tr("Clauze privind stocarea datelor, utilizarea și exonerarea sistemului AI:", "AI data storage, use, and limitations:")}
   </p>
   <ul className="list-disc pl-5 space-y-2 text-xs">
     <li>
-      <strong>Stocarea istoricului de conversație (Logging & Storage):</strong> Pentru a asigura funcționarea tehnică a chat-ului, prevenirea abuzurilor de securitate și moderarea conținutului, mesajele transmise către AI și răspunsurile generate de acesta sunt stocate în baza de date securizată a platformei (asociate ID-ului dvs. de utilizator).
+      {tr("Stocarea istoricului de conversație (Logging & Storage): Pentru a asigura funcționarea tehnică a chat-ului, prevenirea abuzurilor de securitate și moderarea conținutului, mesajele transmise către AI și răspunsurile generate de acesta sunt stocate în baza de date securizată a platformei (asociate ID-ului dvs. de utilizator).", "Chat history storage: To operate the chat, prevent abuse, and moderate content, messages sent to AI and its responses are stored in the platform's secure database and associated with your user ID.")}
     </li>
     <li>
-      <strong>Dreptul la ștergerea istoricului (GDPR):</strong> Istoricul conversațiilor stocate este supus drepturilor GDPR stipulate la Capitolul 5. La solicitarea de ștergere a contului de utilizator sau a sesiunilor de chat, mesajele asociate vor fi șterse definitiv sau anonimizate din sistemele noastre.
+      {tr("Dreptul la ștergerea istoricului (GDPR): Istoricul conversațiilor stocate este supus drepturilor GDPR stipulate la Capitolul 5. La solicitarea de ștergere a contului de utilizator sau a sesiunilor de chat, mesajele asociate vor fi șterse definitiv sau anonimizate din sistemele noastre.", "Right to erasure: Stored conversations are covered by the GDPR rights in Section 5. If you request deletion of your account or chat sessions, associated messages will be permanently deleted or anonymized in our systems.")}
     </li>
     <li>
-      <strong>Natura răspunsurilor:</strong> Răspunsurile și fragmentele de cod generate de AI au caracter pur informativ și experimental. Acestea NU constituie consultanță tehnică, ingineriască sau de securitate profesională.
+      {tr("Natura răspunsurilor: Răspunsurile și fragmentele de cod generate de AI au caracter pur informativ și experimental. Acestea NU constituie consultanță tehnică, inginerească sau de securitate profesională.", "Nature of responses: AI-generated answers and code are for informational and experimental purposes only. They are not professional technical, engineering, or security advice.")}
     </li>
     <li>
-      <strong>Erori și „Halucinații” AI:</strong> Modelele generative pot produce erori sau recomandări de conexiuni electrice greșite. Utilizatorul are obligația de a verifica independent orice schemă sau cod înainte de încărcarea pe un hardware fizic.
+      {tr("Erori și „halucinații” AI: Modelele generative pot produce erori sau recomandări de conexiuni electrice greșite. Utilizatorul are obligația de a verifica independent orice schemă sau cod înainte de încărcarea pe un hardware fizic.", "AI errors and hallucinations: Generative models can make mistakes, including unsafe wiring suggestions. You must independently verify every schematic and code sample before using it on physical hardware.")}
     </li>
     <li>
-      <strong>Interdicție privind datele sensibile (Confidențialitate):</strong> Este strict interzisă introducerea în fereastra de dialog a AI-ului a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei de API private sau date confidențiale proprii ori terțe. Reznex nu poartă răspundere pentru datele confidențiale introduse voluntar de utilizatori în prompt-urile de chat.
+      {tr("Interdicție privind datele sensibile (Confidențialitate): Este strict interzisă introducerea în fereastra de dialog a AI-ului a unor date cu caracter personal sensibil (CNP, date bancare, parole), chei de API private sau date confidențiale proprii ori terțe. Reznex nu poartă răspundere pentru datele confidențiale introduse voluntar de utilizatori în prompt-urile de chat.", "Do not submit sensitive information: Never enter sensitive personal data (such as national ID or bank details), passwords, private API keys, or confidential information belonging to you or someone else. Reznex is not responsible for confidential information users choose to include in chat prompts.")}
     </li>
     <li>
-      <strong>Servicii terțe de infrastructură AI:</strong> Procesarea cererilor de chat poate fi intermediată de furnizori de infrastructură AI (ex: OpenAI, Google Gemini, Anthropic) prin conexiuni securizate (API). Datele trimise către acești furnizori sunt limitate strict la conținutul prompt-ului trimis în fereastra de chat.
+      {tr("Servicii terțe de infrastructură AI: Procesarea cererilor de chat poate fi intermediată de furnizori de infrastructură AI (ex: OpenAI, Google Gemini, Anthropic) prin conexiuni securizate (API). Datele trimise către acești furnizori sunt limitate strict la conținutul prompt-ului trimis în fereastra de chat.", "Third-party AI infrastructure: Chat requests may be processed by AI providers such as OpenAI, Google Gemini, or Anthropic over secure API connections. The information sent is limited to the prompt submitted in the chat.")}
     </li>
   </ul>
 </section>
 
           {/* CAPITOLUL 4 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Lock className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>4. Politica de Securitate a Conturilor și Infrastructura de Date</span>
-            </h2>
-            <p>
-              În situația în care platforma permite înregistrarea unui cont de utilizator pentru accesarea comunității sau salvarea preferințelor, se aplică următoarele reguli stricte:
-            </p>
-            <p>
-              <strong>Responsabilitatea Credențialelor:</strong> Sunteți direct și unic responsabil pentru menținerea confidențialității parolei de acces și a numelui de utilizator. Orice activitate electronică desfășurată de pe contul dumneavoastră este considerată ca aparținându-vă în mod direct. Dacă suspectați că securitatea contului a fost compromisă, aveți obligația de a schimba credențialele imediat.
-            </p>
-            <p>
-              <strong>Infrastructura Tehnică și Serviciile Terțe:</strong> Site-ul utilizează servicii terțe pentru găzduire, stocarea datelor, securitate WAF și autentificare (cum ar fi Vercel, Supabase, Cloudflare sau alte servicii cloud localizate în Uniunea Europeană). Administratorul nu garantează o disponibilitate tehnică continuă (uptime 100%) și nu poate fi tras la răspundere pentru întreruperi, suspendări automate ale resurselor terțe, breșe de securitate globale ale furnizorilor de infrastructură (data breaches) sau atacuri cibernetice de amploare.
-            </p>
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Lock className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("4. Securitatea conturilor și infrastructura de date", "4. Account Security and Data Infrastructure")}</span></h2>
+            <p>{tr("Dacă platforma vă permite să creați un cont pentru a participa la comunitate sau a vă salva preferințele, se aplică următoarele reguli:", "If the platform lets you create an account to join the community or save preferences, the following rules apply:")}</p>
+            <p>{tr("Responsabilitatea datelor de autentificare: Sunteți singurul responsabil pentru păstrarea confidențialității parolei și a numelui de utilizator. Activitatea desfășurată prin contul dumneavoastră vă este atribuită. Dacă suspectați că securitatea contului a fost compromisă, schimbați imediat datele de autentificare.", "Account credentials: You are solely responsible for keeping your password and username confidential. Activity carried out through your account is attributed to you. If you suspect your account has been compromised, change your credentials immediately.")}</p>
+            <p>{tr("Infrastructură și servicii terțe: Site-ul folosește servicii externe pentru găzduire, stocarea datelor, protecție WAF și autentificare, precum Vercel, Supabase sau Cloudflare. Administratorul nu garantează disponibilitate neîntreruptă și nu răspunde pentru întreruperi ori incidente cauzate de furnizori terți sau atacuri cibernetice de amploare.", "Infrastructure and third-party services: The site relies on external providers for hosting, data storage, WAF security, and authentication, including Vercel, Supabase, and Cloudflare. The administrator does not guarantee uninterrupted availability and is not responsible for outages or incidents caused by third-party providers or large-scale cyberattacks.")}</p>
           </section>
-
-          {/* CAPITOLUL 5 - PROCEDURA ȘTERGERE CONT */}
+          {/* CAPITOLUL 5 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Trash2 className="h-4 w-4 text-red-500 shrink-0" />
-              <span>5. Dreptul la Ștergerea Contului și Eliminarea Datelor (GDPR)</span>
-            </h2>
-            <p>
-              În conformitate cu reglementările privind protecția datelor cu caracter personal (GDPR), orice utilizator înregistrat beneficiază de dreptul deplin de a solicita închiderea contului și anonimizarea sau ștergerea definitivă a datelor sale personale din sistemele noastre.
-            </p>
-            <p>
-              <strong>Procedura oficială de solicitare a ștergerii contului:</strong>
-            </p>
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Trash2 className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("5. Ștergerea contului și eliminarea datelor (GDPR)", "5. Account and Data Deletion (GDPR)")}</span></h2>
+            <p>{tr("Conform legislației privind protecția datelor (GDPR), orice utilizator înregistrat poate solicita închiderea contului și ștergerea sau anonimizarea definitivă a datelor personale din sistemele noastre.", "Under data protection law (GDPR), any registered user may request account closure and the permanent deletion or anonymization of their personal data from our systems.")}</p>
+            <p><strong>{tr("Cum solicitați ștergerea contului:", "How to request account deletion:")}</strong></p>
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3 text-xs">
-              <p className="font-semibold text-gray-900">
-                Pentru a vă șterge contul de utilizator și datele asociate, puteți utiliza oricare dintre cele două opțiuni oficiale:
-              </p>
+              <p className="font-semibold text-gray-900">{tr("Alegeți una dintre cele două metode oficiale:", "Choose either of these two official methods:")}</p>
               <ol className="list-decimal pl-5 space-y-2 text-gray-600">
-                <li>
-                  <strong>Formularul online de contact:</strong> Navigați la pagina oficială{" "}
-                  <Link href="/contact" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
-                    /contact
-                  </Link>{" "}
-                  și trimiteți un mesaj specificând solicitarea de ștergere a contului (menționând adresa de e-mail asociată).
-                </li>
-                <li>
-                  <strong>E-mail direct:</strong> Trimiteți un e-mail de pe adresa aferentă contului dumneavoastră la adresa oficială:{" "}
-                  <a href="mailto:contact@reznex.ro" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">
-                    contact@reznex.ro
-                  </a>{" "}
-                  cu subiectul <em>„Solicitare Ștergere Cont Reznex”</em>.
-                </li>
+                <li><strong>{tr("Formularul de contact:", "Contact form:")}</strong> {tr("Accesați", "Visit")} <Link href="/contact" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">/contact</Link> {tr("și trimiteți o solicitare de ștergere a contului, menționând adresa de e-mail asociată.", "and request account deletion, including the email address linked to your account.")}</li>
+                <li><strong>{tr("E-mail direct:", "Email:")}</strong> {tr("Trimiteți un mesaj de la adresa asociată contului la", "Send a message from the email address linked to your account to")} <a href="mailto:contact@reznex.ro" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">contact@reznex.ro</a> {tr("cu subiectul", "with the subject line")} <em>{tr("Solicitare de ștergere a contului Reznex", "Reznex account deletion request")}</em>.</li>
               </ol>
             </div>
-            <p className="text-xs text-gray-500">
-              Cererile de ștergere sunt procesate manual în cel mai scurt timp posibil (de regulă în maxim 48-72 de ore de la confirmarea identității).
-            </p>
+            <p className="text-xs text-gray-500">{tr("Solicitările sunt procesate manual cât mai curând posibil, de regulă în 48–72 de ore de la confirmarea identității.", "Requests are handled manually as soon as possible, usually within 48–72 hours after your identity is confirmed.")}</p>
           </section>
-          {/* CAPITOLUL 5.1 - NOU: COOKIE-URI ȘI STOCARE LOCALĂ */}
+          {/* CAPITOLUL 5.1 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Database className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>5.1. Stocarea Locală și Tehnologiile Conexe (Directivele ePrivacy)</span>
-            </h2>
-            <p>
-              Platforma Reznex utilizează mecanisme de stocare tehnică locală (cum ar fi Local Storage, Session Storage și cookie-uri strict necesare) destinate exclusiv funcționării tehnice corecte a interfeței web.
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-600">
-              <li>
-                <strong>Scop exclusiv tehnic:</strong> Aceste date sunt utilizate pentru menținerea sesiunii autentificate, salvarea preferințelor vizuale de interfață (ex. tema) și reținerea stării temporare a formularelor sau instrumentelor folosite.
-              </li>
-              <li>
-                <strong>Absența Urmăririi Comerciale:</strong> Platforma NU utilizează cookie-uri de profilare comportamentală, cookie-uri analitice de la rețele terțe de publicitate și nu vinde/partajează datele de navigare către brokeri de date.
-              </li>
-            </ul>
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Database className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("5.1. Stocare locală și tehnologii conexe (ePrivacy)", "5.1. Local Storage and Related Technologies (ePrivacy)")}</span></h2>
+            <p>{tr("Reznex folosește stocare locală (inclusiv Local Storage, Session Storage și cookie-uri strict necesare) numai pentru funcționarea tehnică a interfeței web.", "Reznex uses local storage (including Local Storage, Session Storage, and strictly necessary cookies) only to make the web interface work properly.")}</p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-600"><li>{tr("Scop tehnic: Aceste date mențin sesiunea autentificată, salvează preferințe de interfață, precum tema, și păstrează temporar starea formularelor sau a instrumentelor folosite.", "Technical purpose: This data keeps you signed in, saves interface preferences such as your theme, and temporarily preserves the state of forms or tools you use.")}</li><li>{tr("Fără urmărire comercială: Platforma nu folosește cookie-uri pentru profilare comportamentală ori analiză publicitară și nu vinde sau partajează istoricul de navigare cu brokeri de date.", "No commercial tracking: The platform does not use cookies for behavioral profiling or advertising analytics, and does not sell or share browsing data with data brokers.")}</li></ul>
           </section>
-
           {/* CAPITOLUL 6 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <MessageSquare className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>6. Reguli de Conduită Specifice, Conținut Generat și Raportare (DSA)</span>
-            </h2>
-            <p>
-              Interacțiunea în secțiunile de comentarii, forumuri sau grupuri de chat trebuie să păstreze un standard academic, civilizat și exclusiv tehnic. Sunt strict interzise și vor fi eliminate de urgență:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs">
-              <li><strong>Atacurile la persoană și injuriile:</strong> Insultarea, hărțuirea, defăimarea membrilor sau folosirea unui limbaj vulgar, licențios ori agresiv.</li>
-              <li><strong>Sabotaj Hardware/Software:</strong> Postarea, partajarea sau încurajarea utilizării unor scripturi dăunătoare, coduri menite să suprascrie firmware-ul fără permisiune, atacuri de tip over-voltage prin cod software sau fișiere virusate.</li>
-              <li><strong>Piratarea și Propagarea de Materiale Ilegale:</strong> Distribuirea de crack-uri pentru software-uri CAD de proiectare, scheme industriale licențiate sau link-uri spre torrente cu materiale protejate de drepturi de autor.</li>
-              <li><strong>Spam și Activitate Comercială Ascunsă:</strong> Postarea repetată de link-uri de afiliere, promovarea magazinelor proprii de componente, servicii de asamblare PCB comerciale sau mesaje generate automat prin boți.</li>
-            </ul>
-
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700 space-y-1 mt-2">
-              <p className="font-bold text-gray-900">
-                Mecanism de Notificare și Acțiune (Conform Regulamentului UE 2022/2065 - DSA):
-              </p>
-              <p>
-                Dacă identificați pe platformă conținut ilegal, defăimător, neautorizat sau care încalcă drepturile de autor, aveți posibilitatea de a trimite o notificare motivată la adresa <code>contact@reznex.ro</code>. Administratorul va analiza sesizarea în cel mai scurt timp posibil și va dispune eliminarea sau blocarea accesului la conținutul vizat în cazul în care cererea este fondată.
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><MessageSquare className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("6. Conduită, conținut publicat și raportări (DSA)", "6. Community Conduct, User Content, and Reports (DSA)")}</span></h2>
+            <p>{tr("Păstrați discuțiile din comentarii, forumuri și grupuri de chat civilizate, relevante și axate pe subiecte tehnice. Următoarele sunt interzise și pot fi eliminate:", "Keep discussions in comments, forums, and chat groups civil, relevant, and focused on technical topics. The following are prohibited and may be removed:")}</p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Atacuri și insulte: Hărțuirea, defăimarea membrilor sau folosirea unui limbaj vulgar ori agresiv.", "Abuse and insults: Harassing or defaming members, or using vulgar or aggressive language.")}</li><li>{tr("Sabotaj hardware sau software: Distribuirea ori încurajarea scripturilor dăunătoare, a codului care suprascrie firmware fără permisiune, a atacurilor software de supratensiune sau a fișierelor infectate.", "Hardware or software sabotage: Sharing or encouraging malicious scripts, code that overwrites firmware without permission, software-based overvoltage attacks, or infected files.")}</li><li>{tr("Piraterie și materiale ilegale: Distribuirea de software CAD piratat, scheme industriale licențiate fără permisiune sau materiale protejate de drepturi de autor.", "Piracy and illegal materials: Sharing pirated CAD software, industrial schematics without permission, or other copyrighted material.")}</li><li>{tr("Spam și promovare comercială ascunsă: Postarea repetată de linkuri afiliate, promovarea magazinelor ori serviciilor proprii sau publicarea de mesaje generate automat.", "Spam and undisclosed promotion: Repeatedly posting affiliate links, promoting your own store or services, or posting automated messages.")}</li></ul>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700 space-y-1 mt-2"><p className="font-bold text-gray-900">{tr("Notificare și acțiune (Regulamentul UE 2022/2065 — DSA):", "Notice and action (EU Regulation 2022/2065 — DSA):")}</p><p>{tr("Dacă găsiți conținut ilegal, defăimător, neautorizat sau care încalcă drepturile de autor, trimiteți o notificare motivată la", "If you find content that is illegal, defamatory, unauthorized, or infringes copyright, send a reasoned notice to")} <code>contact@reznex.ro</code>. {tr("Administratorul va analiza notificarea cât mai curând și poate elimina conținutul ori bloca accesul la acesta dacă sesizarea este întemeiată.", "The administrator will review the notice as soon as possible and may remove the content or restrict access to it if the report is substantiated.")}</p></div>
           </section>
-
           {/* CAPITOLUL 7 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Copyright className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>7. Proprietate Intelectuală, Drepturi de Autor și Contribuții Voluntare</span>
-            </h2>
-            <p>
-              Întregul conținut publicat pe platforma Reznex, incluzând textul articolelor tehnice, imaginile, designul grafic, codul sursă Next.js și structurile CSS, reprezintă proprietatea intelectuală exclusivă a administratorului site-ului și a autorilor desemnați (în speță, Petru Hârjabă).
-            </p>
-            <p>
-              <strong>Reguli de preluare și licențierea conținutului generat de utilizatori:</strong>
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs">
-              <li><strong>Preluarea conținutului Reznex:</strong> Copierea parțială este permisă în limita a maximum 500 de caractere, doar cu atașarea unui link direct, activ (fără <code>nofollow</code>) către sursă. Copierea integrală este interzisă.</li>
-              <li><strong>Licența oferită de utilizatori:</strong> Prin postarea de proiecte, comentarii, imagini sau cod pe Reznex, utilizatorul acordă administratorului o licență gratuită, neexclusivă, perpetuă și mondială de a stoca, afișa, distribui și promova acel conținut în cadrul platformei. Utilizatorul garantează că deține toate drepturile asupra conținutului încărcat.</li>
-            </ul>
-          </section>
-
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Copyright className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("7. Proprietate intelectuală, drepturi de autor și contribuții", "7. Intellectual Property, Copyright, and Contributions")}</span></h2><p>{tr("Conținutul publicat pe Reznex, inclusiv articolele tehnice, imaginile, designul grafic, codul sursă Next.js și stilurile CSS, aparține administratorului și autorilor indicați, inclusiv Petru Hârjabă.", "Content published on Reznex—including technical articles, images, graphic design, Next.js source code, and CSS—belongs to the administrator and credited authors, including Petru Hârjabă.")}</p><p><strong>{tr("Reguli de preluare și licența pentru conținutul utilizatorilor:", "Reuse rules and the license for user content:")}</strong></p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Preluarea conținutului Reznex: Puteți reproduce cel mult 500 de caractere dacă includeți un link direct și activ către sursă. Copierea integrală nu este permisă.", "Reusing Reznex content: You may reproduce up to 500 characters if you include a direct, active link to the source. Reproducing an entire work is not permitted.")}</li><li>{tr("Licența pentru conținutul publicat de utilizatori: Când postați proiecte, comentarii, imagini sau cod, acordați administratorului o licență gratuită, neexclusivă, perpetuă și mondială de a stoca, afișa, distribui și promova acel conținut pe platformă. Garantați că dețineți drepturile necesare asupra materialelor încărcate.", "License for user-submitted content: By posting projects, comments, images, or code, you grant the administrator a free, non-exclusive, perpetual, worldwide license to store, display, distribute, and promote that content on the platform. You confirm that you hold the necessary rights to the material you upload.")}</li></ul></section>
           {/* CAPITOLUL 8 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <UserX className="h-4 w-4 text-red-500 shrink-0" />
-              <span>8. Dreptul de Moderare Unilaterală, Ban și Monitorizare IP</span>
-            </h2>
-            <p>
-              În calitate de platformă administrată în regim privat și bazată pe voluntariat, administratorul își rezervă dreptul absolut, inalienabil și unilateral de a lua măsuri administrative imediate fără obligația de a justifica decizia și fără avertisment prealabil. Aceste măsuri includ:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs">
-              <li>Ștergerea sau modificarea parțială a comentariilor ce încalcă regulamentul sau deviază de la subiectul tehnic al articolului.</li>
-              <li>Suspendarea temporară sau ștergerea definitivă a conturilor de utilizator.</li>
-              <li><strong>Blocarea la nivel de IP (IP Banning):</strong> Filtrarea și respingerea cererilor HTTP de la adrese IP sau clase de IP-uri asociate cu atacuri cibernetice, tentative de SQL Injection, Cross-Site Scripting (XSS) sau spam masiv.</li>
-            </ul>
-          </section>
-
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><UserX className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("8. Moderare, suspendarea conturilor și monitorizarea IP", "8. Moderation, Account Suspension, and IP Monitoring")}</span></h2><p>{tr("Administratorul unei platforme private, administrate voluntar, poate lua măsuri administrative fără notificare prealabilă, inclusiv:", "The administrator of this privately operated, volunteer-run platform may take administrative action without prior notice, including:")}</p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Ștergerea sau editarea comentariilor care încalcă regulile ori se îndepărtează de subiectul tehnic al articolului.", "Removing or editing comments that break these rules or stray from the article's technical topic.")}</li><li>{tr("Suspendarea temporară sau închiderea definitivă a conturilor.", "Temporarily suspending or permanently closing accounts.")}</li><li>{tr("Blocarea adreselor IP: Filtrarea și respingerea solicitărilor HTTP de la adrese sau intervale IP asociate cu atacuri cibernetice, tentative de SQL injection, XSS ori spam masiv.", "IP blocking: Filtering and rejecting HTTP requests from IP addresses or ranges associated with cyberattacks, SQL injection attempts, XSS, or large-scale spam.")}</li></ul></section>
           {/* CAPITOLUL 9 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>9. Modificări ale Prezentului Contract de Utilizare</span>
-            </h2>
-            <p>
-              Deoarece platforma se dezvoltă constant, ne rezervăm dreptul de a modifica textul acestor Termeni și Condiții fără o notificare individuală trimisă utilizatorilor pe e-mail. Modificările își produc efectele juridice din momentul publicării pe această pagină web, data fiind actualizată în antetul documentului. Continuarea accesării site-ului reprezintă dovada consimțământului dumneavoastră deplin privind noua versiune a regulamentului.
-            </p>
-          </section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" /><span>{tr("9. Modificarea acestor termeni", "9. Changes to These Terms")}</span></h2><p>{tr("Platforma evoluează constant, astfel că putem modifica acești Termeni și Condiții fără să trimitem fiecărui utilizator o notificare individuală prin e-mail. Modificările intră în vigoare când sunt publicate pe această pagină, iar data actualizării apare în antet. Dacă continuați să folosiți site-ul după publicare, acceptați versiunea actualizată.", "As the platform evolves, we may update these Terms and Conditions without emailing each user individually. Changes take effect when posted on this page, and the updated date appears in the header. If you continue using the site after a change is posted, you accept the updated terms.")}</p></section>
 
-          {/* CAPITOLUL 10 */}
+                    {/* CAPITOLUL 10 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Radio className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>10. Specificații Privind Secțiunea Radio, Radioamatorism și Examen ANCOM</span>
-            </h2>
-            <p>
-              Secțiunea dedicată undelor radio, simulărilor de examene, grilelor de verificare și calculatoarelor RF oferă resurse pur educaționale, informative și de studiu individual.
-            </p>
-            
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
-                [EXONERARE DE RĂSPUNDERE PRIVIND CORECTITUDINEA GRILELOR ȘI NORMELOR RF]:
-              </span>
-              <p>
-                REZNEX NU GARANTEAZĂ CORECTITUDINEA, ACURATEȚEA, INTEGRITATEA SAU ACTUALITATEA ÎNTREBĂRILOR, VARIANTELOR DE RĂSPUNS SAU EXPLICAȚIILOR DIN SIMULĂRILE PENTRU EXAMENUL DE RADIOAMATOR (ANCOM). 
-              </p>
-              <p>
-                BAZA DE DATE CU ÎNTREBĂRI ESTE OFERITĂ „AȘA CUM ESTE” („AS IS”). POT EXISTA ERORI DE EDITARE, GRILE ÎNVECHITE, TRADUCERI SAU FORMULĂRI ERONATE ORI MODIFICĂRI DE LEGISLAȚIE NEDETECTATE ÎN TIMP UTIL.
-              </p>
-            </div>
-
-            <p>
-              Utilizarea acestei secțiuni este supusă următoarelor clauze explicite:
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs">
-              <li>
-                <strong>Lipsa garanției pentru promovare:</strong> Parcurgerea simulărilor de pe Reznex nu garantează promovarea examenului real organizat de ANCOM (Autoritatea Națională pentru Administrare și Reglementare în Comunicații). Utilizatorul are obligația de a consulta bibliografia oficială de pe site-ul autorității (ancom.ro).
-              </li>
-              <li>
-                <strong>Excluderea răspunderii pentru insucces sau taxe:</strong> Administratorul Reznex nu poartă nicio răspundere financiară, juridică sau morală pentru nepromovarea examenelor, pierderea taxelor de examinare/reexaminare sau eventualele interpretări greșite ale normelor radio cauzate de eventuale erori din grilele noastre.
-              </li>
-              <li>
-                <strong>Conformitatea cu Legislația ANCOM:</strong> Reznex promovează exclusiv operarea legală în spectrul radio. Emisia fără autorizație/licență valabilă de radioamator emisă de ANCOM constituie infracțiune și se pedepsește conform legislației în vigoare (Legea nr. 198/2022).
-              </li>
-              <li>
-                <strong>Calculatoare de Antene și Formula RF:</strong> Uneltele online pentru calculul dipolilor, adaptoarelor (balun/unun) sau atenuărilor sunt aproximări teoretice. Reznex nu garantează funcționarea în parametri reali și nu este responsabil pentru arderea finalilor de emisie din stații în urma folosirii antenelor realizate pe baza acestor calcule.
-              </li>
-            </ul>
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Radio className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("10. Radioamatorism și examenul ANCOM", "10. Amateur Radio and the ANCOM Exam")}</span></h2>
+            <p>{tr("Secțiunea despre unde radio, simulări de examen, teste grilă și calculatoare RF oferă resurse pentru studiu individual, cu scop educațional și informativ.", "The radio section, including exam simulations, multiple-choice quizzes, and RF calculators, provides resources for independent study and educational purposes.")}</p>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">{tr("[EXONERARE PRIVIND CORECTITUDINEA TESTELOR ȘI A NORMELOR RF]:", "[DISCLAIMER: ACCURACY OF PRACTICE QUESTIONS AND RF RULES]")}</span><p>{tr("REZNEX NU GARANTEAZĂ CORECTITUDINEA, ACURATEȚEA, COMPLETITUDINEA SAU ACTUALITATEA ÎNTREBĂRILOR, RĂSPUNSURILOR ȘI EXPLICAȚIILOR DIN SIMULĂRILE EXAMENULUI DE RADIOAMATOR ANCOM.", "REZNEX DOES NOT GUARANTEE THE ACCURACY, COMPLETENESS, OR TIMELINESS OF QUESTIONS, ANSWERS, OR EXPLANATIONS IN ITS ANCOM AMATEUR-RADIO EXAM SIMULATIONS.")}</p><p>{tr("ÎNTREBĂRILE SUNT OFERITE „CA ATARE”. POT EXISTA ERORI DE EDITARE, ÎNTREBĂRI ÎNVECHITE, TRADUCERI SAU FORMULĂRI GREȘITE ȘI MODIFICĂRI LEGISLATIVE CARE NU AU FOST ÎNCĂ INCLUSE.", "QUESTIONS ARE PROVIDED “AS IS.” THEY MAY CONTAIN EDITING ERRORS, OUTDATED MATERIAL, TRANSLATION OR WORDING ISSUES, OR LEGISLATIVE CHANGES THAT HAVE NOT YET BEEN INCORPORATED.")}</p></div>
+            <p>{tr("Folosirea acestei secțiuni este supusă următoarelor condiții:", "Use of this section is subject to the following terms:")}</p>
+            <ul className="list-disc pl-5 space-y-2 text-xs"><li>{tr("Fără garanția promovării: Simulările Reznex nu garantează promovarea examenului ANCOM. Consultați bibliografia oficială pe ancom.ro.", "No guarantee of passing: Reznex practice tests do not guarantee that you will pass the ANCOM exam. Check the official study materials at ancom.ro.")}</li><li>{tr("Fără răspundere pentru rezultate sau taxe: Administratorul nu răspunde pentru nepromovarea examenului, taxe de examinare pierdute sau interpretări greșite cauzate de erori din teste.", "No liability for results or fees: The administrator is not responsible for failing an exam, lost exam fees, or incorrect interpretations caused by errors in practice questions.")}</li><li>{tr("Respectarea legislației ANCOM: Reznex susține utilizarea legală a spectrului radio. Emisia fără o autorizație sau licență de radioamator valabilă poate constitui infracțiune și se sancționează conform legii.", "Follow ANCOM rules: Reznex supports lawful use of the radio spectrum. Transmitting without a valid amateur-radio authorization or license may be a criminal offense under applicable law.")}</li><li>{tr("Calculatoare de antene și formule RF: Calculele pentru dipoli, balunuri/ununuri și atenuatoare sunt estimări teoretice. Reznex nu garantează performanța reală și nu răspunde pentru deteriorarea echipamentelor cauzată de antene construite pe baza lor.", "Antenna calculators and RF formulas: Calculations for dipoles, baluns/ununs, and attenuators are theoretical estimates. Reznex does not guarantee real-world performance or accept responsibility for equipment damage caused by antennas built from them.")}</li></ul>
           </section>
 
           {/* CAPITOLUL 11 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <MapPin className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>11. Harta Repetoarelor Radio, Sursa Datelor și Declinarea de Răspundere</span>
-            </h2>
-            <p>
-              Sistemul interactiv de afișare și filtrare a repetoarelor radio (VHF, UHF, DMR, C4FM, Tetra) integrat în platforma Reznex este un modul pur informativ, creat pentru facilitarea și sprijinirea traficului radio de amator din România.
-            </p>
-            
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-3 text-gray-700">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
-                [CLAUZE SPECIFICE PRIVIND ORIGINEA ȘI PRELUCRAREA DATELOR DE REPETOARE]:
-              </span>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>
-                  <strong>Natura datelor tehnice brute:</strong> Datele afișate reprezintă exclusiv parametri tehnici din spectrul radio public (frecvențe de recepție/emisie, ecart/shift, subtonuri CTCSS/DCS, moduri de lucru și indicative radio). Aceste date nu au caracter personal (conform normelor GDPR) și nu conțin informații confidențiale.
-                </li>
-                <li>
-                  <strong>Surse de verificare și atribuire:</strong> Datele sunt verificate, sintetizate și completate parțial prin intermediul informațiilor accesibile public pe portalul național de specialitate{" "}
-                  <a 
-                    href="https://www.radioamator.ro" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="font-bold text-gray-900 underline underline-offset-2 hover:text-black inline-flex items-center gap-1"
-                  >
-                    Radioamator.ro <ExternalLink className="h-3 w-3 text-gray-400" />
-                  </a>{" "}
-                  și pe platforme internaționale precum <strong>RepeaterBook</strong>.
-                </li>
-                <li>
-                  <strong>Lipsa scraping-ului dinamic și a traficului dăunător:</strong> Reznex NU efectuează interogări în timp real (real-time scraping / API abuse), interogări automate repetate sau redirecționări de trafic de rețea care să încarce ori să afecteze performanța serverelor furnizorilor menționați. Baza de date este procesată static/intern și actualizată voluntar.
-                </li>
-                <li>
-                  <strong>Protecția Proprietății Intelectuale Terțe:</strong> Platforma Reznex nu copiază elemente de design grafic, structuri CSS, interfețe vizuale, cod sursă sau texte editoriale specifice de pe platformele externe (Radioamator.ro sau RepeaterBook), limitându-se strict la procesarea parametrilor tehnici din spectrul public.
-                </li>
-                <li>
-                  <strong>Statusul repetoarelor:</strong> Reznex nu garantează că repetoarele afișate sunt active 100% în timp real (pot exista repetoare oprite, în mentenanță sau QRT) și nu poartă nicio răspundere pentru erorile de acoperire sau neactualizarea operativă a frecvențelor de către deținătorii legali ai acestora.
-                </li>
-              </ul>
-            </div>
-          </section>
-
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><MapPin className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("11. Harta repetoarelor radio: surse și limitarea răspunderii", "11. Radio Repeater Map: Sources and Disclaimer")}</span></h2><p>{tr("Harta Reznex afișează și filtrează repetoare radio (VHF, UHF, DMR, C4FM și TETRA) ca resursă informativă pentru radioamatorii din România.", "The Reznex map displays and filters radio repeaters (VHF, UHF, DMR, C4FM, and TETRA) as an informational resource for amateur-radio operators in Romania.")}</p><div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-3 text-gray-700"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">{tr("[SURSA ȘI PRELUCRAREA DATELOR DESPRE REPETOARE]:", "[REPEATER DATA SOURCES AND PROCESSING]")}</span><ul className="list-disc pl-5 space-y-2"><li>{tr("Date tehnice publice: Informațiile afișate sunt parametri radio disponibili public, cum ar fi frecvențele de recepție și emisie, offset, tonuri CTCSS/DCS, moduri și indicative. Nu sunt date personale sau confidențiale.", "Public technical data: Displayed information consists of publicly available radio parameters, such as receive and transmit frequencies, offsets, CTCSS/DCS tones, modes, and callsigns. It is not personal or confidential data.")}</li><li>{tr("Surse: Datele sunt verificate și completate parțial folosind informații publice de pe", "Sources: Data is checked and partly supplemented using publicly available information from")} <a href="https://www.radioamator.ro" target="_blank" rel="noopener noreferrer" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">Radioamator.ro</a> {tr("și platforme internaționale precum", "and international platforms such as")} <strong>RepeaterBook</strong>.</li><li>{tr("Fără scraping dinamic dăunător: Reznex nu face interogări repetate, abuz de API sau redirecționări de trafic care ar încărca serverele acestor servicii. Datele sunt procesate intern și actualizate voluntar.", "No harmful dynamic scraping: Reznex does not make repeated queries, abuse APIs, or redirect traffic in a way that could burden these services. Data is processed internally and updated on a volunteer basis.")}</li><li>{tr("Proprietate intelectuală terță: Nu copiem designul, interfețele, codul sursă sau textele editoriale ale serviciilor menționate; folosim doar parametri tehnici din spectrul public.", "Third-party intellectual property: We do not copy the design, interfaces, source code, or editorial text of these services; we use only technical parameters from the public radio spectrum.")}</li><li>{tr("Starea repetoarelor: Nu garantăm că repetoarele afișate sunt active. Unele pot fi oprite, în mentenanță sau QRT, iar datele pot să nu reflecte schimbări recente făcute de operatori. Nu răspundem pentru erori de acoperire sau informații neactualizate.", "Repeater status: We do not guarantee that listed repeaters are active. Some may be offline, under maintenance, or QRT, and the data may not reflect recent operator updates. We are not responsible for coverage errors or outdated information.")}</li></ul></div></section>
           {/* CAPITOLUL 12 */}
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Award className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>12. Generarea Portofoliului PDF, Atestarea Activității și Statutul Juridic</span>
-            </h2>
-            <p>
-              Platforma Reznex oferă utilizatorilor înregistrați posibilitatea de a genera și descărca un raport/document în format PDF ce include un sumar al proiectelor publicate, numărul total al lucrărilor tehnice create, experiența acumulată în comunitate și un cod/element de verificare (ex. marcaje de securitate sau sintagma <em>„VERIFIABLE”</em>).
-            </p>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Award className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("12. Portofoliul PDF și statutul său juridic", "12. PDF Portfolio and Its Legal Status")}</span></h2><p>{tr("Utilizatorii înregistrați pot genera și descărca un raport PDF cu un rezumat al proiectelor publicate, numărul lucrărilor tehnice, activitatea în comunitate și un cod sau marcaj de verificare, precum „VERIFIABLE”.", "Registered users can generate and download a PDF report summarizing their published projects, technical work, community activity, and a verification code or mark such as “VERIFIABLE.”")}</p><div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">{tr("[LIMITAREA EXPLICITĂ A VALORII JURIDICE A PORTOFOLIULUI PDF]:", "[IMPORTANT: THE PDF PORTFOLIO HAS NO OFFICIAL LEGAL OR ACADEMIC STATUS]")}</span><p>{tr("PDF-UL ATESTĂ DOAR ACTIVITATEA ÎNREGISTRATĂ ÎN INTERIORUL REZNEX, PRECUM NUMĂRUL PROIECTELOR SAU AL ARTICOLELOR ȘI ACTIVITATEA ÎNREGISTRATĂ ÎN BAZA NOASTRĂ DE DATE.", "THE PDF RECORDS ONLY ACTIVITY WITHIN REZNEX, SUCH AS PROJECT OR ARTICLE COUNTS and activity stored in our database.")}</p><p>{tr("DOCUMENTUL NU ESTE DIPLOMĂ ACADEMICĂ, CERTIFICARE PROFESIONALĂ, CALIFICARE, ACREDITARE DE STAT SAU TITLU RECUNOSCUT DE MINISTERUL EDUCAȚIEI, ANCOM ORI ALTĂ AUTORITATE SAU UNIVERSITATE.", "THIS DOCUMENT IS NOT AN ACADEMIC DIPLOMA, PROFESSIONAL CERTIFICATION, QUALIFICATION, STATE ACCREDITATION, OR CREDENTIAL RECOGNIZED BY THE MINISTRY OF EDUCATION, ANCOM, OR ANOTHER GOVERNMENT OR UNIVERSITY BODY.")}</p></div><p>{tr("Se aplică următoarele condiții de utilizare:", "The following terms apply to the portfolio:")}</p><ul className="list-disc pl-5 space-y-2 text-xs"><li>{tr("Scop: Fișierul este un portofoliu digital personal, un CV tehnic neoficial sau un rezumat informativ pentru uz individual.", "Purpose: The file is a personal digital portfolio, an unofficial technical résumé, or an informational summary for individual use.")}</li><li>{tr("Marcajul VERIFIABLE: Marcajele și codurile de verificare confirmă doar informațiile tehnice stocate în Reznex, precum faptul că proiectele sunt asociate contului indicat și data înregistrată pe platformă. Ele nu conferă documentului valoare juridică sau academică în afara Reznex.", "VERIFIABLE mark: Verification marks and codes confirm only technical information stored in Reznex, such as whether projects are linked to the specified account and the date recorded on the platform. They do not give the document legal or academic status outside Reznex.")}</li><li>{tr("Conținutul proiectelor: Reznex poate confirma existența și numărul proiectelor încărcate, dar nu certifică exactitatea inginerească, siguranța sau originalitatea lor absolută.", "Project content: Reznex may confirm that projects exist and how many were uploaded, but does not certify their engineering accuracy, safety, or originality.")}</li><li>{tr("Recunoașterea de către terți: Nu garantăm că angajatorii, instituțiile publice, universitățile sau alte entități vor accepta portofoliul ca dovadă a unei calificări profesionale.", "Third-party recognition: We do not guarantee that employers, public institutions, universities, or other organizations will accept the portfolio as proof of a professional qualification.")}</li></ul></section>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
-                [CLAUZĂ EXPLICITĂ PRIVIND LIMITAREA VALORII JURIDICE A PORTOFOLIULUI PDF]:
-              </span>
-              <p>
-                DOCUMENTUL PDF GENERAT DE PLATFORMĂ ATESTĂ EXCLUSIV ACTIVITATEA INTERNĂ A UTILIZATORULUI PE SITE-UL REZNEX (NUMĂRUL DE PROIECTE, COPII ALE ARTICOLELOR SAU EXPERIENȚA ÎNREGISTRATĂ ÎN BAZA DE DATE PROPRIE).
-              </p>
-              <p>
-                ACEST DOCUMENT NU CONSTITUIE O DIPLOMĂ ACADEMICĂ, O CERTIFICARE PROFESIONALĂ OFICIALĂ, UN CERTIFICAT DE CALIFICARE, O ACREDITARE DE STAT SAU UN TITLU RECUNOSCUT DE MINISTERUL EDUCAȚIEI, ANCOM SAU ALTE AUTORITĂȚI GUVERNAMENTALE SAU UNIVERSITARE.
-              </p>
-            </div>
-
-            <p>
-              Condițiile de utilizare și interpretare ale portofoliului PDF:
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs">
-              <li>
-                <strong>Scopul documentului:</strong> Fișierul generat servește exclusiv ca portofoliu personal digital, CV tehnic neoficial sau fișă de sinteză pentru uz informativ individual.
-              </li>
-              <li>
-                <strong>Atestarea „VERIFIABLE” / Verificabilitate:</strong> Marcajele de autenticitate sau codurile de verificare prezente pe document atestă strict faptele tehnice stocate în baza de date Reznex (adică faptul că proiectele respective aparțin contului indicat și au fost create în data specificată pe platformă). Sintagma <em>„VERIFIABLE”</em> nu oferă vreo valoare juridică ori academică terță.
-              </li>
-              <li>
-                <strong>Răspunderea privind conținutul proiectelor:</strong> Reznex atestă doar existența și numărul proiectelor încărcate pe platformă, nu și acuratețea ingineriască, securitatea sau originalitatea absolută a proiectelor create de utilizatori.
-              </li>
-              <li>
-                <strong>Recunoașterea de către terți:</strong> Administratorul Reznex nu garantează că angajatorii, instituțiile publice, universitățile sau terțe entități comerciale vor recunoaște ori accepta acest portofoliu ca dovadă de calificare profesională.
-              </li>
-            </ul>
-          </section>
-
-          {/* CAPITOLUL 13 */}
+{/* CAPITOLUL 13 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Database className="h-4 w-4 text-gray-800 shrink-0" />

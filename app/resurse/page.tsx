@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -184,24 +184,26 @@ function ScatteredGlassBadge({
 // ─── Date Culori Rezistoare ───────────────────────────────────────────────
 
 const CULORI_BENZI = [
-  { nume: "Negru", clasa: "bg-black text-white", valoare: 0, multiplicator: 1, toleranta: null },
-  { nume: "Maro", clasa: "bg-amber-900 text-white", valoare: 1, multiplicator: 10, toleranta: 1 },
-  { nume: "Roșu", clasa: "bg-red-600 text-white", valoare: 2, multiplicator: 100, toleranta: 2 },
-  { nume: "Portocaliu", clasa: "bg-orange-500 text-white", valoare: 3, multiplicator: 1000, toleranta: null },
-  { nume: "Galben", clasa: "bg-yellow-400 text-black", valoare: 4, multiplicator: 10000, toleranta: null },
-  { nume: "Verde", clasa: "bg-emerald-600 text-white", valoare: 5, multiplicator: 100000, toleranta: 0.5 },
-  { nume: "Albastru", clasa: "bg-blue-600 text-white", valoare: 6, multiplicator: 1000000, toleranta: 0.25 },
-  { nume: "Violet", clasa: "bg-purple-600 text-white", valoare: 7, multiplicator: 10000000, toleranta: 0.1 },
-  { nume: "Gri", clasa: "bg-zinc-500 text-white", valoare: 8, multiplicator: null, toleranta: 0.05 },
-  { nume: "Alb", clasa: "bg-white text-zinc-950 border border-zinc-300", valoare: 9, multiplicator: null, toleranta: null },
-  { nume: "Auriu", clasa: "bg-amber-400 text-zinc-950", valoare: null, multiplicator: 0.1, toleranta: 5 },
-  { nume: "Argintiu", clasa: "bg-slate-300 text-zinc-950", valoare: null, multiplicator: 0.01, toleranta: 10 },
+  { nume: "Negru", en: "Black", clasa: "bg-black text-white", valoare: 0, multiplicator: 1, toleranta: null },
+  { nume: "Maro", en: "Brown", clasa: "bg-amber-900 text-white", valoare: 1, multiplicator: 10, toleranta: 1 },
+  { nume: "Roșu", en: "Red", clasa: "bg-red-600 text-white", valoare: 2, multiplicator: 100, toleranta: 2 },
+  { nume: "Portocaliu", en: "Orange", clasa: "bg-orange-500 text-white", valoare: 3, multiplicator: 1000, toleranta: null },
+  { nume: "Galben", en: "Yellow", clasa: "bg-yellow-400 text-black", valoare: 4, multiplicator: 10000, toleranta: null },
+  { nume: "Verde", en: "Green", clasa: "bg-emerald-600 text-white", valoare: 5, multiplicator: 100000, toleranta: 0.5 },
+  { nume: "Albastru", en: "Blue", clasa: "bg-blue-600 text-white", valoare: 6, multiplicator: 1000000, toleranta: 0.25 },
+  { nume: "Violet", en: "Violet", clasa: "bg-purple-600 text-white", valoare: 7, multiplicator: 10000000, toleranta: 0.1 },
+  { nume: "Gri", en: "Gray", clasa: "bg-zinc-500 text-white", valoare: 8, multiplicator: null, toleranta: 0.05 },
+  { nume: "Alb", en: "White", clasa: "bg-white text-zinc-950 border border-zinc-300", valoare: 9, multiplicator: null, toleranta: null },
+  { nume: "Auriu", en: "Gold", clasa: "bg-amber-400 text-zinc-950", valoare: null, multiplicator: 0.1, toleranta: 5 },
+  { nume: "Argintiu", en: "Silver", clasa: "bg-slate-300 text-zinc-950", valoare: null, multiplicator: 0.01, toleranta: 10 },
 ];
 
 // ─── Pagina Principală ─────────────────────────────────────────────────────
 
 export default function ResourcesPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [ohmTarget, setOhmTarget] = useState<"V" | "I" | "R">("V");
   const [val1, setVal1] = useState("");
   const [val2, setVal2] = useState("");
@@ -408,15 +410,15 @@ export default function ResourcesPage() {
           >
             {/* BADGES PLUTITOARE */}
             <ScatteredGlassBadge variant="yellow" className="-top-6 -left-2 sm:-left-6" rotateDeg={-5} delay={0.15} floatDuration={4.8}>
-              <Zap size={15} /> Doar Practică.
+              <Zap size={15} /> {tr("Doar Practică.", "Just Practical Tools.")}
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="black" className="-top-6 -right-2 sm:-right-6" rotateDeg={5} delay={0.3} floatDuration={5.2}>
-              <Calculator size={15} className="text-[#facc15]" /> 8 Unelte Tehnice
+              <Calculator size={15} className="text-[#facc15]" /> {tr("8 Unelte Tehnice", "8 Technical Tools")}
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="white" className="-bottom-6 left-4 sm:left-8 hidden sm:flex" rotateDeg={-4} delay={0.4} floatDuration={4.5}>
-              <Battery size={15} className="text-zinc-900" /> Autonomie & Filtre
+              <Battery size={15} className="text-zinc-900" /> {tr("Autonomie & Filtre", "Battery Life & Filters")}
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="yellow" className="-bottom-6 right-4 sm:right-8 hidden sm:flex" rotateDeg={4} delay={0.5} floatDuration={5}>
@@ -440,7 +442,7 @@ export default function ResourcesPage() {
               </div>
 
               <p className="max-w-xl mx-auto text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed tracking-tight">
-                Elimină matematica repetitivă din proiectele tale de electronică și hardware. Rezultate instant direct pe bancul de lucru.
+                {tr("Elimină matematica repetitivă din proiectele tale de electronică și hardware. Rezultate instant direct pe bancul de lucru.", "Skip repetitive calculations in your electronics and hardware projects. Get instant results right at your workbench.")}
               </p>
             </div>
           </motion.div>
@@ -464,10 +466,10 @@ export default function ResourcesPage() {
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                     <span className="px-3.5 py-1 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1.5">
                       <Sparkles size={13} className="text-[#facc15]" />
-                      <span>NOU ÎN REZNEX</span>
+                      <span>{tr("NOU ÎN REZNEX", "NEW ON REZNEX")}</span>
                     </span>
                     <span className="px-3 py-1 rounded-full bg-amber-400/30 border border-amber-400/60 text-amber-950 text-[11px] font-extrabold uppercase tracking-wider">
-                      23 RESURSE GATA FĂCUTE
+                      {tr("23 RESURSE GATA FĂCUTE", "23 READY-TO-USE RESOURCES")}
                     </span>
                     <span className="px-3 py-1 rounded-full bg-white/90 border border-zinc-200/90 text-zinc-900 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
                       Modele 3D &amp; Cod ESP32
@@ -477,23 +479,23 @@ export default function ResourcesPage() {
                   <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 leading-tight">
                     Reznex Vault —{" "}
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
-                      Resurse Hardware Gata Făcute
+                      {tr("Resurse Hardware Gata Făcute", "Ready-to-Use Hardware Resources")}
                     </span>
                   </h2>
 
                   <p className="text-xs sm:text-sm text-zinc-700 font-semibold leading-relaxed">
-                    Ai nevoie de cod C++ testat pentru ESP32/Arduino, configurații ESPHome YAML sau carcase 3D imprimabile (`.STL` &amp; OpenSCAD) pentru proiectele tale? Descarcă totul gratuit cu 1-click.
+                    {tr("Ai nevoie de cod C++ testat pentru ESP32/Arduino, configurații ESPHome YAML sau carcase 3D imprimabile (`.STL` & OpenSCAD) pentru proiectele tale? Descarcă totul gratuit cu 1-click.", "Need tested C++ code for ESP32/Arduino, ESPHome YAML configs or 3D-printable enclosures (.STL and OpenSCAD) for your projects? Download everything free in one click.")}
                   </p>
 
                   {/* Listă Puncte Cheie */}
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-xs font-black text-zinc-900 pt-1">
                     <span className="flex items-center gap-1.5">
                       <Check size={14} className="text-amber-600 stroke-[3]" />
-                      <span>15 Schițe Cod (C++, Python, YAML)</span>
+                      <span>{tr("15 Schițe Cod (C++, Python, YAML)", "15 Code Examples (C++, Python, YAML)")}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Check size={14} className="text-amber-600 stroke-[3]" />
-                      <span>8 Modele 3D Carcase Vizualizabile 3D</span>
+                      <span>{tr("8 Modele 3D Carcase Vizualizabile 3D", "8 3D-Previewable Enclosure Models")}</span>
                     </span>
                   </div>
                 </div>
@@ -505,7 +507,7 @@ export default function ResourcesPage() {
                     className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-sm transition-all duration-300 shadow-[0_10px_30px_rgba(250,204,21,0.4)] hover:scale-105 active:scale-95 border border-[#eab308] group"
                   >
                     <Box size={18} className="stroke-[2.3]" />
-                    <span>Explorează Reznex Vault</span>
+                    <span>{tr("Explorează Reznex Vault", "Explore Reznex Vault")}</span>
                     <ArrowRight size={16} className="stroke-[3] transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
@@ -549,7 +551,7 @@ export default function ResourcesPage() {
                           : "text-zinc-600 hover:text-zinc-950"
                       }`}
                     >
-                      Află {t}
+                      {tr("Află", "Find")} {t}
                     </button>
                   ))}
                 </div>
@@ -586,7 +588,7 @@ export default function ResourcesPage() {
                     </div>
                   </div>
                   <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
-                    Calculează
+                    {tr("Calculează", "Calculate")}
                   </button>
                 </form>
               </div>
@@ -606,7 +608,7 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <GitCommit className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Divizor de Tensiune</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Divizor de Tensiune", "Voltage Divider")}</h2>
                 </div>
 
                 <form onSubmit={calculateVoltageDivider} className="space-y-4">
@@ -649,14 +651,14 @@ export default function ResourcesPage() {
                     </div>
                   </div>
                   <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
-                    Calculează Vout
+                    {tr("Calculează Vout", "Calculate Vout")}
                   </button>
                 </form>
               </div>
 
               {vOutResult && (
                 <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">Tensiune ieșire (Vout):</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Tensiune ieșire (Vout):", "Output voltage (Vout):")}</span>
                   <span className="text-base font-black text-zinc-950">{vOutResult}</span>
                 </div>
               )}
@@ -669,13 +671,13 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <Lightbulb className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Rezistență Serie LED</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Rezistență Serie LED", "LED Series Resistor")}</h2>
                 </div>
 
                 <form onSubmit={calculateLedResistor} className="space-y-4">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">V Sursă (V)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("V Sursă (V)", "Supply Voltage (V)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -712,7 +714,7 @@ export default function ResourcesPage() {
                     </div>
                   </div>
                   <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
-                    Calculează Rezistență
+                    {tr("Calculează Rezistență", "Calculate Resistance")}
                   </button>
                 </form>
               </div>
@@ -720,11 +722,11 @@ export default function ResourcesPage() {
               {ledResult && (
                 <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-zinc-500 font-semibold block">Rezistență:</span>
+                    <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Rezistență:", "Resistance:")}</span>
                     <span className="text-base font-black text-zinc-950">{ledResult.r}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-zinc-500 font-semibold block">Putere disipată:</span>
+                    <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Putere disipată:", "Power dissipated:")}</span>
                     <span className="text-xs font-bold text-zinc-700">{ledResult.p}</span>
                   </div>
                 </div>
@@ -738,13 +740,13 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <Filter className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Filtru RC Pasiv (Cutoff)</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Filtru RC Pasiv (Cutoff)", "Passive RC Filter (Cutoff)")}</h2>
                 </div>
 
                 <form onSubmit={calculateRCFilter} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Rezistență (Ω)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Rezistență (Ω)", "Resistance (Ω)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -757,7 +759,7 @@ export default function ResourcesPage() {
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-1.5">
-                        <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider font-bold">Capacitate</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider font-bold">{tr("Capacitate", "Capacitance")}</label>
                         <select
                           value={cFilterUnit}
                           onChange={(e) => setCFilterUnit(e.target.value as any)}
@@ -780,14 +782,14 @@ export default function ResourcesPage() {
                     </div>
                   </div>
                   <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
-                    Calculează Cutoff
+                    {tr("Calculează Cutoff", "Calculate Cutoff")}
                   </button>
                 </form>
               </div>
 
               {filterResult && (
                 <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">Frecvență tăiere (fc):</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Frecvență tăiere (fc):", "Cutoff frequency (fc):")}</span>
                   <span className="text-base font-black text-zinc-950">{filterResult}</span>
                 </div>
               )}
@@ -800,7 +802,7 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <Battery className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Autonomie Baterie</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Autonomie Baterie", "Battery Life")}</h2>
                 </div>
 
                 <form onSubmit={calculateBatteryLife} className="space-y-4">
@@ -830,7 +832,7 @@ export default function ResourcesPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Eficiență (%)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Eficiență (%)", "Efficiency (%)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -843,7 +845,7 @@ export default function ResourcesPage() {
                     </div>
                   </div>
                   <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
-                    Estimează Timp
+                    {tr("Estimează Timp", "Estimate Runtime")}
                   </button>
                 </form>
               </div>
@@ -863,7 +865,7 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <ArrowRightLeft className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Convertor Capacitate Condensatoare</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Convertor Capacitate Condensatoare", "Capacitor Value Converter")}</h2>
                 </div>
 
                 <div className="space-y-4">
@@ -919,7 +921,7 @@ export default function ResourcesPage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                   <Layers className="h-5 w-5" />
                 </div>
-                <h2 className="text-lg font-black text-zinc-950">Codul Culorilor Rezistoare (4 Benzi)</h2>
+                <h2 className="text-lg font-black text-zinc-950">{tr("Codul Culorilor Rezistoare (4 Benzi)", "4-Band Resistor Color Code")}</h2>
               </div>
 
               {/* REZISTOR VIZUAL LIGHT */}
@@ -941,7 +943,7 @@ export default function ResourcesPage() {
                     className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.valoare !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{c.nume}</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{locale === "en" ? c.en : c.nume}</option>
                     ))}
                   </select>
                 </div>
@@ -953,7 +955,7 @@ export default function ResourcesPage() {
                     className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.valoare !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{c.nume}</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{locale === "en" ? c.en : c.nume}</option>
                     ))}
                   </select>
                 </div>
@@ -970,7 +972,7 @@ export default function ResourcesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Toleranță</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Toleranță", "Tolerance")}</label>
                   <select
                     value={toleranta}
                     onChange={(e) => setToleranta(Number(e.target.value))}
@@ -985,11 +987,11 @@ export default function ResourcesPage() {
 
               <div className="mt-6 flex items-center justify-between rounded-2xl bg-zinc-50 p-4 border border-zinc-200 font-mono">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-semibold block">Valoare calculată:</span>
+                  <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Valoare calculată:", "Calculated value:")}</span>
                   <span className="text-xl font-black text-zinc-950">{textAfisajRezistenta}</span>
                 </div>
                 <div className="text-xs font-bold text-zinc-800 bg-zinc-200/60 px-3.5 py-1.5 rounded-xl border border-zinc-300">
-                  Toleranță: ±{tolVal}%
+                  {tr("Toleranță:", "Tolerance:")} ±{tolVal}%
                 </div>
               </div>
             </motion.div>
@@ -1001,12 +1003,12 @@ export default function ResourcesPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
                     <Activity className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Conversie Frecvență în Perioadă (PWM / Semnal)</h2>
+                  <h2 className="text-lg font-black text-zinc-950">{tr("Conversie Frecvență în Perioadă (PWM / Semnal)", "Frequency-to-Period Conversion (PWM / Signal)")}</h2>
                 </div>
-                <p className="text-xs text-zinc-600 mb-6 font-semibold">Introduceți frecvența în Hz pentru a obține durata exactă a unui ciclu complet de ceas.</p>
+                <p className="text-xs text-zinc-600 mb-6 font-semibold">{tr("Introduceți frecvența în Hz pentru a obține durata exactă a unui ciclu complet de ceas.", "Enter a frequency in Hz to calculate the exact duration of one complete cycle.")}</p>
 
                 <div className="max-w-md">
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Frecvență (Hz)</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Frecvență (Hz)", "Frequency (Hz)")}</label>
                   <input
                     type="number"
                     step="any"
@@ -1020,7 +1022,7 @@ export default function ResourcesPage() {
 
               {periodResult && (
                 <div className="mt-6 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">Durata perioadei (T):</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Durata perioadei (T):", "Period duration (T):")}</span>
                   <span className="text-base font-black text-zinc-950">{periodResult}</span>
                 </div>
               )}

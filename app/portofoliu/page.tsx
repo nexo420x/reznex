@@ -24,7 +24,7 @@ import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
 import { useAuth } from "@/context/AuthContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -166,6 +166,8 @@ function ScatteredGlassBadge({
 
 export default function PortofoliuPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { user, loading } = useAuth();
 
   const formattedUser = user
@@ -220,13 +222,13 @@ export default function PortofoliuPage() {
               className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter text-zinc-950 leading-[1.05] mb-6"
             >
               {t("portfolio.title", "Toate proiectele tale")} <br />
-              într-o singură{" "}
+              {tr("într-o singură", "all in one")} {" "}
               <motion.span
                 whileHover={{ scale: 1.08, rotate: 2 }}
                 transition={{ type: "spring", stiffness: 350 }}
                 className="text-black bg-[#c8f044] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_10px_30px_rgba(200,240,68,0.5)] border border-[#b3ea13] cursor-pointer"
               >
-                imagine.
+                {tr("imagine.", "place.")}
               </motion.span>
             </motion.h1>
 
@@ -237,7 +239,7 @@ export default function PortofoliuPage() {
               transition={{ duration: 0.6, delay: 0.25 }}
               className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed mb-10 max-w-2xl mx-auto tracking-tight"
             >
-              Exportă proiectele, schemele și articolele tale de pe Reznex într-un document PDF securizat cu cod QR și microtext de atestare.
+              {tr("Exportă proiectele, schemele și articolele tale de pe Reznex într-un document PDF securizat cu cod QR și microtext de atestare.", "Export your Reznex projects, schematics, and articles as a secure PDF with a QR code and verification microtext.")}
             </motion.p>
 
             {/* CARD PRINCIPAL UNIC CU BADGES SI DESCARCARE */}
@@ -249,7 +251,7 @@ export default function PortofoliuPage() {
                 delay={0.2}
                 floatDuration={4.2}
               >
-                <ShieldCheck size={16} /> Microtext Securizat
+                <ShieldCheck size={16} /> {tr("Microtext Securizat", "Secure microtext")}
               </ScatteredGlassBadge>
 
               <ScatteredGlassBadge
@@ -294,17 +296,17 @@ export default function PortofoliuPage() {
                   <div className="flex flex-col items-center gap-6">
                     <div className="inline-flex items-center gap-2 text-xs font-black text-emerald-950 bg-[#c8f044]/30 border border-[#c8f044] px-4 py-1.5 rounded-full">
                       <UserCheck size={14} className="text-emerald-700" />
-                      <span>Conectat ca {formattedUser.full_name}</span>
+                      <span>{tr("Conectat ca", "Signed in as")} {formattedUser.full_name}</span>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-3 text-left w-full text-xs font-bold text-zinc-700 my-2">
                       <div className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/60">
                         <CheckCircle2 className="text-[#c8f044] fill-black shrink-0" size={16} />
-                        <span>Centralizare proiecte publicate</span>
+                        <span>{tr("Centralizare proiecte publicate", "Published projects in one place")}</span>
                       </div>
                       <div className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/60">
                         <CheckCircle2 className="text-[#c8f044] fill-black shrink-0" size={16} />
-                        <span>Cod QR & microtext securizat</span>
+                        <span>{tr("Cod QR & microtext securizat", "Secure QR code and microtext")}</span>
                       </div>
                     </div>
 
@@ -314,11 +316,11 @@ export default function PortofoliuPage() {
                   /* STARE NEAUTENTIFICAT */
                   <div className="flex flex-col items-center gap-4 text-center">
                     <div className="text-xs font-black uppercase tracking-wider bg-amber-100 border border-amber-300 px-3 py-1 rounded-full text-amber-900 inline-flex items-center gap-1.5">
-                      <Lock size={12} /> Autentificare Necesară
+                      <Lock size={12} /> {tr("Autentificare Necesară", "Sign-in required")}
                     </div>
 
                     <p className="text-xs sm:text-sm font-semibold leading-relaxed text-zinc-600 max-w-md">
-                      Conectează-te pe Reznex pentru a putea extrage proiectele salvate și a descărca fișierul PDF direct.
+                      {tr("Conectează-te pe Reznex pentru a putea extrage proiectele salvate și a descărca fișierul PDF direct.", "Sign in to Reznex to collect your saved projects and download your PDF portfolio.")}
                     </p>
 
                     <Link
@@ -326,7 +328,7 @@ export default function PortofoliuPage() {
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-sm transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 border border-zinc-800"
                     >
                       <LogIn size={18} />
-                      <span>Intră în cont / Înregistrează-te</span>
+                      <span>{tr("Intră în cont / Înregistrează-te", "Sign in / Create an account")}</span>
                     </Link>
                   </div>
                 )}
@@ -348,7 +350,7 @@ export default function PortofoliuPage() {
                 delay={0.3}
                 floatDuration={4.1}
               >
-                <ShieldAlert size={16} className="text-[#c8f044]" /> Validare Criptografică
+                <ShieldAlert size={16} className="text-[#c8f044]" /> {tr("Validare Criptografică", "Cryptographic verification")}
               </ScatteredGlassBadge>
 
               <div className="w-full p-8 sm:p-10 rounded-3xl bg-[#18181b] text-white border border-zinc-800 shadow-2xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6 text-left">
@@ -356,13 +358,13 @@ export default function PortofoliuPage() {
 
                 <div className="relative z-10 max-w-lg">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-[11px] font-black text-[#c8f044] uppercase tracking-wider mb-3">
-                    <QrCode size={13} /> Verificare PDF
+                    <QrCode size={13} /> {tr("Verificare PDF", "PDF verification")}
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-2">
-                    Ai primit un portofoliu și vrei să-i verifici autenticitatea?
+                    {tr("Ai primit un portofoliu și vrei să-i verifici autenticitatea?", "Received a portfolio and want to verify it?")}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-400 font-semibold leading-relaxed">
-                    Scanează codul QR de pe document sau introdu codul de identificare pentru a confirma dacă proiectele sunt verificate de platforma Reznex.
+                    {tr("Scanează codul QR de pe document sau introdu codul de identificare pentru a confirma dacă proiectele sunt verificate de platforma Reznex.", "Scan the document's QR code or enter its verification ID to confirm that the projects were verified by Reznex.")}
                   </p>
                 </div>
 
@@ -371,7 +373,7 @@ export default function PortofoliuPage() {
                     href="/verify"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#c8f044] hover:bg-[#b3ea13] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_10px_25px_rgba(200,240,68,0.3)] hover:scale-105 active:scale-95"
                   >
-                    <span>Verifică un Document</span>
+                    <span>{tr("Verifică un Document", "Verify a document")}</span>
                     <ArrowRight size={16} className="stroke-[3]" />
                   </Link>
                 </div>

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -60,6 +61,8 @@ function ReznexBackgroundLogo() {
 }
 
 export default function LessonDdosPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   // Stari pentru simularea interactiva DDoS
   const [attackActive, setAttackActive] = useState(false);
   const [defenseActive, setDefenseActive] = useState(false);
@@ -78,34 +81,34 @@ export default function LessonDdosPage() {
           className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Înapoi la toate lecțiile</span>
+          <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
         <div className="space-y-4 border-b border-zinc-200/80 pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">
-              Lecția 5 • Atacuri pe Scara Largă
+              {tr("Lecția 5 • Atacuri la scară largă", "Lesson 5 • Large-scale attacks")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>11 min ghid practic</span>
+              <span>{tr("11 minute • ghid practic", "11-minute practical guide")}</span>
             </div>
             <span className="text-[10px] font-extrabold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200/80">
-              Blocarea & Suprasolicitarea Serverelor
+              {tr("Blocarea și suprasolicitarea serverelor", "Server overload and denial of service")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
-            Atacul DDoS: Cum pot fi prăbușite site-urile de milioane de dolari
+            {tr("Atacurile DDoS: cum pot deveni serviciile inaccesibile", "DDoS attacks: how services can be overwhelmed")}
           </h1>
 
           {/* CONCEPTUL CENTRAL */}
           <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs">
             <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-black text-zinc-950 block mb-0.5">Analogie simplă: Ce este un atac DDoS?</strong>
-              Imaginează-ți un magazin fizic în care 10.000 de oameni falși intră simultan pe ușă doar pentru a sta la coadă fără să cumpere nimic. Clienții reali nu mai pot intra, iar magazinul este blocat. În lumea digitală, un atac DoS / DDoS (Distributed Denial of Service) inundă un server cu un volum masiv de date false până când acesta rămâne fără resurse și se prăbușește.
+              <strong className="font-black text-zinc-950 block mb-0.5">{tr("Pe scurt: ce este un atac DDoS?", "In brief: what is a DDoS attack?")}</strong>
+              {tr("Imaginează-ți un magazin blocat de un număr uriaș de vizitatori falși. În mediul digital, un atac DoS sau DDoS trimite trafic nedorit către un serviciu până când utilizatorii legitimi întâmpină întârzieri sau nu-l mai pot accesa.", "Imagine a shop blocked by a huge crowd of fake visitors. Online, a DoS or DDoS attack directs unwanted traffic at a service until legitimate users experience delays or can no longer reach it.")}
             </div>
           </div>
         </div>
@@ -115,9 +118,9 @@ export default function LessonDdosPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
               <Activity className="h-5 w-5 text-zinc-900" />
-              <h2>1. Simulator Interactiv DDoS & Protecție Anti-Flood</h2>
+              <h2>{tr("1. Simulator vizual: atac și filtrare de trafic", "1. Visual simulator: traffic overload and filtering")}</h2>
             </div>
-            <span className="text-xs font-bold text-zinc-400">Testează comportamentul rețelei</span>
+            <span className="text-xs font-bold text-zinc-400">{tr("Explorează scenariul", "Explore the scenario")}</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-950 text-white p-5 sm:p-6 space-y-6 shadow-xl border border-zinc-800">
@@ -132,7 +135,7 @@ export default function LessonDdosPage() {
                       : "bg-zinc-800 text-zinc-300 hover:text-white"
                   }`}
                 >
-                  {attackActive ? "Atac Botnet: PORNIT" : "Lansează Atac Botnet"}
+                  {attackActive ? tr("Simulare de trafic: ACTIVĂ", "Traffic simulation: ON") : tr("Simulează trafic excesiv", "Simulate excessive traffic")}
                 </button>
 
                 <button
@@ -143,13 +146,13 @@ export default function LessonDdosPage() {
                       : "bg-zinc-800 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  {defenseActive ? "Protecție Cloud (Cloudflare): ACTIVĂ" : "Activează Filtru Anti-DDoS"}
+                  {defenseActive ? tr("Filtrarea simulată: ACTIVĂ", "Simulated filtering: ON") : tr("Activează filtrarea", "Enable filtering")}
                 </button>
               </div>
 
               {attackActive && (
                 <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
-                  <span>Intensitate:</span>
+                  <span>{tr("Intensitate:", "Intensity:")}</span>
                   <input
                     type="range"
                     min="10"
@@ -172,9 +175,9 @@ export default function LessonDdosPage() {
                 <div className="w-10 h-10 bg-red-500/10 border border-red-500/30 rounded-full flex items-center justify-center mx-auto text-red-400">
                   <Bot className="h-5 w-5" />
                 </div>
-                <strong className="text-xs font-black text-white block">Rețea Botnet</strong>
+                <strong className="text-xs font-black text-white block">{tr("Rețea de dispozitive compromise", "Compromised device network")}</strong>
                 <span className="text-[10px] text-zinc-400 block font-mono">
-                  {attackActive ? `${intensity * 120} Dispozitive Infectate` : "Inactiv (0 Cereri)"}
+                  {attackActive ? `${intensity * 120} ${tr("dispozitive simulate", "simulated devices")}` : tr("Inactiv (0 cereri)", "Idle (0 requests)")}
                 </span>
               </div>
 
@@ -189,9 +192,9 @@ export default function LessonDdosPage() {
                 }`}>
                   <ShieldCheck className="h-5 w-5" />
                 </div>
-                <strong className="text-xs font-black text-white block">Filtru Scrubbing Center</strong>
+                <strong className="text-xs font-black text-white block">{tr("Filtru de trafic", "Traffic filtering")}</strong>
                 <span className="text-[10px] text-zinc-400 block font-mono">
-                  {defenseActive ? "Filtrează 99.9% din pachetele false" : "Filtru Dezactivat"}
+                  {defenseActive ? tr("Filtrare simulată activă", "Simulated filtering active") : tr("Filtrarea este dezactivată", "Filtering is off")}
                 </span>
               </div>
 
@@ -208,31 +211,31 @@ export default function LessonDdosPage() {
                 }`}>
                   <Server className="h-5 w-5" />
                 </div>
-                <strong className="text-xs font-black text-white block">Server Web Țintă</strong>
+                <strong className="text-xs font-black text-white block">{tr("Serviciu web", "Web service")}</strong>
                 <span className={`text-[10px] block font-mono font-bold ${
                   attackActive && !defenseActive ? "text-red-400" : "text-emerald-400"
                 }`}>
-                  {attackActive && !defenseActive ? "CPU 100% - 502 BAD GATEWAY" : "CPU 12% - ONLINE (200 OK)"}
+                  {attackActive && !defenseActive ? tr("ÎNCĂRCARE RIDICATĂ - INDISPONIBIL", "HIGH LOAD - UNAVAILABLE") : tr("ONLINE - FUNCȚIONAL", "ONLINE - AVAILABLE")}
                 </span>
               </div>
             </div>
 
             {/* STATUS JURNAL SISTEM */}
             <div className="bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl font-mono text-xs">
-              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Stare Resurse Server</div>
+              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">{tr("Starea serviciului", "Service status")}</div>
               {!attackActive && (
-                <span className="text-emerald-400">Traficul este normal. Serverul funcționează optim.</span>
+                <span className="text-emerald-400">{tr("Trafic normal. Serviciul este disponibil.", "Normal traffic. The service is available.")}</span>
               )}
               {attackActive && !defenseActive && (
                 <div className="text-red-400 space-y-1">
-                  <p className="font-bold">CRITICAL ALERT: Serverul a fost prăbușit de volumul de trafic fals!</p>
-                  <p className="text-zinc-400 text-[11px]">Memoria RAM și procesorul au fost epuizate de cererile trimise de botnet.</p>
+                  <p className="font-bold">{tr("ALERTĂ: serviciul nu mai răspunde în simulare", "ALERT: service is unresponsive in this simulation")}</p>
+                  <p className="text-zinc-400 text-[11px]">{tr("Resursele disponibile sunt depășite de traficul simulat.", "Available resources are overwhelmed by simulated traffic.")}</p>
                 </div>
               )}
               {attackActive && defenseActive && (
                 <div className="text-emerald-400 space-y-1">
-                  <p className="font-bold">PROTECȚIE REUȘITĂ: Scutul Anti-DDoS a absorbit atacul!</p>
-                  <p className="text-zinc-300 text-[11px]">Traficul malițios a fost blocat în edge-network înainte de a atinge serverul tău.</p>
+                  <p className="font-bold">{tr("Filtrarea reduce impactul în această simulare", "Filtering reduces the impact in this simulation")}</p>
+                  <p className="text-zinc-300 text-[11px]">{tr("Serviciile reale necesită măsuri adaptate; un filtru nu garantează protecție completă.", "Real services need tailored mitigations; a filter does not guarantee complete protection.")}</p>
                 </div>
               )}
             </div>
@@ -243,41 +246,41 @@ export default function LessonDdosPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <HelpCircle className="h-5 w-5 text-zinc-900" />
-            <h2>2. Cele 3 Categorii Principale de Atacuri DDoS</h2>
+            <h2>{tr("2. Trei categorii de atacuri DDoS", "2. Three categories of DDoS attacks")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Atacatorii își aleg tactica în funcție de vulnerabilitatea vizată. Iată cum se clasifică atacurile pe nivelurile modelului OSI:
+            {tr("Atacurile pot viza lățimea de bandă, protocoalele de rețea sau resursele aplicației. Clasificarea de mai jos este una generală.", "Attacks may target bandwidth, network protocols, or application resources. The categories below are a high-level overview.")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">Atacuri Volumetrice</span>
+                <span className="text-xs font-black text-zinc-950">{tr("Atacuri volumetrice", "Volumetric attacks")}</span>
                 <span className="text-[10px] font-mono text-zinc-400">Nivel 3 / 4 OSI</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Scopul este blocarea benzii de internet (bandwidth). Atacatorul trimite terabiți de date (UDP Floods, NTP Amplification) consumând toată viteza rețelei.
+                {tr("Traficul excesiv încearcă să consume capacitatea de rețea disponibilă, astfel încât cererile legitime să nu mai poată ajunge la serviciu.", "Excess traffic attempts to consume available network capacity so legitimate requests can no longer reach the service.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">Atacuri de Protocol</span>
+                <span className="text-xs font-black text-zinc-950">{tr("Atacuri asupra protocoalelor", "Protocol attacks")}</span>
                 <span className="text-[10px] font-mono text-zinc-400">Nivel 3 / 4 OSI</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Epuizează resursele echipamentelor intermediare (firewall-uri, routere, load balancer-e) prin pachete SYN Flood sau Ping of Death.
+                {tr("Abuzează de comportamentul protocoalelor și poate suprasolicita firewall-uri, routere sau alte echipamente intermediare.", "Abuse protocol behavior and can overwhelm firewalls, routers, or other network devices.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">Atacuri pe Aplicativ</span>
+                <span className="text-xs font-black text-zinc-950">{tr("Atacuri la nivel de aplicație", "Application-layer attacks")}</span>
                 <span className="text-[10px] font-mono text-zinc-400">Nivel 7 OSI (HTTP)</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Cea mai periculoasă formă. Trimite cereri HTTP GET/POST complexe către pagini grele (ex: căutări în baza de date) blocând baza de date a site-ului.
+                {tr("Cereri repetate pot suprasolicita funcții costisitoare ale unei aplicații și pot reduce disponibilitatea acesteia.", "Repeated requests can overwhelm resource-intensive application features and reduce availability.")}
               </p>
             </div>
           </div>
@@ -287,20 +290,20 @@ export default function LessonDdosPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <Layers className="h-5 w-5 text-zinc-900" />
-            <h2>3. Anatomia unui Botnet: Cum devine routerul sau camera ta o "armă"</h2>
+            <h2>{tr("3. Ce este un botnet și cum sunt abuzate dispozitivele nesecurizate", "3. What a botnet is and how insecure devices are abused")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Un atac DDoS masiv nu se face de pe un singur calculator, ci folosind o armată de dispozitive zombie numită Botnet:
+            {tr("Un botnet este o rețea de dispozitive compromise, controlate fără știrea proprietarilor și folosite în activități coordonate.", "A botnet is a network of compromised devices controlled without their owners’ knowledge and used for coordinated activity.")}
           </p>
 
           <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-2xs space-y-3">
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Infectarea Dispozitivelor (IoT & PC-uri)</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Compromiterea dispozitivelor", "Device compromise")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Hackerii scanează internetul după camere web, routere sau calculatoare neactualizate care au parole implicite (ex: `admin/admin`) și le infectează cu malware.
+                  {tr("Dispozitivele cu vulnerabilități necorectate, parole slabe sau setări nesigure pot fi compromise cu malware.", "Devices with unpatched vulnerabilities, weak passwords, or insecure settings may be compromised with malware.")}
                 </p>
               </div>
             </div>
@@ -308,9 +311,9 @@ export default function LessonDdosPage() {
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">2</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Conectarea la Serverul Command & Control (C2)</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Comunicarea cu infrastructura de control", "Communication with control infrastructure")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Dispozitivele infectate devin "zombie" și așteaptă în fundal comenzi discrete de la un server central controlat de atacator, fără ca proprietarii reali să observe.
+                  {tr("Dispozitivele compromise pot primi comenzi de la distanță fără ca proprietarii să observe.", "Compromised devices may receive remote commands without their owners noticing.")}
                 </p>
               </div>
             </div>
@@ -318,9 +321,9 @@ export default function LessonDdosPage() {
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">3</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Executarea Atacului Coordonat</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Activitate coordonată", "Coordinated activity")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Atacatorul dă o singură comandă: "Toate cele 500.000 de dispozitive, accesați simultan site-ul X!". Serverul țintă este copleșit și devine inaccesibil.
+                  {tr("Operatorul poate coordona dispozitivele pentru a trimite trafic către o țintă, afectând disponibilitatea serviciului.", "An operator may coordinate the devices to send traffic at a target, affecting service availability.")}
                 </p>
               </div>
             </div>
@@ -331,41 +334,41 @@ export default function LessonDdosPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <ShieldCheck className="h-5 w-5 text-zinc-900" />
-            <h2>4. Cum se apără companiile împotriva atacurilor DDoS?</h2>
+            <h2>{tr("4. Cum pot fi atenuate atacurile DDoS?", "4. How can DDoS attacks be mitigated?")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Deoarece un atac volumetric nu poate fi oprit direct pe serverul local, companiile folosesc infrastructuri distribuite de securitate:
+            {tr("Apărarea depinde de tipul atacului și de arhitectura serviciului. Măsurile uzuale pot include infrastructură distribuită, limitarea cererilor și monitorizare.", "Defenses depend on the attack and service architecture. Common measures can include distributed infrastructure, request limits, and monitoring.")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Globe className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">1. Anycast Network & CDN</span>
+                <span className="text-xs font-black text-white">{tr("1. Rețea Anycast și CDN", "1. Anycast network and CDN")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Răspândirea traficului către sute de servere din întreaga lume (ex: Cloudflare, AWS Shield) astfel încât atacul este absorbit la nivel local.
+                {tr("Distribuirea traficului prin infrastructură globală poate ajuta la absorbția și filtrarea lui. Eficiența depinde de capacitate și configurare.", "Routing traffic through global infrastructure can help absorb and filter it. Effectiveness depends on capacity and configuration.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Zap className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">2. Rate Limiting</span>
+                <span className="text-xs font-black text-white">2. Limitarea ratei cererilor</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Limitarea numărului de cereri pe care le poate face o singură adresă IP într-un interval de timp (ex: maxim 20 cereri pe secundă).
+                {tr("Aplicarea unor limite adaptate la volum și comportament poate reduce anumite tipuri de abuz, fără să blocheze utilizatorii legitimi.", "Applying limits based on volume and behavior can reduce some abuse without blocking legitimate users.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Bot className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">3. Provocări CAPTCHA / JS</span>
+                <span className="text-xs font-black text-white">{tr("3. Verificări anti-bot", "3. Anti-bot checks")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Verificarea dacă vizitatorul este un om real înainte de a încărca site-ul propriu-zis, blocând boții automați înainte de a consuma resurse.
+                {tr("Verificările anti-bot pot filtra unele cereri automate, dar trebuie configurate atent pentru accesibilitate și pentru a evita blocarea vizitatorilor legitimi.", "Anti-bot checks can filter some automated requests, but should be configured carefully for accessibility and to avoid blocking legitimate visitors.")}
               </p>
             </div>
           </div>
@@ -378,14 +381,14 @@ export default function LessonDdosPage() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Lecția 4: Phishing</span>
+            <span>{tr("Lecția 4: phishing", "Lesson 4: phishing")}</span>
           </Link>
 
           <Link
             href="/cybersecurity/deauth"
             className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
           >
-            <span>Următoarea Lecție: ESP32 & Wi-Fi Deauth</span>
+            <span>{tr("Lecția următoare: ESP32 și deautentificarea Wi-Fi", "Next lesson: ESP32 and Wi-Fi deauthentication")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />
           </Link>
         </div>

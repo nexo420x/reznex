@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useLocale } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   Timer,
@@ -535,7 +536,53 @@ const QUESTIONS_DATABASE: Question[] = [
   }
 ];
 
+const ENGLISH_QUESTIONS: Partial<Record<number, Omit<Question, "id" | "category">>> = {
+  1: { categoryLabel: "Electrical safety", question: "What safety measure is essential when working on a radio amplifier with high voltages?", options: ["Work with one hand to reduce the risk of current passing through the heart.", "Disconnect mains power and discharge the filter capacitors safely.", "Wear dry cotton gloves.", "Use an uninsulated metal tool for testing."], correctIndex: 1, explanation: "Filter capacitors can retain potentially lethal charge after equipment is unplugged. Follow the service manual and use a verified safe discharge procedure; do not assume the capacitors are empty." },
+  2: { categoryLabel: "Electrical safety", question: "What should you do first if someone receives an electric shock in a radio lab?", options: ["Check the person's pulse.", "Pull them away with your bare hands.", "Cut off the electrical supply without putting yourself at risk.", "Call an ambulance before doing anything else."], correctIndex: 2, explanation: "Make the scene safe first. Disconnect the source if you can do so safely, call emergency services, and follow current first-aid guidance. Never touch a person who may still be in contact with live electricity." },
+  3: { categoryLabel: "Operating procedures", question: "What does the Q-code “QRM” mean?", options: ["I am experiencing atmospheric noise.", "I am experiencing interference from other stations.", "Change the operating frequency.", "Increase transmit power."], correctIndex: 1, explanation: "QRM refers to man-made interference, including interference from other stations. QRN refers to natural or atmospheric noise." },
+  4: { categoryLabel: "Operating procedures", question: "What does the Q-code “QSO” mean?", options: ["A radio contact or conversation between stations.", "The station's geographic location.", "The operator's name.", "The exact time of transmission."], correctIndex: 0, explanation: "QSO refers to a radio contact between stations." },
+  5: { categoryLabel: "Operating procedures", question: "What is the correct ICAO/ITU phonetic-alphabet word for the letter R?", options: ["Radio", "Rome", "Romeo", "Roger"], correctIndex: 2, explanation: "In the ICAO/ITU spelling alphabet, R is represented by Romeo." },
+  6: { categoryLabel: "Operating procedures", question: "What does the Q-code “QTH” refer to?", options: ["The exact operating frequency.", "The antenna's power.", "The amateur station's location.", "The UTC time when the contact began."], correctIndex: 2, explanation: "QTH refers to the geographic location or address from which a station is operating." },
+  7: { categoryLabel: "Regulations & licensing", question: "Which authority in Romania regulates and authorises the amateur radio service?", options: ["ANCOM", "STS", "MAI", "SRR"], correctIndex: 0, explanation: "ANCOM (the National Authority for Management and Regulation in Communications) administers Romania's radio spectrum." },
+  8: { categoryLabel: "Operating procedures", question: "What does the abbreviation “CQ” mean?", options: ["A general call to all stations.", "An urgent distress signal.", "A final end-of-transmission signal.", "A request to change bands."], correctIndex: 0, explanation: "CQ is a general call inviting any station that can hear it to make contact." },
+  9: { categoryLabel: "Operating procedures", question: "What is a station logbook?", options: ["A record of radio contacts made.", "A list of equipment prices.", "The station's technical manual.", "A list of all authorisations issued by ANCOM."], correctIndex: 0, explanation: "A logbook records details of radio contacts, such as date, time, frequency, callsign, and signal report." },
+  10: { categoryLabel: "Electrical safety", question: "What equipment helps protect a radio station from lightning-induced surges?", options: ["A 1:1 balun.", "A suitable surge arrester bonded to an appropriate grounding system.", "An RF ammeter.", "A mains filter."], correctIndex: 1, explanation: "A properly installed surge protection system can divert some induced surges. It does not make a station lightning-proof; follow local electrical and lightning-protection codes and use a qualified installer." },
+  11: { categoryLabel: "Regulations & licensing", question: "What is an amateur radio callsign?", options: ["A secret access code for repeaters.", "A unique identifier assigned to an amateur radio station.", "The transceiver's serial number.", "The model of antenna in use."], correctIndex: 1, explanation: "A callsign is the station's radio identifier, assigned by the relevant national authority (for example, YO3ABC)." },
+  12: { categoryLabel: "Operating procedures", question: "What does the Q-code “QSY” mean?", options: ["Reduce transmit power.", "Move to another frequency.", "Stop transmitting immediately.", "Repeat the last message."], correctIndex: 1, explanation: "QSY means changing the operating frequency." },
+  13: { categoryLabel: "Operating procedures", question: "In the international phonetic alphabet, which word represents the letter F?", options: ["Florida", "Fox", "Foxtrot", "Frank"], correctIndex: 2, explanation: "In the ICAO/ITU spelling alphabet, F is represented by Foxtrot." },
+  14: { categoryLabel: "Electrical safety", question: "What is a key hazard from intense radio-frequency (RF) fields?", options: ["Mechanical shock.", "Tissue heating and RF burns.", "Nuclear radiation.", "Degradation of the audio signal."], correctIndex: 1, explanation: "Strong RF fields can heat body tissue and cause burns. Keep within applicable exposure limits and maintain safe distances from transmitting antennas." },
+  15: { categoryLabel: "Regulations & licensing", question: "May amateur-radio transmissions be encrypted to conceal their meaning?", options: ["Yes, at any time.", "Generally no; transmissions must be open, subject to specific legal exceptions.", "Yes, but only at night.", "Yes, but only on VHF."], correctIndex: 1, explanation: "Amateur-radio rules generally require communications to be readily understandable, with limited exceptions defined by applicable regulations. Check current national rules before transmitting." },
+  16: { categoryLabel: "Operating procedures", question: "What does the Q-code “QRT” mean?", options: ["I am stopping transmission / closing the station.", "I am ready to receive.", "Increase the operating speed.", "Your signal is very weak."], correctIndex: 0, explanation: "QRT indicates that a station is stopping transmission or closing down." },
+  17: { categoryLabel: "Regulations & licensing", question: "What is a primary purpose of the amateur-radio service?", options: ["Providing commercial telecommunications services.", "Self-training, technical experimentation, and non-commercial communication.", "Broadcasting music and news programmes.", "Commercial advertising over radio."], correctIndex: 1, explanation: "The amateur-radio service supports self-training, intercommunication, and technical investigation by radio amateurs, in line with applicable regulations." },
+  18: { categoryLabel: "Operating procedures", question: "What does “73” mean among radio amateurs?", options: ["Attention, frequency occupied!", "Best regards.", "I need technical assistance.", "Transmission error."], correctIndex: 1, explanation: "73 is a traditional friendly sign-off meaning “best regards.”" },
+  19: { categoryLabel: "Electrical safety", question: "What should you consider when installing an outdoor antenna on a mast?", options: ["Secure the mast properly and maintain safe clearance from overhead power lines.", "Install it as close as possible to high-voltage cables.", "Paint the antenna with oil-based paint.", "Use uninsulated iron supports directly on the house."], correctIndex: 0, explanation: "Masts must be secured against collapse and kept well clear of power lines. Follow local building and electrical-safety requirements; use a qualified installer when needed." },
+  20: { categoryLabel: "Operating procedures", question: "What does the Q-code “QSL” mean?", options: ["I am ready to transmit.", "I acknowledge receipt / a confirmation of contact.", "I am transmitting on the wrong frequency.", "I have a power-supply problem."], correctIndex: 1, explanation: "QSL acknowledges receipt and can also refer to a physical or electronic confirmation of a radio contact." },
+  21: { categoryLabel: "Regulations & licensing", question: "Which callsign prefixes are used by amateur radio stations in Romania?", options: ["YO, YP, YQ, YR.", "DL, DJ, DK.", "W, K, N.", "VE, VA."], correctIndex: 0, explanation: "Romania's ITU-assigned callsign blocks include YO, YP, YQ, and YR." },
+  22: { categoryLabel: "Operating procedures", question: "In the RST signal report, what does the first digit (R) describe?", options: ["Readability.", "Real power.", "Range.", "Relative distance."], correctIndex: 0, explanation: "RST means Readability (1–5), Signal Strength (1–9), and Tone (1–9, for Morse/CW)." },
+  23: { categoryLabel: "Electrical safety", question: "Why is grounding important for radio equipment at a station?", options: ["To increase receiver volume.", "To support electrical safety and manage static charges.", "To reduce mains electricity use.", "To eliminate the need for fuses."], correctIndex: 1, explanation: "A correctly designed grounding and bonding system can reduce certain shock and static risks. It must follow electrical codes; grounding alone does not guarantee protection from lightning or electric shock." },
+  24: { categoryLabel: "Operating procedures", question: "What is a QSL card?", options: ["A postcard or electronic confirmation documenting a radio contact.", "An authorisation issued by ANCOM.", "The transceiver's circuit diagram.", "A club membership card."], correctIndex: 0, explanation: "A QSL card is a physical or digital confirmation exchanged between radio amateurs to document a contact." },
+  25: { categoryLabel: "Conductivity", question: "What are electrical conductors?", options: ["Materials containing free electrons that can move within them.", "Materials that allow electrons to move only under special conditions.", "Metals, electrolytes, and mineral oils.", "None of the above."], correctIndex: 0, explanation: "Conductors contain mobile charge carriers, such as electrons, that can form an electric current when an electric field is applied." },
+  26: { categoryLabel: "Electrical sources", question: "What unit is commonly used to state a battery's capacity?", options: ["Coulomb", "Ampere-hour (Ah)", "Farad", "Joule"], correctIndex: 1, explanation: "Battery capacity is commonly stated in ampere-hours (Ah) or milliampere-hours (mAh). It describes charge capacity, not energy by itself." },
+  27: { categoryLabel: "Electric fields", question: "Approximately what is the relative permittivity of air?", options: ["εr = 0.66", "εr = 1", "εr = 1.5", "εr = 2"], correctIndex: 1, explanation: "The relative permittivity of dry air is close to 1, similar to a vacuum for many basic calculations." },
+  28: { categoryLabel: "Magnetic fields", question: "Approximately what is the relative magnetic permeability of air?", options: ["μr = 0.66", "μr = 1", "μr = 1.5", "μr = 2"], correctIndex: 1, explanation: "For basic calculations, the relative magnetic permeability of air is approximately 1." },
+  29: { categoryLabel: "Electromagnetic fields", question: "What is the polarization of a radio wave when its electric field is perpendicular to the ground?", options: ["Circular", "Horizontal", "Vertical", "Elliptical"], correctIndex: 2, explanation: "Polarization is defined by the orientation of the electric-field vector. If it is vertical relative to the ground, the wave is vertically polarized." },
+  30: { categoryLabel: "Sinusoidal signals", question: "Mains power has a nominal frequency of 50 Hz. What is its period in milliseconds?", options: ["T = 10 ms", "T = 20 ms", "T = 50 ms", "T = 100 ms"], correctIndex: 1, explanation: "The period is T = 1 / f = 1 / 50 s = 0.02 s = 20 ms." },
+  31: { categoryLabel: "Non-sinusoidal signals", question: "What waveform is commonly used for an oscilloscope time base?", options: ["Square wave", "Trapezoidal wave", "Triangle wave", "Sawtooth wave"], correctIndex: 3, explanation: "A sawtooth voltage sweeps the display horizontally at a nearly constant rate before quickly returning to the start." },
+  32: { categoryLabel: "Modulated signals", question: "What is the bandwidth of an AM (A3E) signal when the modulating signal has a maximum frequency of 3 kHz?", options: ["2 kHz", "4 kHz", "6 kHz", "8 kHz"], correctIndex: 2, explanation: "For conventional AM, the occupied bandwidth is twice the highest modulating frequency: B = 2 × 3 kHz = 6 kHz." },
+  33: { categoryLabel: "Power & energy", question: "Which of these units can be used to express electrical energy: joule (J) or watt-second (Ws)?", options: ["Joule only", "Watt-second only", "Neither", "Either one"], correctIndex: 3, explanation: "One joule equals one watt-second (1 J = 1 Ws); both are units of energy." },
+  34: { categoryLabel: "Resistors", question: "What is a primary function of a resistor in an electronic circuit?", options: ["Store electric charge.", "Prevent a magnetic field.", "Match a low-impedance load to a high-impedance source.", "Limit current in a circuit."], correctIndex: 3, explanation: "A resistor opposes current and is commonly used to limit current or divide voltage." },
+  35: { categoryLabel: "Capacitors", question: "Which component stores energy in an electrostatic field?", options: ["Current transformer", "Voltage transformer", "Capacitor", "Inductor"], correctIndex: 2, explanation: "A capacitor stores electrical energy in the electrostatic field between its plates." },
+  36: { categoryLabel: "Inductors", question: "How does an aluminium shield generally affect the inductance of an un-cored cylindrical coil?", options: ["Inductance rises below a critical spacing and falls otherwise.", "Inductance rises whenever the shield is close.", "Inductance always increases.", "Inductance generally decreases due to induced eddy currents."], correctIndex: 3, explanation: "A nearby non-ferromagnetic metal shield can induce eddy currents that oppose the coil's magnetic field and reduce its inductance. The exact effect depends on geometry and spacing." },
+  37: { categoryLabel: "Transformers", question: "An ideal transformer supplies a 5 V, 150 W valve heater from 220 V mains. How much power is drawn from the mains?", options: ["37.5 W", "75 W", "150 W", "300 W"], correctIndex: 2, explanation: "For an ideal transformer with no losses, input power equals output power: 150 W." },
+  38: { categoryLabel: "Diodes", question: "Which diode is designed to act as a voltage-controlled capacitance?", options: ["Tunnel diode", "Varicap diode", "Plessey diode", "Schottky diode"], correctIndex: 1, explanation: "A varicap diode's junction capacitance changes with the reverse-bias voltage applied across it." },
+  39: { categoryLabel: "LEDs", question: "How must an LED be biased to emit light?", options: ["Forward biased.", "Reverse biased only.", "In either direction.", "It does not need bias."], correctIndex: 0, explanation: "An LED emits light when forward biased within its rated current and voltage limits." },
+  40: { categoryLabel: "Digital signal processors", question: "What is a digital signal processor (DSP)?", options: ["A digital signal-search system.", "A random signal-scanning system.", "An analogue signal-processing system.", "A processor designed for digital signal processing."], correctIndex: 3, explanation: "A DSP is a processor designed to efficiently perform mathematical operations used to process digitized signals." },
+};
+
 export default function SimulareClasa4Page() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const localizedQuestions = QUESTIONS_DATABASE.map((question) => locale === "en" && ENGLISH_QUESTIONS[question.id] ? { ...question, ...ENGLISH_QUESTIONS[question.id] } : question);
   const [examStarted, setExamStarted] = useState(false);
   const [examFinished, setExamFinished] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -585,7 +632,7 @@ export default function SimulareClasa4Page() {
     setFlagged((prev) => ({ ...prev, [questionId]: !prev[questionId] }));
   };
 
-  const currentQ = QUESTIONS_DATABASE[currentIdx];
+  const currentQ = localizedQuestions[currentIdx];
 
   // Calculare Rezultate & Evaluare după Bareme
   const calculateResults = () => {
@@ -631,7 +678,7 @@ export default function SimulareClasa4Page() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Înapoi la Centrul de Învățare
+            {tr("Înapoi la centrul de pregătire", "Back to the exam prep centre")}
           </Link>
         </div>
 
@@ -641,31 +688,31 @@ export default function SimulareClasa4Page() {
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
-                Simulator Oficial Clasa IV (Debutanți)
+                {tr("Simulare de practică — clasa a IV-a", "Practice exam — Class IV")}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Simulare Examen Certificat Radioamator – Clasa a IV-a
+                {tr("Simulare pentru certificatul de radioamator — clasa a IV-a", "Amateur radio certificate practice exam — Class IV")}
               </h1>
               <p className="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-                Testul include 40 de întrebări grilă cu răspuns unic din Legislație, Proceduri de Operare, Protecția Muncii și Bazele Radiotehnicii, ideale pentru debutanți.
+                {tr("Simularea conține 40 de întrebări cu un singur răspuns, despre reguli, proceduri de operare, siguranță și noțiuni de radiotehnică.", "This practice exam has 40 single-answer questions on regulations, operating procedures, safety, and radio fundamentals.")}
               </p>
             </div>
 
             {/* Grilă Bareme Promovare */}
             <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
               <span className="font-bold text-slate-900 text-sm block">
-                Bareme de Promovare Examen (Clasa IV):
+                {tr("Praguri de promovare (clasa a IV-a):", "Passing thresholds (Class IV):")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">Legislație, Operare &amp; Protecția Muncii</span>
-                  <span className="font-bold text-slate-900 text-base">Min. 18 / 24 corecte</span>
-                  <span className="text-slate-500 block text-[11px]">Subiecte generale și reguli de protecție</span>
+                  <span className="text-slate-500 block">{tr("Reguli, operare și siguranță", "Regulations, operating procedures & safety")}</span>
+                  <span className="font-bold text-slate-900 text-base">{tr("Minimum 18 / 24 corecte", "At least 18 / 24 correct")}</span>
+                  <span className="text-slate-500 block text-[11px]">{tr("Noțiuni generale și reguli de siguranță", "General topics and safety rules")}</span>
                 </div>
                 <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">Radiotehnică &amp; Electronică</span>
-                  <span className="font-bold text-slate-900 text-base">Min. 12 / 16 corecte</span>
-                  <span className="text-slate-500 block text-[11px]">Cunoștințe de bază ale componentelor și undelor</span>
+                  <span className="text-slate-500 block">{tr("Radiotehnică și electronică", "Radio & electronics")}</span>
+                  <span className="font-bold text-slate-900 text-base">{tr("Minimum 12 / 16 corecte", "At least 12 / 16 correct")}</span>
+                  <span className="text-slate-500 block text-[11px]">{tr("Noțiuni de bază despre componente și unde", "Fundamentals of components and waves")}</span>
                 </div>
               </div>
             </div>
@@ -675,7 +722,7 @@ export default function SimulareClasa4Page() {
               className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
             >
               <Zap className="w-5 h-5" />
-              Începe Simularea Clasa a IV-a (45 minute / 40 Întrebări)
+              {tr("Începe simularea (45 de minute · 40 de întrebări)", "Start practice exam (45 minutes · 40 questions)")}
             </button>
           </div>
         )}
@@ -690,7 +737,7 @@ export default function SimulareClasa4Page() {
                   <Timer className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block font-medium">Timp Rămas</span>
+                  <span className="text-xs text-slate-500 block font-medium">{tr("Timp rămas", "Time remaining")}</span>
                   <span className="text-xl font-black text-slate-900 tracking-tight">
                     {formatTime(timeLeft)}
                   </span>
@@ -700,16 +747,16 @@ export default function SimulareClasa4Page() {
               {/* Progres Întrebări */}
               <div className="flex items-center gap-4 w-full sm:w-auto">
                 <div className="text-right hidden sm:block">
-                  <span className="text-xs text-slate-500 block">Progres Completare</span>
+                  <span className="text-xs text-slate-500 block">{tr("Progres", "Progress")}</span>
                   <span className="text-sm font-bold text-slate-800">
-                    {Object.keys(userAnswers).length} din {QUESTIONS_DATABASE.length}
+                    {tr(`${Object.keys(userAnswers).length} din ${QUESTIONS_DATABASE.length}`, `${Object.keys(userAnswers).length} of ${QUESTIONS_DATABASE.length}`)}
                   </span>
                 </div>
                 <button
                   onClick={() => setExamFinished(true)}
                   className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all ml-auto sm:ml-0"
                 >
-                  Finalizează Examenul
+                  {tr("Încheie simularea", "Finish exam")}
                 </button>
               </div>
             </div>
@@ -718,7 +765,7 @@ export default function SimulareClasa4Page() {
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                  Întrebarea {currentIdx + 1} din {QUESTIONS_DATABASE.length} • {currentQ.categoryLabel}
+                  {tr(`Întrebarea ${currentIdx + 1} din ${QUESTIONS_DATABASE.length} • ${currentQ.categoryLabel}`, `Question ${currentIdx + 1} of ${QUESTIONS_DATABASE.length} • ${currentQ.categoryLabel}`)}
                 </span>
 
                 <button
@@ -730,7 +777,7 @@ export default function SimulareClasa4Page() {
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />
-                  {flagged[currentQ.id] ? "Marcat" : "Marchează"}
+                  {flagged[currentQ.id] ? tr("Marcată", "Flagged") : tr("Marchează", "Flag for review")}
                 </button>
               </div>
 
@@ -776,7 +823,7 @@ export default function SimulareClasa4Page() {
                   className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Înapoi
+                  {tr("Înapoi", "Back")}
                 </button>
 
                 <button
@@ -784,7 +831,7 @@ export default function SimulareClasa4Page() {
                   disabled={currentIdx === QUESTIONS_DATABASE.length - 1}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm"
                 >
-                  Următoarea
+                  {tr("Următoarea", "Next")}
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -793,11 +840,11 @@ export default function SimulareClasa4Page() {
             {/* Paletă Navigare Rapidă Grilă */}
             <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
               <span className="text-xs font-bold text-slate-700 block uppercase tracking-wider">
-                Harta Întrebărilor
+                {tr("Harta întrebărilor", "Question navigator")}
               </span>
 
               <div className="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-20 gap-2">
-                {QUESTIONS_DATABASE.map((q, idx) => {
+                {localizedQuestions.map((q, idx) => {
                   const isAnswered = userAnswers[q.id] !== undefined;
                   const isCurrent = idx === currentIdx;
                   const isFlagged = flagged[q.id];
@@ -847,28 +894,28 @@ export default function SimulareClasa4Page() {
 
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold">
-                  {results.isOverallPassed ? "EXAMEN PROMOVAT!" : "RESPINS"}
+                  {results.isOverallPassed ? tr("EXAMEN PROMOVAT!", "EXAM PASSED!") : tr("NEPROMOVAT", "NOT PASSED")}
                 </h2>
                 <p className="text-white/90 text-sm mt-1">
                   {results.isOverallPassed
-                    ? "Felicitări! Ai obținut punctajul necesar pentru obținerea certificatului Clasa a IV-a."
-                    : "Nu ai atins pragul minim la una din categorii. Reanalizează explicațiile de mai jos și încearcă din nou."}
+                    ? tr("Felicitări! Ai atins pragurile stabilite pentru această simulare.", "Well done! You met the thresholds set for this practice exam.")
+                    : tr("Nu ai atins pragurile minime. Recitește explicațiile de mai jos și încearcă din nou.", "You did not meet the minimum thresholds. Review the explanations below and try again.")}
                 </p>
               </div>
 
               <div className="inline-flex items-center gap-6 bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold">
-                <div> Scor Total: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
-                <div> Nivel: Clasa a IV-a (Debutanți) </div>
+                <div> {tr("Scor total", "Total score")}: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
+                <div> {tr("Nivel", "Level")}: {tr("Clasa a IV-a (începători)", "Class IV (beginner)")} </div>
               </div>
             </div>
 
             {/* Detaliere Punctaj pe Categorii */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">Proba: Legislație, Operare &amp; Protecția Muncii</span>
+                <span className="text-xs text-slate-500 block">{tr("Probă: reguli, operare și siguranță", "Section: regulations, operating procedures & safety")}</span>
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-slate-900">
-                    {results.scoreOperareLegislatie} din 24 corecte
+                    {tr(`${results.scoreOperareLegislatie} din 24 corecte`, `${results.scoreOperareLegislatie} of 24 correct`)}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
@@ -877,16 +924,16 @@ export default function SimulareClasa4Page() {
                         : "bg-rose-100 text-rose-800"
                     }`}
                   >
-                    {results.passedOperare ? "Promovat (min. 18)" : "Incomplet"}
+                    {results.passedOperare ? tr("Promovată (minimum 18)", "Passed (18 minimum)") : tr("Sub prag", "Below threshold")}
                   </span>
                 </div>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">Proba: Radiotehnică &amp; Electronică</span>
+                <span className="text-xs text-slate-500 block">{tr("Probă: radiotehnică și electronică", "Section: radio & electronics")}</span>
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-slate-900">
-                    {results.scoreRadiotehnica} din 16 corecte
+                    {tr(`${results.scoreRadiotehnica} din 16 corecte`, `${results.scoreRadiotehnica} of 16 correct`)}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
@@ -895,7 +942,7 @@ export default function SimulareClasa4Page() {
                         : "bg-rose-100 text-rose-800"
                     }`}
                   >
-                    {results.passedRadiotehnica ? "Promovat (min. 12)" : "Incomplet"}
+                    {results.passedRadiotehnica ? tr("Promovată (minimum 12)", "Passed (12 minimum)") : tr("Sub prag", "Below threshold")}
                   </span>
                 </div>
               </div>
@@ -904,11 +951,11 @@ export default function SimulareClasa4Page() {
             {/* Revizuire Detaliată Întrebări */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
               <h3 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">
-                Revizuire Răspunsuri &amp; Explicații
+                {tr("Revizuirea răspunsurilor și explicațiilor", "Review answers & explanations")}
               </h3>
 
               <div className="space-y-6">
-                {QUESTIONS_DATABASE.map((q, idx) => {
+                {localizedQuestions.map((q, idx) => {
                   const userAns = userAnswers[q.id];
                   const isCorrect = userAns === q.correctIndex;
 
@@ -953,7 +1000,7 @@ export default function SimulareClasa4Page() {
                               </span>
                               {isAnswerCorrect && (
                                 <span className="text-[10px] uppercase font-bold text-emerald-700">
-                                  Răspuns Corect
+                                  {tr("Răspuns corect", "Correct answer")}
                                 </span>
                               )}
                             </div>
@@ -963,7 +1010,7 @@ export default function SimulareClasa4Page() {
 
                       {q.explanation && (
                         <div className="p-3 bg-white/80 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                          <strong className="text-slate-800 block">Explicație:</strong>
+                          <strong className="text-slate-800 block">{tr("Explicație:", "Explanation:")}</strong>
                           {q.explanation}
                         </div>
                       )}
@@ -978,7 +1025,7 @@ export default function SimulareClasa4Page() {
                   className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-sm transition-all flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Încearcă o nouă simulare
+                  {tr("Încearcă o simulare nouă", "Try another practice exam")}
                 </button>
               </div>
             </div>

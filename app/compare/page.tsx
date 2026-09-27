@@ -17,7 +17,7 @@ import {
   CircuitBoard
 } from "lucide-react";
 import { Inter } from "next/font/google";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -271,6 +271,8 @@ const BOARDS_DATABASE: Microcontroller[] = [
 
 export default function ComparePage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [selectedIds, setSelectedIds] = useState<string[]>([
     "esp32-wroom",
     "pico-w",
@@ -328,7 +330,7 @@ export default function ComparePage() {
             Resurse
           </Link>
           <span>/</span>
-          <span className="text-zinc-950 font-black">Comparație Hardware</span>
+          <span className="text-zinc-950 font-black">{tr("Comparație Hardware", "Hardware comparison")}</span>
         </div>
 
         {/* Hero Section */}
@@ -343,17 +345,17 @@ export default function ComparePage() {
           <div className="hidden lg:block">
             <ScatteredGlassBadge variant="yellow" className="-top-2 right-12" rotateDeg={-4} delay={0.15} floatDuration={6}>
               <Cpu size={16} />
-              <span>Analiză Specificații Hardware</span>
+              <span>{tr("Analiză Specificații Hardware", "Hardware specification analysis")}</span>
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="glass" className="top-12 right-[310px]" rotateDeg={5} delay={0.3} floatDuration={7}>
               <Zap size={16} className="text-amber-500" />
-              <span>Frecvență de Tact & Memorie</span>
+              <span>{tr("Frecvență de Tact & Memorie", "Clock speed & memory")}</span>
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="dark" className="top-24 right-4" rotateDeg={-2} delay={0.45} floatDuration={6.5}>
               <CircuitBoard size={16} className="text-[#facc15]" />
-              <span>Compară până la 4 Plăci</span>
+              <span>{tr("Compară până la 4 Plăci", "Compare up to 4 boards")}</span>
             </ScatteredGlassBadge>
           </div>
 
@@ -364,9 +366,9 @@ export default function ComparePage() {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-5 shadow-sm cursor-default"
             >
               <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
-                MATRICE HARDWARE
+                {tr("MATRICE HARDWARE", "HARDWARE MATRIX")}
               </span>
-              <span>Comparație în Timp Real</span>
+              <span>{tr("Comparație în Timp Real", "Live comparison")}</span>
             </motion.div>
 
             <h1
@@ -375,12 +377,12 @@ export default function ComparePage() {
             >
               {t("compare.title", "Comparație Hardware")}{" "}
               <span className="text-black bg-[#facc15] px-4 py-1 rounded-2xl inline-block -rotate-1 shadow-[0_8px_25px_rgba(250,204,21,0.35)] border border-[#eab308]">
-                Microcontrolere
+                {tr("Microcontrolere", "Microcontrollers")}
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed max-w-2xl tracking-tight">
-              Analizează direct arhitectura, memoria, consumul de energie și perifericele pentru plăcile tale de dezvoltare favorite.
+              {tr("Analizează direct arhitectura, memoria, consumul de energie și perifericele pentru plăcile tale de dezvoltare favorite.", "Compare the architecture, memory, power draw, and peripherals of your favorite development boards.")}
             </p>
           </div>
         </motion.div>
@@ -393,7 +395,7 @@ export default function ComparePage() {
             className="mb-8 p-4 sm:p-5 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.03)] flex flex-wrap items-center gap-3"
           >
             <span className="text-xs font-black uppercase tracking-wider text-zinc-950 mr-2 flex items-center gap-2">
-              <Plus size={16} className="text-amber-500 stroke-[3]" /> Adaugă în Tabel:
+              <Plus size={16} className="text-amber-500 stroke-[3]" /> {tr("Adaugă în Tabel:", "Add to comparison:")}
             </span>
             {availableToAdd.map((board) => (
               <button
@@ -415,7 +417,7 @@ export default function ComparePage() {
                 <thead>
                   <tr className="border-b border-zinc-200/80">
                     <th className="p-5 w-56 text-xs font-black text-zinc-400 uppercase tracking-widest bg-zinc-50/50 rounded-tl-2xl">
-                      Specificație
+                      {tr("Specificație", "Specification")}
                     </th>
                     {selectedBoards.map((board) => (
                       <th key={board.id} className="p-5 min-w-[240px] relative">
@@ -432,7 +434,7 @@ export default function ComparePage() {
                             <button
                               onClick={() => handleRemoveBoard(board.id)}
                               className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 transition-all"
-                              title="Șterge din tabel"
+                              title={tr("Șterge din tabel", "Remove from comparison")}
                             >
                               <X size={16} />
                             </button>
@@ -485,7 +487,7 @@ export default function ComparePage() {
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs text-zinc-400 font-semibold">
-                            <Minus size={13} /> Nu
+                            <Minus size={13} /> {tr("Nu", "No")}
                           </span>
                         )}
                       </td>
@@ -501,7 +503,7 @@ export default function ComparePage() {
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs text-zinc-400 font-semibold">
-                            <Minus size={13} /> Nu
+                            <Minus size={13} /> {tr("Nu", "No")}
                           </span>
                         )}
                       </td>
@@ -511,7 +513,7 @@ export default function ComparePage() {
                   <TableRow label="Pini GPIO Utili">
                     {selectedBoards.map((b) => (
                       <td key={b.id} className="p-5 font-black text-zinc-950">
-                        {b.gpio} pini
+                        {b.gpio} {tr("pini", "pins")}
                       </td>
                     ))}
                   </TableRow>
@@ -528,9 +530,9 @@ export default function ComparePage() {
                     {selectedBoards.map((b) => (
                       <td key={b.id} className="p-5 font-semibold text-zinc-700">
                         {b.dac ? (
-                          <span className="text-emerald-700 font-bold">Da (2 canale 8-bit)</span>
+                          <span className="text-emerald-700 font-bold">{tr("Da (2 canale 8-bit)", "Yes (2 8-bit channels)")}</span>
                         ) : (
-                          <span className="text-zinc-400">Nu</span>
+                          <span className="text-zinc-400">{tr("Nu", "No")}</span>
                         )}
                       </td>
                     ))}
@@ -542,7 +544,7 @@ export default function ComparePage() {
                         {b.usbNative ? (
                           <span className="text-zinc-950 font-black">Da (CDC/HID/OTG)</span>
                         ) : (
-                          <span className="text-zinc-400">Cip USB-UART Extern</span>
+                          <span className="text-zinc-400">{tr("Cip USB-UART Extern", "External USB-to-UART chip")}</span>
                         )}
                       </td>
                     ))}
@@ -633,12 +635,12 @@ export default function ComparePage() {
 
                   <div className="space-y-3 text-xs">
                     <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Frecvență:</span>
+                      <span className="text-zinc-500 font-bold">{tr("Frecvență:", "Clock speed:")}</span>
                       <span className="font-black text-zinc-950">{b.clockSpeed}</span>
                     </div>
 
                     <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Arhitectură:</span>
+                      <span className="text-zinc-500 font-bold">{tr("Arhitectură:", "Architecture:")}</span>
                       <span className="font-semibold text-zinc-800 text-right">{b.architecture}</span>
                     </div>
 
@@ -648,24 +650,24 @@ export default function ComparePage() {
                     </div>
 
                     <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Tensiune Logică:</span>
+                      <span className="text-zinc-500 font-bold">{tr("Tensiune Logică:", "Logic voltage:")}</span>
                       <span className="font-black text-zinc-950">{b.voltage}</span>
                     </div>
 
                     <div className="flex justify-between items-center py-1 border-b border-zinc-100">
                       <span className="text-zinc-500 font-bold">Wi-Fi / BT:</span>
                       <span className="font-semibold text-zinc-800">
-                        {b.wifi ? "Wi-Fi" : "Fără Wi-Fi"} · {b.bluetooth}
+                        {b.wifi ? "Wi-Fi" : tr("Fără Wi-Fi", "No Wi-Fi")} · {b.bluetooth}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Pini GPIO:</span>
-                      <span className="font-black text-zinc-950">{b.gpio} pini</span>
+                      <span className="text-zinc-500 font-bold">GPIO {tr("pini:", "pins:")}</span>
+                      <span className="font-black text-zinc-950">{b.gpio} {tr("pini", "pins")}</span>
                     </div>
 
                     <div className="py-2">
-                      <span className="text-zinc-500 font-bold block mb-2">Interfețe:</span>
+                      <span className="text-zinc-500 font-bold block mb-2">{tr("Interfețe:", "Interfaces:")}</span>
                       <div className="flex flex-wrap gap-1">
                         {b.interfaces.map((i) => (
                           <span
@@ -679,7 +681,7 @@ export default function ComparePage() {
                     </div>
 
                     <div className="pt-2 border-t border-zinc-200">
-                      <span className="text-zinc-500 font-bold block mb-1">Recomandare:</span>
+                      <span className="text-zinc-500 font-bold block mb-1">{tr("Recomandare:", "Recommended for:")}</span>
                       <p className="text-zinc-600 text-[12px] font-semibold leading-relaxed">
                         {b.recommendedFor}
                       </p>
@@ -688,7 +690,7 @@ export default function ComparePage() {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-zinc-200 flex justify-between items-center">
-                  <span className="text-zinc-500 text-xs font-bold">Preț estimat:</span>
+                  <span className="text-zinc-500 text-xs font-bold">{tr("Preț estimat:", "Estimated price:")}</span>
                   <span className="font-black text-zinc-950 text-sm">{b.priceEstimate}</span>
                 </div>
               </motion.div>

@@ -60,6 +60,7 @@ interface ApiKeyItem {
 export default function ApiKeyPage() {
   const t = useTranslations();
   const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { user, loading: authLoading } = useAuth();
   const toast = useToast();
 
@@ -213,7 +214,7 @@ export default function ApiKeyPage() {
     if (!dateStr) return t("common.never", "Niciodată");
     try {
       const d = new Date(dateStr);
-      return d.toLocaleDateString("ro-RO", {
+      return d.toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -236,18 +237,18 @@ export default function ApiKeyPage() {
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 border border-[#facc15]/40 text-xs font-black text-amber-950 mb-6 shadow-sm">
             <Key className="w-3.5 h-3.5 text-amber-800" />
-            <span>SINCRONIZARE AUTOMATĂ REZNEX</span>
+            <span>{tr("SINCRONIZARE AUTOMATĂ REZNEX", "AUTOMATIC REZNEX SYNC")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
             {t("apiKey.title", "Conectează-ți proiectele Reznex cu")}{" "}
             <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
-              site-ul tău.
+              {tr("site-ul tău.", "your website.")}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto">
-            Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău personal, fără să le mai adaugi manual de două ori.
+            {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău personal, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio—without entering everything twice.")}
           </p>
         </div>
 
@@ -260,17 +261,17 @@ export default function ApiKeyPage() {
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight mb-1.5">
-                  Ce este un API Key și cu ce te ajută?
+                  {tr("Ce este un API Key și cu ce te ajută?", "What is an API key, and what can you do with it?")}
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed max-w-2xl">
-                  Un <strong>API Key</strong> este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.
+                  {tr("Un ", "An ")}<strong>API key</strong>{tr(" este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.", " securely connects your Reznex account to an external website or portfolio. Whenever you publish a project or antenna on Reznex, it can appear on your site automatically through our public API, keeping your portfolio up to date.")}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs font-black text-amber-950 bg-white/90 px-4 py-2.5 rounded-2xl border border-amber-200 shrink-0 shadow-sm">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>CORS Activ • Citire Read-Only • Criptare SHA-256</span>
+              <span>{tr("CORS Activ • Citire Read-Only • Criptare SHA-256", "CORS enabled • Read-only access • SHA-256 encryption")}</span>
             </div>
           </div>
         </div>
@@ -283,11 +284,11 @@ export default function ApiKeyPage() {
             </div>
 
             <h3 className="text-2xl font-black text-zinc-950 tracking-tight mb-3">
-              Trebuie să fii autentificat pentru a genera o cheie API
+              {tr("Trebuie să fii autentificat pentru a genera o cheie API", "Sign in to generate an API key")}
             </h3>
 
             <p className="text-sm text-zinc-600 font-semibold leading-relaxed mb-8 max-w-md mx-auto">
-              Conectează-te la contul tău Reznex pentru a accesa panoul de configurare a cheilor și a-ți conecta portofoliul extern.
+              {tr("Conectează-te la contul tău Reznex pentru a accesa panoul de configurare a cheilor și a-ți conecta portofoliul extern.", "Sign in to Reznex to manage your API keys and connect your external portfolio.")}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
@@ -297,7 +298,7 @@ export default function ApiKeyPage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
               >
                 <LogIn className="w-4 h-4 stroke-[2.5]" />
-                <span>Autentificare / Login</span>
+                <span>{tr("Autentificare / Login", "Sign in")}</span>
               </Link>
 
               <Link
@@ -306,7 +307,7 @@ export default function ApiKeyPage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-zinc-800"
               >
                 <UserPlus className="w-4 h-4 stroke-[2.5]" />
-                <span>Creează Cont Gratuit</span>
+                <span>{tr("Creează Cont Gratuit", "Create a free account")}</span>
               </Link>
             </div>
           </div>
@@ -324,10 +325,10 @@ export default function ApiKeyPage() {
                   </div>
                   <div>
                     <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
-                      Generează o Cheie API Nouă
+                      {tr("Generează o Cheie API Nouă", "Generate a new API key")}
                     </h3>
                     <p className="text-xs text-zinc-500 font-semibold">
-                      Configurează numele și permisiunile de date pe care le expui prin API
+                      {tr("Configurează numele și permisiunile de date pe care le expui prin API", "Choose a name and the data this key can access")}
                     </p>
                   </div>
                 </div>
@@ -337,7 +338,7 @@ export default function ApiKeyPage() {
                 {/* Nume Cheie */}
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
-                    Nume / Etichetă Cheie (Ex: Site Personal, Portofoliu Astro, CV)
+                    {tr("Nume / Etichetă Cheie (Ex: Site Personal, Portofoliu Astro, CV)", "Key name (e.g. Personal site, Astro portfolio, CV)")}
                   </label>
                   <input
                     type="text"
@@ -352,7 +353,7 @@ export default function ApiKeyPage() {
                 {/* Configurator de Permisiuni (Scopes) */}
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2.5">
-                    Permisiuni Date (Alege ce informații vor fi accesibile prin acest API Key)
+                    {tr("Permisiuni Date (Alege ce informații vor fi accesibile prin acest API Key)", "Data permissions (choose what this API key can access)")}
                   </label>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -368,7 +369,7 @@ export default function ApiKeyPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <FolderOpen className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">Proiecte Hardware</span>
+                          <span className="text-xs font-black">{tr("Proiecte Hardware", "Hardware projects")}</span>
                         </div>
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
@@ -381,7 +382,7 @@ export default function ApiKeyPage() {
                         </div>
                       </div>
                       <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        Scheme, componente, categorii și cod sursă publicate de tine.
+                        {tr("Scheme, componente, categorii și cod sursă publicate de tine.", "Your published schematics, components, categories, and source code.")}
                       </p>
                     </div>
 
@@ -397,7 +398,7 @@ export default function ApiKeyPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <Radio className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">Antene & Sisteme RF</span>
+                          <span className="text-xs font-black">{tr("Antene & Sisteme RF", "Antennas & RF systems")}</span>
                         </div>
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
@@ -410,7 +411,7 @@ export default function ApiKeyPage() {
                         </div>
                       </div>
                       <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        Antene postate, frecvențe, benzi radio și imagini din laborator.
+                        {tr("Antene postate, frecvențe, benzi radio și imagini din laborator.", "Your antennas, frequencies, radio bands, and lab photos.")}
                       </p>
                     </div>
 
@@ -426,7 +427,7 @@ export default function ApiKeyPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <User className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">Profil & Social Links</span>
+                          <span className="text-xs font-black">{tr("Profil & Social Links", "Profile & social links")}</span>
                         </div>
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
@@ -439,7 +440,7 @@ export default function ApiKeyPage() {
                         </div>
                       </div>
                       <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        Bio, avatar, callsign radio, locație, skills și link GitHub/Website.
+                        {tr("Bio, avatar, callsign radio, locație, skills și link GitHub/Website.", "Your bio, avatar, radio callsign, location, skills, and GitHub or website links.")}
                       </p>
                     </div>
                   </div>
@@ -454,12 +455,12 @@ export default function ApiKeyPage() {
                     {isGenerating ? (
                       <>
                         <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Se generează cheia...</span>
+                        <span>{tr("Se generează cheia...", "Generating key...")}</span>
                       </>
                     ) : (
                       <>
                         <Key className="w-4 h-4 stroke-[2.5]" />
-                        <span>Generează API Key Nou</span>
+                        <span>{tr("Generează API Key Nou", "Generate API key")}</span>
                       </>
                     )}
                   </button>
@@ -478,18 +479,18 @@ export default function ApiKeyPage() {
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#facc15]">
                         <AlertTriangle className="w-4 h-4 text-[#facc15]" />
-                        <span>Cheie API Nou Generată — Salveaz-o acum!</span>
+                        <span>{tr("Cheie API Nou Generată — Salveaz-o acum!", "API key created — save it now!")}</span>
                       </div>
                       <button
                         onClick={() => setNewlyCreatedKey(null)}
                         className="text-zinc-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg hover:bg-zinc-800 transition-colors"
                       >
-                        Am salvat-o ✕
+                        {tr("Am salvat-o ✕", "I’ve saved it ✕")}
                       </button>
                     </div>
 
                     <p className="text-xs text-zinc-300 font-medium mb-4 leading-relaxed">
-                      Această cheie este afișată <strong>o singură dată</strong>. Din motive de securitate, nu o vei mai putea vedea ulterior în clar în platformă. Copiaz-o și adaug-o în fișierul <code className="text-[#facc15] bg-zinc-900 px-1.5 py-0.5 rounded font-mono">.env.local</code> al site-ului tău.
+                      {tr("Această cheie este afișată ", "This key is shown ")}<strong>{tr("o singură dată", "only once")}</strong>{tr(". Din motive de securitate, nu o vei mai putea vedea ulterior în clar în platformă. Copiaz-o și adaug-o în fișierul ", ". For security, you won’t be able to view it again in Reznex. Copy it and add it to your website’s ")}<code className="text-[#facc15] bg-zinc-900 px-1.5 py-0.5 rounded font-mono">.env.local</code>{tr(" al site-ului tău.", " file.")}
                     </p>
 
                     <div className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3 font-mono text-xs sm:text-sm text-emerald-400 select-all overflow-x-auto">
@@ -502,12 +503,12 @@ export default function ApiKeyPage() {
                         {copiedKey ? (
                           <>
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
-                            <span>Copiat!</span>
+                            <span>{tr("Copiat!", "Copied!")}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3.5 h-3.5" />
-                            <span>Copiază Cheia</span>
+                            <span>{tr("Copiază Cheia", "Copy key")}</span>
                           </>
                         )}
                       </button>
@@ -526,17 +527,17 @@ export default function ApiKeyPage() {
                   </div>
                   <div>
                     <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
-                      Cheile Tale API Active ({keys.length})
+                      {tr("Cheile Tale API Active", "Your active API keys")} ({keys.length})
                     </h3>
                     <p className="text-xs text-zinc-500 font-semibold">
-                      Gestionează și revocă cheile care au acces la datele tale
+                      {tr("Gestionează și revocă cheile care au acces la datele tale", "Manage and revoke keys that can access your data")}
                     </p>
                   </div>
                 </div>
 
                 <button
                   onClick={fetchKeys}
-                  title="Reîncarcă cheile"
+                  title={tr("Reîncarcă cheile", "Refresh keys")}
                   className="p-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-zinc-600 border border-zinc-200 transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -546,14 +547,14 @@ export default function ApiKeyPage() {
               {loadingKeys ? (
                 <div className="py-12 text-center text-zinc-400 text-xs font-bold flex items-center justify-center gap-2">
                   <RefreshCw className="w-4 h-4 animate-spin text-[#facc15]" />
-                  <span>Se încarcă cheile API...</span>
+                  <span>{tr("Se încarcă cheile API...", "Loading API keys...")}</span>
                 </div>
               ) : keys.length === 0 ? (
                 <div className="py-12 text-center text-zinc-500 text-xs sm:text-sm font-semibold">
                   <Key className="w-8 h-8 text-zinc-300 mx-auto mb-3" />
-                  <p>Nu ai generat încă nicio cheie API.</p>
+                  <p>{tr("Nu ai generat încă nicio cheie API.", "You haven’t created any API keys yet.")}</p>
                   <p className="text-zinc-400 text-xs mt-1">
-                    Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.
+                    {tr("Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.", "Use the form above to create your first sync key.")}
                   </p>
                 </div>
               ) : (
@@ -561,11 +562,11 @@ export default function ApiKeyPage() {
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-zinc-100 text-zinc-400 font-black uppercase text-[10px] tracking-wider">
-                        <th className="py-3 px-3">Nume & Prefix</th>
-                        <th className="py-3 px-3">Permisiuni (Scopes)</th>
-                        <th className="py-3 px-3">Creată la</th>
-                        <th className="py-3 px-3">Ultima Utilizare</th>
-                        <th className="py-3 px-3 text-right">Acțiune</th>
+                        <th className="py-3 px-3">{tr("Nume & Prefix", "Name & prefix")}</th>
+                        <th className="py-3 px-3">{tr("Permisiuni (Scopes)", "Permissions (scopes)")}</th>
+                        <th className="py-3 px-3">{tr("Creată la", "Created")}</th>
+                        <th className="py-3 px-3">{tr("Ultima Utilizare", "Last used")}</th>
+                        <th className="py-3 px-3 text-right">{tr("Acțiune", "Action")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100 font-medium">
@@ -576,7 +577,7 @@ export default function ApiKeyPage() {
                             <div className="font-black text-zinc-950 text-sm mb-0.5">{k.name}</div>
                             <div className="font-mono text-zinc-500 text-[11px] flex items-center gap-1.5">
                               <span>{k.key_prefix}</span>
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title="Activă" />
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title={tr("Activă", "Active")} />
                             </div>
                           </td>
 
@@ -607,7 +608,7 @@ export default function ApiKeyPage() {
                                 {formatDate(k.last_used_at)}
                               </span>
                             ) : (
-                              <span className="text-zinc-400">Neutilizată încă</span>
+                              <span className="text-zinc-400">{tr("Neutilizată încă", "Not used yet")}</span>
                             )}
                           </td>
 
@@ -621,7 +622,7 @@ export default function ApiKeyPage() {
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs transition-colors border border-rose-200/60 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                              <span>Revocare</span>
+                              <span>{tr("Revocare", "Revoke")}</span>
                             </button>
                           </td>
                         </tr>
@@ -642,10 +643,10 @@ export default function ApiKeyPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-zinc-800">
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15] bg-amber-950/80 border border-amber-800 px-3 py-1 rounded-full mb-2 inline-block">
-                DOCUMENTAȚIE & EXEMPLE DE COD
+                {tr("DOCUMENTAȚIE & EXEMPLE DE COD", "DOCUMENTATION & CODE EXAMPLES")}
               </span>
               <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                Cum integrezi API-ul pe site-ul tău personal
+                {tr("Cum integrezi API-ul pe site-ul tău personal", "How to add the API to your website")}
               </h3>
             </div>
 
@@ -902,10 +903,10 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
         <div className="mt-14">
           <div className="text-center max-w-xl mx-auto mb-8">
             <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
-              GHID DE INTEGRARE
+              {tr("GHID DE INTEGRARE", "INTEGRATION GUIDE")}
             </span>
             <h3 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
-              Cum funcționează în 3 pași simpli
+              {tr("Cum funcționează în 3 pași simpli", "How it works in 3 simple steps")}
             </h3>
           </div>
 
@@ -917,10 +918,10 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
                   1
                 </div>
                 <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  Generezi Cheia API
+                  {tr("Generezi Cheia API", "Generate your API key")}
                 </h4>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Alegi numele cheii și bifezi ce date vrei să fie vizibile (proiecte, antene, detalii profil).
+                  {tr("Alegi numele cheii și bifezi ce date vrei să fie vizibile (proiecte, antene, detalii profil).", "Choose a name for the key and select which data to share: projects, antennas, and profile details.")}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-mono text-zinc-400">
@@ -935,10 +936,10 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
                   2
                 </div>
                 <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  Salvezi în .env pe site-ul tău
+                  {tr("Salvezi în .env pe site-ul tău", "Add it to your site’s .env file")}
                 </h4>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Adaugi cheia în fișierul de mediu al proiectului tău (Next.js, Astro, Remix, Hugo, etc.) pentru a o păstra în siguranță.
+                  {tr("Adaugi cheia în fișierul de mediu al proiectului tău (Next.js, Astro, Remix, Hugo, etc.) pentru a o păstra în siguranță.", "Store the key in your project’s environment file (Next.js, Astro, Remix, Hugo, and more) to keep it secure.")}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-mono text-amber-800 bg-amber-50 px-2 py-1 rounded">
@@ -953,15 +954,15 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
                   3
                 </div>
                 <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  Sincronizare 100% Automată
+                  {tr("Sincronizare 100% Automată", "100% automatic sync")}
                 </h4>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Site-ul tău va prelua automat proiectele din Reznex. Oricând postezi ceva nou pe Reznex, apare și pe portofoliul tău!
+                  {tr("Site-ul tău va prelua automat proiectele din Reznex. Oricând postezi ceva nou pe Reznex, apare și pe portofoliul tău!", "Your site will pull projects from Reznex automatically. Whenever you publish something new, it’ll show up in your portfolio too!")}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Zero mentenanță manuală</span>
+                <span>{tr("Zero mentenanță manuală", "No manual upkeep")}</span>
               </div>
             </div>
           </div>
@@ -981,12 +982,12 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
               <div>
                 <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-[#facc15]/30 border border-[#facc15]/50 px-2 py-0.5 rounded-full">
-                    Mulțumiri Speciale
+                    {tr("Mulțumiri Speciale", "Special thanks")}
                   </span>
                   <span className="text-xs font-black text-zinc-950">QX Robotics</span>
                 </div>
                 <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                  Mulțumim partenerului nostru <strong>QX Robotics</strong> pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.
+                  {tr("Mulțumim partenerului nostru ", "Thanks to our partner ")}<strong>QX Robotics</strong>{tr(" pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.", " for the idea and vision behind this API sync integration.")}
                 </p>
               </div>
             </div>
@@ -996,7 +997,7 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
               onClick={() => triggerHaptic("click")}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 font-black text-xs transition-colors shrink-0 border border-zinc-200 shadow-sm"
             >
-              <span>Partener Reznex</span>
+              <span>{tr("Partener Reznex", "Reznex partner")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -1018,11 +1019,11 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
               </div>
 
               <h3 className="text-xl font-black text-zinc-950 tracking-tight mb-2">
-                Revoci cheia „{keyToDelete.name}”?
+                {tr("Revoci cheia „", "Revoke key “")}{keyToDelete.name}{tr("”?", "”?")}
               </h3>
 
               <p className="text-xs text-zinc-600 font-medium leading-relaxed mb-6">
-                Site-urile sau aplicațiile care folosesc această cheie ({keyToDelete.key_prefix}) nu vor mai putea sincroniza datele de pe Reznex. Această acțiune este ireversibilă.
+                {tr("Site-urile sau aplicațiile care folosesc această cheie (", "Websites and apps using this key (")}{keyToDelete.key_prefix}{tr(") nu vor mai putea sincroniza datele de pe Reznex. Această acțiune este ireversibilă.", ") will no longer sync data from Reznex. This action can’t be undone.")}
               </p>
 
               <div className="flex items-center justify-end gap-3">
@@ -1031,7 +1032,7 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
                   onClick={() => setKeyToDelete(null)}
                   className="px-5 py-2.5 rounded-full text-xs font-black text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
                 >
-                  Anulează
+                  {tr("Anulează", "Cancel")}
                 </button>
 
                 <button
@@ -1040,7 +1041,7 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
                   disabled={isDeleting}
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-colors shadow-md cursor-pointer disabled:opacity-50"
                 >
-                  {isDeleting ? "Se revocă..." : "Revocă Cheia"}
+                  {isDeleting ? tr("Se revocă...", "Revoking...") : tr("Revocă Cheia", "Revoke key")}
                 </button>
               </div>
             </motion.div>

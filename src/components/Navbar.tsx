@@ -311,7 +311,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const { user } = useAuth();
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const t = useTranslations();
   const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -372,6 +372,64 @@ export default function Navbar() {
     href;
 
   const localizeNavText = (value: string) => {
+    if (locale === "en") {
+      const englishLabels: Record<string, string> = {
+        "Învățare": "Learn",
+        "Lecții de Bază": "Core Lessons",
+        "Condensator": "Capacitor",
+        "Diodă": "Diode",
+        "Regulator Voltaj": "Voltage Regulator",
+        "Microcontrollere & PCB": "Microcontrollers & PCB",
+        "Unelte & Ghiduri": "Tools & Guides",
+        "Comparație Hardware": "Hardware Comparison",
+        "Dicționar Tehnic": "Technical Dictionary",
+        "Cursuri Specializate": "Specialized Courses",
+        "Curs RFID & NFC": "RFID & NFC Course",
+        "Wi-Fi & Routere": "Wi-Fi & Routers",
+        "Atacuri DDoS": "DDoS Attacks",
+        "Pregătire ANCOM": "ANCOM Exam Prep",
+        "Simulări & Teste": "Practice Tests",
+        "Simulare Generală Examen": "Full Exam Practice Test",
+        "Simulare Clasa 4": "Class IV Practice Test",
+        "Grile pe Capitole": "Chapter-by-Chapter Questions",
+        "Materiale Studiul Examenului": "Exam Study Materials",
+        "Radiotehnică": "Radio Technology",
+        "Legislație Radio": "Radio Regulations",
+        "Codul Q": "Q Code",
+        "Ghid Examen ANCOM": "ANCOM Exam Guide",
+        "Siguranță Radiofrecvență": "RF Safety",
+        "Radioamatorism": "Amateur Radio",
+        "Echipamente & Instrumente": "Equipment & Tools",
+        "Antene & Sisteme RF": "Antennas & RF Systems",
+        "Calculator Antene": "Antenna Calculator",
+        "Hartă Repetoare Radio": "Radio Repeater Map",
+        "Ghid RTL-SDR": "RTL-SDR Guide",
+        "Ghiduri & Licențiere": "Guides & Licensing",
+        "Obținere Licență ANCOM": "Getting an ANCOM License",
+        "Proiecte Radio ESP32": "ESP32 Radio Projects",
+        "Resurse": "Resources",
+        "Portofoliu & Instrumente": "Portfolio & Tools",
+        "Generare Portofoliu": "Portfolio Builder",
+        "Verificare Portofoliu": "Portfolio Verification",
+        "Invită un prieten": "Invite a Friend",
+        "Comunitate & Conținut": "Community & Content",
+        "Biblioteca Tehnică": "Technical Library",
+        "Hub Resurse": "Resource Hub",
+        "Informații Reznex": "About Reznex",
+        "Despre Reznex": "About Reznex",
+        "Sugestii Platformă": "Suggest a Feature",
+        "Parteneri": "Partners",
+        "Contact": "Contact",
+        "Intră gratuit": "Join for free",
+        "Contul meu": "My account",
+        "Chei API & Sincronizare": "API Keys & Sync",
+        "Deconectare": "Sign out",
+        "Membru": "Member",
+        "Înapoi la Meniu": "Back to menu",
+        "Caută lecții, antene, cybersecurity...": "Search lessons, antennas, cybersecurity...",
+      };
+      if (englishLabels[value]) return englishLabels[value];
+    }
     const translations: Record<string, string> = {
       "Învățare": t("nav.learn", value),
       "Pregătire ANCOM": t("nav.exam", value),
@@ -589,11 +647,20 @@ export default function Navbar() {
 
             {/* DESKTOP USER ACTIONS */}
             <div className="hidden lg:flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setLocale(locale === "ro" ? "en" : "ro")}
+                aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
+                title={locale === "ro" ? "English" : "Română"}
+                className="rounded-full border border-white/70 bg-white/60 px-3 py-2 text-[10px] font-black uppercase tracking-wide text-zinc-700 shadow-sm transition hover:bg-white"
+              >
+                {locale === "ro" ? "EN" : "RO"}
+              </button>
               <HapticsToggle variant="icon" />
               {!user ? (
                 <>
                   <AuthActionLink className="inline-flex items-center gap-2 rounded-full border border-[#b3ea13] bg-[#c8f044] px-5 py-2.5 text-xs font-black text-zinc-950 shadow-sm transition hover:bg-[#b5db30] active:scale-95">
- <UserPlus className="h-3.5 w-3.5"/>Intră gratuit
+ <UserPlus className="h-3.5 w-3.5"/>{locale === "en" ? "Join for free" : "Intră gratuit"}
 </AuthActionLink>
                 </>
               ) : (
@@ -671,7 +738,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
                       >
                         <Lightbulb className="h-4 w-4 text-amber-500" />
-                        Sugestii Platformă
+                        {locale === "en" ? "Suggest a Feature" : "Sugestii Platformă"}
                       </Link>
 
                       <Link
@@ -681,7 +748,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-extrabold text-zinc-800 rounded-2xl hover:bg-white/90 hover:text-zinc-950 transition-colors"
                       >
                         <ShareNodesIcon className="h-4 w-4 text-[#eab308]" />
-                        Invită un prieten
+                        {locale === "en" ? "Invite a Friend" : "Invită un prieten"}
                       </Link>
 
                       <button
@@ -700,6 +767,14 @@ export default function Navbar() {
 
             {/* BUTTON TOGGLE MOBIL */}
             <div className="flex items-center gap-2 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setLocale(locale === "ro" ? "en" : "ro")}
+                aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
+                className="rounded-full border border-white/70 bg-white/60 px-2.5 py-2 text-[10px] font-black uppercase text-zinc-700 shadow-sm"
+              >
+                {locale === "ro" ? "EN" : "RO"}
+              </button>
               <HapticsToggle variant="icon" />
               {user && (
                 <Link href={localizedHref("/account")} aria-label="Contul meu" className="active:scale-90 transition-transform">
@@ -746,7 +821,7 @@ export default function Navbar() {
                 className="flex items-center gap-2 text-xs font-black text-zinc-900 hover:text-amber-600 transition-colors z-10"
               >
                 <ArrowLeft className="h-4 w-4" />
-                <span>Înapoi la Meniu</span>
+                <span>{locale === "en" ? "Back to menu" : "Înapoi la Meniu"}</span>
               </button>
             ) : (
               <Link href={localizedHref("/")} onClick={() => setOpen(false)} className="flex items-center h-full">
@@ -765,7 +840,7 @@ export default function Navbar() {
             <button
               onClick={() => { setOpen(false); setActiveMobileCategory(null); setSearchQuery(""); }}
               className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors z-10"
-              aria-label="Închide"
+              aria-label={locale === "en" ? "Close" : "Închide"}
             >
               <X size={18} />
             </button>
@@ -777,7 +852,7 @@ export default function Navbar() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Caută lecții, antene, cybersecurity..."
+                placeholder={locale === "en" ? "Search lessons, antennas, cybersecurity..." : "Caută lecții, antene, cybersecurity..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
@@ -800,11 +875,11 @@ export default function Navbar() {
             {searchQuery.trim() !== "" ? (
               <div className="space-y-2 animate-in fade-in duration-200">
                 <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 px-1">
-                  Rezultate Căutare ({filteredLinks.length})
+                  {locale === "en" ? "Search Results" : "Rezultate Căutare"} ({filteredLinks.length})
                 </p>
                 {filteredLinks.length === 0 ? (
                   <p className="text-xs text-zinc-500 px-1 py-4 text-center">
-                    Niciun rezultat găsit pentru &quot;{searchQuery}&quot;
+                    {locale === "en" ? "No results found for" : "Niciun rezultat găsit pentru"} &quot;{searchQuery}&quot;
                   </p>
                 ) : (
                   <div className="space-y-1">
@@ -870,7 +945,7 @@ export default function Navbar() {
                       <AuthActionLink onContinue={() => setOpen(false)}
                         className="block w-full py-2 bg-[#facc15] text-black text-xs font-black rounded-xl hover:bg-[#ebd024] transition-all shadow-sm border border-[#eab308]"
                       >
-                        Creează Cont Gratuit
+                        {locale === "en" ? "Create a Free Account" : "Creează Cont Gratuit"}
                       </AuthActionLink>
                     </div>
                   )}
@@ -1018,7 +1093,7 @@ export default function Navbar() {
                 <AuthActionLink onContinue={() => setOpen(false)}
                   className="py-3 text-center text-xs font-black text-zinc-950 bg-[#c8f044] rounded-xl hover:bg-[#b5db30] transition-colors border border-[#b3ea13]"
                 >
-                  Intră gratuit în Reznex
+                  {locale === "en" ? "Join Reznex for free" : "Intră gratuit în Reznex"}
                 </AuthActionLink>
               </div>
             ) : (

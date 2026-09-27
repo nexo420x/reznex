@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import RepeatersInteractiveMap from "@/src/components/RepeatersInteractiveMap";
 import { Search, Info, Loader2, ShieldAlert, Radio, MapPin, Scale } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
+import { useLocale } from "@/context/LocaleContext";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,6 +26,8 @@ interface Repeater {
 }
 
 export default function CompleteRepeatersPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [repeaters, setRepeaters] = useState<Repeater[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -94,10 +97,10 @@ export default function CompleteRepeatersPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-[10px] sm:text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
-                Registrul Național Radioamatori RO
+                {tr("Registrul Național Radioamatori RO", "Romanian Amateur Radio Repeater Registry")}
               </span>
               <h1 className="text-xl sm:text-3xl font-black text-slate-900 mt-2">
-                Repetoare Radio din România
+                {tr("Repetoare Radio din România", "Amateur Radio Repeaters in Romania")}
               </h1>
             </div>
 
@@ -107,7 +110,7 @@ export default function CompleteRepeatersPage() {
                 <span className="text-base sm:text-lg font-black text-purple-700">{repeaters.length}</span>
               </div>
               <div className="flex-1 sm:flex-none bg-slate-50 border border-slate-200 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-center">
-                <span className="block text-slate-400 text-[9px] sm:text-[10px] uppercase font-bold">Filtrate</span>
+                <span className="block text-slate-400 text-[9px] sm:text-[10px] uppercase font-bold">{tr("Filtrate", "Filtered")}</span>
                 <span className="text-base sm:text-lg font-black text-emerald-600">{filtered.length}</span>
               </div>
             </div>
@@ -120,7 +123,7 @@ export default function CompleteRepeatersPage() {
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Caută județ, oraș, indicativ sau frecvență..."
+              placeholder={tr("Caută județ, oraș, indicativ sau frecvență...", "Search by county, city, callsign, or frequency...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-purple-400/30"
@@ -138,7 +141,7 @@ export default function CompleteRepeatersPage() {
                     : "text-slate-500 hover:text-slate-900"
                 }`}
               >
-                {type === "all" ? "Toate" : type}
+                {type === "all" ? tr("Toate", "All") : type}
               </button>
             ))}
           </div>
@@ -149,17 +152,17 @@ export default function CompleteRepeatersPage() {
           <ShieldAlert size={22} className="text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1.5 leading-relaxed">
             <span className="font-bold text-amber-950 uppercase tracking-wide text-[11px] block">
-              Avertisment Legal & Cadru Reglementare ANCOM (Decizia nr. 245/2017)
+              {tr("Avertisment Legal & Cadru Reglementare ANCOM (Decizia nr. 245/2017)", "Legal notice & ANCOM regulatory framework (Decision No. 245/2017)")}
             </span>
             <p>
-              Recepția (ascultarea) frecvențelor din spectrul radio este liberă. Cu toate acestea, <strong>emiterea de semnale fără licență și autorizație de stație eliberată de ANCOM este strict interzisă</strong>.
+              {locale === "en" ? <>Listening to frequencies in the radio spectrum is permitted. However, <strong>transmitting without a licence and an amateur radio station authorization issued by ANCOM is strictly prohibited</strong>.</> : <>Recepția (ascultarea) frecvențelor din spectrul radio este liberă. Cu toate acestea, <strong>emiterea de semnale fără licență și autorizație de stație eliberată de ANCOM este strict interzisă</strong>.</>}
             </p>
             <p className="text-[11px] text-amber-900">
-              Conform Regulamentului Serviciului de Amator din România:
+              {tr("Conform Regulamentului Serviciului de Amator din România:", "Under Romania’s Amateur Radio Service Regulations:")}
             </p>
             <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-amber-900">
-              <li><strong>Stațiile repetoare:</strong> Funcționează exclusiv în baza unei <em>Autorizații speciale de stație repetoare/radiobaliză</em> emise de ANCOM, pe perechi de frecvențe dedicate (Input/Output). Titularul răspunde tehnic de funcționarea corectă și de oprirea de la distanță în caz de abuzuri.</li>
-              <li><strong>Parametri tehnici:</strong> Emiterea necesită respectarea puterii maxime permise conform clasei de certificat, identificarea obligatorie prin indicativul de apel (ex. YO3ABC), încadrarea în deviația maximă admisă (±7.5 kHz în VHF/UHF), folosirea sarcinii artificiale pentru reglaje și completarea jurnalului de trafic (log).</li>
+              <li>{locale === "en" ? <><strong>Repeater stations:</strong> They may operate only under a <em>special repeater/beacon station authorization</em> issued by ANCOM, on assigned input/output frequency pairs. The license holder is responsible for proper operation and for remotely shutting the station down in case of abuse.</> : <><strong>Stațiile repetoare:</strong> Funcționează exclusiv în baza unei <em>Autorizații speciale de stație repetoare/radiobaliză</em> emise de ANCOM, pe perechi de frecvențe dedicate (Input/Output). Titularul răspunde tehnic de funcționarea corectă și de oprirea de la distanță în caz de abuzuri.</>}</li>
+              <li>{locale === "en" ? <><strong>Technical requirements:</strong> Transmissions must stay within the power limit for the operator’s licence class, identify using the station callsign (e.g. YO3ABC), stay within the permitted deviation (±7.5 kHz on VHF/UHF), use a dummy load for adjustments, and be recorded in the station log.</> : <><strong>Parametri tehnici:</strong> Emiterea necesită respectarea puterii maxime permise conform clasei de certificat, identificarea obligatorie prin indicativul de apel (ex. YO3ABC), încadrarea în deviația maximă admisă (±7.5 kHz în VHF/UHF), folosirea sarcinii artificiale pentru reglaje și completarea jurnalului de trafic (log).</>}</li>
             </ul>
           </div>
         </div>
@@ -169,7 +172,7 @@ export default function CompleteRepeatersPage() {
           <div className="p-12 text-center text-slate-400 font-bold bg-white rounded-2xl border border-slate-200">
             <div className="flex justify-center items-center gap-2">
               <Loader2 className="animate-spin text-purple-600" size={20} />
-              Se încarcă datele din baza de date...
+              {tr("Se încarcă datele din baza de date...", "Loading repeater data...")}
             </div>
           </div>
         )}
@@ -177,7 +180,7 @@ export default function CompleteRepeatersPage() {
         {/* EMPTY STATE */}
         {!loading && filtered.length === 0 && (
           <div className="p-12 text-center text-slate-400 font-bold bg-white rounded-2xl border border-slate-200">
-            Nu s-a găsit niciun repetor conform căutării tale.
+            {tr("Nu s-a găsit niciun repetor conform căutării tale.", "No repeaters match your search.")}
           </div>
         )}
 
@@ -208,11 +211,11 @@ export default function CompleteRepeatersPage() {
 
                 <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-mono text-xs">
                   <div>
-                    <span className="text-[9px] uppercase font-bold text-slate-400 block">RX (Asculți)</span>
+                      <span className="text-[9px] uppercase font-bold text-slate-400 block">{tr("RX (Asculți)", "RX (Receive)")}</span>
                     <span className="font-bold text-purple-700">{rpt.freq_rx} MHz</span>
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase font-bold text-slate-400 block">TX (Emiți)</span>
+                      <span className="text-[9px] uppercase font-bold text-slate-400 block">{tr("TX (Emiți)", "TX (Transmit)")}</span>
                     <span className="font-medium text-slate-700">{rpt.freq_tx || rpt.freq_rx} MHz</span>
                   </div>
                   <div>
@@ -220,9 +223,9 @@ export default function CompleteRepeatersPage() {
                     <span className="font-medium text-slate-500">{getShift(rpt.freq_rx, rpt.freq_tx)} MHz</span>
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase font-bold text-slate-400 block">Subton (CTCSS)</span>
+                    <span className="text-[9px] uppercase font-bold text-slate-400 block">{tr("Subton (CTCSS)", "CTCSS tone")}</span>
                     <span className="font-bold text-emerald-700">
-                      {rpt.ctcss && rpt.ctcss !== "None" ? `${rpt.ctcss} Hz` : "Fără ton"}
+                      {rpt.ctcss && rpt.ctcss !== "None" ? `${rpt.ctcss} Hz` : tr("Fără ton", "No tone")}
                     </span>
                   </div>
                 </div>
@@ -238,13 +241,13 @@ export default function CompleteRepeatersPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-100">
                   <tr>
-                    <th className="p-4">Indicativ</th>
-                    <th className="p-4">Locație</th>
-                    <th className="p-4">Frecvență RX</th>
-                    <th className="p-4">Frecvență TX</th>
+                    <th className="p-4">{tr("Indicativ", "Callsign")}</th>
+                    <th className="p-4">{tr("Locație", "Location")}</th>
+                    <th className="p-4">{tr("Frecvență RX", "RX frequency")}</th>
+                    <th className="p-4">{tr("Frecvență TX", "TX frequency")}</th>
                     <th className="p-4">Shift</th>
-                    <th className="p-4">Subton (CTCSS)</th>
-                    <th className="p-4">Rețea</th>
+                    <th className="p-4">{tr("Subton (CTCSS)", "CTCSS tone")}</th>
+                    <th className="p-4">{tr("Rețea", "Network")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -267,7 +270,7 @@ export default function CompleteRepeatersPage() {
                         {getShift(rpt.freq_rx, rpt.freq_tx)} MHz
                       </td>
                       <td className="p-4 font-mono font-bold text-emerald-700">
-                        {rpt.ctcss && rpt.ctcss !== "None" ? `${rpt.ctcss} Hz` : <span className="text-slate-300">Fără ton</span>}
+                        {rpt.ctcss && rpt.ctcss !== "None" ? `${rpt.ctcss} Hz` : <span className="text-slate-300">{tr("Fără ton", "No tone")}</span>}
                       </td>
                       <td className="p-4">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -294,12 +297,12 @@ export default function CompleteRepeatersPage() {
 <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 flex gap-3 items-start text-[11px] sm:text-xs text-slate-600">
   <Info size={18} className="text-slate-400 shrink-0 mt-0.5" />
   <div className="space-y-1">
-    <span className="font-bold text-slate-700 block">Sursă Date & Declinare de Răspundere</span>
+    <span className="font-bold text-slate-700 block">{tr("Sursă Date & Declinare de Răspundere", "Data source & disclaimer")}</span>
     <p className="leading-relaxed">
-      Această platformă afișează date tehnice brute din spectrul public (frecvențe, indicative, subtonuri), centralizate voluntar pentru facilitarea traficului radio de amator din România.
+      {tr("Această platformă afișează date tehnice brute din spectrul public (frecvențe, indicative, subtonuri), centralizate voluntar pentru facilitarea traficului radio de amator din România.", "This platform displays raw public radio-spectrum data (frequencies, callsigns, and CTCSS tones), voluntarily collected to support amateur radio activity in Romania.")}
     </p>
     <p className="leading-relaxed text-slate-500">
-      Aplicația respectă normele GDPR (nu colectează și nu stochează date cu caracter personal) și nu copiază elemente de design, text sau cod din sursele externe. Datele sunt verificate și completate parțial via{" "}
+      {tr("Aplicația respectă normele GDPR (nu colectează și nu stochează date cu caracter personal) și nu copiază elemente de design, text sau cod din sursele externe. Datele sunt verificate și completate parțial via", "The app follows GDPR requirements (it does not collect or store personal data) and does not copy design, text, or code from external sources. Data is checked and partially supplemented using")}{" "}
       <a 
         href="https://www.radioamator.ro" 
         target="_blank" 
@@ -308,7 +311,7 @@ export default function CompleteRepeatersPage() {
       >
         Radioamator.ro
       </a>{" "}
-      și platforme internaționale precum RepeaterBook.
+      {tr("și platforme internaționale precum RepeaterBook.", "and international platforms such as RepeaterBook.")}
     </p>
   </div>
 </div>

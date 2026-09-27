@@ -8,7 +8,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import {
   BookOpen,
   Search,
@@ -437,6 +437,8 @@ const ALPHABET = ["Toate", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
 export default function DictionaryPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeLetter, setActiveLetter] = useState<string>("Toate");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -477,7 +479,7 @@ export default function DictionaryPage() {
             rotateDeg={-4}
             delay={0.1}
           >
-            <BookOpen size={14} /> Fără Jargon Complicat
+            <BookOpen size={14} /> {tr("Fără Jargon Complicat", "No confusing jargon")}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -486,7 +488,7 @@ export default function DictionaryPage() {
             rotateDeg={4}
             delay={0.2}
           >
-            <Terminal size={14} className="text-[#facc15]" /> Dicționar Cyber RO
+            <Terminal size={14} className="text-[#facc15]" /> {tr("Dicționar Cyber RO", "Cybersecurity glossary")}
           </ScatteredGlassBadge>
 
           {/* Tag Central Header */}
@@ -498,14 +500,14 @@ export default function DictionaryPage() {
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
             {t("dictionary.title", "Dicționar Cyber.")} <br />
-            Termeni Descifrați{" "}
+            {tr("Termeni Descifrați", "Cyber terms explained")} {" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              Cap-Coadă.
+              {tr("Cap-Coadă.", "From A to Z.")}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            Găsește rapid definiția pe înțelesul tău, urmată de detaliile tehnice exacte pe care le caută profesioniștii.
+            {tr("Găsește rapid definiția pe înțelesul tău, urmată de detaliile tehnice exacte pe care le caută profesioniștii.", "Find a clear definition, followed by the technical details professionals look for.")}
           </p>
 
           {/* Search Bar Clean */}
@@ -554,19 +556,19 @@ export default function DictionaryPage() {
             </div>
             <div className="space-y-2 text-left">
               <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>Informații cu Caracter Informativ & Didactic</span>
+                <span>{tr("Informații cu Caracter Informativ & Didactic", "For informational and educational use")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                Termenii tehnici și conceptele expuse în acest dictionar servesc strict la sprijinirea educației în securitate cibernetică defensivă. <strong>Reznex</strong> oferă aceste explicații pentru a ajuta utilizatorii să înțeleagă arhitectura rețelelor și modul de funcționare al atacurilor, în vederea prevenirii lor.
+                {tr("Termenii tehnici și conceptele expuse în acest dictionar servesc strict la sprijinirea educației în securitate cibernetică defensivă. ", "The technical terms and concepts in this glossary support defensive cybersecurity education. ")}<strong>Reznex</strong>{tr(" oferă aceste explicații pentru a ajuta utilizatorii să înțeleagă arhitectura rețelelor și modul de funcționare al atacurilor, în vederea prevenirii lor.", " explains these concepts to help readers understand network architecture and how attacks work so they can prevent them.")}
               </p>
               <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
-                <span>Navigând prin dictionar, ești de acord cu </span>
+                <span>{tr("Navigând prin dictionar, ești de acord cu ", "By browsing this glossary, you agree to the ")}</span>
                 <Link 
                   href="/terms" 
                   className="underline font-black text-amber-950 hover:text-black transition-colors"
                 >
-                  Termenii și Condițiile Reznex
+                  {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
                 </Link>.
               </p>
             </div>
@@ -641,7 +643,7 @@ export default function DictionaryPage() {
                   <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2 border border-zinc-800 shadow-xs relative overflow-hidden">
                     <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
                       <Terminal className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>Explicație Tehnică:</span>
+                      <span>{tr("Explicație Tehnică:", "Technical explanation:")}</span>
                     </div>
                     
                     <p className="text-xs font-medium text-zinc-300 leading-relaxed">
@@ -669,7 +671,7 @@ export default function DictionaryPage() {
         {/* FEEDBACK NICIUN REZULTAT */}
         {filteredTerms.length === 0 && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">Nu am găsit niciun termen conform căutării.</p>
+            <p className="text-sm font-bold text-zinc-500">{tr("Nu am găsit niciun termen conform căutării.", "No terms match your search.")}</p>
             <button
               onClick={() => {
                 setActiveCategory("all");
@@ -678,7 +680,7 @@ export default function DictionaryPage() {
               }}
               className="text-xs font-black text-zinc-950 underline cursor-pointer"
             >
-              Resetează filtrele
+              {tr("Resetează filtrele", "Reset filters")}
             </button>
           </div>
         )}
@@ -690,39 +692,39 @@ export default function DictionaryPage() {
               <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
                 <Scale className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-black tracking-tight">Cadrul Legal din România (Codul Penal)</h3>
+              <h3 className="text-lg font-black tracking-tight">{tr("Cadrul Legal din România (Codul Penal)", "Romanian legal framework (Criminal Code)")}</h3>
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Înțelegerea jargonului de securitate cibernetică este menită să ajute la protecția infrastructurilor informatice. Practicarea hacking-ului neautorizat este sancționată de <strong>Legea nr. 161/2003</strong> și de <strong>Codul Penal Român</strong>:
+              {tr("Înțelegerea jargonului de securitate cibernetică este menită să ajute la protecția infrastructurilor informatice. Practicarea hacking-ului neautorizat este sancționată de ", "Understanding cybersecurity terminology can help protect information systems. Unauthorized hacking is punishable under ")}<strong>{tr("Legea nr. 161/2003", "Law No. 161/2003")}</strong>{tr(" și de ", " and the ")}<strong>{tr("Codul Penal Român", "Romanian Criminal Code")}</strong>:
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 360 Cod Penal – Accesul ilegal</span>
-                <p className="text-zinc-400">Accesul neautorizat la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("Art. 360 Cod Penal – Accesul ilegal", "Criminal Code, Art. 360 – Illegal access")}</span>
+                <p className="text-zinc-400">{tr("Accesul neautorizat la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă.", "Unauthorized access to an information system is punishable by imprisonment for three months to three years or a fine.")}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 361 Cod Penal – Interceptarea ilegală</span>
-                <p className="text-zinc-400">Interceptarea fără drept a transmisiilor de date nepublice este infracțiune și se pedepsește cu închisoare de la 1 la 5 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("Art. 361 Cod Penal – Interceptarea ilegală", "Criminal Code, Art. 361 – Illegal interception")}</span>
+                <p className="text-zinc-400">{tr("Interceptarea fără drept a transmisiilor de date nepublice este infracțiune și se pedepsește cu închisoare de la 1 la 5 ani.", "The unauthorized interception of non-public data transmissions is a criminal offense punishable by one to five years in prison.")}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 362 Cod Penal – Alterarea datelor</span>
-                <p className="text-zinc-400">Modificarea sau ștergerea neautorizată a datelor se pedepsește cu închisoare de la 1 la 5 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("Art. 362 Cod Penal – Alterarea datelor", "Criminal Code, Art. 362 – Data tampering")}</span>
+                <p className="text-zinc-400">{tr("Modificarea sau ștergerea neautorizată a datelor se pedepsește cu închisoare de la 1 la 5 ani.", "Unauthorized modification or deletion of data is punishable by one to five years in prison.")}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 363 Cod Penal – Perturbarea sistemelor</span>
-                <p className="text-zinc-400">Perturbarea gravă a funcționării sistemelor informatice se pedepsește cu închisoare de la 2 la 7 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("Art. 363 Cod Penal – Perturbarea sistemelor", "Criminal Code, Art. 363 – Disruption of systems")}</span>
+                <p className="text-zinc-400">{tr("Perturbarea gravă a funcționării sistemelor informatice se pedepsește cu închisoare de la 2 la 7 ani.", "Serious disruption of the operation of information systems is punishable by two to seven years in prison.")}</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
-              <span>Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral</span>
+              <span>{tr("Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral", "Reznex promotes defensive security only. By using the platform, you agree to the full")}</span>
               <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
-                Termenii și Condițiile Reznex <ChevronRight size={12} />
+                {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")} <ChevronRight size={12} />
               </Link>
             </div>
           </div>

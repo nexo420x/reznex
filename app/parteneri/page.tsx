@@ -7,7 +7,7 @@ import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import quixilirLogo from "@/public/quixilir.png";
 import { 
   Phone, 
@@ -32,6 +32,7 @@ interface Partner {
   id: string;
   name: string;
   description: string;
+  descriptionEn: string;
   logoPath: string;
   website?: string;
   phone?: string;
@@ -41,6 +42,7 @@ interface Partner {
   youtube?: string;
   vinted?: string;
   badge?: string;
+  badgeEn?: string;
   isAmbassador?: boolean;
 }
 
@@ -48,12 +50,14 @@ const FEATURED_PARTNER: Partner = {
   id: "qx-robotics",
   name: "QX Robotics",
   description: "Pasionat de electronică aplicată, IoT și securitate defensivă. Ajută activ comunitatea Reznex prin promovarea platformei și dezvoltarea de proiecte hardware proprii. În plus, construiește și vinde componente, module electronice și sisteme de securitate gata asamblate pe bază de ESP32 și alte microcontrolere.",
+  descriptionEn: "A maker focused on applied electronics, IoT, and defensive security. They support the Reznex community by promoting the platform and building their own hardware projects. They also build and sell components, electronic modules, and ready-to-use security systems based on ESP32 and other microcontrollers.",
   logoPath: quixilirLogo.src,
   tiktok: "https://www.tiktok.com/@quixilir",
   github: "https://github.com/quixilir",
   youtube: "https://www.youtube.com/@Quixilir",
   vinted: "https://www.vinted.ro/member/252497020-quixilir",
   badge: "Securitate Defensivă & ESP32 Dev",
+  badgeEn: "Defensive Security & ESP32 Development",
 };
 
 const SECONDARY_PARTNERS: Partner[] = [
@@ -61,21 +65,25 @@ const SECONDARY_PARTNERS: Partner[] = [
     id: "electrofun",
     name: "ElectroFun",
     description: "Ambasador Reznex dedicat educării noii generații de creatori de tehnologie. Te învață electronică aplicată de la zero, de la Arduino și ESP32, până la senzori și microcontrolere. Susține activ extinderea comunității noastre hardware.",
+    descriptionEn: "A Reznex ambassador helping the next generation of makers learn technology. They teach applied electronics from the ground up, from Arduino and ESP32 to sensors and microcontrollers, and actively support the growth of our hardware community.",
     logoPath: "/logo electrofun.jpeg",
     tiktok: "https://www.tiktok.com/@electrofun.ro",
     instagram: "https://www.instagram.com/electrofun.ro",
     badge: "Educație Hardware & DIY",
+    badgeEn: "Hardware & DIY Education",
     isAmbassador: true,
   },
   {
     id: "alinutz-service",
     name: "Alinutz Service",
     description: "Service GSM profesional specializat în diagnosticarea și repararea rapidă a telefoanelor mobile, tabletelor și gadgeturilor. Reparații de micro-lipituri pe placa de bază, înlocuire ecrane/baterii și garanție asigurată.",
+    descriptionEn: "A professional mobile repair shop specializing in fast diagnostics and repairs for phones, tablets, and gadgets. Services include motherboard microsoldering, screen and battery replacements, and warranty-backed repairs.",
     logoPath: "/logo alin.png",
     website: "https://www.alinutzservice.ro/",
     phone: "+40730381465",
     tiktok: "https://www.tiktok.com/@alinutz.service",
     badge: "Service GSM Autorizat",
+    badgeEn: "Authorized Mobile Repair Service",
     isAmbassador: false,
   }
 ];
@@ -170,6 +178,8 @@ function ScatteredGlassBadge({
 
 export default function PartnersPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
       <ReznexBackgroundLogo />
@@ -238,13 +248,13 @@ export default function PartnersPage() {
                     {FEATURED_PARTNER.badge && (
                       <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 border border-indigo-400/40 text-cyan-300">
                         <ShieldCheck className="h-3 w-3" />
-                        {FEATURED_PARTNER.badge}
+                        {locale === "en" ? FEATURED_PARTNER.badgeEn : FEATURED_PARTNER.badge}
                       </span>
                     )}
                   </div>
                   
                   <p className="text-xs sm:text-sm font-medium leading-relaxed text-zinc-300">
-                    {FEATURED_PARTNER.description}
+                    {locale === "en" ? FEATURED_PARTNER.descriptionEn : FEATURED_PARTNER.description}
                   </p>
 
                   {/* Social Actions */}
@@ -365,7 +375,7 @@ export default function PartnersPage() {
                             partner.isAmbassador ? "text-[#c8f044]" : "text-zinc-500"
                           }`}>
                             <ShieldCheck className="h-3 w-3" />
-                            {partner.badge}
+                            {locale === "en" ? partner.badgeEn : partner.badge}
                           </span>
                         )}
                       </div>
@@ -374,7 +384,7 @@ export default function PartnersPage() {
                     <p className={`text-xs font-semibold leading-relaxed line-clamp-4 ${
                       partner.isAmbassador ? "text-zinc-400" : "text-zinc-600"
                     }`}>
-                      {partner.description}
+                      {locale === "en" ? partner.descriptionEn : partner.description}
                     </p>
                   </div>
 
@@ -435,7 +445,7 @@ export default function PartnersPage() {
                         className="inline-flex items-center gap-1 rounded-lg bg-[#c8f044] hover:bg-[#b5db30] px-2.5 py-1.5 text-[11px] font-extrabold text-black transition-all"
                       >
                         <Phone className="h-3 w-3" />
-                        <span>Sună</span>
+                        <span>{tr("Sună", "Call")}</span>
                       </a>
                     )}
                   </div>
@@ -455,10 +465,10 @@ export default function PartnersPage() {
           >
             <div className="text-left space-y-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-[#c8f044] block">
-                vrei să colaborăm?
+                {tr("vrei să colaborăm?", "Want to work together?")}
               </span>
               <h4 className="text-lg font-black">
-                hai să construim ceva împreună.
+                {tr("hai să construim ceva împreună.", "Let's build something together.")}
               </h4>
             </div>
             
@@ -466,7 +476,7 @@ export default function PartnersPage() {
               href="/contact"
               className="inline-flex items-center gap-2 shrink-0 rounded-full bg-[#c8f044] hover:bg-[#b5db30] px-5 py-2.5 text-xs font-black text-black transition-all hover:scale-105"
             >
-              <span>Aplică acum</span>
+              <span>{tr("Aplică acum", "Apply now")}</span>
               <ArrowRight size={14} className="stroke-[3]" />
             </Link>
           </motion.div>

@@ -1,4 +1,6 @@
 import { supabase } from "@/lib/supabase";
+import { cookies } from "next/headers";
+import { getCachedContentTranslation } from "@/lib/content-translations";
 import Link from "next/link";
 import { Gauge, Radio, Calendar, User, ExternalLink } from "lucide-react";
 
@@ -8,6 +10,7 @@ interface EmbedProjectProps {
 
 export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
   const { slug } = await params;
+  const isEnglish = (await cookies()).get("NEXT_LOCALE")?.value === "en";
 
   const { data: project } = await supabase
     .from("projects")
@@ -29,6 +32,17 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
     );
   }
 
+  const translation = isEnglish ? await getCachedContentTranslation("projects", project.id, {
+    ...(typeof project.title === "string" && project.title.trim() ? { title: project.title.trim().slice(0, 5000) } : {}),
+    ...(typeof project.description === "string" && project.description.trim() ? { description: project.description.trim().slice(0, 5000) } : {}),
+    ...(typeof project.category === "string" && project.category.trim() ? { category: project.category.trim().slice(0, 5000) } : {}),
+    ...(typeof project.difficulty === "string" && project.difficulty.trim() ? { difficulty: project.difficulty.trim().slice(0, 5000) } : {}),
+    ...(typeof project.duration === "string" && project.duration.trim() ? { duration: project.duration.trim().slice(0, 5000) } : {}),
+  }) : {};
+  const displayTitle = translation.title || project.title;
+  const displayDescription = translation.description || project.description;
+  const displayCategory = translation.category || project.category;
+
   const authorName = project.profiles?.username || project.creator_name || project.author_name || "Maker Reznex";
   const projectUrl = `https://reznex.ro/projects/${project.slug}`;
   const profileUrl = `https://reznex.ro/profile/${authorName}`;
@@ -38,7 +52,7 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
       {project.image_url && (
         <div className="w-32 h-32 shrink-0 rounded-xl overflow-hidden bg-slate-800 border border-slate-700 relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={project.image_url} alt={project.title} className="w-full h-full object-cover" />
+          <img src={project.image_url} alt={displayTitle} className="w-full h-full object-cover" />
         </div>
       )}
 
@@ -48,19 +62,19 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
             <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-[10px]">
               REZNEX.RO
             </span>
-            {project.category && (
+            {displayCategory && (
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                {project.category}
+                {displayCategory}
               </span>
             )}
           </div>
 
           <h2 className="text-sm font-black text-white truncate leading-tight mb-1">
-            {project.title}
+            {displayTitle}
           </h2>
 
           <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
-            {project.description}
+            {displayDescription}
           </p>
         </div>
 

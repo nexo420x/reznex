@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   FileText,
@@ -23,6 +23,8 @@ import {
 
 export default function GhidAncomPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
       <Navbar />
@@ -61,10 +63,10 @@ export default function GhidAncomPage() {
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                1. Acte &amp; Documente Necesare
+                {tr("1. Acte & Documente Necesare", "1. Required Documents")}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
-                Ce trebuie să conțină dosarul tău de înscriere
+                {tr("Ce trebuie să conțină dosarul tău de înscriere", "What to include in your application")}
               </p>
             </div>
           </div>
@@ -73,40 +75,40 @@ export default function GhidAncomPage() {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                Cerere-tip de Înscriere
+                {tr("Cerere-tip de Înscriere", "Application Form")}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Completată și semnată de candidat. În cazul minorilor, este necesar și acordul scris al părintelui/tutorelui legal.
+                {tr("Completată și semnată de candidat. În cazul minorilor, este necesar și acordul scris al părintelui/tutorelui legal.", "Completed and signed by the applicant. Applicants under 18 also need written consent from a parent or legal guardian.")}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                Copie Act de Identitate (C.I. / Pașaport)
+                {tr("Copie Act de Identitate (C.I. / Pașaport)", "Copy of ID (Identity Card / Passport)")}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                O copie simplă, lizibilă, a cărții de identitate sau a pașaportului aflat în perioada de valabilitate.
+                {tr("O copie simplă, lizibilă, a cărții de identitate sau a pașaportului aflat în perioada de valabilitate.", "A clear copy of a valid identity card or passport.")}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                Fotografie Color Recentă
+                {tr("Fotografie Color Recentă", "Recent Color Photo")}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Tip pașaport (3x4 cm) sau transmisă în format digital (min. 300 dpi, raport 9:7). Poate fi transmisă și ulterior promovării examenului pentru eliberarea certificatului.
+                {tr("Tip pașaport (3x4 cm) sau transmisă în format digital (min. 300 dpi, raport 9:7). Poate fi transmisă și ulterior promovării examenului pentru eliberarea certificatului.", "Passport-style (3 × 4 cm) or a digital image (at least 300 dpi, 9:7 aspect ratio). You may also submit it after passing the exam when your certificate is issued.")}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                Dovadă de Absolvire (Dacă se aplică)
+                {tr("Dovadă de Absolvire (Dacă se aplică)", "Proof of Education (If Applicable)")}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Necesară doar dacă dorești obținerea suplimentară a certificatului pentru serviciul mobil terestru (minim învățământ gimnazial).
+                {tr("Necesară doar dacă dorești obținerea suplimentară a certificatului pentru serviciul mobil terestru (minim învățământ gimnazial).", "Required only if you are also applying for a land mobile service certificate (at least lower-secondary education).")}
               </p>
             </div>
           </div>
@@ -114,8 +116,8 @@ export default function GhidAncomPage() {
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-semibold block mb-0.5">Notă Importantă privind Taxele:</strong>
-              Examinarea și eliberarea certificatului de radioamator de către ANCOM sunt <strong>gratuite</strong> (nu se percep taxe de examinare).
+              <strong className="font-semibold block mb-0.5">{tr("Notă Importantă privind Taxele:", "Important: Fees")}</strong>
+              {tr("Examinarea și eliberarea certificatului de radioamator de către ANCOM sunt", "ANCOM does not charge for the amateur radio exam or certificate. Both are")} <strong>{tr("gratuite", "free")}</strong>.
             </div>
           </div>
         </div>
@@ -128,10 +130,10 @@ export default function GhidAncomPage() {
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                2. Unde și Cum se Trimite Dosarul?
+                {tr("2. Unde și Cum se Trimite Dosarul?", "2. Where and How to Submit Your Application")}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
-                Opțiunile disponibile pentru depunerea cererii
+                {tr("Opțiunile disponibile pentru depunerea cererii", "Available ways to submit your application")}
               </p>
             </div>
           </div>
@@ -139,40 +141,40 @@ export default function GhidAncomPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
               <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-xs">
-                Opțiunea A
+                {tr("Opțiunea A", "Option A")}
               </div>
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Mail className="w-4 h-4 text-emerald-600" />
-                Online prin E-mail
+                {tr("Online prin E-mail", "Submit by Email")}
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Trimite cererea și copia CI scanate pe adresa oficială <strong>ancom@ancom.ro</strong>. Dacă deții semnătură electronică calificată, o poți aplica pe documente.
+                {tr("Trimite cererea și copia CI scanate pe adresa oficială", "Email your application and a scanned copy of your ID to")} <strong>ancom@ancom.ro</strong>. {tr("Dacă deții semnătură electronică calificată, o poți aplica pe documente.", "If you have a qualified electronic signature, you can use it to sign the documents.")}
               </p>
             </div>
 
             <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
               <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-xs">
-                Opțiunea B
+                {tr("Opțiunea B", "Option B")}
               </div>
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-emerald-600" />
-                Depunere Fizică
+                {tr("Depunere Fizică", "Submit in Person")}
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Mergând personal la registratura Sediului Central ANCOM din București sau la Direcțiile Regionale (București, Cluj, Iași, Timișoara).
+                {tr("Mergi la registratura sediului central ANCOM din București sau la una dintre direcțiile regionale (București, Cluj, Iași, Timișoara).", "Visit the registry at ANCOM’s central office in Bucharest or one of its regional offices (Bucharest, Cluj, Iași or Timișoara).")}
               </p>
             </div>
 
             <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
               <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-xs">
-                Opțiunea C
+                {tr("Opțiunea C", "Option C")}
               </div>
               <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-600" />
-                Servicii Poștale
+                {tr("Servicii Poștale", "Post or Courier")}
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Trimiterea dosarului prin poștă sau curierat cu confirmare de primire la adresa sediului regional unde susții examenul.
+                {tr("Trimiterea dosarului prin poștă sau curierat cu confirmare de primire la adresa sediului regional unde susții examenul.", "Send your application by post or courier with delivery confirmation to the regional office where you plan to take the exam.")}
               </p>
             </div>
           </div>
@@ -186,10 +188,10 @@ export default function GhidAncomPage() {
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                3. Sesiuni Examen &amp; Procedură
+                {tr("3. Sesiuni Examen & Procedură", "3. Exam Sessions & What to Expect")}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
-                Cum decurge ziua examenului
+                {tr("Cum decurge ziua examenului", "How exam day works")}
               </p>
             </div>
           </div>
@@ -200,7 +202,7 @@ export default function GhidAncomPage() {
                 1
               </span>
               <span>
-                <strong>Sesiuni Ordinare &amp; Extraordinare:</strong> ANCOM organizează examinări în sesiuni de primăvară și toamnă în marile orașe, precum și sesiuni extraordinare locale.
+                <strong>{tr("Sesiuni Ordinare & Extraordinare:", "Regular & Special Sessions:")}</strong> {tr("ANCOM organizează examinări în sesiuni de primăvară și toamnă în marile orașe, precum și sesiuni extraordinare locale.", "ANCOM holds exams in major cities during spring and autumn sessions, along with occasional local sessions.")}
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -208,7 +210,7 @@ export default function GhidAncomPage() {
                 2
               </span>
               <span>
-                <strong>Data Limită de Înscriere:</strong> Dosarul complet trebuie transmis cu cel puțin 7–10 zile înainte de data programată a sesiunii de examinare.
+                <strong>{tr("Data Limită de Înscriere:", "Application Deadline:")}</strong> {tr("Dosarul complet trebuie transmis cu cel puțin 7–10 zile înainte de data programată a sesiunii de examinare.", "Submit the complete application at least 7–10 days before the scheduled exam date.")}
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -216,7 +218,7 @@ export default function GhidAncomPage() {
                 3
               </span>
               <span>
-                <strong>Formatul Examenului:</strong> Teste grilă pe calculator sau foaie, grila conținând întrebări din Legislație, Proceduri de Operare, Radiotehnică și Protecția Muncii.
+                <strong>{tr("Formatul Examenului:", "Exam Format:")}</strong> {tr("Teste grilă pe calculator sau foaie, grila conținând întrebări din Legislație, Proceduri de Operare, Radiotehnică și Protecția Muncii.", "A multiple-choice test taken on a computer or paper, covering legislation, operating procedures, radio engineering and workplace safety.")}
               </span>
             </li>
           </ul>
@@ -229,13 +231,13 @@ export default function GhidAncomPage() {
               className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-sm"
             >
               <ExternalLink className="w-4 h-4" />
-              Calendar Sesiuni pe site-ul ANCOM
+              {tr("Calendar Sesiuni pe site-ul ANCOM", "Exam Schedule on ANCOM’s Website")}
             </a>
             <Link
               href="/pregatire/grile-pe-capitole"
               className="px-5 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
             >
-              Exersează Grilele de Examen
+              {tr("Exersează Grilele de Examen", "Practice Exam Questions")}
             </Link>
           </div>
         </div>

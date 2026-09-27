@@ -424,9 +424,9 @@ export default function RezAIWidget() {
 
               <div className="w-full max-w-xs space-y-3 pt-2">
    <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-rezai", "1"); } catch {} }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 transition hover:bg-[#b5db30]">
-     <LogIn size={14}/>Intră gratuit și continuă cu RezAI
+     <LogIn size={14}/>{t("rezai.freeContinue", "Intră gratuit și continuă cu RezAI")}
    </AuthActionLink>
-   <p className="text-[11px] font-semibold text-zinc-500">Cont gratuit. Fără card.</p>
+   <p className="text-[11px] font-semibold text-zinc-500">{t("rezai.freeNoCard", "Cont gratuit. Fără card.")}</p>
  </div>
             </div>
           ) : (

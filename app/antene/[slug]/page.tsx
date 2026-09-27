@@ -12,6 +12,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import DownloadSpecPDFButton from "@/src/components/DownloadSpecPDFButton";
 import EmbedWidgetModal from "@/src/components/EmbedWidgetModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
@@ -54,10 +56,18 @@ export default function AntennaDetailPage({ params }: PageProps) {
   const slug = resolvedParams.slug;
   const toast = useToast();
   const router = useRouter();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
+  const tr = (romanian: string, english: string) => isEnglish ? english : romanian;
 
   const { user } = useAuth();
 
   const [antenna, setAntenna] = useState<AntennaItem | null>(null);
+  const antennaTranslations = useContentTranslations("antennas", antenna?.id ? [antenna.id] : [], locale);
+  const displayTitle = antennaTranslations[String(antenna?.id)]?.title || antenna?.title || "";
+  const displayDescription = antennaTranslations[String(antenna?.id)]?.description || antenna?.description || "";
+  const displayLocation = antennaTranslations[String(antenna?.id)]?.location || antenna?.location;
+  const displayAntennaType = antennaTranslations[String(antenna?.id)]?.antenna_type || antenna?.antenna_type;
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
@@ -359,7 +369,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
       setHasLiked(!hasLiked); triggerHaptic('vote');
       const { data } = await supabase.from('antennas').select('likes_count').eq('id', antenna.id).single();
       if (data) setLikesCount(data.likes_count || 0);
-    } catch { toast.error('Aprecierea nu a fost salvată. Încearcă din nou.'); }
+    } catch { toast.error(tr('Aprecierea nu a fost salvată. Încearcă din nou.', 'Your like could not be saved. Please try again.')); }
     finally { setLikeBusy(false); }
   };
 
@@ -368,7 +378,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      toast.success("Link copiat!", "Link-ul antenei a fost salvat în clipboard.");
+      toast.success(tr("Link copiat!", "Link copied!"), tr("Link-ul antenei a fost salvat în clipboard.", "The antenna link has been copied to your clipboard."));
       setTimeout(() => setCopied(false), 2500);
     }
   };
@@ -377,7 +387,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
     triggerHaptic("click");
     if (typeof window !== "undefined" && antenna) {
       const text = encodeURIComponent(
-        `Vezi această antenă / stație radio pe Reznex Vault: ${antenna.title}\n${window.location.href}`
+        tr(`Vezi această antenă / stație radio pe Reznex Vault: ${antenna.title}\n${window.location.href}`, `Check out this antenna / radio station on Reznex: ${antenna.title}\n${window.location.href}`)
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
     }
@@ -435,7 +445,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
     setEditImagesList((prev) => [...prev, ...newImages]);
     setIsUploadingEditPhoto(false);
-    toast.success("Foto adăugat!", `${files.length} imagini au fost adăugate.`);
+    toast.success(tr("Foto adăugată!", "Photo added!"), tr(`${files.length} imagini au fost adăugate.`, `${files.length} photos have been added.`));
   };
 
   const handleRemoveEditImage = (idx: number) => {
@@ -448,11 +458,11 @@ export default function AntennaDetailPage({ params }: PageProps) {
     e.preventDefault();
     if (!antenna) return;
     if (!editTitle.trim() || !editDescription.trim()) {
-      toast.error("Eroare Formular", "Titlul și descrierea sunt obligatorii!");
+      toast.error(tr("Eroare Formular", "Form error"), tr("Titlul și descrierea sunt obligatorii!", "Title and description are required."));
       return;
     }
     if (editImagesList.length === 0) {
-      toast.error("Eroare Formular", "Trebuie să existe cel puțin o poză cu antena!");
+      toast.error(tr("Eroare Formular", "Form error"), tr("Trebuie să existe cel puțin o poză cu antena!", "Please add at least one photo of the antenna."));
       return;
     }
 
@@ -476,7 +486,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
         .eq("id", antenna.id);
 
       if (error) {
-        toast.error("Eroare la Salvare", error.message);
+        toast.error(tr("Eroare la Salvare", "Couldn't save"), error.message);
       } else {
         setAntenna((prev) =>
           prev
@@ -497,11 +507,11 @@ export default function AntennaDetailPage({ params }: PageProps) {
           setSelectedImage(editImagesList[0]);
         }
 
-        toast.success("Antenă Actualizată!", "Modificările au fost salvate cu succes.");
+        toast.success(tr("Antenă actualizată!", "Antenna updated!"), tr("Modificările au fost salvate cu succes.", "Your changes have been saved."));
         setShowEditModal(false);
       }
     } catch (err: any) {
-      toast.error("Eroare neașteptată", err.message || "A apărut o eroare la salvare.");
+      toast.error(tr("Eroare neașteptată", "Something went wrong"), err.message || tr("A apărut o eroare la salvare.", "Something went wrong while saving."));
     } finally {
       setIsSavingEdit(false);
     }
@@ -521,15 +531,15 @@ export default function AntennaDetailPage({ params }: PageProps) {
       const { error } = await supabase.from("antennas").delete().eq("id", antenna.id);
 
       if (error) {
-        toast.error("Eroare la Ștergere", error.message);
+        toast.error(tr("Eroare la ștergere", "Couldn't delete"), error.message);
         setIsDeleting(false);
       } else {
-        toast.success("Postare Ștearsă!", "Antena a fost eliminată definitiv din comunitate.");
+        toast.success(tr("Postare ștearsă!", "Post deleted!"), tr("Antena a fost eliminată definitiv din comunitate.", "The antenna has been permanently removed from the community."));
         setShowDeleteModal(false);
         router.push("/antene");
       }
     } catch (err: any) {
-      toast.error("Eroare la Ștergere", err.message || "Nu s-a putut șterge postarea.");
+      toast.error(tr("Eroare la ștergere", "Couldn't delete"), err.message || tr("Nu s-a putut șterge postarea.", "The post couldn't be deleted."));
       setIsDeleting(false);
     }
   };
@@ -543,7 +553,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
             <div className="w-12 h-12 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/40 flex items-center justify-center animate-pulse">
               <AntennaTowerIcon className="w-6 h-6 text-amber-600 animate-spin" />
             </div>
-            <p className="text-sm font-semibold text-zinc-500">Se încarcă detaliile antenei...</p>
+            <p className="text-sm font-semibold text-zinc-500">{tr("Se încarcă detaliile antenei...", "Loading antenna details...")}</p>
           </div>
         </main>
         <Footer />
@@ -560,17 +570,17 @@ export default function AntennaDetailPage({ params }: PageProps) {
             <AntennaTowerIcon className="w-10 h-10 text-amber-500" />
           </div>
           <h1 className="text-3xl font-black tracking-tight text-zinc-900 mb-3">
-            Antena nu a fost găsită
+            {tr("Antena nu a fost găsită", "Antenna not found")}
           </h1>
           <p className="text-zinc-600 max-w-md mb-8">
-            Antena sau stația radio pe care o cauți nu există sau a fost eliminată din comunitate.
+            {tr("Antena sau stația radio pe care o cauți nu există sau a fost eliminată din comunitate.", "The antenna or radio station you're looking for doesn't exist or has been removed from the community.")}
           </p>
           <Link
             href="/antene"
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-zinc-900 text-amber-400 font-bold hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-900/10"
           >
             <ChevronLeft className="w-4 h-4" />
-            Înapoi la Catalogul de Antene
+            {tr("Înapoi la Catalogul de Antene", "Back to the Antenna Catalog")}
           </Link>
         </main>
         <Footer />
@@ -578,7 +588,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
     );
   }
 
-  const formattedDate = new Date(antenna.created_at).toLocaleDateString("ro-RO", {
+  const formattedDate = new Date(antenna.created_at).toLocaleDateString(isEnglish ? "en-US" : "ro-RO", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -605,7 +615,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
             >
               <div className="flex items-center gap-3 bg-zinc-900/80 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl">
                 <span className="text-amber-400 font-bold text-xs uppercase tracking-wider">
-                  {antenna.title}
+                  {displayTitle}
                 </span>
                 <span className="text-zinc-500 text-xs font-semibold">
                   ({currentImgIndex + 1} / {antenna.images.length || 1})
@@ -618,7 +628,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   type="button"
                   onClick={() => setZoomScale((prev) => Math.min(prev + 0.5, 4))}
                   className="p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
-                  title="Mărește (Zoom In)"
+                  title={tr("Mărește (Zoom In)", "Zoom in")}
                 >
                   <ZoomIn size={18} />
                 </button>
@@ -632,7 +642,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     })
                   }
                   className="p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
-                  title="Micșorează (Zoom Out)"
+                  title={tr("Micșorează (Zoom Out)", "Zoom out")}
                 >
                   <ZoomOut size={18} />
                 </button>
@@ -640,7 +650,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   type="button"
                   onClick={() => setRotation((prev) => (prev + 90) % 360)}
                   className="p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
-                  title="Rotește 90°"
+                  title={tr("Rotește 90°", "Rotate 90°")}
                 >
                   <RotateCw size={18} />
                 </button>
@@ -648,7 +658,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   type="button"
                   onClick={resetZoom}
                   className="p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
-                  title="Resetează Zoom"
+                  title={tr("Resetează Zoom", "Reset zoom")}
                 >
                   <RefreshCw size={18} />
                 </button>
@@ -663,7 +673,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 type="button"
                 onClick={handleCloseLightbox}
                 className="w-11 h-11 rounded-2xl bg-zinc-900/80 hover:bg-rose-600 text-white flex items-center justify-center border border-white/10 backdrop-blur-xl transition-all shadow-xl"
-                title="Închide (ESC)"
+                title={tr("Închide (ESC)", "Close (ESC)")}
               >
                 <X size={20} />
               </button>
@@ -715,7 +725,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
               >
                 <Image
                   src={selectedImage || "https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80"}
-                  alt={antenna.title}
+                  alt={displayTitle}
                   width={1920}
                   height={1080}
                   priority
@@ -761,7 +771,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     >
                       <Image
                         src={img}
-                        alt={`Miniatură ${idx + 1}`}
+                        alt={`${tr("Miniatură", "Thumbnail")} ${idx + 1}`}
                         fill
                         className="object-cover"
                       />
@@ -798,8 +808,8 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     <Pencil className="w-5 h-5 text-amber-700" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-zinc-950">Editează Antena / Stația</h3>
-                    <p className="text-[11px] font-semibold text-zinc-500">Modifică detaliile și pozele postării tale</p>
+                    <h3 className="text-lg font-black text-zinc-950">{tr("Editează Antena / Stația", "Edit Antenna / Station")}</h3>
+                    <p className="text-[11px] font-semibold text-zinc-500">{tr("Modifică detaliile și pozele postării tale", "Update your post details and photos")}</p>
                   </div>
                 </div>
 
@@ -814,7 +824,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
               <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                    Titlu Antenă / Stație <span className="text-amber-600">*</span>
+                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -827,7 +837,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
                 <div>
                   <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                    Descriere Detaliată <span className="text-amber-600">*</span>
+                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600">*</span>
                   </label>
                   <textarea
                     required
@@ -841,7 +851,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 {/* INCARCARE POZE EDITARE */}
                 <div className="space-y-2">
                   <label className="block text-xs font-black text-zinc-900">
-                    Poze Antenă / Stație <span className="text-amber-600">*</span>
+                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600">*</span>
                   </label>
 
                   <label
@@ -850,7 +860,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   >
                     <Upload className="w-5 h-5 text-amber-700 mb-1 group-hover:scale-110 transition-transform" />
                     <p className="text-xs font-black text-zinc-900">
-                      {isUploadingEditPhoto ? "Se încarcă pozele..." : "Adaugă poze noi din telefon sau PC"}
+                      {isUploadingEditPhoto ? tr("Se încarcă pozele...", "Uploading photos...") : tr("Adaugă poze noi din telefon sau PC", "Add photos from your phone or computer")}
                     </p>
                     <input
                       id="edit-photo-upload"
@@ -884,7 +894,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Amplasare / Locație
+                      {tr("Amplasare / Locație", "Location")}
                     </label>
                     <input
                       type="text"
@@ -896,7 +906,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Frecvență de Operare
+                      {tr("Frecvență de Operare", "Operating Frequency")}
                     </label>
                     <input
                       type="text"
@@ -920,21 +930,21 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Tip Antenă
+                      {tr("Tip Antenă", "Antenna Type")}
                     </label>
                     <select
                       value={editAntennaType}
                       onChange={(e) => setEditAntennaType(e.target.value)}
                       className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                     >
-                      <option value="Yagi Directivă">Yagi Directivă</option>
+                      <option value="Yagi Directivă">{tr("Yagi Directivă", "Directional Yagi")}</option>
                       <option value="Dipol Filar">Dipol Filar</option>
-                      <option value="Verticală Omni">Verticală Omni</option>
+                      <option value="Verticală Omni">{tr("Verticală Omni", "Omnidirectional Vertical")}</option>
                       <option value="Magnetic Loop">Magnetic Loop</option>
-                      <option value="Parabolică Satelit">Parabolică Satelit</option>
-                      <option value="Log-Periodică">Log-Periodică</option>
+                      <option value="Parabolică Satelit">{tr("Parabolică Satelit", "Satellite Dish")}</option>
+                      <option value="Log-Periodică">{tr("Log-Periodică", "Log-Periodic")}</option>
                       <option value="Quad / Loop">Quad / Loop</option>
-                      <option value="Stație Mobilă / Auto">Stație Mobilă / Auto</option>
+                      <option value="Stație Mobilă / Auto">{tr("Stație Mobilă / Auto", "Mobile / Vehicle Station")}</option>
                       <option value="Alt Tip RF">Alt Tip RF</option>
                     </select>
                   </div>
@@ -946,7 +956,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     onClick={() => setShowEditModal(false)}
                     className="px-5 py-2.5 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors"
                   >
-                    Anulează
+                    {tr("Anulează", "Cancel")}
                   </button>
 
                   <button
@@ -955,7 +965,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-zinc-950 text-[#facc15] font-black text-xs hover:bg-zinc-900 transition-all shadow-md"
                   >
                     <Save size={15} />
-                    <span>{isSavingEdit ? "Se salvează..." : "Salvează Modificările"}</span>
+                    <span>{isSavingEdit ? tr("Se salvează...", "Saving...") : tr("Salvează Modificările", "Save Changes")}</span>
                   </button>
                 </div>
               </form>
@@ -987,9 +997,9 @@ export default function AntennaDetailPage({ params }: PageProps) {
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-black text-zinc-950">Ștergi această postare?</h3>
+                <h3 className="text-xl font-black text-zinc-950">{tr("Ștergi această postare?", "Delete this post?")}</h3>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Sigur dorești să ștergi postarea cu antena <strong>&quot;{antenna.title}&quot;</strong>? Această acțiune este ireversibilă și va elimina postarea de peste tot.
+                  {tr("Sigur dorești să ștergi postarea cu antena", "Are you sure you want to delete the antenna post")} <strong>&quot;{antenna.title}&quot;</strong>{tr("? Această acțiune este ireversibilă și va elimina postarea de peste tot.", "? This action can't be undone, and the post will be permanently removed.")}
                 </p>
               </div>
 
@@ -999,7 +1009,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   onClick={() => setShowDeleteModal(false)}
                   className="py-3 px-4 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors"
                 >
-                  Renunță
+                  {tr("Renunță", "Cancel")}
                 </button>
 
                 <button
@@ -1009,7 +1019,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all shadow-md"
                 >
                   <Trash2 size={15} />
-                  <span>{isDeleting ? "Se șterge..." : "Șterge Definitiv"}</span>
+                  <span>{isDeleting ? tr("Se șterge...", "Deleting...") : tr("Șterge Definitiv", "Delete Permanently")}</span>
                 </button>
               </div>
             </motion.div>
@@ -1026,7 +1036,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-zinc-700 font-bold text-xs sm:text-sm border border-zinc-200/80 hover:border-amber-400 hover:text-amber-600 transition-all shadow-xs group shrink-0 whitespace-nowrap"
           >
             <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 shrink-0" />
-            <span>Înapoi la Antene</span>
+            <span>{tr("Înapoi la Antene", "Back to Antennas")}</span>
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1038,7 +1048,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 font-extrabold text-xs transition-all shadow-xs whitespace-nowrap cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>Editează</span>
+                  <span>{tr("Editează", "Edit")}</span>
                 </button>
 
                 <button
@@ -1046,7 +1056,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs transition-all shadow-xs whitespace-nowrap cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                  <span>Șterge</span>
+                  <span>{tr("Șterge", "Delete")}</span>
                 </button>
               </>
             )}
@@ -1054,7 +1064,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
             <BookmarkButton
               item={{
                 id: antenna.id,
-                title: antenna.title,
+                title: displayTitle,
                 category: "Antene & Stații RF",
                 url: `/antene/${antenna.slug}`,
               }}
@@ -1068,7 +1078,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
           <div className="flex flex-wrap items-center gap-2 mb-4 max-w-full">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-800 text-xs font-bold border border-amber-300/40 shrink-0">
               <Radio className="w-3.5 h-3.5 text-amber-600" />
-              {antenna.antenna_type || "Sistem RF"}
+              {displayAntennaType || "Sistem RF"}
             </span>
 
             {antenna.band && (
@@ -1078,16 +1088,16 @@ export default function AntennaDetailPage({ params }: PageProps) {
               </span>
             )}
 
-            {antenna.location && (
+            {displayLocation && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold border border-zinc-200 max-w-full min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="truncate">{antenna.location}</span>
+                <span className="truncate">{displayLocation}</span>
               </span>
             )}
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 tracking-tight leading-[1.15] mb-4">
-            {antenna.title}
+            {displayTitle}
           </h1>
 
           <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-500 border-b border-zinc-200/70 pb-6">
@@ -1095,7 +1105,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
               <Link
                 href={`/profile/${antenna.author_name || antenna.user_id}`}
                 className="flex items-center gap-2.5 group hover:opacity-90 transition-opacity"
-                title={`Vezi profilul creatorului ${antenna.author_name}`}
+                title={tr(`Vezi profilul creatorului ${antenna.author_name}`, `View ${antenna.author_name}'s profile`)}
               >
                 {antenna.author_avatar ? (
                   <img
@@ -1144,14 +1154,14 @@ export default function AntennaDetailPage({ params }: PageProps) {
               >
                 <Image
                   src={selectedImage || "https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80"}
-                  alt={antenna.title}
+                  alt={displayTitle}
                   fill
                   priority
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-6">
                   <span className="text-white text-xs font-semibold backdrop-blur-md bg-black/40 px-3 py-1.5 rounded-full">
-                    Apasă pentru zoom
+                    {tr("Apasă pentru zoom", "Tap to zoom")}
                   </span>
                   <button
                     onClick={(e) => {
@@ -1198,10 +1208,10 @@ export default function AntennaDetailPage({ params }: PageProps) {
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200/80 shadow-xs">
               <h2 className="text-xl font-extrabold text-zinc-900 mb-4 flex items-center gap-2">
                 <Layers className="w-5 h-5 text-amber-500" />
-                Descriere Tehnică & Mod de Operare
+                {tr("Descriere Tehnică & Mod de Operare", "Technical Description & Operating Mode")}
               </h2>
               <div className="prose prose-zinc max-w-none text-zinc-700 leading-relaxed font-normal whitespace-pre-line text-base sm:text-lg">
-                {antenna.description}
+                {displayDescription}
               </div>
             </div>
 
@@ -1217,7 +1227,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   }`}
                 >
                   <Heart className={`w-4 h-4 ${hasLiked ? "fill-white" : ""}`} />
-                  <span>{hasLiked ? "Apreciat" : "Apreciază"}</span>
+                  <span>{hasLiked ? tr("Apreciat", "Liked") : tr("Apreciază", "Like")}</span>
                   <span className="px-2 py-0.5 rounded-full bg-black/10 text-xs font-black">
                     {likesCount}
                   </span>
@@ -1229,15 +1239,15 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   item={{
                     id: antenna.id,
                     slug: antenna.slug,
-                    title: antenna.title,
+                    title: displayTitle,
                     type: "antenna",
-                    description: antenna.description,
+                    description: displayDescription,
                     authorName: antenna.author_name,
                     authorUsername: antenna.author_name,
                     antennaType: antenna.antenna_type,
                     frequency: antenna.frequency,
                     band: antenna.band,
-                    location: antenna.location,
+                    location: displayLocation,
                     imageUrl: selectedImage || antenna.images[0],
                     imageUrls: antenna.images.slice(0, 4),
                     createdAt: antenna.created_at,
@@ -1248,7 +1258,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   type="button"
                   onClick={() => { triggerHaptic("click"); setShowEmbedModal(true); }}
                   className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-zinc-900 text-amber-400 font-bold text-xs hover:bg-zinc-800 transition-all shadow-sm cursor-pointer"
-                  title="Încorporează widget pe site-ul tău sau pe GitHub"
+                  title={tr("Încorporează widget pe site-ul tău sau pe GitHub", "Embed this widget on your website or GitHub")}
                 >
                   <Code2 className="w-4 h-4 text-amber-400" />
                   <span>Widget Embed</span>
@@ -1281,8 +1291,8 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   <Radio className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-zinc-900">Specificații Antenă</h3>
-                  <p className="text-xs text-zinc-500">Parametri principali de emisie-recepție</p>
+                  <h3 className="text-base font-extrabold text-zinc-900">{tr("Specificații Antenă", "Antenna Specifications")}</h3>
+                  <p className="text-xs text-zinc-500">{tr("Parametri principali de emisie-recepție", "Key transmit and receive parameters")}</p>
                 </div>
               </div>
 
@@ -1290,11 +1300,11 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 {/* TIP ANTENA */}
                 <div className="flex flex-col gap-1 p-3.5 rounded-2xl bg-zinc-50/80 border border-zinc-100">
                   <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Tip Antenă
+                    {tr("Tip Antenă", "Antenna Type")}
                   </span>
                   <span className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
                     <Radio className="w-4 h-4 text-amber-500" />
-                    {antenna.antenna_type || "Nespecificat"}
+                    {displayAntennaType || tr("Nespecificat", "Not specified")}
                   </span>
                 </div>
 
@@ -1305,29 +1315,29 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   </span>
                   <span className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
                     <Zap className="w-4 h-4 text-amber-500" />
-                    {antenna.band || "Nespecificată"}
+                    {antenna.band || tr("Nespecificată", "Not specified")}
                   </span>
                 </div>
 
                 {/* FRECVENȚĂ */}
                 <div className="flex flex-col gap-1 p-3.5 rounded-2xl bg-zinc-50/80 border border-zinc-100">
                   <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Frecvență de Operare
+                    {tr("Frecvență de Operare", "Operating Frequency")}
                   </span>
                   <span className="text-sm font-bold text-zinc-900 font-mono flex items-center gap-1.5">
                     <Globe className="w-4 h-4 text-amber-500" />
-                    {antenna.frequency || "Nespecificată"}
+                    {antenna.frequency || tr("Nespecificată", "Not specified")}
                   </span>
                 </div>
 
                 {/* LOCAȚIE */}
                 <div className="flex flex-col gap-1 p-3.5 rounded-2xl bg-zinc-50/80 border border-zinc-100">
                   <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Amplasare / Locație
+                    {tr("Amplasare / Locație", "Location")}
                   </span>
                   <span className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-amber-500" />
-                    {antenna.location || "Nespecificată"}
+                    {displayLocation || tr("Nespecificată", "Not specified")}
                   </span>
                 </div>
               </div>
@@ -1336,7 +1346,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
               <Link
                 href={`/profile/${antenna.author_name || antenna.user_id}`}
                 className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 text-white flex items-center justify-between gap-3 group hover:border hover:border-amber-400/50 transition-all cursor-pointer shadow-md"
-                title={`Vezi profilul lui ${antenna.author_name}`}
+                title={tr(`Vezi profilul lui ${antenna.author_name}`, `View ${antenna.author_name}'s profile`)}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {antenna.author_avatar ? (
@@ -1371,10 +1381,10 @@ export default function AntennaDetailPage({ params }: PageProps) {
             <div className="flex items-center justify-between gap-4 mb-8">
               <div>
                 <h2 className="text-2xl font-black text-zinc-900 tracking-tight">
-                  Alte Antene & Stații RF
+                  {tr("Alte Antene & Stații RF", "More Antennas & RF Stations")}
                 </h2>
                 <p className="text-sm text-zinc-500">
-                  Descoperă alte proiecte și configurații din comunitatea Reznex.
+                  {tr("Descoperă alte proiecte și configurații din comunitatea Reznex.", "Explore more projects and setups from the Reznex community.")}
                 </p>
               </div>
               <Link
@@ -1428,7 +1438,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
         <EmbedWidgetModal
           type="antenna"
           slug={antenna.slug}
-          title={antenna.title}
+          title={displayTitle}
           isOpen={showEmbedModal}
           onClose={() => setShowEmbedModal(false)}
         />

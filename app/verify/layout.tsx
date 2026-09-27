@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Registru Public de Verificare & Autentificare Hash | Reznex Network",
   description:
     "Verifică autenticitatea și integritatea portofoliilor tehnice și documentelor oficiale emise de Reznex Network. Introdu codul de verificare sau ID-ul unic.",
@@ -45,6 +46,35 @@ export const metadata: Metadata = {
     },
   },
 };
+
+const englishMetadata: Metadata = {
+  title: "Public Verification Registry & Hash Authentication | Reznex Network",
+  description: "Verify the authenticity and integrity of technical portfolios and documents issued by Reznex Network. Enter a verification code or unique ID.",
+  keywords: ["Reznex verification", "portfolio verification", "public Reznex registry", "hardware document authentication", "PDF hash verification", "Reznex engineering network"],
+  authors: [{ name: "Reznex Network" }],
+  creator: "Reznex Network",
+  publisher: "Reznex Network",
+  alternates: { canonical: "https://reznex.ro/verify" },
+  openGraph: {
+    title: "Public Verification Registry | Reznex Network",
+    description: "A public service for validating and verifying Reznex engineering documents and portfolios.",
+    url: "https://reznex.ro/verify",
+    siteName: "Reznex Network",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Public Verification Registry | Reznex Network",
+    description: "A public verification service for Reznex portfolios and certificates.",
+  },
+  robots: romanianMetadata.robots,
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const isEnglish = (await cookies()).get("NEXT_LOCALE")?.value === "en";
+  return isEnglish ? englishMetadata : romanianMetadata;
+}
 
 export default function VerifyLayout({
   children,

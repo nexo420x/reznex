@@ -6,7 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -265,14 +265,40 @@ export const LESSONS_DATA: Lesson[] = [
   },
 ];
 
+const LESSONS_EN: Record<string, { title: string; category: string; analogy: string; skill: string }> = {
+  "wifi-router": { title: "How Do Wi-Fi and Routers Work?", category: "Network Basics", analogy: "A router is like a traffic officer, directing numbered letters (IP addresses) to every phone in your home.", skill: "You'll learn what IP and MAC addresses are, and why Wi-Fi signals are simply invisible radio waves." },
+  "dns-http": { title: "What Happens When You Type “google.com”?", category: "Network Basics", analogy: "DNS is the internet's phone book: it turns a website name into an IP address.", skill: "You'll learn how DNS works, how HTTP differs from HTTPS, and how the padlock in your browser helps protect your passwords." },
+  mitm: { title: "The Man-in-the-Middle (MITM) Attack", category: "Attacks, Explained", analogy: "Imagine a sneaky mail carrier opening your envelope, reading the letter, changing it, and sending it on.", skill: "You'll learn why public café Wi-Fi can be risky and how an ESP32 can be used to intercept traffic." },
+  phishing: { title: "Phishing: How Scammers Trick People", category: "Attacks, Explained", analogy: "A convincing fake: a website that looks just like your bank and asks you to enter your password.", skill: "Learn to spot a fake link in seconds and understand how scammers exploit people's attention." },
+  ddos: { title: "The DDoS Attack: How a Website Gets Flooded", category: "Attacks, Explained", analogy: "Picture 10,000 people entering a small shop at once just to ask what time it is.", skill: "You'll learn how botnets work and how small devices can overwhelm even large servers." },
+  deauth: { title: "ESP32 and Wi-Fi Deauthentication Attacks", category: "Hardware & Gadgets", analogy: "A tiny $20 electronic megaphone shouting through the air: “Everyone, disconnect!”", skill: "You'll learn about a basic weakness in Wi-Fi and why the ESP32 is a useful tool for studying it." },
+  badusb: { title: "The “Trojan” USB: Rubber Ducky and BadUSB", category: "Hardware & Gadgets", analogy: "A USB drive that pretends to be a super-fast keyboard and types commands on its own.", skill: "You'll learn why you should never plug an unknown USB drive into your laptop." },
+  "radio-signal": { title: "Radio Signals: Garage Doors and Remote Controls", category: "Hardware & Gadgets", analogy: "A garage remote broadcasts a secret code through the air that nearby receivers can hear.", skill: "You'll learn the difference between fixed codes and rolling codes used by cars and garage doors." },
+  "ghid-fortificare": { title: "A Practical Hardening Guide: Protect Your Home", category: "Practical Protection", analogy: "Like changing the locks: remove default passwords and block unwanted access.", skill: "Learn five simple steps to make your home network much harder to break into." },
+};
+
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
 export default function LearnPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredLessons = LESSONS_DATA.filter((lesson) => {
+  const localizedLessons = LESSONS_DATA.map((lesson) => {
+    const english = LESSONS_EN[lesson.slug];
+    if (!isEnglish || !english) return lesson;
+    return {
+      ...lesson,
+      title: english.title,
+      categoryLabel: english.category,
+      analogy: english.analogy,
+      unlockedSkill: english.skill,
+      difficulty: lesson.difficulty === "Ușor" ? "Beginner" : lesson.difficulty === "Mediu" ? "Intermediate" : "Advanced",
+    };
+  });
+  const filteredLessons = localizedLessons.filter((lesson) => {
     const matchesTab = activeTab === "all" || lesson.category === activeTab;
     const matchesSearch =
       lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -302,7 +328,7 @@ export default function LearnPage() {
             rotateDeg={-5}
             delay={0.1}
           >
-            <Wifi size={14} /> Fără BS. Doar Practică.
+            <Wifi size={14} /> {isEnglish ? "No fluff. Just hands-on." : "Fără BS. Doar Practică."}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -324,7 +350,7 @@ export default function LearnPage() {
               variant="badge"
               item={{
                 id: "cybersecurity-hub",
-                title: "Ghiduri Cybersecurity & Hackers",
+                title: isEnglish ? "Cybersecurity & Hacking Guides" : "Ghiduri Cybersecurity & Hackers",
                 category: "Cybersecurity",
                 url: "/cybersecurity",
               }}
@@ -333,15 +359,15 @@ export default function LearnPage() {
 
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            {t("cyber.title", "Atacuri & Rețele.")} <br />
-            Explicate{" "}
+            {isEnglish ? "Attacks & Networks." : "Atacuri & Rețele."} <br />
+            {isEnglish ? "Explained " : "Explicate "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              {t("cyber.titleAccent", "pe românește.")}
+              {isEnglish ? "in plain English." : "pe românește."}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            {t("cyber.description", "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta.")}
+            {isEnglish ? "See how real-world network attacks work—and what a $2 chip has to do with your security." : "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta."}
           </p>
 
           {/* Search Bar Clean */}
@@ -349,7 +375,7 @@ export default function LearnPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
             <input
               type="text"
-              placeholder={t("cyber.search", "Caută o lecție (ex: Wi-Fi, Phishing, ESP32, Router)...")}
+              placeholder={isEnglish ? "Search lessons (e.g. Wi-Fi, phishing, ESP32, router)..." : "Caută o lecție (ex: Wi-Fi, Phishing, ESP32, Router)..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
@@ -370,19 +396,19 @@ export default function LearnPage() {
             </div>
             <div className="space-y-2 text-left">
               <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>{t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
+                <span>{isEnglish ? "Legal Notice & Educational Purpose" : t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constitue infracțiune gravă.
+                {isEnglish ? <>All information, hardware concepts (ESP32, BadUSB), and technical demonstrations on <strong>Reznex</strong> are provided for <strong>strictly educational and preventive purposes</strong>. Reznex does not encourage or support illegal use of this material. Testing or attacking networks and devices without the owner’s prior written permission is a serious offence.</> : <>Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constitue infracțiune gravă.</>}
               </p>
               <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
-                <span>Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu </span>
+                <span>{isEnglish ? "By accessing and reading these materials, you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}</span>
                 <Link 
                   href="/terms" 
                   className="underline font-black text-amber-950 hover:text-black transition-colors"
                 >
-                  Termenii și Condițiile Reznex
+                  {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
                 </Link>.
               </p>
             </div>
@@ -392,11 +418,11 @@ export default function LearnPage() {
         {/* CONTROALE TABS */}
         <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
           {[
-            { id: "all", label: t("cyber.all", "Toate Lecțiile"), icon: Zap },
-            { id: "retele", label: t("cyber.networks", "Cum Funcționează Rețelele"), icon: Globe },
-            { id: "atacuri", label: t("cyber.attacks", "Tipuri de Atacuri"), icon: ShieldAlert },
-            { id: "hardware", label: t("cyber.hardware", "Hardware & ESP32"), icon: Cpu },
-            { id: "securitate", label: t("cyber.protect", "Cum Te Protejezi"), icon: Lock },
+            { id: "all", label: isEnglish ? "All lessons" : "Toate Lecțiile", icon: Zap },
+            { id: "retele", label: isEnglish ? "How networks work" : "Cum Funcționează Rețelele", icon: Globe },
+            { id: "atacuri", label: isEnglish ? "Types of attacks" : "Tipuri de Atacuri", icon: ShieldAlert },
+            { id: "hardware", label: isEnglish ? "Hardware & ESP32" : "Hardware & ESP32", icon: Cpu },
+            { id: "securitate", label: isEnglish ? "How to stay safe" : "Cum Te Protejezi", icon: Lock },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -469,7 +495,7 @@ export default function LearnPage() {
                   <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
                     <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
                       <Unlock className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>Ce înveți din asta:</span>
+                      <span>{isEnglish ? "What you'll learn:" : "Ce înveți din asta:"}</span>
                     </div>
                     
                     <p className="text-xs font-semibold text-zinc-300 leading-relaxed">
@@ -482,11 +508,11 @@ export default function LearnPage() {
                 {/* FOOTER CARTONAȘ */}
                 <div className="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-between">
                   <span className="text-[10px] font-bold text-zinc-500">
-                    Nivel: <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
+                    {isEnglish ? "Level:" : "Nivel:"} <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
                   </span>
 
                   <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                    <span>Citește Lecția</span>
+                    <span>{isEnglish ? "Read lesson" : "Citește Lecția"}</span>
                     <ChevronRight className="h-4 w-4" />
                   </div>
                 </div>
@@ -499,7 +525,7 @@ export default function LearnPage() {
         {/* FEEDBACK NICIUN REZULTAT */}
         {filteredLessons.length === 0 && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">Nu am găsit nicio lecție conform căutării.</p>
+            <p className="text-sm font-bold text-zinc-500">{isEnglish ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
             <button
               onClick={() => {
                 setActiveTab("all");
@@ -507,7 +533,7 @@ export default function LearnPage() {
               }}
               className="text-xs font-black text-zinc-950 underline cursor-pointer"
             >
-              Resetează filtrele
+              {isEnglish ? "Reset filters" : "Resetează filtrele"}
             </button>
           </div>
         )}
@@ -519,39 +545,39 @@ export default function LearnPage() {
               <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
                 <Scale className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-black tracking-tight">Cadrul Legal din România (Codul Penal)</h3>
+              <h3 className="text-lg font-black tracking-tight">{isEnglish ? "Romanian Legal Framework (Criminal Code)" : "Cadrul Legal din România (Codul Penal)"}</h3>
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong>Legii nr. 161/2003</strong> și <strong>Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):
+              {isEnglish ? <>Unauthorized hacking can lead to criminal liability under <strong>Law No. 161/2003</strong> and the <strong>Romanian Criminal Code</strong> (Title VII — Computer-related offences):</> : <>Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong>Legii nr. 161/2003</strong> și <strong>Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):</>}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 360 Cod Penal – Accesul ilegal</span>
-                <p className="text-zinc-400">Accesul fără drept la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă.</p>
+                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 360 — Illegal access" : "Art. 360 Cod Penal – Accesul ilegal"}</span>
+                <p className="text-zinc-400">{isEnglish ? "Unauthorized access to a computer system is punishable by 3 months to 3 years in prison or a fine." : "Accesul fără drept la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 361 Cod Penal – Interceptarea ilegală</span>
-                <p className="text-zinc-400">Interceptarea neautorizată a unei transmisii de date (ex: atacuri MITM pe Wi-Fi) se pedepsește cu închisoare de la 1 la 5 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 361 — Illegal interception" : "Art. 361 Cod Penal – Interceptarea ilegală"}</span>
+                <p className="text-zinc-400">{isEnglish ? "Unauthorized interception of a data transmission (for example, a Wi-Fi MITM attack) is punishable by 1 to 5 years in prison." : "Interceptarea neautorizată a unei transmisii de date (ex: atacuri MITM pe Wi-Fi) se pedepsește cu închisoare de la 1 la 5 ani."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 362 Cod Penal – Alterarea datelor</span>
-                <p className="text-zinc-400">Modificarea, ștergerea sau blocarea accesului la date fără drept se pedepsește cu închisoare de la 1 la 5 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 362 — Data interference" : "Art. 362 Cod Penal – Alterarea datelor"}</span>
+                <p className="text-zinc-400">{isEnglish ? "Unauthorized alteration, deletion, or blocking of data is punishable by 1 to 5 years in prison." : "Modificarea, ștergerea sau blocarea accesului la date fără drept se pedepsește cu închisoare de la 1 la 5 ani."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">Art. 363 Cod Penal – Perturbarea sistemelor</span>
-                <p className="text-zinc-400">Fapta de a perturba grav funcționarea unui sistem (ex: atacuri DDoS sau Deauth) se pedepsește cu închisoare de la 2 la 7 ani.</p>
+                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 363 — System disruption" : "Art. 363 Cod Penal – Perturbarea sistemelor"}</span>
+                <p className="text-zinc-400">{isEnglish ? "Seriously disrupting a system’s operation (for example, through DDoS or deauthentication attacks) is punishable by 2 to 7 years in prison." : "Fapta de a perturba grav funcționarea unui sistem (ex: atacuri DDoS sau Deauth) se pedepsește cu închisoare de la 2 la 7 ani."}</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
-              <span>Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral</span>
+              <span>{isEnglish ? "Reznex promotes defensive security only. By using the platform, you fully agree to the" : "Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral"}</span>
               <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
-                Termenii și Condițiile Reznex <ChevronRight size={12} />
+                {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"} <ChevronRight size={12} />
               </Link>
             </div>
           </div>

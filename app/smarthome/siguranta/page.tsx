@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -53,6 +54,8 @@ const staggerList: Variants = {
 };
 
 export default function SenzoriProtectieLesson() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div
       className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
@@ -73,7 +76,7 @@ export default function SenzoriProtectieLesson() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la toate ghidurile</span>
+            <span>{tr("Înapoi la toate ghidurile", "Back to all guides")}</span>
           </Link>
         </motion.div>
 
@@ -87,22 +90,22 @@ export default function SenzoriProtectieLesson() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-950 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
               <ShieldAlert size={12} className="text-[#facc15]" />
-              Siguranță & Protecție
+              {tr("Siguranță & protecție", "Safety & protection")}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 8 minute de citit
+              <Clock size={13} /> {tr("8 minute de citit", "8-minute read")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-900 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
-              Nivel: Intermediar
+              {tr("Nivel: Intermediar", "Level: Intermediate")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
-            Senzori anti-inundație, gaz și fum
+            {tr("Senzori pentru apă, gaz și fum", "Water, gas, and smoke sensors")}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
-            Află cum transformi casa dintr-o simplă locuință pasivă într-un sistem activ de prevenție care oprește apa și gazul înainte ca pagubele să fie majore.
+            {tr("Află cum pot senzorii și automatizările să te avertizeze devreme despre scurgeri de apă sau gaz și să limiteze pagubele.", "Learn how sensors and automations can give you early warning of water or gas leaks and help limit damage.")}
           </p>
         </motion.header>
 
@@ -120,10 +123,10 @@ export default function SenzoriProtectieLesson() {
             </div>
             <div className="space-y-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                Lecția într-o singură frază
+                {tr("Lecția într-o singură frază", "The lesson in one sentence")}
               </span>
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
-                "Un detectiv invizibil care oprește apa de la magistrală înainte ca picătura să strice parchetul."
+                {tr("Un detector discret te avertizează despre o scurgere, iar o vană compatibilă poate opri alimentarea cu apă.", "A discreet sensor alerts you to a leak, and a compatible valve can shut off the water supply.")}
               </p>
             </div>
           </div>
@@ -138,10 +141,10 @@ export default function SenzoriProtectieLesson() {
           className="mb-12 rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 shadow-xl border border-zinc-800"
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#facc15] mb-2">
-            <Wrench size={16} /> Ce înveți din asta:
+            <Wrench size={16} /> {tr("Ce înveți din această lecție:", "What you’ll learn:")}
           </div>
           <p className="text-sm sm:text-base font-bold text-zinc-200 leading-relaxed">
-            Creezi un sistem automat de protecție la scurgeri de apă și scăpări de gaz cu notificări push, sirene de alarmă și închidere mecanică de siguranță.
+            {tr("Cum să planifici detecția scurgerilor de apă și gaz, alertele și, acolo unde echipamentul permite, oprirea automată a alimentării.", "How to plan for water and gas leak detection, alerts, and—where the equipment supports it—automatic shutoff.")}
           </p>
         </motion.div>
 
@@ -158,35 +161,35 @@ export default function SenzoriProtectieLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Droplets className="text-blue-500 stroke-[2.5]" size={22} />
-              1. Senzorii de Inundație + Robinetul Inteligent (Robovalva)
+              {tr("1. Senzorii de apă și robinetul cu acționare electrică", "1. Water sensors and motorized shutoff valves")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Senzorii de apă funcționează pe baza a doi pini metalici la baza lor. Când apa atinge ambii pini, circuitul electric se închide și declanșează instantaneu alerta.
+              {tr("Multe detectoare de scurgeri folosesc contacte conductoare: apa care le unește poate declanșa o alertă. Designul și timpul de răspuns depind de model.", "Many leak detectors use conductive contacts: water bridging them can trigger an alert. Design and response time vary by model.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-blue-500/10 border border-blue-500/20 space-y-3">
               <span className="text-xs font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
-                <ShieldCheck size={16} /> Pasul Decisiv: Robinetul cu Motor (Robovalva Zigbee/Wi-Fi)
+                <ShieldCheck size={16} /> {tr("Oprirea alimentării: vană cu acționare electrică", "Shutting off the supply: a motorized valve")}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-blue-950 leading-relaxed">
-                A primi o notificare pe telefon că ai inundație în timp ce ești la 50 km de casă nu te ajută dacă nu poți opri apa. Robovalva este un braț mecanic inteligent care se montează peste robinetul principal de apă și îl rotește automat la 90 de grade în momentul în care senzorul detectează umezeală.
+                {tr("O alertă de la distanță te ajută să reacționezi, dar nu oprește singură apa. O vană motorizată compatibilă poate închide alimentarea când primește o comandă de la sistem. Instalarea trebuie făcută conform instrucțiunilor producătorului și, dacă implică instalația de apă, de către un specialist calificat.", "A remote alert helps you respond, but it does not stop the water by itself. A compatible motorized valve can shut off the supply when it receives a command from the system. Follow the manufacturer’s instructions, and have a qualified professional handle plumbing work where required.")}
               </p>
             </div>
 
             <div className="pt-2">
-              <h4 className="text-xs font-black uppercase text-zinc-400 tracking-wider mb-2">Unde se plasează senzorii de apă:</h4>
+              <h4 className="text-xs font-black uppercase text-zinc-400 tracking-wider mb-2">{tr("Unde poți amplasa senzorii de apă:", "Where to place water sensors:")}</h4>
               <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Sub mașina de spălat rufe / vase:</strong> Principalele surse de furtunuri sparte.</span>
+                  <span><strong>{tr("Sub mașina de spălat rufe sau vase:", "Under washing machines or dishwashers:")}</strong> {tr("Pentru a detecta scurgerile din furtunuri și racorduri.", "To catch leaks from hoses and connections.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Sub chiuvetă / masca de baie:</strong> Unde racordurile flexibile pot ceda sub presiune.</span>
+                  <span><strong>{tr("Sub chiuvetă sau lângă cadă:", "Under sinks or near the bathtub:")}</strong> {tr("Verifică zona racordurilor și a sifonului.", "Check around plumbing connections and the drain trap.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Lângă centrala termică sau boiler:</strong> Zone de presiune mare și supape de siguranță.</span>
+                  <span><strong>{tr("Lângă boiler sau echipamente de încălzire:", "Near water heaters or heating equipment:")}</strong> {tr("Alege un loc potrivit pentru modelul senzorului și pentru eventualele scurgeri.", "Choose a spot suited to the sensor model and possible leak paths.")}</span>
                 </li>
               </ul>
             </div>
@@ -196,28 +199,28 @@ export default function SenzoriProtectieLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Flame className="text-rose-500 stroke-[2.5]" size={22} />
-              2. Senzorii de Gaz (CH4/GPL) și Detectoarele de Fum
+              {tr("2. Detectoare de gaz și fum", "2. Gas and smoke detectors")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Senzorii de protecție la incendiu și gaz au cerințe speciale de montaj din cauza densității gazelor și a fizicii fumului.
+              {tr("Tipul detectorului, poziția și distanțele de montaj depind de gazul detectat, model și reglementările locale. Urmează instrucțiunile producătorului; nu te baza pe o regulă universală.", "Detector type, placement, and clearances depend on the gas being detected, the model, and local requirements. Follow the manufacturer’s instructions; there is no universal placement rule.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <span className="text-xs font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
-                  <Wind size={16} /> Detectoare de Gaz (Metan)
+                  <Wind size={16} /> {tr("Detectoare de gaz", "Gas detectors")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Gazul metan este mai ușor decât aerul și urcă. Detectorul de gaz trebuie montat <strong>la 30-50 cm sub tavan</strong>, la maxim 1.5m distanță de aragaz sau centrală. Integrat cu o electrovalvă de gaz, sistează alimentarea din doza exterioară.
+                  {tr("Metanul tinde să se ridice, iar GPL-ul să se acumuleze mai jos. Folosește un detector certificat pentru gazul relevant și montează-l exact conform instrucțiunilor. Orice vană de gaz și instalare trebuie să respecte normele locale și să fie realizate de personal autorizat.", "Methane tends to rise, while LPG tends to collect lower down. Use a detector certified for the relevant gas and install it exactly as instructed. Gas shutoff valves and installation must meet local codes and be handled by qualified professionals.")}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <span className="text-xs font-black uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
-                  <Siren size={16} /> Detectoare de Fum / Monoxid de Carbon
+                  <Siren size={16} /> {tr("Detectoare de fum și monoxid de carbon", "Smoke and carbon monoxide alarms")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Se montează <strong>pe tavan, în centrul camerei</strong> (dormitoare, holuri, sufragerie). Când detectează fum, pe lângă alarma sonoră proprie, comandă aprinderea tuturor luminilor din casă la 100% pentru o evacuare rapidă pe timp de noapte.
+                  {tr("Montează alarmele certificate în locurile recomandate de producător și de normele locale. Păstrează alarmele funcționale ca dispozitive independente; automatizările smart pot adăuga notificări, dar nu trebuie să înlocuiască alarma sau planul de evacuare.", "Install certified alarms in the locations recommended by the manufacturer and local codes. Keep alarms working as standalone devices; smart automations can add notifications, but should never replace the alarm or your evacuation plan.")}
                 </p>
               </div>
             </div>
@@ -225,32 +228,32 @@ export default function SenzoriProtectieLesson() {
 
           {/* TABEL COMPARATIV COMPLET */}
           <div className="space-y-4">
-            <h3 className="text-lg font-black text-zinc-950">Ghid de Protecție Totală</h3>
+            <h3 className="text-lg font-black text-zinc-950">{tr("Exemplu de automatizări", "Example automations")}</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-medium border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-400 font-extrabold uppercase">
-                    <th className="py-3 px-2">Tip Senzor</th>
-                    <th className="py-3 px-2">Locație Ideală</th>
-                    <th className="py-3 px-2">Acțiune Automatizată (Trigger)</th>
+                    <th className="py-3 px-2">{tr("Tip de senzor", "Sensor type")}</th>
+                    <th className="py-3 px-2">{tr("Loc recomandat de producător", "Placement per manufacturer")}</th>
+                    <th className="py-3 px-2">{tr("Acțiune posibilă", "Possible action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-zinc-700">
                   <tr>
-                    <td className="py-3 px-2 font-bold text-blue-600">Senzor Inundație</td>
-                    <td className="py-3 px-2">Podea: Baie, Bucătărie, Boiler</td>
-                    <td className="py-3 px-2">Închide robovalva de apă + notificare de urgență.</td>
+                    <td className="py-3 px-2 font-bold text-blue-600">{tr("Detector de apă", "Water leak sensor")}</td>
+                    <td className="py-3 px-2">{tr("La nivelul podelei, în zone cu risc", "At floor level in areas at risk")}</td>
+                    <td className="py-3 px-2">{tr("Alertă și, dacă sistemul este compatibil, comandă de închidere a apei.", "Alert and, if supported, a water shutoff command.")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-bold text-rose-600">Senzor Gaz (Metan)</td>
-                    <td className="py-3 px-2">Perete sus (30 cm de tavan) lângă centrală</td>
-                    <td className="py-3 px-2">Tasează gazul, pornește hota/ventilația, trimite sirenă.</td>
+                    <td className="py-3 px-2 font-bold text-rose-600">{tr("Detector de gaz", "Gas detector")}</td>
+                    <td className="py-3 px-2">{tr("Conform instrucțiunilor modelului", "As specified for the model")}</td>
+                    <td className="py-3 px-2">{tr("Alertă; orice oprire automată necesită echipament aprobat și instalare autorizată.", "Alert; automatic shutoff requires approved equipment and qualified installation.")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-bold text-amber-600">Senzor Fum / CO</td>
-                    <td className="py-3 px-2">Tavan: Holuri, Dormitoare</td>
-                    <td className="py-3 px-2">Aprinde luminile de evacuare, deblochează ușile smart.</td>
+                    <td className="py-3 px-2 font-bold text-amber-600">{tr("Alarmă de fum / CO", "Smoke / CO alarm")}</td>
+                    <td className="py-3 px-2">{tr("Conform codurilor și instrucțiunilor locale", "As required by local codes and instructions")}</td>
+                    <td className="py-3 px-2">{tr("Notificări și iluminat de evacuare configurat fără a compromite alarma.", "Notifications and configured evacuation lighting without compromising the alarm.")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -261,21 +264,21 @@ export default function SenzoriProtectieLesson() {
           <div className="space-y-4 pt-4 border-t border-zinc-200/80">
             <h3 className="text-lg font-black text-zinc-950 flex items-center gap-2">
               <QuestionIcon className="text-zinc-400" size={20} />
-              Întrebări Frecvente & Clarificări
+              {tr("Întrebări frecvente", "Frequently asked questions")}
             </h3>
 
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Ce se întâmplă dacă pică internetul când apare o scurgere?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Ce se întâmplă dacă internetul cade când apare o scurgere?", "What if the internet goes down during a leak?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  Dacă folosești un <strong>Hub Zigbee cu automatizări locale</strong> (ex: Aqara, Home Assistant), regula "Dacă senzorul simte apă = Închide robovalva" rula direct în rețeaua locală, FĂRĂ să depindă de conexiunea la internet sau de cloud.
+                  {tr("Dacă hub-ul tău execută automatizările local și dispozitivele rămân alimentate și conectate, unele reguli pot funcționa fără internet. Verifică acest comportament pentru configurația ta și păstrează alertele locale funcționale.", "If your hub runs automations locally and devices remain powered and connected, some rules can work without internet. Verify this behavior for your setup and keep local alerts working.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Cât de des trebuie schimbate bateriile senzorilor?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Cât durează bateriile senzorilor?", "How long do sensor batteries last?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  Senzorii Zigbee de inundație și fum au un consum infim în stare de veghe. Bateriile de tip CR2032 sau CR123A rezistă de regulă între 2 și 3 ani, iar aplicația te anunță când bateria scade sub 15%.
+                  {tr("Durata variază în funcție de model, baterie și utilizare. Urmează programul de verificare al producătorului, testează periodic alarmele și înlocuiește bateria când dispozitivul semnalează acest lucru.", "Battery life varies by model, battery, and usage. Follow the manufacturer’s maintenance schedule, test alarms regularly, and replace the battery when the device indicates it is low.")}
                 </p>
               </div>
             </div>
@@ -285,10 +288,10 @@ export default function SenzoriProtectieLesson() {
           <div className="p-6 rounded-3xl bg-zinc-950 text-white space-y-3 border border-zinc-800">
             <h3 className="text-base font-black flex items-center gap-2 text-[#facc15]">
               <Zap size={18} />
-              Verdictul Reznex:
+              {tr("Recomandarea Reznex:", "Reznex recommendation:")}
             </h3>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed text-zinc-300">
-              Senzorii de protecție sunt singurele gadgeturi smart care își scot investiția de 100 de ori la prima lor utilizare. Un kit de 200-300 lei cu senzor de apă și robovalvă te poate salva de la pagube de mii de euro cauzate de o inundație.
+              {tr("Alege detectoare certificate, testează-le regulat și nu depinde doar de notificările telefonului. Automatizările pot ajuta la limitarea pagubelor, dar nu înlocuiesc întreținerea instalațiilor, alarmele independente sau intervenția unui specialist.", "Choose certified detectors, test them regularly, and don’t rely on phone notifications alone. Automations can help limit damage, but they don’t replace proper maintenance, standalone alarms, or professional help.")}
             </p>
           </div>
 
@@ -307,19 +310,19 @@ export default function SenzoriProtectieLesson() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
           >
             <ArrowLeft size={14} />
-            <span>Lecția anterioară</span>
+            <span>{tr("Lecția anterioară", "Previous lesson")}</span>
           </Link>
 
           <div className="text-center sm:text-right">
-            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Lecția Următoare</span>
-            <h4 className="text-sm font-extrabold text-zinc-950">Senzori de ușă, Clanțe Smart și Camere</h4>
+            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">{tr("Lecția următoare", "Next lesson")}</span>
+            <h4 className="text-sm font-extrabold text-zinc-950">{tr("Senzori de ușă, clanțe smart și camere", "Door sensors, smart locks, and cameras")}</h4>
           </div>
 
           <Link
             href="/smarthome/securitate-smart-home"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-zinc-950 text-white font-black text-xs hover:bg-zinc-800 transition-all shadow-md group"
           >
-            <span>Treci la Lecția 07</span>
+            <span>{tr("Continuă la lecția 07", "Continue to lesson 07")}</span>
             <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform text-[#facc15]" />
           </Link>
         </motion.div>

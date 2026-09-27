@@ -29,12 +29,29 @@ import Vault3DViewer from "@/components/Vault3DViewer";
 import { VAULT_RESOURCES, VaultResource } from "@/data/vault-resources";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 
 type FilterTab = "all" | "code" | "model3d" | "esphome";
 
 export default function VaultPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const translations = useContentTranslations("vault", VAULT_RESOURCES.map((item) => item.id), locale);
+  const localizedResources = useMemo(() => VAULT_RESOURCES.map((item) => {
+    const translated = translations[item.id];
+    return locale === "en" ? {
+      ...item,
+      title: translated?.title || item.title,
+      description: translated?.description || item.description,
+      subcategory: translated?.subcategory || item.subcategory,
+      instructions: translated?.instructions || item.instructions,
+      badge: translated?.badge || item.badge,
+      hardware: item.hardware.map((part, index) => translated?.[`hardware_${index}`] || part),
+      difficulty: (item.difficulty === "Începător" ? "Beginner" : item.difficulty === "Intermediar" ? "Intermediate" : "Advanced") as VaultResource["difficulty"],
+    } : item;
+  }), [locale, translations]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [selectedResource, setSelectedResource] = useState<VaultResource | null>(null);
@@ -42,7 +59,7 @@ export default function VaultPage() {
   const toast = useToast();
 
   const filteredResources = useMemo(() => {
-    return VAULT_RESOURCES.filter((item) => {
+    return localizedResources.filter((item) => {
       // Filter by tab
       if (activeTab === "code" && item.category !== "code") return false;
       if (activeTab === "model3d" && item.category !== "model3d") return false;
@@ -58,7 +75,7 @@ export default function VaultPage() {
         item.hardware.some((h) => h.toLowerCase().includes(q))
       );
     });
-  }, [searchQuery, activeTab]);
+  }, [searchQuery, activeTab, localizedResources]);
 
   const handleDownloadFile = (resource: VaultResource) => {
     triggerHaptic("send");
@@ -73,8 +90,8 @@ export default function VaultPage() {
     URL.revokeObjectURL(url);
 
     toast.success(
-      "Descărcare Inițiată!",
-      `Fișierul „${resource.fileName}” a fost salvat.`
+      tr("Descărcare Inițiată!", "Download started!"),
+      tr(`Fișierul „${resource.fileName}” a fost salvat.`, `File “${resource.fileName}” has been saved.`)
     );
   };
 
@@ -82,7 +99,7 @@ export default function VaultPage() {
     navigator.clipboard.writeText(content);
     triggerHaptic("click");
     setCopied(true);
-    toast.success("Cod Copiat!", "Schița de cod se află în clipboard.");
+    toast.success(tr("Cod Copiat!", "Code copied!"), tr("Schița de cod se află în clipboard.", "The code is now on your clipboard."));
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -113,9 +130,9 @@ export default function VaultPage() {
             transition={{ delay: 0.1 }}
             className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight"
           >
-            Resurse Open Source pentru{" "}
+            {tr("Resurse Open Source pentru", "Open-source resources for")} {" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600">
-              Makeri &amp; Ingineri
+              {tr("Makeri & Ingineri", "Makers & Engineers")}
             </span>
           </motion.h1>
 
@@ -137,15 +154,15 @@ export default function VaultPage() {
           >
             <div className="px-4 py-2 rounded-2xl bg-white/80 border border-zinc-200/90 text-xs font-black text-zinc-800 flex items-center gap-2 shadow-xs backdrop-blur-md">
               <Code2 size={15} className="text-amber-500" />
-              <span>15 Schițe de Cod</span>
+              <span>{tr("15 Schițe de Cod", "15 code sketches")}</span>
             </div>
             <div className="px-4 py-2 rounded-2xl bg-white/80 border border-zinc-200/90 text-xs font-black text-zinc-800 flex items-center gap-2 shadow-xs backdrop-blur-md">
               <Box size={15} className="text-amber-500" />
-              <span>8 Modele 3D Carcase</span>
+              <span>{tr("8 Modele 3D Carcase", "8 3D enclosure models")}</span>
             </div>
             <div className="px-4 py-2 rounded-2xl bg-white/80 border border-zinc-200/90 text-xs font-black text-zinc-800 flex items-center gap-2 shadow-xs backdrop-blur-md">
               <Zap size={15} className="text-amber-500" />
-              <span>100% Free &amp; Open Source</span>
+              <span>{tr("100% Gratuit & Open Source", "100% free and open source")}</span>
             </div>
           </motion.div>
         </div>
@@ -164,7 +181,7 @@ export default function VaultPage() {
                     : "bg-zinc-100 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/80"
                 }`}
               >
-                Toate ({VAULT_RESOURCES.length})
+                {tr("Toate", "All")} ({VAULT_RESOURCES.length})
               </button>
               <button
                 onClick={() => { triggerHaptic("click"); setActiveTab("code"); }}
@@ -175,7 +192,7 @@ export default function VaultPage() {
                 }`}
               >
                 <Code2 size={13} className={activeTab === "code" ? "text-[#facc15]" : "text-zinc-500"} />
-                <span>Cod C++ / Arduino (15)</span>
+                <span>{tr("Cod C++ / Arduino (15)", "C++ / Arduino code (15)")}</span>
               </button>
               <button
                 onClick={() => { triggerHaptic("click"); setActiveTab("model3d"); }}
@@ -186,7 +203,7 @@ export default function VaultPage() {
                 }`}
               >
                 <Box size={13} className={activeTab === "model3d" ? "text-[#facc15]" : "text-zinc-500"} />
-                <span>Modele 3D &amp; Carcase (8)</span>
+                <span>{tr("Modele 3D & Carcase (8)", "3D models & enclosures (8)")}</span>
               </button>
               <button
                 onClick={() => { triggerHaptic("click"); setActiveTab("esphome"); }}
@@ -302,7 +319,7 @@ export default function VaultPage() {
                       }}
                       className="px-3.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 text-xs font-black transition-colors border border-zinc-200/80"
                     >
-                      {item.category === "model3d" ? "Vizualizează 3D" : "Vezi Codul"}
+                      {item.category === "model3d" ? tr("Vizualizează 3D", "View 3D model") : tr("Vezi Codul", "View code")}
                     </button>
 
                     {/* BUTON DESCARCARE DIRECTA */}
@@ -324,15 +341,15 @@ export default function VaultPage() {
         {filteredResources.length === 0 && (
           <div className="text-center py-16 bg-white/70 rounded-3xl border border-zinc-200 shadow-sm backdrop-blur-md">
             <ShieldAlert size={40} className="mx-auto text-zinc-400 mb-3" />
-            <h3 className="text-lg font-black text-zinc-900 mb-1">Nicio resursă găsită</h3>
+            <h3 className="text-lg font-black text-zinc-900 mb-1">{tr("Nicio resursă găsită", "No resources found")}</h3>
             <p className="text-xs text-zinc-500 mb-4 font-semibold">
-              Nu am găsit niciun rezultat pentru căutarea &quot;{searchQuery}&quot;.
+              {tr("Nu am găsit niciun rezultat pentru căutarea", "No results found for the search") } &quot;{searchQuery}&quot;.
             </p>
             <button
               onClick={() => { setSearchQuery(""); setActiveTab("all"); }}
               className="px-4 py-2 bg-zinc-950 text-white text-xs font-black rounded-full shadow-md"
             >
-              Resetează Căutarea
+              {tr("Resetează Căutarea", "Reset search")}
             </button>
           </div>
         )}
@@ -386,7 +403,7 @@ export default function VaultPage() {
               {/* INSTRUCȚIUNI MONTAJ / CONECTARE */}
               <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-700 space-y-1">
                 <span className="text-[10px] font-black uppercase text-amber-700 tracking-wider block">
-                  🛠️ Instrucțiuni de utilizare &amp; Pinout:
+                  {tr("🛠️ Instrucțiuni de utilizare & Pinout:", "🛠️ Usage instructions & pinout:")}
                 </span>
                 <p className="leading-relaxed">{selectedResource.instructions}</p>
               </div>
@@ -411,7 +428,7 @@ export default function VaultPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white transition-colors"
                     >
                       {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                      <span>{copied ? "Copiat!" : "Copiază Codul"}</span>
+                      <span>{copied ? tr("Copiat!", "Copied!") : tr("Copiază Codul", "Copy code")}</span>
                     </button>
                   </div>
                   <pre className="p-4 text-xs font-mono text-zinc-200 overflow-x-auto max-h-[320px] leading-relaxed select-all">
@@ -423,7 +440,7 @@ export default function VaultPage() {
               {/* FOOTER MODAL - DESCARCARE */}
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs text-zinc-500 font-extrabold">
-                  Format: <strong className="text-zinc-900">{selectedResource.fileType}</strong>
+                  {tr("Format:", "Format:")} <strong className="text-zinc-900">{selectedResource.fileType}</strong>
                 </span>
 
                 <button
@@ -431,7 +448,7 @@ export default function VaultPage() {
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all shadow-lg hover:scale-105 active:scale-95 border border-[#eab308]"
                 >
                   <Download size={15} />
-                  <span>Descarcă Fișierul ({selectedResource.fileName})</span>
+                  <span>{tr("Descarcă Fișierul", "Download file")} ({selectedResource.fileName})</span>
                 </button>
               </div>
             </motion.div>

@@ -22,6 +22,37 @@ const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
 const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";
 const TIKTOK_URL = "https://www.tiktok.com/@reznex.ro";
 const FACEBOOK_URL = "https://www.facebook.com/reznex";
+const footerEnglishLabels: Record<string, string> = {
+  "/learn": "Learn",
+  "/smarthome": "Smart Home Guide",
+  "/rfid": "RFID & NFC Guide",
+  "/pinouts": "Pinouts & Diagrams",
+  "/compare": "Hardware Comparison",
+  "/dictionar": "Technical Dictionary",
+  "/radio": "Amateur Radio",
+  "/antene": "Antennas & RF Systems",
+  "/pregatire/simulare": "ANCOM Exam Practice",
+  "/radio/repetoare": "Radio Repeater Map",
+  "/radio/calculator-antene": "Antenna Calculator",
+  "/radio/rtl-sdr": "RTL-SDR Guide",
+  "/pregatire/cod-q": "Q Code & Radio Regulations",
+  "/cybersecurity": "Cybersecurity",
+  "/terminal": "Reznex CLI Terminal",
+  "/api-key": "API Keys & Sync",
+  "/memes": "Memes",
+  "/portofoliu": "Technical Portfolio",
+  "/verify": "Portfolio Verification",
+  "/invite": "Invite a Friend",
+  "/articole": "Articles & News",
+  "/biblioteca": "Technical Library",
+  "/resurse": "Resource Hub",
+  "/despre": "About Reznex",
+  "/sugestii": "Suggest a Feature",
+  "/parteneri": "Partners",
+  "/contact": "Contact & Support",
+  "/terms": "Terms & Conditions",
+  "/privacy": "Privacy Policy",
+};
 
 function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -146,7 +177,7 @@ export default function Footer({
   logoHeight = 54,
 }: FooterProps) {
   const year = new Date().getFullYear();
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const t = useTranslations();
   const localizedHref = (href: string) =>
     href;
@@ -285,7 +316,7 @@ export default function Footer({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-bold text-zinc-600 transition-colors hover:text-zinc-950"
                           >
-                            {link.label}
+                            {locale === "en" ? footerEnglishLabels[link.href] || link.label : link.label}
                             <ArrowUpRight size={11} className="text-zinc-400" />
                           </a>
                         ) : (
@@ -293,10 +324,10 @@ export default function Footer({
                             href={localizedHref(link.href)}
                             className="inline-flex items-center gap-1.5 text-xs font-bold transition-all text-zinc-600 hover:text-zinc-950"
                           >
-                            <span>{link.label}</span>
+                            <span>{locale === "en" ? footerEnglishLabels[link.href] || link.label : link.label}</span>
                             {link.badge && (
                               <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-[9px] font-black text-black tracking-wider uppercase shadow-xs">
-                                {link.badge}
+                                {locale === "en" && link.badge === "NOU" ? "NEW" : link.badge}
                               </span>
                             )}
                           </Link>
@@ -311,23 +342,35 @@ export default function Footer({
         </div>
 
         <div className="pt-8 border-t border-zinc-950/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-zinc-600">
-          <p>© {year} REZNEX ENGINEERING NETWORK. Toate drepturile rezervate.</p>
+          <p>© {year} REZNEX ENGINEERING NETWORK. {locale === "en" ? "All rights reserved." : "Toate drepturile rezervate."}</p>
 
           <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 rounded-full border border-zinc-950/10 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-zinc-700 shadow-xs">
+              <span>{locale === "en" ? "Language" : "Limbă"}</span>
+              <select
+                aria-label={locale === "en" ? "Choose language" : "Alege limba"}
+                value={locale}
+                onChange={(event) => setLocale(event.target.value as "ro" | "en")}
+                className="cursor-pointer bg-transparent font-black text-zinc-900 outline-none"
+              >
+                <option value="ro">{locale === "en" ? "Romanian" : "Română"}</option>
+                <option value="en">English</option>
+              </select>
+            </label>
             {/* Badge 100% Ad-Free */}
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[11px] font-bold text-amber-900 shadow-xs backdrop-blur-md">
               <Ban size={13} className="text-amber-600 stroke-[2.2]" />
-              <span>100% Fără Reclame</span>
+              <span>{locale === "en" ? "100% Ad-Free" : "100% Fără Reclame"}</span>
             </div>
 
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-white/80 text-[11px] font-black text-zinc-800 shadow-sm backdrop-blur-md">
               <CircuitBoard size={14} className="text-amber-500 stroke-[2.2]" />
-              <span>Comunitatea Makerilor din</span>
+              <span>{locale === "en" ? "A Maker Community from" : "Comunitatea Makerilor din"}</span>
 
               {/* Steag România Premium CSS */}
               <span
                 className="relative inline-flex items-center w-5 h-3.5 rounded-[3px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.3)] border border-black/10 shrink-0 select-none"
-                title="România"
+                title={locale === "en" ? "Romania" : "România"}
               >
                 <span className="w-1/3 h-full bg-[#002B7F]" />
                 <span className="w-1/3 h-full bg-[#FCD116]" />

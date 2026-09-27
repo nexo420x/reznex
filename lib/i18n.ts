@@ -301,6 +301,7 @@ const messages = {
     "account.progress": "Progress",
     "account.adding": "Adding...",
     "suggestions.autocomplete": "Auto-completed",
+    "suggestions.connectedAs": "Signed in as",
     "biblioteca.title": "Reznex Library",
     "biblioteca.description": "Everything you need for your next hardware project, in one place.",
     "resurse.title": "Engineering calculators",
@@ -499,6 +500,8 @@ const messages = {
     "rezai.close": "Close",
     "rezai.checkingAccount": "Checking your account...",
     "rezai.authRequired": "Sign-in required",
+    "rezai.freeContinue": "Create a free account to continue with RezAI",
+    "rezai.freeNoCard": "Free account. No card required.",
     "rezai.authDescription": "Sign in to Reznex to access the hardware assistant.",
     "rezai.signIn": "Sign in",
     "rezai.createAccount": "Create an account",
@@ -655,6 +658,7 @@ const messages = {
     "common.copied": "Copied!",
     "pdf.preparing": "Preparing PDF...",
     "pdf.generating": "Generating PDF...",
+    "pdf.error": "Could not generate the PDF. Please try again.",
     "pdf.loadingData": "Loading data...",
     "pdf.downloadSpecTitle": "Download the technical PDF with a QR code to the antenna page",
     "pdf.spec": "Technical Specification PDF",
@@ -763,5 +767,8 @@ const messages = {
 } as const;
 
 export function translate(locale: Locale, key: string, fallback: string) {
+  if (locale === "en") {
+    return messages.en[key as keyof typeof messages.en] ?? fallback;
+  }
   return fallback;
 }

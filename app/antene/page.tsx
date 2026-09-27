@@ -9,6 +9,8 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
+import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
@@ -177,7 +179,7 @@ function ScatteredGlassBadge({
   );
 }
 
-function StrategicDisclaimerSection() {
+function StrategicDisclaimerSection({ isEnglish }: { isEnglish: boolean }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -196,10 +198,10 @@ function StrategicDisclaimerSection() {
           </div>
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-400 text-[10px] font-black uppercase tracking-widest mb-1">
-              <span>Notă Legală & Siguranță Națională</span>
+              <span>{isEnglish ? "Legal Notice & National Security" : "Notă Legală & Siguranță Națională"}</span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-              Strict Interzisă Fotografierea & Publicarea Obiectivelor Strategice
+              {isEnglish ? "Strictly Prohibited: Photographing or Publishing Strategic Sites" : "Strict Interzisă Fotografierea & Publicarea Obiectivelor Strategice"}
             </h2>
           </div>
         </div>
@@ -210,7 +212,7 @@ function StrategicDisclaimerSection() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-zinc-950 font-black text-xs transition-all shadow-md shrink-0"
         >
           <LegalTermsShieldIcon className="w-4 h-4 text-zinc-950" />
-          <span>Termeni & Condiții</span>
+          <span>{isEnglish ? "Terms & Conditions" : "Termeni & Condiții"}</span>
         </Link>
       </div>
 
@@ -223,10 +225,10 @@ function StrategicDisclaimerSection() {
           </div>
           <div className="space-y-1">
             <h3 className="text-sm font-extrabold text-rose-300">
-              Strict Interzis: Baze Militare & Obiective Protejate
+              {isEnglish ? "Strictly Prohibited: Military Bases & Protected Sites" : "Strict Interzis: Baze Militare & Obiective Protejate"}
             </h3>
             <p className="text-zinc-400">
-              Este strict interzisă fotografierea, filmarea sau publicarea antenelor, pilonilor RF, stațiilor de radionavigație sau echipamentelor din cadrul <strong>unităților militare, bazelor de apărare, infrastructurilor clasificate sau obiectivelor strategice ale statului</strong>. Reznex NU încurajează sub nicio formă capturarea sau distribuirea acestor materiale.
+              {isEnglish ? <>Photographing, filming, or publishing antennas, RF masts, radio navigation stations, or equipment at <strong>military units, defense bases, classified infrastructure, or the state’s strategic sites</strong> is strictly prohibited. Reznex does not encourage capturing or sharing this material in any way.</> : <>Este strict interzisă fotografierea, filmarea sau publicarea antenelor, pilonilor RF, stațiilor de radionavigație sau echipamentelor din cadrul <strong>unităților militare, bazelor de apărare, infrastructurilor clasificate sau obiectivelor strategice ale statului</strong>. Reznex nu încurajează sub nicio formă capturarea sau distribuirea acestor materiale.</>}
             </p>
           </div>
         </div>
@@ -241,7 +243,7 @@ function StrategicDisclaimerSection() {
               Scop Permis: Obiective Civile & Radioamatorism Public
             </h3>
             <p className="text-zinc-400">
-              Secțiunea este destinată <strong>exclusiv antenelor și stațiilor radio din spațiul public sau proiectelor personale de radioamatorism</strong> (stații portabile SOTA/POTA, antene Yagi/Dipol de casă, echipamente QO-100 sau piloni civili accesibili publicului larg fără restricții legale).
+              {isEnglish ? <>This section is <strong>only for antennas and radio stations in public spaces, or personal amateur radio projects</strong> (portable SOTA/POTA stations, home-built Yagi/dipole antennas, QO-100 equipment, or civilian masts open to the public without legal restrictions).</> : <>Secțiunea este destinată <strong>exclusiv antenelor și stațiilor radio din spațiul public sau proiectelor personale de radioamatorism</strong> (stații portabile SOTA/POTA, antene Yagi/Dipol de casă, echipamente QO-100 sau piloni civili accesibili publicului larg fără restricții legale).</>}
             </p>
           </div>
         </div>
@@ -252,7 +254,7 @@ function StrategicDisclaimerSection() {
         <div className="flex items-center gap-2">
           <LegalTermsShieldIcon className="w-4 h-4 text-amber-400 shrink-0" />
           <span>
-            Prin accesarea, navigarea sau publicarea unei antene în comunitatea Reznex, <strong>confirmi că accepți integral Termenii și Condițiile de Utilizare</strong> și că ești direct responsabil legal pentru conținutul postat.
+            {isEnglish ? <>By accessing, browsing, or publishing an antenna in the Reznex community, you <strong>confirm that you accept the Terms of Use in full</strong> and are legally responsible for the content you post.</> : <>Prin accesarea, navigarea sau publicarea unei antene în comunitatea Reznex, <strong>confirmi că accepți integral Termenii și Condițiile de Utilizare</strong> și că ești direct responsabil legal pentru conținutul postat.</>}
           </span>
         </div>
 
@@ -260,7 +262,7 @@ function StrategicDisclaimerSection() {
           href="/terms"
           className="text-amber-400 font-extrabold hover:underline underline-offset-4 shrink-0 flex items-center gap-1"
         >
-          <span>Termeni Integrali</span>
+          <span>{isEnglish ? "Full Terms" : "Termeni Integrali"}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -270,9 +272,20 @@ function StrategicDisclaimerSection() {
 
 export default function AntennasPage() {
   const { user } = useAuth();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
+  const tr = (romanian: string, english: string) => isEnglish ? english : romanian;
   const toast = useToast();
 
   const [antennas, setAntennas] = useState<AntennaItem[]>([]);
+  const contentTranslations = useContentTranslations("antennas", antennas.map((item) => item.id), locale);
+  const localizedAntennas = useMemo(() => antennas.map((item) => ({
+    ...item,
+    title: contentTranslations[item.id]?.title || item.title,
+    description: contentTranslations[item.id]?.description || item.description,
+    location: contentTranslations[item.id]?.location || item.location,
+    antenna_type: contentTranslations[item.id]?.antenna_type || item.antenna_type,
+  })), [antennas, contentTranslations]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -403,7 +416,7 @@ export default function AntennasPage() {
 
     setImagesList((prev) => [...prev, ...newImages]);
     setIsUploading(false);
-    toast.success("Foto încărcat cu succes!", `${files.length} ${files.length === 1 ? 'imagine adăugată' : 'imagini adăugate'}.`);
+    toast.success(tr("Foto încărcat cu succes!", "Photo uploaded!"), `${files.length} ${files.length === 1 ? tr("imagine adăugată", "image added") : tr("imagini adăugate", "images added")}.`);
   };
 
   const handleAddImageUrl = () => {
@@ -431,7 +444,7 @@ export default function AntennasPage() {
   const handleSubmitAntenna = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
-      toast.error("Eroare Formular", "Titlul și descrierea sunt obligatorii!");
+      toast.error(tr("Eroare Formular", "Form error"), tr("Titlul și descrierea sunt obligatorii!", "Title and description are required."));
       return;
     }
 
@@ -440,7 +453,7 @@ export default function AntennasPage() {
       : imageUrlInput.trim() ? [imageUrlInput.trim()] : [];
 
     if (finalImages.length === 0) {
-      toast.error("Foto Obligatoriu", "Te rugăm să încarci cel puțin o poză cu antena sau stația ta!");
+      toast.error(tr("Foto Obligatoriu", "Photo required"), tr("Te rugăm să încarci cel puțin o poză cu antena sau stația ta!", "Please upload at least one photo of your antenna or radio station."));
       return;
     }
 
@@ -481,7 +494,7 @@ export default function AntennasPage() {
     };
 
     try {
-      await supabase.from("antennas").insert({
+      const { data: savedAntenna } = await supabase.from("antennas").insert({
         user_id: user?.id,
         author_name: authorName,
         author_avatar: authorAvatar,
@@ -493,7 +506,8 @@ export default function AntennasPage() {
         frequency: frequency.trim() || null,
         band: band.trim() || null,
         antenna_type: antennaType || null,
-      });
+      }).select("id").single();
+      if (savedAntenna?.id) void prefetchContentTranslation("antennas", savedAntenna.id);
     } catch (e) {
       // Fallback local
     }
@@ -511,13 +525,13 @@ export default function AntennasPage() {
     setBand("");
 
     toast.success(
-      "Antenă Publicată! 📡",
-      `„${newAntenna.title}” a fost adăugată cu succes în catalogul Reznex.`
+      tr("Antenă Publicată! 📡", "Antenna published! 📡"),
+      tr(`„${newAntenna.title}” a fost adăugată cu succes în catalogul Reznex.`, `“${newAntenna.title}” was added to the Reznex catalog.`)
     );
   };
 
   const filteredAntennas = useMemo(() => {
-    return antennas.filter((item) => {
+    return localizedAntennas.filter((item) => {
       const q = searchQuery.toLowerCase();
       const matchesSearch =
         !q ||
@@ -538,7 +552,7 @@ export default function AntennasPage() {
       }
       return matchesSearch;
     });
-  }, [antennas, activeTab, searchQuery]);
+  }, [localizedAntennas, activeTab, searchQuery]);
 
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
@@ -569,7 +583,7 @@ export default function AntennasPage() {
             rotateDeg={5}
             delay={0.2}
           >
-            <Radio size={14} className="text-[#facc15]" /> Antene &amp; Stații Live
+            <Radio size={14} className="text-[#facc15]" /> {tr("Antene & Stații Live", "Live Antennas & Stations")}
           </ScatteredGlassBadge>
 
           <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
@@ -582,7 +596,7 @@ export default function AntennasPage() {
               variant="badge"
               item={{
                 id: "antene-catalog-hub",
-                title: "Catalog Antene & Stații Radio",
+                title: tr("Catalog Antene & Stații Radio", "Antennas & Radio Stations Catalog"),
                 category: "Radioamatorism",
                 url: "/antene",
               }}
@@ -590,15 +604,15 @@ export default function AntennasPage() {
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-4xl">
-            Antene &amp; Stații Radio. <br />
+            {tr("Antene & Stații Radio.", "Antennas & Radio Stations.")} <br />
             Explicate &amp; Cartografiate{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              pe românește.
+              {tr("pe românește.", "made clear.")}
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-xs sm:text-sm md:text-base text-zinc-600 font-semibold leading-relaxed mb-8">
-            Comunitatea makerilor și radioamatorilor din România. Publică antenele văzute de tine în teren, pilonii sau sistemul tău radio cu imagini și specificații tehnice.
+            {tr("Comunitatea makerilor și radioamatorilor din România. Publică antenele văzute de tine în teren, pilonii sau sistemul tău radio cu imagini și specificații tehnice.", "A community for makers and amateur radio enthusiasts. Share antennas you spot in the field, radio masts, or your own radio setup, complete with photos and technical specs.")}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -607,7 +621,7 @@ export default function AntennasPage() {
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs sm:text-sm transition-all duration-300 shadow-[0_8px_25px_rgba(250,204,21,0.4)] hover:scale-105 active:scale-95 border border-[#eab308]"
             >
               <Plus size={18} className="stroke-[3]" />
-              <span>Adaugă o Antenă Nouă</span>
+              <span>{tr("Adaugă o Antenă Nouă", "Add an Antenna")}</span>
             </button>
 
             <Link
@@ -615,13 +629,13 @@ export default function AntennasPage() {
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-950 hover:bg-zinc-900 text-white font-black text-xs sm:text-sm transition-all duration-300 shadow-md hover:scale-105 active:scale-95 border border-zinc-800"
             >
               <Radio size={16} className="text-[#facc15]" />
-              <span>Hartă Repetoare Radio</span>
+              <span>{tr("Hartă Repetoare Radio", "Radio Repeater Map")}</span>
             </Link>
           </div>
         </motion.section>
 
         {/* DISCLAIMER OBIECTIVE STRATEGICE */}
-        <StrategicDisclaimerSection />
+        <StrategicDisclaimerSection isEnglish={isEnglish} />
 
         {/* CONTROALE FILTRARE & CĂUTARE */}
         <div className="mb-10 space-y-4">
@@ -635,7 +649,7 @@ export default function AntennasPage() {
                     : "bg-zinc-100 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/80"
                 }`}
               >
-                Toate ({antennas.length})
+                {tr("Toate", "All")} ({antennas.length})
               </button>
 
               <button
@@ -657,7 +671,7 @@ export default function AntennasPage() {
                     : "bg-zinc-100 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/80"
                 }`}
               >
-                <span>Benzi HF (Scurte)</span>
+                <span>{tr("Benzi HF (Scurte)", "HF (Shortwave) Bands")}</span>
               </button>
 
               <button
@@ -668,7 +682,7 @@ export default function AntennasPage() {
                     : "bg-zinc-100 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/80"
                 }`}
               >
-                <span>Satelit QO-100</span>
+                <span>{tr("Satelit QO-100", "QO-100 Satellite")}</span>
               </button>
             </div>
 
@@ -678,7 +692,7 @@ export default function AntennasPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Caută Yagi, Caraiman, QO-100..."
+                placeholder={tr("Caută Yagi, Caraiman, QO-100...", "Search Yagi, Caraiman, QO-100...")}
                 className="w-full bg-zinc-100/90 border border-zinc-200 rounded-full pl-10 pr-9 py-2 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
               />
               {searchQuery && (
@@ -697,7 +711,7 @@ export default function AntennasPage() {
         {isLoading ? (
           <div className="text-center py-20 bg-white/50 rounded-3xl border border-zinc-200">
             <div className="w-8 h-8 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-bold text-zinc-500">Se încarcă antenele din comunitate...</p>
+            <p className="text-xs font-bold text-zinc-500">{tr("Se încarcă antenele din comunitate...", "Loading antennas from the community...")}</p>
           </div>
         ) : filteredAntennas.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -722,7 +736,7 @@ export default function AntennasPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-zinc-200 text-zinc-400 font-bold text-xs">
-                          Fără Imagine
+                          {tr("Fără Imagine", "No image")}
                         </div>
                       )}
                       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
@@ -751,7 +765,7 @@ export default function AntennasPage() {
                       <Link
                         href={`/profile/${item.author_name || item.user_id}`}
                         className="flex items-center gap-2 text-xs font-extrabold text-zinc-700 hover:text-amber-600 transition-colors group/author min-w-0"
-                        title={`Vezi profilul lui ${item.author_name}`}
+                        title={tr(`Vezi profilul lui ${item.author_name}`, `View ${item.author_name}'s profile`)}
                       >
                         {item.author_avatar ? (
                           <img
@@ -771,7 +785,7 @@ export default function AntennasPage() {
                         href={`/profile/${item.author_name || item.user_id}`}
                         className="text-[10px] font-extrabold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors shrink-0"
                       >
-                        Vezi Profil
+                        {tr("Vezi Profil", "View profile")}
                       </Link>
                     </div>
 
@@ -793,14 +807,14 @@ export default function AntennasPage() {
                         <span className="truncate">{item.location}</span>
                       </span>
                     ) : (
-                      <span className="text-[11px] font-bold text-zinc-400">Locație Nespecificată</span>
+                      <span className="text-[11px] font-bold text-zinc-400">{tr("Locație Nespecificată", "Location not specified")}</span>
                     )}
 
                     <Link
                       href={`/antene/${item.slug}`}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-950 font-black text-xs transition-all group-hover:bg-[#facc15] group-hover:text-black"
                     >
-                      <span>Detalii</span>
+                      <span>{tr("Detalii", "Details")}</span>
                       <ChevronRight size={13} />
                     </Link>
                   </div>
@@ -813,26 +827,26 @@ export default function AntennasPage() {
           <div className="text-center py-16 bg-white/80 rounded-3xl border border-zinc-200 shadow-sm backdrop-blur-md">
             <Radio size={40} className="mx-auto text-zinc-400 mb-3" />
             <h3 className="text-lg font-black text-zinc-900 mb-1">
-              {searchQuery ? "Nicio antenă găsită" : "Nu există nicio antenă publicată încă"}
+              {searchQuery ? tr("Nicio antenă găsită", "No antennas found") : tr("Nu există nicio antenă publicată încă", "No antennas have been published yet")}
             </h3>
             <p className="text-xs text-zinc-500 mb-4 font-semibold max-w-sm mx-auto">
               {searchQuery
-                ? `Nu am găsit niciun rezultat pentru căutarea "${searchQuery}".`
-                : "Fii primul radioamator din comunitate care își publică antena sau stația radio!"}
+                ? tr(`Nu am găsit niciun rezultat pentru căutarea "${searchQuery}".`, `We couldn't find any results for "${searchQuery}".`)
+                : tr("Fii primul radioamator din comunitate care își publică antena sau stația radio!", "Be the first in the community to share an antenna or radio station!")}
             </p>
             {searchQuery ? (
               <button
                 onClick={() => { setSearchQuery(""); setActiveTab("all"); }}
                 className="px-4 py-2 bg-zinc-950 text-white text-xs font-black rounded-full shadow-md"
               >
-                Resetează Căutarea
+                {tr("Resetează Căutarea", "Clear search")}
               </button>
             ) : (
               <button
                 onClick={handleOpenAddModal}
                 className="px-5 py-2.5 bg-[#facc15] hover:bg-[#ebd024] text-black text-xs font-black rounded-full shadow-md border border-[#eab308]"
               >
-                + Adaugă Prima Antenă
+                + {tr("Adaugă Prima Antenă", "Add the first antenna")}
               </button>
             )}
           </div>
@@ -870,10 +884,10 @@ export default function AntennasPage() {
 
               <div className="space-y-2">
                 <h3 className="text-xl font-black text-zinc-950">
-                  Autentificare Necesară
+                  {tr("Autentificare Necesară", "Sign-in required")}
                 </h3>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Pentru a publica o antenă sau un sistem radio în comunitatea Reznex, trebuie să fii autentificat în contul tău.
+                  {tr("Pentru a publica o antenă sau un sistem radio în comunitatea Reznex, trebuie să fii autentificat în contul tău.", "Sign in to your Reznex account to publish an antenna or radio setup in the community.")}
                 </p>
               </div>
 
@@ -884,7 +898,7 @@ export default function AntennasPage() {
                   className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-900 text-white font-black text-xs transition-all shadow-md"
                 >
                   <LogIn size={15} />
-                  <span>Autentificare</span>
+                  <span>{tr("Autentificare", "Sign in")}</span>
                 </Link>
 
                 <Link
@@ -893,7 +907,7 @@ export default function AntennasPage() {
                   className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all shadow-md border border-[#eab308]"
                 >
                   <UserPlus size={15} />
-                  <span>Înregistrare</span>
+                  <span>{tr("Înregistrare", "Create account")}</span>
                 </Link>
               </div>
             </motion.div>
@@ -925,8 +939,8 @@ export default function AntennasPage() {
                     <AntennaTowerIcon className="w-5 h-5 text-amber-700" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-zinc-950">Adaugă o Antenă / Stație Radio</h3>
-                    <p className="text-[11px] font-semibold text-zinc-500">Publică specificațiile în comunitatea Reznex</p>
+                    <h3 className="text-lg font-black text-zinc-950">{tr("Adaugă o Antenă / Stație Radio", "Add an Antenna / Radio Station")}</h3>
+                    <p className="text-[11px] font-semibold text-zinc-500">{tr("Publică specificațiile în comunitatea Reznex", "Share its specs with the Reznex community")}</p>
                   </div>
                 </div>
 
@@ -943,43 +957,43 @@ export default function AntennasPage() {
                 <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300/80 text-amber-950 text-xs flex items-start gap-3">
                   <StrategicDefenseProhibitedIcon className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <p className="font-extrabold text-amber-950">Atenție: Strict Interzisă Postarea Obiectivelor Militare / Strategice!</p>
+                    <p className="font-extrabold text-amber-950">{tr("Atenție: Strict Interzisă Postarea Obiectivelor Militare / Strategice!", "Warning: Posting Military or Strategic Sites Is Strictly Prohibited!")}</p>
                     <p className="text-[11px] text-amber-800 font-semibold leading-relaxed">
-                      Postează doar antene civile și proiecte de radioamatorism din spațiul public. Fotografierea sau publicarea echipamentelor din cadrul unităților militare, bazelor de apărare sau obiectivelor strategice ale statului este strict interzisă.
+                      {tr("Postează doar antene civile și proiecte de radioamatorism din spațiul public. Fotografierea sau publicarea echipamentelor din cadrul unităților militare, bazelor de apărare sau obiectivelor strategice ale statului este strict interzisă.", "Only post civilian antennas and amateur radio projects from public spaces. Photographing or sharing equipment at military units, defense bases, or strategic state sites is strictly prohibited.")}
                     </p>
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                    Titlu Antenă / Stație <span className="text-amber-600">*</span>
+                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="ex: Antenă Yagi 5 Elemente 2m pe Vârful Caraiman"
+                    placeholder={tr("ex: Antenă Yagi 5 Elemente 2m pe Vârful Caraiman", "e.g. 5-element 2 m Yagi antenna on Mount Caraiman")}
                     className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                    Descriere Detaliată <span className="text-amber-600">*</span>
+                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600">*</span>
                   </label>
                   <textarea
                     required
                     rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Descrie tipul antenei, câștigul dBi, modul de operare, înălțimea pilonului sau experiența din teren..."
+                    placeholder={tr("Descrie tipul antenei, câștigul dBi, modul de operare, înălțimea pilonului sau experiența din teren...", "Describe the antenna type, gain in dBi, operating mode, mast height, or how it performs in the field...")}
                     className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <label className="block text-xs font-black text-zinc-900">
-                    Poze Antenă / Stație <span className="text-amber-600">*</span>
+                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600">*</span>
                   </label>
 
                   <label
@@ -990,10 +1004,10 @@ export default function AntennasPage() {
                       <Upload className="w-6 h-6 stroke-[2.2]" />
                     </div>
                     <p className="text-xs font-black text-zinc-900 mb-0.5">
-                      {isUploading ? "Se încarcă pozele..." : "Apasă aici pentru a încarca poze din galerie sau cameră"}
+                      {isUploading ? tr("Se încarcă pozele...", "Uploading photos...") : tr("Apasă aici pentru a încarca poze din galerie sau cameră", "Tap to choose photos from your gallery or camera")}
                     </p>
                     <p className="text-[11px] font-semibold text-zinc-500">
-                      Poți selecta una sau mai multe imagini direct de pe telefon sau PC
+                      {tr("Poți selecta una sau mai multe imagini direct de pe telefon sau PC", "Choose one or more images from your phone or computer")}
                     </p>
                     <input
                       id="antenna-photo-upload"
@@ -1009,7 +1023,7 @@ export default function AntennasPage() {
                     <div className="space-y-1.5 pt-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-extrabold text-zinc-600 uppercase tracking-wider">
-                          Poze selectate ({imagesList.length}):
+                          {tr("Poze selectate", "Selected photos")} ({imagesList.length}):
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1020,7 +1034,7 @@ export default function AntennasPage() {
                               type="button"
                               onClick={() => handleRemoveImage(idx)}
                               className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-red-600 text-white rounded-full transition-colors backdrop-blur-xs"
-                              title="Șterge poza"
+                              title={tr("Șterge poza", "Remove photo")}
                             >
                               <X size={12} />
                             </button>
@@ -1032,14 +1046,14 @@ export default function AntennasPage() {
 
                   <details className="mt-2 group">
                     <summary className="text-[11px] font-bold text-zinc-400 hover:text-zinc-700 cursor-pointer list-none flex items-center gap-1">
-                      <span>+ Sau adaugă prin link URL extern</span>
+                      <span>{tr("+ Sau adaugă prin link URL extern", "+ Or add an external image URL")}</span>
                     </summary>
                     <div className="flex gap-2 mt-2">
                       <input
                         type="url"
                         value={imageUrlInput}
                         onChange={(e) => setImageUrlInput(e.target.value)}
-                        placeholder="https://... link extern poza"
+                        placeholder={tr("https://... link extern poza", "https://... external image URL")}
                         className="flex-1 bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                       />
                       <button
@@ -1047,7 +1061,7 @@ export default function AntennasPage() {
                         onClick={handleAddImageUrl}
                         className="px-4 py-2 rounded-2xl bg-zinc-950 text-white font-black text-xs hover:bg-zinc-800 transition-colors"
                       >
-                        Adaugă
+                        {tr("Adaugă", "Add")}
                       </button>
                     </div>
                   </details>
@@ -1056,20 +1070,20 @@ export default function AntennasPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Amplasare / Locație (Opțională)
+                      {tr("Amplasare / Locație (Opțională)", "Location (Optional)")}
                     </label>
                     <input
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="ex: Vârful Caraiman / Cluj-Napoca"
+                      placeholder={tr("ex: Vârful Caraiman / Cluj-Napoca", "e.g. Mount Caraiman / Cluj-Napoca")}
                       className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Frecvență de Operare (Opțională)
+                      {tr("Frecvență de Operare (Opțională)", "Operating Frequency (Optional)")}
                     </label>
                     <input
                       type="text"
@@ -1082,7 +1096,7 @@ export default function AntennasPage() {
 
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Banda de Operare (Opțională)
+                      {tr("Banda de Operare (Opțională)", "Operating Band (Optional)")}
                     </label>
                     <input
                       type="text"
@@ -1095,19 +1109,19 @@ export default function AntennasPage() {
 
                   <div>
                     <label className="block text-xs font-black text-zinc-900 mb-1.5">
-                      Tip Antenă (Opțională)
+                      {tr("Tip Antenă (Opțională)", "Antenna Type (Optional)")}
                     </label>
                     <select
                       value={antennaType}
                       onChange={(e) => setAntennaType(e.target.value)}
                       className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     >
-                      <option value="Yagi Directivă">Yagi Directivă</option>
-                      <option value="Dipol Filar">Dipol Filar</option>
-                      <option value="Verticală / Piatra">Verticală / Ground Plane</option>
-                      <option value="Parabolică Satelit">Parabolică Satelit</option>
+                      <option value="Yagi Directivă">{tr("Yagi Directivă", "Directional Yagi")}</option>
+                      <option value="Dipol Filar">{tr("Dipol Filar", "Wire Dipole")}</option>
+                      <option value="Verticală / Piatra">{tr("Verticală / Ground Plane", "Vertical / Ground Plane")}</option>
+                      <option value="Parabolică Satelit">{tr("Parabolică Satelit", "Satellite Dish")}</option>
                       <option value="Magnetic Loop">Magnetic Loop</option>
-                      <option value="Stație Fixă Pilon">Stație Fixă Pilon</option>
+                      <option value="Stație Fixă Pilon">{tr("Stație Fixă Pilon", "Fixed Mast Station")}</option>
                     </select>
                   </div>
                 </div>
@@ -1118,7 +1132,7 @@ export default function AntennasPage() {
                     onClick={() => setShowAddModal(false)}
                     className="px-5 py-2.5 rounded-full text-xs font-extrabold text-zinc-600 hover:bg-zinc-100 transition-colors"
                   >
-                    Renunță
+                    {tr("Renunță", "Cancel")}
                   </button>
 
                   <button
@@ -1127,7 +1141,7 @@ export default function AntennasPage() {
                     className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all shadow-md active:scale-95 border border-[#eab308] disabled:opacity-50"
                   >
                     <Check size={16} className="stroke-[3]" />
-                    <span>{isSubmitting ? "Se publică..." : "Publică Antena"}</span>
+                    <span>{isSubmitting ? tr("Se publică...", "Publishing...") : tr("Publică Antena", "Publish Antenna")}</span>
                   </button>
                 </div>
               </form>

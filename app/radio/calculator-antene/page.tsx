@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
+import { useLocale } from "@/context/LocaleContext";
 import {
   Sliders,
   Wrench,
@@ -22,13 +23,14 @@ type MaterialType = "copper" | "aluminum" | "wire_insulated";
 interface MaterialOption {
   id: MaterialType;
   name: string;
+  enName: string;
   velocityFactor: number;
 }
 
 const MATERIALS: MaterialOption[] = [
-  { id: "copper", name: "Țeavă / Bară Cupru", velocityFactor: 0.96 },
-  { id: "aluminum", name: "Țeavă Aluminiu", velocityFactor: 0.95 },
-  { id: "wire_insulated", name: "Sârmă Cupru Izolată (PVC)", velocityFactor: 0.92 },
+  { id: "copper", name: "Țeavă / bară de cupru", enName: "Copper tube / rod", velocityFactor: 0.96 },
+  { id: "aluminum", name: "Țeavă de aluminiu", enName: "Aluminum tube", velocityFactor: 0.95 },
+  { id: "wire_insulated", name: "Sârmă de cupru izolată (PVC)", enName: "Insulated copper wire (PVC)", velocityFactor: 0.92 },
 ];
 
 const PRESETS = [
@@ -39,6 +41,8 @@ const PRESETS = [
 ];
 
 export default function AntennaCalculatorPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [antennaType, setAntennaType] = useState<AntennaType>("dipole");
   const [frequency, setFrequency] = useState<number>(145.5);
   const [material, setMaterial] = useState<MaterialType>("copper");
@@ -66,15 +70,15 @@ export default function AntennaCalculatorPage() {
       const total = (lambdaReal / 2) * 1000;
       const arm = total / 2;
       return {
-        title: "Dipol Rezonant λ/2",
-        impedance: "73 Ω (Liber) / ~50 Ω (Symmetric)",
+        title: tr("Dipol rezonant λ/2", "Resonant λ/2 dipole"),
+        impedance: tr("73 Ω (dipol nebalansat) / ~50 Ω (simetric)", "73 Ω (unbalanced dipole) / ~50 Ω (balanced)"),
         kFactor: realK.toFixed(3),
         lambda: lambdaAir.toFixed(3),
         totalLength: Math.round(total),
         elements: [
-          { name: "Braț Radiant (Semisegment A)", value: Math.round(arm), note: "Conectat la firul cald" },
-          { name: "Braț Masă (Semisegment B)", value: Math.round(arm), note: "Conectat la tresă / ecran" },
-          { name: "Spațiu Central (Gap)", value: 10, note: "Izolator de centru" },
+          { name: tr("Braț activ (segmentul A)", "Radiating arm (segment A)"), value: Math.round(arm), note: tr("Conectat la conductorul central", "Connect to the center conductor") },
+          { name: tr("Braț de masă (segmentul B)", "Ground arm (segment B)"), value: Math.round(arm), note: tr("Conectat la tresă / ecran", "Connect to the braid / shield") },
+          { name: tr("Spațiu central", "Center gap"), value: 10, note: tr("Izolator central", "Center insulator") },
         ],
         svgData: { arm: Math.round(arm), total: Math.round(total) },
       };
@@ -88,17 +92,17 @@ export default function AntennaCalculatorPage() {
       const spacingDir = lambdaAir * 0.15 * 1000;
 
       return {
-        title: "Yagi-Uda 3 Elemente",
-        impedance: "20–25 Ω (Adaptare Gamma Match)",
+        title: tr("Yagi-Uda cu 3 elemente", "3-element Yagi-Uda"),
+        impedance: tr("20–25 Ω (necesită adaptare Gamma Match)", "20–25 Ω (Gamma-match feed required)"),
         kFactor: realK.toFixed(3),
         lambda: lambdaAir.toFixed(3),
         totalLength: Math.round(spacingRef + spacingDir),
         elements: [
-          { name: "Reflector (Spate)", value: Math.round(reflector), note: "Element pasiv lung" },
-          { name: "Radiant (Driven)", value: Math.round(driven), note: "Element alimentat" },
-          { name: "Director (Față)", value: Math.round(director), note: "Element pasiv scurt" },
-          { name: "Distanță Reflector - Driven", value: Math.round(spacingRef), note: "Poziționare pe boom" },
-          { name: "Distanță Driven - Director", value: Math.round(spacingDir), note: "Poziționare pe boom" },
+          { name: tr("Reflector (spate)", "Reflector (rear)"), value: Math.round(reflector), note: tr("Element pasiv lung", "Long passive element") },
+          { name: tr("Element activ", "Driven element"), value: Math.round(driven), note: tr("Element alimentat", "Feed element") },
+          { name: tr("Director (față)", "Director (front)"), value: Math.round(director), note: tr("Element pasiv scurt", "Short passive element") },
+          { name: tr("Distanța reflector–element activ", "Reflector-to-driven spacing"), value: Math.round(spacingRef), note: tr("Poziționare pe brațul suport", "Position along the boom") },
+          { name: tr("Distanța element activ–director", "Driven-to-director spacing"), value: Math.round(spacingDir), note: tr("Poziționare pe brațul suport", "Position along the boom") },
         ],
         svgData: {
           ref: Math.round(reflector),
@@ -116,15 +120,15 @@ export default function AntennaCalculatorPage() {
       const feed = lambdaReal * 0.05 * 1000;
 
       return {
-        title: "Slim-Jim (End-Fed Folded)",
-        impedance: "50 Ω Direct (Ajustabil)",
+        title: "Slim Jim (end-fed folded)",
+        impedance: tr("50 Ω direct (ajustabil)", "50 Ω direct (adjustable)"),
         kFactor: realK.toFixed(3),
         lambda: lambdaAir.toFixed(3),
         totalLength: Math.round(totalH),
         elements: [
-          { name: "Înălțime Totală", value: Math.round(totalH), note: "3/4 λ lungime fizică" },
-          { name: "Tăietură (Gap)", value: Math.round(gap), note: "Întrerupere pe o latură" },
-          { name: "Punct Alimentare (Bază)", value: Math.round(feed), note: "Măsurat de jos" },
+          { name: tr("Înălțime totală", "Overall height"), value: Math.round(totalH), note: tr("Lungime fizică de 3/4 λ", "3/4 λ physical length") },
+          { name: tr("Deschidere", "Gap"), value: Math.round(gap), note: tr("Întrerupere pe o latură", "Break on one side") },
+          { name: tr("Punct de alimentare (bază)", "Feed point (base)"), value: Math.round(feed), note: tr("Măsurat de la bază", "Measured from the base") },
         ],
         svgData: { total: Math.round(totalH), gap: Math.round(gap), feed: Math.round(feed) },
       };
@@ -137,16 +141,16 @@ export default function AntennaCalculatorPage() {
     const jFeed = quarterWL * 0.2;
 
     return {
-      title: "J-Pole Antenna",
-      impedance: "50 Ω Direct",
+      title: tr("Antenă J-Pole", "J-pole antenna"),
+      impedance: tr("50 Ω direct", "50 Ω direct"),
       kFactor: realK.toFixed(3),
       lambda: lambdaAir.toFixed(3),
       totalLength: Math.round(halfWL + quarterWL),
       elements: [
-        { name: "Latură Lungă (Radiant)", value: Math.round(halfWL + quarterWL), note: "3/4 λ Total" },
-        { name: "Latură Scurtă (Stub)", value: Math.round(quarterWL), note: "1/4 λ Adaptor" },
-        { name: "Distanță axe bare", value: Math.round(jGap), note: "Spațiu între elemente" },
-        { name: "Punct Alimentare", value: Math.round(jFeed), note: "Urcat de la bază" },
+        { name: tr("Latură lungă (radiantă)", "Long side (radiator)"), value: Math.round(halfWL + quarterWL), note: tr("Lungime totală de 3/4 λ", "3/4 λ total length") },
+        { name: tr("Latură scurtă (stub)", "Short side (stub)"), value: Math.round(quarterWL), note: tr("Adaptor de 1/4 λ", "1/4 λ matching stub") },
+        { name: tr("Distanța dintre axe", "Center-to-center spacing"), value: Math.round(jGap), note: tr("Spațiu între elemente", "Gap between elements") },
+        { name: tr("Punct de alimentare", "Feed point"), value: Math.round(jFeed), note: tr("Măsurat de la bază", "Measured up from the base") },
       ],
       svgData: {
         long: Math.round(halfWL + quarterWL),
@@ -155,10 +159,10 @@ export default function AntennaCalculatorPage() {
         feed: Math.round(jFeed),
       },
     };
-  }, [frequency, material, diameter, antennaType]);
+  }, [frequency, material, diameter, antennaType, locale]);
 
   const copyResults = () => {
-    const text = `Planșa Tehnică Antenă - Reznex RF\nTip: ${calc.title}\nFrecvență: ${frequency} MHz\n${calc.elements
+    const text = `${tr("Fișă tehnică antenă - Reznex RF", "Antenna spec sheet - Reznex RF")}\n${tr("Tip", "Type")}: ${calc.title}\n${tr("Frecvență", "Frequency")}: ${frequency} MHz\n${calc.elements
       .map((e) => `${e.name}: ${e.value} mm (${e.note})`)
       .join("\n")}`;
     navigator.clipboard.writeText(text);
@@ -188,24 +192,24 @@ export default function AntennaCalculatorPage() {
                   variant="badge"
                   item={{
                     id: "radio-antene-calc",
-                    title: "Calculator Antene RF",
-                    category: "Calculator Radio",
+                    title: tr("Calculator antene RF", "RF antenna calculator"),
+                    category: tr("Calculator radio", "Radio calculator"),
                     url: "/radio/calculator-antene",
                   }}
                 />
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tight">
-                Calculator Antene DIY
+                {tr("Calculator DIY pentru antene", "DIY antenna calculator")}
               </h1>
               <p className="text-xs sm:text-sm text-zinc-600 font-medium max-w-xl leading-relaxed">
-                Dimensiuni exacte de tăiere, reprezentare grafică la scară și ajustare dinamică a factorului de velocitate.
+                {tr("Dimensiuni de tăiere estimate, schițe la scară și ajustarea factorului de viteză în funcție de material.", "Estimated cut lengths, scaled diagrams, and a velocity-factor adjustment based on material.")}
               </p>
             </div>
 
             {/* CARD METRIC LUMINOS ROTUNJIT */}
             <div className="flex items-center gap-4 bg-zinc-900 text-white p-4 rounded-[2rem] shadow-xl shadow-zinc-900/10 shrink-0">
               <div className="space-y-0.5">
-                <span className="text-[10px] text-zinc-400 font-mono uppercase block">Frecvență activă</span>
+                <span className="text-[10px] text-zinc-400 font-mono uppercase block">{tr("Frecvență selectată", "Selected frequency")}</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-mono font-black text-white">{frequency.toFixed(3)}</span>
                   <span className="text-xs font-bold text-amber-400">MHz</span>
@@ -213,7 +217,7 @@ export default function AntennaCalculatorPage() {
               </div>
               <div className="h-9 w-px bg-zinc-800" />
               <div className="space-y-0.5 pr-1">
-                <span className="text-[10px] text-zinc-400 font-mono uppercase block">Lungime undă</span>
+                <span className="text-[10px] text-zinc-400 font-mono uppercase block">{tr("Lungime de undă", "Wavelength")}</span>
                 <span className="text-sm font-mono font-bold text-zinc-200">{calc.lambda} m</span>
               </div>
             </div>
@@ -223,15 +227,15 @@ export default function AntennaCalculatorPage() {
         {/* SELECTOR GEOMETRIE ANTENĂ - CARDURI ROTUNJITE CU SILUETE */}
         <div className="space-y-3">
           <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-widest block px-2">
-            1. Geometrie Antenă
+            {tr("1. Tipul antenei", "1. Antenna type")}
           </span>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             {[
-              { id: "dipole", label: "Dipol λ/2", desc: "Clasic / Rezonant" },
-              { id: "yagi3", label: "Yagi 3 Elem.", desc: "Directivă Câștig" },
-              { id: "slimjim", label: "Slim-Jim", desc: "Folded Vertical" },
-              { id: "jpole", label: "J-Pole", desc: "Omni End-Fed" },
+              { id: "dipole", label: "Dipol λ/2", desc: tr("Clasic / rezonant", "Classic / resonant") },
+              { id: "yagi3", label: "Yagi cu 3 elemente", desc: tr("Direcțională, cu câștig", "Directional, higher gain") },
+              { id: "slimjim", label: "Slim Jim", desc: tr("Verticală pliată", "Folded vertical") },
+              { id: "jpole", label: "J-Pole", desc: tr("Omnidirecțională, alimentată la capăt", "Omnidirectional, end-fed") },
             ].map((item) => {
               const active = antennaType === item.id;
               return (
@@ -291,6 +295,10 @@ export default function AntennaCalculatorPage() {
           </div>
         </div>
 
+        <p className="px-2 text-xs text-zinc-500 leading-relaxed">
+          {tr("Rezultatele sunt estimări inițiale, nu dimensiuni garantate. Lungimea finală depinde de montaj, mediul din jur, diametru și sistemul de alimentare; măsoară și ajustează antena cu instrumente adecvate. Respectă regulile locale privind frecvențele și emisia radio.", "These are starting estimates, not guaranteed dimensions. Final lengths depend on the installation, nearby surroundings, conductor diameter, and feed system; measure and tune the antenna with suitable equipment. Follow local rules on radio frequencies and transmission.")}
+        </p>
+
         {/* LAYOUT BANC DE LUCRU: CONTROALE (STÂNGA) + SCHEMĂ & DATE (DREAPTA) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
@@ -299,13 +307,13 @@ export default function AntennaCalculatorPage() {
             <div className="bg-white/80 border border-white rounded-[2rem] p-5 sm:p-6 shadow-xs backdrop-blur-xl space-y-5">
               <div className="flex items-center gap-2 pb-3 border-b border-zinc-100 text-zinc-900 font-bold text-xs uppercase tracking-wider font-mono">
                 <Sliders size={15} className="text-[#2F5FE0]" />
-                <span>Parametri Intrare</span>
+                <span>{tr("Parametri de intrare", "Input parameters")}</span>
               </div>
 
               {/* Input Frecvență */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-zinc-700 flex justify-between font-mono">
-                  <span>Frecvență (MHz)</span>
+                  <span>{tr("Frecvență (MHz)", "Frequency (MHz)")}</span>
                   <span className="text-[#2F5FE0] font-black">{frequency}</span>
                 </label>
                 <input
@@ -331,7 +339,7 @@ export default function AntennaCalculatorPage() {
 
               {/* Select Material */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-700 font-mono block">Material Conductor</label>
+                <label className="text-xs font-bold text-zinc-700 font-mono block">{tr("Materialul conductorului", "Conductor material")}</label>
                 <select
                   value={material}
                   onChange={(e) => setMaterial(e.target.value as MaterialType)}
@@ -339,7 +347,7 @@ export default function AntennaCalculatorPage() {
                 >
                   {MATERIALS.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.name} (k={m.velocityFactor})
+                      {locale === "en" ? m.enName : m.name} (k={m.velocityFactor})
                     </option>
                   ))}
                 </select>
@@ -348,7 +356,7 @@ export default function AntennaCalculatorPage() {
               {/* Slider Diametru */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-zinc-700 flex justify-between font-mono">
-                  <span>Grosime Material</span>
+                  <span>{tr("Diametrul conductorului", "Conductor diameter")}</span>
                   <span className="text-[#B0632E] font-bold">{diameter} mm</span>
                 </label>
                 <input
@@ -360,19 +368,19 @@ export default function AntennaCalculatorPage() {
                   className="w-full accent-[#B0632E]"
                 />
                 <div className="flex justify-between text-[9px] font-mono text-zinc-400">
-                  <span>Ø 1mm (Sârmă)</span>
-                  <span>Ø 25mm (Țeavă)</span>
+                  <span>{tr("Ø 1 mm (sârmă)", "Ø 1 mm (wire)")}</span>
+                  <span>{tr("Ø 25 mm (țeavă)", "Ø 25 mm (tube)")}</span>
                 </div>
               </div>
 
               {/* Card sumar parametri */}
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 text-xs font-mono space-y-1.5 text-zinc-600">
                 <div className="flex justify-between">
-                  <span>Factor $k$ calculat:</span>
+                  <span>{tr("Factor k estimat:", "Estimated k factor:")}</span>
                   <span className="font-bold text-zinc-900">{calc.kFactor}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Impedanță estimată:</span>
+                  <span>{tr("Impedanță estimată:", "Estimated impedance:")}</span>
                   <span className="font-bold text-zinc-900">{calc.impedance}</span>
                 </div>
               </div>
@@ -389,10 +397,10 @@ export default function AntennaCalculatorPage() {
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#2F5FE0]" />
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-800">
-                    Schiță Tehnică la Scară
+                    {tr("Schiță tehnică la scară", "Scaled technical diagram")}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-zinc-400">COTE EXACTE IN MM</span>
+                <span className="text-[10px] font-mono text-zinc-400">{tr("DIMENSIUNI ESTIMATE ÎN MM", "ESTIMATED DIMENSIONS IN MM")}</span>
               </div>
 
               {/* SCHEMĂ SVG DINAMICĂ */}
@@ -412,14 +420,14 @@ export default function AntennaCalculatorPage() {
                     <line x1="50" y1="52" x2="50" y2="90" stroke="#2F5FE0" strokeWidth="1" />
                     <line x1="190" y1="52" x2="190" y2="90" stroke="#2F5FE0" strokeWidth="1" />
                     <text x="120" y="50" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Braț A: {calc.svgData.arm} mm
+                      {tr("Braț A", "Arm A")}: {calc.svgData.arm} mm
                     </text>
 
                     <line x1="210" y1="60" x2="350" y2="60" stroke="#2F5FE0" strokeWidth="1.2" strokeDasharray="3 3" />
                     <line x1="210" y1="52" x2="210" y2="90" stroke="#2F5FE0" strokeWidth="1" />
                     <line x1="350" y1="52" x2="350" y2="90" stroke="#2F5FE0" strokeWidth="1" />
                     <text x="280" y="50" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Braț B: {calc.svgData.arm} mm
+                      {tr("Braț B", "Arm B")}: {calc.svgData.arm} mm
                     </text>
 
                     {/* Total Span Bottom */}
@@ -427,7 +435,7 @@ export default function AntennaCalculatorPage() {
                     <line x1="50" y1="110" x2="50" y2="160" stroke="#2F5FE0" strokeWidth="1" />
                     <line x1="350" y1="110" x2="350" y2="160" stroke="#2F5FE0" strokeWidth="1" />
                     <text x="200" y="168" fill="#2F5FE0" textAnchor="middle" fontWeight="bold" fontSize="11">
-                      Anvergură Totală: {calc.svgData.total} mm
+                      {tr("Anvergură totală", "Total span")}: {calc.svgData.total} mm
                     </text>
                   </svg>
                 )}
@@ -442,23 +450,23 @@ export default function AntennaCalculatorPage() {
                     <line x1="310" y1="48" x2="310" y2="152" stroke="#B0632E" strokeWidth="7" strokeLinecap="round" />
 
                     <text x="80" y="14" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Reflector: {calc.svgData.ref}mm
+                      {tr("Reflector", "Reflector")}: {calc.svgData.ref} mm
                     </text>
                     <text x="200" y="27" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Radiant: {calc.svgData.drv}mm
+                      {tr("Element activ", "Driven element")}: {calc.svgData.drv} mm
                     </text>
                     <text x="310" y="40" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Director: {calc.svgData.dir}mm
+                      {tr("Director", "Director")}: {calc.svgData.dir} mm
                     </text>
 
                     <line x1="80" y1="185" x2="200" y2="185" stroke="#2F5FE0" strokeWidth="1" strokeDasharray="2 2" />
                     <text x="140" y="196" fill="#2F5FE0" textAnchor="middle">
-                      Sp: {calc.svgData.spRef}mm
+                      {tr("Distanță", "Spacing")}: {calc.svgData.spRef} mm
                     </text>
 
                     <line x1="200" y1="185" x2="310" y2="185" stroke="#2F5FE0" strokeWidth="1" strokeDasharray="2 2" />
                     <text x="255" y="196" fill="#2F5FE0" textAnchor="middle">
-                      Sp: {calc.svgData.spDir}mm
+                      {tr("Distanță", "Spacing")}: {calc.svgData.spDir} mm
                     </text>
                   </svg>
                 )}
@@ -479,13 +487,13 @@ export default function AntennaCalculatorPage() {
                     <circle cx="240" cy="140" r="3.5" fill="#2F5FE0" />
 
                     <text x="115" y="100" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      H Total: {calc.svgData.total}mm
+                      {tr("Înălțime totală", "Overall height")}: {calc.svgData.total} mm
                     </text>
                     <text x="270" y="88" fill="#2F5FE0" textAnchor="start" fontWeight="bold">
-                      Gap: {calc.svgData.gap}mm
+                      {tr("Deschidere", "Gap")}: {calc.svgData.gap} mm
                     </text>
                     <text x="270" y="143" fill="#2F5FE0" textAnchor="start">
-                      Feed: {calc.svgData.feed}mm de jos
+                      {tr("Alimentare", "Feed point")}: {calc.svgData.feed} mm {tr("de la bază", "from base")}
                     </text>
                   </svg>
                 )}
@@ -506,13 +514,13 @@ export default function AntennaCalculatorPage() {
                     <circle cx="240" cy="145" r="3.5" fill="#2F5FE0" />
 
                     <text x="105" y="95" fill="#2F5FE0" textAnchor="middle" fontWeight="bold">
-                      Radiant: {calc.svgData.long}mm
+                      {tr("Element radiant", "Radiator")}: {calc.svgData.long} mm
                     </text>
                     <text x="275" y="125" fill="#2F5FE0" textAnchor="start" fontWeight="bold">
-                      Stub: {calc.svgData.short}mm
+                      {tr("Stub", "Stub")}: {calc.svgData.short} mm
                     </text>
                     <text x="200" y="185" fill="#2F5FE0" textAnchor="middle">
-                      Gap: {calc.svgData.gap}mm
+                      {tr("Deschidere", "Gap")}: {calc.svgData.gap} mm
                     </text>
                   </svg>
                 )}
@@ -524,14 +532,14 @@ export default function AntennaCalculatorPage() {
             <div className="bg-white/90 border border-white rounded-[2.5rem] p-5 sm:p-6 shadow-xs backdrop-blur-2xl space-y-4">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                 <span className="text-xs font-mono font-bold text-zinc-800 uppercase tracking-wider">
-                  Cote de Tăiere Atelier
+                  {tr("Dimensiuni de tăiere", "Cut lengths")}
                 </span>
                 <button
                   onClick={copyResults}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-bold text-zinc-700 transition active:scale-95"
                 >
                   {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  <span>{copied ? "Copiat!" : "Copiază Datele"}</span>
+                  <span>{copied ? tr("Copiat!", "Copied!") : tr("Copiază datele", "Copy details")}</span>
                 </button>
               </div>
 

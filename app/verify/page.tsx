@@ -18,7 +18,7 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/lib/supabase";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale } from "@/context/LocaleContext";
 
 interface VerifiedUser {
   id: string;
@@ -30,7 +30,8 @@ interface VerifiedUser {
 }
 
 export default function VerifyHashPage() {
-  const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [hashInput, setHashInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -105,7 +106,7 @@ export default function VerifyHashPage() {
   const getDisplayName = (user: VerifiedUser) => {
     if (user.username) return user.username;
     if (user.email) return user.email.split("@")[0];
-    return "Utilizator Reznex";
+    return tr("Utilizator Reznex", "Reznex member");
   };
 
   return (
@@ -117,15 +118,15 @@ export default function VerifyHashPage() {
         <div className="flex flex-col items-center text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c8f044]/20 border border-[#c8f044]/50 text-slate-900 text-[11px] font-mono font-bold uppercase tracking-widest mb-4 shadow-sm">
             <ShieldCheck size={14} className="text-slate-900" />
-            <span>{t("verify.badge", "Registru Public de Autenticitate")}</span>
+            <span>{tr("Registru Public de Autenticitate", "Public authenticity registry")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-wider text-slate-900 mb-2">
-            {t("verify.title", "Verificare Portofoliu")}
+            {tr("Verificare Portofoliu", "Portfolio verification")}
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-md leading-relaxed">
-            {t("verify.description", "Validează integritatea documentelor și a fișelor tehnice emise prin rețeaua Reznex.")}
+            {tr("Validează integritatea documentelor și a fișelor tehnice emise prin rețeaua Reznex.", "Verify the authenticity of documents and technical records issued through the Reznex network.")}
           </p>
         </div>
 
@@ -138,7 +139,7 @@ export default function VerifyHashPage() {
 
             <input
               type="text"
-              placeholder={t("verify.placeholder", "Ex: RZX-C542-D8F7 sau ID Canonic")}
+              placeholder={tr("Ex: RZX-C542-D8F7 sau ID Canonic", "e.g. RZX-C542-D8F7 or canonical ID")}
               value={hashInput}
               onChange={(e) => setHashInput(e.target.value)}
               className="w-full bg-transparent px-2 py-3 text-xs sm:text-sm font-mono font-bold uppercase text-slate-900 placeholder:text-slate-400 outline-none"
@@ -154,14 +155,14 @@ export default function VerifyHashPage() {
               ) : (
                 <>
                   <Search size={16} />
-                  <span className="hidden sm:inline">{t("verify.search", "Caută")}</span>
+                  <span className="hidden sm:inline">{tr("Caută", "Search")}</span>
                 </>
               )}
             </button>
           </div>
 
           <div className="flex items-center justify-between px-2 mt-2 text-[11px] text-slate-400 font-mono">
-            <span>{t("verify.format", "FORMAT ACCEPTAT: SHORT CODE (RZX-XXXX-XXXX) SAU UUID CANONIC")}</span>
+            <span>{tr("FORMAT ACCEPTAT: SHORT CODE (RZX-XXXX-XXXX) SAU UUID CANONIC", "ACCEPTED FORMAT: SHORT CODE (RZX-XXXX-XXXX) OR CANONICAL UUID")}</span>
           </div>
         </form>
 
@@ -191,7 +192,7 @@ export default function VerifyHashPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
-                            Document Autentic & Validat
+                            {tr("Document Autentic & Validat", "Authentic & verified document")}
                           </span>
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         </div>
@@ -215,7 +216,7 @@ export default function VerifyHashPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                          Titular Portofoliu
+                          {tr("Titular Portofoliu", "Portfolio owner")}
                         </p>
                         <p className="text-sm font-bold text-slate-900 truncate mt-0.5">
                           {getDisplayName(foundUser)}
@@ -230,10 +231,10 @@ export default function VerifyHashPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                          Specializare / Rol
+                          {tr("Specializare / Rol", "Specialty / Role")}
                         </p>
                         <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">
-                          {foundUser.role || "Inginer / Maker"}
+                          {foundUser.role || tr("Inginer / Maker", "Engineer / Maker")}
                         </p>
                       </div>
                     </div>
@@ -245,11 +246,11 @@ export default function VerifyHashPage() {
                       </div>
                       <div>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                          Proiecte Înregistrate
+                          {tr("Proiecte Înregistrate", "Published projects")}
                         </p>
                         <p className="text-sm font-bold text-slate-900 mt-0.5">
                           {foundUser.projectsCount}{" "}
-                          {foundUser.projectsCount === 1 ? "Proiect" : "Proiecte"}
+                          {foundUser.projectsCount === 1 ? tr("Proiect", "project") : tr("Proiecte", "projects")}
                         </p>
                       </div>
                     </div>
@@ -261,7 +262,7 @@ export default function VerifyHashPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                          ID Registru Canonic
+                          {tr("ID Registru Canonic", "Canonical registry ID")}
                         </p>
                         <p className="text-[11px] font-mono text-slate-700 truncate mt-0.5">
                           {foundUser.id}
@@ -273,14 +274,14 @@ export default function VerifyHashPage() {
                   {/* Acțiune / Footer Card */}
                   <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-[11px] text-slate-500 font-mono">
-                      Status Registru: <span className="text-emerald-700 font-bold">{t("verify.active", "ACTIV & CERTIFICAT")}</span>
+                      {tr("Status Registru:", "Registry status:")} <span className="text-emerald-700 font-bold">{tr("ACTIV & CERTIFICAT", "ACTIVE & VERIFIED")}</span>
                     </p>
 
                     <Link
                       href={`/verify/${foundUser.id}`}
                       className="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-black text-white font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all shadow-md group"
                     >
-                      <span>{t("verify.open", "Deschide Pagina Oficială")}</span>
+                      <span>{tr("Deschide Pagina Oficială", "Open official record")}</span>
                       <ExternalLink size={14} className="group-hover:translate-x-0.5 transition-transform text-[#c8f044]" />
                     </Link>
                   </div>
@@ -294,10 +295,10 @@ export default function VerifyHashPage() {
 
                   <div>
                     <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider">
-                      Identificator Nevalid sau Inexistent
+                      {tr("Identificator Nevalid sau Inexistent", "Invalid or unknown identifier")}
                     </h3>
                     <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto mt-1.5">
-                      Codul introdus nu corespunde niciunui record înregistrat în baza de date Reznex. Verifică dacă ai copiat corect codul RZX sau UUID-ul de pe document.
+                      {tr("Codul introdus nu corespunde niciunui record înregistrat în baza de date Reznex. Verifică dacă ai copiat corect codul RZX sau UUID-ul de pe document.", "The code you entered doesn’t match a record in the Reznex database. Check that you copied the RZX code or UUID from the document correctly.")}
                     </p>
                   </div>
                 </div>

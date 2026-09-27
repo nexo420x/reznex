@@ -8,6 +8,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
+import { useLocale } from "@/context/LocaleContext";
 import {
   Radio,
   Cpu,
@@ -77,6 +78,7 @@ function ReznexBackgroundLogo() {
 // ─── Pagina Lecției 1 ────────────────────────────────────────────────────────
 
 export default function Lesson1Page() {
+  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#a855f7] selection:text-white relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
@@ -91,7 +93,7 @@ export default function Lesson1Page() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
-            <span>Înapoi la toate lecțiile RFID</span>
+            <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
           </Link>
         </div>
 
@@ -104,23 +106,23 @@ export default function Lesson1Page() {
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-[#a855f7] text-white px-3 py-1 rounded-full shadow-xs">
-              Lecția 01
+              {tr("Lecția 01", "Lesson 01")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
               Fundamente Radio
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>5 min lectură</span>
+              <span>{tr("5 min lectură", "5 min read")}</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
-            Ce este RFID vs. NFC?
+            {tr("Ce este RFID vs. NFC?", "RFID vs. NFC: what’s the difference?")}
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-[#a855f7] pl-4 py-1">
-            "RFID este ca un difuzor care strigă un cod, în timp ce NFC este o șoaptă secretă doar când ești lipit de receptor."
+            {tr('„RFID este ca un difuzor care strigă un cod, în timp ce NFC este o șoaptă secretă doar când ești lipit de receptor.”', '“RFID is like a loudspeaker broadcasting a code, while NFC is a private whisper that works only when you’re right next to the reader.”')}
           </p>
         </motion.header>
 
@@ -133,25 +135,25 @@ export default function Lesson1Page() {
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-[#a855f7] tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
-            <span>Ce înveți în lecția asta:</span>
+            <span>{tr("Ce înveți în lecția asta:", "What you’ll learn:")}</span>
           </div>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold text-zinc-300">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#a855f7] shrink-0 mt-0.5" />
-              <span>Diferența clară dintre RFID și NFC (fără teorie de manual).</span>
+              <span>{tr("Diferența clară dintre RFID și NFC (fără teorie de manual).", "The difference between RFID and NFC, explained without textbook jargon.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#a855f7] shrink-0 mt-0.5" />
-              <span>Cele două frecvențe principale: 125 kHz (LF) și 13.56 MHz (HF).</span>
+              <span>{tr("Cele două frecvențe principale: 125 kHz (LF) și 13.56 MHz (HF).", "The two main frequencies: 125 kHz (LF) and 13.56 MHz (HF).")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#a855f7] shrink-0 mt-0.5" />
-              <span>De ce telefonul citi unele cartele, dar le ignoră pe altele.</span>
+              <span>{tr("De ce telefonul citește unele cartele, dar le ignoră pe altele.", "Why your phone can read some cards but ignores others.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#a855f7] shrink-0 mt-0.5" />
-              <span>De ce contează frecvența când alegi un cititor sau o unealtă hardware.</span>
+              <span>{tr("De ce contează frecvența când alegi un cititor sau o unealtă hardware.", "Why frequency matters when choosing a reader or hardware tool.")}</span>
             </li>
           </ul>
         </motion.div>
@@ -162,7 +164,7 @@ export default function Lesson1Page() {
           {/* HOOK INTRO */}
           <div className="space-y-3">
             <p>
-              Ți-ai lipit vreodată cartela de interfon de telefon și te-ai întrebat de ce nu se întâmplă nimic, în timp ce cardul bancar reacționează instant? Sau de ce uneori poți deschide o barieră de la 2 metri distanță, dar la ușa de la intrare trebuie să lipești plasticul de cititor?
+              {tr("Ți-ai lipit vreodată cartela de interfon de telefon și te-ai întrebat de ce nu se întâmplă nimic, în timp ce cardul bancar reacționează instant? Sau de ce uneori poți deschide o barieră de la 2 metri distanță, dar la ușa de la intrare trebuie să lipești plasticul de cititor?", "Have you ever tapped your building fob against your phone and wondered why nothing happens, while a bank card is detected instantly? Or wondered why a car-park barrier opens from two metres away, but your front-door fob has to touch the reader?")}
             </p>
           </div>
 
@@ -172,21 +174,21 @@ export default function Lesson1Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Radio className="h-5 w-5 text-[#a855f7]" />
-              <span>1. Ce este RFID? (Difuzorul din buzunar)</span>
+              <span>{tr("1. Ce este RFID? (Difuzorul din buzunar)", "1. What is RFID? (The pocket loudspeaker)")}</span>
             </h2>
 
             <p>
-              <strong>RFID</strong> (<strong>Radio-Frequency Identification</strong>, adică identificare prin frecvență radio) este tehnologia-mamă. Conceptul e simplu: ai un cip mic conectat la o antenă (un <strong>tag</strong> sau o cartelă) și un <strong>cititor</strong> care trimite unde radio în aer.
+              <strong>RFID</strong> (<strong>Radio-Frequency Identification</strong>, {tr("adică identificare prin frecvență radio", "or radio-frequency identification")}) {tr("este tehnologia-mamă. Conceptul e simplu: ai un cip mic conectat la o antenă (un ", "is the broader technology. The idea is simple: a small chip is connected to an antenna (a ")}<strong>tag</strong>{tr(" sau o cartelă) și un ", " or card) and a ")}<strong>{tr("cititor", "reader")}</strong>{tr(" care trimite unde radio în aer.", " that sends radio waves through the air.")}
             </p>
 
             <p>
-              Gândește-te la RFID ca la un megafon: cititorul strigă <em>"Cine ești?"</em>, iar cartela răspunde <em>"Sunt tag-ul cu numărul 1024!"</em>.
+              {tr("Gândește-te la RFID ca la un megafon: cititorul strigă ", "Think of RFID like a megaphone: the reader calls out ")}<em>{tr('„Cine ești?”', '“Who are you?”')}</em>{tr(", iar cartela răspunde ", ", and the card replies ")}<em>{tr('„Sunt tag-ul cu numărul 1024!”', '“I’m tag number 1024!”')}</em>.
             </p>
 
             <ul className="space-y-2 bg-zinc-50 border border-zinc-200/80 p-4 rounded-2xl text-xs sm:text-sm">
               <li className="flex items-start gap-2">
                 <span className="font-black text-[#a855f7]">•</span>
-                <span><strong>De ce contează practic:</strong> RFID este folosit peste tot unde ai nevoie de acces rapid — cartele de bloc, legitimații de muncă, etichete de antifurt din magazine sau cipuri pentru animale.</span>
+                <span><strong>{tr("De ce contează practic:", "Why it matters:")}</strong> {tr("RFID este folosit peste tot unde ai nevoie de acces rapid — cartele de bloc, legitimații de muncă, etichete de antifurt din magazine sau cipuri pentru animale.", "RFID is used wherever quick identification matters: building fobs, staff badges, retail anti-theft tags, and pet microchips.")}</span>
               </li>
             </ul>
 
@@ -197,7 +199,7 @@ export default function Lesson1Page() {
                 <span>Termen cheie: Tag RFID</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                Un ansamblu format dintr-un microcip și o antenă minusculă. Nu are baterie proprie; se trezește la viață doar când intră în câmpul magnetic creat de cititor.
+                {tr("Un ansamblu format dintr-un microcip și o antenă minusculă. Nu are baterie proprie; se trezește la viață doar când intră în câmpul magnetic creat de cititor.", "A tiny chip and antenna with no battery of its own. It becomes active when it enters the reader’s magnetic field.")}
               </p>
             </div>
           </section>
@@ -206,20 +208,20 @@ export default function Lesson1Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Smartphone className="h-5 w-5 text-[#a855f7]" />
-              <span>2. Ce este NFC? (Șoapta secretă)</span>
+              <span>{tr("2. Ce este NFC? (Șoapta secretă)", "2. What is NFC? (The private whisper)")}</span>
             </h2>
 
             <p>
-              <strong>NFC</strong> (<strong>Near Field Communication</strong>, comunicare în câmp apropiat) este practic un frate mai tânăr și mai deștept al RFID-ului.
+              <strong>NFC</strong> (<strong>Near Field Communication</strong>, {tr("comunicare în câmp apropiat", "near-field communication")}) {tr("este practic un frate mai tânăr și mai deștept al RFID-ului.", "is a newer, more capable branch of RFID.")}
             </p>
 
             <p>
-              Dacă RFID-ul clasic doar își strigă ID-ul în gura mare, NFC-ul este proiectat pentru distanțe foarte mici (sub 4 cm) și poate purta o conversație în ambele sensuri:
+              {tr("Dacă RFID-ul clasic doar își strigă ID-ul în gura mare, NFC-ul este proiectat pentru distanțe foarte mici (sub 4 cm) și poate purta o conversație în ambele sensuri:", "Where basic RFID may simply broadcast an ID, NFC is designed for very short distances (under 4 cm) and supports two-way communication:")}
             </p>
 
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm font-semibold text-zinc-700">
-              <li>Cititorul trimite date, iar tag-ul poate modifica sau procesa informația primită.</li>
-              <li>Două dispozitive (cum ar fi două telefoane) își pot transmite fișiere sau date de acces.</li>
+              <li>{tr("Cititorul trimite date, iar tag-ul poate modifica sau procesa informația primită.", "The reader sends data, and the tag can update or process the information it receives.")}</li>
+              <li>{tr("Două dispozitive (cum ar fi două telefoane) își pot transmite fișiere sau date de acces.", "Two devices, such as phones, can exchange files or access details.")}</li>
             </ul>
 
             {/* CASETA PRACTIC */}
@@ -229,7 +231,7 @@ export default function Lesson1Page() {
                 <span>Practic</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                NFC-ul este motivul pentru care poți plăti cu telefonul prin Google Wallet sau Apple Pay. Pentru că distanța de citire e de câțiva centimetri, nimeni nu îți poate fura banii accidental trecând pe lângă tine pe stradă.
+                {tr("NFC-ul este motivul pentru care poți plăti cu telefonul prin Google Wallet sau Apple Pay. Pentru că distanța de citire e de câțiva centimetri, nimeni nu îți poate fura banii accidental trecând pe lângă tine pe stradă.", "NFC powers phone payments through Google Wallet and Apple Pay. Its short read range helps prevent someone from accidentally reading your card just by walking past you.")}
               </p>
             </div>
           </section>
@@ -238,11 +240,11 @@ export default function Lesson1Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Zap className="h-5 w-5 text-[#a855f7]" />
-              <span>3. Bătălia frecvențelor: 125 kHz vs. 13.56 MHz</span>
+              <span>{tr("3. Bătălia frecvențelor: 125 kHz vs. 13.56 MHz", "3. The frequency split: 125 kHz vs. 13.56 MHz")}</span>
             </h2>
 
             <p>
-              Aici se face diferența care te scapă de bătăi de cap când încerci să copiezi sau să testezi un tag. Toate cartelele funcționează pe o anumită frecvență radio:
+              {tr("Aici se face diferența care te scapă de bătăi de cap când încerci să copiezi sau să testezi un tag. Toate cartelele funcționează pe o anumită frecvență radio:", "This distinction saves a lot of guesswork when identifying or testing a tag. Every card works at a specific radio frequency:")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -253,13 +255,13 @@ export default function Lesson1Page() {
                   <span className="text-xs font-black uppercase text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                     125 kHz (LF)
                   </span>
-                  <span className="text-[10px] font-bold text-zinc-400">Joasă Frecvență</span>
+                  <span className="text-[10px] font-bold text-zinc-400">{tr("Joasă Frecvență", "Low frequency")}</span>
                 </div>
                 <h4 className="text-sm font-black text-zinc-950">Cartele de Interfon Vechi</h4>
                 <ul className="text-xs font-medium space-y-2 text-zinc-600">
-                  <li><strong>Unde o găsești:</strong> Interfoane de bloc (Electra, Poptech), bariere parcare.</li>
-                  <li><strong>Cum funcționează:</strong> Trimite un cod fix numit <strong>UID</strong> (Unique Identifier). Nu are criptare.</li>
-                  <li><strong>Compatibilitate telefon:</strong> <span className="text-red-600 font-bold">ZERO.</span> Telefoanele nu au antene de 125 kHz.</li>
+                  <li><strong>{tr("Unde o găsești:", "Where you’ll find it:")}</strong> {tr("Interfoane de bloc (Electra, Poptech), bariere parcare.", "Apartment entry systems and car-park barriers.")}</li>
+                  <li><strong>{tr("Cum funcționează:", "How it works:")}</strong> {tr("Trimite un cod fix numit ", "It sends a fixed code called ")}<strong>UID</strong> (Unique Identifier). {tr("Nu are criptare.", "It isn’t encrypted.")}</li>
+                  <li><strong>{tr("Compatibilitate telefon:", "Phone compatibility:")}</strong> <span className="text-red-600 font-bold">{tr("ZERO.", "NONE.")}</span> {tr("Telefoanele nu au antene de 125 kHz.", "Phones don’t have 125 kHz antennas.")}</li>
                 </ul>
               </div>
 
@@ -269,13 +271,13 @@ export default function Lesson1Page() {
                   <span className="text-xs font-black uppercase text-[#a855f7] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
                     13.56 MHz (HF)
                   </span>
-                  <span className="text-[10px] font-bold text-zinc-400">Înaltă Frecvență</span>
+                  <span className="text-[10px] font-bold text-zinc-400">{tr("Înaltă Frecvență", "High frequency")}</span>
                 </div>
                 <h4 className="text-sm font-black text-zinc-950">Carduri Bancare & NFC</h4>
                 <ul className="text-xs font-medium space-y-2 text-zinc-600">
-                  <li><strong>Unde o găsești:</strong> Carduri bancare, transport public (STB), birouri (Mifare).</li>
-                  <li><strong>Cum funcționează:</strong> Stochează date structurate, protejate prin chei criptografice.</li>
-                  <li><strong>Compatibilitate telefon:</strong> <span className="text-emerald-600 font-bold">100%.</span> Cipul NFC din smartphone e pe 13.56 MHz.</li>
+                  <li><strong>{tr("Unde o găsești:", "Where you’ll find it:")}</strong> {tr("Carduri bancare, transport public (STB), birouri (Mifare).", "Bank cards, public transport passes, and office badges.")}</li>
+                  <li><strong>{tr("Cum funcționează:", "How it works:")}</strong> {tr("Stochează date structurate, protejate prin chei criptografice.", "It can store structured data protected by cryptographic keys.")}</li>
+                  <li><strong>{tr("Compatibilitate telefon:", "Phone compatibility:")}</strong> <span className="text-emerald-600 font-bold">100%.</span> {tr("Cipul NFC din smartphone e pe 13.56 MHz.", "The NFC chip in a smartphone operates at 13.56 MHz.")}</li>
                 </ul>
               </div>
 
@@ -286,26 +288,26 @@ export default function Lesson1Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Scan className="h-5 w-5 text-[#a855f7]" />
-              <span>4. Cum verifici rapid ce fel de cartelă ai în mână?</span>
+              <span>{tr("4. Cum verifici rapid ce fel de cartelă ai în mână?", "4. How to quickly identify a card")}</span>
             </h2>
 
             <p>
-              Nu ai nevoie de echipamente scumpe ca să afli ce folosește blocul tău. Folosește regula celor doi pași:
+              {tr("Nu ai nevoie de echipamente scumpe ca să afli ce folosește blocul tău. Folosește regula celor doi pași:", "You don’t need expensive equipment to identify your building’s fob. Try these two quick checks:")}
             </p>
 
             <ol className="space-y-3 bg-zinc-900 text-white p-5 rounded-3xl text-xs sm:text-sm font-medium border border-zinc-800">
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-[#a855f7] text-white font-black text-xs shrink-0">01</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Testul cu lanterna (sau lumina puternică):</strong>
-                  <span className="text-zinc-300">Lipește cartela de lanterna telefonului. Dacă vezi o antenă circulară groasă cu puține spire pe margine, e de <strong>125 kHz</strong>. Dacă vezi o cale de cupru subțire dreptunghiulară pe toată marginea cardului, e de <strong>13.56 MHz</strong>.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Testul cu lanterna (sau lumina puternică):", "The flashlight test:")}</strong>
+                  <span className="text-zinc-300">{tr("Lipește cartela de lanterna telefonului. Dacă vezi o antenă circulară groasă cu puține spire pe margine, e de ", "Hold the card up to your phone’s flashlight. A thick circular coil with only a few turns usually indicates ")}<strong>125 kHz</strong>{tr(". Dacă vezi o cale de cupru subțire dreptunghiulară pe toată marginea cardului, e de ", ". A thin rectangular coil running around the card usually indicates ")}<strong>13.56 MHz</strong>.</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-[#a855f7] text-white font-black text-xs shrink-0">02</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Testul NFC cu telefonul:</strong>
-                  <span className="text-zinc-300">Activează NFC-ul pe telefon și lipește cartela de spatele lui. Dacă telefonul piuie sau vibrează, ai o cartelă de <strong>13.56 MHz</strong>. Dacă nu reacționează deloc, ai un tag clasic de <strong>125 kHz</strong>.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Testul NFC cu telefonul:", "The phone NFC test:")}</strong>
+                  <span className="text-zinc-300">{tr("Activează NFC-ul pe telefon și lipește cartela de spatele lui. Dacă telefonul piuie sau vibrează, ai o cartelă de ", "Turn on NFC and tap the card against the back of your phone. If it beeps or vibrates, it’s likely a ")}<strong>13.56 MHz</strong>{tr(". Dacă nu reacționează deloc, ai un tag clasic de ", ". If nothing happens, it may be a low-frequency ")}<strong>125 kHz</strong>.</span>
                 </div>
               </li>
             </ol>
@@ -314,10 +316,10 @@ export default function Lesson1Page() {
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <span>Atenție / Legal</span>
+                <span>{tr("Atenție / Legal", "Legal notice")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold text-amber-900/90">
-                Testarea propriilor cartele de acces sau înțelegerea semnalelor radio din locuința ta este perfect legală. Totuși, încercarea de a intercepta, clona sau folosi datele de acces ale altor persoane fără acord explicit constituie acces neautorizat la un sistem informatic (Art. 360 Cod Penal).
+                {tr("Testarea propriilor cartele de acces sau înțelegerea semnalelor radio din locuința ta este perfect legală. Totuși, încercarea de a intercepta, clona sau folosi datele de acces ale altor persoane fără acord explicit constituie acces neautorizat la un sistem informatic (Art. 360 Cod Penal).", "Testing your own access cards and learning about radio signals in your home is lawful. Intercepting, cloning, or using someone else’s access data without permission may constitute unauthorized access under Romanian law (Criminal Code, Article 360).")}
               </p>
             </div>
           </section>
@@ -326,25 +328,25 @@ export default function Lesson1Page() {
           <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
             <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-[#a855f7]" />
-              <span>Recapitulare rapidă (Ce ai reținut):</span>
+              <span>{tr("Recapitulare rapidă (Ce ai reținut):", "Quick recap: what you’ve learned")}</span>
             </h3>
 
             <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
               <li className="flex items-start gap-2">
                 <span className="text-[#a855f7] font-black">•</span>
-                <span><strong>RFID</strong> este tehnologia generală de identificare prin undă radio, iar <strong>NFC</strong> este o ramură specializată de 13.56 MHz pentru distanțe scurte.</span>
+                <span><strong>RFID</strong> {tr("este tehnologia generală de identificare prin undă radio, iar ", "is the broader radio identification technology, while ")}<strong>NFC</strong> {tr("este o ramură specializată de 13.56 MHz pentru distanțe scurte.", "is a short-range branch that uses 13.56 MHz.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[#a855f7] font-black">•</span>
-                <span><strong>125 kHz (LF)</strong> = Cartele simple de interfon, necriptate, imposibil de citit direct cu telefonul.</span>
+                <span><strong>125 kHz (LF)</strong> = {tr("Cartele simple de interfon, necriptate, imposibil de citit direct cu telefonul.", "Basic, unencrypted building fobs that a phone cannot read directly.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[#a855f7] font-black">•</span>
-                <span><strong>13.56 MHz (HF)</strong> = Cartele moderne și carduri bancare, securizate/criptate, compatibile direct cu smartphone-ul.</span>
+                <span><strong>13.56 MHz (HF)</strong> = {tr("Cartele moderne și carduri bancare, securizate/criptate, compatibile direct cu smartphone-ul.", "Modern access cards and bank cards, often secured with encryption and readable by compatible phones.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[#a855f7] font-black">•</span>
-                <span>Dacă telefonul tău nu reacționează când atingi o cartelă, înseamnă că aceasta folosește frecvența joasă (125 kHz).</span>
+                <span>{tr("Dacă telefonul tău nu reacționează când atingi o cartelă, înseamnă că aceasta folosește frecvența joasă (125 kHz).", "If your phone doesn’t react when you tap a card, it may use low frequency (125 kHz).")}</span>
               </li>
             </ul>
           </div>
@@ -357,14 +359,14 @@ export default function Lesson1Page() {
             href="/rfid"
             className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors order-2 sm:order-1"
           >
-            ← Înapoi la lista de lecții
+            {tr("← Înapoi la lista de lecții", "← Back to the lesson list")}
           </Link>
 
           <Link
             href="/rfid/cum-functioneaza-tagurile"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
           >
-            <span>Treci la Lecția 02: Cum funcționează o cartelă fără baterie?</span>
+            <span>{tr("Treci la Lecția 02: Cum funcționează o cartelă fără baterie?", "Go to lesson 02: How does a battery-free card work?")}</span>
             <ChevronRight size={16} className="text-[#a855f7]" />
           </Link>
         </div>

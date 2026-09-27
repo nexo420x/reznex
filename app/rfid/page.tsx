@@ -6,7 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -269,10 +269,23 @@ export const RFID_LESSONS_DATA: RfidLesson[] = [
 
 export default function RfidLearnPage() {
   const t = useTranslations();
+  const { locale } = useLocale(); const en = locale === "en";
+  const lessonEnglish: Record<string, { title: string; categoryLabel: string; analogy: string; unlockedSkill: string; difficulty: string }> = {
+    "introducere-rfid-nfc": { title: "RFID vs. NFC: what’s the difference?", categoryLabel: "Radio fundamentals", analogy: "RFID is like a loudspeaker broadcasting a code; NFC is a quiet whisper that works only at close range.", unlockedSkill: "Understand 125 kHz vs. 13.56 MHz, and why an access fob works differently from a bank card.", difficulty: "Beginner" },
+    "cum-functioneaza-tagurile": { title: "How does a battery-free card work?", categoryLabel: "Radio fundamentals", analogy: "A card is a passive micro-system powered by magnetic induction: the reader sends it energy through the air.", unlockedSkill: "Learn about the antenna, chip, and how load modulation carries data.", difficulty: "Beginner" },
+    "clonare-interfon-125khz": { title: "How 125 kHz access fobs can be copied", categoryLabel: "Cloning & attacks", analogy: "Like a key made of modelling clay: an EM4100 chip broadcasts its unencrypted ID to anyone listening.", unlockedSkill: "Learn how portable readers and T5577 tags work, and why 125 kHz systems offer little security.", difficulty: "Intermediate" },
+    "mifare-classic-vulnerabilitati": { title: "MIFARE Classic and the Nested/DarkSide attacks", categoryLabel: "Cloning & attacks", analogy: "A safe with an old combination lock whose code can be guessed by listening to its mechanism.", unlockedSkill: "See how weaknesses in the RNG and authentication can expose Crypto1 keys.", difficulty: "Advanced" },
+    "flipper-zero-rfid": { title: "Flipper Zero and portable RFID hardware", categoryLabel: "Cloning & attacks", analogy: "A digital Swiss Army knife that can read, emulate, and write low- and high-frequency signals.", unlockedSkill: "Understand RFID/NFC emulation, saving data dumps, and capturing signals in real time.", difficulty: "Intermediate" },
+    "nfc-plati-telefon": { title: "NFC security in phone payments", categoryLabel: "NFC protocol", analogy: "Google Pay and Apple Pay use a one-time token instead of sharing your actual card number at every tap.", unlockedSkill: "Learn about tokenization and the Secure Element, and why a passer-by can’t simply steal your money.", difficulty: "Beginner" },
+    "relay-attack-automotive": { title: "Relay attacks on keyless cars", categoryLabel: "Practical protection", analogy: "Two attackers use radio relays to extend the signal from your key inside the house to the car outside.", unlockedSkill: "Understand relay attacks and why a Faraday pouch can help protect your key.", difficulty: "Intermediate" },
+    "desfire-ultralight-securitate": { title: "MIFARE DESFire: modern card security", categoryLabel: "Practical protection", analogy: "A card with a full microprocessor and AES-128 encryption—far harder to duplicate than a basic tag.", unlockedSkill: "Compare unencrypted low-cost chips with cards using bank-grade hardware encryption.", difficulty: "Advanced" },
+    "ghid-protectie-rfid": { title: "Protect your cards and access credentials", categoryLabel: "Practical protection", analogy: "Protecting a set of keys means blocking unauthorized reads and replacing weak credentials with secure ones.", unlockedSkill: "Explore five practical ways to reduce RFID skimming risk and improve access security.", difficulty: "Beginner" },
+  };
+  const localizedLessons = RFID_LESSONS_DATA.map(lesson => en ? { ...lesson, ...lessonEnglish[lesson.slug] } : lesson);
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredLessons = RFID_LESSONS_DATA.filter((lesson) => {
+  const filteredLessons = localizedLessons.filter((lesson) => {
     const matchesTab = activeTab === "all" || lesson.category === activeTab;
     const matchesSearch =
       lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -362,16 +375,16 @@ export default function RfidLearnPage() {
                 <span>{t("rfid.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                Toate informațiile, uneltele hardware (Proxmark, Flipper Zero, T5577) și procedurile RFID/NFC prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional, de cercetare și audit defensiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru clonarea neautorizată sau accesul nepermis în clădiri și sisteme. Duplicarea cartelelor terților fără acord scris constituie infracțiune.
+                {en ? <>All information, hardware tools (Proxmark, Flipper Zero, T5577), and RFID/NFC procedures on <strong>Reznex</strong> are for <strong>education, research, and defensive auditing only</strong>. Reznex does not encourage or support unauthorized cloning or access to buildings and systems. Copying someone else’s access card without written permission may be a crime.</> : <>Toate informațiile, uneltele hardware (Proxmark, Flipper Zero, T5577) și procedurile RFID/NFC prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional, de cercetare și audit defensiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru clonarea neautorizată sau accesul nepermis în clădiri și sisteme. Duplicarea cartelelor terților fără acord scris constituie infracțiune.</>}
               </p>
               <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
-                <span>Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu </span>
+                <span>{en ? "By accessing and reading these materials, you confirm that you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}</span>
                 <Link 
                   href="/terms" 
                   className="underline font-black text-amber-950 hover:text-black transition-colors"
                 >
-                  Termenii și Condițiile Reznex
+                  {en ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
                 </Link>.
               </p>
             </div>
@@ -447,7 +460,7 @@ export default function RfidLearnPage() {
                   <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
                     <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#a855f7] tracking-wider">
                       <Unlock className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>Ce înveți din asta:</span>
+                      <span>{en ? "What you’ll learn:" : "Ce înveți din asta:"}</span>
                     </div>
                     
                     <p className="text-xs font-semibold text-zinc-300 leading-relaxed">
@@ -460,11 +473,11 @@ export default function RfidLearnPage() {
                 {/* FOOTER CARTONAȘ */}
                 <div className="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-between">
                   <span className="text-[10px] font-bold text-zinc-500">
-                    Nivel: <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
+                    {en ? "Level:" : "Nivel:"} <strong className="text-zinc-900 font-extrabold">{en ? lessonEnglish[lesson.slug]?.difficulty : lesson.difficulty}</strong>
                   </span>
 
                   <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                    <span>Citește Lecția</span>
+                    <span>{en ? "Read lesson" : "Citește Lecția"}</span>
                     <ChevronRight className="h-4 w-4" />
                   </div>
                 </div>
@@ -477,7 +490,7 @@ export default function RfidLearnPage() {
         {/* FEEDBACK NICIUN REZULTAT */}
         {filteredLessons.length === 0 && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">Nu am găsit nicio lecție conform căutării.</p>
+            <p className="text-sm font-bold text-zinc-500">{en ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
             <button
               onClick={() => {
                 setActiveTab("all");
@@ -485,7 +498,7 @@ export default function RfidLearnPage() {
               }}
               className="text-xs font-black text-zinc-950 underline cursor-pointer"
             >
-              Resetează filtrele
+              {en ? "Reset filters" : "Resetează filtrele"}
             </button>
           </div>
         )}
@@ -497,39 +510,39 @@ export default function RfidLearnPage() {
               <div className="p-2.5 rounded-xl bg-[#a855f7] text-white">
                 <Scale className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-black tracking-tight">Cadrul Legal privind Controlul Accesului și NFC în România</h3>
+              <h3 className="text-lg font-black tracking-tight">{en ? "Romanian law on access control and NFC" : "Cadrul Legal privind Controlul Accesului și NFC în România"}</h3>
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Utilizarea dispozitivelor de emulare RFID/NFC sau clonarea neautorizată a cheilor electronice atrage răspunderea penală conform <strong>Codului Penal Român</strong> și legislației conexe privind proprietatea și securitatea informatică:
+              {en ? <>Using RFID/NFC emulation devices or unlawfully copying electronic keys may lead to criminal liability under the <strong>Romanian Criminal Code</strong> and related property and cybercrime laws:</> : <>Utilizarea dispozitivelor de emulare RFID/NFC sau clonarea neautorizată a cheilor electronice atrage răspunderea penală conform <strong>Codului Penal Român</strong> și legislației conexe privind proprietatea și securitatea informatică:</>}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">Art. 360 Cod Penal – Accesul ilegal la un sistem</span>
-                <p className="text-zinc-400">Pătrunderea într-un spațiu securizat sau sistem de control acces prin facilitarea de date RFID duplicate fără drept.</p>
+                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 360 – Unlawful access to a system" : "Art. 360 Cod Penal – Accesul ilegal la un sistem"}</span>
+                <p className="text-zinc-400">{en ? "Entering a secured area or access-control system using duplicated RFID data without authorization." : "Pătrunderea într-un spațiu securizat sau sistem de control acces prin facilitarea de date RFID duplicate fără drept."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">Art. 238 Cod Penal – Violarea sediului / spațiului privat</span>
-                <p className="text-zinc-400">Pătrunderea neautorizată în spații private sau administrative prin fraudarea sistemelor de bariere ori interfoane.</p>
+                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 238 – Trespass" : "Art. 238 Cod Penal – Violarea sediului / spațiului privat"}</span>
+                <p className="text-zinc-400">{en ? "Unauthorized entry into private or administrative premises by bypassing barriers or intercom systems." : "Pătrunderea neautorizată în spații private sau administrative prin fraudarea sistemelor de bariere ori interfoane."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">Art. 249 Cod Penal – Frauda informatică</span>
-                <p className="text-zinc-400">Alterarea sau utilizarea neautorizată a datelor de identificare (NFC/RFID) pentru obținerea de beneficii materiale.</p>
+                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 249 – Computer fraud" : "Art. 249 Cod Penal – Frauda informatică"}</span>
+                <p className="text-zinc-400">{en ? "Altering or using NFC/RFID identification data without authorization to obtain financial gain." : "Alterarea sau utilizarea neautorizată a datelor de identificare (NFC/RFID) pentru obținerea de beneficii materiale."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">Art. 365 Cod Penal – Operațiuni cu dispozitive ilegale</span>
-                <p className="text-zinc-400">Producerea, importul sau deținerea de echipamente create special pentru falsificarea sau clonarea mijloacelor de acces.</p>
+                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 365 – Illegal devices" : "Art. 365 Cod Penal – Operațiuni cu dispozitive ilegale"}</span>
+                <p className="text-zinc-400">{en ? "Making, importing, or possessing equipment designed specifically to forge or copy access credentials." : "Producerea, importul sau deținerea de echipamente create special pentru falsificarea sau clonarea mijloacelor de acces."}</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
-              <span>Reznex promovează exclusiv auditul defensiv și securitatea hardware. Prin accesarea platformei, accepți integral</span>
+              <span>{en ? "Reznex supports defensive auditing and hardware security only. By using the platform, you agree to the full" : "Reznex promovează exclusiv auditul defensiv și securitatea hardware. Prin accesarea platformei, accepți integral"}</span>
               <Link href="/terms" className="text-[#a855f7] hover:underline font-bold inline-flex items-center gap-1">
-                Termenii și Condițiile Reznex <ChevronRight size={12} />
+                {en ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"} <ChevronRight size={12} />
               </Link>
             </div>
           </div>

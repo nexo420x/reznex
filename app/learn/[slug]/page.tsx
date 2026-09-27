@@ -3,6 +3,7 @@
 import { use } from 'react';
 import { notFound } from 'next/navigation';
 import Navbar from '@/src/components/Navbar';
+import { useLocale } from '@/context/LocaleContext';
 import DiodaPage from './lectii/Dioda';
 import TranzistorPage from './lectii/Tranzistor';
 import RezistorPage from './lectii/Rezistor';
@@ -37,6 +38,7 @@ interface PageProps {
 }
 
 export default function LessonRouter({ params }: PageProps) {
+  const { locale } = useLocale();
   // Despachetăm Promise-ul asincron conform cerințelor Next.js 15+
   const resolvedParams = use(params);
   const slug = resolvedParams.slug;
@@ -47,7 +49,7 @@ export default function LessonRouter({ params }: PageProps) {
   if (!ActiveLessonComponent) notFound();
 
   return (
-    <div style={{ backgroundColor: '#ffffff', minHeight: '100vh', color: '#1f2937', display: 'flex', flexDirection: 'column' }}>
+    <div lang={locale} style={{ backgroundColor: '#ffffff', minHeight: '100vh', color: '#1f2937', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
       <ActiveLessonComponent />
     </div>

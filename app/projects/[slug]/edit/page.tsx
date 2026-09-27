@@ -7,6 +7,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import {
   ArrowLeft,
   ImagePlus,
@@ -102,6 +103,8 @@ export default function EditProjectPage() {
   const params = useParams();
   const slug = params?.slug as string;
   const router = useRouter();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
 
   const { user, loading: authLoading } = useAuth() as any;
 
@@ -647,7 +650,7 @@ export default function EditProjectPage() {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 animate-pulse">
           <div className="h-8 w-1/3 rounded-lg bg-zinc-200 mb-6" />
           <div className="h-64 w-full rounded-2xl sm:rounded-3xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-400 text-sm font-medium shadow-xs">
-            Se încarcă detaliile proiectului...
+            {tr("Se încarcă detaliile proiectului...", "Loading project details…")}
           </div>
         </div>
       </div>
@@ -667,7 +670,7 @@ export default function EditProjectPage() {
             className="group mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-600 shadow-xs transition-all hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Înapoi la proiect
+            {tr("Înapoi la proiect", "Back to project")}
           </Link>
 
           {errors.submit && (
@@ -687,11 +690,10 @@ export default function EditProjectPage() {
               </div>
               <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-black text-zinc-950">
                 <Pencil className="h-5 w-5 text-zinc-400 shrink-0" />
-                <span className="truncate">Modifică &quot;{title || "proiectul"}&quot;</span>
+                <span className="truncate">{tr("Modifică", "Edit")} &quot;{title || tr("proiectul", "project")}&quot;</span>
               </h2>
               <p className="mt-2 text-xs sm:text-sm font-medium text-zinc-500">
-                Câmpurile marcate cu <span className="text-red-500">*</span> sunt obligatorii. Restul sunt
-                opționale.
+                {tr("Câmpurile marcate cu", "Fields marked with")} <span className="text-red-500">*</span> {tr("sunt obligatorii. Restul sunt opționale.", "are required. All other fields are optional.")}
               </p>
             </div>
 
@@ -699,11 +701,10 @@ export default function EditProjectPage() {
               {/* Imagini proiect */}
               <div>
                 <FieldLabel required icon={ImagePlus}>
-                  Imagini Proiect
+                  {tr("Imagini Proiect", "Project images")}
                 </FieldLabel>
                 <p className="mb-2.5 text-xs font-medium text-zinc-500">
-                  Prima imagine rămâne cea principală. Poți adăuga fotografii noi sau le poți elimina pe
-                  cele curente.
+                  {tr("Prima imagine rămâne cea principală. Poți adăuga fotografii noi sau le poți elimina pe cele curente.", "The first image remains the cover. Add new photos or remove existing ones.")}
                 </p>
 
                 <div
@@ -730,7 +731,7 @@ export default function EditProjectPage() {
                     <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700" />
                   </div>
                   <p className="mt-2.5 text-xs font-bold text-zinc-900">
-                    Trage imagini noi aici sau apasă pentru selecție
+                    {tr("Trage imagini noi aici sau apasă pentru selecție", "Drop new images here or click to browse")}
                   </p>
                   <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">
                     PNG, JPG, WEBP (Max. {MAX_IMAGE_SIZE_MB}MB per imagine)
@@ -758,7 +759,7 @@ export default function EditProjectPage() {
                         <img src={img.url} alt="Proiect" className="h-full w-full object-cover" />
                         {i === 0 && (
                           <span className="absolute left-1.5 top-1.5 rounded-full bg-zinc-950 px-2 py-0.5 text-[8px] font-black text-white">
-                            Copertă
+                            {tr("Copertă", "Cover")}
                           </span>
                         )}
                         <button
@@ -781,7 +782,7 @@ export default function EditProjectPage() {
               <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
                 <div>
                   <FieldLabel required htmlFor="project-title">
-                    Titlu Proiect
+                    {tr("Titlu Proiect", "Project title")}
                   </FieldLabel>
                   <input
                     id="project-title"
@@ -791,7 +792,7 @@ export default function EditProjectPage() {
                       setTitle(e.target.value);
                       if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: undefined }));
                     }}
-                    placeholder="ex: Stație Meteo ESP32"
+                    placeholder={tr("ex: Stație Meteo ESP32", "e.g. ESP32 weather station")}
                     className={`w-full rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
                       errors.title ? "border-red-300" : "border-zinc-200"
                     }`}
@@ -801,7 +802,7 @@ export default function EditProjectPage() {
 
                 <div>
                   <FieldLabel required htmlFor="project-description">
-                    Descriere Scurtă
+                    {tr("Descriere Scurtă", "Short description")}
                   </FieldLabel>
                   <textarea
                     id="project-description"
@@ -813,7 +814,7 @@ export default function EditProjectPage() {
                         setErrors((prev) => ({ ...prev, description: undefined }));
                     }}
                     rows={2}
-                    placeholder="Scurtă prezentare a funcționalităților..."
+                    placeholder={tr("Scurtă prezentare a funcționalităților...", "Briefly describe what your project does…")}
                     className={`w-full resize-none rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
                       errors.description ? "border-red-300" : "border-zinc-200"
                     }`}
@@ -880,9 +881,9 @@ export default function EditProjectPage() {
 
               {/* Schemă Electronică */}
               <div>
-                <FieldLabel icon={CircuitBoard}>Schemă Electronică / Diagramă</FieldLabel>
+                <FieldLabel icon={CircuitBoard}>{tr("Schemă Electronică / Diagramă", "Circuit schematic / diagram")}</FieldLabel>
                 <p className="mb-2.5 text-xs font-medium text-zinc-500">
-                  Uploadează schema de conexiuni electronice (Fritzing, KiCAD snapshot etc.).
+                  {tr("Uploadează schema de conexiuni electronice (Fritzing, KiCad screenshot etc.).", "Upload your circuit schematic (for example, a Fritzing diagram or KiCad screenshot).")}
                 </p>
 
                 <div className="flex flex-col gap-3">
@@ -893,7 +894,7 @@ export default function EditProjectPage() {
                       className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-100 transition"
                     >
                       <ImagePlus className="h-4 w-4 text-zinc-500" />
-                      Alege Schemă
+                      {tr("Alege Schemă", "Choose schematic")}
                     </button>
                     <input
                       ref={diagramInputRef}
@@ -908,7 +909,7 @@ export default function EditProjectPage() {
                         onClick={removeDiagram}
                         className="text-xs font-bold text-red-600 hover:text-red-500 transition"
                       >
-                        Elimină schema
+                        {tr("Elimină schema", "Remove schematic")}
                       </button>
                     )}
                   </div>
@@ -926,14 +927,14 @@ export default function EditProjectPage() {
 
               {/* Tabel Specificații */}
               <div>
-                <FieldLabel icon={Table}>Tabel Specificații Pini / Date Tehnice</FieldLabel>
+                <FieldLabel icon={Table}>{tr("Tabel Specificații Pini / Date Tehnice", "Pinout / technical specifications table")}</FieldLabel>
 
                 <div className="flex flex-col sm:flex-row gap-2 mb-3 max-w-md">
                   <input
                     type="text"
                     value={newColName}
                     onChange={(e) => setNewColName(e.target.value)}
-                    placeholder="Nume coloană nouă (ex: Pin)"
+                    placeholder={tr("Nume coloană nouă (ex: Pin)", "New column name (e.g. Pin)")}
                     className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                   />
                   <button
@@ -941,7 +942,7 @@ export default function EditProjectPage() {
                     onClick={addColumn}
                     className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-bold text-white shrink-0 hover:bg-zinc-800 transition"
                   >
-                    + Coloană
+                    + {tr("Coloană", "column")}
                   </button>
                 </div>
 
@@ -975,7 +976,7 @@ export default function EditProjectPage() {
                                 type="text"
                                 value={row[col] || ""}
                                 onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
-                                placeholder="Adaugă valoare..."
+                                placeholder={tr("Adaugă valoare...", "Enter a value…")}
                                 className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none"
                               />
                             </td>
@@ -999,15 +1000,15 @@ export default function EditProjectPage() {
                   onClick={addRow}
                   className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline"
                 >
-                  + Adaugă rând
+                  + {tr("Adaugă rând", "Add row")}
                 </button>
               </div>
 
               {/* Atașamente */}
               <div>
-                <FieldLabel icon={Paperclip}>Atașamente cod complet / Arhivă proiect</FieldLabel>
+                <FieldLabel icon={Paperclip}>{tr("Atașamente cod complet / Arhivă proiect", "Source files / project archive")}</FieldLabel>
                 <p className="mb-2.5 text-xs font-medium text-zinc-500">
-                  Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max. {MAX_FILE_SIZE_MB}MB).
+                  {tr("Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max.", "Upload Gerber files, firmware binaries, zipped source code, or 3D designs (max.")} {MAX_FILE_SIZE_MB}MB).
                 </p>
 
                 <div className="flex flex-col items-start gap-2">
@@ -1017,7 +1018,7 @@ export default function EditProjectPage() {
                     className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-50 shadow-xs"
                   >
                     <FileCode className="h-4 w-4 text-zinc-500" />
-                    Atașează fișiere
+                    {tr("Atașează fișiere", "Attach files")}
                   </button>
                   <input
                     ref={attachmentInputRef}
@@ -1058,13 +1059,13 @@ export default function EditProjectPage() {
 
               <div className="h-px bg-zinc-100" />
               <p className="text-xs font-black uppercase tracking-wide text-zinc-400">
-                Componente &amp; Tehnologii
+                {tr("Componente & Tehnologii", "Components & technologies")}
               </p>
 
               {/* Componente Hardware & Ustensile */}
               <div className="grid grid-cols-1 gap-6 sm:gap-8 sm:grid-cols-2">
                 <div>
-                  <FieldLabel icon={Cpu}>Componente Hardware</FieldLabel>
+                  <FieldLabel icon={Cpu}>{tr("Componente Hardware", "Hardware components")}</FieldLabel>
                   <ChipListInput
                     values={electronicComponents}
                     onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
@@ -1074,7 +1075,7 @@ export default function EditProjectPage() {
                 </div>
 
                 <div>
-                  <FieldLabel icon={Wrench}>Ustensile / Materiale</FieldLabel>
+                  <FieldLabel icon={Wrench}>{tr("Ustensile / Materiale", "Tools / materials")}</FieldLabel>
                   <ChipListInput
                     values={materials}
                     onAdd={(v) => setMaterials((prev) => [...prev, v])}
@@ -1087,7 +1088,7 @@ export default function EditProjectPage() {
               {/* Unelte / Limbaje / Biblioteci */}
               <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3">
                 <div>
-                  <FieldLabel icon={Wrench}>Unelte Necesare</FieldLabel>
+                  <FieldLabel icon={Wrench}>{tr("Unelte Necesare", "Tools required")}</FieldLabel>
                   <ChipListInput
                     values={tools}
                     onAdd={(v) => setTools((prev) => [...prev, v])}
@@ -1097,7 +1098,7 @@ export default function EditProjectPage() {
                 </div>
 
                 <div>
-                  <FieldLabel icon={Languages}>Limbaje de Programare</FieldLabel>
+                  <FieldLabel icon={Languages}>{tr("Limbaje de Programare", "Programming languages")}</FieldLabel>
                   <ChipListInput
                     values={languages}
                     onAdd={(v) => setLanguages((prev) => [...prev, v])}
@@ -1107,7 +1108,7 @@ export default function EditProjectPage() {
                 </div>
 
                 <div>
-                  <FieldLabel icon={Library}>Biblioteci &amp; SDK-uri</FieldLabel>
+                  <FieldLabel icon={Library}>{tr("Biblioteci & SDK-uri", "Libraries & SDKs")}</FieldLabel>
                   <ChipListInput
                     values={libraries}
                     onAdd={(v) => setLibraries((prev) => [...prev, v])}
@@ -1119,11 +1120,9 @@ export default function EditProjectPage() {
 
               {/* Componente cu link de achiziție + preț */}
               <div>
-                <FieldLabel icon={ShoppingCart}>Unde pot fi cumpărate componentele</FieldLabel>
+                <FieldLabel icon={ShoppingCart}>{tr("Unde pot fi cumpărate componentele", "Where to buy components")}</FieldLabel>
                 <p className="mb-2.5 text-xs font-medium text-zinc-500">
-                  Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine
-                  (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea
-                  da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.
+                  {tr("Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.", "List the components you used and add a link where people can buy each one (a shop, AliExpress, and so on). You can also include an approximate price. Visitors can follow each link to the seller.")}
                 </p>
                 <ComponentLinksInput
                   values={componentLinks}
@@ -1140,12 +1139,12 @@ export default function EditProjectPage() {
               {/* Timp & Linkuri */}
               <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
                 <div>
-                  <FieldLabel icon={Clock}>Timp estimat de execuție</FieldLabel>
+                  <FieldLabel icon={Clock}>{tr("Timp estimat de execuție", "Estimated build time")}</FieldLabel>
                   <input
                     type="text"
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
-                    placeholder="ex: 2 ore, un weekend"
+                    placeholder={tr("ex: 2 ore, un weekend", "e.g. 2 hours, a weekend")}
                     className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                   />
                 </div>
@@ -1171,14 +1170,14 @@ export default function EditProjectPage() {
                       type="url"
                       value={linkWebsite}
                       onChange={(e) => setLinkWebsite(e.target.value)}
-                      placeholder="Website Proiect (opțional)"
+                      placeholder={tr("Website Proiect (opțional)", "Project website (optional)")}
                       className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                     />
                     <input
                       type="url"
                       value={linkDocs}
                       onChange={(e) => setLinkDocs(e.target.value)}
-                      placeholder="Documentație (opțional)"
+                      placeholder={tr("Documentație (opțional)", "Documentation (optional)")}
                       className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
                     />
                   </div>
@@ -1188,7 +1187,7 @@ export default function EditProjectPage() {
               {/* Cod sursă */}
               <div>
                 <FieldLabel icon={Code2} htmlFor="project-code">
-                  Cod Sursă (Opțional)
+                  {tr("Cod Sursă (Opțional)", "Source code (optional)")}
                 </FieldLabel>
                 <textarea
                   id="project-code"
@@ -1211,21 +1210,21 @@ export default function EditProjectPage() {
               {success && !errors.submit && (
                 <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600">
                   <Check className="h-4 w-4" />
-                  Modificările au fost salvate cu succes!
+                  {tr("Modificările au fost salvate cu succes!", "Your changes have been saved.")}
                 </span>
               )}
               <Link
                 href={`/projects/${slug}`}
                 className="w-full text-center rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-black text-zinc-700 hover:bg-zinc-50 transition sm:w-auto"
               >
-                Anulează
+                {tr("Anulează", "Cancel")}
               </Link>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="w-full rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-6 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13] disabled:opacity-60 sm:w-auto"
               >
-                {isSubmitting ? "Se salvează..." : "Salvează Modificările"}
+                {isSubmitting ? tr("Se salvează...", "Saving…") : tr("Salvează Modificările", "Save changes")}
               </button>
             </div>
           </form>
@@ -1238,10 +1237,9 @@ export default function EditProjectPage() {
                   <AlertTriangle className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-rose-900">Zonă de pericol</h3>
+                  <h3 className="text-sm sm:text-base font-black text-rose-900">{tr("Zonă de pericol", "Danger zone")}</h3>
                   <p className="mt-1 text-xs sm:text-sm font-medium text-rose-600">
-                    Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale
-                    vor fi eliminate definitiv.
+                    {tr("Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale vor fi eliminate definitiv.", "Deleting this project permanently removes it, including all attached files, source code, and images.")}
                   </p>
                 </div>
               </div>
@@ -1252,7 +1250,7 @@ export default function EditProjectPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50 shrink-0"
               >
                 <Trash2 className="h-4 w-4" />
-                {isDeleting ? "Se șterge..." : "Șterge definitiv proiectul"}
+                {isDeleting ? tr("Se șterge...", "Deleting…") : tr("Șterge definitiv proiectul", "Delete project permanently")}
               </button>
             </div>
           </div>
@@ -1277,6 +1275,7 @@ function ChipListInput({
   onRemove: (index: number) => void;
   placeholder: string;
 }) {
+  const { locale } = useLocale();
   const [input, setInput] = useState("");
 
   function submit() {
@@ -1307,7 +1306,7 @@ function ChipListInput({
           onClick={submit}
           className="shrink-0 rounded-xl sm:rounded-2xl bg-zinc-950 px-3.5 text-xs font-black text-white hover:bg-zinc-800 transition"
         >
-          Adaugă
+          {locale === "en" ? "Add" : "Adaugă"}
         </button>
       </div>
 
@@ -1347,6 +1346,8 @@ function ComponentLinksInput({
   onAdd: (item: Omit<ComponentLink, "id">) => void;
   onRemove: (id: string) => void;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
@@ -1357,11 +1358,11 @@ function ComponentLinksInput({
     const trimmedUrl = url.trim();
 
     if (!trimmedName) {
-      setError("Numele componentei este obligatoriu.");
+      setError(tr("Numele componentei este obligatoriu.", "Enter a component name."));
       return;
     }
     if (!trimmedUrl) {
-      setError("Link-ul de achiziție este obligatoriu.");
+      setError(tr("Link-ul de achiziție este obligatoriu.", "Enter a purchase link."));
       return;
     }
 
@@ -1369,7 +1370,7 @@ function ComponentLinksInput({
       const parsed = new URL(trimmedUrl);
       if (!parsed.protocol.startsWith("http")) throw new Error();
     } catch {
-      setError("Link-ul nu este valid (ex: https://magazin.ro/produs).");
+      setError(tr("Link-ul nu este valid (ex: https://magazin.ro/produs).", "This link is invalid (e.g. https://shop.com/product)."));
       return;
     }
 
@@ -1387,21 +1388,21 @@ function ComponentLinksInput({
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Nume componentă (ex: ESP32 DevKit V1)"
+          placeholder={tr("Nume componentă (ex: ESP32 DevKit V1)", "Component name (e.g. ESP32 DevKit V1)")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <input
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Link de unde poate fi cumpărată"
+          placeholder={tr("Link de unde poate fi cumpărată", "Purchase link")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <input
           type="text"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="Preț (opțional)"
+          placeholder={tr("Preț (opțional)", "Price (optional)")}
           className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
         <button
@@ -1409,7 +1410,7 @@ function ComponentLinksInput({
           onClick={submit}
           className="shrink-0 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-black text-white hover:bg-zinc-800 transition"
         >
-          Adaugă
+          {tr("Adaugă", "Add")}
         </button>
       </div>
 
@@ -1458,6 +1459,7 @@ function FieldLabel({
   icon?: React.ComponentType<{ className?: string }>;
   htmlFor?: string;
 }) {
+  const { locale } = useLocale();
   return (
     <label
       htmlFor={htmlFor}
@@ -1466,7 +1468,7 @@ function FieldLabel({
       {Icon && <Icon className="h-3.5 w-3.5 text-zinc-500 shrink-0" />}
       <span>{children}</span>
       {required && <span className="text-red-500">*</span>}
-      {!required && <span className="ml-1 text-[10px] font-bold text-zinc-400">(opțional)</span>}
+      {!required && <span className="ml-1 text-[10px] font-bold text-zinc-400">({locale === "en" ? "optional" : "opțional"})</span>}
     </label>
   );
 }

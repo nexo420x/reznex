@@ -16,7 +16,7 @@ async function handleRequest(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = appPathname
     const redirectResponse = NextResponse.redirect(redirectUrl)
-    redirectResponse.cookies.set('NEXT_LOCALE', 'ro', {
+    redirectResponse.cookies.set('NEXT_LOCALE', locale, {
       maxAge: 31536000,
       path: '/',
       sameSite: 'lax',

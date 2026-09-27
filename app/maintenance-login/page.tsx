@@ -5,8 +5,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, ArrowRight, AlertCircle, Loader2, KeyRound, Wrench } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 
 export default function MaintenanceLoginPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,11 +34,10 @@ export default function MaintenanceLoginPage() {
         router.push("/");
         router.refresh();
       } else {
-        const data = await res.json();
-        setError(data.error || "Cheie de acces incorectă.");
+        setError(tr("Cheie de acces incorectă.", "That access key is incorrect."));
       }
     } catch (err) {
-      setError("A apărut o eroare la verificare.");
+      setError(tr("A apărut o eroare la verificare.", "We couldn’t verify the access key. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -70,7 +72,7 @@ export default function MaintenanceLoginPage() {
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-zinc-400 backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-          Mentenanță În Curs
+          {tr("Mentenanță În Curs", "Maintenance in progress")}
         </div>
       </header>
 
@@ -96,10 +98,10 @@ export default function MaintenanceLoginPage() {
             className="space-y-3"
           >
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              Reznex este în mentenanță
+              {tr("Reznex este în mentenanță", "Reznex is under maintenance")}
             </h1>
             <p className="text-xs sm:text-sm font-semibold text-zinc-400 max-w-sm mx-auto leading-relaxed">
-              Efectuăm optimizări și actualizări de sistem. Platforma va fi disponibilă din nou în cel mai scurt timp.
+              {tr("Efectuăm optimizări și actualizări de sistem. Platforma va fi disponibilă din nou în cel mai scurt timp.", "We’re making improvements and updating our systems. Reznex will be back as soon as possible.")}
             </p>
           </motion.div>
 
@@ -117,7 +119,7 @@ export default function MaintenanceLoginPage() {
                 className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-[#c8f044] transition-colors duration-200 cursor-pointer group"
               >
                 <KeyRound className="h-3.5 w-3.5 group-hover:rotate-45 transition-transform duration-300" />
-                <span>Ești administrator? Introdu cheia de acces</span>
+                <span>{tr("Ești administrator? Introdu cheia de acces", "Administrator? Enter your access key")}</span>
               </button>
             ) : (
               <AnimatePresence>
@@ -130,21 +132,21 @@ export default function MaintenanceLoginPage() {
                   <div className="flex items-center justify-between">
                     <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 flex items-center gap-2">
                       <Lock className="h-3 w-3 text-[#c8f044]" />
-                      Acces Privat Administrator
+                      {tr("Acces Privat Administrator", "Private administrator access")}
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowAdminInput(false)}
                       className="text-[10px] font-bold text-zinc-500 hover:text-white transition-colors"
                     >
-                      Închide
+                      {tr("Închide", "Close")}
                     </button>
                   </div>
 
                   <div className="relative">
                     <input
                       type="password"
-                      placeholder="Introdu cheia de acces..."
+                      placeholder={tr("Introdu cheia de acces...", "Enter your access key...")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-black/60 py-3.5 px-4 text-xs font-bold text-white placeholder:text-zinc-600 outline-none transition-all focus:border-[#c8f044] focus:ring-1 focus:ring-[#c8f044]"
@@ -168,7 +170,7 @@ export default function MaintenanceLoginPage() {
                       <Loader2 className="h-4 w-4 animate-spin stroke-[2.5]" />
                     ) : (
                       <>
-                        <span>Intră pe site</span>
+                        <span>{tr("Intră pe site", "Enter site")}</span>
                         <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                       </>
                     )}
@@ -183,7 +185,7 @@ export default function MaintenanceLoginPage() {
 
       {/* FOOTER */}
       <footer className="relative z-10 py-6 text-center text-[11px] font-semibold text-zinc-600">
-        &copy; {new Date().getFullYear()} Reznex. Toate drepturile rezervate.
+        &copy; {new Date().getFullYear()} Reznex. {tr("Toate drepturile rezervate.", "All rights reserved.")}
       </footer>
 
     </div>

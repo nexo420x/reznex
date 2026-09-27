@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -74,6 +75,8 @@ function ReznexBackgroundLogo() {
 // ─── Pagina Lecției 5 ────────────────────────────────────────────────────────
 
 export default function Lesson5Page() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
       <ReznexBackgroundLogo />
@@ -88,7 +91,7 @@ export default function Lesson5Page() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
-            <span>Înapoi la toate lecțiile RFID</span>
+            <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
           </Link>
         </div>
 
@@ -101,23 +104,23 @@ export default function Lesson5Page() {
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
-              Lecția 05
+              {tr("Lecția 05", "Lesson 05")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-              Clonare & Atacuri
+              {tr("Clonare și atacuri", "Cloning and attacks")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>6 min lectură</span>
+              <span>{tr("6 minute de lectură", "6-minute read")}</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
-            Flipper Zero & Hardware-ul RFID Portabil
+            {tr("Flipper Zero și hardware RFID portabil", "Flipper Zero and portable RFID hardware")}
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
-            "Un briceag elvețian digital capabil să citească, să emuleze și să scrie semnale de înaltă și joasă frecvență."
+            {tr("\"Un instrument portabil care poate analiza și emula semnale de joasă și înaltă frecvență.\"", "\"A portable tool for analyzing and emulating low- and high-frequency signals.\"")}
           </p>
         </motion.header>
 
@@ -130,29 +133,29 @@ export default function Lesson5Page() {
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
-            <span>Ce înveți din asta:</span>
+            <span>{tr("Ce înveți din asta:", "What you’ll learn:")}</span>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-300 leading-relaxed">
-            Înțelegi modul de emulare RFID/NFC, salvarea dump-urilor de date și capturarea de date din zbor.
+            {tr("Înțelegi conceptele de citire și emulare RFID/NFC și cum sunt gestionate datele de test.", "Learn the basics of RFID/NFC reading and emulation, and how test data is handled.")}
           </p>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold text-zinc-300 pt-2 border-t border-zinc-800/80">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Sistemul dublu de antene RFID (125kHz LF și 13.56MHz HF) integrat în Flipper.</span>
+              <span>{tr("Cele două antene RFID din Flipper (125 kHz LF și 13,56 MHz HF).", "The Flipper’s two RFID antennas (125 kHz LF and 13.56 MHz HF).")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Mecanismul intern de emulare active-load modulation.</span>
+              <span>{tr("Modul în care dispozitivul emulează răspunsul unui tag.", "How the device emulates a tag’s response.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Cum se creează, salvează și editează dump-urile de date (.rfid / .nfc).</span>
+              <span>{tr("Cum sunt stocate fișierele de test (.rfid / .nfc).", "How test files are stored (.rfid / .nfc).")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Comparația dintre Flipper Zero, Proxmark3 și clonatoarele portabile ieftine.</span>
+              <span>{tr("Comparație între Flipper Zero, Proxmark3 și cititoarele portabile simple.", "A comparison of Flipper Zero, Proxmark3, and basic handheld readers.")}</span>
             </li>
           </ul>
         </motion.div>
@@ -163,10 +166,10 @@ export default function Lesson5Page() {
           {/* HOOK INTRO */}
           <div className="space-y-3">
             <p>
-              Până nu demult, pentru a analiza sau emula semnale radio de acces aveai nevoie de plăci de dezvoltare voluminoase, antene externe lipite cu flori și laptopuri conectate prin cabluri USB. Dispozitivele moderne portabile, în frunte cu <span>Flipper Zero</span>, au schimbat complet regulile jocului.
+              {tr("Până nu demult, analiza sau emularea semnalelor de acces necesita plăci de dezvoltare, antene externe și un laptop. Dispozitive precum ", "Until recently, analyzing or emulating access signals often meant using development boards, external antennas, and a laptop. Devices such as ")}<span>Flipper Zero</span>{tr(" au făcut aceste instrumente mai ușor de transportat.", " have made these tools more portable.")}
             </p>
             <p>
-              Acest mic gadget integrează într-o singură carcasă din plastic cititoare, emițătoare și emulatoare pentru ambele frecvențe majore RFID, permițând auditul rapid al sistemelor de control acces direct pe teren.
+              {tr("Dispozitivul combină funcții de citire și emulare pentru mai multe tehnologii RFID, utile în testarea autorizată a sistemelor de control acces.", "The device combines reading and emulation features for several RFID technologies, useful when testing access-control systems with permission.")}
             </p>
           </div>
 
@@ -176,11 +179,11 @@ export default function Lesson5Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Layers className="h-5 w-5 text-amber-500" />
-              <span>1. Arhitectura Hardware: Antena Duală</span>
+              <span>{tr("1. Hardware: două antene", "1. Hardware: two antennas")}</span>
             </h2>
 
             <p>
-              Unul dintre cele mai impresionante aspecte inginerești ale Flipper Zero este modul în care combină două antene complet diferite sub același ecran:
+              {tr("Flipper Zero folosește două antene diferite pentru benzi RFID distincte:", "Flipper Zero uses two different antennas for separate RFID bands:")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -188,20 +191,20 @@ export default function Lesson5Page() {
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
                   <Radio className="h-4 w-4" />
-                  <span>Antena 125kHz (LF RFID)</span>
+                  <span>{tr("Antena de 125 kHz (LF RFID)", "125 kHz antenna (LF RFID)")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-600">
-                  O bobină de inductanță mare plasată în partea de jos a carcasei. Poate citi și emula chip-uri precum EM4100, HID Prox sau Indala prin comutarea sarcinii electrice.
+                  {tr("O bobină cu inductanță mare, amplasată în partea de jos a carcasei, pentru tehnologii compatibile de joasă frecvență.", "A high-inductance coil near the bottom of the case, for compatible low-frequency technologies.")}
                 </p>
               </div>
 
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
                   <Smartphone className="h-4 w-4" />
-                  <span>Antena 13.56MHz (NFC / HF)</span>
+                  <span>{tr("Antena de 13,56 MHz (NFC / HF)", "13.56 MHz antenna (NFC / HF)")}</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-600">
-                  O antenă de tip PCB integrată pe placa de bază, controlată de un cip dedicat ST25R3916. Poate comunica cu carduri Mifare, NTAG, Ultralight și chiar telefoane.
+                  {tr("O antenă integrată pe placa de circuit și un cip radio dedicat permit comunicarea cu anumite carduri NFC și taguri compatibile.", "An antenna integrated into the circuit board and a dedicated radio chip enable communication with some NFC cards and compatible tags.")}
                 </p>
               </div>
 
@@ -212,24 +215,24 @@ export default function Lesson5Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Activity className="h-5 w-5 text-amber-500" />
-              <span>2. Cum funcționează Emularea în Timp Real?</span>
+              <span>{tr("2. Cum funcționează emularea în timp real?", "2. How does real-time emulation work?")}</span>
             </h2>
 
             <p>
-              Când selectezi opțiunea <span>Emulate</span> pe Flipper Zero, dispozitivul oprește funcția de cititor și își transformă circuitele interne pentru a pretinde că este o cartelă pasivă.
+              {tr("Când selectezi opțiunea ", "When you select ")}<span>Emulate</span>{tr(" pe Flipper Zero, dispozitivul trece din modul de citire în modul de emulare a unui tag compatibil.", " on Flipper Zero, the device switches from reading to emulating a compatible tag.")}
             </p>
 
             <p>
-              Când îl apropii de cititorul de pe perete, energia transmisă de cititor alimentează antena Flipper-ului. Microcontroller-ul intern (STM32) detectează semnalul de sincronizare și își modifică rapid impedanța antenei.
+              {tr("În apropierea unui cititor, câmpul acestuia poate alimenta antena. Microcontrolerul sincronizează răspunsul și controlează circuitul radio conform formatului emulat.", "Near a reader, its field can power the antenna. The microcontroller synchronizes the response and controls the radio circuit according to the emulated format.")}
             </p>
 
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
                 <Lightbulb className="h-4 w-4" />
-                <span>Ce este un "Dump" de date?</span>
+                <span>{tr("Ce este un dump de date?", "What is a data dump?")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                Un fișier salvat pe cardul microSD al Flipper-ului (cu extensia .rfid sau .nfc) ce conține hexadecimalele exacte ale cartelei originale (UID, blocuri de memorie, chei de acces). Acest fișier poate fi trimis prietenilor, modificat pe calculator sau scris pe o cartelă fizică nouă.
+                {tr("Un fișier de test salvat pe cardul microSD, de obicei cu extensia .rfid sau .nfc. Poate conține identificatori sau date citite, în funcție de tehnologie și de permisiunile disponibile. Tratează-l ca pe o informație sensibilă și nu îl distribui fără autorizare.", "A test file saved to the microSD card, usually with an .rfid or .nfc extension. Depending on the technology and available permissions, it may contain identifiers or readable data. Treat it as sensitive and do not share it without authorization.")}
               </p>
             </div>
           </section>
@@ -238,33 +241,33 @@ export default function Lesson5Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Terminal className="h-5 w-5 text-amber-500" />
-              <span>3. Fluxul de Lucru: De la Citire la Emulare</span>
+              <span>{tr("3. Flux de lucru: de la citire la emulare", "3. Workflow: from reading to emulation")}</span>
             </h2>
 
             <p>
-              Utilizarea Flipper-ului pentru analiza unei cartele de acces urmează un traseu foarte intuitiv:
+              {tr("Într-un test autorizat, analiza unui tag poate urma acești pași generali:", "For an authorized test, tag analysis can follow these general steps:")}
             </p>
 
             <ol className="space-y-3 bg-zinc-900 text-white p-5 rounded-3xl text-xs sm:text-sm font-medium border border-zinc-800">
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">01</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Detectarea Frecvenței (Read):</strong>
-                  <span className="text-zinc-300">Apropii cartela de spatele dispozitivului. Flipper testează automat dacă este un semnal de 125kHz sau 13.56MHz și extrage UID-ul în câteva milisecunde.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Identificarea tehnologiei:", "Identify the technology:")}</strong>
+                  <span className="text-zinc-300">{tr("Dispozitivul detectează dacă tagul folosește o tehnologie compatibilă de joasă sau înaltă frecvență și afișează datele pe care le poate citi.", "The device detects whether the tag uses a compatible low- or high-frequency technology and displays the data it can read.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">02</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Atacul pe Dicționar / Criptoanaliză (NFC):</strong>
-                  <span className="text-zinc-300">În cazul cardurilor Mifare Classic, Flipper rulează automat o listă internă de chei cunoscute pentru a decoda sectoarele protejate direct pe ecran.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Evaluarea protecției (NFC):", "Assess protection (NFC):")}</strong>
+                  <span className="text-zinc-300">{tr("Unele carduri vechi pot avea vulnerabilități cunoscute. Evaluează-le numai într-un mediu de testare autorizat și fără a accesa datele altor persoane.", "Some older cards may have known weaknesses. Assess them only in an authorized test environment and without accessing anyone else’s data.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">03</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Salvarea și Emularea (Save & Emulate):</strong>
-                  <span className="text-zinc-300">Salvezi fișierul cu un nume descriptiv (ex: "Interfon_Apartament") și apeși Emulate. În acel moment, Flipper Zero înlocuiește plasticul fizic.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Gestionarea datelor de test:", "Handle test data:")}</strong>
+                  <span className="text-zinc-300">{tr("Păstrează orice fișier de captură în siguranță. Emularea se face numai pe echipamente proprii sau cu permisiune explicită.", "Keep any capture files secure. Emulate only on equipment you own or have explicit permission to test.")}</span>
                 </div>
               </li>
             </ol>
@@ -274,36 +277,36 @@ export default function Lesson5Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <HardDrive className="h-5 w-5 text-amber-500" />
-              <span>4. Flipper Zero vs. Proxmark3: Când ai nevoie de artilerie grea?</span>
+              <span>{tr("4. Flipper Zero sau Proxmark3: ce instrument ți se potrivește?", "4. Flipper Zero or Proxmark3: which tool fits the job?")}</span>
             </h2>
 
             <p>
-              Deși Flipper Zero este ideal pentru portabilitate și sarcini rapide, el nu înlocuiește complet instrumentele folosite de specialiștii în securitate cibernetică:
+              {tr("Flipper Zero este compact și ușor de folosit, dar nu înlocuiește instrumentele de laborator folosite pentru analize avansate:", "Flipper Zero is compact and easy to use, but it does not replace lab tools used for advanced analysis:")}
             </p>
 
             <div className="p-5 rounded-3xl bg-zinc-100 border border-zinc-200/80 space-y-3 text-xs sm:text-sm font-medium">
               <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
-                <span className="font-black text-zinc-950">Dispozitiv</span>
-                <span className="font-black text-zinc-950">Puncte Forte</span>
-                <span className="font-black text-zinc-950">Puncte Slabe</span>
+                <span className="font-black text-zinc-950">{tr("Dispozitiv", "Device")}</span>
+                <span className="font-black text-zinc-950">{tr("Avantaje", "Strengths")}</span>
+                <span className="font-black text-zinc-950">{tr("Limitări", "Limitations")}</span>
               </div>
               
               <div className="flex items-center justify-between py-1 border-b border-zinc-200/60">
                 <span className="font-bold text-amber-700">Flipper Zero</span>
-                <span className="text-zinc-600">Portabil, ecran autonom, emulare ușoară</span>
-                <span className="text-zinc-500">Putere limitată pentru atacuri complexe</span>
+                <span className="text-zinc-600">{tr("Portabil, ecran integrat, funcții de emulare", "Portable, built-in screen, emulation features")}</span>
+                <span className="text-zinc-500">{tr("Capacități limitate pentru analize avansate", "Limited for advanced analysis")}</span>
               </div>
 
               <div className="flex items-center justify-between py-1 border-b border-zinc-200/60">
                 <span className="font-bold text-zinc-900">Proxmark3 Easy/RDV4</span>
-                <span className="text-zinc-600">Snoop de semnal, atacuri avansate de decriptare</span>
-                <span className="text-zinc-500">Necesită PC / Terminal, fără baterie</span>
+                <span className="text-zinc-600">{tr("Analiză RF detaliată, capabilități avansate de testare", "Detailed RF analysis and advanced testing capabilities")}</span>
+                <span className="text-zinc-500">{tr("Necesită computer și configurare", "Requires a computer and setup")}</span>
               </div>
 
               <div className="flex items-center justify-between py-1">
-                <span className="font-bold text-zinc-700">Clonatoare Chinezești</span>
-                <span className="text-zinc-600">Extrem de ieftine (50 lei), simplu de folosit</span>
-                <span className="text-zinc-500">Suportă doar 125kHz necriptat, zero analiză</span>
+                <span className="font-bold text-zinc-700">{tr("Cititoare portabile simple", "Basic handheld readers")}</span>
+                <span className="text-zinc-600">{tr("Cost redus și utilizare simplă", "Low cost and simple to use")}</span>
+                <span className="text-zinc-500">{tr("Suport limitat pentru tehnologii de 125 kHz, fără funcții de analiză", "Limited support for 125 kHz tags, with few analysis features")}</span>
               </div>
             </div>
           </section>
@@ -312,10 +315,10 @@ export default function Lesson5Page() {
           <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              <span>Atenție / Legal</span>
+              <span>{tr("Siguranță și autorizare", "Safety and authorization")}</span>
             </div>
             <p className="text-xs sm:text-sm font-semibold text-amber-900/90">
-              Utilizarea dispozitivelor hardware precum Flipper Zero pentru auditarea propriilor sisteme sau învățare este legală. Interceptarea semnalelor radio, copierea sau emularea cardurilor de acces aparținând altor persoane fără permisiune scrisă constituie infracțiune penală.
+              {tr("Folosește aceste funcții doar pe sisteme pe care le deții sau pentru care ai permisiune explicită. Nu copia și nu emula carduri de acces ale altor persoane. Respectă regulile proprietarului și legislația aplicabilă.", "Use these features only on systems you own or have explicit permission to test. Do not copy or emulate other people’s access cards. Follow the owner’s rules and applicable law.")}
             </p>
           </div>
 
@@ -323,25 +326,25 @@ export default function Lesson5Page() {
           <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
             <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-amber-500" />
-              <span>Recapitulare rapidă (Ce ai reținut):</span>
+              <span>{tr("Recapitulare rapidă (ce ai reținut):", "Quick recap (what you learned):")}</span>
             </h3>
 
             <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span><span>Flipper Zero</span> integrează antene duale pentru frecvențele de 125kHz (LF) și 13.56MHz (HF/NFC).</span>
+                <span><span>Flipper Zero</span> {tr("include antene pentru 125 kHz (LF) și 13,56 MHz (HF/NFC).", "includes antennas for 125 kHz (LF) and 13.56 MHz (HF/NFC).")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span><span>Emularea</span> permite dispozitivului să se comporte exact ca o cartelă fizică în fața cititorului.</span>
+                <span><span>{tr("Emularea", "Emulation")}</span> {tr("permite dispozitivului să simuleze un tag compatibil în fața cititorului.", "lets the device simulate a compatible tag to a reader.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Datele citite pot fi salvate sub formă de <span>dump-uri</span> pe cardul SD pentru analiză ulterioară sau clonare.</span>
+                <span>{tr("Fișierele de test pot fi păstrate pe cardul SD. Tratează datele capturate ca informații sensibile.", "Test files can be stored on the SD card. Treat captured data as sensitive information.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Deși foarte practical, Flipper Zero nu înlocuiește complet instrumentele dedicate precum Proxmark3 pentru analiza criptografică avansată.</span>
+                <span>{tr("Flipper Zero este practic, dar nu înlocuiește instrumentele dedicate, precum Proxmark3, pentru analiza avansată.", "Flipper Zero is convenient, but it does not replace dedicated tools such as Proxmark3 for advanced analysis.")}</span>
               </li>
             </ul>
           </div>
@@ -354,14 +357,14 @@ export default function Lesson5Page() {
             href="/rfid/mifare-classic-vulnerabilitati"
             className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors order-2 sm:order-1 flex items-center gap-1"
           >
-            ← Înapoi la Lecția 04
+            {tr("← Înapoi la lecția 04", "← Back to lesson 04")}
           </Link>
 
           <Link
             href="/rfid/nfc-plati-telefon"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
           >
-            <span>Treci la Lecția 06: Securitatea NFC la Plățile cu Telefonul</span>
+            <span>{tr("Treci la lecția 06: Securitatea NFC la plățile cu telefonul", "Go to lesson 06: NFC security for phone payments")}</span>
             <ChevronRight size={16} className="text-amber-400" />
           </Link>
         </div>

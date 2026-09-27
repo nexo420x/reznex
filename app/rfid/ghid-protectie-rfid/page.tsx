@@ -7,6 +7,7 @@ import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import jsPDF from "jspdf";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -74,6 +75,8 @@ function ReznexBackgroundLogo() {
 // ─── Pagina Lecției 9 ────────────────────────────────────────────────────────
 
 export default function Lesson9Page() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [userName, setUserName] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -131,7 +134,7 @@ export default function Lesson9Page() {
       ctx.textAlign = "center";
       ctx.fillStyle = "#d97706";
       ctx.font = "900 16px sans-serif";
-      ctx.fillText("✦  CERTIFICATE OF COMPLETION  ✦", baseW / 2, 110);
+      ctx.fillText(locale === "en" ? "✦  CERTIFICATE OF COMPLETION  ✦" : "✦  CERTIFICAT DE ABSOLVIRE  ✦", baseW / 2, 110);
 
       ctx.fillStyle = "#09090b";
       ctx.font = "900 38px sans-serif";
@@ -142,7 +145,7 @@ export default function Lesson9Page() {
 // 4. Corp Diplomă
       ctx.fillStyle = "#71717a";
       ctx.font = "700 15px sans-serif";
-      ctx.fillText("ATESTAȚI PRIN PREZENTA CĂ", baseW / 2, 240);
+      ctx.fillText(locale === "en" ? "THIS CERTIFIES THAT" : "SE ATESTĂ PRIN PREZENTA CĂ", baseW / 2, 240);
 
       ctx.fillStyle = "#b45309";
       ctx.font = "900 42px sans-serif";
@@ -153,8 +156,8 @@ export default function Lesson9Page() {
 
       ctx.fillStyle = "#3f3f46";
       ctx.font = "600 17px sans-serif";
-      ctx.fillText("a absolvit cu succes cursul complet de tehnologii RFID & NFC pe Reznex", baseW / 2, 375);
-      ctx.fillText("și stăpânește noțiunile fundamentale de analiză radio și securitate:", baseW / 2, 405);
+      ctx.fillText(locale === "en" ? "has successfully completed the Reznex RFID & NFC course" : "a absolvit cu succes cursul complet de tehnologii RFID & NFC pe Reznex", baseW / 2, 375);
+      ctx.fillText(locale === "en" ? "and has learned the fundamentals of radio analysis and security:" : "și a învățat noțiunile fundamentale de analiză radio și securitate:", baseW / 2, 405);
 
       // Box Curs
       ctx.fillStyle = "#fef3c7";
@@ -165,7 +168,7 @@ export default function Lesson9Page() {
 
       ctx.fillStyle = "#78350f";
       ctx.font = "900 17px sans-serif";
-      ctx.fillText("RFID, NFC & HARDWARE SECURITY ARCHITECTURE", baseW / 2, 477);
+      ctx.fillText(locale === "en" ? "RFID, NFC & HARDWARE SECURITY ARCHITECTURE" : "RFID, NFC ȘI SECURITATE HARDWARE", baseW / 2, 477);
 
       // 5. Subsemnătură & Subsol cu Dată Automată
       ctx.fillStyle = "#f3f4f6";
@@ -175,15 +178,15 @@ export default function Lesson9Page() {
       ctx.textAlign = "left";
       ctx.fillStyle = "#a1a1aa";
       ctx.font = "700 11px sans-serif";
-      ctx.fillText("DATA ELIBERĂRII", 90, 688);
+      ctx.fillText(locale === "en" ? "ISSUE DATE" : "DATA ELIBERĂRII", 90, 688);
       ctx.fillStyle = "#09090b";
       ctx.font = "800 14px sans-serif";
-      ctx.fillText(new Date().toLocaleDateString("ro-RO"), 90, 710);
+      ctx.fillText(new Date().toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO"), 90, 710);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#b45309";
       ctx.font = "900 13px sans-serif";
-      ctx.fillText("✓ VERIFIED CURRICULUM", baseW / 2, 700);
+      ctx.fillText(locale === "en" ? "✓ VERIFIED CURRICULUM" : "✓ CURRICULUM VERIFICAT", baseW / 2, 700);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#b45309";
@@ -191,7 +194,7 @@ export default function Lesson9Page() {
       ctx.fillText("REZNEX ENGINEERING NETWORK", baseW - 90, 690);
       ctx.fillStyle = "#71717a";
       ctx.font = "700 11px sans-serif";
-      ctx.fillText("VERIFIED HARDWARE & CYBERSECURITY", baseW - 90, 710);
+      ctx.fillText(locale === "en" ? "VERIFIED HARDWARE & CYBERSECURITY" : "HARDWARE ȘI SECURITATE VERIFICATE", baseW - 90, 710);
 
       // Export A4 PDF
       const imgData = canvas.toDataURL("image/png", 1.0);
@@ -202,7 +205,7 @@ export default function Lesson9Page() {
       });
 
       pdf.addImage(imgData, "PNG", 0, 0, 297, 210, undefined, "FAST");
-      pdf.save(`Diploma_RFID_Reznex_${userName.trim().replace(/\s+/g, "_")}.pdf`);
+      pdf.save(`${locale === "en" ? "RFID_Certificate_Reznex" : "Diploma_RFID_Reznex"}_${userName.trim().replace(/\s+/g, "_")}.pdf`);
     } catch (error) {
       console.error("Eroare la generarea diplomei:", error);
     } finally {
@@ -224,7 +227,7 @@ export default function Lesson9Page() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
-            <span>Înapoi la toate lecțiile RFID</span>
+            <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
           </Link>
         </div>
 
@@ -237,23 +240,23 @@ export default function Lesson9Page() {
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
-              Lecția 09
+              {tr("Lecția 09", "Lesson 09")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-              Protecție Practică
+              {tr("Protecție practică", "Practical protection")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>5 min lectură</span>
+              <span>{tr("5 minute de lectură", "5-minute read")}</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
-            Cum îți protejezi Cardurile și Accesul
+            {tr("Cum îți protejezi cardurile și accesul", "Protecting your cards and access")}
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
-            "Schimbarea pachetului de cartele: blocarea citirilor neautorizate prin scuturi fizice și cripte moderne."
+            {tr("\"Protejează datele și sistemele de acces prin măsuri fizice și tehnologii criptografice moderne.\"", "\"Protect your data and access systems with physical safeguards and modern cryptography.\"")}
           </p>
         </motion.header>
 
@@ -266,29 +269,29 @@ export default function Lesson9Page() {
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
-            <span>Ce înveți din asta:</span>
+            <span>{tr("Ce înveți din asta:", "What you’ll learn:")}</span>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-300 leading-relaxed">
-            5 metode practice pentru a bloca skimming-ul RFID și pentru a trece la control acces securizat.
+            {tr("Măsuri de reducere a riscului de citire neautorizată și de modernizare a sistemelor de acces.", "Ways to reduce unauthorized-read risk and improve access-control security.")}
           </p>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-semibold text-zinc-300 pt-2 border-t border-zinc-800/80">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Scuturile Faraday pasive (portofele și manșoane din aluminiu).</span>
+              <span>{tr("Cum funcționează portofelele și husele ecranate.", "How shielded wallets and sleeves work.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Cardurile de blocare active (Jamming Card cu bruiaj electro-magnetic).</span>
+              <span>{tr("Limitările cardurilor active de blocare a semnalului.", "The limitations of active signal-blocking cards.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Tranziția de la cartele vechi (125kHz) la sisteme cu criptare AES.</span>
+              <span>{tr("Migrarea de la taguri vechi de 125 kHz la sisteme cu autentificare criptografică.", "Moving from legacy 125 kHz tags to systems with cryptographic authentication.")}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Configurarea corectă a filtrelor UID la cititoarele profesionale.</span>
+              <span>{tr("De ce un UID singur nu este suficient pentru autentificare sigură.", "Why a UID alone is not enough for secure authentication.")}</span>
             </li>
           </ul>
         </motion.div>
@@ -298,10 +301,10 @@ export default function Lesson9Page() {
           
           <div className="space-y-3">
             <p>
-              Acum că ai înțeles cum funcționează semnalele radio, ce înseamnă modulația de sarcină și cum se pot ataca sistemele vulnerabile precum 125kHz sau Mifare Classic, ultimul pas este aplicarea măsurilor practice de protecție.
+              {tr("Acum că ai înțeles semnalele radio, modulația de sarcină și vulnerabilitățile unor sisteme vechi, poți analiza măsuri practice de protecție.", "Now that you understand radio signals, load modulation, and weaknesses in some legacy systems, you can look at practical safeguards.")}
             </p>
             <p>
-              Securizarea infrastructurii și a datelor personale nu necesită bugete enorme, ci înțelegerea corectă a diferenței dintre <span>scuturile fizice pasive</span> și <span>migrarea criptografică</span>.
+            {tr("Protejarea infrastructurii și a datelor ține de folosirea combinată a ", "Protecting infrastructure and data means combining ")}<span>{tr("măsurilor fizice", "physical safeguards")}</span>{tr(" cu ", " with ")}<span>{tr("autentificarea criptografică", "cryptographic authentication")}</span>.
             </p>
           </div>
 
@@ -311,15 +314,15 @@ export default function Lesson9Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <Wallet className="h-5 w-5 text-amber-500" />
-              <span>1. Portofelele RFID Blocking (Scutul Pasiv)</span>
+              <span>{tr("1. Portofele și huse ecranate", "1. Shielded wallets and sleeves")}</span>
             </h2>
 
             <p>
-              Cel mai simplu mod de a preveni citirile neautorizate ale cardurilor bancare sau ale legitimațiilor de birou este blocarea fizică a câmpului magnetic.
+              {tr("O husă ecranată compatibilă poate reduce citirea fără contact atunci când cardul este înăuntru, dar nu este o garanție împotriva tuturor metodelor de atac.", "A compatible shielded sleeve can reduce contactless reads while the card is inside, but it is not a guarantee against every attack method.")}
             </p>
 
             <p>
-              Portofelele sau manșoanele <span>RFID Blocking</span> au integrate straturi subțiri din folie de aluminiu sau cupru. Când un cititor încearcă să trimită un semnal de 13.56MHz către buzunarul tău, undele electromagnetice sunt absorbite și distribuite pe suprafața metalică, fără ca antena cardului să primească energie pentru a porni cipul.
+              {tr("Portofelele sau husele ", "Wallets and sleeves marketed as ")}<span>RFID-blocking</span>{tr(" folosesc materiale conductive pentru a atenua câmpurile radio. Eficiența depinde de produs, frecvență, închidere și felul în care este păstrat cardul. Alege un produs testat pentru tehnologia cardului tău.", " use conductive material to attenuate radio fields. Effectiveness depends on the product, frequency, closure, and how the card is stored. Choose one tested for your card’s technology.")}
             </p>
           </section>
 
@@ -327,24 +330,24 @@ export default function Lesson9Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <EyeOff className="h-5 w-5 text-amber-500" />
-              <span>2. Cardurile de Bruiaj Activ (Jamming Cards)</span>
+              <span>{tr("2. Carduri active de blocare a semnalului", "2. Active signal-blocking cards")}</span>
             </h2>
 
             <p>
-              Spre deosebire de o simplă folie de aluminiu, un <span>Card de Blocare Activ</span> conține un cip și o antenă care funcționează invers:
+              {tr("Unele produse numite ", "Some products marketed as ")}<span>{tr("carduri active de blocare", "active blocking cards")}</span>{tr(" conțin circuite care reacționează la un câmp radio. Performanța diferă și nu ar trebui tratate drept protecție garantată.", " contain circuitry that reacts to a radio field. Performance varies, so they should not be treated as guaranteed protection.")}
             </p>
 
             <p>
-              Când simte prezența unui câmp magnetic provenit de la un scanner din apropiere, cardul se alimentează automat din acel câmp și începe să emită un semnal puternic de zgomot pe frecvența de 13.56MHz. Scanner-ul va primi date corupte și va eșua în încercarea de a stabili o conexiune cu cardurile tale.
+              {tr("Aceste dispozitive pot emite sau modula un semnal pentru a perturba comunicația, dar efectul depinde de implementare și de cititor. Unele pot interfera cu echipamente legitime și pot să nu protejeze toate cardurile din portofel.", "These devices may emit or modulate a signal to disrupt communication, but the effect depends on their design and the reader. They may interfere with legitimate equipment and may not protect every card in a wallet.")}
             </p>
 
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
                 <Lightbulb className="h-4 w-4" />
-                <span>Masa de protecție: Câte carduri blochează?</span>
+                <span>{tr("Cât de eficiente sunt?", "How effective are they?")}</span>
               </div>
               <p className="text-xs sm:text-sm font-semibold">
-                Un singur card de bruiaj activ protejează un portofel standard pe o rază de aproximativ 2.5 cm în ambele direcții (acoperind între 5 și 8 carduri suprapuse).
+                {tr("Nu există o rază universală de protecție. Verifică testele independente ale modelului și nu te baza pe el ca unic mijloc de protecție.", "There is no universal protection range. Check independent tests for the specific model and do not rely on it as your only safeguard.")}
               </p>
             </div>
           </section>
@@ -353,33 +356,33 @@ export default function Lesson9Page() {
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-500" />
-              <span>3. Recomandări pentru Controlul de Acces în Clădiri</span>
+              <span>{tr("3. Recomandări pentru sistemele de acces din clădiri", "3. Recommendations for building access systems")}</span>
             </h2>
 
             <p>
-              Dacă administrezi o rețea de acces sau vrei să modernizezi sistemul blocului tău, iată lista de priorități tehnice:
+              {tr("Dacă administrezi un sistem de acces, discută aceste priorități cu un specialist autorizat:", "If you manage an access system, discuss these priorities with an authorized professional:")}
             </p>
 
             <ol className="space-y-3 bg-zinc-900 text-white p-5 rounded-3xl text-xs sm:text-sm font-medium border border-zinc-800">
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-amber-500 text-zinc-950 font-black text-xs shrink-0">01</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Eliminarea completă a cipurilor 125kHz:</strong>
-                  <span className="text-zinc-300">Cartelele simple EM4100 trebuie înlocuite deoarece se clonează pe loc fără restricții.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Înlocuirea tagurilor vulnerabile de 125 kHz:", "Replace vulnerable 125 kHz tags:")}</strong>
+                  <span className="text-zinc-300">{tr("Tagurile care transmit doar un identificator fix nu oferă autentificare criptografică.", "Tags that transmit only a fixed identifier do not provide cryptographic authentication.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-amber-500 text-zinc-950 font-black text-xs shrink-0">02</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Migrarea la Mifare DESFire EV2/EV3:</strong>
-                  <span className="text-zinc-300">Garantează criptare AES-128 și protecție totală împotriva multiplicării pe unelte de tip Flipper Zero.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Migrarea la un sistem cu autentificare criptografică:", "Move to a system with cryptographic authentication:")}</strong>
+                  <span className="text-zinc-300">{tr("Alege carduri și cititoare moderne, configurate corect pentru autentificare mutuală și gestionarea sigură a cheilor. Nicio tehnologie nu oferă protecție absolută.", "Choose modern cards and readers configured for mutual authentication and secure key management. No technology offers absolute protection.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1.5 rounded-lg bg-amber-500 text-zinc-950 font-black text-xs shrink-0">03</span>
                 <div>
-                  <strong className="text-white block font-extrabold mb-0.5">Activarea opțiunii Anti-Passback:</strong>
-                  <span className="text-zinc-300">Sistemul nu permite folosirea aceluiași card de două ori consecutiv pentru intrare fără ca mai întâi să înregistreze o ieșire.</span>
+                  <strong className="text-white block font-extrabold mb-0.5">{tr("Activarea regulilor anti-passback:", "Enable anti-passback rules:")}</strong>
+                  <span className="text-zinc-300">{tr("Configurează regulile de intrare și ieșire pentru a limita reutilizarea neautorizată a unei legitimații într-o sesiune.", "Configure entry and exit rules to limit unauthorized reuse of a credential during a session.")}</span>
                 </div>
               </li>
             </ol>
@@ -389,21 +392,21 @@ export default function Lesson9Page() {
           <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
             <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-amber-500" />
-              <span>Ghidul rapid de securitate:</span>
+              <span>{tr("Ghid rapid de securitate:", "Quick security guide:")}</span>
             </h3>
 
             <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Plățile cu telefonul (Apple/Google Pay) sunt deja protejate prin tokenizare; cardurile fizice pot fi protejate cu o husă RFID.</span>
+                <span>{tr("Plățile cu telefonul folosesc tokenizare; pentru cardurile fizice, o husă ecranată compatibilă poate reduce citirea fără contact.", "Phone payments use tokenization. For physical cards, a compatible shielded sleeve can reduce contactless reads.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Cheile auto Keyless Go se depozitează acasă într-o husă ecranată Faraday.</span>
+                <span>{tr("Păstrează cheile auto keyless departe de uși și ferestre; o husă ecranată testată poate ajuta la reducerea riscului de relay.", "Keep keyless car keys away from doors and windows; a tested signal-blocking pouch can help reduce relay risk.")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
-                <span>Sistemele profesionale de acces trebuie să folosească cipuri criptate hardware (Mifare DESFire sau HID iCLASS SE).</span>
+                <span>{tr("Alege sisteme de acces care folosesc autentificare criptografică și gestionare sigură a cheilor.", "Choose access systems that use cryptographic authentication and secure key management.")}</span>
               </li>
             </ul>
           </div>
@@ -435,32 +438,32 @@ export default function Lesson9Page() {
                     <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
-                    Descarcă Diploma de Absolvire
+                    {tr("Descarcă certificatul de absolvire", "Download your course certificate")}
                   </h3>
                 </div>
               </div>
 
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-xs font-bold text-zinc-600">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Format A4 PDF Vectorial</span>
+                <span>{tr("PDF A4", "A4 PDF")}</span>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-600 font-medium leading-relaxed">
-              Felicitări pentru parcurgerea integrala a celor 9 lecții! Introdu numele tău complet mai jos pentru a genera și descărca direct diploma oficială simbolică oferită de Reznex.
+              {tr("Felicitări pentru parcurgerea celor 9 lecții! Introdu numele complet mai jos pentru a genera și descărca certificatul simbolic Reznex.", "Congratulations on completing all 9 lessons! Enter your full name below to generate and download your Reznex course certificate.")}
             </p>
 
             {/* FORMULAR COMPACT - CAMP NUME & BUTON */}
             <div className="space-y-4 pt-1">
               <div className="space-y-1.5">
                 <label className="text-xs font-black uppercase tracking-wider text-zinc-700 block">
-                  Numele tău pe diplomă:
+                  {tr("Numele tău pe certificat:", "Name on certificate:")}
                 </label>
                 <input
                   type="text"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  placeholder="Ex: Alex Popescu"
+                  placeholder={tr("Ex.: Alex Popescu", "e.g. Alex Smith")}
                   className="w-full bg-zinc-50 border border-zinc-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-zinc-950 placeholder-zinc-400 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all"
                 />
               </div>
@@ -473,18 +476,18 @@ export default function Lesson9Page() {
                 <Download size={18} />
                 <span>
                   {isGenerating
-                    ? "Se generează PDF-ul Ultra-HD..."
+                    ? tr("Se generează PDF-ul...", "Generating PDF...")
                     : !userName.trim()
-                    ? "Scrie numele mai sus pentru a descarca"
-                    : "Descarcă Diploma PDF"}
+                    ? tr("Scrie numele mai sus pentru descărcare", "Enter your name above to download")
+                    : tr("Descarcă certificatul PDF", "Download certificate PDF")}
                 </span>
               </button>
             </div>
 
             {/* SUBTITLU INFORMATIV COMPACT */}
             <div className="pt-2 flex flex-wrap items-center justify-between text-[11px] font-bold text-zinc-400 border-t border-zinc-100">
-              <span>Verified Curriculum RFID & Security</span>
-              <span>Data eliberării se generează automat</span>
+              <span>{tr("Program RFID și securitate verificat", "Verified RFID & Security Curriculum")}</span>
+              <span>{tr("Data eliberării se generează automat", "Issue date is generated automatically")}</span>
             </div>
           </motion.div>
         </div>
@@ -495,14 +498,14 @@ export default function Lesson9Page() {
             href="/rfid/desfire-ultralight-securitate"
             className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors flex items-center gap-1"
           >
-            ← Înapoi la Lecția 08
+            {tr("← Înapoi la lecția 08", "← Back to lesson 08")}
           </Link>
 
           <Link
             href="/rfid"
             className="inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
-            <span>Revino la Indexul Cursului RFID</span>
+            <span>{tr("Revino la indexul cursului RFID", "Back to the RFID course index")}</span>
           </Link>
         </div>
 

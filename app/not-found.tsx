@@ -14,6 +14,7 @@ import {
   SearchX 
 } from "lucide-react";
 import { Inter } from "next/font/google";
+import { useLocale } from "@/context/LocaleContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -120,6 +121,8 @@ function ScatteredGlassBadge({
 // ─── Pagina Principală 404 ───────────────────────────────────────────────
 
 export default function NotFound() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div
       className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans flex flex-col justify-between relative selection:bg-[#facc15] selection:text-black overflow-x-hidden`}
@@ -166,7 +169,7 @@ export default function NotFound() {
               floatDuration={5.8}
             >
               <AlertTriangle size={15} />
-              <span>Semnal Pierdut</span>
+              <span>{tr("Semnal Pierdut", "Signal lost")}</span>
             </ScatteredGlassBadge>
 
             {/* Dreapta Sus */}
@@ -178,7 +181,7 @@ export default function NotFound() {
               floatDuration={6.5}
             >
               <SearchX size={15} className="text-amber-500" />
-              <span>Rută Necunoscută</span>
+              <span>{tr("Rută Necunoscută", "Unknown route")}</span>
             </ScatteredGlassBadge>
 
             {/* Stânga Jos */}
@@ -202,7 +205,7 @@ export default function NotFound() {
               floatDuration={5.5}
             >
               <Radio size={15} className="text-emerald-500" />
-              <span>Corectează Calea</span>
+              <span>{tr("Corectează Calea", "Check the URL")}</span>
             </ScatteredGlassBadge>
           </div>
 
@@ -252,7 +255,7 @@ export default function NotFound() {
                     transition: { type: "spring", stiffness: 500 }
                   }}
                   className="text-black bg-[#facc15] px-3.5 sm:px-5 py-0.5 rounded-3xl inline-block -rotate-3 shadow-[0_10px_25px_rgba(250,204,21,0.4)] border border-[#eab308] cursor-pointer"
-                  title="Apasă pe 0!"
+                  title={tr("Apasă pe 0!", "Tap the 0!")}
                 >
                   0
                 </motion.span>
@@ -269,11 +272,11 @@ export default function NotFound() {
 
             {/* Titlu & Mesaj */}
             <h1 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight mb-3">
-              Pagina nu a fost găsită
+              {tr("Pagina nu a fost găsită", "Page not found")}
             </h1>
 
             <p className="text-zinc-500 font-semibold text-sm sm:text-[15px] leading-relaxed max-w-sm mx-auto mb-8">
-              Resursa solicitată nu există sau a fost mutată. Verifică adresa URL sau revino la panoul principal.
+              {tr("Resursa solicitată nu există sau a fost mutată. Verifică adresa URL sau revino la panoul principal.", "The page you requested doesn't exist or has moved. Check the URL or return to the home page.")}
             </p>
 
             {/* Butoane Reznex */}
@@ -283,7 +286,7 @@ export default function NotFound() {
                 className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#facc15] text-black font-extrabold text-sm hover:bg-[#ebd024] transition-all duration-200 shadow-[0_8px_20px_rgba(250,204,21,0.3)] border border-[#eab308] flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Home size={16} className="stroke-[2.5]" />
-                <span>Mergi pe Home</span>
+                <span>{tr("Mergi pe Home", "Go to home")}</span>
               </Link>
 
               <button
@@ -291,7 +294,7 @@ export default function NotFound() {
                 className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-950 font-extrabold text-sm border border-zinc-200/80 transition-all duration-200 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <ArrowLeft size={16} className="stroke-[2.5]" />
-                <span>Înapoi</span>
+                <span>{tr("Înapoi", "Go back")}</span>
               </button>
             </div>
 

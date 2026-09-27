@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -52,6 +53,8 @@ const staggerList: Variants = {
 };
 
 export default function PrizeSiAparateClasiceLesson() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div
       className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
@@ -72,7 +75,7 @@ export default function PrizeSiAparateClasiceLesson() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la toate ghidurile</span>
+            <span>{tr("Înapoi la toate ghidurile", "Back to all guides")}</span>
           </Link>
         </motion.div>
 
@@ -86,19 +89,19 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-950 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
               <Zap size={12} className="text-[#facc15]" />
-              Lecția 04 • Confort & Ambianță
+              {tr("Lecția 04 • Confort și ambianță", "Lesson 04 • Comfort & ambience")}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 6 minute de citit
+              <Clock size={13} /> {tr("6 minute de citit", "6-minute read")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
-            Transformă aparatele vechi în echipamente Smart
+            {tr("Fă aparatele obișnuite mai inteligente", "Make everyday appliances smarter")}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
-            Nu trebuie să arunci espressoarele, radiatoarele sau lămpile vechi. Află cum le poți automatiza complet folosind prize inteligente și relee discrete.
+            {tr("Nu trebuie să înlocuiești aparatele care funcționează. Află cum prizele smart pot controla unele dispozitive și ce limite de siguranță trebuie să verifici.", "You don’t need to replace appliances that still work. Learn how smart plugs can control some devices and what safety limits to check.")}
           </p>
         </motion.header>
 
@@ -116,10 +119,10 @@ export default function PrizeSiAparateClasiceLesson() {
             </div>
             <div className="space-y-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                Lecția într-o singură frază
+                {tr("Lecția într-o singură frază", "The lesson in one sentence")}
               </span>
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
-                "Priza inteligentă funcționează ca un portar electronic la intrarea în cablu: lasă curentul să treacă doar când vrei tu sau când se îndeplinește o regulă."
+                {tr("O priză smart poate întrerupe sau permite alimentarea unui aparat, în limitele specificațiilor sale.", "A smart plug can switch an appliance’s power on or off, within its rated limits.")}
               </p>
             </div>
           </div>
@@ -138,23 +141,23 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Power className="text-zinc-400 stroke-[2.5]" size={22} />
-              1. Testul Simplu: Regula Comutatorului Mecanic
+              {tr("1. Verifică dacă aparatul repornește după întreruperea alimentării", "1. Check whether the appliance resumes after power is restored")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Înainte de a cumpăra o priză inteligentă pentru un aparat clasic, trebuie să faci un test extrem de simplu de 5 secunde.
+              {tr("Înainte să folosești o priză smart, verifică modul în care aparatul se comportă când alimentarea este întreruptă și restabilită. Consultă manualul; nu face testul la aparate care pot deveni periculoase când pornesc automat.", "Before using a smart plug, check how the appliance behaves when power is interrupted and restored. Consult its manual; don’t test devices that could become hazardous if they start automatically.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-zinc-950 text-white space-y-3 shadow-md border border-zinc-800">
               <span className="text-xs font-black uppercase tracking-wider text-[#facc15] flex items-center gap-2">
-                <CheckCircle2 size={16} /> Cum testezi dacă aparatul tău poate deveni Smart:
+                <CheckCircle2 size={16} /> {tr("Verificare pentru aparate cu risc redus:", "A check for low-risk appliances:")}
               </span>
               <ol className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-300 list-decimal pl-4">
-                <li>Lase aparatul pornit din butonul lui fizic (de exemplu, un filtru de cafea sau un radiator).</li>
-                <li>Scoate direct ștecherul din perete.</li>
-                <li>Așteaptă 10 secunde și bagă ștecherul înapoi în priză.</li>
+                <li>{tr("Consultă instrucțiunile producătorului privind revenirea după o pană de curent.", "Check the manufacturer’s guidance for behavior after a power outage.")}</li>
+                <li>{tr("Nu întrerupe alimentarea aparatelor cu risc dacă procedura nu este sigură.", "Don’t interrupt power to hazardous appliances unless the procedure is safe.")}</li>
+                <li>{tr("Dacă este sigur și permis, testează aparatul fără să îl lași nesupravegheat.", "If safe and permitted, test the appliance while staying nearby.")}</li>
               </ol>
               <div className="pt-2 border-t border-zinc-800 text-xs font-medium text-zinc-400">
-                <strong className="text-white">Rezultat:</strong> Dacă aparatul pornește imediat singur de unde a rămas, este 100% compatibil cu o priză smart! Dacă intră în modul "Standby" și așteaptă să apeși iar un buton tactil, o priză smart doar îl va opri, nu îl va putea și porni.
+                <strong className="text-white">{tr("Important:", "Important:")}</strong> {tr("Comportamentul la revenirea alimentării indică doar dacă aparatul poate reporni automat; nu confirmă compatibilitatea electrică sau siguranța prizei smart pentru acel consumator.", "Power-restoration behavior only indicates whether the appliance may restart automatically; it does not confirm electrical compatibility or that a smart plug is safe for the load.")}
               </div>
             </div>
           </div>
@@ -163,36 +166,36 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Cpu className="text-zinc-400 stroke-[2.5]" size={22} />
-              2. Priza Smart Plug vs. Releul Încastrat (Shelly / Sonoff)
+              {tr("2. Prize adaptoare smart și relee încastrate", "2. Smart plug adapters and in-wall relays")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Există două moduri prin care poți adăuga inteligență circuitelor de alimentare din casă:
+              {tr("Există mai multe opțiuni pentru controlul smart al alimentării. Iată două dintre cele mai comune:", "There are several ways to add smart control to power circuits. Here are two common options:")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Prize On-Wall */}
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-3">
                 <span className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
-                  <Zap size={16} className="text-amber-500" /> Priza Adaptor (Smart Plug)
+                  <Zap size={16} className="text-amber-500" /> {tr("Priză adaptor smart", "Smart plug adapter")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Se introduce direct în priza existentă din perete. Este ideală pentru că nu necesită nicio modificare electrică - doar o bagi în priză și o conectezi la aplicație.
+                  {tr("Se conectează la priza existentă și, de regulă, nu necesită modificarea cablajului. Respectă instrucțiunile și valorile nominale ale produsului.", "It plugs into an existing wall outlet and typically requires no wiring changes. Follow the product instructions and ratings.")}
                 </p>
                 <div className="text-[11px] font-bold text-zinc-500 bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
-                 Excelentă pentru: Chiriști, lămpi, espressoare, aeroterme, instalații de Crăciun.
+                 {tr("Poate fi potrivită pentru: lămpi și alte aparate compatibile cu sarcina maximă admisă.", "May suit: lamps and other appliances within its rated load.")}
                 </div>
               </div>
 
               {/* Relee Încastrate */}
               <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-3">
                 <span className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
-                  <Cpu size={16} className="text-blue-500" /> Releul Încastrat (Modul In-Wall)
+                  <Cpu size={16} className="text-blue-500" /> {tr("Releu încastrat", "In-wall relay")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Un modul de dimensiuni mici care se montează ascuns direct în doza din spatele prizei sau a întrerupătorului. Priza de pe perete rămâne vizual 100% identică.
+                  {tr("Un modul instalat în doză poate controla circuitul, dar instalarea implică lucrul la rețeaua electrică și trebuie făcută de o persoană calificată, conform normelor locale.", "An in-wall module can control a circuit, but installation involves mains wiring and should be performed by a qualified person under local codes.")}
                 </p>
                 <div className="text-[11px] font-bold text-zinc-500 bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
-                Excelent pentru: Aspect estetic curat, fără adaptoare voluminoase la vedere.
+                {tr("Poate fi potrivit pentru: instalații proiectate pentru control încastrat.", "May suit: installations designed for built-in control.")}
                 </div>
               </div>
             </div>
@@ -202,28 +205,28 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Activity className="text-zinc-400 stroke-[2.5]" size={22} />
-              3. Superputerea Ascunsă: Monitorizarea Consumului (Power Metering)
+              {tr("3. Monitorizarea consumului de energie", "3. Energy monitoring")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Multe prize smart au senzori interni de consum (Wattmetru). Aceștia nu doar că îți arată cât curent consumă un frigider sau un televizor, dar pot fi folosiți ca <strong>declanșatori pentru automatizări inteligente</strong>!
+              {tr("Unele prize smart măsoară puterea consumată. Pe lângă monitorizare, valorile pot declanșa automatizări, dacă modelul și aplicația oferă această funcție.", "Some smart plugs measure power use. In addition to monitoring, readings can trigger automations if the model and app support that feature.")}
             </p>
 
             <div className="space-y-3 pt-2">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
                 <span className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
-                  <Coffee size={14} className="text-amber-600" /> Exemplul 1: Notificare când s-a terminat spălatul rufelor
+                  <Coffee size={14} className="text-amber-600" /> {tr("Exemplul 1: notificare la finalul spălării", "Example 1: laundry completion alert")}
                 </span>
                 <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                  Când mașina de spălat termină programul, consumul scade sub 2W. Priza detectează scăderea și îți trimite o notificare pe telefon: <em>"Hainele sunt gata!"</em>.
+                  {tr("După terminarea programului, consumul mașinii se poate modifica. Configurează și testează un prag potrivit modelului tău; valorile nu sunt universale.", "When a cycle ends, the washer’s power draw may change. Configure and test a threshold for your model; readings aren’t universal.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
                 <span className="text-xs font-black text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
-                  <Tv size={14} className="text-blue-600" /> Exemplul 2: Modul Cinema Automat
+                  <Tv size={14} className="text-blue-600" /> {tr("Exemplul 2: scenă pentru vizionarea unui film", "Example 2: movie-time scene")}
                 </span>
                 <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                  Când aprinzi televizorul, consumul prizei crește peste 50W. În acel moment, luminile din sufragerie se sting automat și se aprinde banda LED din spatele TV-ului.
+                  {tr("O schimbare detectată a consumului televizorului poate porni o scenă de iluminat, dacă priza și platforma acceptă această automatizare.", "A detected change in the TV’s power use can trigger a lighting scene if the plug and platform support that automation.")}
                 </p>
               </div>
             </div>
@@ -232,14 +235,14 @@ export default function PrizeSiAparateClasiceLesson() {
           {/* MĂSURI DE SIGURANȚĂ ȘI PUTERE MAXIMĂ */}
           <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-950 space-y-3">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
-              <AlertTriangle size={18} className="text-amber-600" /> Atenție la Amperaj (10A vs 16A)
+              <AlertTriangle size={18} className="text-amber-600" /> {tr("Verifică sarcina maximă admisă", "Check the maximum rated load")}
             </div>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed">
-              Verifică întotdeauna puterea maximă suportată de priza smart înainte de a conecta consumatori mari:
+              {tr("Verifică valorile nominale ale prizei și ale aparatului, inclusiv tipul sarcinii. Nu depăși limitele producătorului; aparatele cu consum mare pot necesita o priză dedicată.", "Check the ratings of both the smart plug and appliance, including the load type. Never exceed the manufacturer’s limits; high-power appliances may require a dedicated outlet.")}
             </p>
             <ul className="space-y-1 text-xs font-bold text-amber-900 list-disc pl-4">
-              <li><strong>Prize de 10A (max. ~2300W):</strong> Ideale pentru TV, veioze, încărcătoare, monitoare.</li>
-              <li><strong>Prize de 16A (max. ~3680W):</strong> Obligatorii pentru boilere, radiatoare, cuptoare, uscătoare de haine.</li>
+              <li><strong>{tr("Priză de 10 A:", "10 A plug:")}</strong> {tr("Folosește doar pentru sarcini în limitele specificate pe produs și în condițiile indicate de producător.", "Use only for loads within the product’s stated rating and the manufacturer’s specified conditions.")}</li>
+              <li><strong>{tr("Priză de 16 A:", "16 A plug:")}</strong> {tr("O valoare mai mare nu înseamnă automat că orice aparat este compatibil. Verifică puterea, curentul de pornire și categoria sarcinii.", "A higher rating doesn’t automatically make every appliance compatible. Check power, inrush current, and load type.")}</li>
             </ul>
           </div>
 
@@ -247,21 +250,21 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="space-y-4 pt-4 border-t border-zinc-200/80">
             <h3 className="text-lg font-black text-zinc-950 flex items-center gap-2">
               <QuestionIcon className="text-zinc-400" size={20} />
-              Întrebări Frecvente
+              {tr("Întrebări frecvente", "Frequently asked questions")}
             </h3>
 
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Se resetează priza smart dacă pică curentul în casă?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Ce face priza smart după o pană de curent?", "What does a smart plug do after a power outage?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  <strong>Nu.</strong> Majoritatea prizelor smart își salvează starea în memoria internă non-volatilă. În aplicație poți alege ce să facă după o pană de curent: să rămână Oprită, Pornită sau să revină la starea anterioară penei.
+                  {tr("Comportamentul depinde de model și de setările sale. Verifică dacă priza revine pornită, oprită sau la starea anterioară și ține cont de acest lucru pentru aparatele conectate.", "Behavior varies by model and settings. Check whether the plug returns on, off, or to its previous state, and consider this for connected appliances.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Cât curent consumă o priză smart în standby?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Câtă energie consumă o priză smart în standby?", "How much power does a smart plug use on standby?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  Consumul propriu al cipului este minuscul, situându-se între 0.3W și 0.9W pe oră. Pe parcursul unui an întreg, costul energiei consumate de o priză smart este insignifiant (câțiva lei).
+                  {tr("Consumul în standby diferă între modele. Consultă specificațiile producătorului sau măsoară-l cu un instrument adecvat înainte să estimezi costul anual.", "Standby consumption varies by model. Check the manufacturer’s specifications or measure it with a suitable meter before estimating annual cost.")}
                 </p>
               </div>
             </div>
@@ -271,10 +274,10 @@ export default function PrizeSiAparateClasiceLesson() {
           <div className="p-6 rounded-3xl bg-zinc-950 text-white space-y-3 border border-zinc-800">
             <h3 className="text-base font-black flex items-center gap-2 text-[#facc15]">
               <ShieldCheck size={18} />
-              Verdictul Reznex:
+              {tr("Recomandarea Reznex:", "Reznex recommendation:")}
             </h3>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed text-zinc-300">
-              Priza inteligentă este cel mai accesibil și versatil gadget dintr-o casă smart. Folosește-o pentru aparatele cu comutator fizic și alege neapărat modele cu <strong>monitorizare de consum</strong> pentru a debloca automatizări cu adevărat avansate!
+              {tr("O priză smart poate fi utilă pentru aparate compatibile, cu comutator mecanic și sarcină în limitele nominale. Alege monitorizarea consumului doar dacă ai nevoie de ea și verifică funcționarea după pene de curent.", "A smart plug can be useful for compatible appliances with a mechanical switch and a load within its rating. Choose energy monitoring if you need it, and check behavior after power outages.")}
             </p>
           </div>
 
@@ -293,19 +296,19 @@ export default function PrizeSiAparateClasiceLesson() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
           >
             <ArrowLeft size={14} />
-            <span>Lecția anterioară</span>
+            <span>{tr("Lecția anterioară", "Previous lesson")}</span>
           </Link>
 
           <div className="text-center sm:text-right">
-            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Lecția Următoare</span>
-            <h4 className="text-sm font-extrabold text-zinc-950">Casa care știe când ești în cameră</h4>
+            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">{tr("Lecția următoare", "Next lesson")}</span>
+            <h4 className="text-sm font-extrabold text-zinc-950">{tr("O casă care detectează când ești în cameră", "A home that knows when you’re in the room")}</h4>
           </div>
 
           <Link
             href="/smarthome/senzori-de-miscare"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-zinc-950 text-white font-black text-xs hover:bg-zinc-800 transition-all shadow-md group"
           >
-            <span>Treci la Lecția 05</span>
+            <span>{tr("Continuă la lecția 05", "Continue to lesson 05")}</span>
             <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform text-[#facc15]" />
           </Link>
         </motion.div>

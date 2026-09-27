@@ -7,7 +7,8 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
 import {
   Search,
   Plus,
@@ -55,13 +56,14 @@ const MEMES_BUCKET = "meme-images";
 const MAX_IMAGE_SIZE_MB = 8;
 
 function ImageWithFallback({ src, alt, className }: { src?: string | null; alt: string; className?: string }) {
+  const { locale } = useLocale();
   const [broken, setBroken] = useState(false);
 
   if (!src || broken) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-zinc-100 text-zinc-400 p-4 text-center">
         <ImageOff className="h-6 w-6 stroke-[1.5]" />
-        <span className="text-[11px] font-semibold">Imagine indisponibilă</span>
+        <span className="text-[11px] font-semibold">{locale === "en" ? "Image unavailable" : "Imagine indisponibilă"}</span>
       </div>
     );
   }
@@ -74,11 +76,19 @@ function ImageWithFallback({ src, alt, className }: { src?: string | null; alt: 
 
 export default function MemesPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
   const [isLoading, setIsLoading] = useState(true);
   const [memes, setMemes] = useState<any[]>([]);
+  const memeTranslations = useContentTranslations("memes", memes.map((meme) => meme.id), locale);
+  const localizedMemes = memes.map((meme) => ({
+    ...meme,
+    title: memeTranslations[String(meme.id)]?.title || meme.title,
+    category: memeTranslations[String(meme.id)]?.category || meme.category,
+  }));
   const [votedMemes, setVotedMemes] = useState<Set<string>>(new Set());
   const [activeCategory, setActiveCategory] = useState("Toate");
   const [query, setQuery] = useState("");
@@ -128,7 +138,7 @@ export default function MemesPage() {
     fetchMemes();
   }, [fetchMemes]);
 
-  const filteredMemes = memes.filter((meme) => {
+  const filteredMemes = localizedMemes.filter((meme) => {
     const q = query.trim().toLowerCase();
     const matchesQuery =
       !q ||
@@ -166,7 +176,7 @@ export default function MemesPage() {
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-[1.15] max-w-3xl mx-auto">
               {t("memes.title", "Cele mai bune glume IT.")} <br />
               <span className="inline-block bg-black text-white px-5 py-1.5 rounded-3xl mt-2 shadow-lg">
-                Toate într-un singur loc.
+                {tr("Toate într-un singur loc.", "All in one place.")}
               </span>
             </h1>
 
@@ -181,7 +191,7 @@ export default function MemesPage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#fbbf24] hover:bg-amber-400 text-black text-xs font-black transition-all duration-300 shadow-md active:scale-95 border border-amber-300"
               >
                 <Plus className="h-4 w-4 stroke-[3]" />
-                <span>{showForm ? "Închide Formularul" : "Adaugă un Meme Nou"}</span>
+                <span>{showForm ? tr("Închide Formularul", "Close form") : tr("Adaugă un Meme Nou", "Post a meme")}</span>
               </button>
             </div>
           </div>
@@ -193,9 +203,9 @@ export default function MemesPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200 text-amber-950 mx-auto mb-4 font-black">
                 <ShieldAlert className="h-6 w-6" />
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-zinc-950">Trebuie să fii autentificat!</h2>
+              <h2 className="text-lg sm:text-xl font-black text-zinc-950">{tr("Trebuie să fii autentificat!", "Sign in to continue")}</h2>
               <p className="mt-2 text-xs sm:text-sm font-medium text-zinc-600 max-w-md mx-auto">
-                Doar membrii comunității Reznex pot publica conținut. Intră în contul tău sau înregistrează-te gratuit.
+                {tr("Doar membrii comunității Reznex pot publica conținut. Intră în contul tău sau înregistrează-te gratuit.", "Only Reznex members can post. Sign in or create a free account to share a meme.")}
               </p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
@@ -203,14 +213,14 @@ export default function MemesPage() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white px-6 py-2.5 text-xs font-extrabold text-zinc-900 shadow-xs hover:bg-zinc-50"
                 >
                   <LogIn className="h-3.5 w-3.5 text-zinc-500" />
-                  Autentificare
+                  {tr("Autentificare", "Sign in")}
                 </Link>
                 <Link
                   href="/register"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-black hover:bg-zinc-800 text-white px-6 py-2.5 text-xs font-black shadow-md"
                 >
                   <UserPlus className="h-3.5 w-3.5 text-[#fbbf24]" />
-                  Creează cont
+                  {tr("Creează cont", "Create account")}
                 </Link>
               </div>
             </div>
@@ -246,7 +256,7 @@ export default function MemesPage() {
                         : "border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950"
                     }`}
                   >
-                    {category}
+                    {category === "Toate" && locale === "en" ? "All" : category}
                   </button>
                 );
               })}
@@ -260,10 +270,10 @@ export default function MemesPage() {
               </div>
               <div>
                 <h4 className="font-black text-rose-950 uppercase tracking-wide text-xs">
-                  Codul de Conduită &amp; Regulamentul Oficial de Publicare Reznex
+                  {tr("Codul de Conduită & Regulamentul Oficial de Publicare Reznex", "Reznex Community Code & Posting Rules")}
                 </h4>
                 <p className="text-[11px] font-semibold text-rose-800/80">
-                  Respectarea normelor comunității este obligatorie pentru toți membrii platformei.
+                  {tr("Respectarea normelor comunității este obligatorie pentru toți membrii platformei.", "Everyone who posts on Reznex must follow these community rules.")}
                 </p>
               </div>
             </div>
@@ -272,30 +282,30 @@ export default function MemesPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-extrabold text-rose-950">
                   <Bot className="h-4 w-4 text-rose-700" />
-                  <span>Moderare Automată AI</span>
+                  <span>{tr("Moderare Automată AI", "Automated AI moderation")}</span>
                 </div>
                 <p>
-                  Toate imaginile încărcate sunt filtrate în timp real prin Inteligenta Artificială. Conținutul obscen, explicit sau violent este blocat automat înainte de publicare.
+                  {tr("Toate imaginile încărcate sunt filtrate în timp real prin Inteligența Artificială. Conținutul obscen, explicit sau violent este blocat automat înainte de publicare.", "Uploaded images are screened in real time by AI. Obscene, explicit, or violent content is blocked before it can be posted.")}
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-extrabold text-rose-950">
                   <Copyright className="h-4 w-4 text-rose-700" />
-                  <span>Drepturi de Autor &amp; Respect</span>
+                  <span>{tr("Drepturi de Autor & Respect", "Copyright & respect")}</span>
                 </div>
                 <p>
-                  Este interzisă încărcarea de materiale protejate de copyright fără drept de distribuție, date personale ale altor persoane (doxxing) sau conținut ce îndeamnă la ură și hărțuire.
+                  {tr("Este interzisă încărcarea de materiale protejate de copyright fără drept de distribuție, date personale ale altor persoane (doxxing) sau conținut ce îndeamnă la ură și hărțuire.", "Do not upload copyrighted material you do not have permission to share, someone else’s personal information (doxxing), or content that promotes hate or harassment.")}
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-extrabold text-rose-950">
                   <Ban className="h-4 w-4 text-rose-700" />
-                  <span>Sancțiuni: Suspendare Definitivă</span>
+                  <span>{tr("Sancțiuni: Suspendare Definitivă", "Enforcement: permanent account suspension")}</span>
                 </div>
                 <p>
-                  Încercările repetate de a ocoli filtrele de siguranță sau publicarea de conținut neadecvat vor atrage <strong>suspendarea definitivă a contului Reznex</strong> și blocarea adresei IP.
+                  {tr("Încercările repetate de a ocoli filtrele de siguranță sau publicarea de conținut neadecvat vor atrage suspendarea definitivă a contului Reznex și blocarea adresei IP.", "Repeated attempts to bypass safety filters or post inappropriate content may result in permanent suspension of your Reznex account and an IP block.")}
                 </p>
               </div>
             </div>
@@ -322,9 +332,9 @@ export default function MemesPage() {
           ) : (
             <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center">
               <Smile className="h-10 w-10 text-zinc-400 mb-3" />
-              <h3 className="text-base font-extrabold text-zinc-950">Niciun meme găsit</h3>
+              <h3 className="text-base font-extrabold text-zinc-950">{tr("Niciun meme găsit", "No memes found")}</h3>
               <p className="text-xs font-medium text-zinc-500 mt-1">
-                Fii primul care adaugă un meme amuzant în această categorie!
+                {tr("Fii primul care adaugă un meme amuzant în această categorie!", "Be the first to share a funny meme in this category.")}
               </p>
             </div>
           )}
@@ -347,6 +357,8 @@ function MemeCard({
   currentUserId?: string;
   onDeleted: () => void;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [likesCount, setLikesCount] = useState(meme.likes_count || 0);
   const [voted, setVoted] = useState(initialVoted);
   const [isVoting, setIsVoting] = useState(false);
@@ -363,12 +375,12 @@ function MemeCard({
     meme.profiles?.username || meme.author_name || `Maker #${meme.user_id?.slice(0, 6) || "Anon"}`;
 
   const createdAt = meme.created_at
-    ? new Date(meme.created_at).toLocaleDateString("ro-RO", { day: "numeric", month: "short" })
+    ? new Date(meme.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", { day: "numeric", month: "short" })
     : null;
 
   async function handleToggleVote() {
     if (!currentUserId) {
-      alert("Trebuie să fii autentificat pentru a vota o memă.");
+      alert(tr("Trebuie să fii autentificat pentru a vota o memă.", "Sign in to vote on a meme."));
       return;
     }
 
@@ -413,7 +425,7 @@ function MemeCard({
   // ... restul componentei MemeCard rămâne neschimbat
 
  async function handleDelete() {
-  if (!confirm("Ești sigur că vrei să ștergi acest meme?")) return;
+  if (!confirm(tr("Ești sigur că vrei să ștergi acest meme?", "Are you sure you want to delete this meme?"))) return;
   setIsDeleting(true);
 
   // Solicităm înapoi datele șterse pentru a confirma că s-a afectat vreun rând
@@ -424,14 +436,14 @@ function MemeCard({
     .select();
 
   if (error) {
-    alert(`Eroare la ștergere: ${error.message}`);
+    alert(`${tr("Eroare la ștergere", "Could not delete meme")}: ${error.message}`);
     setIsDeleting(false);
     return;
   }
 
   // Dacă RLS a blocat ștergerea, data va fi un tablou gol []
   if (!data || data.length === 0) {
-    alert("Nu ai permisiunea necesară pentru a șterge acest meme.");
+    alert(tr("Nu ai permisiunea necesară pentru a șterge acest meme.", "You don't have permission to delete this meme."));
     setIsDeleting(false);
     return;
   }
@@ -446,7 +458,7 @@ function MemeCard({
         <Link
           href={`/profile/${meme.profiles?.username || meme.user_id}`}
           className="flex items-center gap-2 group hover:opacity-90 transition cursor-pointer min-w-0"
-          title={`Vezi profilul lui ${creatorLabel}`}
+          title={tr(`Vezi profilul lui ${creatorLabel}`, `View ${creatorLabel}'s profile`)}
         >
           {meme.profiles?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -464,7 +476,7 @@ function MemeCard({
             {creatorLabel}
           </span>
           <span className="text-[10px] font-extrabold text-amber-800 bg-amber-50 group-hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors shrink-0">
-            Vezi Profil
+            {tr("Vezi Profil", "View profile")}
           </span>
         </Link>
 
@@ -481,7 +493,7 @@ function MemeCard({
               onClick={handleDelete}
               disabled={isDeleting}
               className="p-1 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 transition"
-              title="Șterge meme"
+              title={tr("Șterge meme", "Delete meme")}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -524,6 +536,8 @@ function MemeCard({
 }
 
 function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMemeCreated: () => void }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [title, setTitle] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string>("Hardware");
   const [customTopic, setCustomTopic] = useState<string>("");
@@ -539,7 +553,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
     if (!selected) return;
 
     if (selected.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-      setError(`Imaginea depășește limita permisă de ${MAX_IMAGE_SIZE_MB}MB.`);
+      setError(tr(`Imaginea depășește limita permisă de ${MAX_IMAGE_SIZE_MB}MB.`, `The image exceeds the ${MAX_IMAGE_SIZE_MB} MB size limit.`));
       return;
     }
 
@@ -550,11 +564,11 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return setError("Titlul sau descrierea meme-ului este obligatoriu.");
-    if (!file) return setError("Selectează un fișier imagine.");
+    if (!title.trim()) return setError(tr("Titlul sau descrierea meme-ului este obligatoriu.", "A meme title or description is required."));
+    if (!file) return setError(tr("Selectează un fișier imagine.", "Choose an image file."));
 
     const finalCategory = selectedTopic === "Custom" ? customTopic.trim() : selectedTopic;
-    if (!finalCategory) return setError("Te rugăm să specifici categoria / tema meme-ului.");
+    if (!finalCategory) return setError(tr("Te rugăm să specifici categoria / tema meme-ului.", "Choose a category or topic for the meme."));
 
     setIsSubmitting(true);
     setError(null);
@@ -564,19 +578,19 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
       const user = userData?.user;
 
       if (!user) {
-        setError("Trebuie să fii autentificat pentru a continua.");
+        setError(tr("Trebuie să fii autentificat pentru a continua.", "Sign in to continue."));
         setIsSubmitting(false);
         return;
       }
 
-      setStatusMessage("Se încarcă imaginea...");
+      setStatusMessage(tr("Se încarcă imaginea...", "Uploading image…"));
       const ext = file.name.split(".").pop() || "jpg";
       const path = `${user.id}/meme-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
 
       const { error: uploadError } = await uploadVerifiedFile(MEMES_BUCKET, path, file, { cacheControl: "3600", upsert: false });
 
       if (uploadError) {
-        setError(`Încărcarea a eșuat: ${uploadError.message}`);
+        setError(`${tr("Încărcarea a eșuat", "Image upload failed")}: ${uploadError.message}`);
         setIsSubmitting(false);
         setStatusMessage(null);
         return;
@@ -584,25 +598,27 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
 
       const { data: publicUrlData } = supabase.storage.from(MEMES_BUCKET).getPublicUrl(path);
 
-      const { error: insertError } = await supabase.from("memes").insert({
+      const { data: createdMeme, error: insertError } = await supabase.from("memes").insert({
         title,
         category: finalCategory,
         image_url: publicUrlData.publicUrl,
         user_id: user.id,
         likes_count: 0,
-      });
+      }).select("id").single();
 
       if (insertError) {
-        setError(`Nu s-a putut salva mema: ${insertError.message}`);
+        setError(`${tr("Nu s-a putut salva mema", "Could not save meme")}: ${insertError.message}`);
         setIsSubmitting(false);
         setStatusMessage(null);
         return;
       }
 
+      if (createdMeme?.id) void prefetchContentTranslation("memes", createdMeme.id);
+
       onMemeCreated();
       onCancel();
     } catch (err: any) {
-      setError(`A apărut o eroare neașteptată: ${err.message}`);
+      setError(`${tr("A apărut o eroare neașteptată", "Something went wrong")}: ${err.message}`);
     } finally {
       setIsSubmitting(false);
       setStatusMessage(null);
@@ -616,8 +632,8 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
     >
       <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-amber-500">Adaugă Conținut</span>
-          <h3 className="text-lg sm:text-xl font-black text-zinc-950">Meme Nou</h3>
+          <span className="text-[10px] font-black uppercase tracking-wider text-amber-500">{tr("Adaugă Conținut", "Post content")}</span>
+          <h3 className="text-lg sm:text-xl font-black text-zinc-950">{tr("Meme Nou", "New meme")}</h3>
         </div>
         <button
           type="button"
@@ -629,7 +645,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
       </div>
 
       <div>
-        <label className="block text-xs font-black text-zinc-900 mb-1.5">Imagine Meme *</label>
+        <label className="block text-xs font-black text-zinc-900 mb-1.5">{tr("Imagine Meme", "Meme image")} *</label>
         <div
           onClick={() => fileInputRef.current?.click()}
           className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50/50 hover:bg-zinc-50 cursor-pointer transition"
@@ -653,7 +669,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
           ) : (
             <div className="text-center">
               <ImagePlus className="h-8 w-8 text-zinc-400 mx-auto mb-2" />
-              <p className="text-xs font-bold text-zinc-800">Apasă pentru a încărca imaginea</p>
+              <p className="text-xs font-bold text-zinc-800">{tr("Apasă pentru a încărca imaginea", "Click to upload an image")}</p>
               <span className="text-[10px] text-zinc-400">PNG, JPG, WEBP (Max 8MB)</span>
             </div>
           )}
@@ -662,18 +678,18 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
       </div>
 
       <div>
-        <label className="block text-xs font-black text-zinc-900 mb-1.5">Titlu / Descriere Meme *</label>
+        <label className="block text-xs font-black text-zinc-900 mb-1.5">{tr("Titlu / Descriere Meme", "Meme title or description")} *</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="ex: Când uiți un punct și virgulă în producție..."
+          placeholder={tr("ex: Când uiți un punct și virgulă în producție...", "e.g. When you forget a semicolon in production…")}
           className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-black text-zinc-900 mb-2">Selectează Categoria / Subiectul *</label>
+        <label className="block text-xs font-black text-zinc-900 mb-2">{tr("Selectează Categoria / Subiectul", "Choose a category or topic")} *</label>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {PRESET_TOPICS.map((topic) => {
             const Icon = topic.icon;
@@ -690,7 +706,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
                 }`}
               >
                 <Icon className={`h-4 w-4 shrink-0 ${isSelected ? "text-amber-600" : "text-zinc-400"}`} />
-                <span className="text-xs truncate">{topic.label}</span>
+                <span className="text-xs truncate">{topic.id === "Custom" && locale === "en" ? "Other…" : topic.label}</span>
                 {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 ml-auto shrink-0" />}
               </button>
             );
@@ -703,7 +719,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
               type="text"
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
-              placeholder="Scrie tema meme-ului (ex: Devops, AI, Frontend, System Admin)..."
+              placeholder={tr("Scrie tema meme-ului (ex: Devops, AI, Frontend, System Admin)...", "Enter the meme topic (e.g. DevOps, AI, frontend, system administration)…")}
               className="w-full rounded-xl border border-amber-300 bg-amber-50/30 px-3.5 py-2.5 text-xs text-zinc-900 font-bold outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
             />
           </div>
@@ -731,7 +747,7 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
           disabled={isSubmitting}
           className="px-5 py-2.5 rounded-full text-xs font-black border border-zinc-200 hover:bg-zinc-50 transition"
         >
-          Anulează
+          {tr("Anulează", "Cancel")}
         </button>
         <button
           type="submit"
@@ -741,10 +757,10 @@ function NewMemeForm({ onCancel, onMemeCreated }: { onCancel: () => void; onMeme
           {isSubmitting ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span>Se procesează...</span>
+              <span>{tr("Se procesează...", "Submitting…")}</span>
             </>
           ) : (
-            <span>Publică Mema</span>
+            <span>{tr("Publică Mema", "Post meme")}</span>
           )}
         </button>
       </div>

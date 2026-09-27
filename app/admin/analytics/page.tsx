@@ -2,9 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
+import { useLocale } from "@/context/LocaleContext";
 import { BarChart3, Users, Eye, Percent, Globe, Smartphone, Compass, Radio } from "lucide-react";
 
 export default function SupabaseAnalytics() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
@@ -64,7 +67,7 @@ export default function SupabaseAnalytics() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center text-xs font-black uppercase tracking-wider text-slate-400 bg-slate-50/50 p-6">
-        <span className="animate-pulse">Se încarcă analizele din Supabase...</span>
+        <span className="animate-pulse">{tr("Se încarcă analizele din Supabase...", "Loading analytics from Supabase...")}</span>
       </div>
     );
   }
@@ -86,7 +89,7 @@ export default function SupabaseAnalytics() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm font-semibold text-slate-500">
-            Date privind activitatea utilizatorilor pe Reznex.
+            {tr("Date despre activitatea utilizatorilor pe Reznex.", "Insights into activity across Reznex.")}
           </p>
         </div>
 
@@ -100,7 +103,7 @@ export default function SupabaseAnalytics() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
         <div className="relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#c8f044] hover:shadow-md">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-slate-900" /> Visitors
+            <Users className="h-3.5 w-3.5 text-slate-900" /> {tr("Vizitatori", "Visitors")}
           </span>
           <span className="text-3xl font-black tracking-tight text-slate-900 font-mono mt-3 block">
             {metrics?.visitors || 0}
@@ -109,7 +112,7 @@ export default function SupabaseAnalytics() {
 
         <div className="relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#c8f044] hover:shadow-md">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Eye className="h-3.5 w-3.5 text-slate-900" /> Page Views
+            <Eye className="h-3.5 w-3.5 text-slate-900" /> {tr("Vizualizări de pagină", "Page views")}
           </span>
           <span className="text-3xl font-black tracking-tight text-slate-900 font-mono mt-3 block">
             {metrics?.pageViews || 0}
@@ -118,7 +121,7 @@ export default function SupabaseAnalytics() {
 
         <div className="relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#c8f044] hover:shadow-md">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Percent className="h-3.5 w-3.5 text-slate-900" /> Bounce Rate
+            <Percent className="h-3.5 w-3.5 text-slate-900" /> {tr("Rata de ieșire", "Bounce rate")}
           </span>
           <span className="text-3xl font-black tracking-tight text-slate-900 font-mono mt-3 block">
             {metrics?.bounceRate || 0}%
@@ -132,7 +135,7 @@ export default function SupabaseAnalytics() {
         {/* PAGES */}
         <div className="lg:col-span-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-4 pb-3 border-b border-slate-100">
-            Pages
+            {tr("Pagini", "Pages")}
           </h3>
           <div className="space-y-3">
             {metrics?.paths?.map((p: any, i: number) => (
@@ -149,7 +152,7 @@ export default function SupabaseAnalytics() {
         {/* REFERRERS */}
         <div className="lg:col-span-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-4 pb-3 border-b border-slate-100">
-            Referrers
+            {tr("Surse de trafic", "Referrers")}
           </h3>
           <div className="space-y-3">
             {metrics?.referrers?.map((r: any, i: number) => (
@@ -164,7 +167,7 @@ export default function SupabaseAnalytics() {
         {/* COUNTRIES */}
         <div className="lg:col-span-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-4 pb-3 border-b border-slate-100 flex items-center gap-1.5">
-            <Globe className="h-4 w-4 text-[#7aa200]" /> Countries
+            <Globe className="h-4 w-4 text-[#7aa200]" /> {tr("Țări", "Countries")}
           </h3>
           <div className="space-y-3">
             {metrics?.countries?.map((c: any, i: number) => (
@@ -179,7 +182,7 @@ export default function SupabaseAnalytics() {
         {/* DEVICES */}
         <div className="lg:col-span-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-4 pb-3 border-b border-slate-100 flex items-center gap-1.5">
-            <Smartphone className="h-4 w-4 text-[#7aa200]" /> Devices
+            <Smartphone className="h-4 w-4 text-[#7aa200]" /> {tr("Dispozitive", "Devices")}
           </h3>
           <div className="space-y-3">
             {metrics?.devices?.map((d: any, i: number) => (

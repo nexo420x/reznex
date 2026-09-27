@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/context/LocaleContext";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import {
@@ -458,6 +459,9 @@ const QUESTIONS_DATABASE: Question[] = [
 ];
 
 export default function SimulareExamenPage() {
+  const { locale } = useLocale();
+  const en = locale === "en";
+  const tr = (ro: string, english: string) => en ? english : ro;
   const router = useRouter();
   const [examStarted, setExamStarted] = useState(false);
   const [examFinished, setExamFinished] = useState(false);
@@ -557,7 +561,7 @@ export default function SimulareExamenPage() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Înapoi la Centrul de Învățare
+            {tr("Înapoi la Centrul de Învățare", "Back to the Learning Centre")}
           </Link>
         </div>
 
@@ -567,20 +571,20 @@ export default function SimulareExamenPage() {
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
-                Simulator Oficial ANCOM
+                {tr("Simulator Oficial ANCOM", "Official ANCOM Exam Simulator")}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Simulare Examen Certificat Radioamator
+                {tr("Simulare Examen Certificat Radioamator", "Amateur Radio Licence Exam Practice")}
               </h1>
               <p className="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-                Evaluează-ți cunoștințele înainte de examenul real ANCOM. Testul conține întrebări grilă cu răspuns unic din legislație, proceduri de operare și radiotehnică.
+                {tr("Evaluează-ți cunoștințele înainte de examenul real ANCOM. Testul conține întrebări grilă cu răspuns unic din legislație, proceduri de operare și radiotehnică.", "Check your knowledge before the official ANCOM exam. This practice test contains single-answer multiple-choice questions on regulations, operating procedures, and radio technology.")}
               </p>
             </div>
 
             {/* Selectare Clasă */}
             <div className="space-y-3">
               <label className="block text-sm font-bold text-slate-900">
-                Selectează Clasa de Examen:
+                {tr("Selectează Clasa de Examen:", "Choose your exam class:")}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
@@ -591,9 +595,9 @@ export default function SimulareExamenPage() {
                       : "border-slate-200 bg-slate-50 hover:border-slate-300"
                   }`}
                 >
-                  <div className="font-bold text-slate-900 text-base">Clasa a III-a (Complet)</div>
+                  <div className="font-bold text-slate-900 text-base">{tr("Clasa a III-a (Complet)", "Class III (Full syllabus)")}</div>
                   <p className="text-xs text-slate-500 mt-1">
-                    Conține probe din Legislație, Proceduri de Operare, Protecția Muncii și Radiotehnică/Electronică.
+                    {tr("Conține probe din Legislație, Proceduri de Operare, Protecția Muncii și Radiotehnică/Electronică.", "Covers regulations, operating procedures, workplace safety, and radio technology/electronics.")}
                   </p>
                 </button>
 
@@ -605,9 +609,9 @@ export default function SimulareExamenPage() {
                       : "border-slate-200 bg-slate-50 hover:border-slate-300"
                   }`}
                 >
-                  <div className="font-bold text-slate-900 text-base">Clasa a IV-a (Debutanți)</div>
+                  <div className="font-bold text-slate-900 text-base">{tr("Clasa a IV-a (Debutanți)", "Class IV (Beginners)")}</div>
                   <p className="text-xs text-slate-500 mt-1">
-                    Conține Legislație, Proceduri și Protecția Muncii (fără proba tehnică complexă de radiotehnică).
+                    {tr("Conține Legislație, Proceduri și Protecția Muncii (fără proba tehnică complexă de radiotehnică).", "Covers regulations, procedures, and workplace safety (without the advanced radio technology section).")}
                   </p>
                 </button>
               </div>
@@ -620,10 +624,10 @@ export default function SimulareExamenPage() {
               </div>
               <div className="space-y-1 text-xs sm:text-sm">
                 <h4 className="font-bold text-amber-950 flex items-center gap-1.5">
-                  Politică de Integritate &amp; Asistență AI
+                  {tr("Politică de Integritate & Asistență AI", "Exam Integrity & AI Assistance")}
                 </h4>
                 <p className="text-amber-900/80 leading-relaxed text-xs">
-                  Pentru a simula fidel condițiile reale ale examenului ANCOM și pentru a garanta o evaluare obiectivă a cunoștințelor tale, <strong>asistentul AI RezAI este complet dezactivat</strong> pe toate paginile de examinare. Orice tentativă de consultare a asistentului inteligent în timpul simulării este blocată automat.
+                  {tr("Pentru a simula fidel condițiile reale ale examenului ANCOM și pentru a garanta o evaluare obiectivă a cunoștințelor tale, ", "To mirror the real ANCOM exam and keep your results objective, ")}<strong>{tr("asistentul AI RezAI este complet dezactivat", "RezAI is disabled")}</strong>{tr(" pe toate paginile de examinare. Orice tentativă de consultare a asistentului inteligent în timpul simulării este blocată automat.", " on all exam pages. Attempts to use the AI assistant during a practice exam are automatically blocked.")}
                 </p>
               </div>
             </div>
@@ -631,28 +635,28 @@ export default function SimulareExamenPage() {
             {/* Grilă Bareme Promovare Oficiale ANCOM */}
             <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
               <span className="font-bold text-slate-900 text-sm block">
-                Bareme Oficiale de Promovare ANCOM:
+                {tr("Bareme Oficiale de Promovare ANCOM:", "Official ANCOM pass marks:")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">Legislație</span>
+                  <span className="text-slate-500 block">{tr("Legislație", "Regulations")}</span>
                   <span className="font-bold text-slate-900 text-sm">Min. 20 / 25</span>
-                  <span className="text-rose-600 block text-[10px]">Picat la 6 greșeli</span>
+                  <span className="text-rose-600 block text-[10px]">{tr("Picat la 6 greșeli", "Fail after 6 mistakes")}</span>
                 </div>
                 <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">Radiotehnică</span>
+                  <span className="text-slate-500 block">{tr("Radiotehnică", "Radio technology")}</span>
                   <span className="font-bold text-slate-900 text-sm">Min. 12 / 16</span>
-                  <span className="text-rose-600 block text-[10px]">Picat la 5 greșeli</span>
+                  <span className="text-rose-600 block text-[10px]">{tr("Picat la 5 greșeli", "Fail after 5 mistakes")}</span>
                 </div>
                 <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
                   <span className="text-slate-500 block">Proceduri Operare</span>
                   <span className="font-bold text-slate-900 text-sm">Min. 6 / 8</span>
-                  <span className="text-rose-600 block text-[10px]">Picat la 3 greșeli</span>
+                  <span className="text-rose-600 block text-[10px]">{tr("Picat la 3 greșeli", "Fail after 3 mistakes")}</span>
                 </div>
                 <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">Protecția Muncii</span>
+                  <span className="text-slate-500 block">{tr("Protecția Muncii", "Workplace safety")}</span>
                   <span className="font-bold text-slate-900 text-sm">Min. 7 / 10</span>
-                  <span className="text-rose-600 block text-[10px]">Picat la 4 greșeli</span>
+                  <span className="text-rose-600 block text-[10px]">{tr("Picat la 4 greșeli", "Fail after 4 mistakes")}</span>
                 </div>
               </div>
             </div>
@@ -662,7 +666,7 @@ export default function SimulareExamenPage() {
               className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
             >
               <Zap className="w-5 h-5" />
-              Începe Simularea (45 minute / 40 Întrebări)
+              {tr("Începe Simularea (45 minute / 40 Întrebări)", "Start practice exam (45 minutes / 40 questions)")}
             </button>
           </div>
         )}
@@ -677,7 +681,7 @@ export default function SimulareExamenPage() {
                   <Timer className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block font-medium">Timp Rămas</span>
+                  <span className="text-xs text-slate-500 block font-medium">{tr("Timp Rămas", "Time remaining")}</span>
                   <span className="text-xl font-black text-slate-900 tracking-tight">
                     {formatTime(timeLeft)}
                   </span>
@@ -687,16 +691,16 @@ export default function SimulareExamenPage() {
               {/* Progres Întrebări */}
               <div className="flex items-center gap-4 w-full sm:w-auto">
                 <div className="text-right hidden sm:block">
-                  <span className="text-xs text-slate-500 block">Progres Completare</span>
+                   <span className="text-xs text-slate-500 block">{tr("Progres Completare", "Questions answered")}</span>
                   <span className="text-sm font-bold text-slate-800">
-                    {Object.keys(userAnswers).length} din {QUESTIONS_DATABASE.length}
+                    {Object.keys(userAnswers).length} {tr("din", "of")} {QUESTIONS_DATABASE.length}
                   </span>
                 </div>
                 <button
                   onClick={() => setExamFinished(true)}
                   className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all ml-auto sm:ml-0"
                 >
-                  Finalizează Examenul
+                  {tr("Finalizează Examenul", "Finish exam")}
                 </button>
               </div>
             </div>
@@ -705,7 +709,7 @@ export default function SimulareExamenPage() {
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                  Întrebarea {currentIdx + 1} din {QUESTIONS_DATABASE.length} • {currentQ.categoryLabel}
+                  {tr("Întrebarea", "Question")} {currentIdx + 1} {tr("din", "of")} {QUESTIONS_DATABASE.length} • {en ? ({"Reguli & Proceduri de Operare":"Operating Rules & Procedures", "Radiotehnică & Electronică":"Radio Technology & Electronics", "Protecția Muncii":"Workplace Safety", "Legislație & Reglementări":"Legislation & Regulations"}[currentQ.categoryLabel] || currentQ.categoryLabel) : currentQ.categoryLabel}
                 </span>
 
                 <button
@@ -717,7 +721,7 @@ export default function SimulareExamenPage() {
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />
-                  {flagged[currentQ.id] ? "Marcat" : "Marchează"}
+                  {flagged[currentQ.id] ? tr("Marcat", "Flagged") : tr("Marchează", "Flag for review")}
                 </button>
               </div>
 
@@ -763,7 +767,7 @@ export default function SimulareExamenPage() {
                   className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Înapoi
+                  {tr("Înapoi", "Previous")}
                 </button>
 
                 <button
@@ -771,7 +775,7 @@ export default function SimulareExamenPage() {
                   disabled={currentIdx === QUESTIONS_DATABASE.length - 1}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm"
                 >
-                  Următoarea
+                  {tr("Următoarea", "Next")}
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -780,7 +784,7 @@ export default function SimulareExamenPage() {
             {/* Paletă Navigare Rapidă Grilă */}
             <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
               <span className="text-xs font-bold text-slate-700 block uppercase tracking-wider">
-                Harta Întrebărilor
+                {tr("Harta Întrebărilor", "Question navigator")}
               </span>
 
               <div className="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-20 gap-2">
@@ -834,28 +838,28 @@ export default function SimulareExamenPage() {
 
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold">
-                  {results.isOverallPassed ? "EXAMEN PROMOVAT!" : "RESPINS"}
+                  {results.isOverallPassed ? tr("EXAMEN PROMOVAT!", "EXAM PASSED!") : tr("RESPINS", "NOT PASSED")}
                 </h2>
                 <p className="text-white/90 text-sm mt-1">
                   {results.isOverallPassed
-                    ? "Felicitări! Ai îndeplinit baremele minime cerute de ANCOM pentru certificat."
-                    : "Nu ai atins punctajul minim la una sau mai multe probe. Revizuiește greșelile de mai jos."}
+                    ? tr("Felicitări! Ai îndeplinit baremele minime cerute de ANCOM pentru certificat.", "Congratulations! You’ve met ANCOM’s minimum score requirements for the licence.")
+                    : tr("Nu ai atins punctajul minim la una sau mai multe probe. Revizuiește greșelile de mai jos.", "You didn’t reach the minimum score in one or more sections. Review your mistakes below.")}
                 </p>
               </div>
 
               <div className="inline-flex items-center gap-6 bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold">
-                <div> Scor Total: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
-                <div> Clasa: {selectedClass === "clasa3" ? "Clasa a III-a" : "Clasa a IV-a"} </div>
+                <div> {tr("Scor Total", "Total score")}: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
+                <div> {tr("Clasa", "Class")}: {selectedClass === "clasa3" ? tr("Clasa a III-a", "Class III") : tr("Clasa a IV-a", "Class IV")} </div>
               </div>
             </div>
 
             {/* Detaliere Punctaj pe Categorii */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">Proba: Operare & Proceduri</span>
+                <span className="text-xs text-slate-500 block">{tr("Proba: Operare & Proceduri", "Section: Operating Procedures")}</span>
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-slate-900">
-                    {results.scoreOperare} din 5 corecte
+                    {results.scoreOperare} {tr("din 5 corecte", "of 5 correct")}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
@@ -864,16 +868,16 @@ export default function SimulareExamenPage() {
                         : "bg-rose-100 text-rose-800"
                     }`}
                   >
-                    {results.passedOperare ? "Promovat" : "Incomplet"}
+                    {results.passedOperare ? tr("Promovat", "Passed") : tr("Incomplet", "Not passed")}
                   </span>
                 </div>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">Proba: Radiotehnică & Electronică</span>
+                <span className="text-xs text-slate-500 block">{tr("Proba: Radiotehnică & Electronică", "Section: Radio Technology & Electronics")}</span>
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-slate-900">
-                    {results.scoreElectronica} din 35 corecte
+                    {results.scoreElectronica} {tr("din 35 corecte", "of 35 correct")}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
@@ -882,7 +886,7 @@ export default function SimulareExamenPage() {
                         : "bg-rose-100 text-rose-800"
                     }`}
                   >
-                    {results.passedElectronica ? "Promovat" : "Incomplet"}
+                    {results.passedElectronica ? tr("Promovat", "Passed") : tr("Incomplet", "Not passed")}
                   </span>
                 </div>
               </div>
@@ -891,7 +895,7 @@ export default function SimulareExamenPage() {
             {/* Revizuire Detaliată Întrebări */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
               <h3 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">
-                Revizuire Răspunsuri &amp; Explicații Tehnic
+                {tr("Revizuire Răspunsuri & Explicații Tehnice", "Review answers & explanations")}
               </h3>
 
               <div className="space-y-6">
@@ -940,7 +944,7 @@ export default function SimulareExamenPage() {
                               </span>
                               {isAnswerCorrect && (
                                 <span className="text-[10px] uppercase font-bold text-emerald-700">
-                                  Răspuns Corect
+                                  {tr("Răspuns Corect", "Correct answer")}
                                 </span>
                               )}
                             </div>
@@ -950,7 +954,7 @@ export default function SimulareExamenPage() {
 
                       {q.explanation && (
                         <div className="p-3 bg-white/80 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                          <strong className="text-slate-800 block">Explicație:</strong>
+                          <strong className="text-slate-800 block">{tr("Explicație:", "Explanation:")}</strong>
                           {q.explanation}
                         </div>
                       )}
@@ -965,7 +969,7 @@ export default function SimulareExamenPage() {
                   className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-sm transition-all flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Încearcă o nouă simulare
+                  {tr("Încearcă o nouă simulare", "Try another practice exam")}
                 </button>
               </div>
             </div>

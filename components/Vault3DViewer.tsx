@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Box, RotateCcw, Eye, Download } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 
 interface Vault3DViewerProps {
   title: string;
@@ -227,6 +228,8 @@ export default function Vault3DViewer({
   fileName,
   onDownload,
 }: Vault3DViewerProps) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [rotation, setRotation] = useState({ x: 25, y: 45 });
   const [isDragging, setIsDragging] = useState(false);
@@ -345,12 +348,12 @@ export default function Vault3DViewer({
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
         <div className="flex items-center gap-2 text-xs font-black text-amber-400 uppercase tracking-wider">
           <Box size={16} />
-          <span>Model 3D Interactiv ({title})</span>
+          <span>{tr("Model 3D Interactiv", "Interactive 3D model")} ({title})</span>
         </div>
         <button
           onClick={() => setRotation({ x: 25, y: 45 })}
           className="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white transition-colors"
-          title="Resetează Vizualizarea 3D"
+          title={tr("Resetează Vizualizarea 3D", "Reset 3D view")}
         >
           <RotateCcw size={13} />
         </button>
@@ -372,7 +375,7 @@ export default function Vault3DViewer({
 
         <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-zinc-900/80 backdrop-blur-md border border-zinc-800 text-[10px] font-bold text-zinc-400 flex items-center gap-1">
           <Eye size={11} className="text-amber-400" />
-          <span>Rotește 3D cu mouse-ul/degetul</span>
+          <span>{tr("Rotește 3D cu mouse-ul/degetul", "Drag to rotate the 3D model")}</span>
         </div>
       </div>
 
@@ -383,7 +386,7 @@ export default function Vault3DViewer({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-black text-xs font-black transition-all shadow-md active:scale-95 border border-amber-300"
         >
           <Download size={13} />
-          <span>Descarcă Model 3D</span>
+          <span>{tr("Descarcă Model 3D", "Download 3D model")}</span>
         </button>
       </div>
     </div>

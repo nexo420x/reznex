@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { 
   ArrowLeft, 
   Radio, 
@@ -22,29 +22,31 @@ import {
 
 export default function QCodeAndTrafficPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [activeTab, setActiveTab] = useState<"qcode" | "phonetic" | "abbreviations" | "rst" | "procedures">("qcode");
   const [searchTerm, setSearchTerm] = useState("");
 
   const qCodes = [
-    { code: "QRG", question: "Îmi spuneți frecvența mea exactă?", answer: "Frecvența dumneavoastră este..." },
-    { code: "QRL", question: "Frecvența este ocupată?", answer: "Frecvența este ocupată / Sunt ocupat." },
-    { code: "QRM", question: "Aveți interferențe de la alte stații?", answer: "Am interferențe de la alte stații (artificiale)." },
-    { code: "QRN", question: "Aveți interferențe atmosferice?", answer: "Am interferențe atmosferice / zgomot natural." },
-    { code: "QRP", question: "Să reduc puterea de emisie?", answer: "Reduceți puterea / Emit cu putere mică." },
-    { code: "QRT", question: "Să opresc emisiunea?", answer: "Opriți emisiunea / Opresc emisia (închid stația)." },
-    { code: "QRZ", question: "Cine mă apelează?", answer: "Sunteți apelat de..." },
-    { code: "QSB", question: "Semnalul meu are fluctuații (fading)?", answer: "Semnalul dumneavoastră are fading." },
-    { code: "QSL", question: "Confirmați recepția?", answer: "Confirm recepția / Voi trimite card QSL." },
-    { code: "QSO", question: "Puteți comunica direct cu...?", answer: "Legătură radio directă confirmată." },
-    { code: "QSY", question: "Să schimb frecvența de lucru pe...?", answer: "Schimbați frecvența de lucru pe..." },
-    { code: "QTH", question: "Care este locația dumneavoastră?", answer: "Locația/poziția mea este..." },
+    { code: "QRG", question: "Îmi spuneți frecvența mea exactă?", answer: "Frecvența dumneavoastră este...", questionEn: "Will you tell me my exact frequency?", answerEn: "Your exact frequency is..." },
+    { code: "QRL", question: "Frecvența este ocupată?", answer: "Frecvența este ocupată / Sunt ocupat.", questionEn: "Is this frequency in use?", answerEn: "This frequency is in use / I am busy." },
+    { code: "QRM", question: "Aveți interferențe de la alte stații?", answer: "Am interferențe de la alte stații (artificiale).", questionEn: "Are you experiencing interference from other stations?", answerEn: "I am experiencing interference from other stations." },
+    { code: "QRN", question: "Aveți interferențe atmosferice?", answer: "Am interferențe atmosferice / zgomot natural.", questionEn: "Are you experiencing atmospheric interference?", answerEn: "I am experiencing atmospheric interference / natural noise." },
+    { code: "QRP", question: "Să reduc puterea de emisie?", answer: "Reduceți puterea / Emit cu putere mică.", questionEn: "Shall I reduce my transmit power?", answerEn: "Reduce your power / I am transmitting at low power." },
+    { code: "QRT", question: "Să opresc emisiunea?", answer: "Opriți emisiunea / Opresc emisia (închid stația).", questionEn: "Shall I stop transmitting?", answerEn: "Stop transmitting / I am stopping transmission." },
+    { code: "QRZ", question: "Cine mă apelează?", answer: "Sunteți apelat de...", questionEn: "Who is calling me?", answerEn: "You are being called by..." },
+    { code: "QSB", question: "Semnalul meu are fluctuații (fading)?", answer: "Semnalul dumneavoastră are fading.", questionEn: "Is my signal fading?", answerEn: "Your signal is fading." },
+    { code: "QSL", question: "Confirmați recepția?", answer: "Confirm recepția / Voi trimite card QSL.", questionEn: "Can you confirm receipt?", answerEn: "I confirm receipt / I will send a QSL card." },
+    { code: "QSO", question: "Puteți comunica direct cu...?", answer: "Legătură radio directă confirmată.", questionEn: "Can you communicate directly with...?", answerEn: "Direct radio contact confirmed." },
+    { code: "QSY", question: "Să schimb frecvența de lucru pe...?", answer: "Schimbați frecvența de lucru pe...", questionEn: "Shall I change to another frequency?", answerEn: "Change to another frequency..." },
+    { code: "QTH", question: "Care este locația dumneavoastră?", answer: "Locația/poziția mea este...", questionEn: "What is your location?", answerEn: "My location is..." },
   ];
 
   const filteredQCodes = qCodes.filter(
     (item) =>
       item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.answer.toLowerCase().includes(searchTerm.toLowerCase())
+      (locale === "en" ? item.questionEn : item.question).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (locale === "en" ? item.answerEn : item.answer).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const phonetics = [
@@ -73,21 +75,21 @@ export default function QCodeAndTrafficPage() {
   ];
 
   const abbreviations = [
-    { code: "73", meaning: "Toate cele bune / Salutări cordiale (Best regards)" },
-    { code: "88", meaning: "Dragoste și îmbrățișări (Love and kisses - adresat YL/XYL)" },
-    { code: "RST", meaning: "Raport de recepție (Readability, Signal, Tone)" },
-    { code: "CQ", meaning: "Apel general (\"Seek you\")" },
-    { code: "OM", meaning: "Old Man (Operator radioamator bărbat)" },
-    { code: "YL", meaning: "Young Lady (Femeie radioamator necăsătorită / domnișoară)" },
-    { code: "XYL", meaning: "Ex-Young Lady (Soția radioamatorului)" },
-    { code: "FB", meaning: "Fine Business (Foarte bine / Excelent)" },
-    { code: "PSE", meaning: "Please (Vă rog)" },
-    { code: "RIG", meaning: "Echipamentul de radiocomunicații (transceiver / stație)" },
-    { code: "OP", meaning: "Operator" },
-    { code: "BK", meaning: "Break (Întrerupere scurtă / solicitare de intrare rapidă)" },
-    { code: "SK", meaning: "Silent Key (Radioamator decedat) / semnal CW de încheiere" },
-    { code: "DE", meaning: "De la / Aici este (ex: CQ DE YO3XXX)" },
-    { code: "CUL", meaning: "See You Later (Pe curând)" },
+    { code: "73", meaning: "Toate cele bune / Salutări cordiale (Best regards)", meaningEn: "Best regards / All the best" },
+    { code: "88", meaning: "Dragoste și îmbrățișări (Love and kisses - adresat YL/XYL)", meaningEn: "Love and kisses (traditionally exchanged between operators who are close to one another)" },
+    { code: "RST", meaning: "Raport de recepție (Readability, Signal, Tone)", meaningEn: "Readability, Signal Strength, Tone — a reception report" },
+    { code: "CQ", meaning: "Apel general (\"Seek you\")", meaningEn: "A general call to any station (often explained as ‘seek you’)" },
+    { code: "OM", meaning: "Old Man (Operator radioamator bărbat)", meaningEn: "Old Man — an informal term for a male amateur radio operator" },
+    { code: "YL", meaning: "Young Lady (Femeie radioamator necăsătorită / domnișoară)", meaningEn: "Young Lady — a female amateur radio operator" },
+    { code: "XYL", meaning: "Ex-Young Lady (Soția radioamatorului)", meaningEn: "A radio operator’s wife; a traditional, dated term" },
+    { code: "FB", meaning: "Fine Business (Foarte bine / Excelent)", meaningEn: "Fine business — very good / excellent" },
+    { code: "PSE", meaning: "Please (Vă rog)", meaningEn: "Please" },
+    { code: "RIG", meaning: "Echipamentul de radiocomunicații (transceiver / stație)", meaningEn: "Radio equipment (transceiver / station)" },
+    { code: "OP", meaning: "Operator", meaningEn: "Operator" },
+    { code: "BK", meaning: "Break (Întrerupere scurtă / solicitare de intrare rapidă)", meaningEn: "Break — a brief interruption or request to join a contact" },
+    { code: "SK", meaning: "Silent Key (Radioamator decedat) / semnal CW de încheiere", meaningEn: "Silent Key — a deceased radio amateur; also a CW sign-off" },
+    { code: "DE", meaning: "De la / Aici este (ex: CQ DE YO3XXX)", meaningEn: "From / This is (e.g. CQ DE YO3XXX)" },
+    { code: "CUL", meaning: "See You Later (Pe curând)", meaningEn: "See you later" },
   ];
 
   return (
@@ -165,10 +167,10 @@ export default function QCodeAndTrafficPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <Radio className="text-purple-700" size={18} /> Codul Q Esențial
+                    <Radio className="text-purple-700" size={18} /> {tr("Codul Q Esențial", "Essential Q Codes")}
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Sensul codului devine <strong>interogativ</strong> atunci când este urmat de semnul întrebării (<strong>?</strong>).
+                    {tr("Sensul codului devine", "A Q code is phrased as a question")} <strong>{tr("interogativ", "a question")}</strong> {tr("atunci când este urmat de semnul întrebării", "when followed by a question mark")} (<strong>?</strong>).
                   </p>
                 </div>
 
@@ -177,7 +179,7 @@ export default function QCodeAndTrafficPage() {
                   <Search className="absolute left-3 top-2.5 text-slate-400" size={14} />
                   <input
                     type="text"
-                    placeholder="Caută cod Q sau sens..."
+                    placeholder={tr("Caută cod Q sau sens...", "Search Q codes or meanings...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-purple-500 transition"
@@ -191,22 +193,22 @@ export default function QCodeAndTrafficPage() {
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
                       <th className="p-3 w-24">Cod Q</th>
-                      <th className="p-3">Semnificație ca Întrebare (cu ?)</th>
-                      <th className="p-3">Semnificație ca Afirmație / Răspuns</th>
+                      <th className="p-3">{tr("Semnificație ca Întrebare (cu ?)", "Meaning as a Question (with ?)")}</th>
+                      <th className="p-3">{tr("Semnificație ca Afirmație / Răspuns", "Meaning as a Statement / Answer")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 text-slate-700">
                     {filteredQCodes.map((item) => (
                       <tr key={item.code} className="hover:bg-slate-50">
                         <td className="p-3 font-bold text-purple-700 text-sm">{item.code}</td>
-                        <td className="p-3 italic text-slate-600">{item.question}</td>
-                        <td className="p-3 font-medium text-slate-900">{item.answer}</td>
+                        <td className="p-3 italic text-slate-600">{locale === "en" ? item.questionEn : item.question}</td>
+                        <td className="p-3 font-medium text-slate-900">{locale === "en" ? item.answerEn : item.answer}</td>
                       </tr>
                     ))}
                     {filteredQCodes.length === 0 && (
                       <tr>
                         <td colSpan={3} className="p-4 text-center text-xs text-slate-500">
-                          Nu a fost găsit niciun cod Q conform căutării.
+                          {tr("Nu a fost găsit niciun cod Q conform căutării.", "No Q codes match your search.")}
                         </td>
                       </tr>
                     )}
@@ -223,16 +225,16 @@ export default function QCodeAndTrafficPage() {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-sm">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Volume2 className="text-purple-700" size={18} /> Alfabetul Fonetic Internațional (ICAO / ITU)
+                  <Volume2 className="text-purple-700" size={18} /> {tr("Alfabetul Fonetic Internațional (ICAO / ITU)", "International Phonetic Alphabet (ICAO / ITU)")}
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
-                  Utilizat pentru deletarea clară a indicativelor și numelor pe frecvență.
+                  {tr("Utilizat pentru deletarea clară a indicativelor și numelor pe frecvență.", "Used to spell callsigns and names clearly over the air.")}
                 </p>
               </div>
 
               {/* GRID LITERE */}
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Litere (A – Z)</h3>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">{tr("Litere (A – Z)", "Letters (A–Z)")}</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
                   {phonetics.map((p) => (
                     <div key={p.letter} className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-center gap-2">
@@ -245,7 +247,7 @@ export default function QCodeAndTrafficPage() {
 
               {/* GRID CIFRE */}
               <div className="space-y-2 pt-2 border-t border-slate-100">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Pronunția Cifrelor (ICAO / ITU)</h3>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">{tr("Pronunția Cifrelor (ICAO / ITU)", "Number Pronunciation (ICAO / ITU)")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
                   {digits.map((d) => (
                     <div key={d.digit} className="bg-purple-50/60 border border-purple-200 p-3 rounded-xl space-y-0.5">
@@ -253,7 +255,7 @@ export default function QCodeAndTrafficPage() {
                         <span className="font-black text-slate-900 text-base">{d.digit}</span>
                         <span className="text-[10px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded">{d.standard}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 italic">Varianta ITU: <strong>{d.itu}</strong></p>
+                      <p className="text-[11px] text-slate-600 italic">{tr("Varianta ITU:", "ITU pronunciation:")} <strong>{d.itu}</strong></p>
                     </div>
                   ))}
                 </div>
@@ -267,17 +269,17 @@ export default function QCodeAndTrafficPage() {
           <div className="space-y-4">
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="text-purple-700" size={18} /> Abrevieri Internaționale Uzuale (CW / Phone)
+                <BookOpen className="text-purple-700" size={18} /> {tr("Abrevieri Internaționale Uzuale (CW / Phone)", "Common International Abbreviations (CW / Voice)")}
               </h2>
               <p className="text-xs text-slate-600">
-                Abrevieri folosite frecvent în transmisiunile de telegrafie și fonie pentru eficientizarea comunicării.
+                {tr("Abrevieri folosite frecvent în transmisiunile de telegrafie și fonie pentru eficientizarea comunicării.", "Common abbreviations used in Morse and voice communications to keep exchanges concise.")}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
                 {abbreviations.map((item) => (
                   <div key={item.code} className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-1">
                     <span className="text-sm font-black text-purple-700 block">{item.code}</span>
-                    <p className="text-xs text-slate-700 leading-normal">{item.meaning}</p>
+                    <p className="text-xs text-slate-700 leading-normal">{locale === "en" ? item.meaningEn : item.meaning}</p>
                   </div>
                 ))}
               </div>
@@ -291,51 +293,51 @@ export default function QCodeAndTrafficPage() {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-sm">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Zap className="text-purple-700" size={18} /> Sistemul de Raportare RST
+                  <Zap className="text-purple-700" size={18} /> {tr("Sistemul de Raportare RST", "RST Reporting System")}
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
-                  Sistem standardizat pentru evaluarea calității semnalului recepționat.
+                  {tr("Sistem standardizat pentru evaluarea calității semnalului recepționat.", "A standard system for assessing the quality of a received signal.")}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* R - READABILITY */}
                 <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">R - Readability (Lizibilitate)</span>
-                  <p className="text-[11px] text-slate-500">Scara 1 – 5</p>
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">R - Readability</span>
+                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 5", "Scale: 1–5")}</p>
                   <ul className="text-xs text-slate-700 space-y-1">
-                    <li><strong>1:</strong> Unreadable (Neligibil)</li>
-                    <li><strong>2:</strong> Barely readable (Abia lizibil)</li>
-                    <li><strong>3:</strong> Readable with difficulty (Cu dificultate)</li>
+                    <li><strong>1:</strong> {tr("Unreadable (Neligibil)", "Unreadable")}</li>
+                    <li><strong>2:</strong> {tr("Barely readable (Abia lizibil)", "Barely readable")}</li>
+                    <li><strong>3:</strong> {tr("Readable with difficulty (Cu dificultate)", "Readable with difficulty")}</li>
                     <li><strong>4:</strong> Readable with practically no difficulty</li>
-                    <li><strong>5:</strong> Perfectly readable (Perfect lizibil)</li>
+                    <li><strong>5:</strong> {tr("Perfectly readable (Perfect lizibil)", "Perfectly readable")}</li>
                   </ul>
                 </div>
 
                 {/* S - SIGNAL STRENGTH */}
                 <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">S - Signal Strength (Tărie)</span>
-                  <p className="text-[11px] text-slate-500">Scara 1 – 9</p>
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">S - Signal Strength</span>
+                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 9", "Scale: 1–9")}</p>
                   <ul className="text-xs text-slate-700 space-y-1">
-                    <li><strong>1:</strong> Semnal abia perceptibil</li>
-                    <li><strong>5:</strong> Semnal moderat / bun</li>
-                    <li><strong>9:</strong> Semnal extrem de puternic</li>
+                    <li><strong>1:</strong> {tr("Semnal abia perceptibil", "Barely perceptible signal")}</li>
+                    <li><strong>5:</strong> {tr("Semnal moderat / bun", "Moderate / good signal")}</li>
+                    <li><strong>9:</strong> {tr("Semnal extrem de puternic", "Extremely strong signal")}</li>
                   </ul>
                   <p className="text-[11px] text-purple-900 bg-purple-100 p-2 rounded-lg italic">
-                    Peste S9 se exprimă în dB (ex: S9 + 20dB).
+                    {tr("Peste S9 se exprimă în dB (ex: S9 + 20dB).", "Readings above S9 are expressed in dB (e.g. S9 + 20 dB).")}
                   </p>
                 </div>
 
                 {/* T - TONE */}
                 <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">T - Tone (Calitate Ton)</span>
-                  <p className="text-[11px] text-slate-500">Scara 1 – 9 (Exclusiv Morse / CW)</p>
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">{tr("T - Tone (Calitate Ton)", "T - Tone Quality")}</span>
+                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 9 (Exclusiv Morse / CW)", "Scale: 1–9 (Morse / CW only)")}</p>
                   <ul className="text-xs text-slate-700 space-y-1">
-                    <li><strong>1:</strong> Ton brut, alternativ, cu zgomot</li>
-                    <li><strong>9:</strong> Ton pur de curent continuu (Pure DC)</li>
+                    <li><strong>1:</strong> {tr("Ton brut, alternativ, cu zgomot", "Very rough, alternating tone with strong hum")}</li>
+                    <li><strong>9:</strong> {tr("Ton pur de curent continuu (Pure DC)", "Pure, steady tone")}</li>
                   </ul>
                   <p className="text-[11px] text-slate-600 bg-slate-200/60 p-2 rounded-lg">
-                    <em>Notă:</em> În fonie se folosește doar <strong>RS</strong> (ex: raportul standard <strong>59</strong>).
+                    <em>{tr("Notă:", "Note:")}</em> {tr("În fonie se folosește doar", "For voice contacts, use only")} <strong>RS</strong> (e.g. the standard report <strong>59</strong>).
                   </p>
                 </div>
               </div>
@@ -350,19 +352,19 @@ export default function QCodeAndTrafficPage() {
               {/* CQ CALL */}
               <div className="space-y-2">
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                  <PhoneCall size={16} className="text-purple-700" /> Inițierea unui Apel General (CQ)
+                  <PhoneCall size={16} className="text-purple-700" /> {tr("Inițierea unui Apel General (CQ)", "Making a General Call (CQ)")}
                 </h3>
                 <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2 text-xs">
                   <p className="text-slate-700">
-                    Înainte de emisie, se ascultă frecvența și se întreabă dacă este liberă: <strong className="text-purple-700">"Is the frequency in use?"</strong> sau <strong className="text-purple-700">"QRL?"</strong>.
+                    {tr("Înainte de emisie, se ascultă frecvența și se întreabă dacă este liberă:", "Before transmitting, listen to the frequency and check whether it is in use:")} <strong className="text-purple-700">"Is the frequency in use?"</strong> {tr("sau", "or")} <strong className="text-purple-700">"QRL?"</strong>.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <div className="bg-white p-3 rounded-lg border border-slate-200">
-                      <strong className="block text-slate-900 mb-1">În Fonie (SSB/FM):</strong>
-                      <code className="text-purple-800 text-[11px]">"CQ CQ CQ de YO3XXX, YO3XXX apelează și ascultă"</code>
+                      <strong className="block text-slate-900 mb-1">{tr("În Fonie (SSB/FM):", "Voice (SSB/FM):")}</strong>
+                      <code className="text-purple-800 text-[11px]">"CQ CQ CQ, this is YO3XXX, YO3XXX calling and standing by"</code>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-slate-200">
-                      <strong className="block text-slate-900 mb-1">În Telegrafie (CW):</strong>
+                      <strong className="block text-slate-900 mb-1">{tr("În Telegrafie (CW):", "Morse (CW):")}</strong>
                       <code className="text-purple-800 text-[11px]">CQ CQ CQ DE YO3XXX YO3XXX K</code>
                     </div>
                   </div>
@@ -372,22 +374,22 @@ export default function QCodeAndTrafficPage() {
               {/* REPETOARE & FRECVENTE APEL */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="border border-slate-200 p-4 rounded-xl space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase">Reguli Utilizare Repetoare (RPT)</h4>
+                  <h4 className="text-xs font-bold text-slate-900 uppercase">{tr("Reguli Utilizare Repetoare (RPT)", "Repeater Operating Etiquette (RPT)")}</h4>
                   <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
-                    <li>Destinate extinderii razei în VHF/UHF, nu conversațiilor locale lungi.</li>
-                    <li>Nu se lansează "CQ"; se transmite indicativul propriu (ex: <em>"YO3XXX monitorizează"</em>).</li>
-                    <li>Se lasă o pauză de 1-2 secunde între schimburi (squelch tail) pentru apeluri de urgență.</li>
+                    <li>{tr("Destinate extinderii razei în VHF/UHF, nu conversațiilor locale lungi.", "Repeaters extend VHF/UHF range; keep local conversations brief.")}</li>
+                    <li>{tr("Nu se lansează", "Don’t call")} "CQ"; {tr("se transmite indicativul propriu (ex:", "identify yourself by callsign (e.g.")} <em>"YO3XXX listening"</em>).</li>
+                    <li>{tr("Se lasă o pauză de 1-2 secunde între schimburi (squelch tail) pentru apeluri de urgență.", "Leave a 1–2 second pause between transmissions so emergency stations can break in.")}</li>
                   </ul>
                 </div>
 
                 <div className="border border-slate-200 p-4 rounded-xl space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase">Frecvențe de Apel Internaționale</h4>
+                  <h4 className="text-xs font-bold text-slate-900 uppercase">{tr("Frecvențe de Apel Internaționale", "Common Calling Frequencies")}</h4>
                   <ul className="text-xs text-slate-600 space-y-2">
                     <li>
-                      <strong className="text-purple-700">145.500 MHz FM</strong> – Banda VHF (2 metri). După contact, stațiile fac QSY pe un alt canal (ex: 145.525 MHz).
+                      <strong className="text-purple-700">145.500 MHz FM</strong> – {tr("Banda VHF (2 metri). După contact, stațiile fac QSY pe un alt canal (ex: 145.525 MHz).", "VHF (2-meter) band. After making contact, move to another channel (e.g. 145.525 MHz).")}
                     </li>
                     <li>
-                      <strong className="text-purple-700">433.500 MHz FM</strong> – Banda UHF (70 cm).
+                      <strong className="text-purple-700">433.500 MHz FM</strong> – {tr("Banda UHF (70 cm).", "UHF (70-centimeter) band.")}
                     </li>
                   </ul>
                 </div>
@@ -396,20 +398,20 @@ export default function QCodeAndTrafficPage() {
               {/* PERICOL SI URGENTA */}
               <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-3">
                 <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wide flex items-center gap-2">
-                  <ShieldAlert size={18} className="text-rose-600" /> Semnale de Pericol și Urgență
+                  <ShieldAlert size={18} className="text-rose-600" /> {tr("Semnale de Pericol și Urgență", "Distress & Urgency Signals")}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="bg-white p-3 rounded-lg border border-rose-200">
                     <strong className="text-rose-700 block text-sm">MAYDAY</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">Pericol extrem și iminent (salvarea vieții). Prioritate absolută.</p>
+                    <p className="text-slate-600 text-[11px] mt-1">{tr("Pericol extrem și iminent (salvarea vieții). Prioritate absolută.", "Grave and imminent danger; life is at risk. Absolute priority.")}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-rose-200">
                     <strong className="text-amber-700 block text-sm">PAN PAN</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">Urgență privind siguranța unui vehicul/persoană, fără pericol iminent de moarte.</p>
+                    <p className="text-slate-600 text-[11px] mt-1">{tr("Urgență privind siguranța unui vehicul/persoană, fără pericol iminent de moarte.", "Urgency concerning the safety of a person or vehicle, without immediate danger to life.")}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-rose-200">
                     <strong className="text-rose-800 block text-sm">CQ EMERGENCY / SOS</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">SOS (... --- ...) exclusiv în CW. Toate stațiile trebuie să oprească emisia și să acorde asistență.</p>
+                    <p className="text-slate-600 text-[11px] mt-1">{tr("SOS (... --- ...) exclusiv în CW. Toate stațiile trebuie să oprească emisia și să acorde asistență.", "SOS (... --- ...) in CW only. All stations must stop transmitting and provide assistance.")}</p>
                   </div>
                 </div>
               </div>
@@ -420,14 +422,14 @@ export default function QCodeAndTrafficPage() {
         {/* BOTTOM CALL TO ACTION */}
         <div className="bg-slate-900 text-white p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
-            <h3 className="text-base font-bold">Vrei să verifici dacă stăpânești Codul Q?</h3>
-            <p className="text-xs text-slate-400">Încearcă chestionarele dedicate procedurilor de trafic și etichetei radio.</p>
+            <h3 className="text-base font-bold">{tr("Vrei să verifici dacă stăpânești Codul Q?", "Ready to check your Q-code knowledge?")}</h3>
+            <p className="text-xs text-slate-400">{tr("Încearcă chestionarele dedicate procedurilor de trafic și etichetei radio.", "Try the quizzes on operating procedures and radio etiquette.")}</p>
           </div>
           <Link
             href="/pregatire/simulare"
             className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-5 py-3 rounded-xl transition shrink-0 flex items-center gap-2"
           >
-            Porneste Simulatorul <ExternalLink size={14} />
+            {tr("Pornește Simulatorul", "Start the Simulator")} <ExternalLink size={14} />
           </Link>
         </div>
 

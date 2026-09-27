@@ -6,7 +6,7 @@ export interface VaultResource {
   badge?: string;
   description: string;
   hardware: string[];
-  difficulty: 'Începător' | 'Intermediar' | 'Avansat';
+  difficulty: 'Începător' | 'Intermediar' | 'Avansat' | 'Beginner' | 'Intermediate' | 'Advanced';
   fileType: string;
   fileName: string;
   content: string; // Code snippet or OpenSCAD script

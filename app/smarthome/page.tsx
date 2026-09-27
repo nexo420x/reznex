@@ -6,7 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -294,10 +294,27 @@ export const SMARTHOME_LESSONS: SmartHomeLesson[] = [
 
 export default function SmartHomePages() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const en = locale === "en";
+  const tr = (ro: string, english: string) => en ? english : ro;
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredLessons = SMARTHOME_LESSONS.filter((lesson) => {
+  const lessonEnglish: Record<string, { title: string; categoryLabel: string; analogy: string; unlockedSkill: string; difficulty: string }> = {
+    introducere: { title: "What does a smart home really mean?", categoryLabel: "Core concepts", analogy: "A traditional home waits for you to flip a switch. A smart home already knows you’ve entered the room.", unlockedSkill: "Understand the difference between app control and truly autonomous automations.", difficulty: "Beginner" },
+    "wifi-zigbee": { title: "Wi-Fi, Zigbee, or Matter: which should you choose?", categoryLabel: "Core concepts", analogy: "Wi-Fi is like a busy highway, while Zigbee is a network of dedicated bike lanes.", unlockedSkill: "Choose a protocol that lets you add sensors without clogging your home network.", difficulty: "Beginner" },
+    "iluminat-inteligent": { title: "Smart bulbs, LED strips, and switches", categoryLabel: "Comfort & ambience", analogy: "A smart switch gives your old bulb a brain; a smart bulb can change its own colour.", unlockedSkill: "Know when to replace the bulb and when to replace the wall switch.", difficulty: "Beginner" },
+    "prize-si-aparate-clasice": { title: "Make old appliances smart", categoryLabel: "Comfort & ambience", analogy: "A smart plug is an electronic gatekeeper that switches power on or off when you ask.", unlockedSkill: "Automate coffee machines, heaters, or air purifiers without replacing them.", difficulty: "Beginner" },
+    "senzori-de-miscare": { title: "A home that knows when you’re in the room", categoryLabel: "Comfort & ambience", analogy: "A PIR sensor spots movement, while a presence sensor can detect you even when you sit still.", unlockedSkill: "Set up lights that turn off only after you’ve really left the room.", difficulty: "Intermediate" },
+    siguranta: { title: "Water, gas, and smoke sensors", categoryLabel: "Safety & security", analogy: "An invisible watchdog can shut off the water before a leak ruins the floor.", unlockedSkill: "Build an automatic system that detects water or gas leaks and sends alerts.", difficulty: "Intermediate" },
+    "securitate-smart-home": { title: "Door sensors, smart locks, and cameras", categoryLabel: "Safety & security", analogy: "A virtual guard can lock the door when you leave and alert you if a window is open.", unlockedSkill: "Set up an Away mode and manage access to your home from your phone.", difficulty: "Intermediate" },
+    "termostate-si-climatizare": { title: "Smart thermostats and lower energy bills", categoryLabel: "Energy efficiency", analogy: "An autopilot for your heating: it turns the heat down when you leave and pauses it while you air out the room.", unlockedSkill: "Cut gas and electricity use without giving up thermal comfort.", difficulty: "Intermediate" },
+    "asistenti-vocali-si-rutine": { title: "Voice control with Alexa, Google, and Siri", categoryLabel: "Comfort & ambience", analogy: "One phrase like “Good night” can turn off every light and lock the doors at once.", unlockedSkill: "Create routines triggered by voice commands or your phone’s location.", difficulty: "Beginner" },
+    "ecosisteme-si-hub-uri": { title: "Home Assistant: local control without the cloud", categoryLabel: "Advanced", analogy: "Your private control centre keeps working even if the neighbourhood internet goes down.", unlockedSkill: "Explore the open-source platform that brings different brands together in one private interface.", difficulty: "Advanced" },
+  };
+  const localizedLessons = SMARTHOME_LESSONS.map(lesson => en ? { ...lesson, ...lessonEnglish[lesson.slug] } : lesson);
+
+  const filteredLessons = localizedLessons.filter((lesson) => {
     const matchesTab = activeTab === "all" || lesson.category === activeTab;
     const matchesSearch =
       lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -327,7 +344,7 @@ export default function SmartHomePages() {
             rotateDeg={-5}
             delay={0.1}
           >
-            <Home size={14} /> Fără Jargon Tehnic.
+            <Home size={14} /> {tr("Fără Jargon Tehnic.", "No technical jargon.")}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -336,7 +353,7 @@ export default function SmartHomePages() {
             rotateDeg={5}
             delay={0.2}
           >
-            <Zap size={14} className="text-[#facc15]" /> Casa Inteligentă
+            <Zap size={14} className="text-[#facc15]" /> {tr("Casa Inteligentă", "Smart home")}
           </ScatteredGlassBadge>
 
           {/* Tag Central Header */}
@@ -348,7 +365,7 @@ export default function SmartHomePages() {
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
             {t("smart.title", "Automatizări Casnice.")} <br />
-            Explicate{" "}
+            {tr("Explicate", "Made simple")}{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
               {t("smart.titleAccent", "pe înțelesul oricui.")}
             </span>
@@ -387,16 +404,16 @@ export default function SmartHomePages() {
                 <span>{t("smart.safetyTitle", "Avertisment de Siguranță & Mod de Lucru")}</span>
               </h4>
               <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma <strong>Reznex</strong> au un caracter <strong>pur informativ și educațional</strong>. Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.
+                {tr("Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma ", "All tutorials, guides, and hardware recommendations on ")}<strong>Reznex</strong>{tr(" au un caracter ", " are for ")}<strong>{tr("pur informativ și educațional", "informational and educational purposes only")}</strong>{tr(". Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.", ". Working with mains voltage (230 V) or modifying gas or water systems can be dangerous. Reznex isn’t responsible for property damage, equipment failures, or accidents caused by incorrect installation. Always switch off power at the breaker and hire a qualified professional for work on your electrical system.")}
               </p>
               <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
-                <span>Prin utilizarea acestor resurse, ești de acord cu </span>
+                <span>{tr("Prin utilizarea acestor resurse, ești de acord cu ", "By using these resources, you agree to the ")}</span>
                 <Link 
                   href="/terms" 
                   className="underline font-black text-amber-950 hover:text-black transition-colors"
                 >
-                  Termenii și Condițiile Reznex
+                  {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
                 </Link>.
               </p>
             </div>
@@ -476,7 +493,7 @@ export default function SmartHomePages() {
                     <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
                       <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
                         <Wrench className="h-3.5 w-3.5 stroke-[2.5]" />
-                        <span>Ce înveți din asta:</span>
+                      <span>{tr("Ce înveți din asta:", "What you’ll learn:")}</span>
                       </div>
                       
                       <p className="text-xs font-semibold text-zinc-300 leading-relaxed">
@@ -489,11 +506,11 @@ export default function SmartHomePages() {
                   {/* FOOTER CARTONAȘ */}
                   <div className="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-between">
                     <span className="text-[10px] font-bold text-zinc-500">
-                      Nivel: <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
+                      {tr("Nivel:", "Level:")} <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
                     </span>
 
                     <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                      <span>Citește Ghidul</span>
+                      <span>{tr("Citește Ghidul", "Read the guide")}</span>
                       <ChevronRight className="h-4 w-4" />
                     </div>
                   </div>
@@ -507,7 +524,7 @@ export default function SmartHomePages() {
         {/* FEEDBACK NICIUN REZULTAT */}
         {filteredLessons.length === 0 && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">Nu am găsit niciun ghid conform căutării.</p>
+            <p className="text-sm font-bold text-zinc-500">{tr("Nu am găsit niciun ghid conform căutării.", "No guides match your search.")}</p>
             <button
               onClick={() => {
                 setActiveTab("all");
@@ -515,7 +532,7 @@ export default function SmartHomePages() {
               }}
               className="text-xs font-black text-zinc-950 underline cursor-pointer"
             >
-              Resetează filtrele
+              {tr("Resetează filtrele", "Reset filters")}
             </button>
           </div>
         )}
@@ -527,39 +544,39 @@ export default function SmartHomePages() {
               <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
                 <Wrench className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-black tracking-tight">Reguli de Aur la Montarea Dispozitivelor Smart</h3>
+              <h3 className="text-lg font-black tracking-tight">{tr("Reguli de Aur la Montarea Dispozitivelor Smart", "Smart device installation: essential safety tips")}</h3>
             </div>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              Instalarea echipamentelor inteligente trebuie realizată întotdeauna cu atenție pentru a evita scurtcircuitele, suprasolicitarea rețelei sau întreruperile nedorite:
+              {tr("Instalarea echipamentelor inteligente trebuie realizată întotdeauna cu atenție pentru a evita scurtcircuitele, suprasolicitarea rețelei sau întreruperile nedorite:", "Always install smart devices carefully to avoid short circuits, overloaded circuits, or unexpected outages:")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">1. Siguranța Electrică Înainte de Toate</span>
-                <p className="text-zinc-400">Oprește întotdeauna siguranța generală când umbli la prize sau întrerupătoare. Folosește un creion de tensiune pentru verificare.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("1. Siguranța Electrică Înainte de Toate", "1. Electrical safety comes first")}</span>
+                <p className="text-zinc-400">{tr("Oprește întotdeauna siguranța generală când umbli la prize sau întrerupătoare. Folosește un creion de tensiune pentru verificare.", "Always switch off the circuit breaker before working on outlets or switches. Use a voltage tester to confirm the power is off.")}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">2. Verifică Nulul (N) la Întrerupătoare</span>
-                <p className="text-zinc-400">Multe întrerupătoare smart au nevoie de firul de nul. Verifică doza înainte de a cumpăra echipamentul sau alege varianta "No Neutral".</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("2. Verifică Nulul (N) la Întrerupătoare", "2. Check for a neutral wire")}</span>
+                <p className="text-zinc-400">{tr('Multe întrerupătoare smart au nevoie de firul de nul. Verifică doza înainte de a cumpăra echipamentul sau alege varianta "No Neutral".', 'Many smart switches need a neutral wire. Check the wall box before buying, or choose a model designed to work without one.')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">3. Nu Suprasolicita Prizele Smart</span>
-                <p className="text-zinc-400">Verifică puterea maximă suportată (ex: 10A sau 16A). Nu conecta consumatori uriași (aeroterme mari, aparate de sudură) pe prize slabe.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("3. Nu Suprasolicita Prizele Smart", "3. Don’t overload smart plugs")}</span>
+                <p className="text-zinc-400">{tr("Verifică puterea maximă suportată (ex: 10A sau 16A). Nu conecta consumatori uriași (aeroterme mari, aparate de sudură) pe prize slabe.", "Check the rated current (for example, 10 A or 16 A). Don’t connect high-power appliances to a plug that isn’t rated for them.")}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">4. Păstrează Controlul Manual</span>
-                <p className="text-zinc-400">O automatizare bună trebuie să funcționeze și manual. Dacă pică internetul sau bateria senzorului, lumina trebuie să poată fi aprinsă și din perete.</p>
+                <span className="text-[#facc15] font-extrabold block">{tr("4. Păstrează Controlul Manual", "4. Keep manual control available")}</span>
+                <p className="text-zinc-400">{tr("O automatizare bună trebuie să funcționeze și manual. Dacă pică internetul sau bateria senzorului, lumina trebuie să poată fi aprinsă și din perete.", "A good automation should still let you control things manually. If the internet or a sensor battery fails, you should still be able to turn the light on at the wall.")}</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
-              <span>Reznex promovează automatizările sigure și eficiente. Consultați integral</span>
+              <span>{tr("Reznex promovează automatizările sigure și eficiente. Consultați integral", "Reznex promotes safe, efficient automation. Please read the full")}</span>
               <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
-                Termenii și Condițiile Reznex <ChevronRight size={12} />
+                {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")} <ChevronRight size={12} />
               </Link>
             </div>
           </div>

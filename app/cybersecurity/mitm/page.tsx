@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -65,9 +66,11 @@ function ReznexBackgroundLogo() {
 }
 
 export default function LessonMitmPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   // Stare pentru simularea interactiva integrata
   const [mitmActive, setMitmActive] = useState(true);
-  const [passwordInput, setPasswordInput] = useState("ParolaMea123!");
+  const [passwordInput, setPasswordInput] = useState("DEMO-ONLY");
   const [packetStatus, setPacketStatus] = useState<"idle" | "sending" | "intercepted" | "delivered">("idle");
 
   const runSimulation = () => {
@@ -94,34 +97,34 @@ export default function LessonMitmPage() {
           className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Înapoi la toate lecțiile</span>
+          <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
         <div className="space-y-4 border-b border-zinc-200/80 pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">
-              Lecția 3 • Atacuri Cibernetice
+              {tr("Lecția 3 • Atacuri cibernetice", "Lesson 3 • Cyberattacks")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />
-              <span>10 min ghid practic</span>
+              <span>{tr("10 minute • ghid practic", "10-minute practical guide")}</span>
             </div>
             <span className="text-[10px] font-extrabold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200/80">
-              Interceptare Rețea
+              {tr("Interceptarea comunicațiilor", "Intercepted communications")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
-            Atacul Man-in-the-Middle (MITM): Cum îți pot fi interceptate datele
+            {tr("Atacurile man-in-the-middle (MITM): cum pot fi interceptate datele", "Man-in-the-middle (MITM) attacks: how data can be intercepted")}
           </h1>
 
           {/* CONCEPTUL CENTRAL */}
           <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs">
             <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5" />
             <div>
-              <strong className="font-black text-zinc-950 block mb-0.5">Ce este un atac Man-in-the-Middle?</strong>
-              Un atac Man-in-the-Middle are loc atunci când un atacator se interpune secret între tine și site-ul sau serviciul pe care îl accesezi. Ambele părți cred că vorbesc direct una cu cealaltă, însă atacatorul citește, modifică sau fură toate datele trimise (parole, date de card, mesaje).
+              <strong className="font-black text-zinc-950 block mb-0.5">{tr("Ce este un atac man-in-the-middle?", "What is a man-in-the-middle attack?")}</strong>
+              {tr("Un atacator interceptează sau modifică comunicația dintre două părți care cred că schimbă date direct. Cât poate vedea depinde de criptare, validarea certificatelor și de aplicația folosită.", "An attacker intercepts or alters communication between two parties that believe they’re exchanging data directly. What the attacker can see depends on encryption, certificate validation, and the application.")}
             </div>
           </div>
         </div>
@@ -131,9 +134,9 @@ export default function LessonMitmPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
               <Terminal className="h-5 w-5 text-zinc-900" />
-              <h2>1. Simulare Interactivă Rețea</h2>
+            <h2>{tr("1. Simulare interactivă a comunicației", "1. Interactive communication demo")}</h2>
             </div>
-            <span className="text-xs font-bold text-zinc-400">Încearcă ambele moduri</span>
+            <span className="text-xs font-bold text-zinc-400">{tr("Compară cele două scenarii", "Compare the two scenarios")}</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-950 text-white p-5 sm:p-6 space-y-6 shadow-xl border border-zinc-800">
@@ -148,7 +151,7 @@ export default function LessonMitmPage() {
                       : "bg-emerald-500 text-zinc-950"
                   }`}
                 >
-                  {mitmActive ? "Mod Atac: ACTIVAT (MITM)" : "Mod Securizat: DEZACTIVAT (HTTPS)"}
+                  {mitmActive ? tr("Scenariu nesecurizat: ACTIV", "Insecure scenario: ON") : tr("Scenariu cu TLS: ACTIV", "TLS scenario: ON")}
                 </button>
               </div>
 
@@ -157,14 +160,14 @@ export default function LessonMitmPage() {
                   type="text"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Introdu o parolă test"
+                  placeholder={tr("Introdu doar text demonstrativ", "Enter demo text only")}
                   className="bg-zinc-900 border border-zinc-700 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-[#facc15] w-full sm:w-48 font-mono"
                 />
                 <button
                   onClick={runSimulation}
                   className="bg-[#facc15] text-zinc-950 px-4 py-1.5 rounded-lg text-xs font-black hover:bg-yellow-400 transition-colors shrink-0"
                 >
-                  Trimite Date
+                  {tr("Simulează trimiterea", "Simulate sending")}
                 </button>
               </div>
             </div>
@@ -176,7 +179,7 @@ export default function LessonMitmPage() {
                 <div className="w-10 h-10 bg-blue-500/10 border border-blue-500/30 rounded-full flex items-center justify-center mx-auto text-blue-400">
                   <Laptop className="h-5 w-5" />
                 </div>
-                <strong className="text-xs font-black text-white block">Victima (Tu)</strong>
+                <strong className="text-xs font-black text-white block">{tr("Dispozitivul tău", "Your device")}</strong>
                 <span className="text-[10px] text-zinc-400 block font-mono">IP: 192.168.1.50</span>
               </div>
 
@@ -187,16 +190,16 @@ export default function LessonMitmPage() {
                     <div className="w-10 h-10 bg-red-500/20 border border-red-500/50 rounded-full flex items-center justify-center mx-auto text-red-400 animate-pulse">
                       <Eye className="h-5 w-5" />
                     </div>
-                    <strong className="text-xs font-black text-red-400 block">Atacator (MITM)</strong>
-                    <span className="text-[10px] text-red-300/80 block font-mono">Interceptat pe Wi-Fi</span>
+                    <strong className="text-xs font-black text-red-400 block">{tr("Intermediar neautorizat (demo)", "Unauthorized intermediary (demo)")}</strong>
+                    <span className="text-[10px] text-red-300/80 block font-mono">{tr("Conținut demonstrativ expus", "Demo content exposed")}</span>
                   </>
                 ) : (
                   <>
                     <div className="w-10 h-10 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto text-emerald-400">
                       <Lock className="h-5 w-5" />
                     </div>
-                    <strong className="text-xs font-black text-emerald-400 block">Tunel Criptat TLS</strong>
-                    <span className="text-[10px] text-emerald-300/80 block font-mono">Date Protejate</span>
+                    <strong className="text-xs font-black text-emerald-400 block">{tr("Conexiune HTTPS/TLS", "HTTPS/TLS connection")}</strong>
+                    <span className="text-[10px] text-emerald-300/80 block font-mono">{tr("Conținut criptat în tranzit", "Content encrypted in transit")}</span>
                   </>
                 )}
               </div>
@@ -206,30 +209,30 @@ export default function LessonMitmPage() {
                 <div className="w-10 h-10 bg-purple-500/10 border border-purple-500/30 rounded-full flex items-center justify-center mx-auto text-purple-400">
                   <Server className="h-5 w-5" />
                 </div>
-                <strong className="text-xs font-black text-white block">Server Banca</strong>
+                <strong className="text-xs font-black text-white block">{tr("Serverul serviciului", "Service server")}</strong>
                 <span className="text-[10px] text-zinc-400 block font-mono">IP: 104.22.11.4</span>
               </div>
             </div>
 
             {/* STATUS CONTEXTUAL PACHET */}
             <div className="bg-zinc-900/80 border border-zinc-800 p-4 rounded-xl font-mono text-xs">
-              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Jurnal Trafic Rețea</div>
+              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">{tr("Jurnal de simulare", "Simulation log")}</div>
               {packetStatus === "idle" && (
-                <span className="text-zinc-400">Apasă pe "Trimite Date" pentru a simula transferul pachetului...</span>
+                <span className="text-zinc-400">{tr("Apasă pe „Simulează trimiterea” pentru a vedea exemplul.", "Select “Simulate sending” to view the example.")}</span>
               )}
               {packetStatus === "sending" && (
-                <span className="text-[#facc15] animate-pulse">Se transmite pachetul prin rețea...</span>
+                <span className="text-[#facc15] animate-pulse">{tr("Se simulează transferul...", "Simulating the transfer...")}</span>
               )}
               {packetStatus === "intercepted" && (
                 <div className="space-y-1 text-red-400">
-                  <p className="font-bold">ALERTĂ DE INTECEPTARE: Atacatorul a citit datele!</p>
-                  <p className="text-zinc-300 text-[11px]">Date brute vizibile în clar: <code className="bg-red-950 text-red-200 px-1.5 py-0.5 rounded border border-red-800">{passwordInput}</code></p>
+                  <p className="font-bold">{tr("DEMO: intermediarul poate vedea textul de test", "DEMO: an intermediary can see the test text")}</p>
+                  <p className="text-zinc-300 text-[11px]">{tr("Text demonstrativ:", "Demo text:")} <code className="bg-red-950 text-red-200 px-1.5 py-0.5 rounded border border-red-800">{passwordInput}</code></p>
                 </div>
               )}
               {packetStatus === "delivered" && (
                 <div className="space-y-1 text-emerald-400">
-                  <p className="font-bold">SUCCES: Datele au ajuns direct la server prin conexiune cifrată.</p>
-                  <p className="text-zinc-300 text-[11px]">Niciun intermediar nu a putut citi conținutul pachetului.</p>
+                  <p className="font-bold">{tr("DEMO: TLS protejează conținutul în tranzit", "DEMO: TLS protects content in transit")}</p>
+                  <p className="text-zinc-300 text-[11px]">{tr("TLS nu garantează că dispozitivul sau serverul sunt lipsite de riscuri.", "TLS does not guarantee that the device or server is risk-free.")}</p>
                 </div>
               )}
             </div>
@@ -240,51 +243,51 @@ export default function LessonMitmPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <HelpCircle className="h-5 w-5 text-zinc-900" />
-            <h2>2. Cum reușesc atacatorii să se pună la mijloc?</h2>
+            <h2>{tr("2. Cum poate fi interceptată comunicația?", "2. How can communication be intercepted?")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Există mai multe metode prin care un hacker poate deturna traficul tău de rețea. Iată cele mai frecvente tehnici utilizate:
+            {tr("Există mai multe scenarii de interceptare. Descrierile următoare sunt generale și se concentrează pe recunoaștere și prevenție.", "Interception can happen in several ways. The following high-level descriptions focus on awareness and prevention.")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                 <span className="text-xs font-black text-zinc-950">ARP Spoofing</span>
-                <span className="text-[10px] font-mono text-zinc-400">Nivel Rețea Locală</span>
+                <span className="text-[10px] font-mono text-zinc-400">{tr("Rețea locală", "Local network")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Atacatorul trimite mesaje false în rețeaua Wi-Fi locală, păcălind calculatorul tău să creadă că laptopul hackerului este routerul. Tot traficul tău va trece mai întâi prin el.
+                {tr("Un atacator conectat la aceeași rețea poate încerca să manipuleze rezolvarea adreselor locale pentru a devia traficul. Protecțiile sistemului și ale rețelei pot reduce riscul.", "An attacker on the same network may try to manipulate local address resolution to divert traffic. Network and system protections can reduce the risk.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                 <span className="text-xs font-black text-zinc-950">Rogue Access Point (Evil Twin)</span>
-                <span className="text-[10px] font-mono text-zinc-400">Wi-Fi Fals</span>
+                <span className="text-[10px] font-mono text-zinc-400">{tr("Punct de acces fals", "Fake access point")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Hackerul creează un hotspot Wi-Fi public gratuit cu un nume identic cu cel al unei cafenele (ex: "Starbucks_Free_WiFi"). Când te conectezi, el controlează tot traficul tău.
+                {tr("Un hotspot cu un nume înșelător poate imita o rețea publică. Conectează-te la rețeaua confirmată de personal și evită paginile de autentificare neașteptate.", "A hotspot with a misleading name may imitate a public network. Use the network confirmed by staff and be wary of unexpected sign-in pages.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                 <span className="text-xs font-black text-zinc-950">DNS Spoofing / Poisoning</span>
-                <span className="text-[10px] font-mono text-zinc-400">Deturnare Adrese</span>
+                <span className="text-[10px] font-mono text-zinc-400">{tr("Manipularea DNS", "DNS manipulation")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Atacatorul corupe răspunsurile DNS. Când scrii în browser <code className="bg-zinc-100 px-1 py-0.5 rounded text-zinc-900 font-mono">banca.ro</code>, ești redirecționat către o pagină clonată controlată de hacker.
+                {tr("Manipularea DNS poate direcționa un domeniu către o adresă greșită. Verifică domeniul și respectă avertismentele browserului.", "DNS manipulation can point a domain to the wrong address. Check the domain and heed browser warnings.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                 <span className="text-xs font-black text-zinc-950">SSL / TLS Stripping</span>
-                <span className="text-[10px] font-mono text-zinc-400">Retrogradare HTTPS ➔ HTTP</span>
+                <span className="text-[10px] font-mono text-zinc-400">{tr("Încercare de downgrade HTTPS → HTTP", "HTTPS-to-HTTP downgrade attempt")}</span>
               </div>
               <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                Atacatorul intervine în conexiune și obligă browserul să încarce versiunea necriptată HTTP a site-ului, eliminând lacătul verde de securitate fără ca tu să observi imediat.
+                {tr("Un atac de downgrade încearcă să slăbească protecția conexiunii. HTTPS și HSTS pot preveni anumite scenarii, dar nu ignora niciodată avertismentele browserului.", "A downgrade attack tries to weaken connection security. HTTPS and HSTS can prevent some scenarios, but never ignore browser warnings.")}
               </p>
             </div>
           </div>
@@ -294,20 +297,20 @@ export default function LessonMitmPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <Layers className="h-5 w-5 text-zinc-900" />
-            <h2>3. Faza cu fază: Cum decurge un atac în viața reală</h2>
+            <h2>{tr("3. Cum poate evolua un incident MITM", "3. How a MITM incident can unfold")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Iată pașii exacți prin care un hacker poate fura datele de autentificare într-o rețea publică neprotejată:
+            {tr("La nivel general, un incident poate implica accesul la o rețea, redirecționarea comunicației și încercarea de a exploata o conexiune nesigură. Pașii tehnici de interceptare nu sunt incluși.", "At a high level, an incident may involve access to a network, diverted communication, and an attempt to exploit an insecure connection. Operational interception steps are not included.")}
           </p>
 
           <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-2xs space-y-3">
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Infiltrarea în rețea</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Acces la rețea", "Network access")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Atacatorul se conectează la aceeași rețea Wi-Fi dintr-un aeroport sau o cafenea.
+                  {tr("Un actor rău intenționat poate avea acces la aceeași rețea publică sau la o infrastructură compromisă.", "A malicious actor may have access to the same public network or compromised infrastructure.")}
                 </p>
               </div>
             </div>
@@ -315,9 +318,9 @@ export default function LessonMitmPage() {
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">2</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Interceptarea traficului (ARP Poisoning)</strong>
+                <strong className="text-xs font-black text-zinc-950 block">{tr("Redirecționarea comunicației", "Communication redirection")}</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Porneste un utilitar de rețea care trimite pachete false, forțând tot traficul celorlalți utilizatori să treacă prin placa sa de rețea.
+                  {tr("În anumite condiții, comunicația poate fi redirecționată printr-un intermediar neautorizat.", "Under some conditions, communication may be redirected through an unauthorized intermediary.")}
                 </p>
               </div>
             </div>
@@ -325,9 +328,9 @@ export default function LessonMitmPage() {
             <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">3</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Citirea datelor în clar</strong>
+                <strong className="text-xs font-black text-zinc-950 block">Expunerea datelor</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Dacă victima accesează un site necriptat (HTTP) sau dacă atacatorul reușește un downgrade SSL, datele de autentificare sunt salvate automat în fișiere text pe calculatorul hackerului.
+                  {tr("Datele pot fi expuse dacă serviciul folosește o conexiune nesigură sau dacă utilizatorul ignoră un avertisment de securitate.", "Data may be exposed if a service uses an insecure connection or a user ignores a security warning.")}
                 </p>
               </div>
             </div>
@@ -335,9 +338,9 @@ export default function LessonMitmPage() {
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">4</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Redirecționarea nedetectabilă</strong>
+                <strong className="text-xs font-black text-zinc-950 block">Comunicare prin intermediar</strong>
                 <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  Atacatorul retransmite pachetele mai departe către serverul real pentru ca victima să nu observe nicio întrerupere a conexiunii.
+                  {tr("Un intermediar poate încerca să păstreze sesiunea activă pentru ca schimbul să pară normal.", "An intermediary may try to keep the session working so the exchange appears normal.")}
                 </p>
               </div>
             </div>
@@ -348,41 +351,41 @@ export default function LessonMitmPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
             <ShieldCheck className="h-5 w-5 text-zinc-900" />
-            <h2>4. Cum te protejezi împotriva atacurilor MITM?</h2>
+            <h2>{tr("4. Cum reduci riscul atacurilor MITM", "4. How to reduce the risk of MITM attacks")}</h2>
           </div>
 
           <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
-            Măsurile esențiale de securitate pe care trebuie să le aplici pentru a elimina riscul interceptării:
+            {tr("Nicio măsură nu elimină orice risc, dar aceste obiceiuri pot îmbunătăți protecția comunicațiilor:", "No single measure removes every risk, but these habits can improve communication security:")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Lock className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">1. Folosește mereu HTTPS</span>
+                <span className="text-xs font-black text-white">{tr("1. Verifică HTTPS", "1. Check for HTTPS")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Verifică existența lacătului în bara browserului. Nu introduce niciodată date sensibile sau parole pe site-uri care folosesc doar HTTP.
+                {tr("Folosește conexiuni HTTPS și nu ignora avertismentele certificatului. Pictograma lacătului nu dovedește că site-ul este legitim; verifică și domeniul.", "Use HTTPS and don’t ignore certificate warnings. A lock icon doesn’t prove a site is legitimate; check the domain too.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Shield className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">2. Activează un VPN</span>
+                <span className="text-xs font-black text-white">{tr("2. Alege cu grijă un VPN", "2. Choose a VPN carefully")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                O rețea VPN criptează tot traficul de pe dispozitivul tău înainte de a părăsi placa de rețea, făcând interceptarea imposibilă pe Wi-Fi public.
+                {tr("Un VPN poate proteja traficul dintre dispozitivul tău și furnizorul VPN, dar nu face interceptarea imposibilă și nu înlocuiește HTTPS. Alege un furnizor de încredere.", "A VPN can protect traffic between your device and the VPN provider, but it doesn’t make interception impossible or replace HTTPS. Choose a provider you trust.")}
               </p>
             </div>
 
             <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-2">
               <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                 <Wifi className="h-4 w-4 text-[#facc15]" />
-                <span className="text-xs font-black text-white">3. Evită Wi-Fi-ul neprotejat</span>
+                <span className="text-xs font-black text-white">{tr("3. Folosește rețele Wi-Fi cu atenție", "3. Use public Wi-Fi carefully")}</span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold leading-relaxed">
-                Dezactivează conectarea automată la rețele Wi-Fi deschise și folosește datele mobile (4G/5G) când efectuezi tranzacții bancare.
+                {tr("Dezactivează conectarea automată la rețele necunoscute. Pentru operațiuni sensibile, folosește o rețea de încredere și aplicația oficială a serviciului.", "Turn off auto-joining unknown networks. For sensitive tasks, use a trusted connection and the service’s official app.")}
               </p>
             </div>
           </div>
@@ -395,14 +398,14 @@ export default function LessonMitmPage() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Lecția 2: DNS, TCP & HTTP</span>
+            <span>{tr("Lecția 2: DNS, TCP și HTTP", "Lesson 2: DNS, TCP, and HTTP")}</span>
           </Link>
           
           <Link
             href="/cybersecurity/phishing"
             className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
           >
-            <span>Următoarea Lecție: Phishing Attacks</span>
+            <span>{tr("Lecția următoare: phishing", "Next lesson: phishing")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />
           </Link>
         </div>

@@ -4,8 +4,11 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase'; // clientul tău de supabase pentru frontend/browser[cite: 1]
 import { Power, Save } from 'lucide-react';
+import { useLocale } from '@/context/LocaleContext';
 
 export default function MaintenanceControls() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
   const supabase = createClient();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -36,7 +39,7 @@ export default function MaintenanceControls() {
     if (!error) {
       setMaintenanceMode(nextState);
     } else {
-      alert("Eroare la comutarea mentenanței.");
+      alert(tr("Eroare la comutarea mentenanței.", "Couldn't update maintenance mode."));
     }
     setLoading(false);
   };
@@ -49,10 +52,10 @@ export default function MaintenanceControls() {
     const error = !response.ok;
 
     if (!error) {
-      alert("Parola de deblocare a fost actualizată!");
+      alert(tr("Parola de deblocare a fost actualizată!", "Bypass password updated."));
       setNewPassword("");
     } else {
-      alert("Eroare la actualizarea parolei.");
+      alert(tr("Eroare la actualizarea parolei.", "Couldn't update the password."));
     }
     setLoading(false);
   };
@@ -66,9 +69,9 @@ export default function MaintenanceControls() {
             <Power size={17} />
           </div>
           <div>
-            <p className="rz-font-body text-sm font-semibold text-slate-800">Mod Mentenanță</p>
+            <p className="rz-font-body text-sm font-semibold text-slate-800">{tr("Mod de mentenanță", "Maintenance mode")}</p>
             <p className="rz-font-body text-xs text-slate-500">
-              {maintenanceMode ? "Publicul este blocat" : "Site-ul este live pentru toată lumea"}
+              {maintenanceMode ? tr("Accesul public este oprit", "Public access is disabled") : tr("Site-ul este disponibil publicului", "The site is live for everyone")}
             </p>
           </div>
         </div>
@@ -89,7 +92,7 @@ export default function MaintenanceControls() {
       <div className="flex gap-2">
         <input
           type="password"
-          placeholder="Noua parolă bypass..."
+          placeholder={tr("Parolă nouă de ocolire...", "New bypass password...")}
           className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
@@ -98,7 +101,7 @@ export default function MaintenanceControls() {
           onClick={updatePassword}
           disabled={loading || !newPassword}
           className="rounded-xl bg-slate-900 p-3 text-white hover:bg-slate-800 disabled:opacity-50 transition-all"
-          title="Salvează parola"
+          title={tr("Salvează parola", "Save password")}
         >
           <Save size={17} />
         </button>

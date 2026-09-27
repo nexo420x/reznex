@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -56,6 +57,8 @@ const staggerList: Variants = {
 // ─── COMPONENTĂ IZOLATĂ DE GENERARE PDF & TEMPLATE ───────────────────────────
 
 function DownloadDiplomaButton({ userName }: { userName: string }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [isGenerating, setIsGenerating] = useState(false);
 
   const triggerConfetti = async () => {
@@ -108,7 +111,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
 
   const handleDownloadPDF = async () => {
     if (!userName.trim()) {
-      alert("Te rugăm să îți introduci numele pentru a genera diploma!");
+      alert(tr("Te rugăm să îți introduci numele pentru a genera diploma!", "Enter your name to generate the certificate."));
       return;
     }
 
@@ -125,7 +128,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
       const element = document.getElementById("reznex-certificate-template");
 
       if (!element) {
-        alert("Eroare la identificarea diplomei.");
+        alert(tr("Eroare la identificarea diplomei.", "Could not find the certificate template."));
         setIsGenerating(false);
         return;
       }
@@ -146,10 +149,10 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
       });
 
       pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
-      pdf.save(`Certificat_SmartHome_Reznex_${userName.replace(/\s+/g, "_")}.pdf`);
+      pdf.save(`${locale === "en" ? "SmartHome_Certificate_Reznex" : "Certificat_SmartHome_Reznex"}_${userName.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error("Eroare generare PDF:", err);
-      alert("A apărut o eroare la descărcarea PDF-ului. Vă rugăm încercați din nou.");
+      alert(tr("A apărut o eroare la descărcarea PDF-ului. Vă rugăm încercați din nou.", "Could not download the PDF. Please try again."));
     } finally {
       setIsGenerating(false);
     }
@@ -165,12 +168,12 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
         {isGenerating ? (
           <>
             <Loader2 className="animate-spin" size={16} />
-            <span>Se generează PDF...</span>
+            <span>{tr("Se generează PDF...", "Generating PDF...")}</span>
           </>
         ) : (
           <>
             <Download size={16} />
-            <span>Finalizează Cursul</span>
+            <span>{tr("Finalizează cursul", "Complete the course")}</span>
           </>
         )}
       </button>
@@ -264,7 +267,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                   marginBottom: "4px",
                 }}
               >
-                Data Absolvirii
+                {tr("Data absolvirii", "Completion date")}
               </span>
               <span
                 style={{
@@ -274,7 +277,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                   display: "block",
                 }}
               >
-                {new Date().toLocaleDateString("ro-RO", {
+                {new Date().toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",
@@ -310,7 +313,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                 marginBottom: "28px",
               }}
             >
-              <Sparkles size={15} /> CERTIFICAT DE ABSOLVIRE
+              <Sparkles size={15} /> {tr("CERTIFICAT DE ABSOLVIRE", "COURSE COMPLETION CERTIFICATE")}
             </div>
 
             <p
@@ -323,7 +326,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                 textTransform: "uppercase",
               }}
             >
-              Se atestă prin prezenta că
+              {tr("Se atestă prin prezenta că", "This certifies that")}
             </p>
 
             {/* NUMELE UTILIZATORULUI */}
@@ -340,7 +343,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                   padding: "0 10px",
                 }}
               >
-                {userName || "Numele Tău Aici"}
+                {userName || tr("Numele tău aici", "Your name here")}
               </h2>
               <div
                 style={{
@@ -362,11 +365,11 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                 lineHeight: "1.7",
               }}
             >
-              a absolvit cu succes cursul practic cuprinzând cele{" "}
+              {tr("a absolvit cu succes cursul practic cuprinzând cele ", "has successfully completed the practical course, including the ")}
               <strong style={{ color: "#09090b", fontWeight: 700 }}>
-                10 lecții fundamentale Smart Home
+                {tr("10 lecții fundamentale Smart Home", "10 core Smart Home lessons")}
               </strong>
-              , demonstrând competențe în automatizări, ecosisteme locale, senzori, securitate și climatizare inteligentă.
+              {tr(", demonstrând competențe în automatizări, ecosisteme locale, senzori, securitate și climatizare inteligentă.", ", demonstrating skills in automation, local ecosystems, sensors, security, and smart climate control.")}
             </p>
           </div>
 
@@ -393,7 +396,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
                   margin: 0,
                 }}
               >
-                * Acest certificat nu are valoare legală sau de acreditare oficială. Este o diplomă simbolică oferită pentru parcurgerea modulelor educaționale în cadrul comunității Reznex.
+                {tr("* Acest certificat nu are valoare legală sau de acreditare oficială. Este o diplomă simbolică oferită pentru parcurgerea modulelor educaționale în cadrul comunității Reznex.", "* This certificate is not a legal or officially accredited qualification. It is a symbolic award for completing the educational modules in the Reznex community.")}
               </p>
             </div>
 
@@ -424,6 +427,8 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
 // ─── PAGINA PRINCIPALĂ ────────────────────────────────────────────────────────
 
 export default function EcosistemeSiHuburiLesson() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [userName, setUserName] = useState("");
 
   return (
@@ -446,7 +451,7 @@ export default function EcosistemeSiHuburiLesson() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la toate ghidurile</span>
+            <span>{tr("Înapoi la toate ghidurile", "Back to all guides")}</span>
           </Link>
         </motion.div>
 
@@ -460,19 +465,19 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-950 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
               <Cpu size={12} className="text-[#facc15]" />
-              Lecția 10 • Arhitectură & Control
+              {tr("Lecția 10 • Arhitectură și control", "Lesson 10 • Architecture and control")}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 9 minute de citit
+              <Clock size={13} /> {tr("9 minute de citit", "9-minute read")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
-            Creierul Casei: Home Assistant vs Apple/Google
+            {tr("Creierul casei: Home Assistant vs. Apple și Google", "The smart home hub: Home Assistant vs. Apple and Google")}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
-            Descoperă cine comandă cu adevărat dispozitivele tale: aplicațiile comerciale simple din Cloud sau un server local dedicat care îți garantează intimitatea și funcționarea fără internet.
+            {tr("Descoperă cine comandă cu adevărat dispozitivele tale: aplicațiile comerciale simple din cloud sau un server local dedicat care îți oferă mai multă intimitate și funcționare fără internet.", "Find out what really controls your devices: simple cloud apps or a dedicated local server that can keep your smart home private and running without internet access.")}
           </p>
         </motion.header>
 
@@ -490,10 +495,10 @@ export default function EcosistemeSiHuburiLesson() {
             </div>
             <div className="space-y-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                Lecția într-o singură frază
+                {tr("Lecția într-o singură frază", "The lesson in one sentence")}
               </span>
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
-                "Ecosistemele ca Apple, Google și Tuya sunt ca niște mașini de închiriat: ușor de condus, dar nu le deții. Home Assistant este propria ta mașină pe care o poți modifica, repara și conduce chiar și când se blochează drumul spre internet."
+                {tr("\"Ecosistemele ca Apple, Google și Tuya sunt ca niște mașini de închiriat: ușor de folosit, dar nu le deții. Home Assistant este mașina ta, pe care o poți modifica și conduce chiar și când se întrerupe internetul.\"", "\"Platforms like Apple, Google, and Tuya are like rental cars: easy to use, but not yours to customize. Home Assistant is your own car—you can modify it and keep driving even when the internet goes down.\"")}
               </p>
             </div>
           </div>
@@ -512,28 +517,28 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Smartphone className="text-zinc-400 stroke-[2.5]" size={22} />
-              1. Ecosistemele Big Tech (Apple Home, Google Home, Amazon Alexa, Tuya)
+              {tr("1. Ecosistemele marilor platforme (Apple Home, Google Home, Amazon Alexa, Tuya)", "1. Big tech ecosystems (Apple Home, Google Home, Amazon Alexa, Tuya)")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Acestea sunt aplicațiile gata instalate pe telefon sau asistenții vocali de pe noptieră. Ele pun accentul pe simplitate extremă: scanezi un cod QR și dispozitivul funcționează.
+              {tr("Acestea sunt aplicațiile de pe telefon sau asistenții vocali din casă. Accentul cade pe simplitate: scanezi un cod QR și dispozitivul este gata de folosit.", "These are the apps on your phone and the voice assistants around your home. They focus on simplicity: scan a QR code and the device is ready to use.")}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
                 <span className="text-xs font-black uppercase text-emerald-900 flex items-center gap-1">
-                  <CheckCircle2 size={14} /> Avantaje Big Tech
+                  <CheckCircle2 size={14} /> {tr("Avantaje", "The upsides")}
                 </span>
                 <p className="text-xs font-semibold text-zinc-700">
-                  Instalare în 30 de secunde, interfețe foarte curate, control vocal intuitiv din telefon, ceas sau boxe inteligente.
+                  {tr("Configurare rapidă, interfețe simple și control vocal intuitiv de pe telefon, ceas sau boxe inteligente.", "Quick setup, simple interfaces, and easy voice control from your phone, watch, or smart speaker.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-1">
                 <span className="text-xs font-black uppercase text-rose-900 flex items-center gap-1">
-                  <AlertTriangle size={14} /> Limite & Riscuri
+                  <AlertTriangle size={14} /> {tr("Limite și riscuri", "The trade-offs")}
                 </span>
                 <p className="text-xs font-semibold text-zinc-700">
-                  Automatizări rigide (ex: "dacă X atunci Y", fără reguli complexe), dependență de serverele companiei și risc de întrerupere dacă pătrunde o pană de internet.
+                  {tr("Automatizările pot fi limitate la reguli simple, iar unele funcții depind de serverele companiei și de conexiunea la internet.", "Automations may be limited to simple rules, and some features rely on the provider’s servers and your internet connection.")}
                 </p>
               </div>
             </div>
@@ -543,28 +548,28 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Server className="text-zinc-400 stroke-[2.5]" size={22} />
-              2. Home Assistant (Standardul Suprem pentru Pasionați)
+              {tr("2. Home Assistant: platforma pentru pasionați", "2. Home Assistant: the platform for enthusiasts")}
             </h2>
             <p className="font-medium text-zinc-600">
-              <strong>Home Assistant (HA)</strong> este un sistem de operare open-source care rulează pe un mic microcalculator instalat la tine în casă (ex: Raspberry Pi, Mini PC sau un server dedicat numit Home Assistant Green).
+              <strong>Home Assistant (HA)</strong> {tr("este o platformă open-source care rulează pe un computer mic instalat în locuință, precum un Raspberry Pi, un mini PC sau un Home Assistant Green.", "is an open-source platform that runs on a small computer in your home, such as a Raspberry Pi, mini PC, or Home Assistant Green.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-zinc-950 text-white space-y-3 shadow-md border border-zinc-800">
               <span className="text-xs font-black uppercase tracking-wider text-[#facc15] flex items-center gap-2">
-                <Workflow size={16} /> De ce este Home Assistant lider incontestabil?
+                <Workflow size={16} /> {tr("Ce îl face special?", "What makes it stand out?")}
               </span>
               <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-300">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0 mt-1" />
-                  <span><strong>Integrează ORICE brand:</strong> Pune în aceeași aplicație becuri Philips Hue, senzori Xiaomi, aer condiționat Daikin, panouri solare și mașina din garaj.</span>
+                  <span><strong>{tr("Integrează produse de la diferite branduri:", "Bring different brands together:")}</strong> {tr("Controlează din aceeași aplicație becuri Philips Hue, senzori Xiaomi, aer condiționat Daikin, panouri solare și chiar mașina din garaj.", "Control Philips Hue lights, Xiaomi sensors, a Daikin air conditioner, solar panels, and even your car from one app.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0 mt-1" />
-                  <span><strong>Automatizări Fără Limite:</strong> Poți crea scenarii de tipul: <em>"Dacă producția panourilor solare depășește 2kW ȘI bateria mașinii e sub 80% ȘI nimănui nu îi e frig în casă, pornește încărcarea mașinii."</em></span>
+                  <span><strong>{tr("Automatizări flexibile:", "Flexible automations:")}</strong> {tr("Poți crea scenarii de tipul:", "For example:")} <em>{tr("\"Dacă producția panourilor solare depășește 2 kW, bateria mașinii este sub 80% și nimănui nu îi este frig, pornește încărcarea mașinii.\"", "\"If solar production is above 2 kW, the car battery is below 80%, and everyone is comfortable, start charging the car.\"")}</em></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0 mt-1" />
-                  <span><strong>Tablouri de Bord (Dashboards) Custom:</strong> Îți poți crea propriile ecrane de control pe tablete montate pe perete.</span>
+                  <span><strong>{tr("Tablouri de bord personalizate:", "Custom dashboards:")}</strong> {tr("Îți poți crea propriile ecrane de control pentru tabletele montate pe perete.", "Build your own control screens for tablets mounted on the wall.")}</span>
                 </li>
               </ul>
             </div>
@@ -574,28 +579,28 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <CloudOff className="text-zinc-400 stroke-[2.5]" size={22} />
-              3. Bătălia Decisivă: Control Local vs. Cloud
+              {tr("3. Control local sau în cloud?", "3. Local control or cloud?")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Înțelegerea diferenței dintre controlul local și cel bazat pe Cloud este cel mai important pas pentru securitatea și viteza casei tale.
+              {tr("Diferența dintre controlul local și cel prin cloud contează pentru viteza și confidențialitatea casei tale inteligente.", "Knowing the difference between local and cloud control matters for your smart home’s speed and privacy.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <span className="text-xs font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
-                  <AlertTriangle size={14} /> Soluții Cloud (Tuya, Smart Life, Sonoff Cloud)
+                  <AlertTriangle size={14} /> {tr("Soluții în cloud (Tuya, Smart Life, Sonoff Cloud)", "Cloud services (Tuya, Smart Life, Sonoff Cloud)")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Când apeși pe butonul din telefon, semnalul pleacă de la tine din casă spre un server din China sau Europa, iar de acolo se întoarce la becul tău. Dacă pică conexiunea la internet sau serverul producătorului intră în mentenanță, automatizările se opresc complet.
+                  {tr("Comanda pleacă din telefon către serverul furnizorului și apoi se întoarce la dispozitiv. Dacă internetul sau serviciul cloud nu este disponibil, unele comenzi și automatizări pot să nu funcționeze.", "A command travels from your phone to the provider’s server and back to the device. If your internet connection or the cloud service is unavailable, some controls and automations may stop working.")}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
                 <span className="text-xs font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
-                  <Lock size={14} /> Soluții Locale (Home Assistant, Zigbee Local, Matter)
+                  <Lock size={14} /> {tr("Soluții locale (Home Assistant, Zigbee local, Matter)", "Local setups (Home Assistant, local Zigbee, Matter)")}
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                  Comanda circulează exclusiv în rețeaua ta locală de Wi-Fi sau Zigbee. Reacția este instantanee (sub 50 milisecunde), iar datele tale personale despre când ești acasă nu părăsesc niciodată locuința.
+                  {locale === "en" ? "Local commands stay on your Wi-Fi or Zigbee network. They can respond faster, and occupancy data can stay at home, depending on your setup." : "Comanda circulează exclusiv în rețeaua ta locală de Wi-Fi sau Zigbee. Reacția este instantanee (sub 50 milisecunde), iar datele tale personale despre când ești acasă nu părăsesc niciodată locuința."}
                 </p>
               </div>
             </div>
@@ -603,42 +608,42 @@ export default function EcosistemeSiHuburiLesson() {
 
           {/* COMPARAȚIE TABELĂ STRUCTURATĂ */}
           <div className="space-y-4">
-            <h3 className="text-lg font-black text-zinc-950">Comparație Directă Platforme</h3>
+            <h3 className="text-lg font-black text-zinc-950">{tr("Comparație directă între platforme", "Platform comparison")}</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-medium border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-400 font-extrabold uppercase">
-                    <th className="py-3 px-2">Platformă</th>
-                    <th className="py-3 px-2">Nivel Dificultate</th>
-                    <th className="py-3 px-2">Execuție Locală</th>
-                    <th className="py-3 px-2">Complexitate Automatizări</th>
+                    <th className="py-3 px-2">{tr("Platformă", "Platform")}</th>
+                    <th className="py-3 px-2">{tr("Nivel de dificultate", "Setup")}</th>
+                    <th className="py-3 px-2">{tr("Execuție locală", "Local control")}</th>
+                    <th className="py-3 px-2">{tr("Complexitatea automatizărilor", "Automation flexibility")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-zinc-700">
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Apple Home (HomeKit)</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Ușor</td>
-                    <td className="py-3 px-2 text-emerald-600 font-bold">Da (cu HomePod / Apple TV)</td>
-                    <td className="py-3 px-2">Medie</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-emerald-600 font-bold">{tr("Da (cu HomePod / Apple TV)", "Yes (with HomePod / Apple TV)")}</td>
+                    <td className="py-3 px-2">{tr("Medie", "Moderate")}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Google Home / Alexa</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Ușor</td>
-                    <td className="py-3 px-2 text-rose-600 font-bold">Partial / Mai ales Cloud</td>
-                    <td className="py-3 px-2">Scăzută</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-rose-600 font-bold">{tr("Parțial / în principal prin cloud", "Partial / mostly cloud-based")}</td>
+                    <td className="py-3 px-2">{tr("Redusă", "Basic")}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Tuya / Smart Life</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Ușor</td>
-                    <td className="py-3 px-2 text-rose-600 font-bold">Nu (Cloud)</td>
-                    <td className="py-3 px-2">Medie</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-rose-600 font-bold">{tr("Nu (cloud)", "No (cloud-based)")}</td>
+                    <td className="py-3 px-2">{tr("Medie", "Moderate")}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-2 font-black text-zinc-950">Home Assistant</td>
-                    <td className="py-3 px-2 font-bold text-amber-600">Mediu / Avansat</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">100% Local</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Nelimitată</td>
+                    <td className="py-3 px-2 font-bold text-amber-600">{tr("Mediu / avansat", "Intermediate / advanced")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("100% local", "100% local")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Foarte flexibilă", "Highly flexible")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -649,21 +654,21 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="space-y-4 pt-4 border-t border-zinc-200/80">
             <h3 className="text-lg font-black text-zinc-950 flex items-center gap-2">
               <QuestionIcon className="text-zinc-400" size={20} />
-              Întrebări Frecvente & Clarificări
+              {tr("Întrebări frecvente și clarificări", "Frequently asked questions")}
             </h3>
 
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Am nevoie de cunoștințe de programare pentru Home Assistant?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Am nevoie de cunoștințe de programare pentru Home Assistant?", "Do I need to know how to code to use Home Assistant?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  <strong>Nu mai este cazul.</strong> În trecut necesita scrierea de cod, dar astăzi interfața sa grafică permite configurarea integrărilor, crearea automatizărilor și crearea filtrelor direct prin apăsări de butoane în interfața vizuală.
+                  <strong>{tr("Nu mai este cazul.", "Not anymore.")}</strong> {tr("În trecut necesita scrierea de cod, dar astăzi interfața sa grafică permite configurarea integrărilor și automatizărilor direct din interfața vizuală.", "Home Assistant used to require more coding. Today, you can set up integrations and automations directly through its visual interface.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Pot folosi Apple Home sau Google Home ÎMPREUNĂ cu Home Assistant?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Pot folosi Apple Home sau Google Home împreună cu Home Assistant?", "Can I use Apple Home or Google Home with Home Assistant?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  <strong>Da, este combinația ideală!</strong> Home Assistant poate funcționa ca "creierul" din spate care gestionează totul local, iar prin expunerea dispozitivelor către Apple Home sau Google Home poți folosi Siri sau Google Assistant pentru comenzi vocale rapide pe telefon.
+                  <strong>{tr("Da, funcționează bine împreună.", "Yes, they work well together.")}</strong> {tr("Home Assistant poate gestiona dispozitivele local, iar cele compatibile pot fi conectate la Apple Home sau Google Home pentru comenzi rapide prin Siri sau Google Assistant.", "Home Assistant can manage devices locally, while compatible devices can also appear in Apple Home or Google Home for quick Siri or Google Assistant voice commands.")}
                 </p>
               </div>
             </div>
@@ -673,10 +678,10 @@ export default function EcosistemeSiHuburiLesson() {
           <div className="p-6 rounded-3xl bg-zinc-950 text-white space-y-3 border border-zinc-800">
             <h3 className="text-base font-black flex items-center gap-2 text-[#facc15]">
               <ShieldCheck size={18} />
-              Verdictul Reznex:
+              {tr("Recomandarea Reznex:", "The Reznex take:")}
             </h3>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed text-zinc-300">
-              Dacă vrei o configurare rapidă fără bătăi de cap pentru câteva becuri și prize, începe cu <strong>Apple Home</strong> sau <strong>Google Home</strong>. Dar dacă construiești o casă de la zero, dorești automatizări complexe și pui preț pe confidențialitatea datelor tale, investește de la început într-un sistem bazat pe <strong>Home Assistant</strong>!
+              {tr("Dacă vrei să configurezi rapid câteva becuri și prize, începe cu ", "For a quick setup with a few lights and plugs, start with ")}<strong>Apple Home</strong>{tr(" sau ", " or ")}<strong>Google Home</strong>{tr(". Dacă vrei automatizări mai complexe și control local, ia în calcul un sistem bazat pe ", ". If you want more complex automations and local control, consider a system built around ")}<strong>Home Assistant</strong>.
             </p>
           </div>
 
@@ -697,14 +702,14 @@ export default function EcosistemeSiHuburiLesson() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
             >
               <ArrowLeft size={14} />
-              <span>Lecția anterioară</span>
+              <span>{tr("Lecția anterioară", "Previous lesson")}</span>
             </Link>
 
             <Link
               href="/smarthome"
               className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
             >
-              <span>Închide și revino la Hub</span>
+              <span>{tr("Închide și revino la hub", "Back to the hub")}</span>
             </Link>
           </div>
 
@@ -715,22 +720,22 @@ export default function EcosistemeSiHuburiLesson() {
             <div className="relative z-10 max-w-xl mx-auto space-y-6">
               <div className="inline-flex items-center gap-2 bg-[#facc15]/10 border border-[#facc15]/30 text-[#facc15] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">
                 <Award size={16} />
-                <span>Certificat de Absolvire</span>
+                <span>{tr("Certificat de absolvire", "Course completion certificate")}</span>
               </div>
 
               <h3 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                Felicitări! Ai finalizat cursul Smart Home
+                {tr("Felicitări! Ai finalizat cursul Smart Home", "Congratulations! You’ve completed the Smart Home course")}
               </h3>
 
               <p className="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">
-                Trece-ți numele mai jos pentru a primi certificatul oficial de parcurgere a celor 10 lecții esențiale oferite de <strong className="text-white">REZNEX Engineering Network</strong>.
+                {tr("Trece-ți numele mai jos pentru a primi certificatul de parcurgere a celor 10 lecții oferite de ", "Enter your name below to receive a certificate for completing the 10 lessons from ")}<strong className="text-white">REZNEX Engineering Network</strong>.
               </p>
 
               {/* INPUT NUME + BUTON GENERARE */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <input
                   type="text"
-                  placeholder="Scrie numele tău complet..."
+                  placeholder={tr("Scrie numele tău complet...", "Enter your full name...")}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
                   className="w-full sm:w-72 px-5 py-3.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-white placeholder-zinc-500 text-sm font-bold focus:outline-none focus:border-[#facc15] focus:ring-1 focus:ring-[#facc15] transition-all"
@@ -740,7 +745,7 @@ export default function EcosistemeSiHuburiLesson() {
               </div>
 
               <p className="text-[11px] text-zinc-500 font-medium">
-                * Tu doar trebuie să îți treci numele. Diploma se descarcă automat în format PDF A4.
+                {tr("* Introdu-ți numele, iar certificatul se descarcă automat în format PDF A4.", "* Enter your name and the certificate will download as an A4 PDF.")}
               </p>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { PWAProvider } from "@/context/PWAContext";
 import { AppPreferencesProvider } from "@/context/AppPreferencesContext";
 import AppChrome from "@/components/pwa/AppChrome";
@@ -29,7 +29,7 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f7f7f5" };
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   icons: {
     apple: "/icons/apple-180.png",
     icon: { url: "/logo-circle.png", type: "image/png" },
@@ -95,12 +95,40 @@ export const metadata: Metadata = {
   },
 };
 
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await cookies()).get("NEXT_LOCALE")?.value;
+  if (locale !== "en") return romanianMetadata;
+
+  return {
+    ...romanianMetadata,
+    title: {
+      default: "Reznex | Romania's Maker & Electronics Community",
+      template: "%s | Reznex",
+    },
+    description: "A learning platform and community for electronics, Arduino, ESP32, Raspberry Pi, cybersecurity, amateur radio, and DIY hardware projects.",
+    keywords: ["electronics projects", "Arduino projects", "ESP32 tutorials", "cybersecurity", "amateur radio", "hardware projects", "makers community", "DIY electronics"],
+    openGraph: {
+      ...romanianMetadata.openGraph,
+      title: "Reznex | Romania's Maker & Electronics Community",
+      description: "Learn electronics, explore cybersecurity, prepare for amateur radio exams, use RF tools, and share hardware projects.",
+      locale: "en_US",
+    },
+    twitter: {
+      ...romanianMetadata.twitter,
+      title: "Reznex | Romania's Maker Community",
+      description: "A community for electronics, embedded programming, cybersecurity, amateur radio, and DIY hardware.",
+    },
+  };
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const nonce = (await headers()).get('x-nonce') || undefined;
+  const localeCookie = (await cookies()).get('NEXT_LOCALE')?.value;
+  const locale = localeCookie === 'en' ? 'en' : 'ro';
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -172,7 +200,7 @@ export default async function RootLayout({
   ];
 
   return (
-    <html lang="ro">
+    <html lang={locale}>
       <head>
         <script
           nonce={nonce}
@@ -181,7 +209,7 @@ export default async function RootLayout({
         />
       </head>
       <body className={inter.className}>
-        <LocaleProvider>
+        <LocaleProvider initialLocale={locale}>
           <AuthProvider>
             <ToastProvider>
               <FavoritesProvider>

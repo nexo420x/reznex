@@ -18,7 +18,8 @@ import {
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 
 /* ----------------------------------------------------------------------- */
 /*  Animații Framer Motion cu tipizare explicită                           */
@@ -56,6 +57,7 @@ const CATEGORY_STYLES: Record<
 
 export default function PinoutsPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
   const categoryLabel = (category: PinCategory) => {
     const labels: Record<PinCategory, string> = {
       power: t("pinouts.category.power", "Alimentare"),
@@ -72,13 +74,37 @@ export default function PinoutsPage() {
     return labels[category];
   };
   const [selectedBoardId, setSelectedBoardId] = useState<BoardType>("esp32");
-  const currentBoard = BOARDS[selectedBoardId];
+  const boardTranslations = useContentTranslations("pinouts", [selectedBoardId], locale);
+  const sourceBoard = BOARDS[selectedBoardId];
+  const currentBoard = (() => {
+    const translated = boardTranslations[selectedBoardId] || {};
+    const pins = sourceBoard.pins.left.concat(sourceBoard.pins.right).map((pin, index) => ({
+      ...pin,
+      simpleTitle: translated[`pin_${index}_simpleTitle`] || pin.simpleTitle,
+      description: translated[`pin_${index}_description`] || pin.description,
+      warning: translated[`pin_${index}_warning`] || pin.warning,
+    }));
+    return locale === "en" ? {
+      ...sourceBoard,
+      name: translated.name || sourceBoard.name,
+      subTitle: translated.subTitle || sourceBoard.subTitle,
+      description: translated.description || sourceBoard.description,
+      warningNotice: translated.warningNotice || sourceBoard.warningNotice,
+      pins: {
+        left: pins.slice(0, sourceBoard.pins.left.length),
+        right: pins.slice(sourceBoard.pins.left.length),
+      },
+    } : sourceBoard;
+  })();
 
   const [selectedPin, setSelectedPin] = useState<PinData | null>(
     currentBoard.pins.left[1] || currentBoard.pins.left[0]
   );
   const [activeFilter, setActiveFilter] = useState<PinCategory | "all">("all");
   const [copied, setCopied] = useState(false);
+  const visibleSelectedPin = selectedPin
+    ? currentBoard.pins.left.concat(currentBoard.pins.right).find((pin) => pin.pinNumber === selectedPin.pinNumber) || selectedPin
+    : null;
 
   const handleBoardChange = (id: BoardType) => {
     setSelectedBoardId(id);
@@ -125,13 +151,13 @@ export default function PinoutsPage() {
           >
             <div className="inline-flex items-center gap-2 mb-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 shadow-xs text-slate-700">
-                <Zap className="h-3.5 w-3.5 text-[#a8d024]" /> GHID INTERACTIV & DIAGRAME RF
+                <Zap className="h-3.5 w-3.5 text-[#a8d024]" /> {locale === "en" ? "INTERACTIVE GUIDE & RF DIAGRAMS" : "GHID INTERACTIV & DIAGRAME RF"}
               </span>
               <BookmarkButton
                 variant="badge"
                 item={{
                   id: "pinouts-interactive-guide",
-                  title: "Ghid Pinouts & Microcontrolere (ESP32, Arduino, Pico)",
+                  title: locale === "en" ? "Pinouts & Microcontroller Guide (ESP32, Arduino, Pico)" : "Ghid Pinouts & Microcontrolere (ESP32, Arduino, Pico)",
                   category: "Pinouts & Hardware",
                   url: "/pinouts",
                 }}
@@ -317,9 +343,9 @@ export default function PinoutsPage() {
             {/* Coloana Dreapta: Card Fix Detalii Pin Selected */}
             <div className="lg:col-span-5">
               <AnimatePresence mode="wait">
-                {selectedPin ? (
+                {visibleSelectedPin ? (
                   <motion.div
-                    key={selectedPin.pinNumber}
+                    key={visibleSelectedPin.pinNumber}
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
@@ -331,21 +357,21 @@ export default function PinoutsPage() {
                     <div className="border-b border-slate-100 pb-5">
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono text-xs font-bold text-slate-400 uppercase tracking-wider">
-                          {t("pinouts.physicalPin", "Pin Fizic")} #{selectedPin.pinNumber}
+                          {t("pinouts.physicalPin", "Pin Fizic")} #{visibleSelectedPin.pinNumber}
                         </span>
-                        {selectedPin.gpio !== undefined && (
+                        {visibleSelectedPin.gpio !== undefined && (
                           <span className="font-mono text-xs font-black text-slate-900 bg-[#c8f044] px-2.5 py-1 rounded-lg">
-                            GPIO {selectedPin.gpio}
+                            GPIO {visibleSelectedPin.gpio}
                           </span>
                         )}
                       </div>
 
-                      <h2 className="text-xl sm:text-2xl font-black text-slate-900">{selectedPin.label}</h2>
-                      <p className="text-xs sm:text-sm font-semibold text-slate-600 mt-1">{selectedPin.simpleTitle}</p>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900">{visibleSelectedPin.label}</h2>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-600 mt-1">{visibleSelectedPin.simpleTitle}</p>
 
                       {/* Badges categorii */}
                       <div className="flex flex-wrap gap-1.5 mt-4">
-                        {selectedPin.types.map((t) => (
+                        {visibleSelectedPin.types.map((t) => (
                           <span
                             key={t}
                             className={`text-[11px] font-mono px-2.5 py-1 rounded-lg border font-bold ${CATEGORY_STYLES[t].bg} ${CATEGORY_STYLES[t].border} ${CATEGORY_STYLES[t].text}`}
@@ -362,30 +388,30 @@ export default function PinoutsPage() {
                         <HelpCircle className="h-4 w-4 text-slate-600" /> {t("pinouts.detailDescription", "Descriere & Utilitate")}:
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                        {selectedPin.description}
+                        {visibleSelectedPin.description}
                       </p>
                     </div>
 
                     {/* Avertisment dedicat */}
-                    {selectedPin.warning && (
+                    {visibleSelectedPin.warning && (
                       <div className="my-4 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs sm:text-sm text-rose-900 flex items-start gap-3">
                         <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                         <div>
                           <strong className="font-bold block mb-0.5">{t("pinouts.connectionWarning", "Atenție la conectare")}:</strong>
-                          {selectedPin.warning}
+                          {visibleSelectedPin.warning}
                         </div>
                       </div>
                     )}
 
                     {/* Exemplu de cod */}
-                    {selectedPin.codeSnippet && (
+                    {visibleSelectedPin.codeSnippet && (
                       <div className="mt-5">
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-xs font-mono font-bold uppercase text-slate-400 flex items-center gap-1.5">
-                            <Terminal className="h-4 w-4 text-slate-600" /> Exemplu Cod Arduino / C++:
+                            <Terminal className="h-4 w-4 text-slate-600" /> {locale === "en" ? "Arduino / C++ example:" : "Exemplu Cod Arduino / C++:"}
                           </span>
                           <button
-                            onClick={() => handleCopyCode(selectedPin.codeSnippet!)}
+                            onClick={() => handleCopyCode(visibleSelectedPin.codeSnippet!)}
                             className="inline-flex items-center gap-1 text-xs font-mono font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg transition-colors"
                           >
                             {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
@@ -393,7 +419,7 @@ export default function PinoutsPage() {
                           </button>
                         </div>
                         <pre className="bg-slate-900 text-slate-100 p-4 rounded-2xl text-xs font-mono overflow-x-auto shadow-inner">
-                          <code>{selectedPin.codeSnippet}</code>
+                          <code>{visibleSelectedPin.codeSnippet}</code>
                         </pre>
                       </div>
                     )}

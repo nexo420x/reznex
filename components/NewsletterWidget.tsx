@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { Mail, Send, CheckCircle2, AlertCircle, UserCheck } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useAuth } from "@/context/AuthContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 // ICONIȚE SVG CUSTOM PREMIUM CREATE PENTRU REZNEX
 function CustomSparkleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -37,6 +37,8 @@ function MailBadgeIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function NewsletterWidget({ className = "" }: { className?: string }) {
   const { user } = useAuth();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const t = useTranslations();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,7 +99,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
           });
         }
       } else {
-        setErrorMsg(data.error || t("newsletter.error", "A apărut o eroare la abonare."));
+        setErrorMsg(locale === "en" && data.error ? "We couldn't subscribe you. Please try again." : data.error || t("newsletter.error", "A apărut o eroare la abonare."));
       }
     } catch (err) {
       setErrorMsg(t("newsletter.network", "Eroare de rețea. Te rugăm să încerci din nou."));
@@ -140,7 +142,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
               <span>{t("newsletter.already", "Ești deja abonat la Reznex Newsletter!")} 🎉</span>
             </div>
             <p className="text-zinc-300 font-medium leading-relaxed">
-              Adresa <span className="text-amber-300 font-extrabold">{email || user?.email}</span> este activă în baza noastră de date. Vei primi toate edițiile viitoare direct în inbox!
+              {tr("Adresa", "The address")} <span className="text-amber-300 font-extrabold">{email || user?.email}</span> {tr("este activă în baza noastră de date. Vei primi toate edițiile viitoare direct în inbox!", "is on our list. You'll receive future editions straight to your inbox!")}
             </p>
             <button
               onClick={() => setIsAlreadySubscribed(false)}
@@ -161,7 +163,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
               <span>{t("newsletter.confirm", "Verifică-ți Inbox-ul!")} 📩</span>
             </div>
             <p className="text-zinc-300 font-medium">
-              {t("newsletter.confirmDescription", "Am trimis un link de confirmare la")} <span className="text-amber-400 font-extrabold">{email}</span>. Apasă pe el pentru a activa abonarea gratuită!
+              {t("newsletter.confirmDescription", "Am trimis un link de confirmare la")} <span className="text-amber-400 font-extrabold">{email}</span>. {tr("Apasă pe el pentru a activa abonarea gratuită!", "Click it to confirm your free subscription!")}
             </p>
           </motion.div>
         ) : (
@@ -172,7 +174,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
                 <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span>
-                  Completat automat din contul tău: <strong className="text-white">{user.email}</strong>
+                  {tr("Completat automat din contul tău:", "Filled in from your account:")} <strong className="text-white">{user.email}</strong>
                 </span>
               </div>
             )}
@@ -184,7 +186,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nume@domeniu.ro"
+                  placeholder={tr("nume@domeniu.ro", "name@example.com")}
                   className={`w-full bg-zinc-900/90 border rounded-xl px-4 py-2.5 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all ${
                     user?.email ? "border-amber-400/50 bg-amber-950/10" : "border-zinc-700/80"
                   }`}
@@ -197,7 +199,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                 disabled={isSubmitting}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#ebd024] text-black font-bold text-xs transition-all duration-200 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
               >
-                <span>{isSubmitting ? "Se trimite..." : "Abonează-te Gratuit"}</span>
+                <span>{isSubmitting ? tr("Se trimite...", "Submitting...") : tr("Abonează-te gratuit", "Subscribe for free")}</span>
                 <Send className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -215,7 +217,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                 0% Spam
               </span>
               <span>•</span>
-              <span>1-Click Dezabonare Orice Moment</span>
+              <span>{tr("Dezabonare cu un clic, oricând", "One-click unsubscribe, anytime")}</span>
             </div>
           </form>
         )}

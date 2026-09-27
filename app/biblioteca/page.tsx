@@ -10,7 +10,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import { useAuth } from "@/context/AuthContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import {
   Search,
   Sparkles,
@@ -693,6 +693,30 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
 ];
 
+type FeatureEnglishCopy = Pick<FeatureItem, "title" | "categoryLabel" | "description" | "featuresList" | "tag"> & { actionLabels?: string[] };
+
+const FEATURE_COPY_EN: Record<string, FeatureEnglishCopy> = {
+  "1": { title: "Publish tech and hardware projects", categoryLabel: "Creation & documentation", description: "Anyone can publish their own projects with complete technical documentation and SEO-friendly URLs, such as `weather-station-arduino`.", featuresList: ["Title, detailed description, images, and source code", "Approximate material and component costs", "Built-in pinout and wiring table", "Attach files and archives (ZIP, RAR) needed to build the project", "Useful links and circuit diagrams"], tag: "Open knowledge", actionLabels: ["Browse projects"] },
+  "17": { title: "Share antennas and RF systems", categoryLabel: "Amateur radio & DIY antennas", description: "A dedicated space where RF enthusiasts and amateur radio operators can publish, document, and share antennas they have built (dipole, Yagi, Moxon, MagLoop), along with schematics and MMANA-GAL simulation files.", featuresList: ["Publish antennas with SWR, gain (dBi), and frequency-band specifications", "Use antenna calculators built into the platform", "Attach simulation files, element dimensions, and HD photos", "Browse HF, VHF, UHF, LoRa, satellite, and repeater bands"], tag: "Antennas & RF", actionLabels: ["Explore antennas", "Post an antenna"] },
+  "18": { title: "Reznex newsletter (double opt-in, no spam)", categoryLabel: "Updates & technical news", description: "A premium subscription to the Reznex technical newsletter. Get the latest hardware projects and RF and cybersecurity guides in your inbox, with confirmed double opt-in and no spam.", featuresList: ["Secure email confirmation with double opt-in", "Automatically use the email address on your Reznex account", "Unsubscribe at any time with one click", "A clear, polished design built for reliable delivery"], tag: "Double opt-in · No spam", actionLabels: ["Subscribe from your account"] },
+  "19": { title: "Ideas and feedback", categoryLabel: "Community feedback", description: "Send Reznex suggestions directly, from ideas for new RF calculators to technical guides you would like to see on the platform.", featuresList: ["A quick form for ideas and feedback", "Vote on suggestions and help the community prioritize them", "A NEW badge in the navbar for quick access"], tag: "Feedback & ideas", actionLabels: ["Send a suggestion"] },
+  "2": { title: "Secure PDF portfolio", categoryLabel: "Digital portfolio", description: "Generate your own professional PDF portfolio for free, with no limits. It brings together your Reznex activity and published projects.", featuresList: ["A unique reference number and ID", "A QR code generated in the document", "The portfolio owner's name included in the file", "A dedicated page to verify authenticity"], tag: "Free · Unique", actionLabels: ["Create a portfolio", "Verify a PDF"] },
+  "3": { title: "RezAI assistant", categoryLabel: "Artificial intelligence", description: "RezAI is tailored to Reznex's core topics and platform features. Get advanced technical help and directions to relevant pages and resources.", featuresList: ["Help with electronics, radio, and cybersecurity", "Support with code and circuit troubleshooting", "Direct links to Reznex pages and resources", "Built-in safeguards against help with illegal activity"], tag: "AI assistant" },
+  "4": { title: "Tech and hardware memes", categoryLabel: "Tech humor", description: "A community space to share and browse memes about electronics, IT, amateur radio, bugs, and cybersecurity.", featuresList: ["Quickly upload funny tech and engineering images", "Browse by hardware, code, radio, and cybersecurity topics", "Vote for the best jokes", "Active moderation to keep the community welcoming"], tag: "Fun & community", actionLabels: ["Browse memes"] },
+  "5": { title: "RFID and cybersecurity courses", categoryLabel: "Cybersecurity", description: "Practical lessons on security analysis, radio protocols, and RFID/NFC. Complete the course to receive a PDF diploma and a surprise gift.", featuresList: ["Structured lessons without unnecessary jargon", "Real-world examples covering RFID, keyless systems, and NFC payments", "A symbolic completion diploma generated as a PDF", "A Reznex gift at the end of the course"], tag: "Applied security & a gift", actionLabels: ["Explore the course"] },
+  "6": { title: "Smart Home guides and automation", categoryLabel: "IoT & automation", description: "Practical guides and step-by-step projects for automating your home with sensors, local protocols such as Zigbee and MQTT, and microcontrollers. Finish the guide to receive a Reznex gift.", featuresList: ["Home Assistant and ESPHome setup guides", "DIY presence, temperature, and energy sensors", "Smart automations without relying on external cloud services", "A surprise Reznex gift at the end of the guide"], tag: "IoT & bonus", actionLabels: ["Smart Home guide"] },
+  "7": { title: "Likes, comments, and reports", categoryLabel: "Social & feedback", description: "Connect with the community on every project through dedicated feedback and appreciation features.", featuresList: ["Comments on each published project", "Like projects and comments", "Report content directly from a project page", "Moderation and review when something needs attention"], tag: "Interactive", actionLabels: ["Explore projects"] },
+  "8": { title: "Automatic malware and file scanning", categoryLabel: "Platform protection", description: "Every file, image, and archive uploaded to Reznex is automatically checked for security issues before it is published.", featuresList: ["Automatically scan files added to or changed in projects", "Help prevent malicious content from spreading on the site", "Get an instant notice if an upload contains a threat"], tag: "Anti-malware" },
+  "9": { title: "Invite friends", categoryLabel: "Access & limits", description: "Signed-in Reznex members can invite friends to join the community.", featuresList: ["Up to five invitations per user each day", "Anti-spam protections to help prevent abuse", "Send invitations from your account"], tag: "Community growth", actionLabels: ["Send an invitation"] },
+  "10": { title: "Badges and achievements", categoryLabel: "Progress & account", description: "Earn special badges based on your Reznex activity, including published projects, completed lessons, and community participation.", featuresList: ["Badges stay visible on your account page", "Show them on your public profile if you choose", "Unlock them automatically as you progress", "Collect achievements across different rarity levels"], tag: "Achievements", actionLabels: ["View your account"] },
+  "11": { title: "Sign in with a passkey", categoryLabel: "Advanced security", description: "Reznex supports passkeys for secure, password-free sign-in using your device's biometrics or built-in security.", featuresList: ["Windows Hello support", "Sign in with Apple Face ID or Touch ID", "Native Android support and physical security keys", "Strong protection against phishing"], tag: "Passwordless", actionLabels: ["Set up a passkey"] },
+  "12": { title: "Sign in with GitHub", categoryLabel: "Easy access", description: "Get into Reznex quickly by signing in with your GitHub account.", featuresList: ["One-click sign-in without creating an account manually", "Quickly sync your GitHub profile details", "Instant access to projects, courses, and tools"], tag: "OAuth sign-in", actionLabels: ["Sign in"] },
+  "13": { title: "Save favorite resources and lessons", categoryLabel: "Personal organization", description: "Save any Reznex lesson, guide, or module by tapping the star next to it.", featuresList: ["Save with one tap using the star button", "Find all saved resources in your account", "Quickly return to the material you care about"], tag: "Bookmarks", actionLabels: ["Saved lessons"] },
+  "14": { title: "Install the Reznex app", categoryLabel: "PWA & mobile", description: "Install Reznex on your phone or computer's home screen. Find the install option in the footer of the home page.", featuresList: ["Automatically detects your device", "Clear installation steps for iOS, Android, and desktop", "A native-app-like experience without ads"], tag: "Mobile app", actionLabels: ["Install from the home page"] },
+  "15": { title: "Dynamic Island-style updates", categoryLabel: "Visual experience", description: "Sign-ins and other activity on Reznex can show as a modern notification at the top of the screen, inspired by Apple's Dynamic Island.", featuresList: ["Personalized welcome messages after sign-in", "Status updates for requests and actions", "A smooth, animated display at the top of the screen"], tag: "Apple-style UI" },
+  "16": { title: "Public maker profiles", categoryLabel: "Identity & portfolio", description: "Every Reznex creator can have a public profile featuring their skills and published projects, helping them connect with the community.", featuresList: ["Profiles are private by default for better privacy", "You can make yours public from your account page", "Add a profile photo, skills, and projects"], tag: "Maker identity", actionLabels: ["Profile settings"] },
+};
+
 interface TabConfig {
   id: string;
   label: string;
@@ -720,6 +744,13 @@ const TABS: TabConfig[] = [
   { id: "securitate", label: "Scanner Malware", icon: ShieldCheck },
 ];
 
+const TABS_EN: Record<string, string> = {
+  all: "All features", antene: "Antennas & RF", newsletter: "Newsletter", sugestii: "Ideas & feedback",
+  proiecte: "Projects", cybersecurity: "Cybersecurity & RFID", smarthome: "Smart Home", badge: "Badges & achievements",
+  passkey: "Passkeys & sign-in", profile: "Public profile", dynamic: "Dynamic Island", bookmarks: "Saved resources",
+  app: "Reznex app", memes: "Tech memes", portofoliu: "PDF portfolio", ai: "RezAI assistant", comunitate: "Community", securitate: "Malware scanner",
+};
+
 // ─── Componentă Card Funcționalitate ───────────────────────────────────────
 
 function FeatureCard({
@@ -731,6 +762,8 @@ function FeatureCard({
   onShowAiPointer: () => void;
   isAuthenticated: boolean;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const Icon = item.icon;
 
   const visibleActions = useMemo(() => {
@@ -806,7 +839,7 @@ function FeatureCard({
               item.isAiCard ? "text-zinc-400" : "text-zinc-400"
             }`}
           >
-            Ce include:
+            {tr("Ce include:", "What's included:")}
           </span>
           <ul className="space-y-1.5">
             {item.featuresList.map((feat, idx) => (
@@ -835,7 +868,7 @@ function FeatureCard({
             className="w-full py-3.5 px-4 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-black font-black text-xs transition-all duration-200 shadow-[0_8px_20px_rgba(250,204,21,0.3)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
           >
             <Bot className="w-4 h-4" />
-            <span>Deschide Asistentul RezAI →</span>
+            <span>{tr("Deschide Asistentul RezAI →", "Open the RezAI assistant →")}</span>
           </button>
         ) : visibleActions.length > 0 ? (
           <div className="flex flex-col sm:flex-row gap-2">
@@ -858,12 +891,12 @@ function FeatureCard({
 
         {!isAuthenticated && hasAccountLink && (
           <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 text-[10px] font-bold flex items-center justify-between gap-2">
-            <span>Necesită un cont Reznex pentru configurare.</span>
+            <span>{tr("Necesită un cont Reznex pentru configurare.", "A Reznex account is required to set this up.")}</span>
             <Link
               href="/login"
               className="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-black hover:bg-amber-400 transition-colors shrink-0"
             >
-              Autentificare
+              {tr("Autentificare", "Sign in")}
             </Link>
           </div>
         )}
@@ -876,6 +909,8 @@ function FeatureCard({
 
 export default function BibliotecaPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
@@ -884,8 +919,21 @@ export default function BibliotecaPage() {
   const [showAiOverlay, setShowAiOverlay] = useState(false);
   const [isDiscordOpen, setIsDiscordOpen] = useState(false);
 
+  const localizedFeatures = useMemo(() => locale === "en" ? REZNEX_FEATURES.map((item) => {
+    const copy = FEATURE_COPY_EN[item.id];
+    if (!copy) return item;
+    return {
+      ...item,
+      ...copy,
+      actions: item.actions?.map((action, index) => ({
+        ...action,
+        label: copy.actionLabels?.[index] || action.label,
+      })),
+    };
+  }) : REZNEX_FEATURES, [locale]);
+
   const filteredFeatures = useMemo(() => {
-    return REZNEX_FEATURES.filter((item) => {
+    return localizedFeatures.filter((item) => {
       const matchesCat =
         selectedCategory === "all" || item.category === selectedCategory;
 
@@ -900,7 +948,7 @@ export default function BibliotecaPage() {
 
       return matchesCat && matchesSearch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, localizedFeatures]);
 
   return (
     <div className={`min-h-screen bg-slate-50/50 text-zinc-950 font-sans relative ${inter.variable}`}>
@@ -923,7 +971,7 @@ export default function BibliotecaPage() {
           delay={0.1}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Toate Funcționalitățile Într-un Singur Loc</span>
+          <span>{tr("Toate Funcționalitățile Într-un Singur Loc", "Every Reznex feature in one place")}</span>
         </ScatteredGlassBadge>
 
         <ScatteredGlassBadge
@@ -933,7 +981,7 @@ export default function BibliotecaPage() {
           delay={0.3}
         >
           <AntennaCustomSvgIcon className="w-4 h-4 text-amber-500" />
-          <span>Antene &amp; Radiofrecvență</span>
+          <span>{tr("Antene & Radiofrecvență", "Antennas & radio frequency")}</span>
         </ScatteredGlassBadge>
 
         <ScatteredGlassBadge
@@ -953,7 +1001,7 @@ export default function BibliotecaPage() {
           delay={0.4}
         >
           <SuggestionsCustomSvgIcon className="w-4 h-4" />
-          <span>Propuneri &amp; Feedback</span>
+          <span>{tr("Propuneri & Feedback", "Ideas & feedback")}</span>
         </ScatteredGlassBadge>
 
         <motion.div
@@ -964,7 +1012,7 @@ export default function BibliotecaPage() {
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-950 text-white font-black text-xs uppercase tracking-wider shadow-lg border border-zinc-800">
             <Zap className="w-3.5 h-3.5 text-[#facc15]" />
-            <span>Ghidul Complet Al Platformei Reznex</span>
+            <span>{tr("Ghidul Complet Al Platformei Reznex", "The complete guide to Reznex")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 leading-[1.15]">
@@ -991,7 +1039,7 @@ export default function BibliotecaPage() {
                   onClick={() => setSearchQuery("")}
                   className="absolute right-4 text-xs font-bold text-zinc-400 hover:text-zinc-700"
                 >
-                  Șterge
+                  {tr("Șterge", "Clear")}
                 </button>
               )}
             </div>
@@ -1017,7 +1065,7 @@ export default function BibliotecaPage() {
                 }`}
               >
                 <Icon className={`w-4 h-4 ${isSelected ? "text-[#facc15]" : "text-zinc-500"}`} />
-                <span>{tab.label}</span>
+                <span>{locale === "en" ? (TABS_EN[tab.id] || tab.label) : tab.label}</span>
               </button>
             );
           })}
@@ -1029,9 +1077,9 @@ export default function BibliotecaPage() {
         {filteredFeatures.length === 0 ? (
           <div className="p-12 rounded-3xl bg-white border border-zinc-200 text-center space-y-3 max-w-md mx-auto my-8">
             <Search className="w-8 h-8 text-zinc-400 mx-auto" />
-            <h3 className="text-base font-black text-zinc-900">Nu am găsit nicio funcție potrivită</h3>
+            <h3 className="text-base font-black text-zinc-900">{tr("Nu am găsit nicio funcție potrivită", "No matching features found")}</h3>
             <p className="text-xs font-medium text-zinc-500">
-              Încearcă să schimbi termenul de căutare sau resetează filtrele de categorii.
+              {tr("Încearcă să schimbi termenul de căutare sau resetează filtrele de categorii.", "Try a different search or reset the category filters.")}
             </p>
             <button
               onClick={() => {
@@ -1040,7 +1088,7 @@ export default function BibliotecaPage() {
               }}
               className="px-4 py-2 rounded-xl bg-zinc-900 text-[#facc15] font-black text-xs mt-2"
             >
-              Resetează Căutarea
+              {tr("Resetează Căutarea", "Reset search")}
             </button>
           </div>
         ) : (

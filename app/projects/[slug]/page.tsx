@@ -9,6 +9,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import { useLocale } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 import ShareProjectModal from "@/src/components/ShareProjectModal";
 import BookmarkButton from "@/components/BookmarkButton";
 import { authHref, currentDestination } from "@/lib/auth-navigation";
@@ -71,13 +73,14 @@ function ImageWithFallback({
   className?: string;
   onClick?: () => void;
 }) {
+  const { locale } = useLocale();
   const [broken, setBroken] = useState(false);
 
   if (!src || broken) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-100 text-slate-400">
         <ImageOff className="h-8 w-8" />
-        <span className="text-xs font-medium">Fără imagine</span>
+        <span className="text-xs font-medium">{locale === "en" ? "No image" : "Fără imagine"}</span>
       </div>
     );
   }
@@ -243,6 +246,8 @@ function FullScreenViewer({
   setActiveImage: (idx: number) => void;
   onClose: () => void;
 }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [zoomScale, setZoomScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -323,11 +328,11 @@ function FullScreenViewer({
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200 text-slate-800 z-10 shadow-sm">
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold text-slate-700">
-            Imaginea {activeImage + 1} din {images.length}
+            {tr("Imaginea", "Image")} {activeImage + 1} {tr("din", "of")} {images.length}
           </span>
           <span className="hidden sm:inline-block h-3.5 w-px bg-slate-300" />
           <span className="hidden sm:inline-block text-[11px] font-medium text-slate-500">
-            Scroll rotiță / Slider pentru Zoom &bull; Trage imaginea pentru mișcare
+            {tr("Scroll rotiță / Slider pentru Zoom • Trage imaginea pentru mișcare", "Scroll or use the slider to zoom • Drag to pan")}
           </span>
         </div>
 
@@ -337,7 +342,7 @@ function FullScreenViewer({
             type="button"
             onClick={() => handleZoomChange(zoomScale - 0.5)}
             className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
-            title="Micșorează"
+            title={tr("Micșorează", "Zoom out")}
           >
             -
           </button>
@@ -356,7 +361,7 @@ function FullScreenViewer({
             type="button"
             onClick={() => handleZoomChange(zoomScale + 0.5)}
             className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
-            title="Mărește"
+            title={tr("Mărește", "Zoom in")}
           >
             +
           </button>
@@ -374,7 +379,7 @@ function FullScreenViewer({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-sm"
           >
             <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Resetare</span>
+            <span className="hidden sm:inline">{tr("Resetare", "Reset")}</span>
           </button>
 
           {/* Închide */}
@@ -384,7 +389,7 @@ function FullScreenViewer({
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shadow-md"
           >
             <X className="h-4 w-4" />
-            <span>Închide</span>
+            <span>{tr("Închide", "Close")}</span>
           </button>
         </div>
       </div>
@@ -446,9 +451,17 @@ function FullScreenViewer({
   );
 }
 export default function ProjectPage() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const params = useParams<{ slug: string }>();
 
   const [project, setProject] = useState<any>(null);
+  const projectTranslations = useContentTranslations("projects", project?.id ? [project.id] : [], locale);
+  const displayTitle = projectTranslations[String(project?.id)]?.title || project?.title;
+  const displayDescription = projectTranslations[String(project?.id)]?.description || project?.description;
+  const displayCategory = projectTranslations[String(project?.id)]?.category || project?.category;
+  const displayDifficulty = projectTranslations[String(project?.id)]?.difficulty || project?.difficulty;
+  const displayDuration = projectTranslations[String(project?.id)]?.duration || project?.duration;
   const [authorProfile, setAuthorProfile] = useState<any>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -637,7 +650,7 @@ export default function ProjectPage() {
           className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 shrink-0 whitespace-nowrap"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 shrink-0" />
-          <span>Înapoi la toate proiectele</span>
+          <span>{tr("Înapoi la toate proiectele", "Back to all projects")}</span>
         </Link>
 
         {/* State de Loading Skeleton */}
@@ -661,16 +674,16 @@ export default function ProjectPage() {
                 >
                   <ImageWithFallback
                     src={allImages[activeImage]}
-                    alt={project.title}
+                    alt={displayTitle}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity">
                     <Maximize2 className="h-3.5 w-3.5 text-lime-400" />
-                    Mărește
+                    {tr("Mărește", "Expand")}
                   </div>
                 </button>
 
-                {project.difficulty && (
+                {displayDifficulty && (
                   <span
                     className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md ${
                       DIFFICULTY_STYLES[project.difficulty] ||
@@ -678,7 +691,7 @@ export default function ProjectPage() {
                     }`}
                   >
                     <Gauge className="h-3.5 w-3.5" />
-                    {project.difficulty}
+                    {displayDifficulty}
                   </span>
                 )}
               </div>
@@ -714,16 +727,16 @@ export default function ProjectPage() {
                   {hasContent(project.category) && (
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-lime-300 bg-lime-100/70 px-2.5 py-1 text-xs font-bold text-lime-900">
                       <Tag className="h-3 w-3 text-lime-700" />
-                      {project.category}
+                      {displayCategory}
                     </span>
                   )}
                   <h1 className="w-full whitespace-normal text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 [overflow-wrap:anywhere]">
-                    {project.title}
+                    {displayTitle}
                   </h1>
                 </div>
 
                 <div className="flex w-full flex-wrap items-center gap-2.5">
-                  <BookmarkButton item={{ id: `project:${project.id}`, title: project.title, category: "Proiecte", url: `/projects/${project.slug || params.slug}` }}/>
+                  <BookmarkButton item={{ id: `project:${project.id}`, title: displayTitle, category: "Proiecte", url: `/projects/${project.slug || params.slug}` }}/>
                   <button
                     type="button"
                     onClick={() => setShareModalOpen(true)}
@@ -737,9 +750,9 @@ export default function ProjectPage() {
                     item={{
                       id: project.id,
                       slug: project.slug || (params.slug as string),
-                      title: project.title,
+                      title: displayTitle,
                       type: "project",
-                      description: project.description,
+                      description: displayDescription,
                       authorName: creatorLabel || "Maker Reznex",
                       authorUsername: authorProfile?.username,
                       category: project.category,
@@ -771,7 +784,7 @@ export default function ProjectPage() {
                       className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900"
                     >
                       <Pencil className="h-3.5 w-3.5 text-lime-600" />
-                      Editează
+                      {tr("Editează", "Edit")}
                     </Link>
                   )}
                 </div>
@@ -817,10 +830,10 @@ export default function ProjectPage() {
                     {createdAt}
                   </span>
                 )}
-                {hasContent(project.duration) && (
+                {hasContent(displayDuration) && (
                   <span className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-slate-400" />
-                    {project.duration}
+                    {displayDuration}
                   </span>
                 )}
               </div>
@@ -869,7 +882,7 @@ export default function ProjectPage() {
                       className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-slate-700 hover:text-white hover:border-slate-700"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      Documentație
+                      {tr("Documentație", "Documentation")}
                     </a>
                   )}
                 </div>
@@ -877,14 +890,14 @@ export default function ProjectPage() {
             </div>
 
             {/* Descriere */}
-            {hasContent(project.description) && (
+            {hasContent(displayDescription) && (
               <section className="space-y-2.5 min-w-0">
                 <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                  Despre Proiect
+                  {tr("Despre Proiect", "About this project")}
                 </h2>
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 leading-relaxed text-slate-700 shadow-sm min-w-0">
                   <p className="whitespace-pre-line text-xs sm:text-sm break-words">
-                    {project.description}
+                    {displayDescription}
                   </p>
                 </div>
               </section>
@@ -897,7 +910,7 @@ export default function ProjectPage() {
                   <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
                     <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                       <Wrench className="h-4 w-4 text-lime-600" />
-                      Materiale &amp; Ustensile
+                      {tr("Materiale & Ustensile", "Materials & Supplies")}
                     </h2>
                     <ChipRow items={materials} />
                   </div>
@@ -906,7 +919,7 @@ export default function ProjectPage() {
                   <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
                     <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                       <Wrench className="h-4 w-4 text-lime-600" />
-                      Unelte Necesare
+                      {tr("Unelte Necesare", "Tools Needed")}
                     </h2>
                     <ChipRow items={tools} />
                   </div>
@@ -918,24 +931,24 @@ export default function ProjectPage() {
             {(electronicComponents.length > 0 || languages.length > 0 || libraries.length > 0) && (
               <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm min-w-0">
                 <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                  Specificații Tehnice
+                  {tr("Specificații Tehnice", "Technical Specs")}
                 </h2>
                 <div className="space-y-4 min-w-0">
                   {electronicComponents.length > 0 && (
                     <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">Componente Electronice:</span>
+                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Componente Electronice:", "Electronic Components:")}</span>
                       <ChipRow items={electronicComponents} icon={Cpu} />
                     </div>
                   )}
                   {languages.length > 0 && (
                     <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">Limbaje de Programare:</span>
+                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Limbaje de Programare:", "Programming Languages:")}</span>
                       <ChipRow items={languages} icon={Languages} />
                     </div>
                   )}
                   {libraries.length > 0 && (
                     <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">Biblioteci & SDK-uri:</span>
+                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Biblioteci & SDK-uri:", "Libraries & SDKs:")}</span>
                       <ChipRow items={libraries} icon={Library} />
                     </div>
                   )}
@@ -948,7 +961,7 @@ export default function ProjectPage() {
               <section className="space-y-3 min-w-0">
                 <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                   <ShoppingCart className="h-4 w-4 text-lime-600" />
-                  Unde poți cumpăra componentele
+                  {tr("Unde poți cumpăra componentele", "Where to buy the components")}
                 </h2>
                 <div className="grid gap-2.5 sm:grid-cols-2 min-w-0">
                   {componentLinks.map((item, i) => (
@@ -976,7 +989,7 @@ export default function ProjectPage() {
                       </div>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-black text-white transition-colors group-hover:bg-lime-500 group-hover:text-slate-950">
                         <ExternalLink className="h-3 w-3" />
-                        Cumpără
+                        {tr("Cumpără", "Buy")}
                       </span>
                     </a>
                   ))}
@@ -990,7 +1003,7 @@ export default function ProjectPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                     <Code2 className="h-4 w-4 text-lime-600" />
-                    Cod Sursă
+                    {tr("Cod Sursă", "Source Code")}
                   </h2>
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 text-slate-100 shadow-md min-w-0">
@@ -1008,12 +1021,12 @@ export default function ProjectPage() {
                       {showCopied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-lime-400" />
-                          <span className="text-lime-400">Copiat!</span>
+                          <span className="text-lime-400">{tr("Copiat!", "Copied!")}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5 text-slate-400" />
-                          Copiază
+                          {tr("Copiază", "Copy")}
                         </>
                       )}
                     </button>
@@ -1030,12 +1043,12 @@ export default function ProjectPage() {
               <section className="space-y-2.5 min-w-0">
                 <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                   <Network className="h-4 w-4 text-lime-600" />
-                  Schemă de Conectare &amp; Diagrame
+                  {tr("Schemă de Conectare & Diagrame", "Wiring Diagram")}
                 </h2>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-6 flex justify-center shadow-sm min-w-0">
                   <img
                     src={project.diagram_url}
-                    alt="Schemă conectare electronică"
+                    alt={tr("Schemă conectare electronică", "Electronic wiring diagram")}
                     className="max-h-[520px] max-w-full rounded-xl object-contain"
                   />
                 </div>
@@ -1047,7 +1060,7 @@ export default function ProjectPage() {
               <section className="space-y-4 min-w-0">
                 <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                   <TableProperties className="h-4 w-4 text-lime-600" />
-                  Tabele Specificații și Conexiuni
+                  {tr("Tabele Specificații și Conexiuni", "Specs & Connections Tables")}
                 </h2>
 
                 {(Array.isArray(project.custom_tables)
@@ -1118,7 +1131,7 @@ export default function ProjectPage() {
               <section className="space-y-3 w-full min-w-0">
                 <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                   <FileArchive className="h-4 w-4 text-lime-600 shrink-0" />
-                  Resurse Descărcabile
+                  {tr("Resurse Descărcabile", "Downloadable Resources")}
                 </h2>
                 <div className="grid gap-3 w-full min-w-0">
                   {attachments.map((file: any, index: number) => (
@@ -1134,7 +1147,7 @@ export default function ProjectPage() {
                           <p className="truncate text-xs font-semibold text-slate-800 break-all" title={file.name}>
                             {file.name}
                           </p>
-                          <span className="font-mono text-[10px] text-slate-400 block">{file.size || "Arhivă"}</span>
+                          <span className="font-mono text-[10px] text-slate-400 block">{file.size || tr("Arhivă", "Archive")}</span>
                         </div>
                       </div>
                       <a
@@ -1145,7 +1158,7 @@ export default function ProjectPage() {
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 transition-all hover:bg-lime-500 hover:text-slate-950 hover:border-lime-500 shrink-0 shadow-sm"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        <span>Descarcă</span>
+                        <span>{tr("Descarcă", "Download")}</span>
                       </a>
                     </div>
                   ))}
@@ -1169,7 +1182,7 @@ export default function ProjectPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
-              Raportează o problemă cu acest proiect
+              {tr("Raportează o problemă cu acest proiect", "Report an issue with this project")}
             </button>
           </div>
         )}
@@ -1185,7 +1198,7 @@ export default function ProjectPage() {
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                 <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-rose-500" />
-                  Raportează Proiectul
+                  {tr("Raportează Proiectul", "Report Project")}
                 </h3>
                 <button
                   type="button"
@@ -1198,7 +1211,7 @@ export default function ProjectPage() {
 
               <form onSubmit={handleSendReport} className="space-y-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Email-ul tău</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">{tr("Email-ul tău", "Your email")}</label>
                   <input
                     type="email"
                     required
@@ -1216,10 +1229,10 @@ export default function ProjectPage() {
                     onChange={(e) => setReportReason(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-lime-500 focus:bg-white"
                   >
-                    <option value="Malware / Virus">Malware / Virus / Fișier suspect</option>
-                    <option value="Spam / Conținut fals">Spam / Conținut fals</option>
-                    <option value="Drepturi de autor / Furt">Drepturi de autor / Furt de proiect</option>
-                    <option value="Limbaj inadecvat">Limbaj neadecvat</option>
+                    <option value="Malware / Virus">{tr("Malware / Virus / Fișier suspect", "Malware / Virus / Suspicious file")}</option>
+                    <option value="Spam / Conținut fals">{tr("Spam / Conținut fals", "Spam / Misleading content")}</option>
+                    <option value="Drepturi de autor / Furt">{tr("Drepturi de autor / Furt de proiect", "Copyright infringement / Stolen project")}</option>
+                    <option value="Limbaj inadecvat">{tr("Limbaj neadecvat", "Inappropriate language")}</option>
                   </select>
                 </div>
 
@@ -1241,7 +1254,7 @@ export default function ProjectPage() {
                     onClick={() => setShowReportModal(false)}
                     className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                   >
-                    Anulează
+                    {tr("Anulează", "Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -1289,7 +1302,7 @@ export default function ProjectPage() {
           <EmbedWidgetModal
             type="project"
             slug={params.slug as string}
-            title={project.title}
+            title={displayTitle}
             isOpen={embedModalOpen}
             onClose={() => setEmbedModalOpen(false)}
           />
@@ -1317,6 +1330,8 @@ interface Comment {
 }
 
 function ProjectCommentsSection({ projectId, currentUserId }: { projectId: string; currentUserId: string | null }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [comments, setComments] = useState<Comment[]>([]);
   const [newCommentText, setNewCommentText] = useState("");
   useEffect(() => {
@@ -1495,8 +1510,8 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
             setNewCommentText(e.target.value);
             try { sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: e.target.value, createdAt: Date.now() })); } catch { /* Optional draft storage. */ }
           }}
-          aria-label="Comentariul tău"
-          placeholder="Scrie o întrebare sau spune-ne ce ai construit…"
+          aria-label={tr("Comentariul tău", "Your comment")}
+          placeholder={tr("Scrie o întrebare sau spune-ne ce ai construit…", "Ask a question or tell us what you built…")}
           className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 disabled:bg-slate-50 resize-none placeholder:text-slate-400 shadow-sm"
         />
         {(
@@ -1506,7 +1521,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
               disabled={isSubmitting || !newCommentText.trim()}
               className="rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 hover:bg-[#b5db30] disabled:opacity-50 transition-colors shadow-sm"
             >
-              {isSubmitting ? "Se trimite..." : currentUserId ? "Adaugă comentariu" : "Intră gratuit și continuă discuția"}
+              {isSubmitting ? tr("Se trimite...", "Sending...") : currentUserId ? tr("Adaugă comentariu", "Post comment") : tr("Intră gratuit și continuă discuția", "Join free to continue the conversation")}
             </button>
           </div>
         )}
@@ -1514,7 +1529,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
 
       <div className="space-y-3 min-w-0">
         {comments.length === 0 ? (
-          <p className="text-center text-xs text-slate-500 py-4">Niciun comentariu adăugat încă.</p>
+          <p className="text-center text-xs text-slate-500 py-4">{tr("Niciun comentariu adăugat încă.", "No comments yet.")}</p>
         ) : (
           comments.map((comment) => {
             const isCommentOwner = currentUserId === comment.user_id;
@@ -1527,7 +1542,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                 <Link
                   href={`/profile/${comment.profiles?.username || comment.user_id}`}
                   className="h-8 w-8 shrink-0 rounded-full bg-slate-100 border border-slate-200 overflow-hidden hover:border-amber-400 transition-colors"
-                  title={`Vezi profilul lui ${comment.profiles?.username || 'Maker'}`}
+                  title={`${tr("Vezi profilul lui", "View")} ${comment.profiles?.username || 'Maker'}`}
                 >
                   {comment.profiles?.avatar_url ? (
                     <img
@@ -1555,7 +1570,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                         href={`/profile/${comment.profiles?.username || comment.user_id}`}
                         className="text-[10px] font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors"
                       >
-                        Vezi Profil
+                        {tr("Vezi Profil", "View Profile")}
                       </Link>
                       <span className="text-[10px] text-slate-400 shrink-0">
                         {new Date(comment.created_at).toLocaleDateString("ro-RO", {
@@ -1571,14 +1586,14 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                           onClick={() => startEdit(comment)}
                           className="text-[10px] font-medium text-slate-500 hover:text-slate-900"
                         >
-                          Editează
+                          {tr("Editează", "Edit")}
                         </button>
                         <span className="text-slate-300 text-[10px]">•</span>
                         <button
                           onClick={() => handleDeleteComment(comment.id)}
                           className="text-[10px] font-medium text-slate-500 hover:text-rose-600"
                         >
-                          Șterge
+                          {tr("Șterge", "Delete")}
                         </button>
                       </div>
                     )}
@@ -1597,13 +1612,13 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                           onClick={() => setEditingCommentId(null)}
                           className="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800"
                         >
-                          Anulează
+                          {tr("Anulează", "Cancel")}
                         </button>
                         <button
                           onClick={() => handleSaveEdit(comment.id)}
                           className="px-3 py-1 text-xs font-bold bg-lime-500 text-slate-950 rounded-lg hover:bg-lime-400"
                         >
-                          Salvează
+                          {tr("Salvează", "Save")}
                         </button>
                       </div>
                     </div>

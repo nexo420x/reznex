@@ -10,7 +10,18 @@ import {
   Image,
   Font,
 } from "@react-pdf/renderer";
-import { useTranslations } from "@/context/LocaleContext";
+import { translate } from "@/lib/i18n";
+import type { Locale } from "@/context/LocaleContext";
+
+// Bundle Roboto so generated PDFs render Romanian comma-below characters
+// consistently and do not depend on a third-party font CDN at download time.
+Font.register({
+  family: "Roboto",
+  fonts: [
+    { src: "/portfolio-roboto-regular.ttf", fontWeight: "normal" },
+    { src: "/portfolio-roboto-bold.ttf", fontWeight: "bold" },
+  ],
+});
 
 /*
 ===============================================================================
@@ -62,20 +73,6 @@ public/petru sign.png
 
 ===============================================================================
 */
-
-Font.register({
-  family: "Roboto",
-  fonts: [
-    {
-      src: "https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-regular-webfont.ttf",
-      fontWeight: "normal",
-    },
-    {
-      src: "https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-bold-webfont.ttf",
-      fontWeight: "bold",
-    },
-  ],
-});
 
 /* ============================================================================
    HELPERS
@@ -961,7 +958,7 @@ const styles = StyleSheet.create({
   },
 
   disclaimerTitle: {
-    fontFamily: "Courier",
+    fontFamily: "Roboto",
     fontSize: 6.5,
     fontWeight: "bold",
     color: "#09090B",
@@ -1091,6 +1088,8 @@ interface PortfolioPDFProps {
    *   RZX short code
    */
   securityHash?: string;
+  locale: Locale;
+  assetBaseUrl: string;
 }
 
 /* ============================================================================
@@ -1101,8 +1100,12 @@ export default function PortfolioPDF({
   user,
   projects = [],
   qrCodeUrl,
+  locale,
+  assetBaseUrl,
 }: PortfolioPDFProps) {
-  const t = useTranslations();
+  // React-PDF renders through its own reconciler, outside the app's context
+  // providers. Resolve translations from the explicit locale instead of a hook.
+  const t = (key: string, fallback: string) => translate(locale, key, fallback);
   const displayName =
     user?.full_name ||
     user?.username ||
@@ -1266,13 +1269,13 @@ export default function PortfolioPDF({
 
         <Image
           fixed
-          src="/logo-nobg.png"
+          src={`${assetBaseUrl}/logo-nobg.png`}
           style={styles.largeWatermark}
         />
 
         <Image
           fixed
-          src="/logo-nobg.png"
+          src={`${assetBaseUrl}/logo-nobg.png`}
           style={styles.secondaryWatermark}
         />
 
@@ -1325,7 +1328,7 @@ export default function PortfolioPDF({
           <View style={styles.headerLeft}>
             <View style={styles.brandRow}>
               <Image
-                src="/logo-nobg.png"
+                src={`${assetBaseUrl}/logo-nobg.png`}
                 style={styles.logo}
               />
 
@@ -1678,13 +1681,13 @@ export default function PortfolioPDF({
           <View style={styles.signatureArea}>
             {/* Handwritten signature representation */}
             <Image
-              src="/petru sign.png"
+              src={`${assetBaseUrl}/petru%20sign.png`}
               style={styles.signature}
             />
 
             {/* Official Reznex stamp */}
             <Image
-              src="/reznex stamp.png"
+              src={`${assetBaseUrl}/reznex%20stamp.png`}
               style={styles.stamp}
             />
           </View>

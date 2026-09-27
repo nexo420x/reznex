@@ -15,7 +15,7 @@ import {
   Award,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 export default function PWAHomepageSection() {
   const [isIOS, setIsIOS] = useState(false);
@@ -23,6 +23,9 @@ export default function PWAHomepageSection() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const toast = useToast();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
+  const tr = (ro: string, en: string) => isEnglish ? en : ro;
   const t = useTranslations();
 
   useEffect(() => {
@@ -113,14 +116,14 @@ export default function PWAHomepageSection() {
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-center md:justify-start gap-2">
                     <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
-                      {"Atelierul Reznex"}
+                      {tr("Atelierul Reznex", "Reznex Workshop")}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900 uppercase">
                       PREMIUM
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-slate-600">
-                    {"Caiet, lecturi salvate și unelte. Pregătește accesul offline din atelier."}
+                    {tr("Caiet, lecturi salvate și unelte. Pregătește accesul offline din atelier.", "Your notebook, saved reads, and tools. Get your workshop ready for offline use.")}
                   </p>
                 </div>
               </div>
@@ -133,7 +136,7 @@ export default function PWAHomepageSection() {
                 </div>
                 <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
                   <WifiOff className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">{"Unelte offline"}</span>
+                  <span className="truncate">{tr("Unelte offline", "Offline tools")}</span>
                 </div>
                 <div className="flex items-center justify-center md:justify-start gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-[11px] font-bold text-amber-950">
                   <ShieldCheck className="h-3.5 w-3.5 text-amber-600 shrink-0" />
@@ -167,7 +170,7 @@ export default function PWAHomepageSection() {
                         1
                       </span>
                       <span>
-                        Apasă <Share className="h-3.5 w-3.5 text-blue-600 inline mx-0.5" /> <strong>Trimite / Share</strong> (în Safari)
+                        {tr("Apasă", "Tap")} <Share className="h-3.5 w-3.5 text-blue-600 inline mx-0.5" /> <strong>{tr("Trimite / Share", "Share")}</strong> {tr("(în Safari)", "(in Safari)")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -175,14 +178,14 @@ export default function PWAHomepageSection() {
                         2
                       </span>
                       <span>
-                        Alege <PlusSquare className="h-3.5 w-3.5 text-slate-900 inline mx-0.5" /> <strong>Adaugă pe ecran</strong>
+                        {tr("Alege", "Choose")} <PlusSquare className="h-3.5 w-3.5 text-slate-900 inline mx-0.5" /> <strong>{tr("Adaugă pe ecran", "Add to Home Screen")}</strong>
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white font-black text-[10px]">
                         3
                       </span>
-                      <span>Apasă <strong>„Adaugă”</strong> sus în dreapta</span>
+                      <span>{tr("Apasă", "Tap")} <strong>{tr("„Adaugă”", "Add")}</strong> {tr("sus în dreapta", "in the top-right corner")}</span>
                     </div>
                   </div>
                 </div>

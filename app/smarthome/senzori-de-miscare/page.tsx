@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -52,6 +53,8 @@ const staggerList: Variants = {
 };
 
 export default function SenzoriDeMiscareLesson() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <div
       className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
@@ -72,7 +75,7 @@ export default function SenzoriDeMiscareLesson() {
             className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
-            <span>Înapoi la toate ghidurile</span>
+            <span>{tr("Înapoi la toate ghidurile", "Back to all guides")}</span>
           </Link>
         </motion.div>
 
@@ -86,19 +89,19 @@ export default function SenzoriDeMiscareLesson() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-950 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
               <Eye size={12} className="text-[#facc15]" />
-              Lecția 05 • Automatizări & Senzori
+              {tr("Lecția 05 • Automatizări și senzori", "Lesson 05 • Automations & sensors")}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 7 minute de citit
+              <Clock size={13} /> {tr("7 minute de citit", "7-minute read")}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
-            Casa care știe când ești în cameră
+            {tr("O casă care detectează când ești în cameră", "A home that knows when you’re in the room")}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
-            Află diferența critică dintre senzorii clasici PIR și noii senzori de prezență mmWave (Radar), astfel încât lumina să nu se mai stingă niciodată când citești sau lucrezi.
+            {tr("Află cum diferă senzorii PIR de senzorii de prezență mmWave și cum alegi tipul potrivit pentru fiecare încăpere.", "Learn how PIR motion sensors differ from mmWave presence sensors and how to choose the right type for each room.")}
           </p>
         </motion.header>
 
@@ -116,10 +119,10 @@ export default function SenzoriDeMiscareLesson() {
             </div>
             <div className="space-y-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                Lecția într-o singură frază
+                {tr("Lecția într-o singură frază", "The lesson in one sentence")}
               </span>
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
-                "Senzorul de mișcare clasic te vede doar când mergi. Senzorul de prezență radar te simte chiar și când doar îți miști pieptul în timp ce respiri pe canapea."
+                {tr("PIR detectează mișcarea, iar mmWave poate detecta prezența prin mișcări foarte mici — fiecare are utilizări și limite diferite.", "PIR detects movement, while mmWave can detect presence through very small motions—each has different uses and limitations.")}
               </p>
             </div>
           </div>
@@ -138,35 +141,35 @@ export default function SenzoriDeMiscareLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Footprints className="text-zinc-400 stroke-[2.5]" size={22} />
-              1. Senzorii PIR de Mișcare (Passive Infrared)
+              {tr("1. Senzorii PIR (infraroșu pasiv)", "1. PIR sensors (passive infrared)")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Senzorii PIR detectează modificările de temperatură (căldura corpului uman) care se deplasează prin câmpul lor vizual. Sunt opțiunea ieftină, compactă și funcționează pe baterii câțiva ani.
+              {tr("Senzorii PIR detectează variațiile radiației infraroșii din câmpul lor vizual, de obicei produse de obiecte calde aflate în mișcare. Sunt adesea accesibili și eficienți energetic; durata bateriei depinde de model și utilizare.", "PIR sensors detect changes in infrared radiation across their field of view, often caused by warm objects moving. They’re often affordable and energy-efficient; battery life depends on the model and usage.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-rose-500/10 border border-rose-500/20 text-rose-950 space-y-2">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-900">
-                <AlertTriangle size={16} /> Marea Frustrare: Fratricidul Luminii
+                <AlertTriangle size={16} /> {tr("Limitarea frecventă: mișcarea redusă poate să nu fie detectată", "A common limitation: small movements may go unnoticed")}
               </div>
               <p className="text-xs sm:text-sm font-semibold text-rose-950/80 leading-relaxed">
-                Dacă te pui la birou să lucrezi sau te așezi pe canapea să te uiți la un film, corpul tău rămâne nemișcat. Senzorul PIR nu mai detectează "mișcare" și, după 1-2 minute, consideră că încăperea este goală și stinge lumina! Soluția enervantă era să dai din mâini ca să aprinzi din nou becul.
+                {tr("Dacă stai nemișcat la birou sau pe canapea, unele setări PIR pot să nu detecteze mișcarea redusă. Automatizarea poate considera camera goală după intervalul configurat și poate stinge lumina.", "If you sit still at a desk or on the sofa, some PIR setups may not detect your small movements. After its configured timeout, the automation may assume the room is empty and turn off the light.")}
               </p>
             </div>
 
             <div className="pt-2">
-              <h4 className="text-xs font-black uppercase text-zinc-400 tracking-wider mb-2">Unde sunt perfecți senzorii PIR:</h4>
+              <h4 className="text-xs font-black uppercase text-zinc-400 tracking-wider mb-2">{tr("Unde pot fi potriviți senzorii PIR:", "Where PIR sensors can work well:")}</h4>
               <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Holuri și Scări:</strong> Zone pe care doar le tranzitezi rapid.</span>
+                  <span><strong>{tr("Holuri și scări:", "Hallways and stairs:")}</strong> {tr("Zone de tranzit unde oamenii se mișcă de obicei.", "Pass-through areas where people are usually moving.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Cămară sau Dressing:</strong> Unde intri, iei ceva și ieși.</span>
+                  <span><strong>{tr("Cămară sau dressing:", "Pantry or closet:")}</strong> {tr("Spații în care intri pentru scurt timp.", "Places you enter briefly.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Sisteme de Alarmă:</strong> Pentru detectarea intrușilor.</span>
+                  <span><strong>{tr("Sisteme de alarmă:", "Alarm systems:")}</strong> {tr("Folosește detectoare certificate și configurează-le potrivit sistemului de securitate.", "Use certified detectors and configure them for your security system.")}</span>
                 </li>
               </ul>
             </div>
@@ -176,24 +179,24 @@ export default function SenzoriDeMiscareLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <UserCheck className="text-zinc-400 stroke-[2.5]" size={22} />
-              2. Senzorii mmWave de Prezență (Radar de Undă Milimetrică)
+              {tr("2. Senzorii mmWave de prezență (radar cu unde milimetrice)", "2. mmWave presence sensors (millimeter-wave radar)")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Senzorii de generație nouă emit unde radar imperceptibile și măsoară reflexia lor. Aceștia pot detecta micromișcări extrem de fine, cum ar fi respirația, bătăile inimii sau tastarea la un laptop.
+              {tr("Senzorii mmWave emit unde radio și analizează reflexiile pentru a detecta mișcarea. Unele modele pot înregistra mișcări fine, dar performanța depinde de model, poziționare și mediul camerei.", "mmWave sensors emit radio waves and analyze reflections to detect movement. Some models can pick up subtle motion, but performance depends on the device, placement, and room conditions.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-zinc-950 text-white space-y-3 shadow-md border border-zinc-800">
               <span className="text-xs font-black uppercase tracking-wider text-[#facc15] flex items-center gap-2">
-                <Radio size={16} /> Superputerile Senzorilor mmWave (ex. Aqara FP2 / Sonoff SNZB-06P):
+                <Radio size={16} /> {tr("Funcții care pot exista la unele modele mmWave:", "Features available on some mmWave models:")}
               </span>
               <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-300">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0 mt-1" />
-                  <span><strong>Lumina rămâne aprinsă permanent:</strong> Cât timp ești în cameră (chiar și dormind sau citind), senzorul știe că ești acolo.</span>
+                  <span><strong>{tr("Detecția prezenței:", "Presence detection:")}</strong> {tr("Poate menține automatizarea activă în timp ce detectează mișcare fină; nu este garantat în orice poziție sau încăpere.", "It may keep an automation active while it detects subtle movement; this isn’t guaranteed in every position or room.")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 size={14} className="text-[#facc15] shrink-0 mt-1" />
-                  <span><strong>Zonare Multi-Punct (Hărți de Cameră):</strong> Un singur senzor mmWave avansat poate împărți sufrageria în 3 zone: "Canapea", "Birou" și "Masă". Aprinde lumina doar în zona exactă în care te afli!</span>
+                  <span><strong>{tr("Zonare:", "Room zoning:")}</strong> {tr("Unele modele permit configurarea zonelor din cameră; precizia depinde de senzor și de amenajare.", "Some models let you configure room zones; accuracy depends on the sensor and layout.")}</span>
                 </li>
               </ul>
             </div>
@@ -201,37 +204,37 @@ export default function SenzoriDeMiscareLesson() {
 
           {/* COMPARAȚIE TABELĂ STRUCTURATĂ */}
           <div className="space-y-4">
-            <h3 className="text-lg font-black text-zinc-950">PIR vs. mmWave Radar</h3>
+            <h3 className="text-lg font-black text-zinc-950">PIR vs. mmWave</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-medium border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-400 font-extrabold uppercase">
-                    <th className="py-3 px-2">Criteriu</th>
-                    <th className="py-3 px-2">Senzor PIR (Mișcare)</th>
-                    <th className="py-3 px-2">Senzor mmWave (Prezență)</th>
+                    <th className="py-3 px-2">{tr("Criteriu", "Feature")}</th>
+                    <th className="py-3 px-2">{tr("Senzor PIR (mișcare)", "PIR sensor (motion)")}</th>
+                    <th className="py-3 px-2">{tr("Senzor mmWave (prezență)", "mmWave sensor (presence)")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-zinc-700">
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Ce detectează?</td>
-                    <td className="py-3 px-2">Măsurarea deplasării de căldură</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Micromișcări (respirație, tastat)</td>
+                    <td className="py-3 px-2 font-black text-zinc-950">{tr("Ce detectează?", "What it detects")}</td>
+                    <td className="py-3 px-2">{tr("Schimbări în radiația infraroșie", "Changes in infrared radiation")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Mișcare fină (în funcție de model)", "Subtle motion (model-dependent)")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Alimentare</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">Baterie (ține 2-3 ani)</td>
-                    <td className="py-3 px-2 font-bold text-amber-600">Priză / USB (Consum continuu radar)</td>
+                    <td className="py-3 px-2 font-black text-zinc-950">{tr("Alimentare", "Power")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Adesea pe baterie", "Often battery-powered")}</td>
+                    <td className="py-3 px-2 font-bold text-amber-600">{tr("Adesea USB sau adaptor", "Often USB or mains-powered")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Viteza de reacție</td>
+                    <td className="py-3 px-2 font-black text-zinc-950">{tr("Răspuns", "Response")}</td>
                     <td className="py-3 px-2 font-bold text-emerald-600">Instantanee (ms)</td>
-                    <td className="py-3 px-2">Lentă la intrare, dar perfectă la menținere</td>
+                    <td className="py-3 px-2">{tr("Depinde de model și de configurare", "Depends on model and setup")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Camere ideale</td>
-                    <td className="py-3 px-2">Hol, Băi, Cămară, Balcon</td>
-                    <td className="py-3 px-2 font-bold text-blue-600">Dormitor, Birou, Sufragerie</td>
+                    <td className="py-3 px-2 font-black text-zinc-950">{tr("Utilizări posibile", "Possible uses")}</td>
+                    <td className="py-3 px-2">{tr("Holuri și spații de tranzit", "Hallways and pass-through areas")}</td>
+                    <td className="py-3 px-2 font-bold text-blue-600">{tr("Camere unde stai mai mult timp", "Rooms where people spend more time")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -242,21 +245,21 @@ export default function SenzoriDeMiscareLesson() {
           <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
               <Zap className="text-zinc-400 stroke-[2.5]" size={22} />
-              3. Cum combinăm senzorii cu Lux-metrul (Senzorul de Lumină)
+              {tr("3. Combină senzorii de mișcare cu nivelul de lumină", "3. Combine motion sensing with ambient light")}
             </h2>
             <p className="font-medium text-zinc-600">
-              Un senzor de mișcare bun conține și un senzor de luminozitate (exprimat în Lux). Nu vrei ca lumina să se aprindă ziua la ora 12:00 când intri în hol dacă e deja lumină naturală afară!
+              {tr("Unele senzori includ un detector de lumină ambientală, măsurată în lux. Îl poți folosi pentru a aprinde luminile doar când încăperea este suficient de întunecată.", "Some sensors include an ambient light detector measured in lux. You can use it to turn lights on only when the room is dark enough.")}
             </p>
 
             <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/20 space-y-3">
               <span className="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                <Moon size={16} /> Automatizare Model: "Lumina de Noapte"
+                <Moon size={16} /> {tr("Exemplu de automatizare: lumină de noapte", "Automation example: night light")}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-amber-950/90 leading-relaxed">
-                <strong>Dacă:</strong> Senzorul detectează mișcare în hol <br />
-                <strong>ȘI:</strong> Luminozitatea este sub 10 Lux (este întuneric) <br />
-                <strong>ȘI:</strong> Ora este între 23:00 și 06:00 <br />
-                <strong>Atunci:</strong> Aprinde banda LED de pe hol la o intensitate de doar 10% (caldă), ca să nu te orbească când te duci la bucătărie sau baie.
+                <strong>{tr("Dacă:", "If:")}</strong> {tr("senzorul detectează mișcare în hol", "the sensor detects motion in the hallway")} <br />
+                <strong>{tr("Și:", "And:")}</strong> {tr("lumina ambientală este sub pragul configurat", "ambient light is below your chosen threshold")} <br />
+                <strong>{tr("Și:", "And:")}</strong> {tr("ora este în intervalul ales", "the time is within your chosen schedule")} <br />
+                <strong>{tr("Atunci:", "Then:")}</strong> {tr("aprinde lumina la o intensitate redusă, potrivită pentru deplasarea pe timp de noapte.", "dim the light to a comfortable level for moving around at night.")}
               </p>
             </div>
           </div>
@@ -265,21 +268,21 @@ export default function SenzoriDeMiscareLesson() {
           <div className="space-y-4 pt-4 border-t border-zinc-200/80">
             <h3 className="text-lg font-black text-zinc-950 flex items-center gap-2">
               <QuestionIcon className="text-zinc-400" size={20} />
-              Întrebări Frecvente
+              {tr("Întrebări frecvente", "Frequently asked questions")}
             </h3>
 
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Animalul meu de companie (pisică/câine) va declanșa senzorul?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Animalul meu de companie poate declanșa senzorul?", "Can my pet trigger the sensor?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  Senzorii PIR clasici au adesea setări de sensibilitate sau funcții "Pet Immune" care ignoră obiectele calde sub 15-20 kg. În schimb, senzorii mmWave vor detecta și o pisică ce se mișcă în cameră, deoarece detectează mișcarea fizică.
+                  {tr("Unele detectoare PIR oferă reglaje sau funcții pentru animale, dar eficiența depinde de model și montaj. Un senzor mmWave poate detecta și mișcarea animalelor; testează configurația în locuința ta.", "Some PIR detectors offer pet settings, but results depend on the model and placement. An mmWave sensor may also detect pets; test the setup in your home.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">Senzorul mmWave poate "vedea" prin pereți?</h4>
+                <h4 className="text-xs font-black text-zinc-950">{tr("Poate mmWave să detecteze mișcare prin pereți?", "Can mmWave detect movement through walls?")}</h4>
                 <p className="text-xs text-zinc-600 font-medium">
-                  Unde-le radar pot trece uneori prin pereți subțiri de rigips sau prin ușile de sticlă ale dușului. De aceea, senzorii mmWave de calitate îți permit să le configurezi distanța maximă de detecție (ex: ignoră orice e la mai mult de 3 metri).
+                  {tr("Semnalele pot traversa unele materiale, ceea ce poate duce la detecții nedorite în camerele alăturate. Poziționarea și setările de sensibilitate diferă între modele; testează-le și maschează zonele pe care nu vrei să le monitorizezi.", "Signals can pass through some materials, which may cause unwanted detections in nearby rooms. Placement and sensitivity controls vary by model; test them and mask areas you don’t want to monitor.")}
                 </p>
               </div>
             </div>
@@ -289,10 +292,10 @@ export default function SenzoriDeMiscareLesson() {
           <div className="p-6 rounded-3xl bg-zinc-950 text-white space-y-3 border border-zinc-800">
             <h3 className="text-base font-black flex items-center gap-2 text-[#facc15]">
               <ShieldCheck size={18} />
-              Verdictul Reznex:
+              {tr("Recomandarea Reznex:", "Reznex recommendation:")}
             </h3>
             <p className="text-xs sm:text-sm font-semibold leading-relaxed text-zinc-300">
-              Combinația ideală într-o casă modernă este hibridă: folosește <strong>senzori PIR pe baterii</strong> pentru zone de tranzit (holuri, baie, dressing) și un <strong>senzor mmWave radar pe USB</strong> pentru birou, dormitor și sufragerie!
+              {tr("Alege tipul în funcție de cameră: PIR pentru zone de tranzit și mmWave acolo unde detectarea prezenței poate fi utilă. Reglează sensibilitatea și timpul de stingere, apoi verifică automatizarea în condiții reale.", "Choose based on the room: PIR for pass-through areas and mmWave where presence detection may help. Tune sensitivity and timeout, then test the automation in everyday use.")}
             </p>
           </div>
 
@@ -311,19 +314,19 @@ export default function SenzoriDeMiscareLesson() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
           >
             <ArrowLeft size={14} />
-            <span>Lecția anterioară</span>
+            <span>{tr("Lecția anterioară", "Previous lesson")}</span>
           </Link>
 
           <div className="text-center sm:text-right">
-            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Lecția Următoare</span>
-            <h4 className="text-sm font-extrabold text-zinc-950">Senzori anti-inundație, gaz și fum</h4>
+            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">{tr("Lecția următoare", "Next lesson")}</span>
+            <h4 className="text-sm font-extrabold text-zinc-950">{tr("Senzori pentru apă, gaz și fum", "Water, gas, and smoke sensors")}</h4>
           </div>
 
           <Link
             href="/smarthome/siguranta"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-zinc-950 text-white font-black text-xs hover:bg-zinc-800 transition-all shadow-md group"
           >
-            <span>Treci la Lecția 06</span>
+            <span>{tr("Continuă la lecția 06", "Continue to lesson 06")}</span>
             <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform text-[#facc15]" />
           </Link>
         </motion.div>

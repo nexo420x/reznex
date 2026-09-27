@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
 import Image from 'next/image';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
+import { useLocale } from '@/context/LocaleContext';
 import {
   Users,
   FolderKanban,
@@ -20,6 +21,8 @@ import {
 } from 'lucide-react';
 
 export default function AdminDashboard() {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
   // Optimizat: instanța Supabase creată cu useMemo
   const supabase = useMemo(() => createClient(), []);
   
@@ -30,7 +33,7 @@ export default function AdminDashboard() {
   const [recentUsers, setRecentUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const today = new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+  const today = new Date().toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -69,7 +72,7 @@ export default function AdminDashboard() {
 
   const handleToggleRole = async (userId: string, currentRole: string, username: string) => {
     const nextRole = currentRole === 'admin' ? 'user' : 'admin';
-    if (!confirm(`Schimbi rolul lui "${username}" în ${nextRole.toUpperCase()}?`)) return;
+    if (!confirm(tr(`Schimbi rolul lui "${username}" în ${nextRole.toUpperCase()}?`, `Change ${username}'s role to ${nextRole.toUpperCase()}?`))) return;
 
     try {
       const { error } = await supabase.from('profiles').update({ role: nextRole }).eq('id', userId);
@@ -83,7 +86,7 @@ export default function AdminDashboard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'user_role_change',
-          description: `Direct din Dashboard: Rol modificat pentru "${username}" în "${nextRole}".`
+          description: tr(`Direct din Dashboard: Rol modificat pentru "${username}" în "${nextRole}".`, `From the dashboard: changed ${username}'s role to "${nextRole}".`)
         }),
       });
     } catch (err: any) {
@@ -92,7 +95,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteUser = async (userId: string, username: string) => {
-    if (!confirm(`Ștergi definitiv profilul lui "${username}"?`)) return;
+    if (!confirm(tr(`Ștergi definitiv profilul lui "${username}"?`, `Permanently delete ${username}'s profile?`))) return;
 
     try {
       const { error } = await supabase.from('profiles').delete().eq('id', userId);
@@ -106,7 +109,7 @@ export default function AdminDashboard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'user_delete',
-          description: `Direct din Dashboard: Adminul a eliminat contul utilizatorului: "${username}".`
+          description: tr(`Direct din Dashboard: Adminul a eliminat contul utilizatorului: "${username}".`, `From the dashboard: an admin deleted user "${username}".`)
         }),
       });
     } catch (err: any) {
@@ -115,9 +118,9 @@ export default function AdminDashboard() {
   };
 
   const stats = [
-    { name: 'Utilizatori înscriși', value: userCount, icon: Users },
-    { name: 'Proiecte active', value: projectCount, icon: FolderKanban },
-    { name: 'Echipa Admin', value: adminCount, icon: ShieldCheck },
+    { name: tr('Utilizatori înscriși', 'Registered users'), value: userCount, icon: Users },
+    { name: tr('Proiecte active', 'Active projects'), value: projectCount, icon: FolderKanban },
+    { name: tr('Echipa Admin', 'Admin team'), value: adminCount, icon: ShieldCheck },
   ];
 
   return (
@@ -153,10 +156,10 @@ export default function AdminDashboard() {
                 <span>{today}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                Salut, <span className="text-[#7aa200]">{displayName}</span>
+                {tr('Salut,', 'Hello,')} <span className="text-[#7aa200]">{displayName}</span>
               </h1>
               <p className="text-xs sm:text-sm font-semibold text-slate-500">
-                Panoul central Reznex este securizat și conectat la Supabase Live.
+                {tr('Panoul central Reznex este securizat și conectat la Supabase.', 'The Reznex control panel is secure and connected to Supabase.')}
               </p>
             </div>
           </div>
@@ -183,7 +186,7 @@ export default function AdminDashboard() {
             </div>
             <div className="mt-4 flex w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-[#c8f044] text-black">
               <ArrowUpRight size={12} />
-              <span>Sincronizat live</span>
+              <span>{tr('Sincronizat live', 'Live sync')}</span>
             </div>
           </div>
         ))}
@@ -196,67 +199,67 @@ export default function AdminDashboard() {
         <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm lg:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 p-6">
             <div>
-              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Membri Înscriși Recent</h2>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">Control acces și roluri utilizatori</p>
+              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{tr('Membri înscriși recent', 'Recently joined members')}</h2>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">{tr('Control acces și rolurile utilizatorilor', 'Manage access and user roles')}</p>
             </div>
             <a href="/admin/users" className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 transition-all">
-              Vezi toți
+              {tr('Vezi toți', 'View all')}
             </a>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">Se încarcă datele din sistem...</div>
+            <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">{tr('Se încarcă datele...', 'Loading data...')}</div>
           ) : recentUsers.length === 0 ? (
-            <div className="p-12 text-center text-xs font-bold text-slate-400">Nu au fost găsiți utilizatori.</div>
+            <div className="p-12 text-center text-xs font-bold text-slate-400">{tr('Nu au fost găsiți utilizatori.', 'No users found.')}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    <th className="py-4 px-6">Utilizator</th>
-                    <th className="py-4 px-6">Dată Înscriere</th>
-                    <th className="py-4 px-6">Rol</th>
-                    <th className="py-4 px-6 text-right">Acțiuni</th>
+                    <th className="py-4 px-6">{tr('Utilizator', 'User')}</th>
+                    <th className="py-4 px-6">{tr('Data înscrierii', 'Joined')}</th>
+                    <th className="py-4 px-6">{tr('Rol', 'Role')}</th>
+                    <th className="py-4 px-6 text-right">{tr('Acțiuni', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
                   {recentUsers.map((u) => (
                     <tr key={u.id} className="transition-colors hover:bg-slate-50/50">
                       <td className="py-4 px-6 whitespace-nowrap">
-                        <div className="font-extrabold text-slate-900">{u.username || 'Maker Anonim'}</div>
+                        <div className="font-extrabold text-slate-900">{u.username || tr('Maker anonim', 'Anonymous maker')}</div>
                         <div className="text-[11px] font-medium text-slate-400">{u.email || '-'}</div>
                       </td>
                       <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-xs">
                           <Calendar size={13} className="text-slate-400" />
                           <span>
-                            {new Date(u.created_at).toLocaleDateString('ro-RO', { day: '2-digit', month: 'short' })}
+                            {new Date(u.created_at).toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { day: '2-digit', month: 'short' })}
                           </span>
                         </div>
                       </td>
                       <td className="py-4 px-6 whitespace-nowrap">
                         {u.role === 'admin' ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
-                            Admin
+                            {tr('Administrator', 'Admin')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
-                            User
+                            {tr('Utilizator', 'User')}
                           </span>
                         )}
                       </td>
                       <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
                         <div className="flex items-center justify-end gap-2">
-                          <button 
+                  <button
                             onClick={() => handleToggleRole(u.id, u.role, u.username)}
-                            title="Schimbă rol" 
+                            title={tr('Schimbă rolul', 'Change role')}
                             className="rounded-xl p-2 bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
                           >
                             <UserCheck size={14} />
                           </button>
-                          <button 
+                    <button
                             onClick={() => handleDeleteUser(u.id, u.username)}
-                            title="Șterge definitiv" 
+                            title={tr('Șterge definitiv', 'Delete permanently')}
                             className="rounded-xl p-2 bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 transition-all cursor-pointer"
                           >
                             <Trash2 size={14} />
@@ -275,8 +278,8 @@ export default function AdminDashboard() {
         <div className="space-y-5">
           <div className="rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm space-y-4">
             <div>
-              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Quick Control Hub</h2>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">Acces rapid și setări de sistem</p>
+              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{tr('Centru de control rapid', 'Quick control centre')}</h2>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">{tr('Acces rapid și setări de sistem', 'Quick access and system settings')}</p>
             </div>
 
             <div className="space-y-3 pt-1">
@@ -295,7 +298,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="overflow-hidden">
                       <p className="text-xs font-black leading-tight">reznex.ro</p>
-                      <p className="text-[10px] text-slate-400 font-semibold truncate">Live Web</p>
+                      <p className="text-[10px] text-slate-400 font-semibold truncate">{tr('Site live', 'Live website')}</p>
                     </div>
                   </div>
                   <ArrowUpRight size={14} className="text-[#c8f044] shrink-0 opacity-75 group-hover:opacity-100 transition-opacity" />
@@ -322,7 +325,7 @@ export default function AdminDashboard() {
 
               {/* ANUNȚ GLOBAL */}
               <button 
-                onClick={() => alert('Modulul de anunțuri globale va fi disponibil în curând.')}
+                onClick={() => alert(tr('Modulul de anunțuri globale va fi disponibil în curând.', 'Global announcements are coming soon.'))}
                 className="group flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-left transition-all hover:bg-slate-100 cursor-pointer"
               >
                 <div className="flex items-center gap-3">
@@ -330,8 +333,8 @@ export default function AdminDashboard() {
                     <Sparkles size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-slate-900">Anunț Global</p>
-                    <p className="text-[11px] font-semibold text-slate-500">Notificare pentru toți makerii</p>
+                    <p className="text-xs font-black text-slate-900">{tr('Anunț global', 'Global announcement')}</p>
+                    <p className="text-[11px] font-semibold text-slate-500">{tr('Notificare pentru toți makerii', 'Notify all makers')}</p>
                   </div>
                 </div>
               </button>
@@ -346,11 +349,11 @@ export default function AdminDashboard() {
             <div className="pointer-events-none absolute -bottom-6 -right-6 rotate-12 text-[#c8f044]/10">
               <Zap size={130} />
             </div>
-            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-400">Infrastructură</h3>
-            <p className="mt-1 text-lg font-black text-white">Sistem Protejat & Securizat</p>
+            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Infrastructură', 'Infrastructure')}</h3>
+            <p className="mt-1 text-lg font-black text-white">{tr('Sistem protejat și securizat', 'Protected and secure system')}</p>
             <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#c8f044]/30 bg-[#c8f044]/10 p-3">
               <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#c8f044]" />
-              <p className="text-[11px] font-bold text-[#c8f044]">Baza de date rulează optim pe Supabase.</p>
+              <p className="text-[11px] font-bold text-[#c8f044]">{tr('Baza de date rulează pe Supabase.', 'Database is running on Supabase.')}</p>
             </div>
           </div>
         </div>

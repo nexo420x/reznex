@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { Download, Loader2 } from "lucide-react";
 import PortfolioPDF, { Project, UserProfile } from "./PortfolioPDF";
 import { supabase } from "@/lib/supabase";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 interface Props {
   user: UserProfile;
@@ -18,6 +18,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
   const [fetchedProjects, setFetchedProjects] = useState<Project[]>(initialProjects);
   const [loadingProjects, setLoadingProjects] = useState(true);
+  const { locale } = useLocale();
   const t = useTranslations();
 
   const userId = user?.id || "";
@@ -94,6 +95,8 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
           projects={fetchedProjects}
           qrCodeUrl={qrCodeUrl}
           securityHash={securityHash}
+          locale={locale}
+          assetBaseUrl={window.location.origin}
         />
       }
       fileName={`Portofoliu_Reznex_${(user?.full_name || "Utilizator").replace(/\s+/g, "_")}.pdf`}
