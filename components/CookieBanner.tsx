@@ -74,7 +74,7 @@ export default function CookieBanner() {
         <Link href={localizedHref("/terms")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
           {t("common.terms", "Termenii")}
         </Link>{" "}
-        și{" "}
+        {t("common.and", "and")}{" "}
         <Link href={localizedHref("/privacy")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
           {t("common.privacy", "Politica de Confidențialitate")}
         </Link>.

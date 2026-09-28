@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Reznex CLI în Terminal | npx reznex — Unealtă Oficială pentru Makeri",
   description:
     "Descoperă Reznex CLI oficial. Rulează `npx reznex` direct în terminalul tău pentru diagrame pinout hardware (ESP32, Arduino, Pico), calculatoare de antene radio și sincronizare cont.",
@@ -42,6 +43,11 @@ export const metadata: Metadata = {
     images: ["https://www.reznex.ro/og-image.png"],
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/terminal", romanianMetadata);
+}
+
 
 export default function TerminalLayout({
   children,

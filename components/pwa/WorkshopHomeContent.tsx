@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, CircuitBoard, Cpu, FolderGit2, NotebookPen, Radio, Sparkles, Wrench } from "lucide-react";
 import type { Note, Resource } from "@/lib/workshop-db";
 import { useLocale } from "@/context/LocaleContext";
+import { useContentTranslations } from "@/lib/use-content-translations";
 
 type MakerProject = { id: string; slug: string | null; title: string; category: string | null; created_at: string };
 
@@ -20,6 +21,7 @@ export default function WorkshopHomeContent({ notes, resources, online, go, read
 }) {
   const { preferences } = useAppPreferences();
   const { locale } = useLocale(); const en = locale === "en"; const tr = (ro: string, english: string) => en ? english : ro;
+  const projectTranslations = useContentTranslations("projects", projects.map((project) => project.id), locale);
   return <div className="workshop-home-content">
     <section aria-labelledby="workshop-shortcuts">
       <div className="workshop-section-heading"><div><p className="workshop-eyebrow">{tr("LA ÎNDEMÂNĂ", "AT YOUR FINGERTIPS")}</p><h2 id="workshop-shortcuts">{tr("Direct la lucru.", "Straight to work.")}</h2></div><span className="workshop-small-label">{tr("Spațiul tău de maker", "Your maker space")}</span></div>
@@ -35,7 +37,10 @@ export default function WorkshopHomeContent({ notes, resources, online, go, read
 
     {isLoggedIn && <section className="workshop-card workshop-maker-projects" aria-labelledby="maker-projects-heading">
       <div className="workshop-section-heading"><div><p className="workshop-eyebrow">{tr("SPAȚIUL TĂU", "YOUR SPACE")}</p><h2 id="maker-projects-heading">{tr("Proiectele tale.", "Your projects.")}</h2></div><Link href="/projects" className="workshop-projects-all">{tr("Vezi toate", "View all")}<ArrowUpRight size={15}/></Link></div>
-      {projectsLoading ? <div className="workshop-project-skeleton" aria-label={tr("Se încarcă proiectele", "Loading projects")}><i/><i/><i/></div> : projectsFailed ? <div className="workshop-project-empty"><p>{tr("Nu am putut încărca proiectele acum.", "We couldn’t load your projects right now.")}</p><Link href="/projects">{tr("Deschide proiectele", "Open projects")}</Link></div> : projects.length ? <div className="workshop-maker-project-list">{projects.map((project, index) => <a key={project.id} href={project.slug ? `/projects/${project.slug}` : "/projects"} className="workshop-maker-project"><span className="workshop-project-index">0{index + 1}</span><span className="workshop-maker-project-copy"><strong>{project.title}</strong><span>{project.category || tr("Proiect Reznex", "Reznex project")} · {new Date(project.created_at).toLocaleDateString(en ? "en-US" : "ro-RO", { day: "numeric", month: "short" })}</span></span><ArrowUpRight size={17}/></a>)}</div> : <div className="workshop-project-empty"><div><strong>{tr("Ai o idee în lucru?", "Working on an idea?")}</strong><p>{tr("Public-o pe Reznex și adaug-o în portofoliul tău.", "Publish it on Reznex and add it to your portfolio.")}</p></div><Link href="/projects?new=1" className="workshop-button">{tr("Publică primul proiect", "Publish your first project")}<ArrowUpRight size={15}/></Link></div>}
+      {projectsLoading ? <div className="workshop-project-skeleton" aria-label={tr("Se încarcă proiectele", "Loading projects")}><i/><i/><i/></div> : projectsFailed ? <div className="workshop-project-empty"><p>{tr("Nu am putut încărca proiectele acum.", "We couldn’t load your projects right now.")}</p><Link href="/projects">{tr("Deschide proiectele", "Open projects")}</Link></div> : projects.length ? <div className="workshop-maker-project-list">{projects.map((project, index) => {
+        const translation = projectTranslations[project.id] || {};
+        return <a key={project.id} href={project.slug ? `/projects/${project.slug}` : "/projects"} className="workshop-maker-project"><span className="workshop-project-index">0{index + 1}</span><span className="workshop-maker-project-copy"><strong>{en ? translation.title || project.title : project.title}</strong><span>{(en ? translation.category || project.category : project.category) || tr("Proiect Reznex", "Reznex project")} · {new Date(project.created_at).toLocaleDateString(en ? "en-US" : "ro-RO", { day: "numeric", month: "short" })}</span></span><ArrowUpRight size={17}/></a>;
+      })}</div> : <div className="workshop-project-empty"><div><strong>{tr("Ai o idee în lucru?", "Working on an idea?")}</strong><p>{tr("Public-o pe Reznex și adaug-o în portofoliul tău.", "Publish it on Reznex and add it to your portfolio.")}</p></div><Link href="/projects?new=1" className="workshop-button">{tr("Publică primul proiect", "Publish your first project")}<ArrowUpRight size={15}/></Link></div>}
     </section>}
 
     {preferences.recent && <div className="workshop-personal-grid">

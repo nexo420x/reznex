@@ -20,7 +20,7 @@ export default async function EmbedAntennaPage({ params }: EmbedAntennaProps) {
   if (!antenna) {
     return (
       <div className="p-4 bg-zinc-900 text-white rounded-2xl text-xs font-sans text-center">
-        Antena Reznex nu a fost găsită.
+        {isEnglish ? "This Reznex antenna could not be found." : "Antena Reznex nu a fost găsită."}
       </div>
     );
   }
@@ -94,7 +94,7 @@ export default async function EmbedAntennaPage({ params }: EmbedAntennaProps) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs transition-colors shadow-xs shrink-0"
           >
-            <span>Vezi Antena</span>
+            <span>{isEnglish ? "View antenna" : "Vezi antena"}</span>
             <ExternalLink size={12} />
           </a>
         </div>

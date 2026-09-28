@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Generator & Portofoliu Tehnic Verificat | Reznex Network",
   description:
     "Creează, gestionează și descarcă portofoliul tău tehnic de proiecte hardware, inginerie și mecatronică. Generare PDF oficial cu atestare digitală și cod QR de verificare.",
@@ -46,6 +47,11 @@ export const metadata: Metadata = {
     },
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/portofoliu", romanianMetadata);
+}
+
 
 export default function PortofoliuLayout({
   children,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Codul Q și Codul Fonetic Radio | Ghid Pregătire pe Reznex",
   description:
     "Exersează pe Reznex codul Q (QTH, QSL, QRM, QRN) și alfabetul fonetic ICAO pentru pregătirea examenului de radioamator.",
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: "article",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/pregatire/cod-q", romanianMetadata);
+}
+
 
 export default function CodQLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

@@ -195,7 +195,7 @@ export default async function VerifyPage({ params }: Props) {
                 {tr("Document Negăsit sau Nevalidat", "Record not found or invalid")}
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto mt-2">
-                ID-ul interogat (
+                {tr("ID-ul interogat (", "The requested ID (")}
                 <code className="text-slate-900 font-mono bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 font-semibold">
                   {cleanId}
                 </code>

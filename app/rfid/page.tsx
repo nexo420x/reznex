@@ -315,7 +315,7 @@ export default function RfidLearnPage() {
             rotateDeg={-5}
             delay={0.1}
           >
-            <Radio size={14} /> 125kHz & 13.56MHz Explicate
+            <Radio size={14} /> {en ? "125 kHz & 13.56 MHz explained" : "125 kHz & 13.56 MHz explicate"}
           </ScatteredGlassBadge>
 
           <ScatteredGlassBadge
@@ -336,7 +336,7 @@ export default function RfidLearnPage() {
           {/* Headline Titlu Scurt & Impactant */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
             {t("rfid.title", "RFID, NFC & Clonare.")} <br />
-            Explicate{" "}
+            {en ? "Explained" : "Explicate"}{" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
               {t("rfid.titleAccent", "pe românește.")}
             </span>

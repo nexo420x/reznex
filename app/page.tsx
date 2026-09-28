@@ -202,7 +202,7 @@ function Hero() {
 
         <motion.div variants={fadeUpItem} className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
           <span className="h-px w-8 bg-zinc-200" />
-          <span>Electronica · Software · Comunitate</span>
+          <span>{locale === "en" ? "Electronics · Software · Community" : "Electronică · Software · Comunitate"}</span>
           <span className="h-px w-8 bg-zinc-200" />
         </motion.div>
       </motion.div>

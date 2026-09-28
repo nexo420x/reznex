@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Autentificare | Reznex",
   description: "Conectează-te în contul tău Reznex pentru a accesa platforma.",
   robots: {
@@ -8,6 +9,11 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/login", romanianMetadata);
+}
+
 
 export default function LoginLayout({
   children,

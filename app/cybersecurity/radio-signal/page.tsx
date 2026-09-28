@@ -259,7 +259,7 @@ export default function LessonRadioSignalsPage() {
                   <p className="text-zinc-400 text-[11px]">
                     {capturedCode 
                       ? tr("În această simulare, receptorul acceptă din nou aceeași valoare. Sistemele reale diferă; codurile fixe pot fi vulnerabile la reluarea semnalului.", "In this simulation, the receiver accepts the same value again. Real systems vary; fixed codes can be vulnerable to replay.")
-                      : "Apasă telecomanda pentru a transmite codul static prin aer."}
+                      : tr("Apasă telecomanda pentru a transmite codul static prin aer.", "Press the remote to transmit the fixed code over the air.")}
                   </p>
                 </div>
               ) : (

@@ -4,23 +4,44 @@ import { useEffect, useMemo, useState } from "react";
 
 type Entity = "antennas" | "memes" | "projects" | "vault" | "pinouts";
 type FieldTranslations = Record<string, string>;
+type TranslationMap = Record<string, FieldTranslations>;
+
+const generationInFlight = new Map<string, Promise<TranslationMap>>();
+
+function generateMissingTranslations(entity: Entity, ids: string[]) {
+  const key = `${entity}:${ids.join("|")}`;
+  const existing = generationInFlight.get(key);
+  if (existing) return existing;
+
+  const request = fetch("/api/content-translation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entity, ids, mode: "generate" }),
+    keepalive: true,
+  }).then(async (response) => {
+    if (!response.ok) return {};
+    const payload = await response.json();
+    return payload.translations && typeof payload.translations === "object"
+      ? payload.translations as TranslationMap
+      : {};
+  }).catch(() => ({} as TranslationMap)).finally(() => {
+    generationInFlight.delete(key);
+  });
+
+  generationInFlight.set(key, request);
+  return request;
+}
 
 export async function prefetchContentTranslation(entity: Entity, id: string | number) {
   try {
-    await fetch("/api/content-translation", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      // Generation is requested only after a successful publish. The normal
-      // English browsing path below is deliberately cache-read-only.
-      body: JSON.stringify({ entity, ids: [String(id)], mode: "generate" }),
-      keepalive: true,
-    });
+    // New content is prefetched immediately after a successful publish.
+    await generateMissingTranslations(entity, [String(id)]);
   } catch {
     // Leave the published source text in place if the one-time prefetch fails.
   }
 }
 
-/** Lazily loads cached English translations for the public community content on screen. */
+/** Loads cached EN copy and fills only missing translation-cache entries. */
 export function useContentTranslations(entity: Entity, ids: Array<string | number>, locale: string) {
   const [translations, setTranslations] = useState<Record<string, FieldTranslations>>({});
   const stableIds = useMemo(
@@ -53,9 +74,20 @@ export function useContentTranslations(entity: Entity, ids: Array<string | numbe
         });
         if (!response.ok) return {};
         const payload = await response.json();
-        return payload.translations && typeof payload.translations === "object"
+        const cached = payload.translations && typeof payload.translations === "object"
           ? payload.translations as Record<string, FieldTranslations>
           : {};
+        if (!controller.signal.aborted) {
+          setTranslations((current) => ({ ...current, ...cached }));
+        }
+        // Backfill only cache misses. The server rechecks the source hash before
+        // calling the model, so translated records never incur another LLM call.
+        // Vault resources have bundled EN copy and should not trigger a paid backfill.
+        if (entity === "vault") return cached;
+        const missing = batch.filter((id) => !cached[id]);
+        if (!missing.length) return cached;
+        const generated = await generateMissingTranslations(entity, missing);
+        return { ...cached, ...generated };
       }));
       if (!controller.signal.aborted) setTranslations(Object.assign({}, ...results));
     })().catch(() => {

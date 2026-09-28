@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Biblioteca de Lecții | Reznex - Învață Electronică",
   description: "Explorează biblioteca noastră de lecții practice de electronică, de la componente de bază la proiecte complexe.",
   openGraph: {
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/learn", romanianMetadata);
+}
+
 
 export default function LearnRootLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

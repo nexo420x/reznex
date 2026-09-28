@@ -327,7 +327,7 @@ export default function ComparePage() {
             className="hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft size={14} />
-            Resurse
+            {tr("Resurse", "Resources")}
           </Link>
           <span>/</span>
           <span className="text-zinc-950 font-black">{tr("Comparație Hardware", "Hardware comparison")}</span>

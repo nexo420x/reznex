@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Relay Attacks în Sistemele Keyless Go",
   description:
     "Cum funcționează atacul prin releu (Relay Attack) asupra mașinilor cu cheie Keyless Go și cum te poți proteja cu huse Faraday.",
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
     url: "https://reznex.ro/rfid/relay-attack-automotive",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/rfid/relay-attack-automotive", romanianMetadata);
+}
+
 
 export default function RelayAttackAutomotiveLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

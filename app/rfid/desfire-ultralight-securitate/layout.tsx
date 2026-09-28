@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Securitate Modernă - Mifare DESFire & Ultralight",
   description:
     "Studiu privind sistemele de acces securizate hardware cu criptare AES-128, 3DES și protocoalele Mifare DESFire EV2/EV3.",
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
     url: "https://reznex.ro/rfid/desfire-ultralight-securitate",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/rfid/desfire-ultralight-securitate", romanianMetadata);
+}
+
 
 export default function DesfireUltralightSecuritateLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

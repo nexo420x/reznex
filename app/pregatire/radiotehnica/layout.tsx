@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Grile Radiotehnică & Electronică | Reznex",
   description:
     "Teste grilă de radiotehnică, circuite, antene și electronice pentru pregătirea examenului de radioamator pe Reznex.",
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: "article",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/pregatire/radiotehnica", romanianMetadata);
+}
+
 
 export default function RadiotehnicaLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

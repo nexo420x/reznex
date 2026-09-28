@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Search, FolderKanban, Calendar } from 'lucide-react';
+import { useLocale } from '@/context/LocaleContext';
 
 type ProjectRecord = Record<string, any>;
 
@@ -22,6 +23,8 @@ function pickDate(p: ProjectRecord) {
 }
 
 export default function ProjectsExplorer({ projects }: { projects: ProjectRecord[] }) {
+  const { locale } = useLocale();
+  const en = locale === 'en';
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -38,9 +41,9 @@ export default function ProjectsExplorer({ projects }: { projects: ProjectRecord
     <div className="rz-card rz-rise overflow-hidden rounded-2xl">
       <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">Toate Proiectele</h2>
+          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">{en ? 'All projects' : 'Toate proiectele'}</h2>
           <p className="rz-font-body mt-0.5 text-xs text-slate-500">
-            {filtered.length} din {projects.length} proiecte afișate
+            {en ? `${filtered.length} of ${projects.length} projects shown` : `${filtered.length} din ${projects.length} proiecte afișate`}
           </p>
         </div>
         <div className="relative sm:w-72">
@@ -49,7 +52,7 @@ export default function ProjectsExplorer({ projects }: { projects: ProjectRecord
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Caută proiect sau status..."
+            placeholder={en ? 'Search projects or status...' : 'Caută proiecte sau status...'}
             className="rz-font-body w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 transition-all focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
           />
         </div>
@@ -57,7 +60,7 @@ export default function ProjectsExplorer({ projects }: { projects: ProjectRecord
 
       {filtered.length === 0 ? (
         <div className="rz-font-body p-10 text-center text-sm font-medium text-slate-400 sm:p-12">
-          Niciun proiect nu corespunde căutării.
+          {en ? 'No projects match your search.' : 'Niciun proiect nu corespunde căutării.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
@@ -92,7 +95,7 @@ export default function ProjectsExplorer({ projects }: { projects: ProjectRecord
                 {date && (
                   <div className="mt-auto flex items-center gap-1.5 rz-font-mono text-[11px] text-slate-400">
                     <Calendar size={12} />
-                    {new Date(date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {new Date(date).toLocaleDateString(en ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </div>
                 )}
               </div>

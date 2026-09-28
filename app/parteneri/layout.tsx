@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Parteneri Oficiali | Reznex",
   description:
     "Descoperă partenerii oficiali și colaboratorii de încredere Reznex. Lucrăm îndeaproape cu experți și afaceri locale pentru a oferi soluții rapide, sigure și calitative.",
@@ -53,6 +54,11 @@ export const metadata: Metadata = {
     },
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/parteneri", romanianMetadata);
+}
+
 
 export default function PartnersLayout({
   children,

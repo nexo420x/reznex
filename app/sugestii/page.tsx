@@ -107,6 +107,7 @@ export default function SugestiiPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [selectedSubject, setSelectedSubject] = useState(PRESET_SUBJECTS[0].id);
+  const selectedSubjectLabel = PRESET_SUBJECTS.find((preset) => preset.id === selectedSubject)?.label || selectedSubject;
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
 
@@ -242,7 +243,7 @@ export default function SugestiiPage() {
 
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold text-left space-y-1">
                 <p className="text-amber-800 font-black uppercase text-[10px]">{t("suggestions.summary", "Rezumat trimitere:")}</p>
-                <p>• {t("suggestions.subjectLabel", "Subiect")}: <span className="font-extrabold">{selectedSubject}</span></p>
+                <p>• {t("suggestions.subjectLabel", "Subiect")}: <span className="font-extrabold">{selectedSubjectLabel}</span></p>
                 <p>• {t("suggestions.sentBy", "Trimis de")}: <span className="font-extrabold">{name} ({email})</span></p>
               </div>
 
@@ -313,14 +314,14 @@ export default function SugestiiPage() {
                   <div className="flex items-center gap-2 min-w-0">
                     <User className="w-4 h-4 text-zinc-400 shrink-0" />
                     <p className="text-xs font-semibold text-zinc-600">
-                      Nu ești conectat? Nicio problemă, trece numele și mail-ul tău mai jos.
+                      {t("suggestions.guestIntro", "Not signed in? No problem. Enter your name and email below.")}
                     </p>
                   </div>
                   <Link
                     href="/login"
                     className="text-xs font-extrabold text-amber-700 hover:text-amber-900 whitespace-nowrap"
                   >
-                    Autentificare →
+                    {t("auth.signIn", "Sign in")} →
                   </Link>
                 </div>
               )}
@@ -328,7 +329,7 @@ export default function SugestiiPage() {
               {/* SELECTOR CATEGORIE / PRESET SUBIECT */}
               <div className="space-y-3">
                 <label className="block text-xs font-black uppercase tracking-wider text-zinc-900">
-                  1. Despre ce este sugestia ta? <span className="text-amber-600">*</span>
+                  {t("suggestions.subjectPrompt", "1. What is your suggestion about?")} <span className="text-amber-600">*</span>
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -409,7 +410,7 @@ export default function SugestiiPage() {
 
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-zinc-900 mb-1.5">
-                    Adresă Email <span className="text-amber-600">*</span>
+                    {t("auth.emailLabel", "Email address")} <span className="text-amber-600">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -468,4 +469,3 @@ export default function SugestiiPage() {
     </div>
   );
 }
-

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Sugestii & Feedback Platformă | Reznex Engineering Network",
   description:
     "Propune funcționalități noi, raportează bug-uri sau trimite idei pentru îmbunătățirea platformei Reznex. Comunitatea noastră de electronistică și radioamatorism evoluează prin feedback-ul tău!",
@@ -34,6 +35,11 @@ export const metadata: Metadata = {
       "Propune funcționalități noi și ajută la evoluția celei mai moderne comunități de makeri și radioamatori din România.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/sugestii", romanianMetadata);
+}
+
 
 export default function SugestiiLayout({
   children,

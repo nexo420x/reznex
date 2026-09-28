@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Proiecte ESP32 & Electronics | Reznex Community",
   description:
     "Proiecte DIY pe Reznex pentru radioamatori: controllere cu ESP32, TNC-uri, noduri APRS și proiecte hardware comunitare.",
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: "article",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/radio/proiecte-esp32", romanianMetadata);
+}
+
 
 export default function ProiecteEsp32Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

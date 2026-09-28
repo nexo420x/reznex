@@ -1031,7 +1031,7 @@ export default function AccountPage() {
                     <span>{t("account.portfolio", "Portofoliul Tău Tehnic")}</span>
                   </h3>
                   <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-[10px] font-black text-zinc-600">
-                    {projects.length} {projects.length === 1 ? "Proiect" : "Proiecte"}
+                    {projects.length} {projects.length === 1 ? tr("Proiect", "Project") : tr("Proiecte", "Projects")}
                   </span>
                 </div>
 
@@ -1056,7 +1056,7 @@ export default function AccountPage() {
               {/* SECTION NEWSLETTER REZNEX */}
               <div className="space-y-2">
                 <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider px-1">
-                  Abonare Newsletter &amp; Notificări Tehnice
+                  {t("account.newsletterHeading", "Newsletter & Technical Updates")}
                 </h3>
                 <NewsletterWidget className="w-full" />
               </div>

@@ -130,7 +130,7 @@ export default function SDRGuidePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
                 <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center">1</div>
-                <h3 className="font-bold text-sm text-slate-900">Introdu stick-ul USB</h3>
+                <h3 className="font-bold text-sm text-slate-900">{tr("Introdu stick-ul USB", "Plug in the USB receiver")}</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                   {tr("Conectează receptorul RTL-SDR și atașează antena potrivită conform instrucțiunilor producătorului.", "Connect the RTL-SDR receiver and attach a suitable antenna according to the manufacturer’s instructions.")}
                 </p>

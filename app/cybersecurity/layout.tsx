@@ -1,7 +1,8 @@
 import React from "react";
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Securitate Cibernetică & Rețele | Reznex Knowledge Base",
   description:
     "Învață fundamentele securității cibernetice, rețelistică și hardware. Ghiduri practice despre atacuri Wi-Fi, MITM, DDoS, Phishing și ESP32 explicate pe românește.",
@@ -32,6 +33,11 @@ export const metadata: Metadata = {
       "Ghiduri practice de securitate cibernetică și hardware pe românește.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/cybersecurity", romanianMetadata);
+}
+
 
 export default function CybersecurityLayout({
   children,

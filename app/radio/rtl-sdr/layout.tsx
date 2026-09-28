@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Ghid RTL-SDR & Radio Definit prin Software | Reznex",
   description:
     "Învață pe Reznex cum să folosești un stick RTL-SDR: ghiduri de instalare, software recomandat (SDR#, GQRX) și recepția semnalelor radio.",
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: "article",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/radio/rtl-sdr", romanianMetadata);
+}
+
 
 export default function RtlSdrLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

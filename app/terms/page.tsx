@@ -263,40 +263,40 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Database className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>13. Colectarea Automată de Date (Scraping Etic), Limitele de Acces și Securitatea Infrastructurii</span>
+              <span>{en ? "13. Automated Data Collection (Ethical Scraping), Access Limits, and Infrastructure Security" : <>13. Colectarea Automată de Date (Scraping Etic), Limitele de Acces și Securitatea Infrastructurii</>}</span>
             </h2>
             <p>
-              Platforma Reznex încurajează deschiderea tehnică și permite utilizatorilor, cercetătorilor sau dezvoltatorilor colectarea și indexarea informațiilor publice (articole, proiecte, ghiduri), cu condiția ca aceste acțiuni să respecte normele unui scraping etic și să nu afecteze disponibilitatea sau performanța platformei pentru ceilalți membri ai comunității.
-            </p>
+              {en ? "Reznex supports technical openness and allows users, researchers, and developers to collect and index public information (articles, projects, and guides), provided they follow ethical scraping practices and do not affect the platform's availability or performance for other community members." : <>Platforma Reznex încurajează deschiderea tehnică și permite utilizatorilor, cercetătorilor sau dezvoltatorilor colectarea și indexarea informațiilor publice (articole, proiecte, ghiduri), cu condiția ca aceste acțiuni să respecte normele unui scraping etic și să nu afecteze disponibilitatea sau performanța platformei pentru ceilalți membri ai comunității.
+            </>}</p>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
               <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
-                [INTERDICȚIE ABSOLUTĂ PRIVIND ATACURILE ȘI SUPRAÎNCĂRCAREA SERVERELOR]:
-              </span>
+                {en ? "[STRICT BAN ON ATTACKS AND SERVER OVERLOAD]" : <>[INTERDICȚIE ABSOLUTĂ PRIVIND ATACURILE ȘI SUPRAÎNCĂRCAREA SERVERELOR]:
+              </>}</span>
               <p>
-                ESTE STRICT INTERZISĂ UTILIZAREA ORICĂROR MIJLOACE AUTOMATE (BOTS, SPIDERS, SCRAPERS, SCRIPTE CUSTOM) CARE GENEREAZĂ UN VOLUM DE CERERI (REQUESTS) DE NATURĂ SĂ INGREGUNEZE, SĂ INCETINEASCĂ SAU SĂ BLANCHEZE INFRASTRUCTURA REZNEX.
-              </p>
+                {en ? "AUTOMATED TOOLS (BOTS, SPIDERS, SCRAPERS, OR CUSTOM SCRIPTS) MUST NOT GENERATE REQUEST VOLUMES THAT OVERLOAD, SLOW DOWN, OR DISRUPT REZNEX INFRASTRUCTURE." : <>ESTE STRICT INTERZISĂ UTILIZAREA ORICĂROR MIJLOACE AUTOMATE (BOTS, SPIDERS, SCRAPERS, SCRIPTE CUSTOM) CARE GENEREAZĂ UN VOLUM DE CERERI (REQUESTS) DE NATURĂ SĂ INGREGUNEZE, SĂ INCETINEASCĂ SAU SĂ BLANCHEZE INFRASTRUCTURA REZNEX.
+              </>}</p>
               <p>
-                ORICE TENTATIVĂ SAU ACȚIUNE DE TIP DENIAL OF SERVICE (DOS), DISTRIBUTED DENIAL OF SERVICE (DDOS), BRUTE-FORCE SAU BOMBARDARE CU CERERI AUTOMATIZATE FĂRĂ LIMITARE DE RATĂ (RATE LIMITING) VA FI CONSIDERATĂ ATAC CIBERNETIC ȘI VA ATRAGE BLOCAREA IMEDIATĂ A IP-URILOR, ŞTERGEREA CONTURILOR ȘI SESIZAREA AUTORITĂȚILOR COMPETENTE CONFORM LEGISLAȚIEI ÎN VIGOARE.
-              </p>
+                {en ? "ANY ATTEMPT OR ACTION INVOLVING DENIAL OF SERVICE (DOS), DISTRIBUTED DENIAL OF SERVICE (DDOS), BRUTE-FORCE, OR UNLIMITED AUTOMATED REQUESTS WITHOUT RATE LIMITING WILL BE TREATED AS A CYBERATTACK AND MAY RESULT IN IMMEDIATE IP BLOCKING, ACCOUNT DELETION, AND REFERRAL TO THE COMPETENT AUTHORITIES UNDER APPLICABLE LAW." : <>ORICE TENTATIVĂ SAU ACȚIUNE DE TIP DENIAL OF SERVICE (DOS), DISTRIBUTED DENIAL OF SERVICE (DDOS), BRUTE-FORCE SAU BOMBARDARE CU CERERI AUTOMATIZATE FĂRĂ LIMITARE DE RATĂ (RATE LIMITING) VA FI CONSIDERATĂ ATAC CIBERNETIC ȘI VA ATRAGE BLOCAREA IMEDIATĂ A IP-URILOR, ŞTERGEREA CONTURILOR ȘI SESIZAREA AUTORITĂȚILOR COMPETENTE CONFORM LEGISLAȚIEI ÎN VIGOARE.
+              </>}</p>
             </div>
 
             <p>
-              Reguli și condiții privind culegerea de date și utilizarea bot-ilor pe Reznex:
-            </p>
+              {en ? "Rules for collecting data and using bots on Reznex:" : <>Reguli și condiții privind culegerea de date și utilizarea bot-ilor pe Reznex:
+            </>}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs">
               <li>
-                <strong>Politica de Scraping Etic:</strong> Colectarea automată a datelor publice este permisă doar dacă scripturile sau utilitarele folosite implementează o pauză adecvată între cereri (delay de cel puțin 1-2 secunde per request), respectând Directiva <em>robots.txt</em> și fără a ocoli mecanismele de autentificare.
-              </li>
+                <strong>{en ? "Ethical Scraping Policy:" : <>Politica de Scraping Etic:</>}</strong> {en ? "Automated collection of public data is allowed only when scripts or tools use an appropriate delay between requests (at least 1-2 seconds per request), follow the " : <>Colectarea automată a datelor publice este permisă doar dacă scripturile sau utilitarele folosite implementează o pauză adecvată între cereri (delay de cel puțin 1-2 secunde per request), respectând Directiva </>}<em>{en ? "robots.txt" : <>robots.txt</>}</em> {en ? " policy, and do not bypass authentication." : <>și fără a ocoli mecanismele de autentificare.
+              </>}</li>
               <li>
-                <strong>Protecția Datelor cu Caracter Personal:</strong> Este strict interzisă colectarea automată (scraping) a adreselor de e-mail, numărelor de telefon, token-urilor de autentificare sau a altor date cu caracter personal ale utilizatorilor publicate în cadrul comunității.
-              </li>
+                <strong>{en ? "Personal Data Protection:" : <>Protecția Datelor cu Caracter Personal:</>}</strong> {en ? "Automated collection (scraping) of users' published email addresses, phone numbers, authentication tokens, or other personal data is strictly prohibited." : <>Este strict interzisă colectarea automată (scraping) a adreselor de e-mail, numărelor de telefon, token-urilor de autentificare sau a altor date cu caracter personal ale utilizatorilor publicate în cadrul comunității.
+              </>}</li>
               <li>
-                <strong>Păstrarea Integrității Serviciilor:</strong> Administratorii Reznex își rezervă dreptul de a aplica măsuri automate de securitate (cum ar fi Cloudflare Rate Limiting, WAF, CAPTCHA sau blocări de clase IP) în momentul în care un bot sau un script depășește pragurile de toleranță ale serverului.
-              </li>
+                <strong>{en ? "Preserving Service Integrity:" : <>Păstrarea Integrității Serviciilor:</>}</strong> {en ? "Reznex administrators may apply automated security measures (including Cloudflare Rate Limiting, WAF, CAPTCHA, or IP-range blocking) if a bot or script exceeds the server's tolerance thresholds." : <>Administratorii Reznex își rezervă dreptul de a aplica măsuri automate de securitate (cum ar fi Cloudflare Rate Limiting, WAF, CAPTCHA sau blocări de clase IP) în momentul în care un bot sau un script depășește pragurile de toleranță ale serverului.
+              </>}</li>
               <li>
-                <strong>Extragerea de Proiecte și proprietate intelectuală:</strong> Datele colectate pot fi utilizate exclusiv în scop personal, educațional, de indexare sau analiză tehnică non-comercială. Republicarea în masă a conținutului de pe Reznex pe alte platforme comerciale fără menționarea sursei și a autorului original este interzisă.
-              </li>
+                <strong>{en ? "Project Extraction and Intellectual Property:" : <>Extragerea de Proiecte și proprietate intelectuală:</>}</strong> {en ? "Collected data may be used only for personal, educational, indexing, or non-commercial technical analysis. Bulk republication of Reznex content on commercial platforms without crediting the source and original author is prohibited." : <>Datele colectate pot fi utilizate exclusiv în scop personal, educațional, de indexare sau analiză tehnică non-comercială. Republicarea în masă a conținutului de pe Reznex pe alte platforme comerciale fără menționarea sursei și a autorului original este interzisă.
+              </>}</li>
             </ul>
           </section>
 
@@ -304,24 +304,24 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Globe className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>14. Link-uri Externe, Forță Majoră, Divizibilitate și Clauze Finale de Imunitate</span>
+              <span>{en ? "14. External Links, Force Majeure, Severability, and Final Liability Clauses" : <>14. Link-uri Externe, Forță Majoră, Divizibilitate și Clauze Finale de Imunitate</>}</span>
             </h2>
             <p>
-              Pentru garantarea securității juridice complete a administratorului, se aplică următoarele clauze finale de protecție:
-            </p>
+              {en ? "The following clauses are intended to protect the administrator's legal position:" : <>Pentru garantarea securității juridice complete a administratorului, se aplică următoarele clauze finale de protecție:
+            </>}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs">
               <li>
-                <strong>Exonerare privind Link-urile Terțe:</strong> Platforma poate conține legături (hyperlinks) către site-uri externe (GitHub, magazine de componente, forumuri, instrumente terțe). Administratorul nu exercită niciun control asupra conținutului, politicilor de securitate sau practicilor acelor site-uri și este total exonerat de răspundere pentru eventualele daune sau infecții malware cauzate de accesarea lor.
-              </li>
+                <strong>{en ? "Third-Party Links:" : <>Exonerare privind Link-urile Terțe:</>}</strong> {en ? "The platform may link to external websites (including GitHub, component shops, forums, and third-party tools). The administrator does not control those sites' content, security policies, or practices and is not responsible for damage or malware infections resulting from their use." : <>Platforma poate conține legături (hyperlinks) către site-uri externe (GitHub, magazine de componente, forumuri, instrumente terțe). Administratorul nu exercită niciun control asupra conținutului, politicilor de securitate sau practicilor acelor site-uri și este total exonerat de răspundere pentru eventualele daune sau infecții malware cauzate de accesarea lor.
+              </>}</li>
               <li>
-                <strong>Forță Majoră și Cazul Fortuit:</strong> Administratorul nu va fi tras la răspundere pentru nefuncționarea, indisponibilitatea sau pierderea datelor cauzată de evenimente de forță majoră, cum ar fi: căderi majore ale centrelor de date (Vercel, Supabase, Cloudflare), atacuri cibernetice globale, pandemii, calamități naturale, avarii ale rețelelor de energie/internet sau modificări legislative restrictive.
-              </li>
+                <strong>{en ? "Force Majeure and Unforeseen Events:" : <>Forță Majoră și Cazul Fortuit:</>}</strong> {en ? "The administrator is not liable for service interruptions, unavailability, or data loss caused by force majeure, such as major outages at data centres (Vercel, Supabase, Cloudflare), global cyberattacks, pandemics, natural disasters, power or internet failures, or restrictive legal changes." : <>Administratorul nu va fi tras la răspundere pentru nefuncționarea, indisponibilitatea sau pierderea datelor cauzată de evenimente de forță majoră, cum ar fi: căderi majore ale centrelor de date (Vercel, Supabase, Cloudflare), atacuri cibernetice globale, pandemii, calamități naturale, avarii ale rețelelor de energie/internet sau modificări legislative restrictive.
+              </>}</li>
               <li>
-                <strong>Absența Raporturilor de Muncă sau Parteneriat:</strong> Nicio prevedere din prezentul contract, și niciun act de contribuție voluntară pe site (postare de cod, articole, comentarii) nu creează o relație de muncă, un contract de furnizare servicii, o societate în participațiune, un parteneriat sau o agenție între utilizator și administratorul Reznex.
-              </li>
+                <strong>{en ? "No Employment or Partnership:" : <>Absența Raporturilor de Muncă sau Parteneriat:</>}</strong> {en ? "Nothing in these terms, or in any voluntary contribution to the site (such as code, articles, or comments), creates an employment relationship, services contract, joint venture, partnership, or agency between the user and the Reznex administrator." : <>Nicio prevedere din prezentul contract, și niciun act de contribuție voluntară pe site (postare de cod, articole, comentarii) nu creează o relație de muncă, un contract de furnizare servicii, o societate în participațiune, un parteneriat sau o agenție între utilizator și administratorul Reznex.
+              </>}</li>
               <li>
-                <strong>Clauza de Divizibilitate (Severability):</strong> Dacă orice clauză din prezentul document va fi declarată de o instanță judecătorească competentă ca fiind nulă, nevalidă sau inaplicabilă, această nulitate nu va afecta valabilitatea celorlalte clauze, care vor rămâne în continuare în deplină vigoare și își vor produce efectele juridice.
-              </li>
+                <strong>{en ? "Severability:" : <>Clauza de Divizibilitate (Severability):</>}</strong> {en ? "If a competent court finds any clause in this document invalid or unenforceable, that finding will not affect the validity of the remaining clauses, which will remain in full force and effect." : <>Dacă orice clauză din prezentul document va fi declarată de o instanță judecătorească competentă ca fiind nulă, nevalidă sau inaplicabilă, această nulitate nu va afecta valabilitatea celorlalte clauze, care vor rămâne în continuare în deplină vigoare și își vor produce efectele juridice.
+              </>}</li>
             </ul>
           </section>
 
@@ -329,40 +329,40 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <Briefcase className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>16. Lista Componentelor, Prețurile Estimative și Proveniența Materialelor (UGC)</span>
+              <span>{en ? "16. Component Lists, Estimated Prices, and User-Provided Supplier Information (UGC)" : <>16. Lista Componentelor, Prețurile Estimative și Proveniența Materialelor (UGC)</>}</span>
             </h2>
             <p>
-              În cadrul publicării sau editării proiectelor tehnice, utilizatorii au posibilitatea opțională de a specifica lista componentelor hardware utilizate, furnizorul/magazinul de unde au fost achiziționate, precum și costul/prețul aferent acestora.
-            </p>
+              {en ? "When publishing or editing a technical project, users may optionally list the hardware components used, the supplier or shop where they purchased them, and the associated cost or price." : <>În cadrul publicării sau editării proiectelor tehnice, utilizatorii au posibilitatea opțională de a specifica lista componentelor hardware utilizate, furnizorul/magazinul de unde au fost achiziționate, precum și costul/prețul aferent acestora.
+            </>}</p>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
               <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
-                [EXONERARE PRIVIND PREȚURILE ȘI DISPONIBILITATEA COMPONENTELOR]:
-              </span>
+                {en ? "[DISCLAIMER: COMPONENT PRICES AND AVAILABILITY]" : <>[EXONERARE PRIVIND PREȚURILE ȘI DISPONIBILITATEA COMPONENTELOR]:
+              </>}</span>
               <p>
-                TOATE PREȚURILE, COSTURILE TOTALIZATE SAU INFORMAȚIILE DESPRE FURNIZORI AFISATE ÎN CADRUL PROIECTELOR AU CARACTER STRICT ORIENTATIV, ESTIMATIV ȘI INFORMATIV.
-              </p>
+                {en ? "ALL PRICES, TOTAL COSTS, AND SUPPLIER INFORMATION SHOWN IN PROJECTS ARE ESTIMATES PROVIDED FOR GENERAL INFORMATION ONLY." : <>TOATE PREȚURILE, COSTURILE TOTALIZATE SAU INFORMAȚIILE DESPRE FURNIZORI AFISATE ÎN CADRUL PROIECTELOR AU CARACTER STRICT ORIENTATIV, ESTIMATIV ȘI INFORMATIV.
+              </>}</p>
               <p>
-                PREȚUL AFIȘAT REFLECTĂ EXCLUSIV SUMA SPECIFICATĂ DE AUTOR LA MOMENTUL REDACTĂRII SAU ULTIMEI EDITĂRI A PROIECTULUI. ADMINISTRATORUL REZNEX NU GARANTEAZĂ CĂ ACELE PREȚURI MAI SUNT DE ACTUALITATE, EXACTE SAU DISPONIBILE ÎN MAGAZINELE RESPECTIVE.
-              </p>
+                {en ? "THE DISPLAYED PRICE IS THE AMOUNT ENTERED BY THE AUTHOR WHEN THE PROJECT WAS WRITTEN OR LAST EDITED. REZNEX DOES NOT GUARANTEE THAT PRICES ARE CURRENT, ACCURATE, OR AVAILABLE FROM THE LISTED SHOPS." : <>PREȚUL AFIȘAT REFLECTĂ EXCLUSIV SUMA SPECIFICATĂ DE AUTOR LA MOMENTUL REDACTĂRII SAU ULTIMEI EDITĂRI A PROIECTULUI. ADMINISTRATORUL REZNEX NU GARANTEAZĂ CĂ ACELE PREȚURI MAI SUNT DE ACTUALITATE, EXACTE SAU DISPONIBILE ÎN MAGAZINELE RESPECTIVE.
+              </>}</p>
             </div>
 
             <p>
-              Utilizarea și interpretarea datelor despre componente sunt supuse următoarelor reguli:
-            </p>
+              {en ? "The following rules apply to component information:" : <>Utilizarea și interpretarea datelor despre componente sunt supuse următoarelor reguli:
+            </>}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs">
               <li>
-                <strong>Absența Ofertei Comerciale:</strong> Afișarea titlului unei componente, a prețului și a magazinului de achiziție NU constituie o ofertă comercială fermă, o listă oficială de prețuri sau o promisiune de vânzare din partea Reznex ori a autorului proiectului. Reznex nu vinde și nu intermediază vânzarea de componente hardware.
-              </li>
+                <strong>{en ? "No Commercial Offer:" : <>Absența Ofertei Comerciale:</>}</strong> {en ? "A component name, price, or shop listing is not a binding commercial offer, official price list, or promise to sell from Reznex or the project author. Reznex does not sell or broker hardware components." : <>Afișarea titlului unei componente, a prețului și a magazinului de achiziție NU constituie o ofertă comercială fermă, o listă oficială de prețuri sau o promisiune de vânzare din partea Reznex ori a autorului proiectului. Reznex nu vinde și nu intermediază vânzarea de componente hardware.
+              </>}</li>
               <li>
-                <strong>Fluctuațiile de Piață:</strong> Prețurile componentelor electronice (microcontrolere, senzori, PCB-uri etc.) fluctuează constant în funcție de stocuri, curs valutar, taxe vamale, modificări ale furnizorilor terți sau promoții temporare.
-              </li>
+                <strong>{en ? "Market Fluctuations:" : <>Fluctuațiile de Piață:</>}</strong> {en ? "Prices for electronic components (including microcontrollers, sensors, and PCBs) change with stock levels, exchange rates, customs duties, supplier updates, and temporary promotions." : <>Prețurile componentelor electronice (microcontrolere, senzori, PCB-uri etc.) fluctuează constant în funcție de stocuri, curs valutar, taxe vamale, modificări ale furnizorilor terți sau promoții temporare.
+              </>}</li>
               <li>
-                <strong>Răspunderea pentru Conținutul Generat de Utilizatori (UGC):</strong> Datele referitoare la prețuri și magazine sunt introduse direct de către utilizatorii platformei. Administratorul Reznex nu verifică manual bonurile, facturile sau exactitatea cifrelor introduse de membri și este total exonerat de orice răspundere pentru erori de dactilografiere, prețuri eronate sau reclame mascate introduse de terți.
-              </li>
+                <strong>{en ? "User-Generated Information (UGC):" : <>Răspunderea pentru Conținutul Generat de Utilizatori (UGC):</>}</strong> {en ? "Users enter prices and shop details themselves. Reznex does not manually verify receipts, invoices, or figures submitted by members and is not responsible for typing errors, inaccurate prices, or undisclosed advertising submitted by third parties." : <>Datele referitoare la prețuri și magazine sunt introduse direct de către utilizatorii platformei. Administratorul Reznex nu verifică manual bonurile, facturile sau exactitatea cifrelor introduse de membri și este total exonerat de orice răspundere pentru erori de dactilografiere, prețuri eronate sau reclame mascate introduse de terți.
+              </>}</li>
               <li>
-                <strong>Lipsa Afilierii Directe:</strong> Menționarea numelui unui magazin sau furnizor de componente de către un utilizator nu implică existența unui parteneriat comercial, sponsorship sau legătură de afiliere contractuală între Reznex și magazinul respectiv, cu excepția cazului în care acest lucru este marcat în mod expres.
-              </li>
+                <strong>{en ? "No Direct Affiliation:" : <>Lipsa Afilierii Directe:</>}</strong> {en ? "A user's mention of a component shop or supplier does not imply a commercial partnership, sponsorship, or contractual affiliate relationship between Reznex and that shop unless this is explicitly disclosed." : <>Menționarea numelui unui magazin sau furnizor de componente de către un utilizator nu implică existența unui parteneriat comercial, sponsorship sau legătură de afiliere contractuală între Reznex și magazinul respectiv, cu excepția cazului în care acest lucru este marcat în mod expres.
+              </>}</li>
             </ul>
           </section>
           
@@ -370,62 +370,62 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
-              <span>17. Clauză Specială: Materiale de Securitate Cibernetică, Hardware & Dual-Use</span>
+              <span>{en ? "17. Special Clause: Cybersecurity Materials, Hardware, and Dual Use" : <>17. Clauză Specială: Materiale de Securitate Cibernetică, Hardware & Dual-Use</>}</span>
             </h2>
             <p>
-              Toate resursele, articolele, scenariile practice, codul sursă și schemele electronice aferente secțiunii de <strong>Cybersecurity</strong> (inclusiv analizele privind atacurile de tip Wi-Fi Deauth, Man-in-the-Middle, BadUSB, DDoS, Phishing sau recepționarea semnalelor RF) sunt puse la dispoziție în regim <strong>exclusiv educațional, defensiv și de cercetare</strong>.
-            </p>
+              {en ? "All resources, articles, hands-on scenarios, source code, and electronic schematics in the " : <>Toate resursele, articolele, scenariile practice, codul sursă și schemele electronice aferente secțiunii de </>}<strong>{en ? "Cybersecurity" : <>Cybersecurity</>}</strong> {en ? " section (including analysis of Wi-Fi deauthentication, man-in-the-middle, BadUSB, DDoS, phishing, and RF signal reception) are provided for " : <>(inclusiv analizele privind atacurile de tip Wi-Fi Deauth, Man-in-the-Middle, BadUSB, DDoS, Phishing sau recepționarea semnalelor RF) sunt puse la dispoziție în regim </>}<strong>{en ? "educational, defensive, and research purposes only" : <>exclusiv educațional, defensiv și de cercetare</>}</strong>{en ? "." : <>.
+            </>}</p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li>
-                <strong>Natura Tehnologiilor cu Dublă Utilizare (Dual-Use):</strong> Utilizatorul ia la cunoștință faptul că conceptele și uneltele prezentate (ex: plăcile ESP32, dispozitivele BadUSB/Rubber Ducky, receptoarele RTL-SDR) au o natură neutră din punct de vedere tehnic. Ele sunt destinate înțelegerii mecanismelor de funcționare a rețelelor, identificării vulnerabilităților proprii și auditării defensive a sistemelor informatice personale (Ethical Hacking / Red Teaming autorizat).
-              </li>
+                <strong>{en ? "Dual-Use Technologies:" : <>Natura Tehnologiilor cu Dublă Utilizare (Dual-Use):</>}</strong> {en ? "Users acknowledge that the concepts and tools presented (e.g., ESP32 boards, BadUSB/Rubber Ducky devices, and RTL-SDR receivers) are technically neutral. They are intended to help users understand how networks work, identify vulnerabilities in systems they own, and conduct defensive audits of their personal IT systems (authorized ethical hacking / red teaming)." : <>Utilizatorul ia la cunoștință faptul că conceptele și uneltele prezentate (ex: plăcile ESP32, dispozitivele BadUSB/Rubber Ducky, receptoarele RTL-SDR) au o natură neutră din punct de vedere tehnic. Ele sunt destinate înțelegerii mecanismelor de funcționare a rețelelor, identificării vulnerabilităților proprii și auditării defensive a sistemelor informatice personale (Ethical Hacking / Red Teaming autorizat).
+              </>}</li>
               <li>
-                <strong>Absența Răspunderii pentru Utilizarea Abuzivă:</strong> Platforma Reznex, fondatorii și autorii materialelor nu își asumă nicio răspundere juridică, materială, civilă sau penală pentru acțiunile, daunele materiale sau prejudiciile de securitate provocate de utilizatori care aplică informațiile prezentate în afara unui mediu izolat de testare sau fără acordul explicit al proprietarului de rețea.
-              </li>
+                <strong>{en ? "No Liability for Misuse:" : <>Absența Răspunderii pentru Utilizarea Abuzivă:</>}</strong> {en ? "Reznex, its founders, and the authors of its materials accept no legal, financial, civil, or criminal liability for actions, property damage, or security incidents caused by users who apply the information outside an isolated testing environment or without the network owner?s explicit consent." : <>Platforma Reznex, fondatorii și autorii materialelor nu își asumă nicio răspundere juridică, materială, civilă sau penală pentru acțiunile, daunele materiale sau prejudiciile de securitate provocate de utilizatori care aplică informațiile prezentate în afara unui mediu izolat de testare sau fără acordul explicit al proprietarului de rețea.
+              </>}</li>
               <li>
-                <strong>Obligația Absolută de Autorizare Prealabilă:</strong> Interceptarea traficului de date, blocarea semnalelor de rețea, clonarea accesului radio sau executarea de scripturi dăunătoare pe echipamente care nu aparțin utilizatorului este strict interzisă. Utilizarea acestor tehnici este permisă doar în medii de laborator proprii (ex: rețeaua personală de acasă) sau pe baza unui acord contractual scris (Penetration Testing Agreement).
-              </li>
+                <strong>{en ? "Prior Authorization Is Mandatory:" : <>Obligația Absolută de Autorizare Prealabilă:</>}</strong> {en ? "Intercepting data traffic, disrupting network signals, cloning radio access, or running harmful scripts on equipment the user does not own is strictly prohibited. These techniques may be used only in a lab the user owns (e.g., their home network) or under a written contractual agreement (Penetration Testing Agreement)." : <>Interceptarea traficului de date, blocarea semnalelor de rețea, clonarea accesului radio sau executarea de scripturi dăunătoare pe echipamente care nu aparțin utilizatorului este strict interzisă. Utilizarea acestor tehnici este permisă doar în medii de laborator proprii (ex: rețeaua personală de acasă) sau pe baza unui acord contractual scris (Penetration Testing Agreement).
+              </>}</li>
               <li>
-                <strong>Încălcarea Cadrului Legal Național și European:</strong> Utilizatorul este avertizat de mod explicit că utilizarea neautorizată a uneltelor și tehnicilor descrise pe Reznex atrage răspunderea penală conform <strong>Legii nr. 161/2003</strong> și <strong>Codului Penal Român</strong> (Titlul VII):
-                <ul className="list-[circle] pl-5 mt-1 space-y-1 text-[11px] text-gray-600">
-                  <li><strong>Art. 360 Cod Penal:</strong> Accesul ilegal la un sistem informatic (pedeapsă cu închisoare de la 3 luni la 3 ani sau amendă).</li>
-                  <li><strong>Art. 361 Cod Penal:</strong> Interceptarea ilegală a unei transmisii de date informatice (pedeapsă cu închisoare de la 1 la 5 ani).</li>
-                  <li><strong>Art. 362 Cod Penal:</strong> Alterarea integrității datelor informatice (pedeapsă cu închisoare de la 1 la 5 ani).</li>
-                  <li><strong>Art. 363 Cod Penal:</strong> Perturbarea funcționării sistemelor informatice (inclusiv atacuri DDoS sau Deautentificare Wi-Fi – pedeapsă cu închisoare de la 2 la 7 ani).</li>
-                  <li><strong>Art. 365 Cod Penal:</strong> Operațiuni ilegale cu dispozitive sau programe informatice concepute sau adaptate în scopul comiterii de atacuri (pedeapsă cu închisoare de la 3 luni la 2 ani sau amendă).</li>
+                <strong>{en ? "Violations of Romanian and European Law:" : <>Încălcarea Cadrului Legal Național și European:</>}</strong> {en ? "Users are expressly warned that unauthorized use of the tools and techniques described on Reznex may result in criminal liability under " : <>Utilizatorul este avertizat de mod explicit că utilizarea neautorizată a uneltelor și tehnicilor descrise pe Reznex atrage răspunderea penală conform </>}<strong>{en ? "Law No. 161/2003" : <>Legii nr. 161/2003</>}</strong> {en ? " and the " : <>și </>}<strong>{en ? "Romanian Criminal Code" : <>Codului Penal Român</>}</strong> {en ? " (Title VII):" : <>(Titlul VII):
+                </>}<ul className="list-[circle] pl-5 mt-1 space-y-1 text-[11px] text-gray-600">
+                  <li><strong>{en ? "Article 360 of the Criminal Code:" : <>Art. 360 Cod Penal:</>}</strong> {en ? "Illegal access to a computer system (punishable by 3 months to 3 years in prison or a fine)." : <>Accesul ilegal la un sistem informatic (pedeapsă cu închisoare de la 3 luni la 3 ani sau amendă).</>}</li>
+                  <li><strong>{en ? "Article 361 of the Criminal Code:" : <>Art. 361 Cod Penal:</>}</strong> {en ? "Illegal interception of a computer data transmission (punishable by 1 to 5 years in prison)." : <>Interceptarea ilegală a unei transmisii de date informatice (pedeapsă cu închisoare de la 1 la 5 ani).</>}</li>
+                  <li><strong>{en ? "Article 362 of the Criminal Code:" : <>Art. 362 Cod Penal:</>}</strong> {en ? "Tampering with the integrity of computer data (punishable by 1 to 5 years in prison)." : <>Alterarea integrității datelor informatice (pedeapsă cu închisoare de la 1 la 5 ani).</>}</li>
+                  <li><strong>{en ? "Article 363 of the Criminal Code:" : <>Art. 363 Cod Penal:</>}</strong> {en ? "Disrupting the operation of computer systems, including DDoS or Wi-Fi deauthentication attacks (punishable by 2 to 7 years in prison)." : <>Perturbarea funcționării sistemelor informatice (inclusiv atacuri DDoS sau Deautentificare Wi-Fi – pedeapsă cu închisoare de la 2 la 7 ani).</>}</li>
+                  <li><strong>{en ? "Article 365 of the Criminal Code:" : <>Art. 365 Cod Penal:</>}</strong> {en ? "Illegal operations involving devices or software designed or adapted to carry out attacks (punishable by 3 months to 2 years in prison or a fine)." : <>Operațiuni ilegale cu dispozitive sau programe informatice concepute sau adaptate în scopul comiterii de atacuri (pedeapsă cu închisoare de la 3 luni la 2 ani sau amendă).</>}</li>
                 </ul>
               </li>
               <li>
-                <strong>Aliniere la Directivele UE și NIS2:</strong> Toate materialele sunt redactate în conformitate cu dispozițiile <em>Directivei 2013/40/UE</em> privind atacurile împotriva sistemelor informatice și sprijină principiile de reziliență cibernetică promovate de <em>Directiva (UE) 2022/2555 (NIS2)</em>. Reznex activează strict ca mediu de informare și nu oferă sprijin tehnic, servicii sau asistență pentru desfășurarea de atacuri cibernetice neautorizate.
-              </li>
+                <strong>{en ? "Alignment with EU Directives and NIS2:" : <>Aliniere la Directivele UE și NIS2:</>}</strong> {en ? "All materials are prepared in accordance with the provisions of " : <>Toate materialele sunt redactate în conformitate cu dispozițiile </>}<em>{en ? "Directive 2013/40/EU" : <>Directivei 2013/40/UE</>}</em> {en ? " on attacks against information systems and support the cyber-resilience principles promoted by " : <>privind atacurile împotriva sistemelor informatice și sprijină principiile de reziliență cibernetică promovate de </>}<em>{en ? "Directive (EU) 2022/2555 (NIS2)" : <>Directiva (UE) 2022/2555 (NIS2)</>}</em>{en ? ". Reznex operates solely as an information resource and does not provide technical support, services, or assistance for carrying out unauthorized cyberattacks." : <>. Reznex activează strict ca mediu de informare și nu oferă sprijin tehnic, servicii sau asistență pentru desfășurarea de atacuri cibernetice neautorizate.
+              </>}</li>
             </ul>
           </section>
 {/* CAPITOLUL 18 */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
-              <span>18. Politica de Conținut: Secțiunea Memes și Toleranță Zero pentru Materiale Explicite</span>
+              <span>{en ? "18. Content Policy: Memes and Zero Tolerance for Explicit Material" : <>18. Politica de Conținut: Secțiunea Memes și Toleranță Zero pentru Materiale Explicite</>}</span>
             </h2>
             <p>
-              Secțiunea <strong>Memes</strong> este destinată exclusiv divertismentului și umorului specific comunității tehnice, de hardware, programare și radioamatorism. Încărcarea, distribuirea sau promovarea de conținut care încalcă bunele moravuri sau normele legale este strict interzisă.
-            </p>
+              {en ? "The " : <>Secțiunea </>}<strong>{en ? "Memes" : <>Memes</>}</strong> {en ? " section is for entertainment and humor specific to the technical, hardware, programming, and amateur-radio community. Uploading, sharing, or promoting content that violates community standards or the law is strictly prohibited." : <>este destinată exclusiv divertismentului și umorului specific comunității tehnice, de hardware, programare și radioamatorism. Încărcarea, distribuirea sau promovarea de conținut care încalcă bunele moravuri sau normele legale este strict interzisă.
+            </>}</p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs">
               <li>
-                <strong>Protecție Antivirală și Anti-NSFW:</strong> Platforma Reznex utilizează sisteme automate și manuale de filtrare și securitate împotriva materialelor de tip NSFW (Not Safe For Work), a imaginilor cu caracter explicit, violent, pornografic, discriminatoriu sau ofensator.
-              </li>
+                <strong>{en ? "Anti-Virus and Anti-NSFW Protection:" : <>Protecție Antivirală și Anti-NSFW:</>}</strong> {en ? "Reznex uses automated and manual filtering and security systems to block NSFW (Not Safe For Work) material, including explicit, violent, pornographic, discriminatory, or offensive imagery." : <>Platforma Reznex utilizează sisteme automate și manuale de filtrare și securitate împotriva materialelor de tip NSFW (Not Safe For Work), a imaginilor cu caracter explicit, violent, pornografic, discriminatoriu sau ofensator.
+              </>}</li>
               <li>
-                <strong>Toleranță Zero și Suspendare Definitivă:</strong> În cazul în care un utilizator încarcă sau încearcă să publice imagini explicite, ilegale sau interzise, contul acestuia va fi <strong>suspendat definitiv</strong> în cel mai scurt timp posibil, fără a fi necesară o avertizare prealabilă.
-              </li>
+                <strong>{en ? "Zero Tolerance and Permanent Suspension:" : <>Toleranță Zero și Suspendare Definitivă:</>}</strong> {en ? "If a user uploads or attempts to publish explicit, illegal, or otherwise prohibited images, their account will be " : <>În cazul în care un utilizator încarcă sau încearcă să publice imagini explicite, ilegale sau interzise, contul acestuia va fi </>}<strong>{en ? "permanently suspended" : <>suspendat definitiv</>}</strong> {en ? " as soon as possible, without prior warning." : <>în cel mai scurt timp posibil, fără a fi necesară o avertizare prealabilă.
+              </>}</li>
               <li>
-                <strong>Interdicție Permanentă (IP/Identitate):</strong> Măsura de suspendare se aplică în regim de toleranță zero. Orice încercare ulterioară a utilizatorului sancționat de a reveni pe platformă sub o altă denumire, prin crearea unui cont nou sau prin ocolirea sancțiunilor va duce la ștergerea automată a oricăror conturi asociate.
-              </li>
+                <strong>{en ? "Permanent Ban (IP/Identity):" : <>Interdicție Permanentă (IP/Identitate):</>}</strong> {en ? "Suspension is enforced under a zero-tolerance policy. Any attempt by a sanctioned user to return under another name, create a new account, or evade the sanctions will result in the automatic deletion of any associated accounts." : <>Măsura de suspendare se aplică în regim de toleranță zero. Orice încercare ulterioară a utilizatorului sancționat de a reveni pe platformă sub o altă denumire, prin crearea unui cont nou sau prin ocolirea sancțiunilor va duce la ștergerea automată a oricăror conturi asociate.
+              </>}</li>
               <li>
-                <strong>Sesizări și Raportare:</strong> Orice sesizare, plângere sau raportare cu privire la conținutul neadecvat, abuzuri sau încălcări ale regulilor din secțiunea Memes se va face exclusiv prin intermediul paginii oficiale de{" "}
+                <strong>{en ? "Reports and Complaints:" : <>Sesizări și Raportare:</>}</strong> {en ? "Any report or complaint about inappropriate content, abuse, or violations of the Memes section rules must be submitted exclusively through the official " : <>Orice sesizare, plângere sau raportare cu privire la conținutul neadecvat, abuzuri sau încălcări ale regulilor din secțiunea Memes se va face exclusiv prin intermediul paginii oficiale de</>}{" "}
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-amber-500/10 text-zinc-900 hover:text-amber-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-amber-500/30 shadow-2xs backdrop-blur-xs align-middle"
                 >
-                  <span>Contact</span>
+                  <span>{en ? "Contact" : <>Contact</>}</span>
                   <ArrowUpRight size={11} className="stroke-[2.5]" />
                 </Link>
               </li>
@@ -436,28 +436,28 @@ export default function TermsPage() {
 <section className="space-y-3">
   <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
     <Home className="h-4 w-4 text-cyan-500 shrink-0" />
-    <span>19. Utilizarea Secțiunii Smart Home, Măsuri de Siguranță și Diplome Simbolice</span>
+    <span>{en ? "19. Smart Home Section, Safety Measures, and Symbolic Certificates" : <>19. Utilizarea Secțiunii Smart Home, Măsuri de Siguranță și Diplome Simbolice</>}</span>
   </h2>
   <p>
-    Secțiunea <strong>Smart Home</strong> și modulele practice aferente sunt destinate exclusiv scopurilor educaționale, de învățare și dezvoltare personală. Implementarea soluțiilor hardware, a automatizărilor și lucrul cu instalațiile electrice necesită atenție sporită și respectarea strictă a normelor de siguranță.
-  </p>
+    {en ? "The " : <>Secțiunea </>}<strong>{en ? "Smart Home" : <>Smart Home</>}</strong> {en ? " section and its hands-on modules are intended solely for education, learning, and personal development. Building hardware solutions and automations or working with electrical installations requires extra care and strict compliance with safety standards." : <>și modulele practice aferente sunt destinate exclusiv scopurilor educaționale, de învățare și dezvoltare personală. Implementarea soluțiilor hardware, a automatizărilor și lucrul cu instalațiile electrice necesită atenție sporită și respectarea strictă a normelor de siguranță.
+  </>}</p>
   <ul className="list-disc pl-5 space-y-1.5 text-xs">
     <li>
-      <strong>Siguranță Electrică și Declinarea Responsabilității:</strong> Toate tutorialele, ghidurile și schemele din modulele Smart Home (inclusiv instalarea de relee în doze, senzori sau modificări la rețeaua electrică) au caracter informativ. Lucrul cu tensiuni periculoase (230V) prezintă risc de <strong>electrocutare, scurtcircuit sau incendiu</strong>. Utilizatorii sunt unicii responsabili pentru propria siguranță; platforma Reznex nu își asumă nicio răspundere legală sau materială pentru daune provocate echipamentelor, bunurilor sau sănătății.
-    </li>
+      <strong>{en ? "Electrical Safety and Disclaimer:" : <>Siguranță Electrică și Declinarea Responsabilității:</>}</strong> {en ? "All tutorials, guides, and schematics in the Smart Home modules, including installing relays in wall boxes, sensors, or modifying electrical wiring, are for informational purposes only. Working with hazardous voltage (230 V) carries a risk of " : <>Toate tutorialele, ghidurile și schemele din modulele Smart Home (inclusiv instalarea de relee în doze, senzori sau modificări la rețeaua electrică) au caracter informativ. Lucrul cu tensiuni periculoase (230V) prezintă risc de </>}<strong>{en ? "electric shock, short circuits, or fire" : <>electrocutare, scurtcircuit sau incendiu</>}</strong>{en ? ". Users are solely responsible for their own safety. Reznex accepts no legal or financial liability for damage to equipment, property, or health." : <>. Utilizatorii sunt unicii responsabili pentru propria siguranță; platforma Reznex nu își asumă nicio răspundere legală sau materială pentru daune provocate echipamentelor, bunurilor sau sănătății.
+    </>}</li>
     <li>
-      <strong>Lucrul în Condiții de Siguranță:</strong> Se recomandă cu fermitate ca orice intervenție la rețeaua electrică de înaltă tensiune să fie efectuată doar după întreruperea alimentării de la tabloul general sau, după caz, de către un electrician autorizat ANRE.
-    </li>
+      <strong>{en ? "Working Safely:" : <>Lucrul în Condiții de Siguranță:</>}</strong> {en ? "We strongly recommend that any work on high-voltage wiring be done only after switching off the power at the main breaker, or, where appropriate, by an ANRE-licensed electrician." : <>Se recomandă cu fermitate ca orice intervenție la rețeaua electrică de înaltă tensiune să fie efectuată doar după întreruperea alimentării de la tabloul general sau, după caz, de către un electrician autorizat ANRE.
+    </>}</li>
     <li>
-      <strong>Natura Diplomei / Certificatului de Finalizare:</strong> Diploma sau certificatul oferit la finalizarea celor 10 module Smart Home reprezintă un <strong>cadou simbolic și o recunoaștere morală</strong> oferită de comunitatea Reznex pentru parcurgerea conținutului educațional. Aceasta nu reprezintă o diplomă acreditată de stat, o certificare profesională sau o calificare oficială în domeniul instalațiilor electrice ori automatizărilor.
-    </li>
+      <strong>{en ? "Nature of the Diploma / Certificate of Completion:" : <>Natura Diplomei / Certificatului de Finalizare:</>}</strong> {en ? "The diploma or certificate awarded after completing the 10 Smart Home modules is a " : <>Diploma sau certificatul oferit la finalizarea celor 10 module Smart Home reprezintă un </>}<strong>{en ? "symbolic gift and a token of appreciation" : <>cadou simbolic și o recunoaștere morală</>}</strong> {en ? " from the Reznex community for completing the educational content. It is not a state-accredited diploma, professional certification, or official qualification in electrical installations or automation." : <>oferită de comunitatea Reznex pentru parcurgerea conținutului educațional. Aceasta nu reprezintă o diplomă acreditată de stat, o certificare profesională sau o calificare oficială în domeniul instalațiilor electrice ori automatizărilor.
+    </>}</li>
     <li>
-      <strong>Preluarea și Reutilizarea Materialelor:</strong> Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include <strong>credite directe și mențiunea clară către platforma Reznex</strong> (cu link direct către <a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">https://www.reznex.ro/</a>) și notificarea în prealabil prin adresa de e-mail <a href="mailto:contact@reznex.ro" className="underline font-semibold hover:text-cyan-600">contact@reznex.ro</a> sau prin intermediul paginii de{" "}
+      <strong>{en ? "Reproduction and Reuse of Materials:" : <>Preluarea și Reutilizarea Materialelor:</>}</strong> {en ? "Educational materials, guides, and resources may be reproduced, shared, or used in other materials or projects, provided that " : <>Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include </>}<strong>{en ? "direct credit is given and the Reznex platform is clearly acknowledged" : <>credite directe și mențiunea clară către platforma Reznex</>}</strong> {en ? " (with a direct link to " : <>(cu link direct către </>}<a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">{en ? "https://www.reznex.ro/" : <>https://www.reznex.ro/</>}</a>{en ? "), and advance notice is sent to " : <>) și notificarea în prealabil prin adresa de e-mail </>}<a href="mailto:contact@reznex.ro" className="underline font-semibold hover:text-cyan-600">{en ? "contact@reznex.ro" : <>contact@reznex.ro</>}</a> {en ? " or through the page for " : <>sau prin intermediul paginii de</>}{" "}
       <Link
         href="/contact"
         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-cyan-500/10 text-zinc-900 hover:text-cyan-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-cyan-500/30 shadow-2xs backdrop-blur-xs align-middle"
       >
-        <span>Contact</span>
+        <span>{en ? "Contact" : <>Contact</>}</span>
         <ArrowUpRight size={11} className="stroke-[2.5]" />
       </Link>
     </li>
@@ -467,83 +467,83 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <ExternalLink className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>20. Politica Link-urilor Externe, Transparența Afilierii și Siguranța Trimiterilor Terțe</span>
+              <span>{en ? "20. External Links, Affiliate Transparency, and Third-Party Link Safety" : <>20. Politica Link-urilor Externe, Transparența Afilierii și Siguranța Trimiterilor Terțe</>}</span>
             </h2>
             <p>
-              În cadrul articolelor, proiectelor hardware sau comentariilor, pot exista legături hipertext (hyperlinks) către site-uri terțe (magazine de componente, depozite de cod, fișe tehnice / datasheets sau documentații externe).
-            </p>
+              {en ? "Articles, hardware projects, and comments may contain hyperlinks to third-party websites, such as component stores, code repositories, datasheets, or external documentation." : <>În cadrul articolelor, proiectelor hardware sau comentariilor, pot exista legături hipertext (hyperlinks) către site-uri terțe (magazine de componente, depozite de cod, fișe tehnice / datasheets sau documentații externe).
+            </>}</p>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
               <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700">
-                [DEZVĂLUIRE PRIVIND AFILIEREA ȘI RESPONSABILITATEA REDIRECȚIONĂRILOR (DISCLOSURE)]:
-              </span>
+                {en ? "[AFFILIATE AND REDIRECT LIABILITY DISCLOSURE]:" : <>[DEZVĂLUIRE PRIVIND AFILIEREA ȘI RESPONSABILITATEA REDIRECȚIONĂRILOR (DISCLOSURE)]:
+              </>}</span>
               <p>
-                REZNEX NU GARANTEAZĂ, NU APROBĂ ȘI NU ÎȘI ASUMĂ RESPONSABILITATEA PENTRU CONȚINUTUL, POLITICILE DE CONFIDENȚIALITATE, SECURITATEA CIBERNETICĂ SAU PRACTICILE COMERCIALE ALE SITE-URILOR TERȚE SPRE CARE EXISTĂ LINK-URI PE PLATFORMĂ.
-              </p>
+                {en ? "REZNEX DOES NOT GUARANTEE OR ENDORSE THIRD-PARTY WEBSITES LINKED ON THE PLATFORM, AND ACCEPTS NO RESPONSIBILITY FOR THEIR CONTENT, PRIVACY POLICIES, CYBERSECURITY, OR BUSINESS PRACTICES." : <>REZNEX NU GARANTEAZĂ, NU APROBĂ ȘI NU ÎȘI ASUMĂ RESPONSABILITATEA PENTRU CONȚINUTUL, POLITICILE DE CONFIDENȚIALITATE, SECURITATEA CIBERNETICĂ SAU PRACTICILE COMERCIALE ALE SITE-URILOR TERȚE SPRE CARE EXISTĂ LINK-URI PE PLATFORMĂ.
+              </>}</p>
               <p>
-                ACCESAREA ORICĂRUI LINK EXTERN SE FACE PE PROPRIUL RISC AL UTILIZATORULUI. REZNEX NU ESTE PARTE ÎN NICIO TRANZACȚIE SAU CONTRACT ÎNCHEIAT ÎNTRE UTILIZATOR ȘI MAGAZINELE SAU PLATFORMELE REDIRECȚIONATE.
-              </p>
+                {en ? "YOU OPEN ANY EXTERNAL LINK AT YOUR OWN RISK. REZNEX IS NOT A PARTY TO ANY TRANSACTION OR CONTRACT BETWEEN A USER AND A LINKED STORE OR PLATFORM." : <>ACCESAREA ORICĂRUI LINK EXTERN SE FACE PE PROPRIUL RISC AL UTILIZATORULUI. REZNEX NU ESTE PARTE ÎN NICIO TRANZACȚIE SAU CONTRACT ÎNCHEIAT ÎNTRE UTILIZATOR ȘI MAGAZINELE SAU PLATFORMELE REDIRECȚIONATE.
+              </>}</p>
             </div>
 
             <p>
-              Ghidul de conduită privind trimiterile externe și politica de marketing afiliat sunt guvernate de următoarele reguli stricte:
-            </p>
+              {en ? "The following rules govern external links and affiliate marketing:" : <>Ghidul de conduită privind trimiterile externe și politica de marketing afiliat sunt guvernate de următoarele reguli stricte:
+            </>}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs">
               <li>
-                <strong>Transparența Link-urilor de Afiliere (Conform Directivelor UE privind Practicile Comerciale):</strong> În situația în care un link inclus de administrator în cadrul unui articol conține un cod de afiliat (prin care Reznex poate primi un mic comision la o eventuală achiziție, fără niciun cost suplimentar pentru utilizator), acest lucru va fi marcat explicit și lizibil în proximitatea link-ului (ex: <em>[Link Afiliat]</em>, <em>[Ad]</em> sau prin notă explicativă dedicată).
-              </li>
+                <strong>{en ? "Affiliate Link Transparency (in accordance with EU commercial practices rules):" : <>Transparența Link-urilor de Afiliere (Conform Directivelor UE privind Practicile Comerciale):</>}</strong> {en ? "If a link added by an administrator to an article contains an affiliate code, meaning Reznex may earn a small commission from a purchase at no extra cost to the user, this will be clearly labelled next to the link, for example: " : <>În situația în care un link inclus de administrator în cadrul unui articol conține un cod de afiliat (prin care Reznex poate primi un mic comision la o eventuală achiziție, fără niciun cost suplimentar pentru utilizator), acest lucru va fi marcat explicit și lizibil în proximitatea link-ului (ex: </>}<em>{en ? "[Affiliate Link]" : <>[Link Afiliat]</>}</em>{en ? ", " : <>, </>}<em>{en ? "[Ad]" : <>[Ad]</>}</em> {en ? " or a dedicated explanatory note." : <>sau prin notă explicativă dedicată).
+              </>}</li>
               <li>
-                <strong>Interdicția Link-urilor Spam/Afiliate introduse de Utilizatori:</strong> Membrilor comunității le este strict interzisă introducerea de link-uri de afiliere personale, link-uri de redirecționare mascată (shorteners obscure), reclame comerciale sau campanii SEO de tip "backlink spam" în descrierea proiectelor sau în comentarii. Administratorul își rezervă dreptul de a stripa (elimina) codurile de urmărire/afiliere sau de a șterge complet postarea.
-              </li>
+                <strong>{en ? "User-Added Spam and Affiliate Links Are Prohibited:" : <>Interdicția Link-urilor Spam/Afiliate introduse de Utilizatori:</>}</strong> {en ? "Community members may not add personal affiliate links, disguised redirects (obscure URL shorteners), commercial advertising, or SEO backlink spam to project descriptions or comments. The administrator may remove tracking or affiliate codes, or delete the post entirely." : <>Membrilor comunității le este strict interzisă introducerea de link-uri de afiliere personale, link-uri de redirecționare mascată (shorteners obscure), reclame comerciale sau campanii SEO de tip "backlink spam" în descrierea proiectelor sau în comentarii. Administratorul își rezervă dreptul de a stripa (elimina) codurile de urmărire/afiliere sau de a șterge complet postarea.
+              </>}</li>
               <li>
-                <strong>Securitatea Trimiterilor (Anti-Malware & Phishing):</strong> Reznex depune eforturi rezonabile pentru a bloca trimiterile către domenii malițioase. Cu toate acestea, din cauza dinamicii domeniilor de internet, Reznex nu poate fi tras la răspundere dacă un link terț extern este compromis ulterior, reorientat către conținut de tip phishing sau infectat cu software dăunător.
-              </li>
+                <strong>{en ? "Link Safety (Anti-Malware and Anti-Phishing):" : <>Securitatea Trimiterilor (Anti-Malware & Phishing):</>}</strong> {en ? "Reznex makes reasonable efforts to block links to malicious domains. However, because internet domains can change, Reznex cannot be held responsible if a third-party link is later compromised, redirected to phishing content, or infected with malware." : <>Reznex depune eforturi rezonabile pentru a bloca trimiterile către domenii malițioase. Cu toate acestea, din cauza dinamicii domeniilor de internet, Reznex nu poate fi tras la răspundere dacă un link terț extern este compromis ulterior, reorientat către conținut de tip phishing sau infectat cu software dăunător.
+              </>}</li>
               <li>
-                <strong>Integritatea Fișelor Tehnice (Datasheets) și Licențelor Externe:</strong> Orice link către fișe tehnice ale producătorilor (TI, Microchip, STMicroelectronics etc.) are scop exclusiv de documentare tehnică. Reznex nu pretinde niciun drept de proprietate asupra mărcilor, schemelor sau documentațiilor oficiale aparținând respectivelor companii terțe.
-              </li>
+                <strong>{en ? "Integrity of External Datasheets and Licences:" : <>Integritatea Fișelor Tehnice (Datasheets) și Licențelor Externe:</>}</strong> {en ? "Links to manufacturers? datasheets (TI, Microchip, STMicroelectronics, etc.) are provided solely for technical reference. Reznex claims no ownership of the trademarks, schematics, or official documentation belonging to those third-party companies." : <>Orice link către fișe tehnice ale producătorilor (TI, Microchip, STMicroelectronics etc.) are scop exclusiv de documentare tehnică. Reznex nu pretinde niciun drept de proprietate asupra mărcilor, schemelor sau documentațiilor oficiale aparținând respectivelor companii terțe.
+              </>}</li>
             </ul>
           </section>
           {/* CAPITOLUL 21 - NOU: CURSUL EDUCAȚIONAL RFID & NFC, EXONERAREA DE RĂSPUNDERE ȘI STATUTUL DIPLOMEI SIMBOLICE */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <GraduationCap className="h-4 w-4 text-gray-800 shrink-0" />
-              <span>21. Cursul Educațional RFID & NFC, Exonerarea de Răspundere și Statutul Diplomei Simbolice</span>
+              <span>{en ? "21. RFID & NFC Educational Course, Disclaimer, and Status of the Symbolic Certificate" : <>21. Cursul Educațional RFID & NFC, Exonerarea de Răspundere și Statutul Diplomei Simbolice</>}</span>
             </h2>
             <p>
-              Toate resursele, ghidurile, lecțiile text, analizele de protocoale radio și demonstrațiile tehnice prezentate în cadrul Cursului RFID & NFC Architecture (și în secțiunile conexe de Cybersecurity / Smart Home) sunt create și puse la dispoziție în scop exclusiv educațional, informativ și de conștientizare privind securitatea cibernetică.
-            </p>
+              {en ? "All resources, guides, written lessons, radio-protocol analyses, and technical demonstrations in the RFID & NFC Architecture course (and related Cybersecurity / Smart Home sections) are provided solely for educational, informational, and cybersecurity-awareness purposes." : <>Toate resursele, ghidurile, lecțiile text, analizele de protocoale radio și demonstrațiile tehnice prezentate în cadrul Cursului RFID & NFC Architecture (și în secțiunile conexe de Cybersecurity / Smart Home) sunt create și puse la dispoziție în scop exclusiv educațional, informativ și de conștientizare privind securitatea cibernetică.
+            </>}</p>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
               <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
-                [EXONERARE PRIVIND SCOPUL EDUCAȚIONAL ȘI STATUTUL DIPLOMEI]:
-              </span>
+                {en ? "[DISCLAIMER: EDUCATIONAL PURPOSE AND STATUS OF THE CERTIFICATE]" : <>[EXONERARE PRIVIND SCOPUL EDUCAȚIONAL ȘI STATUTUL DIPLOMEI]:
+              </>}</span>
               <p>
-                TOATE INFORMAȚIILE, SCHEMELE TEHNICE, EXEMPLELE DE CLONARE, ANALIZA VULNERABILITĂȚILOR (EX. MIFARE CLASSIC, CRYPTO1, RELAY ATTACKS) ȘI METODELE DE AUDIT HARDWARE AU CARACTER STRICT DEMONSTRATIV, TEORETIC ȘI DIDACTIC (WHITE-HAT / DEFENSIVE SECURITY).
-              </p>
+                {en ? "ALL INFORMATION, TECHNICAL DIAGRAMS, CLONING EXAMPLES, VULNERABILITY ANALYSES (E.G., MIFARE CLASSIC, CRYPTO1, RELAY ATTACKS), AND HARDWARE AUDIT METHODS ARE STRICTLY DEMONSTRATIVE, THEORETICAL, AND EDUCATIONAL (WHITE-HAT / DEFENSIVE SECURITY)." : <>TOATE INFORMAȚIILE, SCHEMELE TEHNICE, EXEMPLELE DE CLONARE, ANALIZA VULNERABILITĂȚILOR (EX. MIFARE CLASSIC, CRYPTO1, RELAY ATTACKS) ȘI METODELE DE AUDIT HARDWARE AU CARACTER STRICT DEMONSTRATIV, TEORETIC ȘI DIDACTIC (WHITE-HAT / DEFENSIVE SECURITY).
+              </>}</p>
               <p>
-                DIPLOMA / CERTIFICATUL DE ABSOLVIRE ÎN FORMAT PDF GENERAT AUTOMAT LA FINALUL CURSULUI REPREZINTĂ UN CADOU ONOARIC ȘI O CONFIRMARE RECOMPENSATORIE STRICT SIMBOLICĂ A PARCURGERII MATERIALELOR TEXT DE PE PLATFORMĂ. DIPLOMA NU ARE VALOARE JURIDICĂ, NU CONSTITUIE O DIPLOMĂ DE STAT, NU ESTE ACREDITATĂ DE MINISTERUL EDUCAȚIEI, ANCOM SAU DE ALTE INSTITUȚII OFICIALE ȘI NU ATESTĂ O CALIFICARE PROFESIONALĂ RECUNOSCUTĂ LEGAL.
-              </p>
+                {en ? "THE PDF DIPLOMA / CERTIFICATE AUTOMATICALLY GENERATED AT THE END OF THE COURSE IS AN HONORARY GIFT AND A STRICTLY SYMBOLIC REWARD FOR COMPLETING THE PLATFORM?S WRITTEN MATERIALS. IT HAS NO LEGAL VALUE, IS NOT A STATE DIPLOMA, IS NOT ACCREDITED BY THE MINISTRY OF EDUCATION, ANCOM, OR ANY OTHER OFFICIAL BODY, AND DOES NOT CERTIFY A LEGALLY RECOGNIZED PROFESSIONAL QUALIFICATION." : <>DIPLOMA / CERTIFICATUL DE ABSOLVIRE ÎN FORMAT PDF GENERAT AUTOMAT LA FINALUL CURSULUI REPREZINTĂ UN CADOU ONOARIC ȘI O CONFIRMARE RECOMPENSATORIE STRICT SIMBOLICĂ A PARCURGERII MATERIALELOR TEXT DE PE PLATFORMĂ. DIPLOMA NU ARE VALOARE JURIDICĂ, NU CONSTITUIE O DIPLOMĂ DE STAT, NU ESTE ACREDITATĂ DE MINISTERUL EDUCAȚIEI, ANCOM SAU DE ALTE INSTITUȚII OFICIALE ȘI NU ATESTĂ O CALIFICARE PROFESIONALĂ RECUNOSCUTĂ LEGAL.
+              </>}</p>
             </div>
 
             <p>
-              Parcurgerea materialelor educaționale și utilizarea diplomei simbolic generate pe Reznex sunt supuse următoarelor condiții imperative:
-            </p>
+              {en ? "Access to the educational materials and use of the symbolic certificate generated by Reznex are subject to the following mandatory conditions:" : <>Parcurgerea materialelor educaționale și utilizarea diplomei simbolic generate pe Reznex sunt supuse următoarelor condiții imperative:
+            </>}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs">
               <li>
-                <strong>Absența Acreditării Oficiale:</strong> Certificatul PDF descărcabil este o atestare simbolică internă oferită de Reznex ca bonus/cadou pentru parcurgerea modulelor. Utilizatorul înțelege și acceptă că acest document nu poate fi folosit ca calificare profesională oficială în raport cu angajatorii, autoritățile de stat sau instituțiile de învățământ acreditate.
-              </li>
+                <strong>{en ? "No Official Accreditation:" : <>Absența Acreditării Oficiale:</>}</strong> {en ? "The downloadable PDF certificate is an internal symbolic award from Reznex, offered as a bonus for completing the modules. Users understand and accept that it cannot be used as an official professional qualification with employers, government authorities, or accredited educational institutions." : <>Certificatul PDF descărcabil este o atestare simbolică internă oferită de Reznex ca bonus/cadou pentru parcurgerea modulelor. Utilizatorul înțelege și acceptă că acest document nu poate fi folosit ca calificare profesională oficială în raport cu angajatorii, autoritățile de stat sau instituțiile de învățământ acreditate.
+              </>}</li>
               <li>
-                <strong>Utilizare Etică și Legală (Ethical Hacking):</strong> Informațiile despre modul de funcționare și vulnerabilitățile tagurilor RFID/NFC sunt destinate înțelegerii arhitecturii de protecție și securizării propriilor sisteme. Este strict interzisă utilizarea cunoștințelor dobândite pentru clonarea neautorizată a cartelelor terților, accesul ilegal în spații private, alterarea sistemelor de control acces sau orice altă activitate infracțională.
-              </li>
+                <strong>{en ? "Ethical and Lawful Use (Ethical Hacking):" : <>Utilizare Etică și Legală (Ethical Hacking):</>}</strong> {en ? "Information about how RFID/NFC tags work and their vulnerabilities is intended to explain security architecture and help users secure their own systems. It is strictly prohibited to use this knowledge to clone third-party cards without authorization, gain unlawful access to private premises, tamper with access-control systems, or engage in any other criminal activity." : <>Informațiile despre modul de funcționare și vulnerabilitățile tagurilor RFID/NFC sunt destinate înțelegerii arhitecturii de protecție și securizării propriilor sisteme. Este strict interzisă utilizarea cunoștințelor dobândite pentru clonarea neautorizată a cartelelor terților, accesul ilegal în spații private, alterarea sistemelor de control acces sau orice altă activitate infracțională.
+              </>}</li>
               <li>
-                <strong>Absența Răspunderii pentru Utilizarea Abuzivă:</strong> Administratorul Reznex nu poartă nicio răspundere legală, materială sau penală pentru acțiunile ilegale, daunele materiale sau prejudiciile cauzate de utilizatorii care încearcă să replice sau să aplice abuziv metodele prezentate în curs pe echipamente sau proprietăți care nu le aparțin.
-              </li>
+                <strong>{en ? "No Liability for Misuse:" : <>Absența Răspunderii pentru Utilizarea Abuzivă:</>}</strong> {en ? "The Reznex administrator accepts no legal, financial, or criminal liability for illegal actions, property damage, or other harm caused by users who attempt to reproduce or misuse the methods in this course on equipment or property they do not own." : <>Administratorul Reznex nu poartă nicio răspundere legală, materială sau penală pentru acțiunile ilegale, daunele materiale sau prejudiciile cauzate de utilizatorii care încearcă să replice sau să aplice abuziv metodele prezentate în curs pe echipamente sau proprietăți care nu le aparțin.
+              </>}</li>
               <li>
-                <strong>Responsabilitatea Privind Echipamentele Hardware:</strong> Utilizarea uneltelor de audit radio sau emulare (cum ar fi Flipper Zero, Proxmark3, cititoare USB sau plăci ESP32) se face pe propria răspundere a utilizatorului, acesta având obligația de a respecta legislația națională și europeană privind spectrul radio și proprietatea privată.
-              </li>
+                <strong>{en ? "Responsibility for Hardware Equipment:" : <>Responsabilitatea Privind Echipamentele Hardware:</>}</strong> {en ? "Users operate radio-audit or emulation tools, such as Flipper Zero, Proxmark3, USB readers, or ESP32 boards, at their own risk and must comply with Romanian and European laws on the radio spectrum and private property." : <>Utilizarea uneltelor de audit radio sau emulare (cum ar fi Flipper Zero, Proxmark3, cititoare USB sau plăci ESP32) se face pe propria răspundere a utilizatorului, acesta având obligația de a respecta legislația națională și europeană privind spectrul radio și proprietatea privată.
+              </>}</li>
               <li>
-                <strong>Natura Cadourilor și Bonusurilor de Final:</strong> Eventualele cadouri, materiale descărcabile, diplome simbolice sau resurse oferite la finalizarea cursului reprezintă atenții acordate gratuit din partea Reznex și pot fi modificate, actualizate sau retrase oricând fără o notificare prealabilă și fără a crea obligații contractuale.
-              </li>
+                <strong>{en ? "Nature of End-of-Course Gifts and Bonuses:" : <>Natura Cadourilor și Bonusurilor de Final:</>}</strong> {en ? "Any gifts, downloadable materials, symbolic certificates, or resources offered upon course completion are provided free of charge by Reznex. They may be changed, updated, or withdrawn at any time without prior notice and without creating contractual obligations." : <>Eventualele cadouri, materiale descărcabile, diplome simbolice sau resurse oferite la finalizarea cursului reprezintă atenții acordate gratuit din partea Reznex și pot fi modificate, actualizate sau retrase oricând fără o notificare prealabilă și fără a crea obligații contractuale.
+              </>}</li>
             </ul>
           </section>
 
@@ -551,40 +551,40 @@ export default function TermsPage() {
 <section className="space-y-3">
   <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
     <GraduationCap className="h-4 w-4 text-gray-800 shrink-0" />
-    <span>21.1. Cursurile Educaționale (RFID), Materialele Didactice și Certificatele Fără Valoare Oficială</span>
+    <span>{en ? "21.1. Educational Courses (RFID), Learning Materials, and Certificates Without Official Recognition" : <>21.1. Cursurile Educaționale (RFID), Materialele Didactice și Certificatele Fără Valoare Oficială</>}</span>
   </h2>
   <p>
-    Platforma Reznex pune la dispoziția utilizatorilor module de învățare și cursuri tehnice interactive (cum ar fi cursul dedicat tehnologiei RFID). Accesarea și parcurgerea acestor materiale sunt destinate exclusiv dezvoltării personale, stimulării pasiunii pentru electronică și scopurilor informativ-educaționale.
-  </p>
+    {en ? "Reznex provides users with learning modules and interactive technical courses, including a course on RFID technology. These materials are intended solely for personal development, encouraging an interest in electronics, and informational and educational purposes." : <>Platforma Reznex pune la dispoziția utilizatorilor module de învățare și cursuri tehnice interactive (cum ar fi cursul dedicat tehnologiei RFID). Accesarea și parcurgerea acestor materiale sunt destinate exclusiv dezvoltării personale, stimulării pasiunii pentru electronică și scopurilor informativ-educaționale.
+  </>}</p>
 
   <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
     <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700">
-      [DISCLAIMER PRIVIND CARACTERUL EDUCAȚIONAL ȘI DIPLOMELE SIMBOLICE]:
-    </span>
+      {en ? "[DISCLAIMER: EDUCATIONAL CONTENT AND SYMBOLIC CERTIFICATES]" : <>[DISCLAIMER PRIVIND CARACTERUL EDUCAȚIONAL ȘI DIPLOMELE SIMBOLICE]:
+    </>}</span>
     <p>
-      TOATE MATERIALELE DIN CADRUL CURSURILOR (INCLUSIV CURSUL RFID) AU CARACTER STRICT INFORMATIV ȘI EDUCAȚIONAL. ACESTEA NU CONSTITUIE FORMARE PROFESIONALĂ ACREDITATĂ.
-    </p>
+      {en ? "ALL COURSE MATERIALS, INCLUDING THE RFID COURSE, ARE STRICTLY INFORMATIONAL AND EDUCATIONAL. THEY DO NOT CONSTITUTE ACCREDITED PROFESSIONAL TRAINING." : <>TOATE MATERIALELE DIN CADRUL CURSURILOR (INCLUSIV CURSUL RFID) AU CARACTER STRICT INFORMATIV ȘI EDUCAȚIONAL. ACESTEA NU CONSTITUIE FORMARE PROFESIONALĂ ACREDITATĂ.
+    </>}</p>
     <p>
-      DIPLOMA SAU CERTIFICATUL DE FINALIZARE GENERAT DE PLATFORMĂ REPREZINTĂ EXCLUSIV UN CADOU SIMBOLIC, O CONFIRMARE A PARCURGERII MATERIALULUI ȘI NU ARE NICIO VALOARE ACADEMICĂ, JURIDICĂ SAU OFICIALĂ.
-    </p>
+      {en ? "ANY DIPLOMA OR CERTIFICATE OF COMPLETION GENERATED BY THE PLATFORM IS A SYMBOLIC GIFT AND ACKNOWLEDGEMENT THAT THE MATERIAL HAS BEEN COMPLETED. IT HAS NO ACADEMIC, LEGAL, OR OFFICIAL VALUE." : <>DIPLOMA SAU CERTIFICATUL DE FINALIZARE GENERAT DE PLATFORMĂ REPREZINTĂ EXCLUSIV UN CADOU SIMBOLIC, O CONFIRMARE A PARCURGERII MATERIALULUI ȘI NU ARE NICIO VALOARE ACADEMICĂ, JURIDICĂ SAU OFICIALĂ.
+    </>}</p>
   </div>
 
   <p>
-    Parcurgerea cursurilor și utilizarea certificatelor acordate se supun următoarelor condiții:
-  </p>
+    {en ? "Taking courses and using the certificates awarded are subject to the following conditions:" : <>Parcurgerea cursurilor și utilizarea certificatelor acordate se supun următoarelor condiții:
+  </>}</p>
   <ul className="list-disc pl-5 space-y-2 text-xs">
     <li>
-      <strong>Caracter Informativ și Didactic:</strong> Informațiile prezentate în cursuri (scheme, explicații teoretice, exemple de cod) sunt structurate pentru învățare individuală. Administratorul Reznex nu garantează că aplicarea acestor cunoștințe în medii industriale sau comerciale este lipsită de riscuri sau adecvată fără o certificare profesională prealabilă.
-    </li>
+      <strong>{en ? "Informational and Educational Nature:" : <>Caracter Informativ și Didactic:</>}</strong> {en ? "Course information, including diagrams, theoretical explanations, and code examples, is structured for independent learning. Reznex does not guarantee that applying this knowledge in industrial or commercial environments is risk-free or appropriate without prior professional certification." : <>Informațiile prezentate în cursuri (scheme, explicații teoretice, exemple de cod) sunt structurate pentru învățare individuală. Administratorul Reznex nu garantează că aplicarea acestor cunoștințe în medii industriale sau comerciale este lipsită de riscuri sau adecvată fără o certificare profesională prealabilă.
+    </>}</li>
     <li>
-      <strong>Lipsa Acreditării Statale sau Academice:</strong> Cursurile oferite pe platformă nu sunt acreditate de Ministerul Educației, Ministerul Muncii sau de alte organisme naționale ori internaționale de calificare profesională. Platforma Reznex nu este o instituție de învățământ acreditată.
-    </li>
+      <strong>{en ? "No State or Academic Accreditation:" : <>Lipsa Acreditării Statale sau Academice:</>}</strong> {en ? "Courses offered on the platform are not accredited by the Ministry of Education, the Ministry of Labour, or any other national or international professional-qualification body. Reznex is not an accredited educational institution." : <>Cursurile oferite pe platformă nu sunt acreditate de Ministerul Educației, Ministerul Muncii sau de alte organisme naționale ori internaționale de calificare profesională. Platforma Reznex nu este o instituție de învățământ acreditată.
+    </>}</li>
     <li>
-      <strong>Valoarea Certificatei/Diplomei:</strong> Certificatele sau diplomele obținute în urma completării modulelor de curs (ex. Cursul RFID) au un caracter pur simbolic, fiind concepute ca o recompensă digitală și un element de motivare (gamification). Acestea nu atestă o calificare profesională, nu pot fi folosite pentru echivalarea de studii și nu au valoare juridică în fața angajatorilor sau a instituțiilor publice.
-    </li>
+      <strong>{en ? "Value of the Certificate / Diploma:" : <>Valoarea Certificatei/Diplomei:</>}</strong> {en ? "Certificates or diplomas awarded after completing course modules, such as the RFID course, are purely symbolic digital rewards designed to encourage learning through gamification. They do not certify a professional qualification, cannot be used for academic credit, and have no legal standing with employers or public institutions." : <>Certificatele sau diplomele obținute în urma completării modulelor de curs (ex. Cursul RFID) au un caracter pur simbolic, fiind concepute ca o recompensă digitală și un element de motivare (gamification). Acestea nu atestă o calificare profesională, nu pot fi folosite pentru echivalarea de studii și nu au valoare juridică în fața angajatorilor sau a instituțiilor publice.
+    </>}</li>
     <li>
-      <strong>Exonerarea de Răspundere pentru Implementare:</strong> Reznex nu își asumă răspunderea pentru eventualele pagube materiale, defecțiuni de componente sau prejudicii cauzate de punerea în practică incorectă a experimentelor, codurilor sau schemelor prezentate în cadrul cursurilor.
-    </li>
+      <strong>{en ? "Disclaimer for Practical Implementation:" : <>Exonerarea de Răspundere pentru Implementare:</>}</strong> {en ? "Reznex accepts no liability for property damage, component failures, or other harm caused by incorrectly carrying out experiments or implementing code or diagrams presented in the courses." : <>Reznex nu își asumă răspunderea pentru eventualele pagube materiale, defecțiuni de componente sau prejudicii cauzate de punerea în practică incorectă a experimentelor, codurilor sau schemelor prezentate în cadrul cursurilor.
+    </>}</li>
   </ul>
 </section>
 
@@ -594,44 +594,44 @@ export default function TermsPage() {
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <StrategicAntennaShieldIcon className="h-4 w-4 text-red-700 shrink-0" />
               <span>
-                22. Fotografia de Teren, Antenele Radio și Interdicția Fotografierii Obiectivelor Strategice sau Militare
-              </span>
+                {en ? "22. Field Photography, Radio Antennas, and Restrictions on Photographing Strategic or Military Sites" : <>22. Fotografia de Teren, Antenele Radio și Interdicția Fotografierii Obiectivelor Strategice sau Militare
+              </>}</span>
             </h2>
 
             <p>
-              Secțiunea dedicată antenelor și infrastructurilor radio din cadrul platformei Reznex are un scop strict tehnic, didactic și educativ, adresat exclusiv comunității de radioamatori și pasionaților de inginerie RF.
-            </p>
+              {en ? "The antenna and radio-infrastructure section of Reznex is strictly technical and educational, and is intended for radio amateurs and RF engineering enthusiasts." : <>Secțiunea dedicată antenelor și infrastructurilor radio din cadrul platformei Reznex are un scop strict tehnic, didactic și educativ, adresat exclusiv comunității de radioamatori și pasionaților de inginerie RF.
+            </>}</p>
 
             <div className="bg-red-50/80 border border-red-200/80 rounded-xl p-4 font-mono text-xs text-red-950 space-y-3 shadow-xs">
               <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-                [INTERDICȚIE STRICTĂ PRIVIND OBIECTIVELE MILITARE ȘI STRATEGICE]:
-              </span>
+                {en ? "[STRICT BAN ON MILITARY AND STRATEGIC SITES]:" : <>[INTERDICȚIE STRICTĂ PRIVIND OBIECTIVELE MILITARE ȘI STRATEGICE]:
+              </>}</span>
               <p className="font-extrabold uppercase">
-                REZNEX INTERZICE CU DESĂVÂRȘIRE FOTOGRAFIEREA, FILMAREA, HARTA RASTER SAU PUBLICAREA PE PLATFORMĂ A ORICĂROR MATERIALE REPREZENTÂND ANTENE, TURNURI RF, STAȚII DE RADIONAVIGAȚIE SAU ECHIPAMENTE AFLATE ÎN CADRUL SAU ÎN STRUCTURA BAZELOR MILITARE, UNITĂȚILOR DE APĂRARE SAU OBIECTIVELOR STRATEGICE ALE STATULUI.
-              </p>
+                {en ? "REZNEX STRICTLY PROHIBITS PHOTOGRAPHING, FILMING, MAPPING, OR PUBLISHING ANY MATERIAL SHOWING ANTENNAS, RF TOWERS, RADIO-NAVIGATION STATIONS, OR EQUIPMENT located within or forming part of military bases, defense units, or the state?s strategic sites." : <>REZNEX INTERZICE CU DESĂVÂRȘIRE FOTOGRAFIEREA, FILMAREA, HARTA RASTER SAU PUBLICAREA PE PLATFORMĂ A ORICĂROR MATERIALE REPREZENTÂND ANTENE, TURNURI RF, STAȚII DE RADIONAVIGAȚIE SAU ECHIPAMENTE AFLATE ÎN CADRUL SAU ÎN STRUCTURA BAZELOR MILITARE, UNITĂȚILOR DE APĂRARE SAU OBIECTIVELOR STRATEGICE ALE STATULUI.
+              </>}</p>
               <p className="text-[11px] font-semibold text-red-900">
-                Reznex nu susține, nu încurajează și dezavuează ferm orice încercare de culegere nedestinată de date vizuale sau geospațiale aferente infrastructurilor de siguranță națională.
-              </p>
+                {en ? "Reznex does not support or encourage, and strongly condemns, any attempt to collect visual or geospatial data about national-security infrastructure without authorization." : <>Reznex nu susține, nu încurajează și dezavuează ferm orice încercare de culegere nedestinată de date vizuale sau geospațiale aferente infrastructurilor de siguranță națională.
+              </>}</p>
             </div>
 
             <p>
-              Utilizatorii care încarcă fotografii, coordonate sau specificații privind antene radio își asumă integral responsabilitatea legală, cu respectarea strictă a următoarelor dispoziții:
-            </p>
+              {en ? "Users who upload photographs, coordinates, or specifications about radio antennas assume full legal responsibility and must strictly comply with the following provisions:" : <>Utilizatorii care încarcă fotografii, coordonate sau specificații privind antene radio își asumă integral responsabilitatea legală, cu respectarea strictă a următoarelor dispoziții:
+            </>}</p>
 
             <ul className="list-disc pl-5 space-y-2 text-xs text-gray-700">
               <li>
-                <strong>Cadrul Legal Aplicabil în România:</strong> Utilizatorul este direct răspunzător de respectarea prevederilor <strong>Legii nr. 182/2002</strong> privind protecția informațiilor clasificate, ale <strong>Legii nr. 45/2023</strong> privind apărarea națională, ale <strong>Legii nr. 59/2006</strong> privind securitatea infrastructurilor critice, precum și ale <strong>Art. 403 din Codul Penal</strong> (Informații secrete de stat) și <strong>Art. 136 din Legea nr. 297/2018</strong> (Codul Aerian), referitoare la interdicția fotografierii infrastructurilor aeronautice sau de apărare fără autorizație prealabilă.
-              </li>
+                <strong>{en ? "Applicable Romanian Law:" : <>Cadrul Legal Aplicabil în România:</>}</strong> {en ? "Users are directly responsible for complying with " : <>Utilizatorul este direct răspunzător de respectarea prevederilor </>}<strong>{en ? "Law No. 182/2002" : <>Legii nr. 182/2002</>}</strong> {en ? " on the protection of classified information; " : <>privind protecția informațiilor clasificate, ale </>}<strong>{en ? "Law No. 45/2023" : <>Legii nr. 45/2023</>}</strong> {en ? " on national defense; " : <>privind apărarea națională, ale </>}<strong>{en ? "Law No. 59/2006" : <>Legii nr. 59/2006</>}</strong> {en ? " on critical infrastructure security; " : <>privind securitatea infrastructurilor critice, precum și ale </>}<strong>{en ? "Article 403 of the Criminal Code" : <>Art. 403 din Codul Penal</>}</strong> {en ? " (state secrets); and " : <>(Informații secrete de stat) și </>}<strong>{en ? "Article 136 of Law No. 297/2018" : <>Art. 136 din Legea nr. 297/2018</>}</strong> {en ? " (the Air Code), concerning the ban on photographing aviation or defense infrastructure without prior authorization." : <>(Codul Aerian), referitoare la interdicția fotografierii infrastructurilor aeronautice sau de apărare fără autorizație prealabilă.
+              </>}</li>
               <li>
-                <strong>Exclusivitatea Spațiului Public și Civil:</strong> Sunt permise doar imaginile și datele referitoare la echipamente radio cu caracter strict civil: stații portabile SOTA/POTA, antene directive Yagi/Dipol de construcție proprie, sisteme comerciale de radioamatori (ex. QO-100) sau turnuri de telecomunicații civile accesibile publicului larg fără restricții de securitate.
-              </li>
+                <strong>{en ? "Public and Civilian Areas Only:" : <>Exclusivitatea Spațiului Public și Civil:</>}</strong> {en ? "Only images and data relating to strictly civilian radio equipment are permitted: portable SOTA/POTA stations, privately built Yagi/dipole antennas, commercial amateur-radio systems (e.g., QO-100), or civilian telecommunications towers accessible to the public without security restrictions." : <>Sunt permise doar imaginile și datele referitoare la echipamente radio cu caracter strict civil: stații portabile SOTA/POTA, antene directive Yagi/Dipol de construcție proprie, sisteme comerciale de radioamatori (ex. QO-100) sau turnuri de telecomunicații civile accesibile publicului larg fără restricții de securitate.
+              </>}</li>
               <li>
-                <strong>Eliminarea Imediată și Raportarea la Autorități:</strong> Reznex își rezervă dreptul de a șterge direct, fără preaviz, orice postare ce conține cadre vizuale din interiorul sau proximitatea zonelor de protecție militară (marcate conform legii cu indicatoare de interdicție) și de a transmite datele de identificare ale utilizatorului organelor de urmărire penală sau instituțiilor de siguranță națională, la solicitarea oficială a acestora.
-              </li>
+                <strong>{en ? "Immediate Removal and Reporting to Authorities:" : <>Eliminarea Imediată și Raportarea la Autorități:</>}</strong> {en ? "Reznex reserves the right to remove without notice any post showing images from inside or near military-protection zones marked with legal prohibition signs. At the official request of the authorities, Reznex may also provide the user?s identifying information to law-enforcement or national-security agencies." : <>Reznex își rezervă dreptul de a șterge direct, fără preaviz, orice postare ce conține cadre vizuale din interiorul sau proximitatea zonelor de protecție militară (marcate conform legii cu indicatoare de interdicție) și de a transmite datele de identificare ale utilizatorului organelor de urmărire penală sau instituțiilor de siguranță națională, la solicitarea oficială a acestora.
+              </>}</li>
               <li>
-                <strong>Exonerarea Totală a Platformei (UGC):</strong> Conținutul media este generat în întregime de utilizatori (User Generated Content). Administratorul Reznex nu efectuează inspecții fizice în teren pentru veridicitatea zonelor și nu poate fi tras la răspundere juridică, civilă sau penală pentru faptele ilicite ale utilizatorilor care încalcă regimul zonelor militare sau de siguranță publică.
-              </li>
+                <strong>{en ? "Platform Disclaimer (User-Generated Content):" : <>Exonerarea Totală a Platformei (UGC):</>}</strong> {en ? "Media content is entirely user-generated. Reznex administrators do not conduct on-site inspections to verify locations and cannot be held legally, civilly, or criminally liable for users? unlawful acts in military or public-safety zones." : <>Conținutul media este generat în întregime de utilizatori (User Generated Content). Administratorul Reznex nu efectuează inspecții fizice în teren pentru veridicitatea zonelor și nu poate fi tras la răspundere juridică, civilă sau penală pentru faptele ilicite ale utilizatorilor care încalcă regimul zonelor militare sau de siguranță publică.
+              </>}</li>
             </ul>
           </section>
 
@@ -640,30 +640,30 @@ export default function TermsPage() {
           <section className="space-y-3 pt-4">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
               <FileText className="h-4 w-4 text-gray-700 shrink-0" />
-              <span>23. Soluționarea Neînțelegerilor și Legea Aplicabilă</span>
+              <span>{en ? "23. Dispute Resolution and Governing Law" : <>23. Soluționarea Neînțelegerilor și Legea Aplicabilă</>}</span>
             </h2>
             <p>
-              Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
-            </p>
+              {en ? "These terms are governed by the substantive and procedural laws in force in Romania. Any disagreement, dispute, or complaint relating to use of the website, its content, or the community?s operation will be addressed amicably through respectful communication." : <>Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
+            </>}</p>
 
             <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/80 p-4 space-y-2">
               <p className="text-xs font-bold text-gray-900 flex items-center gap-2">
                 <Mail className="h-4 w-4 text-gray-700" />
-                <span>Canale oficiale de suport și sesizări:</span>
+                <span>{en ? "Official support and reporting channels:" : <>Canale oficiale de suport și sesizări:</>}</span>
               </p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-medium text-gray-700 pt-1">
                 <Link 
                   href="/contact" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>Formular Contact</span>
+                  <span>{en ? "Contact form" : <>Formular Contact</>}</span>
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
                   href="mailto:contact@reznex.ro" 
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
                 >
-                  <span>contact@reznex.ro</span>
+                  <span>{en ? "contact@reznex.ro" : <>contact@reznex.ro</>}</span>
                   <Mail className="h-3.5 w-3.5 text-gray-400" />
                 </a>
               </div>

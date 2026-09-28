@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Meme-uri din Electronică și IT — Comunitatea Reznex",
   description: "Explorează umorul din lumea electronicii, microcontrolerelor, programării și radioamatorismului. Conținut creat de comunitate cu toleranță zero pentru materialele NSFW.",
   keywords: [
@@ -25,6 +26,11 @@ export const metadata: Metadata = {
     description: "Umor și distracție pentru comunitatea tehnică și de hardware din România.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/memes", romanianMetadata);
+}
+
 
 export default function MemesLayout({
   children,

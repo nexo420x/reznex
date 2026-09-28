@@ -1125,7 +1125,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 href={`/profile/${antenna.author_name || antenna.user_id}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 border border-amber-300/80 text-xs font-black transition-all shadow-xs"
               >
-                <span>Vezi Profil</span>
+                <span>{tr("Vezi Profil", "View profile")}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-amber-800" />
               </Link>
             </div>
@@ -1137,7 +1137,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-amber-500" />
-              <span>Verificat de Comunitate</span>
+              <span>{tr("Verificat de Comunitate", "Community verified")}</span>
             </div>
           </div>
         </div>
@@ -1361,13 +1361,13 @@ export default function AntennaDetailPage({ params }: PageProps) {
                     </div>
                   )}
                   <div className="overflow-hidden">
-                    <p className="text-[10px] text-amber-400 font-extrabold uppercase tracking-wider">Publicat de</p>
+                    <p className="text-[10px] text-amber-400 font-extrabold uppercase tracking-wider">{tr("Publicat de", "Published by")}</p>
                     <p className="text-sm font-extrabold truncate group-hover:text-amber-300 transition-colors">{antenna.author_name}</p>
                   </div>
                 </div>
 
                 <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 text-zinc-950 text-xs font-black shrink-0 group-hover:bg-amber-300 transition-all shadow-xs">
-                  <span>Vezi Profil</span>
+                  <span>{tr("Vezi Profil", "View profile")}</span>
                   <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </div>
               </Link>
@@ -1391,7 +1391,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 href="/antene"
                 className="text-xs font-extrabold text-amber-600 hover:text-amber-700 flex items-center gap-1"
               >
-                Vezi Toate
+                {tr("Vezi Toate", "View all")}
                 <ChevronLeft className="w-4 h-4 rotate-180" />
               </Link>
             </div>

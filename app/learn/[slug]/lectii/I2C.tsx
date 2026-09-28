@@ -208,7 +208,7 @@ void loop() {
             <section className="space-y-4">
               <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
                 <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">5</span>
-                Proiect Practic: "I2C Scanner"
+                {tr('Proiect practic: „I2C Scanner”', 'Hands-on project: “I2C scanner”')}
               </h2>
               
               <p>

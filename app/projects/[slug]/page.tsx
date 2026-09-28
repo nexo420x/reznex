@@ -11,6 +11,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/context/LocaleContext";
 import { useContentTranslations } from "@/lib/use-content-translations";
+import { translatedJsonValue, translatedStringArray } from "@/lib/localized-content";
 import ShareProjectModal from "@/src/components/ShareProjectModal";
 import BookmarkButton from "@/components/BookmarkButton";
 import { authHref, currentDestination } from "@/lib/auth-navigation";
@@ -457,11 +458,13 @@ export default function ProjectPage() {
 
   const [project, setProject] = useState<any>(null);
   const projectTranslations = useContentTranslations("projects", project?.id ? [project.id] : [], locale);
-  const displayTitle = projectTranslations[String(project?.id)]?.title || project?.title;
-  const displayDescription = projectTranslations[String(project?.id)]?.description || project?.description;
-  const displayCategory = projectTranslations[String(project?.id)]?.category || project?.category;
-  const displayDifficulty = projectTranslations[String(project?.id)]?.difficulty || project?.difficulty;
-  const displayDuration = projectTranslations[String(project?.id)]?.duration || project?.duration;
+  const projectTranslation = projectTranslations[String(project?.id)] || {};
+  const displayTitle = projectTranslation.title || project?.title;
+  const displayDescription = projectTranslation.description || project?.description;
+  const displayCategory = projectTranslation.category || project?.category;
+  const displayDifficulty = projectTranslation.difficulty || project?.difficulty;
+  const displayDuration = projectTranslation.duration || project?.duration;
+  const displayCustomTables = locale === "en" ? translatedJsonValue(project?.custom_tables, projectTranslation.custom_tables) : project?.custom_tables;
   const [authorProfile, setAuthorProfile] = useState<any>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -551,20 +554,27 @@ export default function ProjectPage() {
 
   const createdAt =
     project?.created_at &&
-    new Date(project.created_at).toLocaleDateString("ro-RO", {
+    new Date(project.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", {
       day: "numeric",
       month: "long",
       year: "numeric",
     });
 
-  const materials: string[] = Array.isArray(project?.materials) ? project.materials : [];
-  const electronicComponents: string[] = Array.isArray(project?.electronic_components) ? project.electronic_components : [];
-  const tools: string[] = Array.isArray(project?.tools) ? project.tools : [];
-  const languages: string[] = Array.isArray(project?.languages) ? project.languages : [];
-  const libraries: string[] = Array.isArray(project?.libraries) ? project.libraries : [];
+  const materials: string[] = locale === "en" ? translatedStringArray(project?.materials, projectTranslation.materials) : Array.isArray(project?.materials) ? project.materials : [];
+  const electronicComponents: string[] = locale === "en" ? translatedStringArray(project?.electronic_components, projectTranslation.electronic_components) : Array.isArray(project?.electronic_components) ? project.electronic_components : [];
+  const tools: string[] = locale === "en" ? translatedStringArray(project?.tools, projectTranslation.tools) : Array.isArray(project?.tools) ? project.tools : [];
+  const languages: string[] = locale === "en" ? translatedStringArray(project?.languages, projectTranslation.languages) : Array.isArray(project?.languages) ? project.languages : [];
+  const libraries: string[] = locale === "en" ? translatedStringArray(project?.libraries, projectTranslation.libraries) : Array.isArray(project?.libraries) ? project.libraries : [];
 
-  const componentLinks: { name: string; url: string; price?: string | null }[] =
+  const sourceComponentLinks: { name: string; url: string; price?: string | null }[] =
     Array.isArray(project?.component_links) ? project.component_links : [];
+  const translatedComponentNames = locale === "en"
+    ? translatedStringArray(sourceComponentLinks.map((item) => item.name), projectTranslation.component_links)
+    : [];
+  const componentLinks = sourceComponentLinks.map((item, index) => ({
+    ...item,
+    name: translatedComponentNames[index] || item.name,
+  }));
 
   const projectLinks: { github?: string; youtube?: string; website?: string; docs?: string } =
     project?.links && typeof project.links === "object" ? project.links : {};
@@ -743,7 +753,7 @@ export default function ProjectPage() {
                     className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2 text-xs font-black text-amber-950 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <Share2 className="h-4 w-4 text-amber-600" />
-                    <span>Distribuie Proiectul</span>
+                    <span>{tr("Distribuie proiectul", "Share project")}</span>
                   </button>
 
                   <DownloadSpecPDFButton
@@ -770,7 +780,7 @@ export default function ProjectPage() {
                     type="button"
                     onClick={() => setEmbedModalOpen(true)}
                     className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 px-3.5 py-2 text-xs font-black text-zinc-800 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                    title="Încorporează widget pe site-ul tău sau în GitHub README"
+                    title={tr("Încorporează widgetul pe site-ul tău sau în GitHub README", "Embed this widget on your site or in a GitHub README")}
                   >
                     <Code2 className="h-4 w-4 text-amber-600" />
                     <span>Widget Embed</span>
@@ -798,7 +808,7 @@ export default function ProjectPage() {
                         <Link
                           href={authorHref}
                           className="group flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity"
-                          title={`Vezi profilul creatorului ${creatorLabel}`}
+                          title={tr(`Vezi profilul creatorului ${creatorLabel}`, `View ${creatorLabel}’s profile`)}
                         >
                           {avatarUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -812,7 +822,7 @@ export default function ProjectPage() {
                         </Link>
                         <Link href={authorHref} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
                           <User className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Vezi Profil</span>
+                          <span>{tr("Vezi Profil", "View profile")}</span>
                           <ExternalLink className="w-3 h-3 text-amber-600 opacity-80" />
                         </Link>
                       </>
@@ -1056,16 +1066,16 @@ export default function ProjectPage() {
             )}
 
             {/* Tabele Customizate */}
-            {hasContent(project.custom_tables) && (
+            {hasContent(displayCustomTables) && (
               <section className="space-y-4 min-w-0">
                 <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
                   <TableProperties className="h-4 w-4 text-lime-600" />
                   {tr("Tabele Specificații și Conexiuni", "Specs & Connections Tables")}
                 </h2>
 
-                {(Array.isArray(project.custom_tables)
-                  ? project.custom_tables
-                  : [project.custom_tables]
+                {(Array.isArray(displayCustomTables)
+                  ? displayCustomTables
+                  : [displayCustomTables]
                 ).map((table: any, tIdx: number) => {
                   const headers: string[] = Array.isArray(table?.headers)
                     ? table.headers
@@ -1237,13 +1247,13 @@ export default function ProjectPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Detalii</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">{tr("Detalii", "Details")}</label>
                   <textarea
                     required
                     rows={3}
                     value={reportDetails}
                     onChange={(e) => setReportDetails(e.target.value)}
-                    placeholder="Descrie motivul..."
+                    placeholder={tr("Descrie motivul...", "Describe the reason...")}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none resize-none focus:border-lime-500 focus:bg-white"
                   />
                 </div>
@@ -1333,6 +1343,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [comments, setComments] = useState<Comment[]>([]);
+  const commentTranslations = useContentTranslations("projects", comments.map((comment) => `comment:${comment.id}`), locale);
   const [newCommentText, setNewCommentText] = useState("");
   useEffect(() => {
     try {
@@ -1499,7 +1510,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     <section id="comments" className="mt-10 scroll-mt-28 border-t border-slate-200 pt-6 space-y-5 min-w-0">
       <h2 className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
         <MessageSquare className="h-4 w-4 text-lime-600" />
-        Comunitate ({comments.length})
+        {tr("Comunitate", "Community")} ({comments.length})
       </h2>
 
       <form onSubmit={handleAddComment} className="space-y-2.5 min-w-0">
@@ -1573,7 +1584,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                         {tr("Vezi Profil", "View Profile")}
                       </Link>
                       <span className="text-[10px] text-slate-400 shrink-0">
-                        {new Date(comment.created_at).toLocaleDateString("ro-RO", {
+                        {new Date(comment.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", {
                           day: "numeric",
                           month: "short",
                         })}
@@ -1624,7 +1635,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                     </div>
                   ) : (
                     <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
-                      {comment.content}
+                        {locale === "en" ? commentTranslations[`comment:${comment.id}`]?.comment_content || comment.content : comment.content}
                     </p>
                   )}
 

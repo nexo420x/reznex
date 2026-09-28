@@ -595,7 +595,7 @@ export default function ResourcesPage() {
 
               {ohmResult && (
                 <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">Rezultat:</span>
+                  <span className="text-zinc-500 font-semibold">{tr("Rezultat:", "Result:")}</span>
                   <span className="text-base font-black text-zinc-950">{ohmResult}</span>
                 </div>
               )}
@@ -871,7 +871,7 @@ export default function ResourcesPage() {
                 <div className="space-y-4">
                   <div className="flex gap-2.5">
                     <div className="flex-1">
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Valoare Introduse</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Valoare introdusă", "Entered value")}</label>
                       <input
                         type="number"
                         step="any"

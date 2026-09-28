@@ -271,7 +271,7 @@ export default function PortofoliuPage() {
                 delay={0.7}
                 floatDuration={4.5}
               >
-                <Cpu size={16} className="text-[#c8f044]" /> Proiecte & Hardware
+                <Cpu size={16} className="text-[#c8f044]" /> {tr("Proiecte & Hardware", "Projects & hardware")}
               </ScatteredGlassBadge>
 
               <ScatteredGlassBadge
@@ -281,7 +281,7 @@ export default function PortofoliuPage() {
                 delay={0.95}
                 floatDuration={4}
               >
-                <Zap size={16} /> Atestat Reznex
+                <Zap size={16} /> {tr("Atestat Reznex", "Reznex credential")}
               </ScatteredGlassBadge>
 
               <motion.div

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Simulare Examen Radioamator | Simulator Reznex",
   description:
     "Testează-ți cunoștințele pe Reznex folosind simulatorul nostru cronometrat, cu punctaj și evaluare automată pe categorii.",
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/pregatire/simulare", romanianMetadata);
+}
+
 
 export default function SimulareLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

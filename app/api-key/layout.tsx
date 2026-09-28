@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "API Key & Sincronizare Activitate Portofoliu | Reznex",
   description:
     "Generează un API Key personal securizat și conectează automat proiectele de electronică, antenele RF și profilul Reznex cu portofoliul sau site-ul tău personal.",
@@ -44,6 +45,11 @@ export const metadata: Metadata = {
     images: ["https://www.reznex.ro/og-image.png"],
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/api-key", romanianMetadata);
+}
+
 
 export default function ApiKeyLayout({
   children,

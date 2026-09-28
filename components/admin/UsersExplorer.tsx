@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Search, UserCheck, UserX, ShieldCheck } from 'lucide-react';
+import { useLocale } from '@/context/LocaleContext';
 
 type Profile = {
   id: string;
@@ -11,24 +12,26 @@ type Profile = {
 };
 
 export default function UsersExplorer({ users }: { users: Profile[] }) {
+  const { locale } = useLocale();
+  const en = locale === 'en';
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
     if (!query.trim()) return users;
     const q = query.toLowerCase();
     return users.filter((u) =>
-      (u.username || 'utilizator anonim').toLowerCase().includes(q) ||
+      (u.username || (en ? 'anonymous user' : 'utilizator anonim')).toLowerCase().includes(q) ||
       (u.role || 'user').toLowerCase().includes(q)
     );
-  }, [users, query]);
+  }, [users, query, en]);
 
   return (
     <div className="rz-card rz-rise overflow-hidden rounded-2xl">
       <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">Toți Utilizatorii</h2>
+          <h2 className="rz-font-display text-base font-semibold text-slate-900 sm:text-lg">{en ? 'All users' : 'Toți utilizatorii'}</h2>
           <p className="rz-font-body mt-0.5 text-xs text-slate-500">
-            {filtered.length} din {users.length} conturi afișate
+            {en ? `${filtered.length} of ${users.length} accounts shown` : `${filtered.length} din ${users.length} conturi afișate`}
           </p>
         </div>
         <div className="relative sm:w-72">
@@ -37,7 +40,7 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Caută după nume sau rol..."
+            placeholder={en ? 'Search by name or role...' : 'Caută după nume sau rol...'}
             className="rz-font-body w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 transition-all focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
           />
         </div>
@@ -45,7 +48,7 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
 
       {filtered.length === 0 ? (
         <div className="rz-font-body p-10 text-center text-sm font-medium text-slate-400 sm:p-12">
-          Niciun utilizator nu corespunde căutării.
+          {en ? 'No users match your search.' : 'Niciun utilizator nu corespunde căutării.'}
         </div>
       ) : (
         <>
@@ -58,9 +61,9 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
                     {u.username?.[0]?.toUpperCase() || 'U'}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{u.username || 'Utilizator anonim'}</p>
+                    <p className="truncate text-sm font-medium text-slate-800">{u.username || (en ? 'Anonymous user' : 'Utilizator anonim')}</p>
                     <p className="rz-font-mono text-[11px] text-slate-400">
-                      {u.created_at ? new Date(u.created_at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                      {u.created_at ? new Date(u.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -79,9 +82,9 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
               <thead>
                 <tr className="rz-font-body border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th className="py-3 px-6">Username</th>
-                  <th className="py-3 px-6">Rol</th>
-                  <th className="py-3 px-6">Dată Înscriere</th>
-                  <th className="py-3 px-6 text-right">Acțiuni</th>
+                  <th className="py-3 px-6">{en ? 'Role' : 'Rol'}</th>
+                  <th className="py-3 px-6">{en ? 'Joined' : 'Dată înscriere'}</th>
+                  <th className="py-3 px-6 text-right">{en ? 'Actions' : 'Acțiuni'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 rz-font-body text-sm text-slate-700">
@@ -91,7 +94,7 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
                       <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-100 to-violet-50 rz-font-display text-xs font-bold text-indigo-600">
                         {u.username?.[0]?.toUpperCase() || 'U'}
                       </div>
-                      {u.username || 'Utilizator anonim'}
+                      {u.username || (en ? 'Anonymous user' : 'Utilizator anonim')}
                     </td>
                     <td className="py-4 px-6">
                       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -102,13 +105,13 @@ export default function UsersExplorer({ users }: { users: Profile[] }) {
                       </span>
                     </td>
                     <td className="rz-font-mono py-4 px-6 text-xs text-slate-400">
-                      {u.created_at ? new Date(u.created_at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                      {u.created_at ? new Date(u.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
                     </td>
                     <td className="space-x-1 py-4 px-6 text-right opacity-0 transition-opacity group-hover:opacity-100">
-                      <button title="Schimbă rol" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-indigo-50 hover:text-indigo-600">
+                      <button title={en ? 'Change role' : 'Schimbă rol'} className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-indigo-50 hover:text-indigo-600">
                         <UserCheck size={16} />
                       </button>
-                      <button title="Restricționează" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-rose-50 hover:text-rose-600">
+                      <button title={en ? 'Restrict account' : 'Restricționează'} className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-rose-50 hover:text-rose-600">
                         <UserX size={16} />
                       </button>
                     </td>

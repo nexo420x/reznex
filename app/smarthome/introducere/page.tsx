@@ -93,7 +93,7 @@ export default function IntroducereSmartHomeLesson() {
               {tr("Lecția 01 • Concepte De Bază", "Lesson 01 • Core concepts")}
             </span>
             <span className="text-[11px] font-bold text-zinc-400 flex items-center gap-1">
-              <Clock size={13} /> 5 minute de citit
+              <Clock size={13} /> {tr("5 minute de citit", "5-minute read")}
             </span>
           </div>
 

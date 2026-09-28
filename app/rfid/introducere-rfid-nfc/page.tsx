@@ -109,7 +109,7 @@ export default function Lesson1Page() {
               {tr("Lecția 01", "Lesson 01")}
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-              Fundamente Radio
+              {tr("Fundamente Radio", "Radio fundamentals")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
               <Clock className="h-3.5 w-3.5 text-zinc-500" />

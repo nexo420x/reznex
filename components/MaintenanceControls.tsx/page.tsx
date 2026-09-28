@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLocale } from '@/context/LocaleContext';
 import { 
   Power, 
   Save, 
@@ -17,6 +18,9 @@ import {
 } from 'lucide-react';
 
 export default function MaintenanceControls() {
+  const { locale } = useLocale();
+  const en = locale === 'en';
+  const tr = (ro: string, english: string) => en ? english : ro;
   const supabase = createClient();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -52,7 +56,7 @@ export default function MaintenanceControls() {
     if (!error) {
       setMaintenanceMode(nextState);
     } else {
-      setErrorMessage('A apărut o eroare la comutarea modulului de mentenanță.');
+      setErrorMessage(tr('A apărut o eroare la comutarea modulului de mentenanță.', 'Could not change maintenance mode.'));
     }
     setLoading(false);
   };
@@ -71,7 +75,7 @@ export default function MaintenanceControls() {
       setNewPassword('');
       setTimeout(() => setSavedSuccess(false), 3500);
     } else {
-      setErrorMessage('A apărut o eroare la actualizarea parolei.');
+      setErrorMessage(tr('A apărut o eroare la actualizarea parolei.', 'Could not update the password.'));
     }
     setLoading(false);
   };
@@ -104,18 +108,18 @@ export default function MaintenanceControls() {
             <div>
               <div className="flex items-center gap-2">
                 <p className="text-sm font-black tracking-tight text-zinc-950">
-                  Mod Mentenanță
+                  {tr('Mod mentenanță', 'Maintenance mode')}
                 </p>
                 {maintenanceMode && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-rose-600 border border-rose-200">
-                    Activat
+                    {tr('Activat', 'On')}
                   </span>
                 )}
               </div>
               <p className="text-xs font-semibold text-zinc-500 mt-0.5">
                 {maintenanceMode 
-                  ? 'Publicul este blocat. Accesul este restricționat.' 
-                  : 'Site-ul este live și accesibil tuturor vizitatorilor.'}
+                  ? tr('Publicul este blocat. Accesul este restricționat.', 'The site is blocked for visitors. Access is restricted.')
+                  : tr('Site-ul este live și accesibil tuturor vizitatorilor.', 'The site is live and available to all visitors.')}
               </p>
             </div>
           </div>
@@ -125,7 +129,7 @@ export default function MaintenanceControls() {
             onClick={toggleMaintenance}
             disabled={loading}
             type="button"
-            aria-label="Comută modul mentenanță"
+            aria-label={tr('Comută modul mentenanță', 'Toggle maintenance mode')}
             className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-2 transition-colors duration-300 focus:outline-none disabled:opacity-50 ${
               maintenanceMode 
                 ? 'border-rose-500 bg-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.35)]' 
@@ -159,7 +163,7 @@ export default function MaintenanceControls() {
             >
               <ShieldAlert className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
               <span>
-                Toți vizitatorii vor întâmpina pagina de mentenanță până când comuți înapoi pe modul Live.
+                {tr('Toți vizitatorii vor întâmpina pagina de mentenanță până când comuți înapoi pe modul Live.', 'Visitors will see the maintenance page until you switch the site back to live mode.')}
               </span>
             </motion.div>
           )}
@@ -171,7 +175,7 @@ export default function MaintenanceControls() {
         <div className="flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-zinc-400" />
           <label htmlFor="bypass-password" className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-            Parolă de deblocare (Bypass Key)
+            {tr('Parolă de deblocare (cheie de bypass)', 'Maintenance bypass password')}
           </label>
         </div>
 
@@ -180,7 +184,7 @@ export default function MaintenanceControls() {
             <input
               id="bypass-password"
               type="password"
-              placeholder="Introduceți noua parolă bypass..."
+              placeholder={tr('Introduceți noua parolă bypass...', 'Enter a new bypass password...')}
               className="w-full rounded-2xl border border-zinc-200/80 bg-white/90 py-3.5 px-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -192,19 +196,19 @@ export default function MaintenanceControls() {
             disabled={loading || !newPassword.trim()}
             type="button"
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] px-5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer shrink-0"
-            title="Salvează parola"
+            title={tr('Salvează parola', 'Save password')}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin stroke-[2.5]" />
             ) : savedSuccess ? (
               <>
                 <Check className="h-4 w-4 stroke-[3] text-emerald-900" />
-                <span className="hidden sm:inline">Salvat</span>
+                <span className="hidden sm:inline">{tr('Salvat', 'Saved')}</span>
               </>
             ) : (
               <>
                 <Save className="h-4 w-4 stroke-[2.5]" />
-                <span className="hidden sm:inline">Salvează</span>
+                <span className="hidden sm:inline">{tr('Salvează', 'Save')}</span>
               </>
             )}
           </button>
@@ -220,7 +224,7 @@ export default function MaintenanceControls() {
               className="flex items-center gap-2 text-xs font-bold text-emerald-600 pt-1"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Parola de bypass a fost actualizată cu succes!</span>
+              <span>{tr('Parola de bypass a fost actualizată cu succes!', 'The bypass password was updated successfully!')}</span>
             </motion.div>
           )}
         </AnimatePresence>

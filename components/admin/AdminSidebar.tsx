@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
+import { useLocale } from '@/context/LocaleContext';
 
 type AdminSidebarProps = {
   displayName: string;
@@ -73,17 +74,21 @@ const Icons = {
 
 // ─── CONFIGURARE REPREZENTARE MENIU (INCLUSIV REZAI CHATS) ───
 const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: Icons.Dashboard },
-  { label: 'Newsletter', href: '/admin/newsletter', icon: Icons.Mail },
-  { label: 'RezAI Logs', href: '/admin/chats', icon: Icons.Chats },
-  { label: 'Analize Live', href: '/admin/analytics', icon: Icons.Analytics },
-  { label: 'Utilizatori', href: '/admin/users', icon: Icons.Users },
-  { label: 'Proiecte', href: '/admin/projects', icon: Icons.Projects },
-  { label: 'Audit Logs', href: '/admin/logs', icon: Icons.Logs },
+  { id: 'dashboard', href: '/admin', icon: Icons.Dashboard },
+  { id: 'newsletter', href: '/admin/newsletter', icon: Icons.Mail },
+  { id: 'rezaiLogs', href: '/admin/chats', icon: Icons.Chats },
+  { id: 'analytics', href: '/admin/analytics', icon: Icons.Analytics },
+  { id: 'users', href: '/admin/users', icon: Icons.Users },
+  { id: 'projects', href: '/admin/projects', icon: Icons.Projects },
+  { id: 'auditLogs', href: '/admin/logs', icon: Icons.Logs },
 ];
 
 export default function AdminSidebar({ displayName, initial, role }: AdminSidebarProps) {
   const pathname = usePathname();
+  const { locale } = useLocale();
+  const labels: Record<string, string> = locale === 'en'
+    ? { dashboard: 'Dashboard', newsletter: 'Newsletter', rezaiLogs: 'RezAI chats', analytics: 'Live analytics', users: 'Users', projects: 'Projects', auditLogs: 'Audit logs' }
+    : { dashboard: 'Dashboard', newsletter: 'Newsletter', rezaiLogs: 'Jurnale RezAI', analytics: 'Analize live', users: 'Utilizatori', projects: 'Proiecte', auditLogs: 'Jurnal de audit' };
   const [open, setOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -111,7 +116,7 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
                 active ? 'text-black' : 'text-slate-400 group-hover:text-slate-700'
               }`}
             />
-            <span className="tracking-wide uppercase text-[11px]">{item.label}</span>
+            <span className="tracking-wide uppercase text-[11px]">{labels[item.id]}</span>
             {active && (
               <span className="ml-auto h-2 w-2 rounded-full bg-black shadow-sm" />
             )}
@@ -128,7 +133,7 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
         <div className="flex items-center gap-2">
           <Icons.Shield className="text-[#c8f044]" />
           <span className="text-[9px] font-black uppercase tracking-wider text-[#c8f044]">
-            Securizat // Internal Node
+            {locale === 'en' ? 'Secure // Internal node' : 'Securizat // Nod intern'}
           </span>
         </div>
         <p className="mt-1 text-[8px] font-bold font-mono text-slate-400 leading-tight tracking-tight">
@@ -177,7 +182,7 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
         <button
           onClick={() => setOpen(true)}
           className="rounded-xl border border-slate-200 p-2 text-slate-700 transition-all hover:bg-slate-100 active:scale-95 cursor-pointer"
-          aria-label="Deschide meniul"
+          aria-label={locale === 'en' ? 'Open menu' : 'Deschide meniul'}
         >
           <Menu size={18} />
         </button>
@@ -198,7 +203,7 @@ export default function AdminSidebar({ displayName, initial, role }: AdminSideba
               <button
                 onClick={() => setOpen(false)}
                 className="rounded-xl p-2 text-slate-400 border border-transparent transition-all hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-                aria-label="Închide meniul"
+                aria-label={locale === 'en' ? 'Close menu' : 'Închide meniul'}
               >
                 <X size={16} />
               </button>

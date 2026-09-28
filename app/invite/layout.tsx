@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Adu un prieten | Reznex Invite",
   description:
     "Trimite o invitație și adu alți makeri, pasionați de electronică sau radioamatori în comunitatea Reznex. Construiește-ți rețeaua tehnică!",
@@ -40,6 +41,11 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/invite", romanianMetadata);
+}
+
 
 export default function InviteLayout({
   children,

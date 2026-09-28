@@ -27,6 +27,7 @@ import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
 import Vault3DViewer from "@/components/Vault3DViewer";
 import { VAULT_RESOURCES, VaultResource } from "@/data/vault-resources";
+import { VAULT_RESOURCES_EN } from "@/data/vault-resources.en";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
@@ -41,14 +42,15 @@ export default function VaultPage() {
   const translations = useContentTranslations("vault", VAULT_RESOURCES.map((item) => item.id), locale);
   const localizedResources = useMemo(() => VAULT_RESOURCES.map((item) => {
     const translated = translations[item.id];
+    const english = VAULT_RESOURCES_EN[item.id];
     return locale === "en" ? {
       ...item,
-      title: translated?.title || item.title,
-      description: translated?.description || item.description,
-      subcategory: translated?.subcategory || item.subcategory,
-      instructions: translated?.instructions || item.instructions,
-      badge: translated?.badge || item.badge,
-      hardware: item.hardware.map((part, index) => translated?.[`hardware_${index}`] || part),
+      title: translated?.title || english?.title || item.title,
+      description: translated?.description || english?.description || item.description,
+      subcategory: translated?.subcategory || english?.subcategory || item.subcategory,
+      instructions: translated?.instructions || english?.instructions || item.instructions,
+      badge: translated?.badge || english?.badge || item.badge,
+      hardware: item.hardware.map((part, index) => translated?.[`hardware_${index}`] || english?.hardware?.[index] || part),
       difficulty: (item.difficulty === "Începător" ? "Beginner" : item.difficulty === "Intermediar" ? "Intermediate" : "Advanced") as VaultResource["difficulty"],
     } : item;
   }), [locale, translations]);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import {
   Radio,
@@ -146,8 +146,18 @@ const SECTIONS: RadioSection[] = [
   },
 ];
 
+const SECTIONS_EN: Record<string, Pick<RadioSection, "title" | "subtitle" | "description" | "buttonText" | "badge">> = {
+  "/radio/calculator-antene": { title: "DIY Antenna Calculator", subtitle: "Dipoles, Yagis & more", description: "Precisely calculate element lengths, matching stubs, and shortening factors for dipole, Yagi, Slim Jim, and J-pole antennas.", buttonText: "Calculate an antenna", badge: "Interactive tool" },
+  "/radio/rtl-sdr": { title: "Software-defined radio", subtitle: "SDR & signal decoding", description: "Practical RTL-SDR guides for receiving civil aviation (ADS-B), NOAA and Meteor-M weather satellites, and radio data packets.", buttonText: "Explore the SDR guide", badge: "Essential guide" },
+  "/radio/proiecte-esp32": { title: "Radio & microcontrollers", subtitle: "ESP32, LoRa & Arduino", description: "Hardware projects featuring LoRa APRS nodes, Si5351 VFO signal generators, digital TNC interfaces, and CW decoding on microcontrollers.", buttonText: "Explore DIY projects" },
+  "/radio/repetoare": { title: "Repeaters in Romania", subtitle: "National VHF/UHF network", description: "A map and directory of active repeaters, including frequencies, CTCSS tones, offsets, digital modes (DMR/C4FM), and coverage.", buttonText: "Open the map" },
+  "/radio/licenta-ancom": { title: "ANCOM licence preparation", subtitle: "Amateur radio exam", description: "Study Romanian regulations, Q codes, radio operating procedures, electronics fundamentals, and practice tests for Classes III and IV.", buttonText: "Start preparing" },
+};
+
 export default function RadioHubPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -315,18 +325,18 @@ export default function RadioHubPage() {
               <div className="space-y-4 max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 text-[10px] sm:text-xs font-black uppercase tracking-widest">
                   <Antenna size={14} className="text-amber-600" />
-                  <span>Comunitatea RF Reznex</span>
+                  <span>{isEnglish ? "The Reznex RF community" : "Comunitatea RF Reznex"}</span>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
-                  Sectiune dedicată{" "}
+                  {isEnglish ? "A dedicated space for" : "Secțiune dedicată"}{" "}
                   <span className="bg-gradient-to-r from-amber-700 via-zinc-900 to-emerald-700 bg-clip-text text-transparent">
-                    Echipamentelor & Antenelor Radio
+                    {isEnglish ? "radio equipment & antennas" : "echipamentelor și antenelor radio"}
                   </span>
                 </h2>
 
                 <p className="text-zinc-700 text-xs sm:text-sm font-medium leading-relaxed">
-                  Descoperă configurațiile din teren folosite de radioamatori din România sau publică-ți propriile antene, stații fixe/portabile și proiecte RF. Împărtășește performanțele, frecvențele de lucru și fotografiile echipamentului tău cu întreaga comunitate!
+                  {isEnglish ? "Discover field setups used by Romanian amateur radio operators, or share your own antennas, fixed and portable stations, and RF projects. Show the community how your equipment performs, where it operates, and what you have built." : "Descoperă configurațiile din teren folosite de radioamatorii din România sau publică-ți propriile antene, stații fixe ori portabile și proiecte RF. Împărtășește performanțele, frecvențele de lucru și fotografiile echipamentului cu întreaga comunitate!"}
                 </p>
               </div>
 
@@ -337,7 +347,7 @@ export default function RadioHubPage() {
                   className="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5de38] text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-[0_6px_25px_rgba(200,240,68,0.45)] hover:shadow-[0_8px_30px_rgba(200,240,68,0.6)] transition-all duration-200 active:scale-95 group"
                 >
                   <Antenna size={18} className="text-zinc-950" />
-                  <span>Explorează Echipamentele</span>
+                  <span>{isEnglish ? "Explore equipment" : "Explorează echipamentele"}</span>
                   <ArrowRight
                     size={16}
                     className="group-hover:translate-x-1 transition-transform"
@@ -349,7 +359,7 @@ export default function RadioHubPage() {
                   className="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-full bg-white hover:bg-zinc-100 border border-zinc-300/80 text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 active:scale-95"
                 >
                   <PlusCircle size={16} className="text-amber-600" />
-                  <span>Publică Echipamentul Tău</span>
+                  <span>{isEnglish ? "Share your equipment" : "Publică echipamentul tău"}</span>
                 </Link>
               </div>
             </div>
@@ -412,6 +422,7 @@ export default function RadioHubPage() {
             >
               {SECTIONS.map((sec, i) => {
                 const Icon = sec.icon;
+                const copy = isEnglish ? SECTIONS_EN[sec.href] : undefined;
                 return (
                   <motion.div key={i} variants={cardPopAnim}>
                     <motion.div
@@ -439,7 +450,7 @@ export default function RadioHubPage() {
                               <span
                                 className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] uppercase tracking-wider font-extrabold ${sec.accentBadge}`}
                               >
-                                {sec.badge}
+                                {copy?.badge || sec.badge}
                               </span>
                             )}
                             {sec.stats && (
@@ -455,16 +466,16 @@ export default function RadioHubPage() {
                           <span
                             className={`text-[10px] font-black uppercase tracking-widest block mb-1 ${sec.accentText}`}
                           >
-                            {sec.subtitle}
+                            {copy?.subtitle || sec.subtitle}
                           </span>
                           <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900">
-                            {sec.title}
+                            {copy?.title || sec.title}
                           </h2>
                         </div>
 
                         {/* Descriere */}
                         <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed font-normal">
-                          {sec.description}
+                          {copy?.description || sec.description}
                         </p>
                       </div>
 
@@ -474,7 +485,7 @@ export default function RadioHubPage() {
                           href={sec.href}
                           className="inline-flex items-center justify-between w-full px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-[#c8f044] hover:bg-[#b5de38] text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-[0_4px_20px_rgba(200,240,68,0.35)] hover:shadow-[0_6px_25px_rgba(200,240,68,0.5)] transition-all duration-200 active:scale-95 group/btn"
                         >
-                          <span>{sec.buttonText}</span>
+                          <span>{copy?.buttonText || sec.buttonText}</span>
                           <ArrowRight
                             size={16}
                             className="group-hover/btn:translate-x-1 transition-transform"
@@ -508,11 +519,12 @@ export default function RadioHubPage() {
                     </div>
 
                     <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2">
-                      Ascultă Benzile Live
+                      {isEnglish ? "Listen live across the bands" : "Ascultă benzile live"}
                     </h3>
                     <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
-                      Recepționează spectrul radio online direct din browser prin
-                      receptoarele WebSDR interconectate din România și Europa.
+                      {isEnglish
+                        ? "Tune in to the radio spectrum right from your browser through connected WebSDR receivers across Romania and Europe."
+                        : "Recepționează spectrul radio direct din browser, prin receptoare WebSDR conectate din România și Europa."}
                     </p>
                   </div>
 
@@ -526,7 +538,7 @@ export default function RadioHubPage() {
                     >
                       <span className="flex items-center gap-2">
                         <Compass size={16} className="text-amber-600" />
-                        Deschide WebSDR
+                        {isEnglish ? "Open WebSDR" : "Deschide WebSDR"}
                       </span>
                       <ArrowRight
                         size={16}

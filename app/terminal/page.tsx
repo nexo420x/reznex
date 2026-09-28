@@ -8,7 +8,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import {
   Terminal,
   Copy,
@@ -261,8 +261,52 @@ const COMMANDS_LIST: CommandItem[] = [
   },
 ];
 
+const COMMANDS_EN: Record<string, string> = {
+  "npx reznex menu": "Full interactive TUI menu with keyboard navigation and tools.",
+  "npx reznex pinout esp32": "Complete ESP32 DevKit V1 pinout (30/38 pins, I2C, SPI, ADC).",
+  "npx reznex pinout nano": "Arduino Nano / Uno pinout (ATmega328P).",
+  "npx reznex pinout pico": "Raspberry Pi Pico pinout (RP2040).",
+  "npx reznex pinout stm32": "STM32 Blue Pill pinout (ARM Cortex-M3).",
+  "npx reznex pinout sx1276": "SPI wiring for 868/433 MHz LoRa modules.",
+  "npx reznex pinout rc522": "Wiring for the 13.56 MHz RFID reader module.",
+  "npx reznex pinout nrf24l01": "SPI wiring for the 2.4 GHz RF transceiver.",
+  "npx reznex calc dipole 145.5": "Calculate the two element lengths for a half-wave dipole antenna.",
+  "npx reznex calc yagi 433.92": "Calculate dimensions for a three-element UHF Yagi–Uda antenna.",
+  "npx reznex calc coax h155 15 145": "Calculate coaxial-line attenuation and power delivered to the antenna.",
+  "npx reznex calc ohm 5 0.02": "Ohm’s law: resistance and power dissipation (for example, a 20 mA LED at 5 V).",
+  "npx reznex calc divider 5 10000 20000": "Calculate a resistive voltage divider (Vin, R1, R2 → Vout).",
+  "npx reznex exam": "Interactive amateur radio exam simulator with instant scoring.",
+  "npx reznex bands": "Complete table of amateur radio bands and ANCOM frequencies.",
+  "npx reznex repeaters": "Romania’s VHF/UHF repeater directory, with tones, offsets, and locations.",
+  "npx reznex radio QTH": "Look up the meaning of a specified Q code (location).",
+  "npx reznex radio NATO": "ICAO / NATO phonetic alphabet for callsigns.",
+  "npx reznex cyber badusb": "BadUSB HID injection overview and defensive measures.",
+  "npx reznex cyber deauth": "Wi-Fi deauthentication frame flooding and 802.11w protection.",
+  "npx reznex cyber mitm": "Man-in-the-middle attacks, ARP spoofing, and TLS/DoH hardening.",
+  "npx reznex smarthome zigbee": "Guide to Zigbee 3.0 mesh networks, Wi-Fi, and Matter.",
+  "npx reznex smarthome homeassistant": "Home Assistant integration and fully local automations.",
+  "npx reznex rfid mifare": "MIFARE Classic card vulnerabilities and attack methods.",
+  "npx reznex rfid desfire": "Secure MIFARE DESFire EV2/EV3 card standards (AES-128).",
+  "npx reznex dict swr": "Technical definition: SWR (standing wave ratio).",
+  "npx reznex dict lora": "Technical definition: LoRa CSS modulation.",
+  "npx reznex whoami": "Show your Reznex profile, project count, and active antennas.",
+  "npx reznex login rzx_live_CHEIA_TA": "Store your API key securely on this device.",
+  "npx reznex guide": "Download the complete .TXT guide to your computer.",
+};
+
+const COMMAND_OUTPUTS_EN: Record<string, string> = {
+  "npx reznex menu": "REZNEX INTERACTIVE MENU\n\n1. My profile and projects (whoami)\n2. Hardware pinouts (ESP32, Nano, Pico, STM32, LoRa)\n3. Antenna and circuit calculators\n4. ANCOM exam practice and Q codes\n5. Romanian radio repeater directory\n6. Cybersecurity and hardware security guides\n7. Smart Home and IoT guides\n8. RFID and contactless card guides\n9. Technical and hardware glossary\n10. Download the command guide\n11. Open Reznex in your browser\n0. Exit",
+  "npx reznex pinout esp32": "                     ┌──────────────┐\n              3V3 ───┤ 1         30 ├─── GND\n               EN ───┤ 2         29 ├─── GPIO23 (VSPI MOSI)\n      GPIO36 (VP) ───┤ 3         28 ├─── GPIO22 (I2C SCL)\n      GPIO39 (VN) ───┤ 4         27 ├─── GPIO1  (TX0)\n     GPIO34 (IN) ───┤ 5         26 ├─── GPIO3  (RX0)\n     GPIO35 (IN) ───┤ 6         25 ├─── GPIO21 (I2C SDA)\n                     └──────────────┘",
+  "npx reznex calc dipole 145.5": "  Frequency:             145.5 MHz\n  Total dipole length:    0.979 m (97.9 cm)\n  Each element (λ/4):     0.490 m (49.0 cm)\n  Calculated with velocity factor k=0.95",
+  "npx reznex calc ohm 5 0.02": "  Required resistance:   250.00 Ω\n  Power dissipation:     0.100 W (100.0 mW)",
+  "npx reznex exam": "REZNEX AMATEUR RADIO & ELECTRONICS EXAM\n\nQuestion 1/5: What is the standard characteristic impedance of a dipole?\n  A) 50 Ω\n  B) 73 Ω\n  C) 300 Ω",
+  "npx reznex whoami": "REZNEX MAKER PROFILE\n──────────────────────────────────────────────────────────────\n  Name:        Your name\n  Username:    @username\n  Callsign:    YO8ABC\n  Projects:    X active on the platform\n  Antennas:    Y registered RF systems",
+};
+
 export default function TerminalPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
+  const isEnglish = locale === "en";
   const toast = useToast();
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
@@ -284,6 +328,7 @@ export default function TerminalPage() {
     activeTab === "all"
       ? COMMANDS_LIST
       : COMMANDS_LIST.filter((c) => c.category === activeTab);
+  const guideContent = COMMANDS_LIST.map((item) => `${item.cmd}\n  ${COMMANDS_EN[item.cmd] || item.desc}`).join("\n\n");
 
   return (
     <div
@@ -302,12 +347,12 @@ export default function TerminalPage() {
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
             {t("terminal.title", "Reznex direct în")}{" "}
             <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
-              Terminalul tău.
+              {isEnglish ? "Your terminal." : "Terminalul tău."}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
-            Tot site-ul Reznex în consola ta: pinout-uri hardware, calculatoare RF & antene, simulator examen ANCOM, repetoare radio, ghiduri cybersecurity, smart home și sincronizare profil prin API Key!
+            {isEnglish ? "The Reznex platform in your terminal: hardware pinouts, RF and antenna calculators, ANCOM exam practice, radio repeaters, cybersecurity and smart home guides, plus profile sync with an API key." : "Tot site-ul Reznex în consola ta: pinout-uri hardware, calculatoare RF și antene, simulator de examen ANCOM, repetoare radio, ghiduri de cybersecurity și smart home, plus sincronizarea profilului prin API key."}
           </p>
 
           {/* BUTOANE CTA PRINCIPALE */}
@@ -317,12 +362,12 @@ export default function TerminalPage() {
               className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <Terminal className="w-4 h-4 stroke-[2.5]" />
-              <span>Rulează: npx reznex</span>
+              <span>{isEnglish ? "Run: npx reznex" : "Rulează: npx reznex"}</span>
               <Copy className="w-3.5 h-3.5 opacity-70" />
             </button>
 
             <a
-              href="/REZNEX_TERMINAL_GUIDE.txt"
+              href={isEnglish ? `data:text/plain;charset=utf-8,${encodeURIComponent(guideContent)}` : "/REZNEX_TERMINAL_GUIDE.txt"}
               download="REZNEX_TERMINAL_GUIDE.txt"
               onClick={() => {
                 triggerHaptic("click");
@@ -331,7 +376,7 @@ export default function TerminalPage() {
               className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-zinc-800 cursor-pointer"
             >
               <Download className="w-4 h-4 text-[#facc15]" />
-              <span>Descarcă Ghidul .TXT</span>
+              <span>{isEnglish ? "Download the .TXT guide" : "Descarcă ghidul .TXT"}</span>
             </a>
           </div>
         </div>
@@ -350,7 +395,7 @@ export default function TerminalPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/60">
-                v1.2.0 • Global NPM
+                v1.2.0 • {isEnglish ? "Global npm package" : "Pachet npm global"}
               </span>
             </div>
           </div>
@@ -363,14 +408,7 @@ export default function TerminalPage() {
             </div>
 
             <pre className="text-zinc-200 whitespace-pre font-mono">
-              {selectedPreview.previewOutput || `  ██████╗ ███████╗███████╗███╗   ██╗███████╗██╗  ██╗
-  ██╔══██╗██╔════╝╚══███╔╝████╗  ██║██╔════╝╚██╗██╔╝
-  ██████╔╝█████╗    ███╔╝ ██╔██╗ ██║█████╗   ╚███╔╝ 
-  ██╔══██╗██╔══╝   ███╔╝  ██║╚██╗██║██╔══╝   ██╔██╗ 
-  ██║  ██║███████╗███████╗██║ ╚████║███████╗██╔╝ ██╗
-  ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝
-  CLI Complet • Toată Platforma Reznex în Terminalul Tău
-  https://www.reznex.ro`}
+              {isEnglish ? (COMMAND_OUTPUTS_EN[selectedPreview.cmd] || "Reznex CLI\nExplore all commands at reznex.ro") : (selectedPreview.previewOutput || "REZNEX CLI\nToat? platforma Reznex ?n terminalul t?u.\nhttps://www.reznex.ro")}
             </pre>
           </div>
         </div>
@@ -380,10 +418,10 @@ export default function TerminalPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100/70 border border-amber-200 px-3 py-1 rounded-full mb-2 inline-block">
-                DOCUMENTAȚIE CLI
+                {isEnglish ? "CLI DOCUMENTATION" : "DOCUMENTAȚIE CLI"}
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
-                Toate comenzile Reznex CLI
+                {isEnglish ? "All Reznex CLI commands" : "Toate comenzile Reznex CLI"}
               </h2>
             </div>
 
@@ -397,7 +435,7 @@ export default function TerminalPage() {
                     : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
-                Toate
+                {isEnglish ? "All" : "Toate"}
               </button>
               <button
                 onClick={() => setActiveTab("pinout")}
@@ -417,7 +455,7 @@ export default function TerminalPage() {
                     : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
-                Calculatoare
+                {isEnglish ? "Calculators" : "Calculatoare"}
               </button>
               <button
                 onClick={() => setActiveTab("radio")}
@@ -437,7 +475,7 @@ export default function TerminalPage() {
                     : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
-                Cyber
+                {isEnglish ? "Cybersecurity" : "Cyber"}
               </button>
               <button
                 onClick={() => setActiveTab("smarthome")}
@@ -467,7 +505,7 @@ export default function TerminalPage() {
                     : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
-                Dicționar
+                {isEnglish ? "Glossary" : "Dicționar"}
               </button>
               <button
                 onClick={() => setActiveTab("auth")}
@@ -477,7 +515,7 @@ export default function TerminalPage() {
                     : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
-                Cont
+                {isEnglish ? "Account" : "Cont"}
               </button>
             </div>
           </div>
@@ -492,14 +530,14 @@ export default function TerminalPage() {
                 <div className="mb-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
-                      {item.category.toUpperCase()}
+                      {isEnglish ? ({ all: "ALL", pinout: "PINOUT", calc: "CALCULATOR", radio: "RADIO", cyber: "CYBERSECURITY", smarthome: "SMART HOME", rfid: "RFID", dict: "GLOSSARY", auth: "ACCOUNT" }[item.category]) : item.category.toUpperCase()}
                     </span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         copyCommand(item.cmd);
                       }}
-                      title="Copiază comanda"
+                      title={isEnglish ? "Copy command" : "Copiază comanda"}
                       className="p-1.5 rounded-lg bg-zinc-100 hover:bg-[#facc15] hover:text-black text-zinc-600 transition-colors"
                     >
                       {copiedCmd === item.cmd ? (
@@ -516,7 +554,7 @@ export default function TerminalPage() {
                 </div>
 
                 <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                  {item.desc}
+                  {isEnglish ? COMMANDS_EN[item.cmd] || item.desc : item.desc}
                 </p>
               </div>
             ))}
@@ -531,10 +569,10 @@ export default function TerminalPage() {
             </div>
             <div>
               <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight mb-1">
-                Descarcă Fișierul Complet de Comenzi (.TXT)
+                {isEnglish ? "Download the complete command guide (.TXT)" : "Descarcă fișierul complet de comenzi (.TXT)"}
               </h3>
               <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed max-w-xl">
-                Salvează manualul pe calculatorul tău pentru a avea la îndemână toate comenzile, scurtăturile și instrucțiunile de configurare fără conexiune la internet.
+                {isEnglish ? "Save the guide to your computer so you can use every command, shortcut, and setup instruction offline." : "Salvează manualul pe calculatorul tău ca să ai la îndemână comenzile, scurtăturile și instrucțiunile de configurare, chiar și fără internet."}
               </p>
             </div>
           </div>
@@ -549,7 +587,7 @@ export default function TerminalPage() {
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-zinc-950 hover:bg-black text-white font-black text-xs sm:text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 shrink-0 border border-zinc-800"
           >
             <Download className="w-4 h-4 text-[#facc15]" />
-            <span>Descarcă REZNEX_TERMINAL_GUIDE.txt</span>
+            <span>{isEnglish ? "Download REZNEX_TERMINAL_GUIDE.txt" : "Descarcă REZNEX_TERMINAL_GUIDE.txt"}</span>
           </a>
         </div>
       </main>

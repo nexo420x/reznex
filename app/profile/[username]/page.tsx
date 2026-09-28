@@ -303,7 +303,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  <span>Înapoi la Comunitate</span>
+                  <span>{t("profile.backToCommunity", "Back to the community")}</span>
                 </Link>
               </div>
             </div>
@@ -326,7 +326,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-bold text-amber-950 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-2.5">
                 <Lock className="h-5 w-5 text-amber-600 shrink-0" />
-                <span>Profilul tău este în prezent <strong>Privat (Prestabilit)</strong>. Doar tu poți vedea aceste informații. Îl poți schimba în Public oricând din Setările Contului.</span>
+                <span>{t("profile.privateBanner", "Your profile is currently {status}. Only you can see this information. You can change it to Public anytime from Account Settings.").replace("{status}", t("profile.privateDefault", "Private (Default)"))}</span>
               </div>
               <Link href="/account" className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-[11px] font-black hover:bg-amber-700 transition shadow-xs">
                 {t("profile.accountSettings", "Setări Cont")}
@@ -576,7 +576,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
 
                       <div className="p-5 pt-0 flex items-center justify-end">
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors">
-                          <span>Vezi Proiectul</span>
+                          <span>{t("projects.viewProject", "Vezi proiectul")}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </span>
                       </div>
@@ -595,7 +595,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   <AntennaTowerIcon className="w-4.5 h-4.5 text-amber-600" />
                 </div>
                 <h2 className="text-xl font-black text-zinc-950 tracking-tight">
-                  Antene &amp; Stații RF Publicate ({antennas.length})
+                  {t("profile.antennasPublished", "Antene și stații RF publicate")} ({antennas.length})
                 </h2>
               </div>
 
@@ -604,7 +604,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   href="/antene"
                   className="text-xs font-black text-amber-600 hover:text-amber-700 flex items-center gap-1"
                 >
-                  <span>Vezi Toate sistemele</span>
+                  <span>{t("profile.viewAllSystems", "Vezi toate sistemele")}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               )}
@@ -613,9 +613,9 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {antennas.length === 0 ? (
               <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-zinc-200/80 p-8 text-center space-y-2 shadow-xs">
                 <Radio className="h-9 w-9 text-zinc-300 mx-auto" />
-                <h3 className="text-sm font-black text-zinc-800">Nicio antenă publicată încă</h3>
+                <h3 className="text-sm font-black text-zinc-800">{t("profile.noAntennasYet", "Nicio antenă publicată încă")}</h3>
                 <p className="text-xs font-medium text-zinc-500 max-w-sm mx-auto">
-                  Acest utilizator nu a publicat încă antene sau stații radio pe Reznex.
+                  {t("profile.noAntennasYetDesc", "Acest maker nu a publicat încă antene sau stații radio pe Reznex.")}
                 </p>
               </div>
             ) : (
@@ -680,7 +680,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                         )}
 
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors shrink-0">
-                          <span>Detalii</span>
+                          <span>{t("profile.details", "Details")}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </span>
                       </div>

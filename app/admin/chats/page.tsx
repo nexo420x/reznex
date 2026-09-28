@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { decryptText as decryptMessage, decryptTitle } from '@/lib/chat-crypto';
 import { verifyAdminServer } from '@/lib/admin-auth';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import Link from "next/link";
 import ExportChatButtons from "@/components/admin/ExportChatButtons";
 import {
@@ -37,8 +38,8 @@ interface ChatSession {
 }
 
 /* ---------------- FUNCȚIE DECRIPTARE (AES-256-GCM) ---------------- */
-function decryptText(value: string) {
-  try { return decryptMessage(value); } catch { return '[Mesaj indisponibil: necesită migrarea cheii]'; }
+function decryptText(value: string, en: boolean) {
+  try { return decryptMessage(value); } catch { return en ? '[Message unavailable: key migration required]' : '[Mesaj indisponibil: necesită migrarea cheii]'; }
 }
 
 export default async function AdminChatsPage({
@@ -48,6 +49,7 @@ export default async function AdminChatsPage({
 }) {
   const authorization = await verifyAdminServer();
   if (!authorization.isAdmin) redirect(authorization.error === 'MFA_REQUIRED' ? '/auth/mfa' : '/login');
+  const en = (await cookies()).get('NEXT_LOCALE')?.value === 'en';
   const { error: auditError } = await supabaseAdmin.from('audit_logs').insert({ user_id: authorization.user.id, actor_name: 'Verified server event', action: 'admin_chat_access', description: 'Administrator opened the chat viewer; at most 200 messages per conversation.' });
   if (auditError) throw new Error('Security audit unavailable');
   const params = await searchParams;
@@ -124,7 +126,7 @@ export default async function AdminChatsPage({
   if (allRawMessages) {
     allDecryptedMessages = allRawMessages.map((m) => ({
       ...m,
-      content: decryptText(m.content),
+      content: decryptText(m.content, en),
     }));
   }
 
@@ -149,10 +151,10 @@ export default async function AdminChatsPage({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                 <Lock size={12} className="text-[#88ad05]" />
-                <span>Decriptare Live (AES-256)</span>
+                <span>{en ? 'Live decryption (AES-256)' : 'Decriptare live (AES-256)'}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                Monitorizare <span className="text-[#7aa200]">RezAI Logs</span>
+                {en ? 'Monitoring ' : 'Monitorizare '}<span className="text-[#7aa200]">RezAI Logs</span>
               </h1>
             </div>
           </div>
@@ -166,7 +168,7 @@ export default async function AdminChatsPage({
 
             <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
               <Bot size={15} className="text-[#88ad05]" />
-              <span>{chats.length} Sesiuni</span>
+              <span>{chats.length} {en ? 'sessions' : 'sesiuni'}</span>
             </div>
           </div>
         </div>
@@ -186,7 +188,7 @@ export default async function AdminChatsPage({
               <span className="h-1.5 w-1.5 rounded-full bg-[#c8f044] animate-pulse" />
             </div>
             <p className="text-xs font-medium text-slate-300">
-              Stocarea folosește cifrare <strong>AES-256-GCM</strong> pe disc. Mesajele sunt decriptate în memorie exclusiv pentru sesiunea ta de administrator.
+              {en ? <>Data is encrypted at rest using <strong>AES-256-GCM</strong>. Messages are decrypted in memory only for your administrator session.</> : <>Stocarea folosește cifrare <strong>AES-256-GCM</strong> pe disc. Mesajele sunt decriptate în memorie exclusiv pentru sesiunea ta de administrator.</>}
             </p>
           </div>
         </div>
@@ -203,17 +205,17 @@ export default async function AdminChatsPage({
           <div className="border-b border-slate-100 p-5 bg-slate-50/50">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
               <MessageSquare size={16} className="text-[#88ad05]" />
-              <span>Conversații Recente</span>
+              <span>{en ? 'Recent conversations' : 'Conversații recente'}</span>
             </h2>
             <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
-              Selectează o sesiune din listă
+              {en ? 'Select a session from the list' : 'Selectează o sesiune din listă'}
             </p>
           </div>
 
           <div className="overflow-y-auto divide-y divide-slate-100 p-2 space-y-1">
             {chats.length === 0 ? (
               <div className="p-8 text-center text-xs font-bold text-slate-400">
-                Nu s-a găsit nicio conversație în tabela `chats`.
+                {en ? 'No conversations were found in the `chats` table.' : 'Nu s-a găsit nicio conversație în tabela `chats`.'}
               </div>
             ) : (
               chats.map((chat) => {
@@ -235,7 +237,7 @@ export default async function AdminChatsPage({
                           isActive ? "text-white" : "text-slate-900"
                         }`}
                       >
-                        {chat.title || "Conversație nouă"}
+                        {chat.title || (en ? 'New conversation' : 'Conversație nouă')}
                       </p>
                       {isActive && (
                         <span className="h-2 w-2 rounded-full bg-[#c8f044] shrink-0 animate-pulse mt-1" />
@@ -256,7 +258,7 @@ export default async function AdminChatsPage({
 
                       <span className="text-slate-400 flex items-center gap-1">
                         <Calendar size={11} />
-                        {new Date(chat.created_at).toLocaleDateString("ro-RO", {
+                        {new Date(chat.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO', {
                           day: "2-digit",
                           month: "short",
                         })}
@@ -282,13 +284,13 @@ export default async function AdminChatsPage({
                     </h2>
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
                       <ShieldCheck size={11} />
-                      Decriptat
+                      {en ? 'Decrypted' : 'Decriptat'}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs font-medium text-slate-500">
-                    Utilizator:{" "}
+                    {en ? 'User:' : 'Utilizator:'}{" "}
                     <strong className="text-slate-800">
-                      {activeChat.username || "Anonim"}
+                      {activeChat.username || (en ? 'Anonymous' : 'Anonim')}
                     </strong>{" "}
                     {activeChat.email && <span>({activeChat.email})</span>}
                   </p>
@@ -303,12 +305,12 @@ export default async function AdminChatsPage({
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/30">
                 {messages.length === 0 ? (
                   <div className="p-12 text-center text-xs font-bold text-slate-400">
-                    Această conversație nu are mesaje salvate în tabela `messages`.
+                    {en ? 'This conversation has no messages saved in the `messages` table.' : 'Această conversație nu are mesaje salvate în tabela `messages`.'}
                   </div>
                 ) : (
                   messages.map((msg) => {
                     const isUser = msg.role === "user";
-                    const decryptedContent = decryptText(msg.content);
+                    const decryptedContent = decryptText(msg.content, en);
 
                     return (
                       <div
@@ -336,7 +338,7 @@ export default async function AdminChatsPage({
                             }`}
                           >
                             <div className="font-bold text-[10px] uppercase tracking-wider mb-1 opacity-60">
-                              {isUser ? "Utilizator" : "RezAI Assistant"}
+                              {isUser ? (en ? 'User' : 'Utilizator') : 'RezAI Assistant'}
                             </div>
                             <p className="whitespace-pre-wrap font-sans text-xs">
                               {decryptedContent}
@@ -348,7 +350,7 @@ export default async function AdminChatsPage({
                               isUser ? "text-right" : "text-left"
                             }`}
                           >
-                            {new Date(msg.created_at).toLocaleTimeString("ro-RO", {
+                            {new Date(msg.created_at).toLocaleTimeString(en ? 'en-GB' : 'ro-RO', {
                               hour: "2-digit",
                               minute: "2-digit",
                               second: "2-digit",
@@ -367,7 +369,7 @@ export default async function AdminChatsPage({
                 <Terminal size={32} />
               </div>
               <p className="text-xs font-bold">
-                Selectează o conversație din stânga pentru a o afișa.
+                {en ? 'Select a conversation on the left to view it.' : 'Selectează o conversație din stânga pentru a o afișa.'}
               </p>
             </div>
           )}

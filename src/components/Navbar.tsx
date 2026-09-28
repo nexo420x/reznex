@@ -927,7 +927,7 @@ export default function Navbar() {
                         <div className="min-w-0">
                           <p className="text-xs font-black text-zinc-900 truncate">{displayName}</p>
                           <span className="text-[10px] text-amber-600 font-extrabold flex items-center gap-1">
-                            <Sparkles size={9} /> Membru Comunitate
+                            <Sparkles size={9} /> {locale === "en" ? "Community member" : "Membru al comunității"}
                           </span>
                         </div>
                       </div>
@@ -941,7 +941,7 @@ export default function Navbar() {
                     </div>
                   ) : (
                     <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#facc15]/20 to-amber-50/40 border border-[#facc15]/40 text-center shadow-sm">
-                      <p className="text-xs font-black text-zinc-900 mb-2">Comunitate &amp; Unelte Reznex</p>
+                      <p className="text-xs font-black text-zinc-900 mb-2">{locale === "en" ? "Reznex community & tools" : "Comunitate &amp; unelte Reznex"}</p>
                       <AuthActionLink onContinue={() => setOpen(false)}
                         className="block w-full py-2 bg-[#facc15] text-black text-xs font-black rounded-xl hover:bg-[#ebd024] transition-all shadow-sm border border-[#eab308]"
                       >

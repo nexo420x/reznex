@@ -128,10 +128,10 @@ function ConfirmContent() {
 }
 
 export default function NewsletterConfirmPage() {
+  const t = useTranslations();
   return (
-    <Suspense fallback={<div className="p-12 text-center text-xs font-bold text-slate-500">Se încarcă...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-xs font-bold text-slate-500">{t("common.loading", "Loading…")}</div>}>
       <ConfirmContent />
     </Suspense>
   );
 }
-

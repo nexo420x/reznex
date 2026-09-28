@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: {
     default: "Curs RFID & NFC Architecture | Reznex",
     template: "%s | Reznex RFID Course",
@@ -22,6 +23,11 @@ export const metadata: Metadata = {
     description: "Ghid practic și aplicat de securitate hardware și protocoale radio.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/rfid", romanianMetadata);
+}
+
 
 export default function RfidLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

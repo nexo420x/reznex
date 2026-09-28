@@ -1,0 +1,221 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+
+type EnglishMetadata = {
+  title: string;
+  description: string;
+  keywords: string[];
+};
+
+const ENGLISH_METADATA: Record<string, EnglishMetadata> = {
+  "/learn": {
+    title: "Electronics Lessons | Learn Electronics with Reznex",
+    description: "Explore practical electronics lessons, from essential components to complete projects.",
+    keywords: ["electronics lessons", "learn electronics", "electronics projects", "microcontroller tutorials"],
+  },
+  "/cybersecurity": {
+    title: "Cybersecurity and Networking | Reznex",
+    description: "Learn cybersecurity, networking, and hardware fundamentals through practical guides to Wi-Fi security, MITM, DDoS, phishing, and ESP32.",
+    keywords: ["cybersecurity", "networking", "Wi-Fi security", "ESP32 security", "phishing prevention"],
+  },
+  "/cybersecurity/badusb": {
+    title: "BadUSB Explained: Rubber Ducky and USB Security | Reznex",
+    description: "Learn how BadUSB attacks use devices that impersonate keyboards, why unknown USB devices are risky, and how to protect your computer.",
+    keywords: ["BadUSB", "Rubber Ducky", "USB security", "keyboard injection"],
+  },
+  "/cybersecurity/ddos": {
+    title: "DDoS Attacks Explained | Reznex",
+    description: "Understand denial-of-service attacks, botnets, how they overwhelm servers, and the defenses used to keep services available.",
+    keywords: ["DDoS", "denial of service", "botnet", "server security"],
+  },
+  "/cybersecurity/deauth": {
+    title: "Wi-Fi Deauthentication and ESP32 Security | Reznex",
+    description: "Learn why some Wi-Fi networks are vulnerable to deauthentication and how ESP32 boards are used in authorized security testing.",
+    keywords: ["Wi-Fi deauthentication", "ESP32 security", "wireless security", "authorized security testing"],
+  },
+  "/cybersecurity/dns-http": {
+    title: "How DNS, HTTP, and HTTPS Work | Reznex",
+    description: "Follow what happens when you visit a website, understand DNS and HTTP, and learn how HTTPS helps protect your connection.",
+    keywords: ["DNS explained", "HTTP vs HTTPS", "web security", "how the internet works"],
+  },
+  "/cybersecurity/ghid-fortificare": {
+    title: "Secure Your Home Network: A Practical Guide | Reznex",
+    description: "A step-by-step guide to replacing default passwords, configuring your router, and reducing unauthorized access to your home network.",
+    keywords: ["secure home network", "router security", "Wi-Fi security guide", "network hardening"],
+  },
+  "/cybersecurity/mitm": {
+    title: "Man-in-the-Middle Attacks Explained | Reznex",
+    description: "Learn how attackers can intercept data on insecure public Wi-Fi and how encryption and safer browsing habits reduce the risk.",
+    keywords: ["man-in-the-middle attack", "MITM", "public Wi-Fi security", "data interception"],
+  },
+  "/cybersecurity/phishing": {
+    title: "Phishing: How to Spot Scams and Social Engineering | Reznex",
+    description: "Learn to recognize fake links and emails, understand common phishing tactics, and protect your accounts from social engineering.",
+    keywords: ["phishing", "spot fake emails", "social engineering", "online scam prevention"],
+  },
+  "/cybersecurity/radio-signal": {
+    title: "Garage Door and Gate Radio Signals | Reznex",
+    description: "Understand radio-frequency signals, the difference between fixed and rolling codes, and how remotes for cars and gates communicate.",
+    keywords: ["radio frequency", "rolling code", "garage remote security", "gate remote"],
+  },
+  "/cybersecurity/wifi-router": {
+    title: "How Wi-Fi and Routers Work | Reznex",
+    description: "Understand IP and MAC addresses and how Wi-Fi uses radio waves to connect devices to your network.",
+    keywords: ["how Wi-Fi works", "router explained", "IP address", "MAC address"],
+  },
+  "/rfid": {
+    title: "RFID and NFC Security Course | Reznex",
+    description: "A practical course covering RFID and NFC, radio signals, security testing, and cryptographic protocols.",
+    keywords: ["RFID course", "NFC security", "RFID protocols", "hardware security"],
+  },
+  "/rfid/clonare-interfon-125khz": {
+    title: "125 kHz Access Fobs: EM4100 and T5577 | Reznex",
+    description: "Learn how unencrypted 125 kHz access fobs work and understand the security limitations of rewritable T5577 tags.",
+    keywords: ["125 kHz RFID", "EM4100", "T5577", "access fob security"],
+  },
+  "/rfid/cum-functioneaza-tagurile": {
+    title: "How RFID Tags Work | Reznex",
+    description: "Explore the parts of an RFID tag, including its antenna and chip, and learn about load modulation and inductive power.",
+    keywords: ["how RFID tags work", "RFID antenna", "load modulation", "RFID basics"],
+  },
+  "/rfid/desfire-ultralight-securitate": {
+    title: "MIFARE DESFire and Ultralight Security | Reznex",
+    description: "An introduction to secure access systems using AES-128, 3DES, and MIFARE DESFire EV2 and EV3 protocols.",
+    keywords: ["MIFARE DESFire", "MIFARE Ultralight", "AES-128", "RFID access security"],
+  },
+  "/rfid/flipper-zero-rfid": {
+    title: "Flipper Zero for RFID and NFC Security Testing | Reznex",
+    description: "Learn how Flipper Zero can support authorized hardware audits and the analysis of 125 kHz and 13.56 MHz radio signals.",
+    keywords: ["Flipper Zero RFID", "NFC testing", "RFID audit", "radio signal analysis"],
+  },
+  "/rfid/ghid-protectie-rfid": {
+    title: "RFID Protection: Practical Safety Guide | Reznex",
+    description: "Learn practical ways to reduce RFID skimming risks and understand the limits of blocking cards and protective accessories.",
+    keywords: ["RFID protection", "RFID skimming", "contactless card safety", "RFID security"],
+  },
+  "/rfid/introducere-rfid-nfc": {
+    title: "RFID and NFC: An Introduction | Reznex",
+    description: "Learn what RFID and NFC mean, how 125 kHz and 13.56 MHz differ, and how contactless radio communication works.",
+    keywords: ["RFID vs NFC", "RFID basics", "NFC basics", "125 kHz", "13.56 MHz"],
+  },
+  "/rfid/mifare-classic-vulnerabilitati": {
+    title: "MIFARE Classic and Crypto1 Security | Reznex",
+    description: "A defensive overview of Crypto1 security weaknesses in MIFARE Classic cards and the history of Nested and Darkside attacks.",
+    keywords: ["MIFARE Classic", "Crypto1", "RFID vulnerabilities", "Nested attack"],
+  },
+  "/rfid/nfc-plati-telefon": {
+    title: "How Secure Are NFC Phone Payments? | Reznex",
+    description: "Learn how Apple Pay and Google Pay use tokenization and why payment credentials are not simply copied like ordinary card data.",
+    keywords: ["NFC payment security", "Apple Pay security", "Google Pay tokenization", "contactless payments"],
+  },
+  "/rfid/relay-attack-automotive": {
+    title: "Relay Attacks and Keyless Car Security | Reznex",
+    description: "Understand relay attacks against keyless entry systems and learn practical steps that can help protect your vehicle.",
+    keywords: ["relay attack", "keyless car security", "keyless entry", "Faraday pouch"],
+  },
+  "/smarthome": {
+    title: "Smart Home Course and Practical Guides | Reznex",
+    description: "Learn how to build a smart home with practical guides to automation, hubs, lighting, sensors, and security.",
+    keywords: ["smart home course", "home automation", "smart home guides", "smart home security"],
+  },
+  "/smarthome/asistenti-vocali-si-rutine": {
+    title: "Voice Assistants and Smart Home Routines | Reznex",
+    description: "Set up voice commands and useful automations with routines for Siri, Alexa, and Google Home.",
+    keywords: ["voice assistants", "Alexa routines", "Google Home automation", "Siri shortcuts"],
+  },
+  "/smarthome/ecosisteme-si-hub-uri": {
+    title: "Smart Home Hubs and Ecosystems Compared | Reznex",
+    description: "Compare Home Assistant, Apple Home, Google Home, Alexa, and Tuya to choose a smart home setup that fits your needs.",
+    keywords: ["smart home hubs", "Home Assistant", "Apple Home", "Google Home", "Tuya"],
+  },
+  "/smarthome/iluminat-inteligent": {
+    title: "Smart Lighting: Bulbs, LED Strips, and Switches | Reznex",
+    description: "Plan smart lighting scenes and learn how smart bulbs, switches with or without a neutral wire, and relay modules work.",
+    keywords: ["smart lighting", "smart bulbs", "smart switches", "LED strips", "neutral wire"],
+  },
+  "/smarthome/introducere": {
+    title: "Smart Home Basics: A Beginner’s Guide | Reznex",
+    description: "Learn the essentials of a smart home, how automations and communication protocols work, and where to begin.",
+    keywords: ["smart home basics", "beginner smart home guide", "home automation", "smart home protocols"],
+  },
+  "/smarthome/prize-si-aparate-clasice": {
+    title: "Smart Plugs and Energy Monitoring | Reznex",
+    description: "Make traditional appliances smarter with connected plugs and relays, and learn how to monitor their energy use.",
+    keywords: ["smart plugs", "energy monitoring", "smart relays", "home energy use"],
+  },
+  "/smarthome/securitate-smart-home": {
+    title: "Smart Home Security: Cameras, Locks, and Alarms | Reznex",
+    description: "Explore smart locks, intrusion sensors, and IP cameras with local storage to make your home more secure.",
+    keywords: ["smart home security", "smart locks", "IP cameras", "intrusion sensors"],
+  },
+  "/smarthome/senzori-de-miscare": {
+    title: "Motion and Presence Sensors: PIR and mmWave | Reznex",
+    description: "Compare PIR motion sensors and mmWave presence sensors, then use them to automate lighting and security.",
+    keywords: ["PIR sensor", "mmWave presence sensor", "motion sensor", "smart lighting automation"],
+  },
+  "/smarthome/siguranta": {
+    title: "Smart Safety Sensors for Water, Gas, and Smoke | Reznex",
+    description: "Learn how leak detectors, gas sensors, smoke alarms, and smart shutoff valves can help prevent household emergencies.",
+    keywords: ["smart safety sensors", "water leak detector", "gas sensor", "smoke alarm"],
+  },
+  "/smarthome/termostate-si-climatizare": {
+    title: "Smart Thermostats and Home Climate Control | Reznex",
+    description: "Control your home's temperature and explore smart thermostats and radiator valves that can help manage energy use.",
+    keywords: ["smart thermostat", "home climate control", "thermostatic radiator valve", "energy saving"],
+  },
+  "/smarthome/wifi-zigbee": {
+    title: "Smart Home Protocols: Wi-Fi, Zigbee, Z-Wave, and Matter | Reznex",
+    description: "Compare Wi-Fi, Zigbee, Z-Wave, and Matter to understand how smart home devices connect and work together.",
+    keywords: ["smart home protocols", "Wi-Fi vs Zigbee", "Z-Wave", "Matter"],
+  },
+  "/account": { title: "My Account | Reznex", description: "Manage your Reznex account settings, profile, and security.", keywords: ["Reznex account", "profile settings", "account security"] },
+  "/api-key": { title: "API Keys and Portfolio Activity Sync | Reznex", description: "Create a secure personal API key and connect your electronics projects, radio antennas, and Reznex profile to your portfolio or website.", keywords: ["Reznex API key", "portfolio sync", "project API"] },
+  "/articole": { title: "Technical Articles | Reznex", description: "Explore practical articles on home automation, the Internet of Things, robotics, and hands-on engineering projects.", keywords: ["electronics articles", "IoT guides", "robotics projects", "home automation"] },
+  "/biblioteca": { title: "Technical Library | Reznex", description: "Browse technical documentation, datasheets, electronics books, IoT manuals, and practical resources for your projects.", keywords: ["technical library", "electronics datasheets", "IoT manuals", "engineering resources"] },
+  "/compare": { title: "Development Board Comparison: ESP32, Arduino, STM32 | Reznex", description: "Compare the specifications, power use, performance, and price of popular boards, including Arduino, ESP32, Raspberry Pi Pico, and STM32.", keywords: ["development board comparison", "ESP32 vs Arduino", "STM32 comparison", "microcontroller boards"] },
+  "/contact": { title: "Contact Reznex", description: "Get in touch about collaborations, suggestions, or questions. Help us grow the hardware and maker community.", keywords: ["contact Reznex", "maker community", "hardware collaboration"] },
+  "/despre": { title: "About Reznex | The Maker Community", description: "Learn about Reznex and our mission to build a welcoming community for engineering, practical electronics, and microcontroller projects.", keywords: ["about Reznex", "maker community", "electronics engineering"] },
+  "/forgot-password": { title: "Reset Your Password | Reznex", description: "Forgot your password? Enter your email address to receive a secure password-reset link.", keywords: ["reset password", "account recovery", "Reznex login"] },
+  "/invite": { title: "Invite a Friend to Reznex", description: "Invite makers, electronics enthusiasts, and radio amateurs to join the Reznex technical community.", keywords: ["invite a friend", "maker community", "Reznex invite"] },
+  "/login": { title: "Sign In | Reznex", description: "Sign in to your Reznex account to access the platform.", keywords: ["Reznex sign in", "maker account", "account login"] },
+  "/memes": { title: "Electronics and Tech Memes | Reznex Community", description: "Enjoy community-made humor about electronics, microcontrollers, programming, and amateur radio. Not safe for work content is not allowed.", keywords: ["electronics memes", "programming memes", "maker humor", "radio amateur memes"] },
+  "/parteneri": { title: "Official Partners | Reznex", description: "Meet Reznex partners and trusted collaborators working with us to support the technical community.", keywords: ["Reznex partners", "technical partners", "maker community"] },
+  "/portofoliu": { title: "Technical Portfolio Builder | Reznex Network", description: "Create and manage a portfolio of hardware, engineering, and mechatronics projects, then download a verified PDF with a QR code.", keywords: ["technical portfolio", "engineering portfolio", "hardware projects", "verified portfolio PDF"] },
+  "/privacy": { title: "Privacy Policy | Reznex", description: "Learn how Reznex collects, uses, and protects your personal data under applicable privacy rules, including the GDPR.", keywords: ["Reznex privacy policy", "personal data", "GDPR"] },
+  "/projects": { title: "DIY Hardware and Electronics Projects | Reznex", description: "Explore community projects, robots, weather stations, IoT devices, and home automations—or share a project of your own.", keywords: ["electronics projects", "DIY hardware", "IoT projects", "maker projects"] },
+  "/radio/calculator-antene": { title: "Amateur Radio Antenna Calculator | Reznex Tools", description: "Calculate antenna lengths for dipole, inverted-V, and long-wire designs across HF, VHF, and UHF bands.", keywords: ["antenna calculator", "dipole antenna length", "radio antenna design", "HF VHF UHF"] },
+  "/radio/proiecte-esp32": { title: "ESP32 Radio and Electronics Projects | Reznex Community", description: "Explore community-built ESP32 controllers, TNCs, APRS nodes, and other practical radio and hardware projects.", keywords: ["ESP32 projects", "APRS node", "TNC project", "amateur radio electronics"] },
+  "/radio/rtl-sdr": { title: "RTL-SDR and Software-Defined Radio Guide | Reznex", description: "Get started with an RTL-SDR receiver, setup guides, software such as SDR# and GQRX, and radio-signal reception.", keywords: ["RTL-SDR guide", "software-defined radio", "SDR#", "GQRX"] },
+  "/pregatire/cod-q": { title: "Q Code and Radio Phonetic Alphabet | Reznex", description: "Practice common Q codes such as QTH, QSL, QRM, and QRN, along with the ICAO phonetic alphabet for your amateur-radio exam.", keywords: ["Q code", "radio phonetic alphabet", "ICAO alphabet", "amateur radio exam"] },
+  "/pregatire/ghid-ancom": { title: "ANCOM Amateur Radio Exam Guide | Reznex", description: "Learn how to apply for an amateur-radio certificate, which documents you need, and what to expect on exam day.", keywords: ["ANCOM exam", "amateur radio license", "radio exam guide"] },
+  "/pregatire/grile-pe-capitole": { title: "Amateur Radio Practice Questions by Topic | Reznex", description: "Practice exam questions grouped by radio law, operating procedures, radio technology, and safety.", keywords: ["amateur radio practice test", "radio exam questions", "radio technology quiz"] },
+  "/pregatire/legislatie": { title: "Amateur Radio Regulations Practice Test | Reznex", description: "Practice questions on the regulations covered in the amateur-radio licensing exam.", keywords: ["amateur radio regulations", "radio law quiz", "ANCOM exam practice"] },
+  "/pregatire/radiotehnica": { title: "Radio Technology and Electronics Practice Questions | Reznex", description: "Review radio technology, circuits, antennas, and electronics for the amateur-radio exam.", keywords: ["radio technology quiz", "electronics exam", "antenna questions"] },
+  "/pregatire/siguranta": { title: "Workshop Safety and RF Safety | Reznex", description: "Review electrical safety, safe working practices, and RF exposure guidance for amateur-radio stations.", keywords: ["electrical safety", "RF safety", "amateur radio safety"] },
+  "/pregatire/simulare": { title: "Amateur Radio Exam Simulator | Reznex", description: "Test your knowledge with a timed practice exam, scoring, and automatic results by topic.", keywords: ["amateur radio exam simulator", "radio exam practice", "timed quiz"] },
+  "/pregatire/simulare/clasa-4": { title: "Class IV Beginner Exam Practice | Reznex", description: "Prepare for the Class IV amateur-radio exam with practice questions on regulations, operating procedures, and safety.", keywords: ["Class IV radio exam", "beginner amateur radio", "radio exam practice"] },
+  "/radio": { title: "Amateur Radio Guides and Tools | Reznex", description: "Explore amateur-radio learning resources, practical tools, antennas, repeaters, and community projects.", keywords: ["amateur radio", "radio tools", "antenna guides", "radio projects"] },
+  "/resurse": { title: "Maker Resources | Reznex", description: "Find electronics diagrams, useful libraries, source code, and setup guides for Arduino, ESP32, and Raspberry Pi.", keywords: ["maker resources", "Arduino code", "ESP32 guides", "electronics libraries"] },
+  "/register": { title: "Create an Account | Reznex", description: "Join the Reznex maker community for free, publish hardware projects, and connect with other builders.", keywords: ["create Reznex account", "maker community", "electronics projects"] },
+  "/sugestii": { title: "Suggestions and Platform Feedback | Reznex", description: "Suggest a feature, report a bug, or share an idea that could improve the Reznex platform.", keywords: ["Reznex feedback", "feature request", "report a bug"] },
+  "/terminal": { title: "Reznex CLI: Hardware Tools in Your Terminal", description: "Use the official Reznex CLI to look up ESP32, Arduino, and Pico pinouts, calculate antennas, and sync your account.", keywords: ["Reznex CLI", "npx reznex", "ESP32 pinout", "antenna calculator CLI"] },
+  "/terms": { title: "Terms and Conditions | Reznex", description: "Read the rules and conditions for using Reznex and learn about your rights and responsibilities as a community member.", keywords: ["Reznex terms", "terms and conditions", "platform rules"] },
+  "/vault": { title: "Reznex Vault: Open-Source Hardware Resources", description: "Download open-source resources, ESP32 and Arduino code, ESPHome configurations, and 3D enclosure models for your projects.", keywords: ["open-source hardware", "ESP32 code", "ESPHome YAML", "3D models"] },
+};
+
+export async function localizedMetadata(path: string, romanian: Metadata): Promise<Metadata> {
+  const locale = (await cookies()).get("NEXT_LOCALE")?.value;
+  const english = ENGLISH_METADATA[path];
+  if (locale !== "en" || !english) return romanian;
+
+  const openGraph = romanian.openGraph ?? {};
+  const twitter = romanian.twitter ?? {};
+  return {
+    ...romanian,
+    title: english.title,
+    description: english.description,
+    keywords: english.keywords,
+    openGraph: { ...openGraph, title: english.title, description: english.description, locale: "en_US" },
+    twitter: { ...twitter, title: english.title, description: english.description },
+  };
+}

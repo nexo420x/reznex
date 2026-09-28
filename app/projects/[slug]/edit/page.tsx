@@ -686,7 +686,7 @@ export default function EditProjectPage() {
             <div className="mb-6 sm:mb-8 border-b border-zinc-100 pb-4 sm:pb-6">
               <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-zinc-900 uppercase tracking-wider mb-0.5">
                 <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
-                <span>Editare Proiect</span>
+                <span>{tr("Editare proiect", "Edit project")}</span>
               </div>
               <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-black text-zinc-950">
                 <Pencil className="h-5 w-5 text-zinc-400 shrink-0" />
@@ -1150,7 +1150,7 @@ export default function EditProjectPage() {
                 </div>
 
                 <div>
-                  <FieldLabel icon={Link2}>Link-uri Proiect</FieldLabel>
+                  <FieldLabel icon={Link2}>{tr("Linkuri proiect", "Project links")}</FieldLabel>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="url"

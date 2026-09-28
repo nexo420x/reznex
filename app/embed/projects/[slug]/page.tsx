@@ -27,7 +27,7 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
   if (!project) {
     return (
       <div className="p-4 bg-zinc-900 text-white rounded-2xl text-xs font-sans text-center">
-        Proiectul Reznex nu a fost găsit.
+        {isEnglish ? "This Reznex project could not be found." : "Proiectul Reznex nu a fost găsit."}
       </div>
     );
   }
@@ -95,7 +95,7 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-colors shadow-xs shrink-0"
           >
-            <span>Vezi Proiectul</span>
+            <span>{isEnglish ? "View project" : "Vezi proiectul"}</span>
             <ExternalLink size={12} />
           </a>
         </div>
@@ -103,4 +103,3 @@ export default async function EmbedProjectPage({ params }: EmbedProjectProps) {
     </div>
   );
 }
-

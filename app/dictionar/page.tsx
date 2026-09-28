@@ -9,6 +9,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { DICTIONARY_EN, DICTIONARY_CATEGORY_EN } from "@/data/dictionary.en";
 import {
   BookOpen,
   Search,
@@ -431,7 +432,7 @@ export const DICTIONARY_DATA: TermItem[] = [
   },
 ];
 
-const ALPHABET = ["Toate", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+const ALPHABET = ["all", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
 // ─── Componenta Main ──────────────────────────────────────────────────────
 
@@ -439,15 +440,22 @@ export default function DictionaryPage() {
   const t = useTranslations();
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const terms = locale === "en"
+    ? DICTIONARY_DATA.map((item) => ({
+        ...item,
+        ...DICTIONARY_EN[item.id],
+        categoryLabel: DICTIONARY_CATEGORY_EN[item.category] || item.categoryLabel,
+      }))
+    : DICTIONARY_DATA;
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [activeLetter, setActiveLetter] = useState<string>("Toate");
+  const [activeLetter, setActiveLetter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filteredTerms = DICTIONARY_DATA.filter((item) => {
+  const filteredTerms = terms.filter((item) => {
     const matchesCategory = activeCategory === "all" || item.category === activeCategory;
     
     const matchesLetter =
-      activeLetter === "Toate" ||
+      activeLetter === "all" ||
       item.term.toUpperCase().startsWith(activeLetter);
 
     const matchesSearch =
@@ -536,7 +544,7 @@ export default function DictionaryPage() {
                       : "text-zinc-400 hover:text-zinc-950 hover:bg-zinc-200/50"
                   }`}
                 >
-                  {char}
+                  {char === "all" ? tr("Toate", "All") : char}
                 </button>
               );
             })}
@@ -578,10 +586,10 @@ export default function DictionaryPage() {
         {/* CONTROALE TABS CATEGORII */}
         <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
           {[
-            { id: "all", label: "Toți Termenii", icon: Layers },
-            { id: "fundamente", label: "Fundamente Rețele", icon: Code },
-            { id: "atacuri", label: "Concepte Offensiv", icon: Terminal },
-            { id: "defensiva", label: "Securitate Defensivă", icon: ShieldCheck },
+            { id: "all", label: "All terms", roLabel: "Toți termenii", icon: Layers },
+            { id: "fundamente", label: "Networking fundamentals", roLabel: "Fundamente rețele", icon: Code },
+            { id: "atacuri", label: "Threats & attacks", roLabel: "Concepte ofensive", icon: Terminal },
+            { id: "defensiva", label: "Defensive security", roLabel: "Securitate defensivă", icon: ShieldCheck },
             { id: "hardware", label: "Hardware & IoT", icon: Tag },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -597,7 +605,7 @@ export default function DictionaryPage() {
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
-                <span>{tab.label}</span>
+                <span>{locale === "en" ? tab.label : tab.roLabel || tab.label}</span>
               </button>
             );
           })}
@@ -622,7 +630,7 @@ export default function DictionaryPage() {
                     </span>
 
                     <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">
-                      Termen Cyber
+                      {tr("Termen Cyber", "Cybersecurity term")}
                     </span>
                   </div>
 
@@ -656,7 +664,7 @@ export default function DictionaryPage() {
                 {/* EXEMPLU PRACTIC */}
                 <div className="pt-4 mt-6 border-t border-zinc-100 space-y-1">
                   <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">
-                    Exemplu de utilizare:
+                    {tr("Exemplu de utilizare:", "Example in context:")}
                   </span>
                   <p className="text-xs font-semibold text-zinc-700 italic">
                     {item.example}
@@ -675,7 +683,7 @@ export default function DictionaryPage() {
             <button
               onClick={() => {
                 setActiveCategory("all");
-                setActiveLetter("Toate");
+                setActiveLetter("all");
                 setSearchQuery("");
               }}
               className="text-xs font-black text-zinc-950 underline cursor-pointer"

@@ -13,6 +13,7 @@ import AuthActionLink from "@/components/AuthActionLink";
 import GithubProjectImport from "@/components/GithubProjectImport";
 import { useSessionDraft } from "@/lib/use-session-draft";
 import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
+import { translatedStringArray } from "@/lib/localized-content";
 import { authHref } from "@/lib/auth-navigation";
 import {
   Search,
@@ -196,14 +197,19 @@ export default function ProjectsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [projects, setProjects] = useState<any[]>([]);
   const projectTranslations = useContentTranslations("projects", projects.map((project) => project.id), locale);
-  const localizedProjects = useMemo(() => projects.map((project) => ({
-    ...project,
-    title: projectTranslations[String(project.id)]?.title || project.title,
-    description: projectTranslations[String(project.id)]?.description || project.description,
-    category: projectTranslations[String(project.id)]?.category || project.category,
-    difficulty: projectTranslations[String(project.id)]?.difficulty || project.difficulty,
-    duration: projectTranslations[String(project.id)]?.duration || project.duration,
-  })), [projects, projectTranslations]);
+  const localizedProjects = useMemo(() => projects.map((project) => {
+    const translated = projectTranslations[String(project.id)] || {};
+    return {
+      ...project,
+      title: translated.title || project.title,
+      description: translated.description || project.description,
+      category: translated.category || project.category,
+      difficulty: translated.difficulty || project.difficulty,
+      duration: translated.duration || project.duration,
+      materials: translatedStringArray(project.materials, translated.materials),
+      electronic_components: translatedStringArray(project.electronic_components, translated.electronic_components),
+    };
+  }), [projects, projectTranslations]);
 
   const fetchProjects = useCallback(async () => {
     setIsLoading(true);

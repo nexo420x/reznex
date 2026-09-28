@@ -1,7 +1,8 @@
 import React from "react";
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+const romanianMetadata: Metadata = {
   title: "Reznex Vault | Resurse Open Source, Modele 3D & Cod ESP32",
   description:
     "Descarcă gratuit resurse hardware open source: schițe de cod C++ / MicroPython pentru ESP32 și Arduino, configurații ESPHome YAML și modele 3D (.STL & OpenSCAD) pentru carcase de microcontrollere.",
@@ -38,6 +39,11 @@ export const metadata: Metadata = {
       "Schițe de cod optimizate și modele 3D de carcase gata de descărcat gratuit pe Reznex.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata("/vault", romanianMetadata);
+}
+
 
 export default function VaultLayout({
   children,

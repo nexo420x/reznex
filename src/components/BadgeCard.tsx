@@ -13,7 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { UserBadgeState } from "@/src/lib/badges";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -42,6 +42,20 @@ interface BadgeCardProps {
 export function BadgeCard({ item, compact = false }: BadgeCardProps) {
   const { badge, isUnlocked } = item;
   const t = useTranslations();
+  const { locale } = useLocale();
+  const englishCopy: Record<string, { title: string; description: string; hint: string }> = {
+    pioneer: { title: "Reznex Pioneer", description: "A founding member from the Reznex community’s early days.", hint: "Awarded to the first founding members of the community." },
+    radio_op: { title: "Certified Radio Operator", description: "A licensed radio operator with a verified callsign.", hint: "Add a callsign in your account settings." },
+    maker_pro: { title: "Active Maker", description: "Published at least one technical project on Reznex.", hint: "Publish a project in the Reznex community." },
+    maker_elite: { title: "Prolific Maker", description: "An outstanding contributor with 3 or more published technical projects.", hint: "Publish at least three projects on Reznex." },
+    github_linked: { title: "Open Source Contributor", description: "A fan of open source with a linked GitHub profile.", hint: "Add your GitHub profile link in your account settings." },
+    website_linked: { title: "Web Contributor", description: "Owns a personal technology website or blog.", hint: "Add a link to your personal website in your account settings." },
+    security_first: { title: "Security Minded", description: "A complete, privacy-conscious bio and location.", hint: "Complete your bio and location in your account settings." },
+  };
+  const copy = englishCopy[badge.id];
+  const title = locale === "en" ? copy?.title || badge.title : badge.title;
+  const description = locale === "en" ? copy?.description || badge.description : badge.description;
+  const unlockHint = locale === "en" ? copy?.hint || badge.unlockHint : badge.unlockHint;
 
   const renderIcon = (className: string) => {
     switch (badge.iconName) {
@@ -69,14 +83,14 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
 
     return (
       <div
-        title={`${badge.title} — ${badge.description}`}
+        title={`${title} — ${description}`}
         className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl ${badge.colorClass.bg} ${badge.colorClass.border} border text-xs font-black ${badge.colorClass.text} shadow-xs hover:scale-105 transition-all duration-200 cursor-pointer overflow-hidden`}
       >
         <div className={`absolute inset-0 ${badge.colorClass.glow} opacity-0 group-hover:opacity-100 transition-opacity blur-md pointer-events-none`} />
         <div className="relative z-10 shrink-0">
           {renderIcon(`h-4 w-4 ${badge.colorClass.iconColor}`)}
         </div>
-        <span className="relative z-10 tracking-tight">{badge.title}</span>
+        <span className="relative z-10 tracking-tight">{title}</span>
       </div>
     );
   }
@@ -128,11 +142,11 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-black text-zinc-950 tracking-tight">
-              {badge.title}
+              {title}
             </h4>
           </div>
           <p className="text-xs font-medium text-zinc-600 leading-relaxed">
-            {badge.description}
+            {description}
           </p>
         </div>
       </div>
@@ -146,7 +160,7 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
         ) : (
           <span className="text-zinc-600 flex items-center gap-1">
             <span>{t("badges.unlockHow", "Cum deblochezi:")}</span>
-            <strong className="text-zinc-900 font-bold">{badge.unlockHint}</strong>
+            <strong className="text-zinc-900 font-bold">{unlockHint}</strong>
           </span>
         )}
       </div>
