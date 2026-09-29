@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLocale } from '@/context/LocaleContext';
 import { createClient } from '@/lib/supabase';
 import { FolderKanban, Eye, Trash2, Calendar, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -20,6 +21,8 @@ const clean = (text: string) => {
 };
 
 export default function AdminProjectsPage() {
+  const { locale } = useLocale();
+  const en = locale === 'en';
   const supabase = createClient();
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,12 +75,12 @@ export default function AdminProjectsPage() {
 
   // ─── EXPORT PDF PROFESIONAL CU DISCLAIMER RETRO (COURIER) ───
   const exportToPDF = async () => {
-    if (projects.length === 0) return alert('Nu exista date de exportat!');
+    if (projects.length === 0) return alert(en ? 'There is no data to export.' : 'Nu există date de exportat!');
 
     const doc = new jsPDF('p', 'mm', 'a4');
     const now = new Date();
     
-    const dateStr = now.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const dateStr = now.toLocaleDateString(en ? 'en-GB' : 'ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     // 1. HEADER REZNEX
@@ -92,7 +95,7 @@ export default function AdminProjectsPage() {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
-    doc.text('RAPORT OFICIAL PROIECTE', 196, 17, { align: 'right' });
+    doc.text(en ? 'OFFICIAL PROJECT REPORT' : 'RAPORT OFICIAL PROIECTE', 196, 17, { align: 'right' });
 
     // 2. CASETA DISCLAIMER SECURITY (FONT RETRO COURIER)
     doc.setFillColor(248, 250, 252); // Slate-50
@@ -110,9 +113,9 @@ export default function AdminProjectsPage() {
     doc.setFontSize(7.5);
     doc.setTextColor(51, 65, 85);
 
-    const line1 = clean(`SOLICITAT DE : Admin Petru Harjaba`);
+    const line1 = clean(en ? 'REQUESTED BY : Admin Petru Harjaba' : 'SOLICITAT DE : Admin Petru Harjaba');
     const line2 = clean(`TIMESTAMP    : ${dateStr} @ ${timeStr}`);
-    const line3 = clean(`TOTAL INREG. : ${projects.length} proiecte publicate`);
+    const line3 = clean(en ? `TOTAL RECORDS: ${projects.length} published projects` : `TOTAL INREG. : ${projects.length} proiecte publicate`);
 
     doc.text(line1, 18, 47);
     doc.text(line2, 18, 52);
@@ -121,8 +124,8 @@ export default function AdminProjectsPage() {
     // Banda roșie de avertisment retro
     doc.setTextColor(185, 28, 28); // Dark Red
     doc.setFont('courier', 'bold');
-    doc.text('AVERTISMENT: Document intern confidential. Distribuirea, copierea sau', 18, 64);
-    doc.text('retransmiterea neautorizata este strict interzisa conform legii.', 18, 68);
+    doc.text(en ? 'WARNING: Confidential internal document. Sharing, copying, or' : 'AVERTISMENT: Document intern confidențial. Distribuirea, copierea sau', 18, 64);
+    doc.text(en ? 'forwarding this document without authorization is prohibited by law.' : 'retransmiterea neautorizată este strict interzisă conform legii.', 18, 68);
 
     // 3. TABEL CU FORMATING CURAT
     const tableData = projects.map((p, idx) => [
@@ -130,12 +133,12 @@ export default function AdminProjectsPage() {
       clean(p.title || 'Fara titlu'),
       clean(p.profiles?.username || 'Maker Anonim'),
       clean(p.profiles?.email || 'Nespecificat'),
-      new Date(p.created_at).toLocaleDateString('ro-RO')
+      new Date(p.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO')
     ]);
 
     autoTable(doc, {
       startY: 80,
-      head: [['#', 'Titlu Proiect', 'Creator (Maker)', 'Email Contact', 'Data Pub.']],
+      head: [en ? ['#', 'Project title', 'Creator (maker)', 'Contact email', 'Published'] : ['#', 'Titlu proiect', 'Creator (maker)', 'Email de contact', 'Data publicării']],
       body: tableData,
       theme: 'striped',
       headStyles: {
@@ -171,12 +174,12 @@ export default function AdminProjectsPage() {
         doc.setTextColor(148, 163, 184);
 
         doc.text(
-          clean(`CONFIDENTIAL | Petru Harjaba | ${dateStr} ${timeStr}`),
+          clean(en ? `CONFIDENTIAL | Petru Harjaba | ${dateStr} ${timeStr}` : `CONFIDENTIAL | Petru Harjaba | ${dateStr} ${timeStr}`),
           14,
           287
         );
         doc.text(
-          `Pagina ${data.pageNumber} din ${totalPages}`,
+          en ? `Page ${data.pageNumber} of ${totalPages}` : `Pagina ${data.pageNumber} din ${totalPages}`,
           196,
           287,
           { align: 'right' }
@@ -193,24 +196,24 @@ export default function AdminProjectsPage() {
 
   // ─── EXPORT EXCEL ───
   const exportToExcel = async () => {
-    if (projects.length === 0) return alert('Nu exista date de exportat!');
+    if (projects.length === 0) return alert(en ? 'There is no data to export.' : 'Nu există date de exportat!');
 
     const now = new Date();
-    const dateStr = now.toLocaleDateString('ro-RO');
+    const dateStr = now.toLocaleDateString(en ? 'en-GB' : 'ro-RO');
     const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     const formattedData = projects.map((p, index) => ({
-      'Nr. Crt.': index + 1,
-      'ID Proiect': p.id,
-      'Titlu Proiect': p.title,
+      [en ? 'No.' : 'Nr.']: index + 1,
+      [en ? 'Project ID' : 'ID proiect']: p.id,
+      [en ? 'Project title' : 'Titlu proiect']: p.title,
       'Slug': p.slug || '-',
-      'Descriere': p.description || 'Fara descriere',
-      'Creator': p.profiles?.username || 'Anonim',
-      'Email Creator': p.profiles?.email || 'Nespecificat',
-      'Data Publicarii': new Date(p.created_at).toLocaleDateString('ro-RO'),
-      'Solicitat De': 'Admin Petru Harjaba',
-      'Data & Ora Export': `${dateStr} ${timeStr}`,
-      'Nivel Securitate': 'CONFIDENTIAL / STRICT INTERN'
+      [en ? 'Description' : 'Descriere']: p.description || (en ? 'No description' : 'Fără descriere'),
+      [en ? 'Creator' : 'Creator']: p.profiles?.username || (en ? 'Anonymous' : 'Anonim'),
+      [en ? 'Creator email' : 'Email creator']: p.profiles?.email || (en ? 'Not provided' : 'Nespecificat'),
+      [en ? 'Published' : 'Data publicării']: new Date(p.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO'),
+      [en ? 'Requested by' : 'Solicitat de']: 'Admin Petru Harjaba',
+      [en ? 'Exported at' : 'Data și ora exportului']: `${dateStr} ${timeStr}`,
+      [en ? 'Security level' : 'Nivel de securitate']: en ? 'CONFIDENTIAL / INTERNAL' : 'CONFIDENTIAL / STRICT INTERN'
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
@@ -225,7 +228,7 @@ export default function AdminProjectsPage() {
     worksheet['!cols'] = max_widths.map(w => ({ wch: Math.min(w, 50) }));
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Proiecte Reznex');
+    XLSX.utils.book_append_sheet(workbook, worksheet, en ? 'Reznex Projects' : 'Proiecte Reznex');
 
     const fileName = `Proiecte_Reznex_${now.toISOString().slice(0, 10)}_${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}.xlsx`;
     XLSX.writeFile(workbook, fileName);
@@ -235,7 +238,7 @@ export default function AdminProjectsPage() {
   };
 
   const handleDelete = async (projectId: string, projectTitle: string) => {
-    const confirmDelete = confirm(`Sigur vrei sa stergi definitiv proiectul "${projectTitle}"?`);
+    const confirmDelete = confirm(en ? `Permanently delete the project "${projectTitle}"?` : `Sigur vrei să ștergi definitiv proiectul "${projectTitle}"?`);
     if (!confirmDelete) return;
 
     try {
@@ -257,9 +260,9 @@ export default function AdminProjectsPage() {
         }),
       });
 
-      alert('Proiectul a fost sters cu succes!');
+      alert(en ? 'The project was deleted successfully.' : 'Proiectul a fost șters cu succes!');
     } catch (err: any) {
-      alert(`Eroare la stergere: ${err.message}`);
+      alert(en ? `Could not delete the project: ${err.message}` : `Eroare la ștergere: ${err.message}`);
     }
   };
 
@@ -274,14 +277,14 @@ export default function AdminProjectsPage() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                Management Proiecte
+                {en ? 'Project management' : 'Management proiecte'}
               </h1>
               <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-600">
                 Admin Mode
               </span>
             </div>
             <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
-              Moderează proiectele comunității Reznex sau generează rapoarte oficiale securizate.
+              {en ? 'Moderate Reznex community projects or generate secure official reports.' : 'Moderează proiectele comunității Reznex sau generează rapoarte oficiale securizate.'}
             </p>
           </div>
 
@@ -292,7 +295,7 @@ export default function AdminProjectsPage() {
               className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#c8f044] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <FileText size={15} />
-              <span>Export PDF (Securizat)</span>
+              <span>{en ? 'Export secure PDF' : 'Export PDF (securizat)'}</span>
             </button>
 
             <button
@@ -306,7 +309,7 @@ export default function AdminProjectsPage() {
 
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
               <FolderKanban size={14} className="text-[#88ad05]" />
-              <span>{projects.length} Total</span>
+              <span>{projects.length} {en ? 'total' : 'în total'}</span>
             </div>
           </div>
         </div>
@@ -316,34 +319,34 @@ export default function AdminProjectsPage() {
       <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
         <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">Toate Proiectele</h2>
-            <p className="mt-0.5 text-xs font-semibold text-slate-500">Registru complet actualizat în timp real</p>
+            <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{en ? 'All projects' : 'Toate proiectele'}</h2>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">{en ? 'Live, up-to-date project directory' : 'Registru complet actualizat în timp real'}</p>
           </div>
 
           <div className="text-right">
             <span className="text-[11px] font-bold text-slate-400 block">
-              Sesiune activă: <strong className="text-slate-700">Petru Hârjabă</strong>
+              {en ? 'Active session:' : 'Sesiune activă:'} <strong className="text-slate-700">Petru Hârjabă</strong>
             </span>
           </div>
         </div>
 
         {loading ? (
           <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">
-            Se încarcă proiectele...
+            {en ? 'Loading projects...' : 'Se încarcă proiectele...'}
           </div>
         ) : projects.length === 0 ? (
           <div className="p-12 text-center text-xs font-bold text-slate-400">
-            Nu a fost găsit niciun proiect în baza de date.
+            {en ? 'No projects were found in the database.' : 'Nu a fost găsit niciun proiect în baza de date.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  <th className="py-4 px-6">Detalii Proiect</th>
+                  <th className="py-4 px-6">{en ? 'Project details' : 'Detalii proiect'}</th>
                   <th className="py-4 px-6">Creator (Maker)</th>
-                  <th className="py-4 px-6">Dată Publicare</th>
-                  <th className="py-4 px-6 text-right">Acțiuni</th>
+                  <th className="py-4 px-6">{en ? 'Published' : 'Data publicării'}</th>
+                  <th className="py-4 px-6 text-right">{en ? 'Actions' : 'Acțiuni'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
@@ -352,7 +355,7 @@ export default function AdminProjectsPage() {
                     <td className="py-4 px-6 min-w-[240px] max-w-[340px]">
                       <div className="font-extrabold text-slate-900 break-words line-clamp-1">{project.title}</div>
                       <div className="text-[11px] font-medium text-slate-400 break-words line-clamp-2 mt-0.5">
-                        {project.description || 'Fără descriere.'}
+                        {project.description || (en ? 'No description.' : 'Fără descriere.')}
                       </div>
                     </td>
 
@@ -365,7 +368,7 @@ export default function AdminProjectsPage() {
                       <div className="flex items-center gap-1.5 text-xs font-semibold">
                         <Calendar size={13} className="text-slate-400" />
                         <span>
-                          {new Date(project.created_at).toLocaleDateString('ro-RO', {
+                          {new Date(project.created_at).toLocaleDateString(en ? 'en-GB' : 'ro-RO', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric'
@@ -383,7 +386,7 @@ export default function AdminProjectsPage() {
                           className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 font-bold hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
                         >
                           <Eye size={14} />
-                          <span>Vezi</span>
+                          <span>{en ? 'View' : 'Vezi'}</span>
                         </a>
 
                         <button 
@@ -391,7 +394,7 @@ export default function AdminProjectsPage() {
                           className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold hover:bg-rose-100 transition-all cursor-pointer"
                         >
                           <Trash2 size={14} />
-                          <span>Șterge</span>
+                          <span>{en ? 'Delete' : 'Șterge'}</span>
                         </button>
                       </div>
                     </td>

@@ -512,6 +512,7 @@ const messages = {
     "rezai.signIn": "Sign in",
     "rezai.createAccount": "Create an account",
     "rezai.assistant": "Hardware & Electronics Assistant",
+    "rezai.badge": "AI assistant",
     "rezai.connectionError": "Connection error. Please try again.",
     "rezai.serverError": "I couldn't connect to the server.",
     "rezai.thinking.processing": "RezAI is processing your question...",

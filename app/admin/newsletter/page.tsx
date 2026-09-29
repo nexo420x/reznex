@@ -26,6 +26,7 @@ import {
   FileText,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
+import { useLocale } from "@/context/LocaleContext";
 
 interface ScheduledEmail {
   id: string;
@@ -37,12 +38,17 @@ interface ScheduledEmail {
 }
 
 export default function AdminNewsletterPage() {
-  const [subject, setSubject] = useState("Reznex Newsletter ⚡ — Noutățile din Comunitate");
-  const [title, setTitle] = useState("Proiecte NOI cu ESP32 & Ghiduri RF de Top");
+  const { locale } = useLocale();
+  const en = locale === "en";
+  const tr = (ro: string, english: string) => en ? english : ro;
+  const [subject, setSubject] = useState(en ? "Reznex Newsletter ⚡ — Community updates" : "Reznex Newsletter ⚡ — Noutățile din comunitate");
+  const [title, setTitle] = useState(en ? "New ESP32 Projects & Great RF Guides" : "Proiecte noi cu ESP32 și ghiduri RF de top");
   const [message, setMessage] = useState(
-    "Salutare, Makerule!\n\nAm adăugat pe platformă noi ghiduri tehnice, calculatoare de antene și proiecte cu microcontrollere publicate de comunitatea noastră.\n\nExplorează cele mai noi resurse direct pe site și lasă-ne părerea ta pe /sugestii!"
+    en
+      ? "Hi, maker!\n\nWe’ve added new technical guides, antenna calculators, and microcontroller projects from our community.\n\nExplore the latest resources on Reznex and share your feedback at /suggestions!"
+      : "Salutare, makerule!\n\nAm adăugat pe platformă ghiduri tehnice, calculatoare de antene și proiecte cu microcontrolere publicate de comunitatea noastră.\n\nExplorează cele mai noi resurse pe site și lasă-ne părerea ta la /sugestii!"
   );
-  const [featuredTitle, setFeaturedTitle] = useState("Calculator Antene & Sisteme RF");
+  const [featuredTitle, setFeaturedTitle] = useState(en ? "Antenna & RF Calculator" : "Calculator de antene și sisteme RF");
   const [featuredUrl, setFeaturedUrl] = useState("https://www.reznex.ro/radio/calculator-antene");
 
   // Mode editor: Text Curat vs HTML Custom
@@ -135,7 +141,7 @@ export default function AdminNewsletterPage() {
 
   const [scheduleDate, setScheduleDate] = useState("");
 
-  const nextAutoDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString("ro-RO", {
+  const nextAutoDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString(en ? "en-GB" : "ro-RO", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -147,10 +153,10 @@ export default function AdminNewsletterPage() {
 
     if (useCustomHtml && customHtml.trim().length > 0) {
       let processed = customHtml.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
-      if (!processed.includes("unsubscribe") && !processed.includes("Dezabonează-te")) {
+      if (!processed.toLowerCase().includes("unsubscribe") && !processed.includes("Dezabonează-te")) {
         processed += `
           <div style="text-align: center; padding: 24px; font-size: 11px; color: #64748b; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
-            <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">Dezabonează-te cu 1-click</a></p>
+            <p style="margin:0;">REZNEX ENGINEERING NETWORK — <a href="${unsubUrl}" style="color: #64748b; text-decoration: underline;">${en ? "Unsubscribe in one click" : "Dezabonează-te cu un singur clic"}</a></p>
           </div>
         `;
       }
@@ -159,7 +165,7 @@ export default function AdminNewsletterPage() {
 
     return `
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="${en ? "en" : "ro"}">
 <head>
   <meta charset="UTF-8">
   <style>
@@ -194,7 +200,7 @@ export default function AdminNewsletterPage() {
           <tr>
             <td style="padding-bottom: 18px;">
               <h1 style="color: #0f172a; font-size: 24px; font-weight: 900; margin: 0; line-height: 1.3; letter-spacing: -0.5px;">
-                ${title || "Titlu Ediție Newsletter"}
+                ${title || (en ? "Newsletter edition title" : "Titlu ediție newsletter")}
               </h1>
             </td>
           </tr>
@@ -202,7 +208,7 @@ export default function AdminNewsletterPage() {
           <!-- CONȚINUT MESAJ -->
           <tr>
             <td style="padding-bottom: 24px; color: #334155; font-size: 14.5px; font-weight: 500; line-height: 1.7; white-space: pre-line;">
-              ${message || "Conținutul e-mailului tău va apărea aici..."}
+              ${message || (en ? "Your email content will appear here..." : "Conținutul e-mailului tău va apărea aici...")}
             </td>
           </tr>
 
@@ -214,13 +220,13 @@ export default function AdminNewsletterPage() {
             <td style="padding-bottom: 28px;">
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px;">
                 <p style="color: #d97706; font-size: 11px; font-weight: 900; text-transform: uppercase; margin: 0 0 6px 0; letter-spacing: 0.5px;">
-                  ★ Recomandarea Ediției
+                  ${en ? "★ Editor’s pick" : "★ Recomandarea ediției"}
                 </p>
                 <h3 style="color: #0f172a; font-size: 16px; font-weight: 800; margin: 0 0 12px 0;">
                   ${featuredTitle}
                 </h3>
                 <a href="${featuredUrl}" target="_blank" style="background-color: #0f172a; color: #facc15; font-weight: 900; font-size: 13px; text-decoration: none; padding: 10px 20px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);">
-                  Vezi Proiectul pe Reznex →
+                  ${en ? "View on Reznex →" : "Vezi proiectul pe Reznex →"}
                 </a>
               </div>
             </td>
@@ -239,7 +245,7 @@ export default function AdminNewsletterPage() {
                   </td>
                   <td align="right">
                     <a href="${unsubUrl}" style="color: #64748b; font-weight: 600; text-decoration: underline; font-size: 11.5px;">
-                      Dezabonează-te cu 1-click
+                      ${en ? "Unsubscribe in one click" : "Dezabonează-te cu un singur clic"}
                     </a>
                   </td>
                 </tr>

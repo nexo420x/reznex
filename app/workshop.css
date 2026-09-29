@@ -72,7 +72,6 @@
 .workshop-reading :is(td,th) { padding: 8px; border: 1px solid #e4e4e7; }
 .workshop-reading pre { overflow-x: auto; padding: 15px; background: #f4f4f5; border-radius: 12px; }
 .reznex-app [data-rezai-launcher] { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
-.reznex-app [data-rezai-panel] { bottom: calc(94px + env(safe-area-inset-bottom)) !important; max-height: calc(100dvh - 185px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 @media (max-width: 480px) { .workshop-hero { padding: 28px 22px; } .workshop-card { padding: 20px; } .workshop-orbit { width: 150px; height: 150px; } }
 .app-tab { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 9px 6px; border-radius: 13px; color: #71717a; font-size: 10px; font-weight: 750; transition: background-color .15s, color .15s; }
 .app-tab:hover { background: #f4f4f5; color: #18181b; }
@@ -97,6 +96,38 @@
 }
 @media (display-mode: standalone) { [data-site-chrome] { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .reznex-app *, .reznex-app *::before, .reznex-app *::after { scroll-behavior: auto !important; } }
+
+/* RezAI adapts from an edge-to-edge mobile sheet to a roomy desktop assistant. */
+.rezai-panel { overscroll-behavior: contain; }
+@media (max-width: 639px) {
+  .rezai-panel {
+    inset: 0 !important;
+    width: 100vw;
+    height: 100dvh;
+    max-height: none !important;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+  .reznex-app .rezai-panel { bottom: 0 !important; }
+}
+@media (min-width: 640px) {
+  .rezai-panel {
+    inset: auto 24px 24px auto !important;
+    width: min(460px, calc(100vw - 48px));
+    height: min(760px, calc(100dvh - 48px));
+    border: 1px solid rgba(24, 24, 27, .09);
+    border-radius: 28px;
+    box-shadow: 0 28px 90px rgba(24, 24, 27, .2), 0 4px 16px rgba(24, 24, 27, .06);
+    animation: rezai-panel-enter .24s cubic-bezier(.2,.8,.2,1) both;
+  }
+}
+@keyframes rezai-panel-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rezai-panel { animation: none !important; }
+}
 
 /* Installed app: calm, light surfaces and a persistent desktop workspace rail. */
 .reznex-app { --app-accent-start: #ff9900; --app-accent-end: #ffcb19; --app-accent-soft: #fff4df; --app-accent-ink: #a95700; }
