@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, Download, FolderKanban, NotebookPen, Trash2, WifiOff, Wrench } from "lucide-react";
+import { ArrowUpRight, BookOpen, Download, FolderKanban, NotebookPen, Trash2, Wifi, WifiOff, Wrench } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { usePWA } from "@/context/PWAContext";
 import { supabase } from "@/lib/supabase";
@@ -29,6 +29,7 @@ const destinationsEn = [
   ["Library & articles", "Guides, tutorials, and ideas for what to build next.", "/biblioteca", "05"],
   ["The Reznex community", "Maker portfolios, community stories, and Reznex.", "/portofoliu", "06"],
 ];
+const WORKSHOP_VIEWS = new Set(["home", "explore", "tools", "notebook", "saved", "profile"]);
 type MakerProject = { id: string; slug: string | null; title: string; category: string | null; created_at: string };
 export default function Workshop() {
   const { locale } = useLocale();
@@ -47,9 +48,10 @@ export default function Workshop() {
   const [projectSnapshot, setProjectSnapshot] = useState<{ owner: string; items: MakerProject[]; loading: boolean; failed: boolean }>({ owner: "", items: [], loading: false, failed: false });
   useEffect(() => {
     if (!preferencesReady) return;
-    if (!new URLSearchParams(location.search).has("tab")) history.replaceState(null, "", `/atelier?tab=${preferences.startTab}`);
+    const requestedTab = new URLSearchParams(location.search).get("tab");
+    if (!requestedTab || !WORKSHOP_VIEWS.has(requestedTab)) history.replaceState(null, "", `/atelier?tab=${preferences.startTab}`);
     window.dispatchEvent(new Event("reznex:tab"));
-    const refreshTab = () => { setTab(new URLSearchParams(location.search).get("tab") || "home"); setReading(null); };
+    const refreshTab = () => { const next = new URLSearchParams(location.search).get("tab") || ""; setTab(WORKSHOP_VIEWS.has(next) ? next : preferences.startTab); setReading(null); };
     refreshTab(); window.addEventListener("popstate", refreshTab); window.addEventListener("reznex:tab", refreshTab);
     return () => { window.removeEventListener("popstate", refreshTab); window.removeEventListener("reznex:tab", refreshTab); };
   }, [preferencesReady, preferences.startTab]);
@@ -64,7 +66,7 @@ export default function Workshop() {
     return () => window.removeEventListener("focus", updateGreeting);
   }, [preferencesReady, authLoading, locale]);
   useEffect(() => {
-    if (!preferencesReady || authLoading) return;
+    if (!preferencesReady || authLoading || !preferences.launchAnimation) return;
     const owner = user?.id || "guest";
     if (startedLaunches.current.has(owner)) return;
     startedLaunches.current.add(owner);
@@ -77,11 +79,11 @@ export default function Workshop() {
     let closeTimer = 0;
     const preparationTimer = window.setTimeout(() => {
       setLaunchPhase("preparing");
-      greetingTimer = window.setTimeout(() => setLaunchPhase("greeting"), 620);
-      closeTimer = window.setTimeout(() => setLaunchPhase("done"), 1620);
+      greetingTimer = window.setTimeout(() => setLaunchPhase("greeting"), 220);
+      closeTimer = window.setTimeout(() => setLaunchPhase("done"), 820);
     }, 0);
     return () => { window.clearTimeout(preparationTimer); window.clearTimeout(greetingTimer); window.clearTimeout(closeTimer); };
-  }, [preferencesReady, authLoading, user?.id]);
+  }, [preferencesReady, authLoading, preferences.launchAnimation, user?.id]);
   useEffect(() => {
     let alive = true; const owner = user?.id || "guest";
     const refresh = async () => { try { const [saved, notes] = await Promise.all([dbRead<Resource>("resources"), dbRead<Note>("notes")]); if (alive) { setResources(saved); setRecentNotes(notes.filter(n => n.owner === owner && !n.deleted).sort((a, b) => b.updatedAt - a.updatedAt)); } } catch { if (alive) setStatus(tr("Stocarea locală nu este disponibilă în acest browser.", "Local storage is unavailable in this browser.")); } };
@@ -107,9 +109,10 @@ export default function Workshop() {
   function go(next: string) { history.pushState(null, "", `/atelier?tab=${next}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0); }
   async function prepare() { setBusy(true); setStatus(tr("Pregătesc atelierul și calculatoarele pentru utilizare offline…", "Getting the workshop and calculators ready for offline use…")); try { await prepareOffline(); setStatus(tr("Atelier pregătit. Deschide o lecție și apasă «Păstrează offline» pentru a o adăuga în bibliotecă.", "Your workshop is ready. Open a lesson and select “Save offline” to add it to your library.")); } catch { setStatus(tr("Pregătirea nu a reușit.", "Setup failed. Please try again.")); } finally { setBusy(false); } }
   const displayName = String(user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split("@")[0] || "").trim();
-  const firstName = displayName.split(/[\s._-]+/)[0];
+  const rawFirstName = displayName.split(/[\s._-]+/).filter(Boolean)[0] || "";
+  const firstName = rawFirstName ? `${rawFirstName.charAt(0).toLocaleUpperCase(locale)}${rawFirstName.slice(1)}` : tr("maker", "maker");
   const publishHref = user ? "/projects?new=1" : "/login?next=%2Fprojects%3Fnew%3D1";
-  const greetingTitle = user ? `${dayGreeting}, ${firstName || "maker"}.` : tr("Bine ai venit în Reznex.", "Welcome to Reznex.");
+  const greetingTitle = user ? preferences.personalizedGreeting ? `${dayGreeting}, ${firstName}.` : tr("Atelierul tău Reznex.", "Your Reznex workshop.") : tr("Bine ai venit în Reznex.", "Welcome to Reznex.");
   return <>
     {launchPhase !== "done" && <div className={`app-launch-overlay ${launchPhase === "greeting" ? "is-greeting" : ""}`} role="status" aria-live="polite"><div className="app-launch-mark"><span>R</span><i/><i/><i/></div><p className="workshop-eyebrow">REZNEX · ENGINEERING NETWORK</p><h2 key={launchPhase}>{launchPhase === "preparing" ? tr("Îți pregătim spațiul.", "Getting your space ready.") : greetingTitle}</h2><p>{launchPhase === "preparing" ? tr("Așezăm totul la îndemână.", "Putting everything within reach.") : user ? tr("Atelierul tău e gata. Spor la idei.", "Your workshop is ready. Happy making.") : tr("Proiecte, învățare și comunitate. Toate aici.", "Projects, learning, and community. All in one place.")}</p><span className="app-launch-progress"><i/></span></div>}
     <main className="workshop mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8">
@@ -117,7 +120,7 @@ export default function Workshop() {
       <section className="workshop-hero" data-daypart={dayGreeting === tr("Bună dimineața", "Good morning") ? "morning" : dayGreeting === tr("Bună ziua", "Good afternoon") ? "day" : "evening"}><p className="workshop-eyebrow">{tr("SPAȚIUL TĂU DE CONSTRUIT", "YOUR MAKER SPACE")}</p><h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-[-.06em] sm:text-6xl">{greetingTitle}<br/><span>{user ? tr("Ce punem în mișcare azi?", "What are we making today?") : tr("Ce ai vrea să descoperi?", "What would you like to explore?")}</span></h1><p className="mt-5 max-w-md text-sm leading-6 text-zinc-600">{user ? tr("Atelierul tău e pregătit. Ideile, uneltele și comunitatea sunt la un singur pas.", "Your workshop is ready. Ideas, tools, and the community are just a tap away.") : tr("Explorează proiecte, învață ceva nou și găsește inspirație pentru următoarea idee.", "Explore projects, learn something new, and find inspiration for your next idea.")}</p><div className="workshop-hero-actions"><a href={publishHref} className="workshop-button"><FolderKanban size={18}/>{user ? tr("Publică un proiect", "Publish a project") : tr("Intră și publică un proiect", "Sign in to publish a project")}<ArrowUpRight size={17}/></a><button onClick={() => go("notebook")} className="workshop-secondary"><NotebookPen size={17}/>{tr("Caietul meu", "My notebook")}</button></div><div aria-hidden="true" className="workshop-orbit"><Wrench size={70} strokeWidth={1.3}/></div></section>
       <div className="workshop-stats grid grid-cols-2 gap-3"><button className="workshop-card text-left" onClick={() => go("saved")}><BookOpen size={20}/><p className="mt-4 text-3xl font-black">{resources.length.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">{tr("lecturi pe dispozitiv", "readings on device")}</p></button><button className="workshop-card text-left" onClick={() => go("notebook")}><NotebookPen size={20}/><p className="mt-4 text-3xl font-black">{noteCount.toString().padStart(2, "0")}</p><p className="mt-1 text-xs text-zinc-500">{tr("idei în caietul tău", "ideas in your notebook")}</p></button></div>
       {last && online && <a className="workshop-card workshop-resume block" href={last.path}><p className="workshop-eyebrow">{tr("CONTINUĂ DE UNDE AI RĂMAS", "PICK UP WHERE YOU LEFT OFF")}</p><p className="mt-3 flex items-center justify-between font-bold">{last.title}<ArrowUpRight size={18}/></p></a>}
-      <section className="workshop-card workshop-offline"><div className="flex gap-3"><WifiOff size={22}/><div><h2 className="font-black">{tr("Atelierul merge cu tine.", "Your workshop goes wherever you do.")}</h2><p className="mt-2 text-sm leading-6 text-zinc-500">{tr("Caiet și calculatoare fără internet. Adaugă lecturi din paginile lecțiilor; textul și tabelele rămân disponibile offline.", "Use your notebook and calculators offline. Save lessons from their pages; text and tables stay available without a connection.")}</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? tr("Se pregătește…", "Getting things ready…") : offlineReady ? tr("Actualizează copia offline", "Refresh offline content") : tr("Pregătește accesul offline", "Set up offline access")}</button></section>
+      <section className={`workshop-card workshop-offline ${online ? "is-online" : "is-offline"}`} aria-live="polite"><div className="flex gap-3">{online ? <Wifi size={21}/> : <WifiOff size={21}/>}<div><h2 className="font-black">{online ? offlineReady ? tr("Atelier pregătit pentru offline", "Workshop ready offline") : tr("Ești conectat la Reznex", "You’re connected to Reznex") : tr("Ești offline. Lucrul continuă.", "You’re offline. Keep working.")}</h2><p className="mt-2 text-sm leading-6 text-zinc-500">{tr("Caietul și lecturile salvate rămân disponibile fără internet.", "Your notebook and saved readings stay available without an internet connection.")}</p></div></div><button disabled={!online || busy} onClick={prepare} className="workshop-secondary mt-4"><Download size={16}/>{busy ? tr("Se pregătește…", "Getting things ready…") : offlineReady ? tr("Actualizează copia offline", "Refresh offline content") : tr("Pregătește accesul offline", "Set up offline access")}</button></section>
     </div>}
     {tab === "home" && <WorkshopHomeContent notes={recentNotes} resources={resources} online={online} go={go} read={resource => { go("saved"); setReading(resource); }} projects={projectSnapshot.owner === user?.id ? projectSnapshot.items : []} projectsLoading={!!user && (projectSnapshot.owner !== user.id || projectSnapshot.loading)} projectsFailed={projectSnapshot.owner === user?.id && projectSnapshot.failed} isLoggedIn={!!user}/> }
     {tab === "explore" && <section className="workshop-explore"><div className="workshop-explore-intro"><p className="workshop-eyebrow">{tr("LUMEA REZNEX, ÎNTR-UN SINGUR LOC", "THE REZNEX WORLD, ALL IN ONE PLACE")}</p><h1>{tr("Explorează.", "Explore.")}</h1><p>{tr("Alege un domeniu și intră direct în secțiunile site-ului.", "Choose a topic and jump straight into a section of the site.")}</p></div>{!online && <p className="mb-4 text-sm text-zinc-500">{tr("Secțiunile au nevoie de internet. Caietul și lecturile salvate rămân aici.", "These sections need an internet connection. Your notebook and saved readings are still here.")}</p>}<div className="workshop-destinations">{(isEnglish ? destinationsEn : destinations).map(([title, subtitle, href, number]) => <a key={href} href={href} className="workshop-destination"><span className="workshop-destination-number">{number}</span><span className="workshop-destination-copy"><strong>{title}</strong><span>{subtitle}</span></span><ArrowUpRight size={18} className="workshop-destination-arrow"/></a>)}</div><div className="workshop-explore-footer"><span>{tr("Mai ai nevoie de ceva?", "Need anything else?")}</span><a href="/contact">{tr("Contact", "Contact")}</a><a href="/parteneri">{tr("Parteneri", "Partners")}</a></div></section>}

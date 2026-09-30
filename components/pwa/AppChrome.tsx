@@ -13,6 +13,7 @@ export const APP_TABS = [
   { id: "home", label: "Acasă", Icon: Home }, { id: "explore", label: "Explorează", Icon: Compass },
   { id: "tools", label: "Unelte", Icon: Wrench }, { id: "saved", label: "Salvate", Icon: Bookmark }, { id: "profile", label: "Profil", Icon: UserRound },
 ] as const;
+const APP_VIEWS = new Set([...APP_TABS.map(({ id }) => id), "notebook"]);
 
 export default function AppChrome() {
   const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === "en" ? en : ro;
@@ -22,8 +23,15 @@ export default function AppChrome() {
   const [tab, setTab] = useState("home");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const activeAppTab = path === "/atelier"
+    ? tab === "notebook" ? "home" : tab
+    : /^\/(account|profile|notifications)(\/|$)/.test(path)
+      ? "profile"
+      : /^\/(tools|pinouts|dictionar|calculator|calculatoare)(\/|$)/.test(path)
+        ? "tools"
+        : "explore";
   useEffect(() => {
-    const refresh = () => setTab(new URLSearchParams(location.search).get("tab") || "home");
+    const refresh = () => { const requested = new URLSearchParams(location.search).get("tab") || "home"; setTab(APP_VIEWS.has(requested) ? requested : "home"); };
     refresh(); window.addEventListener("popstate", refresh); window.addEventListener("reznex:tab", refresh);
     return () => { window.removeEventListener("popstate", refresh); window.removeEventListener("reznex:tab", refresh); };
   }, [path]);
@@ -63,7 +71,7 @@ export default function AppChrome() {
       <div className="app-header-inner">
         <div className="flex items-center gap-3">{path !== "/atelier" && <a href="/atelier" aria-label={tr("Înapoi la atelier", "Back to workshop")} className="rounded-xl bg-zinc-100 p-2"><ArrowLeft size={18}/></a>}<a href="/atelier" className="flex items-center gap-2 text-xl font-black tracking-tight"><AppLogo/></a></div>
     <nav aria-label={tr("Navigare aplicație", "App navigation")} className="app-bottom-nav" data-workshop-control>{APP_TABS.map(({ id, label, Icon }) => {
-      const active = path === "/atelier" && tab === id;
+      const active = activeAppTab === id;
       const translatedLabel = locale === "en" ? ({ home: "Home", explore: "Explore", tools: "Tools", saved: "Saved", profile: "Profile" }[id] || label) : label;
       return <a key={id} href={`/atelier?tab=${id}`} aria-current={active ? "page" : undefined} onClick={event => {
         if (path !== "/atelier" || event.metaKey || event.ctrlKey) return;

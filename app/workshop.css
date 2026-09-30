@@ -181,7 +181,7 @@
   .app-website-link { font-size: 11px; color: #71717a; text-align: center; }
   .workshop { max-width: 1180px; padding-top: 38px; }
   .without-stats .workshop-hero { grid-row: 1; }
-  .without-stats .workshop-offline { grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+  .without-stats .workshop-offline { grid-row: 1; align-self: stretch; display: flex; flex-direction: row; justify-content: space-between; }
 }
 @media (min-width: 900px) and (max-width: 1099px) { .without-stats .workshop-hero, .without-stats .workshop-offline { grid-row: 1; } .app-tab { padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 480px) { .app-logo { width: 135px; height: 39px; } .app-logo img { width: 162px; height: 108px; left: -12px; top: -32px; } .app-setting-row { align-items: flex-start; flex-direction: column; } .app-setting-row select { width: 100%; } .workshop-shortcuts { gap: 10px; } }
@@ -262,4 +262,86 @@
   .app-topbar, .app-bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .app-topbar { background: rgba(250,249,247,.97); }
   .app-bottom-nav { background: rgba(255,253,250,.97); }
+}
+
+/* Mobile app navigation: keep the glass clipped to the floating control. */
+@media (max-width: 899px) {
+  .app-bottom-nav {
+    inset: auto max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    width: auto;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 8px 10px;
+    transform: none;
+    overflow: visible;
+    isolation: isolate;
+    background: transparent;
+    border: 0;
+    border-radius: 26px;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app-bottom-nav::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    content: "";
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(250,248,244,.68));
+    box-shadow: 0 12px 32px rgba(24,24,27,.14), inset 0 1px 0 rgba(255,255,255,.96);
+    -webkit-backdrop-filter: saturate(175%) blur(20px);
+    backdrop-filter: saturate(175%) blur(20px);
+    -webkit-clip-path: inset(0 round 26px);
+    clip-path: inset(0 round 26px);
+    pointer-events: none;
+  }
+  .app-bottom-nav > * { position: relative; z-index: 1; }
+  .app-tab { min-height: 48px; }
+  .app-tab.is-active {
+    border: 1px solid rgba(255,184,0,.24);
+    background: rgba(255,190,54,.2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+    color: #694000;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .app-bottom-nav::before { background: #fffdfa; }
+}
+@media (prefers-reduced-transparency: reduce) and (max-width: 899px) {
+  .app-bottom-nav::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,253,250,.97); }
+}
+
+.workshop-offline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 17px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.78);
+}
+.workshop-offline > div { min-width: 0; align-items: center; gap: 11px; }
+.workshop-offline > div > svg { width: 19px; height: 19px; }
+.workshop-offline.is-online > div > svg { color: #438461; }
+.workshop-offline.is-offline > div > svg { color: #b66500; }
+.workshop-offline h2 { font-size: 12px; line-height: 1.45; }
+.workshop-offline p { display: none; }
+.workshop-offline > button { flex: 0 0 auto; min-height: 44px; margin-top: 0; padding: 9px 12px; font-size: 10px; white-space: nowrap; }
+.app-settings-nav button, .app-setting-row, .app-toggle-row { min-height: 48px; }
+.app-tab, .app-settings-nav button, .workshop :is(button,a) { -webkit-tap-highlight-color: transparent; }
+.app-tab { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
+.reznex-app button:active:not(:disabled), .reznex-app .app-tab:active { transform: scale(.975); }
+@media (max-width: 540px) {
+  .workshop-offline { align-items: stretch; flex-direction: column; gap: 8px; }
+  .workshop-offline > button { justify-content: center; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reznex-app *, .reznex-app *::before, .reznex-app *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }
