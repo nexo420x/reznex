@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { motion, Variants } from "framer-motion";
 import Lenis from "lenis";
+import Image from "next/image";
 import {
   ArrowRight,
   FolderOpen,
@@ -26,6 +27,7 @@ import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useAuth } from "@/context/AuthContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -146,71 +148,87 @@ const fadeUpItem: Variants = {
 // ─── 3. Hero Section Impozant ────────────────────────────────────────────────
 
 function Hero() {
-  const { locale } = useLocale();
   const t = useTranslations();
-  const href = (path: string) => path === "/" ? "/" : path;
-
+  const { user } = useAuth();
   return (
-    <section className="pt-32 sm:pt-44 pb-24 sm:pb-32 px-4 sm:px-6 relative flex flex-col items-center text-center z-10">
-      <motion.div
-        variants={fadeUpContainer}
-        initial="hidden"
-        animate="visible"
-        className="max-w-5xl mx-auto relative z-10 flex flex-col items-center"
-      >
-        {/* Top Tagline */}
-        <motion.div variants={fadeUpItem} className="inline-flex items-center gap-2.5 mb-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
-          <span>{t("home.tagline", "Comunitatea tehnică Reznex")}</span>
+    <section className="home-hero relative isolate flex flex-col items-center overflow-hidden px-4 pb-16 pt-28 text-center sm:px-6 sm:pb-20 sm:pt-36 lg:pt-40">
+      <div aria-hidden="true" className="home-hero-art">
+        <div className="home-hero-halo" />
+        <div className="home-hero-orbit home-hero-orbit-one" />
+        <div className="home-hero-orbit home-hero-orbit-two" />
+        <svg className="home-hero-traces" viewBox="0 0 1440 680" preserveAspectRatio="none">
+          <path d="M-80 510h210l54-54h154l72-72h145"/><path d="M1520 425h-185l-66-66h-120l-58-58H980"/>
+          <path d="M-40 566h245l38-38h126"/><path d="M1480 500h-228l-48-48h-150"/>
+          <circle cx="555" cy="384" r="4"/><circle cx="980" cy="301" r="4"/><circle cx="331" cy="528" r="3"/><circle cx="1204" cy="452" r="3"/>
+        </svg>
+        <Image src="/logo-circle.png" alt="" width={720} height={732} priority className="home-hero-logo" />
+      </div>
+      <motion.div variants={fadeUpContainer} initial="hidden" animate="visible" className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center">
+        <motion.div variants={fadeUpItem} className="home-hero-eyebrow">
+          <span className="home-hero-live-dot" />
+          <span>{t("home.tagline", "Comunitatea makerilor Români")}</span>
         </motion.div>
-
-        {/* H1 Headline - Large & Imposing Original Scale */}
-        <motion.h1
-          variants={fadeUpItem}
-          className="text-5xl sm:text-7xl md:text-[5.8rem] font-bold tracking-[-0.07em] text-zinc-950 leading-[0.94] mb-7 max-w-4xl"
-        >
-          {t("home.heroBefore", "Construiește idei care")}{" "}
-          <span className="relative inline-block">
-            {t("home.heroAfter", "funcționează.")}
-            <span className="absolute -bottom-2 left-1/2 h-1.5 w-16 -translate-x-1/2 rounded-full bg-[#facc15]" />
-          </span>
+        <motion.h1 variants={fadeUpItem} className="home-hero-title">
+          <span>{t("home.heroTitle", "Construiește cu sens.")}</span>
+          <span className="home-hero-title-accent">{t("home.heroTitleAccent", "Împărtășește pe Reznex.")}</span>
         </motion.h1>
-
-        {/* Original Subheadline */}
-        <motion.p variants={fadeUpItem} className="text-base sm:text-lg text-zinc-500 font-medium leading-relaxed mb-10 max-w-lg mx-auto tracking-[-0.015em]">
-          {t("home.heroDescription", "Învață, construiește și documentează proiecte tehnice într-un spațiu făcut pentru makers.")}
+        <motion.p variants={fadeUpItem} className="home-hero-description">
+          {t("home.heroDescriptionNew", "Învață practic, construiește proiecte și împărtășește ce ai făcut într-o comunitate pentru oameni pasionați de tehnologie.")}
         </motion.p>
-
-        {/* Main CTA Buttons - Directing to /biblioteca and /projects */}
-        <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-center gap-3 mb-12">
-          <Link
-            href={href("/biblioteca")}
-            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-semibold text-sm sm:text-base transition-colors duration-200 shadow-[0_8px_20px_rgba(250,204,21,0.18)]"
-          >
-            <Library size={20} className="stroke-[2.5]" />
-            <span>{t("home.library", "Intră în Biblioteca Reznex")}</span>
-            <ArrowRight size={18} className="stroke-[3]" />
+        <motion.div variants={fadeUpItem} className="home-hero-actions">
+          <Link href={user ? "/projects" : "/register?next=%2Fprojects"} className="home-hero-primary">
+            {user ? <FolderOpen size={18} /> : <Users size={18} />}<span>{user ? t("home.publishProject", "Intră în proiecte") : t("home.createAccount", "Creează-ți contul gratuit")}</span><ArrowRight size={17} />
           </Link>
-
-          <Link
-            href={href("/projects")}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-medium text-zinc-700 bg-white border border-zinc-200 shadow-sm transition-colors duration-200 hover:bg-zinc-50 hover:border-zinc-300"
-          >
-            <span>{t("home.projects", "Explorează Proiectele")}</span>
+          <Link href="/projects" className="home-hero-secondary">
+            <FolderOpen size={17} /><span>{t("home.projects", "Explorează proiectele")}</span>
           </Link>
         </motion.div>
-
-        <motion.div variants={fadeUpItem} className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-          <span className="h-px w-8 bg-zinc-200" />
-          <span>{locale === "en" ? "Electronics · Software · Community" : "Electronică · Software · Comunitate"}</span>
-          <span className="h-px w-8 bg-zinc-200" />
+        <motion.div variants={fadeUpItem} className="home-hero-login">
+          {!user && <><span>{t("home.alreadyMember", "Ai deja un cont?")}</span><Link href="/login">{t("home.signIn", "Intră în cont")}</Link></>}
+        </motion.div>
+        <motion.div variants={fadeUpItem} className="home-hero-points">
+          {[
+            ["home.point.projects", "Proiecte din comunitate"],
+            ["home.point.guides", "Ghiduri practice"],
+            ["home.point.tools", "Unelte tehnice"],
+          ].map(([key, fallback]) => <span key={key}><Check size={14} />{t(key, fallback)}</span>)}
         </motion.div>
       </motion.div>
     </section>
   );
 }
 
-// ─── 4. Secțiunea Centrală "Biblioteca Reznex" (Grilă Modulară Scannable) ──
+const START_CARDS = [
+  { Icon: FolderOpen, number: "01", key: "publish", label: "PUBLICĂ", href: "/register?next=%2Fprojects", title: "home.start.publish.title", titleFallback: "Publică primul tău proiect", desc: "home.start.publish.desc", descFallback: "Pune codul, schema și pașii de lucru într-un proiect pe care îl poate folosi toată comunitatea.", action: "home.start.publish.action", actionFallback: "Începe să publici" },
+  { Icon: Layers, number: "02", key: "discover", label: "DESCOPERĂ", href: "/projects", title: "home.start.discover.title", titleFallback: "Descoperă ce construiesc alții", desc: "home.start.discover.desc", descFallback: "Explorează proiecte reale, idei noi și soluții testate de makerii Reznex.", action: "home.start.discover.action", actionFallback: "Vezi proiectele" },
+  { Icon: BookOpen, number: "03", key: "learn", label: "ÎNVAȚĂ", href: "/learn", title: "home.start.learn.title", titleFallback: "Învață construind", desc: "home.start.learn.desc", descFallback: "Pornește de la concepte clare și aplică ce înveți în propriile proiecte.", action: "home.start.learn.action", actionFallback: "Explorează lecțiile" },
+];
+
+function HomeStartSection() {
+  const t = useTranslations();
+  const { user } = useAuth();
+  return <section className="home-start-section relative z-10 px-4 pb-12 sm:px-6 sm:pb-16">
+    <div className="mx-auto max-w-6xl">
+      <motion.div variants={fadeUpContainer} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} className="home-start-heading">
+        <motion.span variants={fadeUpItem} className="home-section-kicker">{t("home.start.eyebrow", "INTRĂ ÎN ECOSISTEM")}</motion.span>
+        <motion.h2 variants={fadeUpItem}>{t("home.start.title", "De la prima idee la proiectul tău.")}</motion.h2>
+        <motion.p variants={fadeUpItem}>{t("home.start.description", "Alege un punct de pornire. Restul resurselor Reznex sunt la un pas distanță.")}</motion.p>
+      </motion.div>
+      <div className="home-start-grid">
+        {START_CARDS.map(({ Icon, number, key, label, href, title, titleFallback, desc, descFallback, action, actionFallback }) => <motion.div key={key} variants={fadeUpItem} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
+          <Link href={key === "publish" && user ? "/projects" : href} className="home-start-card">
+            <span className="home-start-card-index">{number}<i />{t("home.start." + key + ".label", label)}</span>
+            <span className="home-start-card-icon"><Icon size={22} /></span>
+            <h3>{t(title, titleFallback)}</h3>
+            <p>{t(desc, descFallback)}</p>
+            <span className="home-start-card-action">{t(action, actionFallback)}<ArrowRight size={16} /></span>
+            <svg aria-hidden="true" className="home-start-beam" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x=".6" y=".6" width="98.8" height="98.8" rx="6" pathLength="100" /></svg>
+          </Link>
+        </motion.div>)}
+      </div>
+    </div>
+  </section>;
+}
 
 const HUB_ITEMS = [
   {
@@ -308,7 +326,7 @@ function BibliotecaHubSection() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"
+          className="home-domain-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"
         >
           {HUB_ITEMS.map((item, index) => {
             const localized = [
@@ -709,9 +727,8 @@ export default function App() {
       <Navbar />
       <main className="relative z-10 overflow-hidden">
         <Hero />
+        <HomeStartSection />
         <BibliotecaHubSection />
-        <DeveloperEcosystemSection />
-        <FeaturesSection />
         <PWAHomepageSection />
       </main>
 
