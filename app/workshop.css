@@ -266,6 +266,13 @@
 
 /* Mobile app navigation: keep the glass clipped to the floating control. */
 @media (max-width: 899px) {
+  /* A backdrop-filter on this ancestor creates a containing block for the
+     fixed bottom nav in iOS Safari, pinning it to the header instead of the viewport. */
+  .app-topbar {
+    background: rgba(250,249,247,.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .app-bottom-nav {
     inset: auto max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     width: auto;
