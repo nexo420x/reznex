@@ -274,7 +274,7 @@
     backdrop-filter: none;
   }
   .app-bottom-nav {
-    inset: auto max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    inset: auto max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     width: auto;
     max-width: 560px;
     margin-inline: auto;
@@ -294,22 +294,34 @@
     z-index: 0;
     inset: 0;
     content: "";
-    border: 1px solid rgba(255,255,255,.9);
+    border: 1px solid rgba(255,255,255,.72);
     border-radius: inherit;
-    background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(250,248,244,.68));
-    box-shadow: 0 12px 32px rgba(24,24,27,.14), inset 0 1px 0 rgba(255,255,255,.96);
-    -webkit-backdrop-filter: saturate(175%) blur(20px);
-    backdrop-filter: saturate(175%) blur(20px);
+    background:
+      radial-gradient(120% 155% at 50% -36%, rgba(255,255,255,.84) 0%, rgba(255,255,255,.3) 43%, transparent 74%),
+      linear-gradient(135deg, rgba(255,255,255,.48), rgba(250,248,244,.3));
+    box-shadow: 0 12px 32px rgba(24,24,27,.13), inset 0 1px 0 rgba(255,255,255,.88), inset 0 -1px 0 rgba(255,255,255,.24);
+    -webkit-backdrop-filter: saturate(190%) blur(24px);
+    backdrop-filter: saturate(190%) blur(24px);
     -webkit-clip-path: inset(0 round 26px);
     clip-path: inset(0 round 26px);
     pointer-events: none;
   }
-  .app-bottom-nav > * { position: relative; z-index: 1; }
+  .app-bottom-nav::after {
+    position: absolute;
+    z-index: 1;
+    inset: 1px 16px auto;
+    height: 42%;
+    content: "";
+    border-radius: 24px 24px 55% 55%;
+    background: linear-gradient(180deg, rgba(255,255,255,.44), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .app-bottom-nav > * { position: relative; z-index: 2; }
   .app-tab { min-height: 48px; }
-  .app-tab.is-active {
-    border: 1px solid rgba(255,184,0,.24);
-    background: rgba(255,190,54,.2);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+  .reznex-app .app-bottom-nav .app-tab.is-active {
+    border: 1px solid rgba(255,184,0,.2);
+    background: linear-gradient(145deg, rgba(255,255,255,.62), rgba(255,190,54,.22));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.86), 0 3px 12px rgba(181,112,0,.09);
     color: #694000;
   }
 }
