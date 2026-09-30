@@ -1,11 +1,11 @@
 .reznex-app { --workshop-accent: #ffb800; background: #f7f7f5; scroll-padding-top: 100px; }
 .reznex-app body { background: #f7f7f5; padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 .reznex-app [data-site-chrome] { display: none !important; }
-.app-topbar { position: sticky; top: 0; z-index: 45; padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left)); background: #f7f7f5f5; backdrop-filter: none; border-bottom: 1px solid #e8e8e4; }
+.app-topbar { position: sticky; top: 0; z-index: 45; padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left)); background: rgba(250,249,247,.76); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); border-bottom: 1px solid rgba(255,255,255,.72); box-shadow: 0 8px 28px rgba(24,24,27,.035); }
 .app-topbar > div, .app-topbar > p { max-width: 1088px; margin-left: auto; margin-right: auto; }
 .app-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .app-top-spacer { display: none; }
-.app-bottom-nav { display: flex; gap: 5px; position: fixed; z-index: 60; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 896px); padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: #fffffff5; backdrop-filter: blur(20px); border: 1px solid #e4e4e7; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px #09090b06; }
+.app-bottom-nav { display: flex; gap: 5px; position: fixed; z-index: 60; bottom: calc(9px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), 560px); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(250,248,244,.66)); -webkit-backdrop-filter: saturate(190%) blur(28px); backdrop-filter: saturate(190%) blur(28px); border: 1px solid rgba(255,255,255,.88); border-radius: 26px; box-shadow: 0 14px 38px rgba(24,24,27,.12), inset 0 1px 0 rgba(255,255,255,.92); }
 .workshop { color: #09090b; font-family: inherit; }
 .workshop-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .15em; color: #71717a; }
 .workshop-dashboard { display: grid; gap: 18px; }
@@ -79,8 +79,8 @@
 .app-tab.is-active > svg { color: #df7900; }
 @media (min-width: 900px) {
   .reznex-app body { padding-bottom: 0; }
-  .app-topbar { padding-top: 14px; padding-bottom: 14px; background: #fffffff5; }
-  .app-bottom-nav { position: static; transform: none; width: auto; padding: 4px; border: 1px solid #ececea; border-radius: 15px; background: #f8f8f7; box-shadow: none; gap: 3px; }
+  .app-topbar { padding-top: 14px; padding-bottom: 14px; background: rgba(250,249,247,.76); }
+  .app-bottom-nav { position: static; transform: none; width: auto; padding: 4px; border: 1px solid rgba(255,255,255,.82); border-radius: 18px; background: rgba(255,255,255,.54); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px); box-shadow: 0 5px 18px rgba(24,24,27,.055), inset 0 1px 0 rgba(255,255,255,.85); gap: 3px; }
   .app-tab { flex: none; flex-direction: row; gap: 7px; padding: 10px 13px; font-size: 12px; border-radius: 10px; white-space: nowrap; }
   .app-tab > svg { width: 17px; height: 17px; }
   .app-tab.is-active { background: linear-gradient(110deg, #ff9900, #ffca19); color: #211500; box-shadow: 0 2px 5px #b16d0014; }
@@ -169,7 +169,7 @@
 @media (min-width: 760px) { .app-account-layout { grid-template-columns: 155px minmax(0, 1fr); } .app-settings-nav { flex-direction: column; } }
 @media (min-width: 1100px) {
   .reznex-app body { padding-left: 232px; padding-bottom: 0; }
-  .app-topbar { position: fixed; inset: 0 auto 0 0; width: 232px; height: 100dvh; padding: 28px 16px; border-bottom: 0; border-right: 1px solid #e9e9e6; background: #f5f5f2; display: flex; flex-direction: column; }
+  .app-topbar { position: fixed; inset: 0 auto 0 0; width: 232px; height: 100dvh; padding: 28px 16px; border-bottom: 0; border-right: 1px solid rgba(255,255,255,.8); background: rgba(247,247,244,.78); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); display: flex; flex-direction: column; }
   .app-header-inner { display: flex; flex-direction: column; align-items: stretch; gap: 28px; margin: 0 !important; }
   .app-header-inner > div:first-child { justify-content: center; }
   .app-bottom-nav { flex-direction: column; gap: 7px; padding: 0; background: transparent; border: 0; width: 100%; }
@@ -252,3 +252,14 @@
 .workshop-project-skeleton i { display: block; width: 100%; height: 39px; border-radius: 10px; background: linear-gradient(90deg, #f3f2ee 20%, #faf9f6 50%, #f3f2ee 80%); background-size: 200% 100%; animation: workshop-shimmer 1.2s linear infinite; }
 @keyframes workshop-shimmer { to { background-position: -200% 0; } }
 @media (max-width: 540px) { .workshop-maker-projects { padding: 19px; } .workshop-project-empty { align-items: flex-start; flex-direction: column; gap: 13px; } }
+
+/* Keep navigation readable when blur is unsupported or transparency is reduced. */
+@supports not (backdrop-filter: blur(1px)) {
+  .app-topbar { background: #f8f7f4; }
+  .app-bottom-nav { background: #fffdfa; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-topbar, .app-bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .app-topbar { background: rgba(250,249,247,.97); }
+  .app-bottom-nav { background: rgba(255,253,250,.97); }
+}
