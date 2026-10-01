@@ -149,7 +149,13 @@ test('password recovery retains its dedicated destination', async () => {
   const response = await GET(new Request('https://reznex.ro/auth/callback?code=test&next=%2Fauth%2Freset-password'));
   assert.equal(response.headers.get('location'), 'https://reznex.ro/auth/reset-password');
 });
-test('email token-hash callback verifies the token before redirecting', async () => {
+test('recovery token-hash callback waits for user action so email scanners cannot consume it', async () => {
+  const { GET, calls } = callbackRoute();
+  const response = await GET(new Request('https://reznex.ro/auth/callback?token_hash=test&type=recovery&next=%2Fauth%2Freset-password'));
+  assert.equal(response.headers.get('location'), 'https://reznex.ro/auth/reset-password?token_hash=test&type=recovery');
+  assert.deepEqual(calls, []);
+});
+test('email token-hash callback verifies non-recovery tokens before redirecting', async () => {
   const { GET, calls } = callbackRoute();
   const response = await GET(new Request('https://reznex.ro/auth/callback?token_hash=test&type=email&next=%2Flearn%2Fesp32'));
   assert.equal(response.headers.get('location'), 'https://reznex.ro/learn/esp32');

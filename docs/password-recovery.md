@@ -1,6 +1,6 @@
 # Supabase password recovery setup
 
-The recovery callback supports both Supabase PKCE `code` links and server-verified `token_hash` links. Use the token hash email template for reset links that may be opened from a different browser, an email app webview, or an installed PWA. PKCE verifiers can be unavailable when the request and link are opened in separate browser storage contexts.
+The recovery callback supports Supabase PKCE `code` links and token hash links. Use the token hash email template for reset links that may be opened from a different browser, an email app webview, or an installed PWA. Recovery tokens are not verified on the initial GET request: email security scanners often prefetch links. Reznex asks the person to confirm on the reset page, then verifies the one-time token in the browser.
 
 ## Configure the hosted Supabase project
 
@@ -14,7 +14,7 @@ The recovery callback supports both Supabase PKCE `code` links and server-verifi
    </a>
    ```
 
-   The app passes a `redirectTo` URL that already contains `next=/auth/reset-password`; this link adds the one-time token hash and recovery type. The callback verifies it on the server and writes the resulting session to the response cookies.
+   The app passes a `redirectTo` URL that already contains `next=/auth/reset-password`; this link adds the one-time token hash and recovery type. The callback redirects to the reset screen without consuming the token. The user presses **Continue securely** to verify it and establish the reset session.
 
 `supabase/templates/recovery.html` contains a complete starter template. The hosted dashboard does not load that file automatically; paste its HTML into the Reset Password template editor. After saving, request a fresh email and test its link in a different browser from the one used to request it. Reset links are single-use and expire, so always test with a newly requested email.
 

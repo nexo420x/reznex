@@ -132,6 +132,8 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [pendingTokenHash, setPendingTokenHash] = useState<string | null>(null);
+  const [verifyingLink, setVerifyingLink] = useState(false);
 
   const supabase = createClient();
 
@@ -139,9 +141,17 @@ export default function ResetPasswordPage() {
     let mounted = true;
 
     const initializeAuth = async () => {
-      const recoveryError = new URLSearchParams(window.location.search).get("error");
+      const searchParams = new URLSearchParams(window.location.search);
+      const recoveryError = searchParams.get("error");
       if (recoveryError === "invalid_recovery_link") {
         setError(t("auth.resetRecoveryError", "Linkul de resetare a expirat sau nu mai este valid. Cere un link nou pentru a continua."));
+        setChecking(false);
+        return;
+      }
+
+      const tokenHash = searchParams.get("token_hash");
+      if (tokenHash && searchParams.get("type") === "recovery") {
+        setPendingTokenHash(tokenHash);
         setChecking(false);
         return;
       }
@@ -191,6 +201,31 @@ export default function ResetPasswordPage() {
       }
     };
   }, [ready]);
+
+  const handleVerifyRecoveryLink = async () => {
+    if (!pendingTokenHash || verifyingLink) return;
+    setVerifyingLink(true);
+    setError("");
+
+    const { error: verifyError } = await supabase.auth.verifyOtp({
+      token_hash: pendingTokenHash,
+      type: "recovery",
+    });
+
+    setVerifyingLink(false);
+    if (verifyError) {
+      setPendingTokenHash(null);
+      setError(t("auth.resetRecoveryError", "Linkul de resetare a expirat sau nu mai este valid. Cere un link nou pentru a continua."));
+      return;
+    }
+
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("token_hash");
+    cleanUrl.searchParams.delete("type");
+    window.history.replaceState(null, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+    setPendingTokenHash(null);
+    setReady(true);
+  };
 
   const handleUpdate = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -369,6 +404,25 @@ export default function ResetPasswordPage() {
                   )}
                 </button>
               </form>
+            )}
+
+            {!checking && !ready && pendingTokenHash && (
+              <div className="space-y-3 text-center">
+                <p className="text-sm font-semibold leading-relaxed text-zinc-600">
+                  {t("auth.resetLinkReady", "Linkul este pregătit. Continuă pentru a confirma că vrei să schimbi parola.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleVerifyRecoveryLink}
+                  disabled={verifyingLink}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#c8f044] px-5 text-sm font-black text-black transition hover:bg-[#b5db30] disabled:pointer-events-none disabled:opacity-60"
+                >
+                  {verifyingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                  {verifyingLink
+                    ? t("auth.resetVerifyingLink", "Se verifică linkul...")
+                    : t("auth.resetVerifyLink", "Continuă în siguranță")}
+                </button>
+              </div>
             )}
 
             {/* Eroare Sesiune Expirată / Invalida */}

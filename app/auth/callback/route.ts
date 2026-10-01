@@ -29,6 +29,15 @@ export async function GET(request: Request) {
     ? "/auth/reset-password?error=invalid_recovery_link"
     : `/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`;
 
+  // Email security scanners often prefetch links. Never consume a one-time
+  // recovery token on GET; the reset page verifies it only after user action.
+  if (token_hash && type === "recovery") {
+    const recoveryUrl = new URL("/auth/reset-password", origin);
+    recoveryUrl.searchParams.set("token_hash", token_hash);
+    recoveryUrl.searchParams.set("type", "recovery");
+    return NextResponse.redirect(recoveryUrl);
+  }
+
   if (url.searchParams.has("error") || (!code && !token_hash) || (token_hash && !code && (!type || !validTypes.includes(type)))) {
     return NextResponse.redirect(new URL(failurePath, origin));
   }
