@@ -134,8 +134,47 @@ export default function ResetPasswordPage() {
   const [checking, setChecking] = useState(true);
   const [pendingTokenHash, setPendingTokenHash] = useState<string | null>(null);
   const [verifyingLink, setVerifyingLink] = useState(false);
+  const [mfaCheckComplete, setMfaCheckComplete] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaVerified, setMfaVerified] = useState(false);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaError, setMfaError] = useState("");
 
   const supabase = createClient();
+
+  const checkMfaRequirement = async () => {
+    setMfaCheckComplete(false);
+    setMfaError("");
+    try {
+      const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assuranceError) throw assuranceError;
+
+      if (assurance.currentLevel !== "aal2" && assurance.nextLevel === "aal2") {
+        const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+        if (factorsError) throw factorsError;
+        const totpFactor = factors.totp.find((factor) => factor.status === "verified");
+        if (!totpFactor) {
+          setMfaRequired(true);
+          setMfaError(t("auth.resetMfaNoFactor", "Contul cere un cod MFA, dar nu am găsit un autentificator TOTP activ. Autentifică-te și verifică setările de securitate ale contului."));
+        } else {
+          setMfaRequired(true);
+          setMfaVerified(false);
+          setMfaFactorId(totpFactor.id);
+        }
+      } else {
+        setMfaRequired(false);
+        setMfaVerified(true);
+        setMfaFactorId(null);
+      }
+    } catch {
+      setMfaRequired(true);
+      setMfaError(t("auth.resetMfaUnavailable", "Nu am putut verifica autentificarea în doi pași. Reîncarcă pagina și încearcă din nou."));
+    } finally {
+      setMfaCheckComplete(true);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -161,6 +200,8 @@ export default function ResetPasswordPage() {
       } = await supabase.auth.getSession();
 
       if (session && mounted) {
+        await checkMfaRequirement();
+        if (!mounted) return;
         setReady(true);
         setChecking(false);
         return;
@@ -207,10 +248,16 @@ export default function ResetPasswordPage() {
     setVerifyingLink(true);
     setError("");
 
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      token_hash: pendingTokenHash,
-      type: "recovery",
-    });
+    let verifyError: Error | null = null;
+    try {
+      const result = await supabase.auth.verifyOtp({
+        token_hash: pendingTokenHash,
+        type: "recovery",
+      });
+      verifyError = result.error;
+    } catch (caught) {
+      verifyError = caught instanceof Error ? caught : new Error("Recovery verification failed");
+    }
 
     setVerifyingLink(false);
     if (verifyError) {
@@ -219,12 +266,36 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    await checkMfaRequirement();
+
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete("token_hash");
     cleanUrl.searchParams.delete("type");
     window.history.replaceState(null, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
     setPendingTokenHash(null);
     setReady(true);
+  };
+
+  const handleVerifyMfa = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!mfaFactorId || mfaCode.length !== 6 || mfaBusy) return;
+    setMfaBusy(true);
+    setMfaError("");
+
+    try {
+      const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: mfaFactorId,
+        code: mfaCode,
+      });
+      if (verifyError) throw verifyError;
+      setMfaRequired(false);
+      setMfaVerified(true);
+      setMfaCode("");
+    } catch {
+      setMfaError(t("auth.resetMfaInvalid", "Codul este incorect sau a expirat. Verifică aplicația de autentificare și încearcă din nou."));
+    } finally {
+      setMfaBusy(false);
+    }
   };
 
   const handleUpdate = async (e?: React.FormEvent) => {
@@ -247,15 +318,31 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    if (!mfaCheckComplete || (mfaRequired && !mfaVerified)) {
+      setError(t("auth.resetMfaRequired", "Confirmă autentificarea în doi pași înainte să schimbi parola."));
+      return;
+    }
+
     setLoading(true);
 
-    const { error: updateError } = await supabase.auth.updateUser({
-      password,
-    });
+    let updateError: Error | null;
+    try {
+      const result = await supabase.auth.updateUser({ password });
+      updateError = result.error;
+    } catch {
+      setLoading(false);
+      setError(t("auth.resetUpdateFailed", "Nu am putut schimba parola din cauza unei erori de conexiune. Încearcă din nou."));
+      return;
+    }
 
     if (updateError) {
       setLoading(false);
-      setError(updateError.message);
+      if (/aal2 session is required/i.test(updateError.message)) {
+        await checkMfaRequirement();
+        setError(t("auth.resetMfaRequired", "Confirmă autentificarea în doi pași înainte să schimbi parola."));
+      } else {
+        setError(updateError.message);
+      }
       return;
     }
 
@@ -310,7 +397,7 @@ export default function ResetPasswordPage() {
             </div>
 
             {/* Starea de Verificare */}
-            {checking && (
+            {(checking || (ready && !mfaCheckComplete)) && (
               <div className="flex flex-col items-center justify-center py-8 gap-3 text-xs font-bold text-zinc-500 rounded-2xl border border-zinc-200/80 bg-white/60">
                 <Loader2 className="h-5 w-5 animate-spin text-zinc-900" />
                 <span>{t("auth.resetChecking", "Se autorizează sesiunea de resetare...")}</span>
@@ -318,7 +405,40 @@ export default function ResetPasswordPage() {
             )}
 
             {/* Formular Schimbare Parolă */}
-            {!checking && ready && (
+            {!checking && ready && mfaCheckComplete && mfaRequired && !mfaVerified && (
+              <form onSubmit={handleVerifyMfa} className="space-y-4 rounded-2xl border border-zinc-200 bg-white/70 p-4">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-zinc-900" />
+                  <div>
+                    <h2 className="text-sm font-black text-zinc-950">{t("auth.resetMfaTitle", "Confirmă-ți identitatea")}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">{t("auth.resetMfaSubtitle", "Contul are autentificarea în doi pași activă. Introdu codul de șase cifre din aplicația ta de autentificare pentru a continua.")}</p>
+                  </div>
+                </div>
+                {mfaFactorId && (
+                  <input
+                    aria-label={t("auth.resetMfaCode", "Cod de autentificare")}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={mfaCode}
+                    onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-center text-lg font-bold tracking-[0.35em] outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
+                    placeholder="000000"
+                  />
+                )}
+                {mfaError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">{mfaError}</p>}
+                {mfaFactorId && (
+                  <button type="submit" disabled={mfaBusy || mfaCode.length !== 6} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-xs font-black text-white transition hover:bg-zinc-700 disabled:pointer-events-none disabled:opacity-50">
+                    {mfaBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {mfaBusy ? t("auth.resetMfaVerifying", "Se verifică...") : t("auth.resetMfaSubmit", "Verifică și continuă")}
+                  </button>
+                )}
+              </form>
+            )}
+
+            {!checking && ready && mfaCheckComplete && (!mfaRequired || mfaVerified) && (
               <form onSubmit={handleUpdate} className="space-y-4">
                 <div>
                   <label htmlFor="password" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5">
