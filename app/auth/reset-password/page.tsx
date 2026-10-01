@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import {
@@ -138,6 +139,13 @@ export default function ResetPasswordPage() {
     let mounted = true;
 
     const initializeAuth = async () => {
+      const recoveryError = new URLSearchParams(window.location.search).get("error");
+      if (recoveryError === "invalid_recovery_link") {
+        setError(t("auth.resetRecoveryError", "Linkul de resetare a expirat sau nu mai este valid. Cere un link nou pentru a continua."));
+        setChecking(false);
+        return;
+      }
+
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -370,6 +378,12 @@ export default function ResetPasswordPage() {
                   <AlertCircle className="h-5 w-5 shrink-0 text-rose-500 mt-0.5" />
                   <span className="leading-relaxed">{error}</span>
                 </div>
+                <Link
+                  href="/forgot-password"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-zinc-950 px-5 text-xs font-black text-white transition hover:bg-zinc-700"
+                >
+                  {t("auth.resetRequestNewLink", "Cere un link nou")}
+                </Link>
               </div>
             )}
 

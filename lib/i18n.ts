@@ -489,6 +489,8 @@ const messages = {
     "auth.resetSaving": "Saving...",
     "auth.resetSubmit": "Change password",
     "auth.resetExpired": "Missing or expired session. Please request a new link from the sign-in page.",
+    "auth.resetRecoveryError": "This password reset link has expired or is no longer valid. Request a new link to continue.",
+    "auth.resetRequestNewLink": "Request a new link",
     "auth.resetBackToLogin": "Go to sign in",
     "auth.errorRequiredBoth": "Please fill in both fields.",
     "auth.errorMismatch": "Passwords do not match.",

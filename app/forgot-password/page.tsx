@@ -140,8 +140,10 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
-    const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `https://www.reznex.ro/auth/callback?next=/auth/reset-password`,
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    callbackUrl.searchParams.set("next", "/auth/reset-password");
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: callbackUrl.toString(),
     });
     
     setLoading(false);

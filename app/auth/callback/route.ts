@@ -24,8 +24,13 @@ export async function GET(request: Request) {
   }
 
   const validTypes = ["email", "signup", "magiclink", "invite", "recovery", "email_change"];
+  const recoveryRequest = type === "recovery" || url.searchParams.get("next") === "/auth/reset-password";
+  const failurePath = recoveryRequest
+    ? "/auth/reset-password?error=invalid_recovery_link"
+    : `/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`;
+
   if (url.searchParams.has("error") || (!code && !token_hash) || (token_hash && !code && (!type || !validTypes.includes(type)))) {
-    return NextResponse.redirect(`${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`);
+    return NextResponse.redirect(new URL(failurePath, origin));
   }
 
   if (code || token_hash) {
@@ -73,17 +78,17 @@ export async function GET(request: Request) {
 
     if (authError) {
       console.error("Auth callback error:", authError);
-      return NextResponse.redirect(
-        `${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`
-      );
+      return NextResponse.redirect(new URL(failurePath, origin));
     }
 
     // După schimbarea codului în sesiune, asigurăm profilul de utilizator
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      return NextResponse.redirect(`${origin}/login?error=callback_failed&next=${encodeURIComponent(nextPath)}`);
+      return NextResponse.redirect(new URL(failurePath, origin));
     }
-    if (user) {
+    // Recovery only needs an authenticated session to update the password. Do not
+    // let profile provisioning failures send a valid recovery link back to login.
+    if (user && nextPath !== "/auth/reset-password") {
       try {
         await ensureUserProfile(supabase, user);
       } catch {
