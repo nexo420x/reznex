@@ -476,6 +476,7 @@ const messages = {
     "forgot.submitting": "Sending...",
     "forgot.backToLogin": "Back to sign in",
     "forgot.errorRequired": "Please enter your email address.",
+    "forgot.sendFailed": "We couldn't send the email right now. Please try again shortly.",
     "forgot.info": "If an account exists for this email address, you will receive an email with reset instructions within a few minutes.",
     "auth.emailConfirmedTitle": "Email confirmed!",
     "auth.emailConfirmedText": "Your account has been activated successfully.",

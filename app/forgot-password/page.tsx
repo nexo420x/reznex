@@ -6,8 +6,7 @@ import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
-import { useTranslations } from "@/context/LocaleContext";
-import { createClient } from "@/lib/supabase";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { 
   Mail, 
   CheckCircle2, 
@@ -121,12 +120,11 @@ function ScatteredGlassBadge({
 
 export default function ForgotPasswordPage() {
   const t = useTranslations();
+  const { locale } = useLocale();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  const supabase = createClient();
 
   const handleReset = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -140,22 +138,23 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", "/auth/reset-password");
-    const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: callbackUrl.toString(),
-    });
-    
+    let requestError: string | null = null;
+    try {
+      const response = await fetch("/api/auth/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), locale }),
+      });
+      if (!response.ok) requestError = t("forgot.sendFailed", "Nu am putut trimite emailul acum. Încearcă din nou peste puțin timp.");
+    } catch {
+      requestError = t("forgot.sendFailed", "Nu am putut trimite emailul acum. Încearcă din nou peste puțin timp.");
+    }
+
     setLoading(false);
 
-    if (authError) {
-      const opaqueErrors = ["user_not_found", "User not found"];
-      const isUserNotFoundError = opaqueErrors.some(msg => authError.message.includes(msg));
-
-      if (!isUserNotFoundError) {
-        setError(authError.message);
-        return;
-      }
+    if (requestError) {
+      setError(requestError);
+      return;
     }
 
     setMessage(

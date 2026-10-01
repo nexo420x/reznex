@@ -182,3 +182,40 @@ test('callback cannot redirect offsite or succeed without a user', async () => {
   const anonymous = await callbackRoute({ user: null }).GET(new Request('https://reznex.ro/auth/callback?code=test'));
   assert.ok(anonymous.headers.get('location').includes('/login?error=callback_failed'));
 });
+test('password reset emails a token-hash link directly to the app', async () => {
+  const calls = { generated: [], emails: [] };
+  const POST = load('app/api/auth/password-reset/route.ts', {
+    '@/lib/supabase-admin': { supabaseAdmin: { auth: { admin: { generateLink: async value => {
+      calls.generated.push(value);
+      return { data: { properties: { hashed_token: 'synthetic-hash' } }, error: null };
+    } } } } },
+    '@/lib/security': {
+      sameOrigin: () => {}, json: async req => req.json(), email: value => value.trim().toLowerCase(),
+      limit: async () => {}, failure: error => Response.json({ error: String(error) }, { status: 503 }),
+    },
+    resend: { Resend: class { emails = { send: async value => { calls.emails.push(value); return { error: null }; } }; } },
+  }).POST;
+
+  const response = await POST(new Request('https://reznex.test/api/auth/password-reset', { method: 'POST', headers: { origin: 'https://reznex.test', 'content-type': 'application/json' }, body: JSON.stringify({ email: 'person@example.invalid', locale: 'en' }) }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.equal(calls.generated[0].type, 'recovery');
+  assert.equal(calls.generated[0].email, 'person@example.invalid');
+  assert.match(calls.emails[0].text, /auth\/callback\?next=%2Fauth%2Freset-password&token_hash=synthetic-hash&type=recovery/);
+  assert.match(calls.emails[0].text, /Continue securely/);
+});
+test('password reset does not reveal unknown email addresses or send for them', async () => {
+  let sent = 0;
+  const POST = load('app/api/auth/password-reset/route.ts', {
+    '@/lib/supabase-admin': { supabaseAdmin: { auth: { admin: { generateLink: async () => ({ data: null, error: { message: 'User not found', code: 'user_not_found' } }) } } } },
+    '@/lib/security': {
+      sameOrigin: () => {}, json: async req => req.json(), email: value => value,
+      limit: async () => {}, failure: error => Response.json({ error: String(error) }, { status: 503 }),
+    },
+    resend: { Resend: class { emails = { send: async () => { sent++; return { error: null }; } }; } },
+  }).POST;
+
+  const response = await POST(new Request('https://reznex.test/api/auth/password-reset', { method: 'POST', headers: { origin: 'https://reznex.test', 'content-type': 'application/json' }, body: JSON.stringify({ email: 'missing@example.invalid' }) }));
+  assert.equal(response.status, 200);
+  assert.equal(sent, 0);
+});
