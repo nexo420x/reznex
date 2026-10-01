@@ -179,8 +179,9 @@ function Hero() {
           <Link href={user ? "/projects" : "/register?next=%2Fprojects"} className="home-hero-primary">
             {user ? <FolderOpen size={18} /> : <Users size={18} />}<span>{user ? t("home.publishProject", "Intră în proiecte") : t("home.createAccount", "Creează-ți contul gratuit")}</span><ArrowRight size={17} />
           </Link>
-          <Link href="/projects" className="home-hero-secondary">
-            <FolderOpen size={17} /><span>{t("home.projects", "Explorează proiectele")}</span>
+          <Link href={user ? "/biblioteca" : "/projects"} className="home-hero-secondary">
+            {user ? <Library size={17} /> : <FolderOpen size={17} />}
+            <span>{user ? t("home.openLibrary", "Deschide Biblioteca") : t("home.projects", "Explorează proiectele")}</span>
           </Link>
         </motion.div>
         <motion.div variants={fadeUpItem} className="home-hero-login">
