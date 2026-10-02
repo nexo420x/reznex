@@ -16,11 +16,8 @@ import {
   Compass, 
   ArrowRight,
   ExternalLink,
-  Cpu,
+  Mail,
   Sparkles,
-  MapPin,
-  Calendar,
-  Code,
   Newspaper
 } from "lucide-react";
 
@@ -218,119 +215,13 @@ export default function AboutPage() {
 
         <div className="max-w-5xl mx-auto">
           
-          {/* HERO SECTION */}
-          <motion.section 
-            initial="hidden"
-            animate="visible"
-            variants={fadeInUp}
-            className="text-center relative mb-20"
-          >
-            {/* Imagine Avatar */}
-            <div className="relative mx-auto mb-6 h-44 w-44 sm:h-48 sm:w-48">
-              <Image
-                src="/petru2.png"
-                alt="Petru Hârjabă"
-                width={192}
-                height={192}
-                priority
-                className="h-full w-full rounded-full border-4 border-white bg-white object-cover object-top shadow-[0_15px_35px_rgba(0,0,0,0.08)] transition-transform duration-500 hover:scale-105"
-              />
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 mb-3" style={{ fontFamily: "var(--font-sans)" }}>
-              {t("about.greeting", "Salut! Sunt Petru Hârjabă.")}
-            </h1>
-
-            <p className="text-sm sm:text-base font-bold text-zinc-600 mb-4">
-              {t("about.role", "Fondator Reznex & Tellnex")}
-            </p>
-
-            {/* Badges rapide */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-zinc-200 text-xs font-extrabold text-zinc-800 shadow-sm">
-                <MapPin size={13} className="text-rose-500" /> {t("about.location", "Municipiul Bârlad")}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-zinc-200 text-xs font-extrabold text-zinc-800 shadow-sm">
-                <Calendar size={13} className="text-amber-500" /> {t("about.age", "16 Ani")}
-              </span>
-              <a
-                href="https://www.linkedin.com/in/petru-h/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0a66c2] text-white text-xs font-extrabold shadow-sm hover:opacity-90 transition-opacity"
-              >
-                LinkedIn
-              </a>
-            </div>
-
-            <p className="max-w-xl mx-auto text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed italic">
-              {t("about.bio", "„Născut în Municipiul Bârlad, pasionat de inginerie, electronica și electricitate. Demonstrez că vârsta este doar un număr atunci când construiești din pasiune.”")}
-            </p>
+          {/* HERO REZNEX */}
+          <motion.section initial="hidden" animate="visible" variants={fadeInUp} className="relative mb-12 text-center sm:mb-14">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d9ed9b] bg-white/85 text-[#769b0c] shadow-[0_8px_24px_rgba(118,155,12,0.12)] backdrop-blur-xl"><Compass size={26} /></div>
+            <span className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-[#789a16]">{t("about.reznexEyebrow", "Despre platformă")}</span>
+            <h1 className="mx-auto mb-4 max-w-3xl text-3xl font-black tracking-tight text-zinc-950 sm:text-5xl" style={{ fontFamily: "var(--font-sans)" }}>{t("about.platformTitle", "Reznex aduce ideile tehnice laolaltă.")}</h1>
+            <p className="mx-auto max-w-2xl text-sm font-semibold leading-relaxed text-zinc-600 sm:text-base">{t("about.platformIntro", "Un spațiu pentru cei pasionați de electronică, programare și tehnologie: înveți, construiești și îți împărtășești proiectele cu o comunitate care înțelege ce faci.")}</p>
           </motion.section>
-
-          {/* GRID CINE SUNT & TELLNEX */}
-          <section className="grid md:grid-cols-12 gap-6 mb-16 items-stretch">
-            
-            {/* Card Despre Mine */}
-            <motion.div 
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="md:col-span-7 p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white text-zinc-950 shadow-[0_15px_45px_rgba(0,0,0,0.03)] flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-3 block">
-                  {t("about.whoAmI", "Cine sunt?")}
-                </span>
-                <h2 className="text-xl sm:text-2xl font-black text-zinc-950 mb-4 tracking-tight">
-                  {t("about.whoAmITitle", "Construiesc tehnologie direct din practică.")}
-                </h2>
-                <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-4">
-                  {t("about.whoAmISubtitle", "Mă fascinează tot ce ține de circuite electronice, unde radio, rețelistică și software. În loc de teorie seacă, prefer să învăț construind soluții funcționale și tangibile. simple as that.")}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-black text-zinc-900">
-                <Code size={16} className="text-[#c8f044]" /> {t("about.softwareHardware", "Software & Hardware Engineering")}
-              </div>
-            </motion.div>
-
-            {/* Card Tellnex */}
-            <motion.div 
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInUp}
-              className="md:col-span-5 p-8 sm:p-10 rounded-3xl bg-[#18181b] text-white border border-zinc-800 shadow-2xl flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-44 h-44 bg-[#c8f044]/15 blur-[80px] rounded-full pointer-events-none" />
-
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#c8f044] text-black font-extrabold flex items-center justify-center mb-4">
-                  <Cpu size={20} />
-                </div>
-                <span className="text-xs font-black uppercase tracking-widest text-[#c8f044] mb-1 block">
-                  {t("about.aiProject", "Proiect AI Personal")}
-                </span>
-                <h3 className="text-xl font-black mb-2 flex items-center gap-2">
-                  Tellnex <span className="text-[10px] bg-zinc-800 text-zinc-300 font-bold px-2 py-0.5 rounded-full border border-zinc-700">Martie 2026</span>
-                </h3>
-                <p className="text-xs font-semibold text-zinc-400 leading-relaxed mb-6">
-                  {t("about.tellnexDescription", "Asistentul AI creat integral de mine, o aplicație practică prin care explorez inteligența artificială și produsele digitale moderne.")}
-                </p>
-              </div>
-
-              <a
-                href="https://tellnex.site"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-black font-black text-xs hover:bg-zinc-200 transition-colors shadow-md w-fit"
-              >
-                <span>{t("about.visitTellnex", "Vizitează Tellnex")}</span>
-                <ExternalLink size={14} />
-              </a>
-            </motion.div>
-          </section>
 
           {/* POVESTEA REZNEX */}
           <motion.section 
@@ -353,6 +244,29 @@ export default function AboutPage() {
             <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
               {t("about.reznexWhyText", "let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.")}
             </p>
+          </motion.section>
+
+          {/* DESPRE FONDATOR */}
+          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="mb-16 flex flex-col items-center gap-6 rounded-3xl border border-white bg-white/80 p-6 shadow-[0_15px_45px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:flex-row sm:gap-8 sm:p-8">
+            <Image src="/petru2.png" alt={t("about.founderPhotoAlt", "Petru Hârjabă, fondatorul Reznex")} width={112} height={112} className="h-24 w-24 shrink-0 rounded-2xl border border-zinc-200 object-cover object-top shadow-sm sm:h-28 sm:w-28" />
+            <div className="text-center sm:text-left">
+              <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400">{t("about.founderEyebrow", "Fondatorul Reznex")}</span>
+              <h2 className="mb-2 text-xl font-black tracking-tight text-zinc-950 sm:text-2xl">{"Petru Hârjabă"}</h2>
+              <p className="mb-4 max-w-2xl text-sm font-medium leading-relaxed text-zinc-600">{t("about.founderShortBio", "Am pornit Reznex din pasiunea pentru electronică și tehnologie, ca să construiesc un loc practic în care ideile pot deveni proiecte și pot fi împărtășite mai departe.")}</p>
+              <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start">
+                <a href="https://www.linkedin.com/in/petru-h/" target="_blank" rel="noopener noreferrer" aria-label={t("about.founderLinkedIn", "Profilul lui Petru Hârjabă pe LinkedIn")} className="group inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-100 via-orange-100 to-amber-50 px-4 py-2.5 text-xs font-extrabold text-zinc-900 shadow-[0_5px_16px_rgba(234,138,36,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-[0_8px_22px_rgba(234,138,36,0.24)]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm transition-transform duration-300 group-hover:scale-110">
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.34H4.98V9.02h2.95v9.32ZM6.45 7.75a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.04 10.59h-2.94v-4.53c0-1.08-.02-2.47-1.51-2.47-1.51 0-1.74 1.18-1.74 2.39v4.61H9.36V9.02h2.82v1.27h.04c.39-.73 1.35-1.51 2.78-1.51 2.98 0 3.53 1.96 3.53 4.5v5.06Z" /></svg>
+                  </span>
+                  LinkedIn
+                  <ExternalLink size={12} className="text-orange-700" />
+                </a>
+                <a href="mailto:petru@reznex.ro" aria-label={t("about.founderEmail", "Trimite un e-mail la petru@reznex.ro")} className="group inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-4 py-2.5 text-xs font-extrabold text-zinc-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/80 hover:shadow-md">
+                  <Mail size={15} className="text-orange-600 transition-transform duration-300 group-hover:scale-110" />
+                  petru@reznex.ro
+                </a>
+              </div>
+            </div>
           </motion.section>
 
         {/* BLOC NOU: APARIȚII ÎN MEDIA REZNEX */}

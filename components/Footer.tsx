@@ -22,6 +22,7 @@ const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
 const INSTAGRAM_URL = "https://www.instagram.com/reznex.ro";
 const TIKTOK_URL = "https://www.tiktok.com/@reznex.ro";
 const FACEBOOK_URL = "https://www.facebook.com/reznex";
+const LINKEDIN_URL = "https://linkedin.com/company/reznex";
 const footerEnglishLabels: Record<string, string> = {
   "/learn": "Learn",
   "/smarthome": "Smart Home Guide",
@@ -92,6 +93,14 @@ function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.34H4.98V9.02h2.95v9.32ZM6.45 7.75a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.04 10.59h-2.94v-4.53c0-1.08-.02-2.47-1.51-2.47-1.51 0-1.74 1.18-1.74 2.39v4.61H9.36V9.02h2.82v1.27h.04c.39-.73 1.35-1.51 2.78-1.51 2.98 0 3.53 1.96 3.53 4.5v5.06Z" />
     </svg>
   );
 }
@@ -284,6 +293,18 @@ export default function Footer({
                 className="inline-flex items-center justify-center p-2.5 rounded-full bg-white/70 hover:bg-white text-zinc-900 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/80 shadow-sm backdrop-blur-sm"
               >
                 <FacebookIcon className="w-4 h-4" />
+              </a>
+
+              {/* LinkedIn */}
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={locale === "en" ? "Reznex on LinkedIn" : "Compania Reznex pe LinkedIn"}
+                title="LinkedIn"
+                className="inline-flex items-center justify-center p-2.5 rounded-full bg-white/70 hover:bg-white text-zinc-900 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/80 shadow-sm backdrop-blur-sm"
+              >
+                <LinkedInIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
