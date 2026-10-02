@@ -146,7 +146,7 @@ export default async function RootLayout({
       "@type": "Organization",
       "name": "Reznex",
       "url": "https://www.reznex.ro",
-      "logo": "https://www.reznex.ro/favicon.ico",
+      "logo": "https://www.reznex.ro/logo-circle.png",
       "sameAs": [],
     },
     {
