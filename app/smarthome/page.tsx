@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
@@ -22,137 +21,95 @@ import {
   Cpu,
   Clock,
   ChevronRight,
-  Sparkles,
   Search,
   AlertTriangle,
-  FileText,
-  Wrench,
-  BookOpen,
 } from "lucide-react";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
 });
 
-// ─── Animații & Floating Badges ──────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────
+   Same system as the homepage, with type one step heavier:
+   headings 700, UI labels 600, body 500 (was 400/600/400).
+   Yellow only appears on the hero's solder pads on this page.
+   ───────────────────────────────────────────────────────────────────────── */
 
-const premiumScrollReveal: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.98, filter: "blur(6px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 120, damping: 18 },
-  },
+const YELLOW = "#facc15";
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+
+const H2 =
+  "[font-size:clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+
+/* ─── Hero motion ──────────────────────────────────────────────────────── */
+
+const heroContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
 };
 
-const staggerCascade: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
-  },
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 };
 
-const cardPopAnim: Variants = {
-  hidden: { opacity: 0, y: 25, scale: 0.95, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 140, damping: 16 },
-  },
-};
+const TRACES: { d: string; pad: [number, number] }[] = [
+  { d: "M-40 560H150L200 510H340L400 450H520", pad: [520, 450] },
+  { d: "M-40 630H230L266 594H390", pad: [390, 594] },
+  { d: "M1480 510H1290L1240 460H1100L1040 400H920", pad: [920, 400] },
+  { d: "M1480 590H1230L1194 554H1080", pad: [1080, 554] },
+];
 
-const badgePopAnim: Variants = {
-  hidden: { opacity: 0, scale: 0.4, y: 20 },
-  visible: (customDelay: number = 0) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 220, damping: 16, delay: customDelay },
-  }),
-};
-
-// ─── Background Logo Reznex ──────────────────────────────────────────────────
-
-function ReznexBackgroundLogo() {
+function HeroTraces() {
+  const reduce = useReducedMotion();
+  const mask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/8 blur-[160px] rounded-full" />
-    </div>
-  );
-}
-
-// ─── Badge Sticlă Plutitoare ──────────────────────────────────────────────
-
-function ScatteredGlassBadge({
-  children,
-  className = "",
-  variant = "dark",
-  rotateDeg = 0,
-  delay = 0,
-  floatDuration = 5,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "yellow" | "glass" | "dark";
-  rotateDeg?: number;
-  delay?: number;
-  floatDuration?: number;
-}) {
-  const bgStyles = {
-    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.35)] border border-[#fde047]",
-    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
-    dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
-  };
-
-  return (
-    <motion.div
-      custom={delay}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={badgePopAnim}
-      className={`absolute z-30 pointer-events-auto select-none ${className}`}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 700"
+      preserveAspectRatio="xMidYMax slice"
+      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
     >
-      <motion.div
-        animate={{
-          y: [-5, 5, -5],
-          rotate: [rotateDeg, rotateDeg + 2, rotateDeg - 1, rotateDeg],
-        }}
-        transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
-        whileHover={{ scale: 1.08, rotate: 0 }}
-        className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-2 transition-shadow duration-300 ${bgStyles[variant]}`}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.div>
-    </motion.div>
+      {TRACES.map((trace, i) => {
+        const delay = 0.35 + i * 0.12;
+        return (
+          <g key={trace.d}>
+            <motion.path
+              d={trace.d}
+              fill="none"
+              stroke="#18181b"
+              strokeOpacity={0.16}
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay }}
+            />
+            <motion.circle
+              cx={trace.pad[0]}
+              cy={trace.pad[1]}
+              r={4}
+              fill={YELLOW}
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: delay + 1.4 }}
+            />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
-// ─── Structura Lecțiilor Smart Home ─────────────────────────────────────────
+// ─── Structura Lecțiilor Smart Home (neschimbată) ───────────────────────────
 
 export interface SmartHomeLesson {
   id: string;
@@ -290,13 +247,94 @@ export const SMARTHOME_LESSONS: SmartHomeLesson[] = [
   },
 ];
 
-// ─── Componenta Main ──────────────────────────────────────────────────────
+/* ─── Lesson card ──────────────────────────────────────────────────────── */
+
+type CardLabels = { learn: string; level: string; read: string; start: string };
+
+function LessonCard({
+  lesson,
+  featured,
+  labels,
+}: {
+  lesson: SmartHomeLesson;
+  featured: boolean;
+  labels: CardLabels;
+}) {
+  const Icon = lesson.icon;
+
+  return (
+    <Link
+      href={`/smarthome/${lesson.slug}`}
+      className={[
+        "group flex h-full flex-col justify-between rounded-[28px] bg-[#f5f5f7] p-7 sm:p-8",
+        "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75",
+        "[@media(hover:hover)]:hover:bg-[#efeff2]",
+        featured ? "lg:col-span-3 lg:rounded-[32px] lg:p-12" : "",
+        FOCUS,
+      ].join(" ")}
+    >
+      <div className={featured ? "grid gap-10 lg:grid-cols-2 lg:gap-16" : ""}>
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-2.5 text-[13px] font-semibold text-zinc-500">
+              <Icon size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900" aria-hidden="true" />
+              {lesson.categoryLabel}
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-500">
+              <Clock size={14} strokeWidth={2} aria-hidden="true" />
+              {lesson.durationMinutes} min
+            </span>
+          </div>
+
+          {featured && <p className="mt-10 text-[13px] font-semibold text-zinc-950">{labels.start}</p>}
+
+          <h3
+            className={`font-bold text-zinc-950 [text-wrap:balance] ${
+              featured
+                ? "mt-2 [font-size:clamp(1.75rem,3.2vw,2.5rem)] leading-[1.08] tracking-[-0.03em]"
+                : "mt-8 text-[1.375rem] leading-[1.2] tracking-[-0.02em]"
+            }`}
+          >
+            {lesson.title}
+          </h3>
+          <p className={`mt-3 font-medium leading-[1.5] text-zinc-600 [text-wrap:pretty] ${featured ? "max-w-lg text-[17px]" : "text-[15px]"}`}>
+            {lesson.analogy}
+          </p>
+        </div>
+
+        <div className={featured ? "lg:self-end" : "mt-6 border-t border-zinc-200 pt-5"}>
+          <p className="text-[13px] font-semibold text-zinc-950">{labels.learn}</p>
+          <p className={`mt-1.5 font-medium leading-[1.5] text-zinc-600 ${featured ? "text-[17px]" : "text-[15px]"}`}>
+            {lesson.unlockedSkill}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-8 flex items-center justify-between gap-4">
+        <span className="text-[13px] font-medium text-zinc-500">
+          {labels.level}: <span className="font-semibold text-zinc-950">{lesson.difficulty}</span>
+        </span>
+        <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950">
+          {labels.read}
+          <ChevronRight
+            size={18}
+            strokeWidth={2}
+            className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+// ─── Pagina ──────────────────────────────────────────────────────────────
 
 export default function SmartHomePages() {
   const t = useTranslations();
   const { locale } = useLocale();
   const en = locale === "en";
-  const tr = (ro: string, english: string) => en ? english : ro;
+  const tr = (ro: string, english: string) => (en ? english : ro);
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -312,280 +350,276 @@ export default function SmartHomePages() {
     "asistenti-vocali-si-rutine": { title: "Voice control with Alexa, Google, and Siri", categoryLabel: "Comfort & ambience", analogy: "One phrase like “Good night” can turn off every light and lock the doors at once.", unlockedSkill: "Create routines triggered by voice commands or your phone’s location.", difficulty: "Beginner" },
     "ecosisteme-si-hub-uri": { title: "Home Assistant: local control without the cloud", categoryLabel: "Advanced", analogy: "Your private control centre keeps working even if the neighbourhood internet goes down.", unlockedSkill: "Explore the open-source platform that brings different brands together in one private interface.", difficulty: "Advanced" },
   };
-  const localizedLessons = SMARTHOME_LESSONS.map(lesson => en ? { ...lesson, ...lessonEnglish[lesson.slug] } : lesson);
+  const localizedLessons = SMARTHOME_LESSONS.map((lesson) =>
+    en ? ({ ...lesson, ...lessonEnglish[lesson.slug] } as SmartHomeLesson) : lesson
+  );
 
+  const query = searchQuery.trim().toLowerCase();
   const filteredLessons = localizedLessons.filter((lesson) => {
     const matchesTab = activeTab === "all" || lesson.category === activeTab;
     const matchesSearch =
-      lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.analogy.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.unlockedSkill.toLowerCase().includes(searchQuery.toLowerCase());
+      !query ||
+      lesson.title.toLowerCase().includes(query) ||
+      lesson.analogy.toLowerCase().includes(query) ||
+      lesson.unlockedSkill.toLowerCase().includes(query);
     return matchesTab && matchesSearch;
   });
 
+  const showFeatured = activeTab === "all" && !query;
+
+  const labels: CardLabels = {
+    learn: tr("Ce înveți", "What you’ll learn"),
+    level: tr("Nivel", "Level"),
+    read: tr("Citește ghidul", "Read the guide"),
+    start: tr("Începe de aici", "Start here"),
+  };
+
+  const tabs = [
+    { id: "all", label: t("smart.all", "Toate ghidurile") },
+    { id: "baza", label: t("smart.basics", "Noțiuni de bază") },
+    { id: "confort", label: t("smart.comfort", "Confort & iluminat") },
+    { id: "siguranta", label: t("smart.safety", "Siguranță & senzori") },
+    { id: "eficienta", label: t("smart.efficiency", "Eficiență & facturi") },
+    { id: "avansati", label: t("smart.assistant", "Home Assistant") },
+  ];
+
+  const tips = [
+    {
+      title: tr("Siguranța electrică înainte de toate", "Electrical safety comes first"),
+      desc: tr(
+        "Oprește întotdeauna siguranța generală când umbli la prize sau întrerupătoare. Folosește un creion de tensiune pentru verificare.",
+        "Always switch off the circuit breaker before working on outlets or switches. Use a voltage tester to confirm the power is off."
+      ),
+    },
+    {
+      title: tr("Verifică nulul (N) la întrerupătoare", "Check for a neutral wire"),
+      desc: tr(
+        'Multe întrerupătoare smart au nevoie de firul de nul. Verifică doza înainte de a cumpăra echipamentul sau alege varianta "No Neutral".',
+        "Many smart switches need a neutral wire. Check the wall box before buying, or choose a model designed to work without one."
+      ),
+    },
+    {
+      title: tr("Nu suprasolicita prizele smart", "Don’t overload smart plugs"),
+      desc: tr(
+        "Verifică puterea maximă suportată (ex: 10A sau 16A). Nu conecta consumatori uriași (aeroterme mari, aparate de sudură) pe prize slabe.",
+        "Check the rated current (for example, 10 A or 16 A). Don’t connect high-power appliances to a plug that isn’t rated for them."
+      ),
+    },
+    {
+      title: tr("Păstrează controlul manual", "Keep manual control available"),
+      desc: tr(
+        "O automatizare bună trebuie să funcționeze și manual. Dacă pică internetul sau bateria senzorului, lumina trebuie să poată fi aprinsă și din perete.",
+        "A good automation should still let you control things manually. If the internet or a sensor battery fails, you should still be able to turn the light on at the wall."
+      ),
+    },
+  ];
+
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
-      <Navbar />
+    <MotionConfig reducedMotion="user">
+      <div
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        style={{
+          fontFamily:
+            "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+        }}
+      >
+        <Navbar />
 
-      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
-        
-        {/* HERO SECTION */}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={premiumScrollReveal}
-          className="text-center flex flex-col items-center relative mb-8"
-        >
-          {/* Floating Badges */}
-          <ScatteredGlassBadge
-            variant="yellow"
-            className="-top-4 -left-2 sm:left-16 hidden sm:flex"
-            rotateDeg={-5}
-            delay={0.1}
-          >
-            <Home size={14} /> {tr("Fără Jargon Tehnic.", "No technical jargon.")}
-          </ScatteredGlassBadge>
+        <main className="flex-1">
+          {/* Hero + search */}
+          <section className="relative isolate overflow-hidden px-5 pb-14 pt-32 text-center sm:px-8 sm:pb-20 sm:pt-40">
+            <HeroTraces />
 
-          <ScatteredGlassBadge
-            variant="dark"
-            className="-top-4 -right-2 sm:right-16 hidden sm:flex"
-            rotateDeg={5}
-            delay={0.2}
-          >
-            <Zap size={14} className="text-[#facc15]" /> {tr("Casa Inteligentă", "Smart home")}
-          </ScatteredGlassBadge>
-
-          {/* Tag Central Header */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
-            <Sparkles size={13} className="text-[#facc15]" />
-            <span>{t("smart.badge", "Reznex Smart Home Guide")}</span>
-          </div>
-
-          {/* Headline Titlu Scurt & Impactant */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            {t("smart.title", "Automatizări Casnice.")} <br />
-            {tr("Explicate", "Made simple")}{" "}
-            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              {t("smart.titleAccent", "pe înțelesul oricui.")}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            {t("smart.description", "Află cum îți faci casa mai confortabilă, mai sigură și mai economică, pas cu pas, fără termeni complicați.")}
-          </p>
-
-          {/* Search Bar Clean */}
-          <div className="w-full max-w-md relative mb-8">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <input
-              type="text"
-              placeholder={t("smart.search", "Caută un ghid (ex: Zigbee, Senzori, Becuri, Termostat)...")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
-            />
-          </div>
-        </motion.section>
-
-        {/* DISCLAIMER SIGURANȚĂ ȘI INCIDENTE */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-12 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950"
-        >
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <div className="space-y-2 text-left">
-              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>{t("smart.safetyTitle", "Avertisment de Siguranță & Mod de Lucru")}</span>
-              </h4>
-              <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                {tr("Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma ", "All tutorials, guides, and hardware recommendations on ")}<strong>Reznex</strong>{tr(" au un caracter ", " are for ")}<strong>{tr("pur informativ și educațional", "informational and educational purposes only")}</strong>{tr(". Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.", ". Working with mains voltage (230 V) or modifying gas or water systems can be dangerous. Reznex isn’t responsible for property damage, equipment failures, or accidents caused by incorrect installation. Always switch off power at the breaker and hire a qualified professional for work on your electrical system.")}
-              </p>
-              <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" />
-                <span>{tr("Prin utilizarea acestor resurse, ești de acord cu ", "By using these resources, you agree to the ")}</span>
-                <Link 
-                  href="/terms" 
-                  className="underline font-black text-amber-950 hover:text-black transition-colors"
-                >
-                  {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
-                </Link>.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* CONTROALE TABS */}
-        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
-          {[
-            { id: "all", label: t("smart.all", "Toate Ghidurile"), icon: BookOpen },
-            { id: "baza", label: t("smart.basics", "Noțiuni de Bază"), icon: Home },
-            { id: "confort", label: t("smart.comfort", "Confort & Iluminat"), icon: Lightbulb },
-            { id: "siguranta", label: t("smart.safety", "Siguranță & Senzori"), icon: ShieldCheck },
-            { id: "eficienta", label: t("smart.efficiency", "Eficiență & Facturi"), icon: Thermometer },
-            { id: "avansati", label: t("smart.assistant", "Home Assistant"), icon: Cpu },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? "bg-zinc-950 text-white shadow-md scale-105"
-                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* GRID CARTONAȘE LECȚII */}
-        <motion.div
-          variants={staggerCascade}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {filteredLessons.map((lesson) => {
-            const LessonIcon = lesson.icon;
-            return (
-              <motion.div key={lesson.id} variants={cardPopAnim}>
-                <Link
-                  href={`/smarthome/${lesson.slug}`}
-                  className="group rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full block"
-                >
-                  <div className="space-y-4">
-                    
-                    {/* BADGES TOP */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60 flex items-center gap-1.5">
-                        <LessonIcon className="h-3 w-3 text-zinc-600" />
-                        {lesson.categoryLabel}
-                      </span>
-
-                      <div className="flex items-center gap-1.5 text-[11px] font-black text-zinc-400">
-                        <Clock className="h-3.5 w-3.5 text-zinc-500" />
-                        <span>{lesson.durationMinutes} min</span>
-                      </div>
-                    </div>
-
-                    {/* TITLU LECȚIE */}
-                    <h3 className="text-base sm:text-lg font-black text-zinc-950 group-hover:text-black transition-colors leading-snug">
-                      {lesson.title}
-                    </h3>
-
-                    {/* ANALOGIA */}
-                    <p className="text-xs text-zinc-500 font-semibold italic border-l-2 border-[#facc15] pl-3 py-0.5">
-                      "{lesson.analogy}"
-                    </p>
-
-                    {/* BOX UNLOCKED SKILL */}
-                    <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
-                      <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
-                        <Wrench className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>{tr("Ce înveți din asta:", "What you’ll learn:")}</span>
-                      </div>
-                      
-                      <p className="text-xs font-semibold text-zinc-300 leading-relaxed">
-                        {lesson.unlockedSkill}
-                      </p>
-                    </div>
-
-                  </div>
-
-                  {/* FOOTER CARTONAȘ */}
-                  <div className="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-zinc-500">
-                      {tr("Nivel:", "Level:")} <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
-                    </span>
-
-                    <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                      <span>{tr("Citește Ghidul", "Read the guide")}</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </div>
-                  </div>
-
-                </Link>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        {/* FEEDBACK NICIUN REZULTAT */}
-        {filteredLessons.length === 0 && (
-          <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">{tr("Nu am găsit niciun ghid conform căutării.", "No guides match your search.")}</p>
-            <button
-              onClick={() => {
-                setActiveTab("all");
-                setSearchQuery("");
-              }}
-              className="text-xs font-black text-zinc-950 underline cursor-pointer"
+            <motion.div
+              variants={heroContainer}
+              initial="hidden"
+              animate="visible"
+              className="mx-auto flex max-w-4xl flex-col items-center"
             >
-              {tr("Resetează filtrele", "Reset filters")}
-            </button>
+              <motion.h1
+                variants={heroItem}
+                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+              >
+                {t("smart.title", "Automatizări casnice.")}
+                <span className="block text-zinc-400">
+                  {tr("Explicate", "Made simple")} {t("smart.titleAccent", "pe înțelesul oricui.")}
+                </span>
+              </motion.h1>
+
+              <motion.p
+                variants={heroItem}
+                className="mt-6 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] font-medium leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+              >
+                {t(
+                  "smart.description",
+                  "Află cum îți faci casa mai confortabilă, mai sigură și mai economică, pas cu pas, fără termeni complicați."
+                )}
+              </motion.p>
+
+              <motion.div variants={heroItem} className="relative mt-10 w-full max-w-md">
+                <label htmlFor="smart-search" className="sr-only">
+                  {tr("Caută un ghid", "Search guides")}
+                </label>
+                <Search
+                  size={18}
+                  strokeWidth={2}
+                  className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-zinc-400"
+                  aria-hidden="true"
+                />
+                <input
+                  id="smart-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t("smart.search", "Caută: Zigbee, senzori, becuri, termostat")}
+                  className="h-12 w-full rounded-full bg-[#f5f5f7] pl-12 pr-5 text-base font-medium text-zinc-950 placeholder:text-zinc-400 transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+              </motion.div>
+            </motion.div>
+          </section>
+
+          <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8">
+            {/* Safety notice: calm, but impossible to miss */}
+            <aside
+              aria-labelledby="safety-title"
+              className="mx-auto mb-14 max-w-3xl rounded-[24px] bg-amber-50 p-6 ring-1 ring-inset ring-amber-900/10 sm:p-7"
+            >
+              <div className="flex items-start gap-4">
+                <AlertTriangle size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+                <div>
+                  <h2 id="safety-title" className="text-[17px] font-semibold tracking-[-0.01em] text-amber-950">
+                    {t("smart.safetyTitle", "Avertisment de siguranță și mod de lucru")}
+                  </h2>
+                  <p className="mt-2 text-[15px] font-medium leading-[1.55] text-amber-950/80">
+                    {tr("Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma ", "All tutorials, guides, and hardware recommendations on ")}
+                    <strong className="font-semibold text-amber-950">Reznex</strong>
+                    {tr(" au un caracter ", " are for ")}
+                    <strong className="font-semibold text-amber-950">{tr("pur informativ și educațional", "informational and educational purposes only")}</strong>
+                    {tr(
+                      ". Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.",
+                      ". Working with mains voltage (230 V) or modifying gas or water systems can be dangerous. Reznex isn’t responsible for property damage, equipment failures, or accidents caused by incorrect installation. Always switch off power at the breaker and hire a qualified professional for work on your electrical system."
+                    )}
+                  </p>
+                  <p className="mt-3 text-[15px] font-medium text-amber-950">
+                    {tr("Prin utilizarea acestor resurse, ești de acord cu ", "By using these resources, you agree to the ")}
+                    <Link
+                      href="/terms"
+                      className={`rounded-sm font-semibold underline decoration-amber-900/30 underline-offset-4 transition-colors hover:decoration-amber-950 ${FOCUS}`}
+                    >
+                      {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </div>
+            </aside>
+
+            {/* Filters */}
+            <div
+              role="group"
+              aria-label={tr("Filtrează ghidurile", "Filter guides")}
+              className="-mx-5 flex overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <div className="mx-auto flex gap-2">
+                {tabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={[
+                        "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold",
+                        "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.96] active:duration-75",
+                        isActive
+                          ? "bg-zinc-950 text-white"
+                          : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]",
+                        FOCUS,
+                      ].join(" ")}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Lessons */}
+            <section aria-label={tr("Ghiduri", "Guides")} className="mt-10 pb-24 sm:pb-32">
+              {filteredLessons.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredLessons.map((lesson, index) => (
+                    <LessonCard
+                      key={lesson.id}
+                      lesson={lesson}
+                      featured={showFeatured && index === 0}
+                      labels={labels}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="py-16 text-center" role="status">
+                  <p className="text-[17px] font-medium text-zinc-600">
+                    {tr("Nu am găsit niciun ghid pentru căutarea ta.", "No guides match your search.")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("all");
+                      setSearchQuery("");
+                    }}
+                    className={`mt-4 inline-flex h-11 items-center rounded-full bg-zinc-950 px-6 text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] active:duration-75 ${FOCUS}`}
+                  >
+                    {tr("Resetează filtrele", "Reset filters")}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* Installation rules: the one dark moment */}
+            <section aria-labelledby="rules-title" className="pb-24 sm:pb-32">
+              <div className="rounded-[32px] bg-zinc-950 px-7 py-12 sm:px-14 sm:py-16">
+                <h2 id="rules-title" className={`${H2} max-w-[22ch] !text-white`}>
+                  {tr("Reguli de aur la montarea dispozitivelor smart", "Smart device installation: essential safety tips")}
+                </h2>
+                <p className="mt-4 max-w-xl text-[17px] font-medium leading-[1.5] text-zinc-400">
+                  {tr(
+                    "Instalarea echipamentelor inteligente trebuie făcută cu atenție, ca să eviți scurtcircuitele, suprasolicitarea rețelei sau întreruperile nedorite.",
+                    "Always install smart devices carefully to avoid short circuits, overloaded circuits, or unexpected outages."
+                  )}
+                </p>
+
+                <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
+                  {tips.map((tip) => (
+                    <div key={tip.title} className="border-t border-white/10 pt-6">
+                      <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-white">{tip.title}</h3>
+                      <p className="mt-2 text-[15px] font-medium leading-[1.55] text-zinc-400">{tip.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-12 text-[15px] font-medium text-zinc-400">
+                  {tr(
+                    "Reznex promovează automatizările sigure și eficiente. Citește integral ",
+                    "Reznex promotes safe, efficient automation. Please read the full "
+                  )}
+                  <Link
+                    href="/terms"
+                    className="rounded-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
+                  </Link>
+                  .
+                </p>
+              </div>
+            </section>
           </div>
-        )}
+        </main>
 
-        {/* SECȚIUNE BUNE PRACTICI DE MONTAJ */}
-        <section className="mt-20 border-t border-zinc-200/80 pt-12">
-          <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
-                <Wrench className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-black tracking-tight">{tr("Reguli de Aur la Montarea Dispozitivelor Smart", "Smart device installation: essential safety tips")}</h3>
-            </div>
-
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              {tr("Instalarea echipamentelor inteligente trebuie realizată întotdeauna cu atenție pentru a evita scurtcircuitele, suprasolicitarea rețelei sau întreruperile nedorite:", "Always install smart devices carefully to avoid short circuits, overloaded circuits, or unexpected outages:")}
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{tr("1. Siguranța Electrică Înainte de Toate", "1. Electrical safety comes first")}</span>
-                <p className="text-zinc-400">{tr("Oprește întotdeauna siguranța generală când umbli la prize sau întrerupătoare. Folosește un creion de tensiune pentru verificare.", "Always switch off the circuit breaker before working on outlets or switches. Use a voltage tester to confirm the power is off.")}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{tr("2. Verifică Nulul (N) la Întrerupătoare", "2. Check for a neutral wire")}</span>
-                <p className="text-zinc-400">{tr('Multe întrerupătoare smart au nevoie de firul de nul. Verifică doza înainte de a cumpăra echipamentul sau alege varianta "No Neutral".', 'Many smart switches need a neutral wire. Check the wall box before buying, or choose a model designed to work without one.')}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{tr("3. Nu Suprasolicita Prizele Smart", "3. Don’t overload smart plugs")}</span>
-                <p className="text-zinc-400">{tr("Verifică puterea maximă suportată (ex: 10A sau 16A). Nu conecta consumatori uriași (aeroterme mari, aparate de sudură) pe prize slabe.", "Check the rated current (for example, 10 A or 16 A). Don’t connect high-power appliances to a plug that isn’t rated for them.")}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{tr("4. Păstrează Controlul Manual", "4. Keep manual control available")}</span>
-                <p className="text-zinc-400">{tr("O automatizare bună trebuie să funcționeze și manual. Dacă pică internetul sau bateria senzorului, lumina trebuie să poată fi aprinsă și din perete.", "A good automation should still let you control things manually. If the internet or a sensor battery fails, you should still be able to turn the light on at the wall.")}</p>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
-              <span>{tr("Reznex promovează automatizările sigure și eficiente. Consultați integral", "Reznex promotes safe, efficient automation. Please read the full")}</span>
-              <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
-                {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")} <ChevronRight size={12} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      <Footer />
-      <DiscordModal />
-    </div>
+        <Footer />
+        <DiscordModal />
+      </div>
+    </MotionConfig>
   );
 }
