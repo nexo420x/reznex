@@ -1,11 +1,37 @@
 "use client";
 
-import { useRef, useCallback } from "react";
-import QuickPinchZoom, { make3dTransformValue } from "react-quick-pinch-zoom";
-import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
+import { MotionConfig, motion } from "framer-motion";
+import { Inter } from "next/font/google";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Code2,
+  Copy,
+  Download,
+  ExternalLink,
+  FileArchive,
+  FileText,
+  Globe,
+  Heart,
+  ImageOff,
+  Maximize2,
+  MessageSquare,
+  Minus,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Share2,
+  User,
+  X,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,113 +43,180 @@ import BookmarkButton from "@/components/BookmarkButton";
 import { authHref, currentDestination } from "@/lib/auth-navigation";
 import DownloadSpecPDFButton from "@/src/components/DownloadSpecPDFButton";
 import EmbedWidgetModal from "@/src/components/EmbedWidgetModal";
-import {
-  Heart,
-  ArrowLeft,
-  User,
-  CalendarDays,
-  Gauge,
-  Clock,
-  Wrench,
-  Cpu,
-  Languages,
-  Library,
-  Code2,
-  Copy,
-  Check,
-  ImageOff,
-  Tag,
-  Pencil,
-  Network,
-  TableProperties,
-  FileArchive,
-  Download,
-  AlertTriangle,
-  X,
-  Maximize2,
-  MessageSquare,
-  ExternalLink,
-  ShoppingCart,
-  Globe,
-  FileText,
-  Share2,
-} from "lucide-react";
 
-const DIFFICULTY_STYLES: Record<string, string> = {
-  Începător: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Intermediar: "bg-amber-50 text-amber-700 border-amber-200",
-  Avansat: "bg-rose-50 text-rose-700 border-rose-200",
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+});
+
+/* ─── Tokens (same system as the rest of the site) ─────────────────────── */
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+
+const FIELD =
+  "w-full rounded-2xl bg-[#f5f5f7] px-4 text-base font-medium text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950";
+
+const BTN_WHITE =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-zinc-900 ring-1 ring-inset ring-zinc-200 " +
+  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-zinc-50 " +
+  FOCUS;
+
+const BTN_DARK =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-[15px] font-semibold text-white " +
+  "transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 " +
+  FOCUS;
+
+const BTN_PRIMARY =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#facc15] px-6 text-[15px] font-semibold text-zinc-950 " +
+  "transition-[transform,background-color,opacity] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#eab308] disabled:cursor-not-allowed disabled:opacity-60 " +
+  FOCUS;
+
+const ICON_BTN =
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.92] active:duration-75 " +
+  FOCUS;
+
+/* Difficulty can arrive in Romanian or already translated, so map both. */
+const DIFFICULTY_DOT: Record<string, string> = {
+  Începător: "bg-emerald-500",
+  Beginner: "bg-emerald-500",
+  Intermediar: "bg-amber-500",
+  Intermediate: "bg-amber-500",
+  Avansat: "bg-rose-500",
+  Advanced: "bg-rose-500",
 };
+
+/* ─── Helpers ──────────────────────────────────────────────────────────── */
 
 function hasContent(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === "string") return value.trim().length > 0;
   if (Array.isArray(value)) return value.length > 0;
-  if (typeof value === "object") return Object.keys(value).length > 0;
+  if (typeof value === "object") return Object.keys(value as object).length > 0;
   return true;
+}
+
+/** Links come from user content: only http(s) is ever rendered as an href. */
+function safeHttpUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 function ImageWithFallback({
   src,
   alt,
   className,
-  onClick,
+  compact,
 }: {
   src?: string | null;
   alt: string;
   className?: string;
-  onClick?: () => void;
+  compact?: boolean;
 }) {
   const { locale } = useLocale();
   const [broken, setBroken] = useState(false);
 
   if (!src || broken) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-100 text-slate-400">
-        <ImageOff className="h-8 w-8" />
-        <span className="text-xs font-medium">{locale === "en" ? "No image" : "Fără imagine"}</span>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-zinc-200 text-zinc-400">
+        <ImageOff size={compact ? 18 : 30} strokeWidth={1.5} aria-hidden="true" />
+        {!compact && <span className="text-[13px] font-medium">{locale === "en" ? "No image" : "Fără imagine"}</span>}
       </div>
     );
   }
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      onClick={onClick}
-      onError={() => setBroken(true)}
-    />
+    <img src={src} alt={alt} className={className} onError={() => setBroken(true)} draggable={false} />
   );
 }
 
-function ChipRow({ items, icon: Icon }: { items: string[]; icon?: any }) {
+function Avatar({ src, label, size = 36 }: { src?: string | null; label: string; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  const style = { width: size, height: size };
+  if (src && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" onError={() => setBroken(true)} style={style} className="shrink-0 rounded-full object-cover" />
+    );
+  }
   return (
-    <div className="flex flex-wrap gap-2 max-w-full">
-      {items.map((item, i) => (
-        <span
-          key={`${item}-${i}`}
-          className="inline-flex max-w-full items-center gap-1.5 break-words rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm"
-        >
-          {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-lime-600" />}
-          <span className="truncate">{item}</span>
-        </span>
-      ))}
-    </div>
+    <span
+      aria-hidden="true"
+      style={style}
+      className="flex shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-500"
+    >
+      <User size={Math.round(size * 0.5)} strokeWidth={1.75} />
+    </span>
   );
 }
+
+function ContentSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0 scroll-mt-28 border-t border-zinc-200 pt-10 first:border-t-0 first:pt-0">
+      <h2 id={`${id}-title`} className="text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+        {title}
+      </h2>
+      <div className="mt-6 min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function Chips({ items }: { items: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {items.map((item, i) => (
+        <li
+          key={`${item}-${i}`}
+          className="max-w-full break-words rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-[14px] font-medium text-zinc-800 [overflow-wrap:anywhere]"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ─── Reaction (same table, same logic) ────────────────────────────────── */
 
 function ReactionButton({ projectId, currentUserId }: { projectId: string; currentUserId: string | null }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const [reactionsCount, setReactionsCount] = useState(0);
   const [hasReacted, setHasReacted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showNotification = (message: string, type: "success" | "error" | "info" = "info") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+  const showNotification = (message: string) => {
+    setToast(message);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
   };
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    []
+  );
 
   useEffect(() => {
     let active = true;
@@ -150,12 +243,14 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
     }
 
     if (projectId) fetchReactions();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [projectId, currentUserId]);
 
   const handleReaction = async () => {
     if (!currentUserId) {
-      showNotification("Conectează-te pentru a aprecia proiectul.", "info");
+      showNotification(tr("Conectează-te pentru a aprecia proiectul.", "Sign in to like this project."));
       return;
     }
 
@@ -172,25 +267,21 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
       if (!error) {
         setHasReacted(false);
         setReactionsCount((prev) => Math.max(0, prev - 1));
-        showNotification("Apreciere retrasă.", "info");
       } else {
-        showNotification("Eroare la procesare.", "error");
+        showNotification(tr("Eroare la procesare.", "Something went wrong."));
       }
     } else {
-      const { error } = await supabase
-        .from("project_reactions")
-        .insert({
-          project_id: projectId,
-          user_id: currentUserId,
-          reaction_type: "heart",
-        });
+      const { error } = await supabase.from("project_reactions").insert({
+        project_id: projectId,
+        user_id: currentUserId,
+        reaction_type: "heart",
+      });
 
       if (!error) {
         setHasReacted(true);
         setReactionsCount((prev) => prev + 1);
-        showNotification("Apreciat cu succes!", "success");
       } else {
-        showNotification("Eroare la salvare.", "error");
+        showNotification(tr("Eroare la salvare.", "Couldn't save your like."));
       }
     }
 
@@ -200,250 +291,291 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={handleReaction}
         disabled={isLoading}
-        className={`group flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-all duration-300 shadow-sm ${
+        aria-pressed={hasReacted}
+        aria-label={hasReacted ? tr("Retrage aprecierea", "Remove your like") : tr("Apreciază proiectul", "Like this project")}
+        className={[
+          "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset",
+          "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.94] active:duration-75",
           hasReacted
-            ? "border-rose-200 bg-rose-50 text-rose-600 shadow-rose-100"
-            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-        }`}
+            ? "bg-rose-50 text-rose-600 ring-rose-200"
+            : "bg-white text-zinc-900 ring-zinc-200 [@media(hover:hover)]:hover:bg-zinc-50",
+          FOCUS,
+        ].join(" ")}
       >
         <Heart
-          size={15}
-          className={`transition-transform duration-300 ${
-            hasReacted
-              ? "fill-rose-500 stroke-rose-500 scale-110"
-              : "group-hover:scale-110 group-active:scale-95 text-slate-400"
-          }`}
+          size={18}
+          strokeWidth={2}
+          className={`transition-transform duration-200 ${hasReacted ? "scale-110 fill-rose-500 stroke-rose-500" : ""}`}
+          aria-hidden="true"
         />
-        <span>{reactionsCount}</span>
+        <span aria-live="polite">{reactionsCount}</span>
       </button>
 
       {toast && (
-        <div
-          style={{ animation: "toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-          className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[60] flex whitespace-nowrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium shadow-lg border ${
-            toast.type === "success"
-              ? "bg-slate-900 border-lime-500 text-lime-400"
-              : toast.type === "error"
-              ? "bg-rose-600 border-rose-500 text-white"
-              : "bg-slate-900 border-slate-800 text-white"
-          }`}
+        <motion.div
+          role="status"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute bottom-full left-0 z-30 mb-3 whitespace-nowrap rounded-full bg-zinc-950/90 px-4 py-2 text-[13px] font-medium text-white backdrop-blur-md"
         >
-          <span>{toast.message}</span>
-        </div>
+          {toast}
+        </motion.div>
       )}
     </div>
   );
 }
+
+/* ─── Full-screen image viewer (zoom, pan, pinch, swipe, keyboard) ─────── */
+
 function FullScreenViewer({
   images,
-  activeImage,
-  setActiveImage,
+  index,
+  onIndexChange,
   onClose,
 }: {
   images: string[];
-  activeImage: number;
-  setActiveImage: (idx: number) => void;
+  index: number;
+  onIndexChange: (idx: number) => void;
   onClose: () => void;
 }) {
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
-  const [zoomScale, setZoomScale] = useState(1);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef({ x: 0, y: 0 });
-  const containerRef = useRef<HTMLDivElement>(null);
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
 
-  // Resetare poziție și zoom
-  const resetZoom = () => {
-    setZoomScale(1);
-    setPosition({ x: 0, y: 0 });
-  };
+  const [scale, setScale] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
 
-  const handleZoomChange = (newScale: number) => {
-    const clampedScale = Math.min(Math.max(newScale, 1), 5);
-    setZoomScale(clampedScale);
-    if (clampedScale === 1) {
-      setPosition({ x: 0, y: 0 });
-    }
-  };
+  const stageRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const dragStart = useRef({ x: 0, y: 0 });
+  const pinch = useRef<{ dist: number; scale: number } | null>(null);
+  const swipeStart = useRef<number | null>(null);
 
-  // Zoom lin din rotiță fără a mări pagina
+  const clamp = (v: number) => Math.min(Math.max(v, 1), 5);
+
+  const reset = useCallback(() => {
+    setScale(1);
+    setPos({ x: 0, y: 0 });
+  }, []);
+
+  const setZoom = useCallback((value: number) => {
+    const next = Math.min(Math.max(value, 1), 5);
+    setScale(next);
+    if (next === 1) setPos({ x: 0, y: 0 });
+  }, []);
+
+  const go = useCallback(
+    (dir: number) => {
+      if (images.length < 2) return;
+      reset();
+      onIndexChange((index + dir + images.length) % images.length);
+    },
+    [images.length, index, onIndexChange, reset]
+  );
+
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault(); // Oprește zoom-ul nativ al browserului pe pagină
-      
-      const delta = e.deltaY < 0 ? 0.15 : -0.15;
-      setZoomScale((prevScale) => {
-        const newScale = Math.min(Math.max(prevScale + delta, 1), 5);
-        if (newScale === 1) {
-          setPosition({ x: 0, y: 0 });
-        }
-        return newScale;
-      });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "ArrowRight") go(1);
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, onClose]);
 
-    // { passive: false } este esențial pentru ca e.preventDefault() să funcționeze
-    container.addEventListener("wheel", handleWheel, { passive: false });
-
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
     return () => {
-      container.removeEventListener("wheel", handleWheel);
+      document.body.style.overflow = previous;
     };
   }, []);
 
-  // Logica de Drag / Pan
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (zoomScale <= 1) return;
-    setIsDragging(true);
-    dragStartRef.current = {
-      x: e.clientX - position.x,
-      y: e.clientY - position.y,
+  /* Wheel zoom without zooming the whole page */
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setScale((prev) => {
+        const next = Math.min(Math.max(prev + delta, 1), 5);
+        if (next === 1) setPos({ x: 0, y: 0 });
+        return next;
+      });
     };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const distance = () => {
+    const [a, b] = Array.from(pointers.current.values());
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging || zoomScale <= 1) return;
-    setPosition({
-      x: e.clientX - dragStartRef.current.x,
-      y: e.clientY - dragStartRef.current.y,
-    });
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    setIsDragging(false);
-    try {
-      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignoră
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if (pointers.current.size === 2) {
+      pinch.current = { dist: distance(), scale };
+      setDragging(false);
+      swipeStart.current = null;
+    } else {
+      swipeStart.current = e.clientX;
+      if (scale > 1) {
+        setDragging(true);
+        dragStart.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+      }
     }
   };
 
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pointers.current.size === 2) {
+      setZoom((pinch.current.scale * distance()) / pinch.current.dist);
+    } else if (dragging && scale > 1) {
+      setPos({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
+    }
+  };
+
+  const onPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wasPinch = Boolean(pinch.current);
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (pointers.current.size === 0) setDragging(false);
+    if (!wasPinch && swipeStart.current !== null && scale <= 1 && e.type === "pointerup") {
+      const dx = e.clientX - swipeStart.current;
+      if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
+    }
+    swipeStart.current = null;
+  };
+
+  const glass =
+    "bg-black/45 backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-zinc-950";
+  const lightBtn =
+    "text-white/90 [@media(hover:hover)]:hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-slate-100/95 backdrop-blur-md touch-none select-none">
-      {/* Header controale */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200 text-slate-800 z-10 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-slate-700">
-            {tr("Imaginea", "Image")} {activeImage + 1} {tr("din", "of")} {images.length}
-          </span>
-          <span className="hidden sm:inline-block h-3.5 w-px bg-slate-300" />
-          <span className="hidden sm:inline-block text-[11px] font-medium text-slate-500">
-            {tr("Scroll rotiță / Slider pentru Zoom • Trage imaginea pentru mișcare", "Scroll or use the slider to zoom • Drag to pan")}
-          </span>
-        </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={tr("Vizualizare imagine", "Image viewer")}
+      className="fixed inset-0 z-[100] flex select-none flex-col bg-zinc-950/95"
+    >
+      {/* Top bar */}
+      <div className={`z-10 flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5 ${glass}`}>
+        <span className="min-w-[3.5rem] pl-2 text-[14px] font-semibold tabular-nums text-white">
+          {index + 1} / {images.length}
+        </span>
 
-        {/* Control Zoom (Slider) */}
-        <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-2xl border border-slate-200 shadow-inner">
-          <button
-            type="button"
-            onClick={() => handleZoomChange(zoomScale - 0.5)}
-            className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
-            title={tr("Micșorează", "Zoom out")}
-          >
-            -
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setZoom(scale - 0.5)} aria-label={tr("Micșorează", "Zoom out")} className={`${ICON_BTN} ${lightBtn}`}>
+            <Minus size={18} strokeWidth={2.25} aria-hidden="true" />
           </button>
-
           <input
             type="range"
             min="1"
             max="5"
             step="0.05"
-            value={zoomScale}
-            onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
-            className="w-28 sm:w-40 h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-slate-800"
+            value={scale}
+            onChange={(e) => setZoom(parseFloat(e.target.value))}
+            aria-label={tr("Nivel de zoom", "Zoom level")}
+            className="hidden h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block"
           />
-
-          <button
-            type="button"
-            onClick={() => handleZoomChange(zoomScale + 0.5)}
-            className="text-xs font-extrabold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded-md hover:bg-slate-200 transition-colors"
-            title={tr("Mărește", "Zoom in")}
-          >
-            +
+          <button type="button" onClick={() => setZoom(scale + 0.5)} aria-label={tr("Mărește", "Zoom in")} className={`${ICON_BTN} ${lightBtn}`}>
+            <Plus size={18} strokeWidth={2.25} aria-hidden="true" />
           </button>
-
-          <span className="text-[10px] font-mono font-bold text-slate-500 min-w-[36px] text-right">
-            {Math.round(zoomScale * 100)}%
+          <span className="hidden w-12 text-right text-[13px] font-medium tabular-nums text-white/70 sm:block">
+            {Math.round(scale * 100)}%
           </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Reset */}
           <button
             type="button"
-            onClick={resetZoom}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-sm"
+            onClick={reset}
+            disabled={scale === 1}
+            aria-label={tr("Resetează zoomul", "Reset zoom")}
+            className={`${ICON_BTN} ${lightBtn} disabled:opacity-30`}
           >
-            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">{tr("Resetare", "Reset")}</span>
-          </button>
-
-          {/* Închide */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shadow-md"
-          >
-            <X className="h-4 w-4" />
-            <span>{tr("Închide", "Close")}</span>
+            <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
+
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} ${lightBtn} h-10 w-10 bg-white/15`}>
+          <X size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Zona Vizuală (Catch-Zone pentru Wheel & Pan) */}
-      <div 
-        ref={containerRef}
-        className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center p-2 sm:p-6"
+      {/* Stage */}
+      <div
+        ref={stageRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onDoubleClick={() => setZoom(scale > 1 ? 1 : 2.5)}
+        className={`relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden p-3 sm:p-8 ${
+          scale > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
+        }`}
       >
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={images[index]}
+          alt={`${tr("Imaginea", "Image")} ${index + 1}`}
+          draggable={false}
           style={{
-            transform: `translate3d(${position.x}px, ${position.y}px, 0px) scale(${zoomScale})`,
-            transition: isDragging ? "none" : "transform 0.1s ease-out",
+            transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${scale})`,
+            transition: dragging || pinch.current ? "none" : "transform 120ms ease-out",
           }}
-          className={`flex items-center justify-center max-h-[82vh] max-w-[95vw] will-change-transform ${
-            zoomScale > 1
-              ? isDragging
-                ? "cursor-grabbing"
-                : "cursor-grab"
-              : "cursor-default"
-          }`}
-        >
-          <img
-            src={images[activeImage]}
-            alt={`Mărit ${activeImage + 1}`}
-            draggable={false}
-            className="max-h-[82vh] max-w-[95vw] object-contain rounded-xl shadow-xl pointer-events-none"
-          />
-        </div>
+          className="pointer-events-none max-h-full max-w-full rounded-xl object-contain will-change-transform"
+        />
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={tr("Imaginea anterioară", "Previous image")}
+              className={`absolute left-4 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full md:flex ${glass} ${lightBtn}`}
+            >
+              <ChevronLeft size={24} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label={tr("Imaginea următoare", "Next image")}
+              className={`absolute right-4 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full md:flex ${glass} ${lightBtn}`}
+            >
+              <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
 
-      {/* Miniaturi */}
+      {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="flex justify-center gap-2 px-4 py-3 bg-white/90 backdrop-blur-md border-t border-slate-200 overflow-x-auto z-10 shadow-sm">
+        <div className={`z-10 flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center ${glass}`}>
           {images.map((img, i) => (
             <button
               key={img + i}
               type="button"
               onClick={() => {
-                resetZoom();
-                setActiveImage(i);
+                reset();
+                onIndexChange(i);
               }}
-              className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
-                i === activeImage
-                  ? "border-lime-500 scale-105 shadow-sm"
-                  : "border-slate-200 opacity-60 hover:opacity-100"
+              aria-label={`${tr("Imaginea", "Image")} ${i + 1}`}
+              aria-current={i === index}
+              className={`h-12 w-12 shrink-0 overflow-hidden rounded-xl transition-opacity ${
+                i === index ? "opacity-100 ring-2 ring-white ring-offset-2 ring-offset-black" : "opacity-50 hover:opacity-100"
               }`}
             >
-              <img src={img} alt={`Thumb ${i}`} className="h-full w-full object-cover" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt="" className="h-full w-full object-cover" draggable={false} />
             </button>
           ))}
         </div>
@@ -451,9 +583,184 @@ function FullScreenViewer({
     </div>
   );
 }
+
+/* ─── Report dialog (same endpoints, no alert()) ───────────────────────── */
+
+function ReportModal({ project, onClose }: { project: any; onClose: () => void }) {
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const [reason, setReason] = useState("Malware / Virus");
+  const [details, setDetails] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSending) return;
+    setIsSending(true);
+    setError(null);
+
+    try {
+      try {
+        await fetch("/api/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            project_id: project.id,
+            project_title: project.title,
+            reporter_email: email,
+            reason,
+            details,
+          }),
+        });
+      } catch (loggingError) {
+        console.warn("Report logging skipped:", loggingError);
+      }
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `Raportor Reznex (${email})`,
+          email,
+          subject: `Raport Proiect: ${project.title}`,
+          message: [
+            `PROIECT RAPORTAT: ${project.title} (ID: ${project.id})`,
+            `MOTIV RAPORT: ${reason}`,
+            "",
+            "DETALII RAPORT:",
+            `"${details}"`,
+            "",
+            `Trimis de: ${email}`,
+          ].join("\n"),
+        }),
+      });
+
+      if (!response.ok) throw new Error(tr("Eroare la trimitere.", "Couldn't send the report."));
+      setSent(true);
+    } catch (err: any) {
+      setError(err?.message || tr("Eroare la trimitere.", "Couldn't send the report."));
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-6">
+      <div className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-title"
+        className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:rounded-[28px] sm:p-8"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="report-title" className="text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-zinc-950">
+            {tr("Raportează proiectul", "Report project")}
+          </h2>
+          <button type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} -mr-2 -mt-1 text-zinc-500 [@media(hover:hover)]:hover:bg-zinc-100`}>
+            <X size={18} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        </div>
+
+        {sent ? (
+          <div className="py-10 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <Check size={24} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            <p className="mt-5 text-[17px] font-semibold text-zinc-950">
+              {tr("Raportul a fost trimis.", "Your report was sent.")}
+            </p>
+            <p className="mt-2 text-[15px] text-zinc-600">{tr("Mulțumim că ne ajuți să păstrăm comunitatea sigură.", "Thanks for helping keep the community safe.")}</p>
+            <button type="button" onClick={onClose} className={`${BTN_DARK} mt-8`}>
+              {tr("Gata", "Done")}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSend} className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="report-email" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+                {tr("Email-ul tău", "Your email")}
+              </label>
+              <input
+                id="report-email"
+                type="email"
+                required
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nume@exemplu.com"
+                className={`${FIELD} h-12`}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="report-reason" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+                {tr("Motiv", "Reason")}
+              </label>
+              <select id="report-reason" value={reason} onChange={(e) => setReason(e.target.value)} className={`${FIELD} h-12`}>
+                <option value="Malware / Virus">{tr("Malware / Virus / Fișier suspect", "Malware / Virus / Suspicious file")}</option>
+                <option value="Spam / Conținut fals">{tr("Spam / Conținut fals", "Spam / Misleading content")}</option>
+                <option value="Drepturi de autor / Furt">{tr("Drepturi de autor / Furt de proiect", "Copyright infringement / Stolen project")}</option>
+                <option value="Limbaj inadecvat">{tr("Limbaj neadecvat", "Inappropriate language")}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="report-details" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+                {tr("Detalii", "Details")}
+              </label>
+              <textarea
+                id="report-details"
+                required
+                rows={4}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder={tr("Descrie motivul...", "Describe the reason...")}
+                className={`${FIELD} resize-none py-3 leading-[1.5]`}
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="text-[14px] font-semibold text-red-600">
+                {error}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100 ${FOCUS}`}
+              >
+                {tr("Anulează", "Cancel")}
+              </button>
+              <button type="submit" disabled={isSending} className={BTN_DARK}>
+                {isSending ? tr("Se trimite...", "Sending...") : tr("Trimite raportul", "Send report")}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Page ─────────────────────────────────────────────────────────────── */
+
 export default function ProjectPage() {
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const params = useParams<{ slug: string }>();
 
   const [project, setProject] = useState<any>(null);
@@ -464,32 +771,38 @@ export default function ProjectPage() {
   const displayCategory = projectTranslation.category || project?.category;
   const displayDifficulty = projectTranslation.difficulty || project?.difficulty;
   const displayDuration = projectTranslation.duration || project?.duration;
-  const displayCustomTables = locale === "en" ? translatedJsonValue(project?.custom_tables, projectTranslation.custom_tables) : project?.custom_tables;
+  const displayCustomTables =
+    locale === "en" ? translatedJsonValue(project?.custom_tables, projectTranslation.custom_tables) : project?.custom_tables;
+
   const [authorProfile, setAuthorProfile] = useState<any>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errored, setErrored] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent("reznex:image-viewer", { detail: { open: lightboxOpen } })
-    );
-    return () => {
-      window.dispatchEvent(
-        new CustomEvent("reznex:image-viewer", { detail: { open: false } })
-      );
-    };
-  }, [lightboxOpen]);
+  const [viewer, setViewer] = useState<null | "gallery" | "diagram">(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [embedModalOpen, setEmbedModalOpen] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
-  const [reportReason, setReportReason] = useState("Malware / Virus");
-  const [reportDetails, setReportDetails] = useState("");
-  const [reporterEmail, setReporterEmail] = useState("");
-  const [isReporting, setIsReporting] = useState(false);
+
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    []
+  );
+
+  /* The navbar listens to this to get out of the way. */
+  const lightboxOpen = viewer !== null;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("reznex:image-viewer", { detail: { open: lightboxOpen } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("reznex:image-viewer", { detail: { open: false } }));
+    };
+  }, [lightboxOpen]);
 
   useEffect(() => {
     let active = true;
@@ -504,7 +817,9 @@ export default function ProjectPage() {
 
       const { data, error } = await supabase
         .from("projects")
-        .select("id, slug, title, description, image_url, user_id, created_at, category, difficulty, duration, code, gallery, materials, electronic_components, tools, languages, libraries, links, diagram_url, custom_tables, attachments, component_links")
+        .select(
+          "id, slug, title, description, image_url, user_id, created_at, category, difficulty, duration, code, gallery, materials, electronic_components, tools, languages, libraries, links, diagram_url, custom_tables, attachments, component_links"
+        )
         .eq("slug", params.slug)
         .single();
 
@@ -535,22 +850,24 @@ export default function ProjectPage() {
     }
 
     if (params?.slug) fetchProject();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [params.slug]);
 
   if (errored) {
     notFound();
   }
 
+  /* ── Derived data (same sources as before) ── */
+
   const creatorLabel: string | null = project
     ? authorProfile?.username ||
       (typeof project.user_id === "string" ? `Maker #${project.user_id.slice(0, 6)}` : "Creator Reznex")
     : null;
 
-  const avatarUrl: string | null = authorProfile?.avatar_url || null;
-  const authorHref: string | null = authorProfile?.username || project?.user_id
-    ? `/profile/${authorProfile?.username || project.user_id}`
-    : null;
+  const authorHref: string | null =
+    authorProfile?.username || project?.user_id ? `/profile/${authorProfile?.username || project.user_id}` : null;
 
   const createdAt =
     project?.created_at &&
@@ -560,769 +877,633 @@ export default function ProjectPage() {
       year: "numeric",
     });
 
-  const materials: string[] = locale === "en" ? translatedStringArray(project?.materials, projectTranslation.materials) : Array.isArray(project?.materials) ? project.materials : [];
-  const electronicComponents: string[] = locale === "en" ? translatedStringArray(project?.electronic_components, projectTranslation.electronic_components) : Array.isArray(project?.electronic_components) ? project.electronic_components : [];
-  const tools: string[] = locale === "en" ? translatedStringArray(project?.tools, projectTranslation.tools) : Array.isArray(project?.tools) ? project.tools : [];
-  const languages: string[] = locale === "en" ? translatedStringArray(project?.languages, projectTranslation.languages) : Array.isArray(project?.languages) ? project.languages : [];
-  const libraries: string[] = locale === "en" ? translatedStringArray(project?.libraries, projectTranslation.libraries) : Array.isArray(project?.libraries) ? project.libraries : [];
+  const listOf = (key: string): string[] =>
+    locale === "en"
+      ? translatedStringArray(project?.[key], projectTranslation[key])
+      : Array.isArray(project?.[key])
+        ? project[key]
+        : [];
 
-  const sourceComponentLinks: { name: string; url: string; price?: string | null }[] =
-    Array.isArray(project?.component_links) ? project.component_links : [];
-  const translatedComponentNames = locale === "en"
-    ? translatedStringArray(sourceComponentLinks.map((item) => item.name), projectTranslation.component_links)
+  const materials = listOf("materials");
+  const electronicComponents = listOf("electronic_components");
+  const tools = listOf("tools");
+  const languages = listOf("languages");
+  const libraries = listOf("libraries");
+
+  const sourceComponentLinks: { name: string; url: string; price?: string | null }[] = Array.isArray(project?.component_links)
+    ? project.component_links
     : [];
-  const componentLinks = sourceComponentLinks.map((item, index) => ({
-    ...item,
-    name: translatedComponentNames[index] || item.name,
-  }));
+  const translatedComponentNames =
+    locale === "en"
+      ? translatedStringArray(
+          sourceComponentLinks.map((item) => item.name),
+          projectTranslation.component_links
+        )
+      : [];
+  const componentLinks = sourceComponentLinks
+    .map((item, index) => ({
+      ...item,
+      name: translatedComponentNames[index] || item.name,
+      safeUrl: safeHttpUrl(item.url),
+    }))
+    .filter((item) => item.safeUrl);
 
   const projectLinks: { github?: string; youtube?: string; website?: string; docs?: string } =
     project?.links && typeof project.links === "object" ? project.links : {};
-  const hasProjectLinks =
-    !!projectLinks.github || !!projectLinks.youtube || !!projectLinks.website || !!projectLinks.docs;
+  const linkItems = [
+    { key: "github", url: safeHttpUrl(projectLinks.github), label: "GitHub", Icon: Code2 },
+    { key: "youtube", url: safeHttpUrl(projectLinks.youtube), label: "YouTube", Icon: Play },
+    { key: "website", url: safeHttpUrl(projectLinks.website), label: "Website", Icon: Globe },
+    { key: "docs", url: safeHttpUrl(projectLinks.docs), label: tr("Documentație", "Documentation"), Icon: FileText },
+  ].filter((item) => item.url);
 
   const galleryImages: string[] = Array.isArray(project?.gallery) ? project.gallery : [];
   const allImages: string[] = project?.image_url
     ? [project.image_url, ...galleryImages.filter((g) => g !== project.image_url)]
     : galleryImages;
+  const safeActive = Math.min(activeImage, Math.max(allImages.length - 1, 0));
 
-  const attachments = Array.isArray(project?.attachments) ? project.attachments : [];
+  const diagramUrl = safeHttpUrl(project?.diagram_url);
+  const attachments: any[] = Array.isArray(project?.attachments) ? project.attachments : [];
+
+  const specGroups = [
+    { label: tr("Componente electronice", "Electronic components"), items: electronicComponents },
+    { label: tr("Materiale", "Materials"), items: materials },
+    { label: tr("Unelte", "Tools"), items: tools },
+    { label: tr("Limbaje", "Languages"), items: languages },
+    { label: tr("Biblioteci și SDK-uri", "Libraries & SDKs"), items: libraries },
+  ].filter((group) => group.items.length > 0);
+
+  const tables: any[] = hasContent(displayCustomTables)
+    ? Array.isArray(displayCustomTables)
+      ? displayCustomTables
+      : [displayCustomTables]
+    : [];
+
+  const isOwner = Boolean(currentUserId && project && currentUserId === project.user_id);
+  const codeLines = typeof project?.code === "string" ? project.code.split("\n").length : 0;
+
+  const facts: { label: string; value: React.ReactNode }[] = [];
+  if (hasContent(displayCategory)) facts.push({ label: tr("Categorie", "Category"), value: displayCategory });
+  if (hasContent(displayDifficulty)) {
+    facts.push({
+      label: tr("Dificultate", "Difficulty"),
+      value: (
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${DIFFICULTY_DOT[displayDifficulty] || DIFFICULTY_DOT[project?.difficulty] || "bg-zinc-400"}`} />
+          {displayDifficulty}
+        </span>
+      ),
+    });
+  }
+  if (hasContent(displayDuration)) facts.push({ label: tr("Durată", "Build time"), value: displayDuration });
+  if (createdAt) facts.push({ label: tr("Publicat", "Published"), value: createdAt });
 
   async function handleCopyCode() {
     if (!project?.code) return;
     try {
       await navigator.clipboard.writeText(project.code);
       setShowCopied(true);
-      setTimeout(() => setShowCopied(false), 1800);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setShowCopied(false), 1800);
     } catch {
-      // Ignoră erorile
+      /* clipboard unavailable: the code stays selectable */
     }
   }
 
-  const handleSendReport = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsReporting(true);
-
-    try {
-      try {
-        await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-          project_id: project.id,
-          project_title: project.title,
-          reporter_email: reporterEmail,
-          reason: reportReason,
-          details: reportDetails,
-        }) });
-      } catch (supabaseErr) {
-        console.warn("Supabase insert skipped:", supabaseErr);
-      }
-
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: `Raportor Reznex (${reporterEmail})`,
-          email: reporterEmail,
-          subject: `Raport Proiect: ${project.title}`,
-          message: `
-            PROIECT RAPORTAT: ${project.title} (ID: ${project.id})
-            MOTIV RAPORT: ${reportReason}
-            
-            DETALII RAPORT:
-            "${reportDetails}"
-            
-            Trimis de: ${reporterEmail}
-          `.trim(),
-        }),
-      });
-
-      if (!response.ok) throw new Error("Eroare la trimitere.");
-
-      alert("Raportul a fost trimis cu succes!");
-      setShowReportModal(false);
-      setReportDetails("");
-      setReporterEmail("");
-    } catch (err: any) {
-      alert(`Eroare: ${err.message}`);
-    } finally {
-      setIsReporting(false);
-    }
+  const stepImage = (dir: number) => {
+    if (allImages.length < 2) return;
+    setActiveImage((safeActive + dir + allImages.length) % allImages.length);
   };
 
-  const isOwner = currentUserId && project && currentUserId === project.user_id;
+  const viewerImages = viewer === "diagram" && diagramUrl ? [diagramUrl] : allImages;
+  const viewerIndex = viewer === "diagram" ? 0 : safeActive;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans overflow-x-hidden w-full">
-      <Navbar />
+    <MotionConfig reducedMotion="user">
+      <div
+        className={`${inter.variable} flex min-h-screen w-full flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        style={{
+          fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+        }}
+      >
+        <Navbar />
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 min-w-0">
-        <Link
-          href="/projects"
-          className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 shrink-0 whitespace-nowrap"
-        >
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 shrink-0" />
-          <span>{tr("Înapoi la toate proiectele", "Back to all projects")}</span>
-        </Link>
+        <main className="mx-auto w-full min-w-0 max-w-[1120px] flex-1 px-5 pb-24 pt-28 sm:px-8 sm:pb-32 sm:pt-32">
+          <Link
+            href="/projects"
+            className={`group -ml-2 inline-flex items-center rounded-full py-1 pl-1 pr-3 text-[15px] font-medium text-zinc-600 transition-colors [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+          >
+            <ChevronLeft
+              size={20}
+              strokeWidth={2}
+              className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            {tr("Proiecte", "Projects")}
+          </Link>
 
-        {/* State de Loading Skeleton */}
-        {isLoading && (
-          <div className="flex flex-col gap-6 animate-pulse">
-            <div className="h-64 sm:h-96 w-full rounded-2xl bg-slate-200" />
-            <div className="h-10 w-2/3 rounded-xl bg-slate-200" />
-            <div className="h-6 w-1/3 rounded-lg bg-slate-200" />
-          </div>
-        )}
-
-        {!isLoading && project && (
-          <article className="flex flex-col gap-6 sm:gap-8 min-w-0">
-            {/* Header & Galerie Imagine / Hero */}
-            <div className="space-y-3 min-w-0">
-              <div className="group relative h-60 sm:h-[420px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => allImages.length > 0 && setLightboxOpen(true)}
-                  className="relative block h-full w-full cursor-zoom-in"
-                >
-                  <ImageWithFallback
-                    src={allImages[activeImage]}
-                    alt={displayTitle}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Maximize2 className="h-3.5 w-3.5 text-lime-400" />
-                    {tr("Mărește", "Expand")}
-                  </div>
-                </button>
-
-                {displayDifficulty && (
-                  <span
-                    className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md ${
-                      DIFFICULTY_STYLES[project.difficulty] ||
-                      "border-slate-200 bg-white/90 text-slate-700"
-                    }`}
-                  >
-                    <Gauge className="h-3.5 w-3.5" />
-                    {displayDifficulty}
-                  </span>
-                )}
+          {/* Loading */}
+          {isLoading && (
+            <div aria-hidden="true" className="mt-6">
+              <div className="h-4 w-24 animate-pulse rounded-md bg-zinc-200 motion-reduce:animate-none" />
+              <div className="mt-4 h-12 w-3/4 animate-pulse rounded-xl bg-zinc-200 motion-reduce:animate-none" />
+              <div className="mt-6 h-8 w-48 animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none" />
+              <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+                <div className="aspect-[4/3] animate-pulse rounded-[28px] bg-[#f5f5f7] motion-reduce:animate-none sm:aspect-[16/10]" />
+                <div className="h-72 animate-pulse rounded-[28px] bg-[#f5f5f7] motion-reduce:animate-none" />
               </div>
-
-              {allImages.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2 max-w-full">
-                  {allImages.map((img, i) => (
-                    <button
-                      key={img + i}
-                      type="button"
-                      onClick={() => setActiveImage(i)}
-                      className={`relative h-16 w-20 sm:h-20 sm:w-28 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
-                        i === activeImage
-                          ? "border-lime-500 shadow-sm scale-105"
-                          : "border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-300"
-                      }`}
-                    >
-                      <ImageWithFallback
-                        src={img}
-                        alt={`Miniatură ${i + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
+          )}
 
-            {/* Titlu, Categorie & Meta Bar */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm min-w-0">
-              <div className="flex flex-col gap-5 min-w-0">
-                <div className="space-y-2.5 w-full min-w-0">
-                  {hasContent(project.category) && (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-lime-300 bg-lime-100/70 px-2.5 py-1 text-xs font-bold text-lime-900">
-                      <Tag className="h-3 w-3 text-lime-700" />
-                      {displayCategory}
-                    </span>
-                  )}
-                  <h1 className="w-full whitespace-normal text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 [overflow-wrap:anywhere]">
-                    {displayTitle}
-                  </h1>
-                </div>
+          {!isLoading && project && (
+            <article className="min-w-0">
+              {/* Header */}
+              <header className="mb-8 mt-6 sm:mb-12">
+                {hasContent(displayCategory) && (
+                  <p className="text-[15px] font-semibold text-zinc-500">{displayCategory}</p>
+                )}
+                <h1 className="mt-2 max-w-4xl [font-size:clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-950 [overflow-wrap:anywhere] [text-wrap:balance]">
+                  {displayTitle}
+                </h1>
 
-                <div className="flex w-full flex-wrap items-center gap-2.5">
-                  <BookmarkButton item={{ id: `project:${project.id}`, title: displayTitle, category: "Proiecte", url: `/projects/${project.slug || params.slug}` }}/>
-                  <button
-                    type="button"
-                    onClick={() => setShareModalOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2 text-xs font-black text-amber-950 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                  >
-                    <Share2 className="h-4 w-4 text-amber-600" />
-                    <span>{tr("Distribuie proiectul", "Share project")}</span>
-                  </button>
-
-                  <DownloadSpecPDFButton
-                    item={{
-                      id: project.id,
-                      slug: project.slug || (params.slug as string),
-                      title: displayTitle,
-                      type: "project",
-                      description: displayDescription,
-                      authorName: creatorLabel || "Maker Reznex",
-                      authorUsername: authorProfile?.username,
-                      category: project.category,
-                      difficulty: project.difficulty,
-                      duration: project.duration,
-                      materials: materials,
-                      tools: tools,
-                      imageUrl: allImages[0],
-                      imageUrls: allImages.slice(0, 4),
-                      createdAt: project.created_at,
-                    }}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setEmbedModalOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 px-3.5 py-2 text-xs font-black text-zinc-800 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                    title={tr("Încorporează widgetul pe site-ul tău sau în GitHub README", "Embed this widget on your site or in a GitHub README")}
-                  >
-                    <Code2 className="h-4 w-4 text-amber-600" />
-                    <span>Widget Embed</span>
-                  </button>
-
-                  <ReactionButton projectId={project.id} currentUserId={currentUserId} />
-
-                  {isOwner && (
-                    <Link
-                      href={`/projects/${params.slug}/edit`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900"
-                    >
-                      <Pencil className="h-3.5 w-3.5 text-lime-600" />
-                      {tr("Editează", "Edit")}
-                    </Link>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6 border-t border-slate-100 pt-5 text-xs text-slate-500 min-w-0">
                 {creatorLabel && (
-                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-zinc-500">
                     {authorHref ? (
-                      <>
-                        <Link
-                          href={authorHref}
-                          className="group flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity"
-                          title={tr(`Vezi profilul creatorului ${creatorLabel}`, `View ${creatorLabel}’s profile`)}
-                        >
-                          {avatarUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={avatarUrl} alt={creatorLabel} className="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover border border-slate-200 group-hover:border-amber-400 transition-colors" />
-                          ) : (
-                            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-slate-100 border border-slate-200 group-hover:border-amber-400 transition-colors">
-                              <User className="h-3.5 w-3.5 text-slate-500" />
-                            </div>
-                          )}
-                          <span className="font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors truncate">{creatorLabel}</span>
-                        </Link>
-                        <Link href={authorHref} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900 shadow-xs hover:bg-amber-100 hover:border-amber-400 transition-all">
-                          <User className="w-3.5 h-3.5 text-amber-600" />
-                          <span>{tr("Vezi Profil", "View profile")}</span>
-                          <ExternalLink className="w-3 h-3 text-amber-600 opacity-80" />
-                        </Link>
-                      </>
+                      <Link
+                        href={authorHref}
+                        title={tr(`Vezi profilul lui ${creatorLabel}`, `View ${creatorLabel}'s profile`)}
+                        className={`group inline-flex min-w-0 items-center gap-2.5 rounded-full py-0.5 pr-2 font-semibold text-zinc-950 ${FOCUS}`}
+                      >
+                        <Avatar src={authorProfile?.avatar_url} label={creatorLabel} size={32} />
+                        <span className="truncate underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-zinc-400">
+                          {creatorLabel}
+                        </span>
+                      </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-2 font-extrabold text-slate-700">
-                        <User className="h-4 w-4 text-slate-400" />
+                      <span className="inline-flex items-center gap-2.5 font-semibold text-zinc-800">
+                        <Avatar label={creatorLabel} size={32} />
                         {creatorLabel}
                       </span>
                     )}
+                    {createdAt && <span>{createdAt}</span>}
                   </div>
                 )}
-                {createdAt && (
-                  <span className="flex items-center gap-1.5">
-                    <CalendarDays className="h-4 w-4 text-slate-400" />
-                    {createdAt}
-                  </span>
-                )}
-                {hasContent(displayDuration) && (
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-slate-400" />
-                    {displayDuration}
-                  </span>
-                )}
+              </header>
+
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14 lg:gap-y-14">
+                {/* Gallery */}
+                <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                  <div
+                    className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-[#f5f5f7] sm:aspect-[16/10] sm:rounded-[32px]"
+                    onTouchStart={(e) => {
+                      touchX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      if (touchX.current === null) return;
+                      const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
+                      touchX.current = null;
+                      if (Math.abs(dx) > 50) stepImage(dx < 0 ? 1 : -1);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => allImages.length > 0 && setViewer("gallery")}
+                      aria-label={tr("Deschide imaginea pe tot ecranul", "Open the image full screen")}
+                      className={`absolute inset-0 block h-full w-full ${allImages.length > 0 ? "cursor-zoom-in" : "cursor-default"} ${FOCUS}`}
+                    >
+                      <ImageWithFallback
+                        src={allImages[safeActive]}
+                        alt={displayTitle || ""}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+
+                    {allImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => stepImage(-1)}
+                          aria-label={tr("Imaginea anterioară", "Previous image")}
+                          className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                        >
+                          <ChevronLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => stepImage(1)}
+                          aria-label={tr("Imaginea următoare", "Next image")}
+                          className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                        >
+                          <ChevronRight size={20} strokeWidth={2.25} aria-hidden="true" />
+                        </button>
+                        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/75 px-3 py-1 text-[13px] font-semibold tabular-nums text-zinc-900 backdrop-blur-md [@media(prefers-reduced-transparency:reduce)]:bg-white">
+                          {safeActive + 1} / {allImages.length}
+                        </span>
+                      </>
+                    )}
+
+                    {allImages.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setViewer("gallery")}
+                        aria-label={tr("Mărește", "Expand")}
+                        className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-transform active:scale-[0.92] [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                      >
+                        <Maximize2 size={17} strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  {allImages.length > 1 && (
+                    <ul className="mt-3 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {allImages.map((img, i) => (
+                        <li key={img + i} className="shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setActiveImage(i)}
+                            aria-label={`${tr("Imaginea", "Image")} ${i + 1}`}
+                            aria-current={i === safeActive}
+                            className={`block h-14 w-14 overflow-hidden rounded-xl transition-[opacity,box-shadow] duration-150 sm:h-16 sm:w-16 ${
+                              i === safeActive
+                                ? "opacity-100 ring-2 ring-zinc-950 ring-offset-2"
+                                : "opacity-60 [@media(hover:hover)]:hover:opacity-100"
+                            } ${FOCUS}`}
+                          >
+                            <ImageWithFallback src={img} alt="" compact className="h-full w-full object-cover" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Sidebar: actions, facts, links */}
+                <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-28">
+                  <div className="rounded-[28px] bg-[#f5f5f7] p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ReactionButton projectId={project.id} currentUserId={currentUserId} />
+                      <BookmarkButton
+                        item={{
+                          id: `project:${project.id}`,
+                          title: displayTitle,
+                          category: "Proiecte",
+                          url: `/projects/${project.slug || params.slug}`,
+                        }}
+                      />
+                      <button type="button" onClick={() => setShareModalOpen(true)} className={BTN_WHITE}>
+                        <Share2 size={16} strokeWidth={2} aria-hidden="true" />
+                        {tr("Distribuie", "Share")}
+                      </button>
+                    </div>
+
+                    {facts.length > 0 && (
+                      <dl className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200">
+                        {facts.map((fact) => (
+                          <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3">
+                            <dt className="text-[14px] text-zinc-500">{fact.label}</dt>
+                            <dd className="text-right text-[15px] font-semibold text-zinc-950">{fact.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+
+                    {linkItems.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {linkItems.map(({ key, url, label, Icon }) => (
+                          <a
+                            key={key}
+                            href={url as string}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className={BTN_WHITE}
+                          >
+                            <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                            {label}
+                            <ExternalLink size={13} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-5">
+                      <DownloadSpecPDFButton
+                        item={{
+                          id: project.id,
+                          slug: project.slug || (params.slug as string),
+                          title: displayTitle,
+                          type: "project",
+                          description: displayDescription,
+                          authorName: creatorLabel || "Maker Reznex",
+                          authorUsername: authorProfile?.username,
+                          category: project.category,
+                          difficulty: project.difficulty,
+                          duration: project.duration,
+                          materials: materials,
+                          tools: tools,
+                          imageUrl: allImages[0],
+                          imageUrls: allImages.slice(0, 4),
+                          createdAt: project.created_at,
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEmbedModalOpen(true)}
+                        title={tr(
+                          "Încorporează widgetul pe site-ul tău sau în GitHub README",
+                          "Embed this widget on your site or in a GitHub README"
+                        )}
+                        className={BTN_WHITE}
+                      >
+                        <Code2 size={16} strokeWidth={2} aria-hidden="true" />
+                        Widget embed
+                      </button>
+                      {isOwner && (
+                        <Link href={`/projects/${params.slug}/edit`} className={BTN_WHITE}>
+                          <Pencil size={15} strokeWidth={2} aria-hidden="true" />
+                          {tr("Editează", "Edit")}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </aside>
+
+                {/* Content */}
+                <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
+                  {hasContent(displayDescription) && (
+                    <ContentSection id="about" title={tr("Despre proiect", "About this project")}>
+                      <p className="whitespace-pre-line break-words text-[17px] leading-[1.65] text-zinc-700 [overflow-wrap:anywhere]">
+                        {displayDescription}
+                      </p>
+                    </ContentSection>
+                  )}
+
+                  {specGroups.length > 0 && (
+                    <ContentSection id="specs" title={tr("Specificații tehnice", "Technical specs")}>
+                      <dl className="divide-y divide-zinc-200 border-y border-zinc-200">
+                        {specGroups.map((group) => (
+                          <div key={group.label} className="grid gap-3 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                            <dt className="text-[14px] font-semibold text-zinc-500">{group.label}</dt>
+                            <dd className="min-w-0">
+                              <Chips items={group.items} />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </ContentSection>
+                  )}
+
+                  {componentLinks.length > 0 && (
+                    <ContentSection id="buy" title={tr("Unde cumperi componentele", "Where to buy the components")}>
+                      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[24px] bg-[#f5f5f7]">
+                        {componentLinks.map((item, i) => (
+                          <li key={`${item.name}-${i}`}>
+                            <a
+                              href={item.safeUrl as string}
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              className={`group flex items-center justify-between gap-4 px-5 py-4 transition-colors [@media(hover:hover)]:hover:bg-[#efeff2] ${FOCUS}`}
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate text-[16px] font-semibold text-zinc-950">{item.name}</span>
+                                <span className="block truncate text-[13px] text-zinc-500">{hostOf(item.safeUrl as string)}</span>
+                              </span>
+                              <span className="flex shrink-0 items-center gap-3">
+                                {item.price && <span className="text-[15px] font-semibold text-zinc-950">{item.price}</span>}
+                                <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950">
+                                  {tr("Cumpără", "Buy")}
+                                  <ChevronRight
+                                    size={18}
+                                    strokeWidth={2}
+                                    className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </ContentSection>
+                  )}
+
+                  {hasContent(project.code) && (
+                    <ContentSection id="code" title={tr("Cod sursă", "Source code")}>
+                      <div className="overflow-hidden rounded-[28px] bg-zinc-950">
+                        <div className="flex items-center justify-between gap-4 px-5 py-3">
+                          <span className="font-mono text-[12px] font-medium text-zinc-500">
+                            {codeLines} {tr("linii", "lines")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleCopyCode}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-zinc-300 transition-[transform,background-color] duration-150 active:scale-[0.96] active:duration-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(hover:hover)]:hover:bg-white/10"
+                          >
+                            {showCopied ? (
+                              <Check size={14} strokeWidth={2.5} className="text-emerald-400" aria-hidden="true" />
+                            ) : (
+                              <Copy size={14} strokeWidth={2} aria-hidden="true" />
+                            )}
+                            {showCopied ? tr("Copiat", "Copied") : tr("Copiază", "Copy")}
+                          </button>
+                        </div>
+                        <pre className="max-h-[32rem] overflow-auto px-5 pb-6 pt-1 font-mono text-[13px] leading-[1.65] text-zinc-200">
+                          <code>{project.code}</code>
+                        </pre>
+                      </div>
+                    </ContentSection>
+                  )}
+
+                  {diagramUrl && (
+                    <ContentSection id="diagram" title={tr("Schemă de conectare", "Wiring diagram")}>
+                      <button
+                        type="button"
+                        onClick={() => setViewer("diagram")}
+                        aria-label={tr("Deschide schema pe tot ecranul", "Open the diagram full screen")}
+                        className={`block w-full cursor-zoom-in rounded-[28px] bg-[#f5f5f7] p-3 sm:p-6 ${FOCUS}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={diagramUrl}
+                          alt={tr("Schemă conectare electronică", "Electronic wiring diagram")}
+                          loading="lazy"
+                          className="mx-auto max-h-[520px] max-w-full rounded-xl object-contain"
+                        />
+                      </button>
+                    </ContentSection>
+                  )}
+
+                  {tables.length > 0 && (
+                    <ContentSection id="tables" title={tr("Tabele de specificații și conexiuni", "Specs & connections tables")}>
+                      <div className="space-y-8">
+                        {tables.map((table: any, tIdx: number) => {
+                          const headers: string[] = Array.isArray(table?.headers)
+                            ? table.headers
+                            : Array.isArray(table?.columns)
+                              ? table.columns
+                              : [];
+                          const rows: any[] = Array.isArray(table?.rows) ? table.rows : [];
+                          if (headers.length === 0) return null;
+
+                          return (
+                            <div key={tIdx} className="min-w-0">
+                              {table.title && (
+                                <h3 className="mb-3 text-[15px] font-semibold text-zinc-700">{table.title}</h3>
+                              )}
+                              <div className="max-w-full overflow-x-auto rounded-[20px] bg-[#f5f5f7]">
+                                <table className="w-full border-collapse text-left">
+                                  <thead>
+                                    <tr>
+                                      {headers.slice(0, 50).map((header: string, hIdx: number) => (
+                                        <th
+                                          key={hIdx}
+                                          scope="col"
+                                          className="whitespace-nowrap px-4 pb-2 pt-4 text-[13px] font-semibold text-zinc-500"
+                                        >
+                                          {header}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-zinc-200/70">
+                                    {rows.map((row: any, rIdx: number) => {
+                                      const isArrayRow = Array.isArray(row);
+                                      return (
+                                        <tr key={rIdx}>
+                                          {headers.slice(0, 50).map((header: string, cIdx: number) => {
+                                            const cell = isArrayRow ? row[cIdx] : row?.[header];
+                                            const empty = cell === undefined || cell === null || cell === "";
+                                            return (
+                                              <td
+                                                key={cIdx}
+                                                className="min-w-[100px] max-w-xs break-words px-4 py-3 text-[15px] leading-snug text-zinc-800"
+                                              >
+                                                {empty ? (
+                                                  <span className="text-zinc-400">—</span>
+                                                ) : typeof cell === "object" ? (
+                                                  JSON.stringify(cell)
+                                                ) : (
+                                                  String(cell)
+                                                )}
+                                              </td>
+                                            );
+                                          })}
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </ContentSection>
+                  )}
+
+                  {attachments.length > 0 && (
+                    <ContentSection id="files" title={tr("Resurse descărcabile", "Downloadable resources")}>
+                      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[24px] bg-[#f5f5f7]">
+                        {attachments.map((file: any, index: number) => {
+                          const url = safeHttpUrl(file?.url);
+                          if (!url) return null;
+                          return (
+                            <li key={index} className="flex items-center justify-between gap-4 px-5 py-4">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <FileArchive size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900" aria-hidden="true" />
+                                <div className="min-w-0">
+                                  <p className="truncate text-[16px] font-semibold text-zinc-950" title={file.name}>
+                                    {file.name}
+                                  </p>
+                                  <p className="text-[13px] text-zinc-500">{file.size || tr("Arhivă", "Archive")}</p>
+                                </div>
+                              </div>
+                              <a
+                                href={url}
+                                download
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={BTN_WHITE}
+                                aria-label={`${tr("Descarcă", "Download")} ${file.name}`}
+                              >
+                                <Download size={16} strokeWidth={2} aria-hidden="true" />
+                                <span className="hidden sm:inline">{tr("Descarcă", "Download")}</span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </ContentSection>
+                  )}
+
+                  <ProjectCommentsSection projectId={project.id} currentUserId={currentUserId} />
+                </div>
               </div>
 
-              {/* Link-uri Proiect: GitHub / YouTube / Website / Docs */}
-              {hasProjectLinks && (
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
-                  {projectLinks.github && (
-                    <a
-                      href={projectLinks.github}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-slate-900 hover:text-white hover:border-slate-900"
-                    >
-                     
-                      Repository GitHub
-                    </a>
-                  )}
-                  {projectLinks.youtube && (
-                    <a
-                      href={projectLinks.youtube}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-rose-600 hover:text-white hover:border-rose-600"
-                    >
-                      
-                      Demo YouTube
-                    </a>
-                  )}
-                  {projectLinks.website && (
-                    <a
-                      href={projectLinks.website}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-lime-500 hover:text-slate-950 hover:border-lime-500"
-                    >
-                      <Globe className="h-3.5 w-3.5" />
-                      Website
-                    </a>
-                  )}
-                  {projectLinks.docs && (
-                    <a
-                      href={projectLinks.docs}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition-all hover:bg-slate-700 hover:text-white hover:border-slate-700"
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      {tr("Documentație", "Documentation")}
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Descriere */}
-            {hasContent(displayDescription) && (
-              <section className="space-y-2.5 min-w-0">
-                <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                  {tr("Despre Proiect", "About this project")}
-                </h2>
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 leading-relaxed text-slate-700 shadow-sm min-w-0">
-                  <p className="whitespace-pre-line text-xs sm:text-sm break-words">
-                    {displayDescription}
-                  </p>
-                </div>
-              </section>
-            )}
-
-            {/* Materiale & Unelte */}
-            {(materials.length > 0 || tools.length > 0) && (
-              <section className="grid gap-4 md:grid-cols-2 min-w-0">
-                {materials.length > 0 && (
-                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
-                    <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                      <Wrench className="h-4 w-4 text-lime-600" />
-                      {tr("Materiale & Ustensile", "Materials & Supplies")}
-                    </h2>
-                    <ChipRow items={materials} />
-                  </div>
-                )}
-                {tools.length > 0 && (
-                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm min-w-0">
-                    <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                      <Wrench className="h-4 w-4 text-lime-600" />
-                      {tr("Unelte Necesare", "Tools Needed")}
-                    </h2>
-                    <ChipRow items={tools} />
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* Hardware & Software Stacks */}
-            {(electronicComponents.length > 0 || languages.length > 0 || libraries.length > 0) && (
-              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm min-w-0">
-                <h2 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                  {tr("Specificații Tehnice", "Technical Specs")}
-                </h2>
-                <div className="space-y-4 min-w-0">
-                  {electronicComponents.length > 0 && (
-                    <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Componente Electronice:", "Electronic Components:")}</span>
-                      <ChipRow items={electronicComponents} icon={Cpu} />
-                    </div>
-                  )}
-                  {languages.length > 0 && (
-                    <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Limbaje de Programare:", "Programming Languages:")}</span>
-                      <ChipRow items={languages} icon={Languages} />
-                    </div>
-                  )}
-                  {libraries.length > 0 && (
-                    <div className="min-w-0">
-                      <span className="mb-2 block text-xs font-medium text-slate-500">{tr("Biblioteci & SDK-uri:", "Libraries & SDKs:")}</span>
-                      <ChipRow items={libraries} icon={Library} />
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {/* Unde poți cumpăra componentele */}
-            {componentLinks.length > 0 && (
-              <section className="space-y-3 min-w-0">
-                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                  <ShoppingCart className="h-4 w-4 text-lime-600" />
-                  {tr("Unde poți cumpăra componentele", "Where to buy the components")}
-                </h2>
-                <div className="grid gap-2.5 sm:grid-cols-2 min-w-0">
-                  {componentLinks.map((item, i) => (
-                    <a
-                      key={i}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm transition-all hover:border-lime-400 hover:shadow-md min-w-0"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lime-700 border border-lime-200/50">
-                          <Cpu className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-bold text-slate-900">
-                            {item.name}
-                          </p>
-                          {item.price && (
-                            <p className="text-[11px] font-bold text-lime-700">
-                              {item.price}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-black text-white transition-colors group-hover:bg-lime-500 group-hover:text-slate-950">
-                        <ExternalLink className="h-3 w-3" />
-                        {tr("Cumpără", "Buy")}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Cod Sursă */}
-            {hasContent(project.code) && (
-              <section className="space-y-2.5 min-w-0">
-                <div className="flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                    <Code2 className="h-4 w-4 text-lime-600" />
-                    {tr("Cod Sursă", "Source Code")}
-                  </h2>
-                </div>
-                <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 text-slate-100 shadow-md min-w-0">
-                  <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-lime-500" />
-                      <span className="ml-1 font-mono text-[11px] text-slate-400">main.cpp</span>
-                    </div>
-                    <button
-                      onClick={handleCopyCode}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700"
-                    >
-                      {showCopied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-lime-400" />
-                          <span className="text-lime-400">{tr("Copiat!", "Copied!")}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-slate-400" />
-                          {tr("Copiază", "Copy")}
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <pre className="max-h-[500px] overflow-auto p-4 sm:p-5 font-mono text-xs text-slate-200 leading-relaxed break-words whitespace-pre-wrap">
-                    <code>{project.code}</code>
-                  </pre>
-                </div>
-              </section>
-            )}
-
-            {/* Schemă de conectare */}
-            {hasContent(project.diagram_url) && (
-              <section className="space-y-2.5 min-w-0">
-                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                  <Network className="h-4 w-4 text-lime-600" />
-                  {tr("Schemă de Conectare & Diagrame", "Wiring Diagram")}
-                </h2>
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-6 flex justify-center shadow-sm min-w-0">
-                  <img
-                    src={project.diagram_url}
-                    alt={tr("Schemă conectare electronică", "Electronic wiring diagram")}
-                    className="max-h-[520px] max-w-full rounded-xl object-contain"
-                  />
-                </div>
-              </section>
-            )}
-
-            {/* Tabele Customizate */}
-            {hasContent(displayCustomTables) && (
-              <section className="space-y-4 min-w-0">
-                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                  <TableProperties className="h-4 w-4 text-lime-600" />
-                  {tr("Tabele Specificații și Conexiuni", "Specs & Connections Tables")}
-                </h2>
-
-                {(Array.isArray(displayCustomTables)
-                  ? displayCustomTables
-                  : [displayCustomTables]
-                ).map((table: any, tIdx: number) => {
-                  const headers: string[] = Array.isArray(table?.headers)
-                    ? table.headers
-                    : Array.isArray(table?.columns)
-                    ? table.columns
-                    : [];
-
-                  const rows: any[] = Array.isArray(table?.rows) ? table.rows : [];
-
-                  if (headers.length === 0) return null;
-
-                  return (
-                    <div key={tIdx} className="space-y-2 min-w-0">
-                      {table.title && (
-                        <h3 className="text-xs font-semibold text-slate-500 px-1">
-                          {table.title}
-                        </h3>
-                      )}
-                      <div className="overflow-x-auto max-w-full rounded-2xl border border-slate-200 bg-white shadow-sm">
-                        <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase tracking-wider">
-                            <tr>
-                              {headers.slice(0, 50).map((header: string, hIdx: number) => (
-                                <th key={hIdx} className="px-3.5 py-3 font-bold whitespace-nowrap">
-                                  {header}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            {rows.map((row: any, rIdx: number) => {
-                              const isArrayRow = Array.isArray(row);
-
-                              return (
-                                <tr key={rIdx} className="hover:bg-slate-50 transition-colors">
-                                  {headers.slice(0, 50).map((header: string, cIdx: number) => {
-                                    const cellValue = isArrayRow ? row[cIdx] : row[header];
-
-                                    return (
-                                      <td key={cIdx} className="px-3.5 py-2.5 text-slate-700 min-w-[100px] max-w-xs break-words leading-relaxed">
-                                        {cellValue !== undefined && cellValue !== null && cellValue !== "" ? (
-                                          cellValue
-                                        ) : (
-                                          <span className="text-slate-400 font-mono">—</span>
-                                        )}
-                                      </td>
-                                    );
-                                  })}
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  );
-                })}
-              </section>
-            )}
-
-            {/* Fișiere Descărcabile (FIXED OVERFLOW PE MOBILE) */}
-            {attachments.length > 0 && (
-              <section className="space-y-3 w-full min-w-0">
-                <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900">
-                  <FileArchive className="h-4 w-4 text-lime-600 shrink-0" />
-                  {tr("Resurse Descărcabile", "Downloadable Resources")}
-                </h2>
-                <div className="grid gap-3 w-full min-w-0">
-                  {attachments.map((file: any, index: number) => (
-                    <div
-                      key={index}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm w-full min-w-0 overflow-hidden"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lime-700 border border-lime-200/50">
-                          <FileArchive className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0 flex-1 overflow-hidden">
-                          <p className="truncate text-xs font-semibold text-slate-800 break-all" title={file.name}>
-                            {file.name}
-                          </p>
-                          <span className="font-mono text-[10px] text-slate-400 block">{file.size || tr("Arhivă", "Archive")}</span>
-                        </div>
-                      </div>
-                      <a
-                        href={file.url}
-                        download
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 transition-all hover:bg-lime-500 hover:text-slate-950 hover:border-lime-500 shrink-0 shadow-sm"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>{tr("Descarcă", "Download")}</span>
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-          </article>
-        )}
-
-        {/* Secțiune Comentarii */}
-        {!isLoading && project && (
-          <ProjectCommentsSection projectId={project.id} currentUserId={currentUserId} />
-        )}
-
-        {/* Raportează Proiect */}
-        {!isLoading && project && (
-          <div className="mt-10 flex justify-center border-t border-slate-200 pt-6">
-            <button
-              type="button"
-              onClick={() => setShowReportModal(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors"
-            >
-              <AlertTriangle className="h-3.5 w-3.5" />
-              {tr("Raportează o problemă cu acest proiect", "Report an issue with this project")}
-            </button>
-          </div>
-        )}
-
-        {/* Modal Raportare */}
-        {showReportModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-              onClick={() => setShowReportModal(false)}
-            />
-            <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl z-10">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-rose-500" />
-                  {tr("Raportează Proiectul", "Report Project")}
-                </h3>
+              <div className="mt-16 flex justify-center border-t border-zinc-200 pt-8">
                 <button
                   type="button"
-                  onClick={() => setShowReportModal(false)}
-                  className="text-slate-400 hover:text-slate-600"
+                  onClick={() => setShowReportModal(true)}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-rose-600 ${FOCUS}`}
                 >
-                  <X className="h-4 w-4" />
+                  <AlertTriangle size={15} strokeWidth={2} aria-hidden="true" />
+                  {tr("Raportează o problemă cu acest proiect", "Report an issue with this project")}
                 </button>
               </div>
+            </article>
+          )}
+        </main>
 
-              <form onSubmit={handleSendReport} className="space-y-3.5">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">{tr("Email-ul tău", "Your email")}</label>
-                  <input
-                    type="email"
-                    required
-                    value={reporterEmail}
-                    onChange={(e) => setReporterEmail(e.target.value)}
-                    placeholder="nume@exemplu.com"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-lime-500 focus:bg-white"
-                  />
-                </div>
+        {showReportModal && project && <ReportModal project={project} onClose={() => setShowReportModal(false)} />}
 
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Motiv</label>
-                  <select
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-lime-500 focus:bg-white"
-                  >
-                    <option value="Malware / Virus">{tr("Malware / Virus / Fișier suspect", "Malware / Virus / Suspicious file")}</option>
-                    <option value="Spam / Conținut fals">{tr("Spam / Conținut fals", "Spam / Misleading content")}</option>
-                    <option value="Drepturi de autor / Furt">{tr("Drepturi de autor / Furt de proiect", "Copyright infringement / Stolen project")}</option>
-                    <option value="Limbaj inadecvat">{tr("Limbaj neadecvat", "Inappropriate language")}</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">{tr("Detalii", "Details")}</label>
-                  <textarea
-                    required
-                    rows={3}
-                    value={reportDetails}
-                    onChange={(e) => setReportDetails(e.target.value)}
-                    placeholder={tr("Descrie motivul...", "Describe the reason...")}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none resize-none focus:border-lime-500 focus:bg-white"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowReportModal(false)}
-                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                  >
-                    {tr("Anulează", "Cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isReporting}
-                    className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                  >
-                    {isReporting ? "Se trimite..." : "Trimite Raport"}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-      </main>
-
-     {lightboxOpen && allImages.length > 0 && (
-        <FullScreenViewer
-          images={allImages}
-          activeImage={activeImage}
-          setActiveImage={setActiveImage}
-          onClose={() => setLightboxOpen(false)}
-        />
-      )}
-
-      {project && (
-        <>
-          <ShareProjectModal
-            isOpen={shareModalOpen}
-            onClose={() => setShareModalOpen(false)}
-            project={{
-              id: project.id,
-              slug: params.slug as string,
-              title: project.title,
-              description: project.description,
-              image_url: allImages[0] || null,
-              difficulty: project.difficulty,
-              category: project.category,
-              author_name: authorProfile?.full_name || creatorLabel,
-              author_username: authorProfile?.username,
-              author_callsign: authorProfile?.callsign,
-              author_avatar: authorProfile?.avatar_url,
+        {viewer && viewerImages.length > 0 && (
+          <FullScreenViewer
+            images={viewerImages}
+            index={viewerIndex}
+            onIndexChange={(i) => {
+              if (viewer === "gallery") setActiveImage(i);
             }}
+            onClose={() => setViewer(null)}
           />
+        )}
 
-          <EmbedWidgetModal
-            type="project"
-            slug={params.slug as string}
-            title={displayTitle}
-            isOpen={embedModalOpen}
-            onClose={() => setEmbedModalOpen(false)}
-          />
-        </>
-      )}
+        {project && (
+          <>
+            <ShareProjectModal
+              isOpen={shareModalOpen}
+              onClose={() => setShareModalOpen(false)}
+              project={{
+                id: project.id,
+                slug: params.slug as string,
+                title: project.title,
+                description: project.description,
+                image_url: allImages[0] || null,
+                difficulty: project.difficulty,
+                category: project.category,
+                author_name: authorProfile?.full_name || creatorLabel,
+                author_username: authorProfile?.username,
+                author_callsign: authorProfile?.callsign,
+                author_avatar: authorProfile?.avatar_url,
+              }}
+            />
 
-      <Footer />
-    </div>
+            <EmbedWidgetModal
+              type="project"
+              slug={params.slug as string}
+              title={displayTitle}
+              isOpen={embedModalOpen}
+              onClose={() => setEmbedModalOpen(false)}
+            />
+          </>
+        )}
+
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
+
+/* ─── Comments (same tables and rules; profiles and votes now batched) ─── */
 
 interface Comment {
   id: string;
@@ -1336,15 +1517,29 @@ interface Comment {
   };
   likes_count?: number;
   dislikes_count?: number;
-  user_vote?: 'up' | 'down' | null;
+  user_vote?: "up" | "down" | null;
 }
 
 function ProjectCommentsSection({ projectId, currentUserId }: { projectId: string; currentUserId: string | null }) {
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const [comments, setComments] = useState<Comment[]>([]);
   const commentTranslations = useContentTranslations("projects", comments.map((comment) => `comment:${comment.id}`), locale);
   const [newCommentText, setNewCommentText] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    []
+  );
+
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(`reznex:comment:${projectId}`) || "null");
@@ -1353,60 +1548,61 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setNewCommentText(saved.text);
       }
-    } catch { /* Optional draft storage. */ }
+    } catch {
+      /* Optional draft storage. */
+    }
   }, [projectId]);
-  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
-  const [editingText, setEditingText] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchComments = async () => {
-    const { data: commentsData, error: commentsError } = await supabase
+  const fetchComments = useCallback(async () => {
+    const { data: rows, error } = await supabase
       .from("project_comments")
-      .select(`id, project_id, user_id, content, created_at`)
+      .select("id, project_id, user_id, content, created_at")
       .eq("project_id", projectId)
       .order("created_at", { ascending: true });
 
-    if (commentsError || !commentsData) return;
+    if (error || !rows) return;
 
-    const commentsWithVotes = await Promise.all(
-      commentsData.map(async (comment: any) => {
-        const { data: profileData } = await supabase
-          .from("public_profiles")
-          .select("username, avatar_url")
-          .eq("id", comment.user_id)
-          .maybeSingle();
+    const ids = rows.map((row: any) => row.id);
+    const userIds = [...new Set(rows.map((row: any) => row.user_id).filter(Boolean))];
 
-        const { data: votes } = await supabase
-          .from("comment_votes")
-          .select("vote_type, user_id")
-          .eq("comment_id", comment.id);
+    const [profilesRes, votesRes] = await Promise.all([
+      userIds.length
+        ? supabase.from("public_profiles").select("id, username, avatar_url").in("id", userIds)
+        : Promise.resolve({ data: [] as any[] }),
+      ids.length
+        ? supabase.from("comment_votes").select("comment_id, vote_type, user_id").in("comment_id", ids)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
 
-        const likes = votes?.filter((v) => v.vote_type === "up").length || 0;
-        const dislikes = votes?.filter((v) => v.vote_type === "down").length || 0;
-        const myVote = votes?.find((v) => v.user_id === currentUserId)?.vote_type || null;
+    const profileById = new Map<string, { username: string; avatar_url: string }>();
+    for (const profile of ((profilesRes as any).data || []) as any[]) {
+      profileById.set(profile.id, { username: profile.username, avatar_url: profile.avatar_url });
+    }
+    const votes: any[] = (votesRes as any).data || [];
 
+    setComments(
+      rows.map((comment: any) => {
+        const own = votes.filter((v) => v.comment_id === comment.id);
         return {
           ...comment,
-          profiles: profileData || { username: "Maker Anonim", avatar_url: "" },
-          likes_count: likes,
-          dislikes_count: dislikes,
-          user_vote: myVote,
+          profiles: profileById.get(comment.user_id) || { username: "Maker Anonim", avatar_url: "" },
+          likes_count: own.filter((v) => v.vote_type === "up").length,
+          dislikes_count: own.filter((v) => v.vote_type === "down").length,
+          user_vote: own.find((v) => v.user_id === currentUserId)?.vote_type || null,
         };
       })
     );
-
-    setComments(commentsWithVotes);
-  };
+  }, [projectId, currentUserId]);
 
   useEffect(() => {
     if (projectId) fetchComments();
-  }, [projectId, currentUserId]);
+  }, [projectId, fetchComments]);
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1414,7 +1610,13 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
       try {
         sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: newCommentText, createdAt: Date.now() }));
       } catch {
-        showToast("Browserul nu poate păstra comentariul. Copiază textul înainte de autentificare.", "error");
+        showToast(
+          tr(
+            "Browserul nu poate păstra comentariul. Copiază textul înainte de autentificare.",
+            "Your browser can't keep the comment. Copy the text before signing in."
+          ),
+          "error"
+        );
         return;
       }
       window.location.assign(authHref(currentDestination().split("#")[0] + "#comments", "comment"));
@@ -1432,27 +1634,27 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     setIsSubmitting(false);
     if (!error) {
       setNewCommentText("");
-      try { sessionStorage.removeItem(`reznex:comment:${projectId}`); } catch { /* Optional draft storage. */ }
-      showToast("Comentariu adăugat!");
+      try {
+        sessionStorage.removeItem(`reznex:comment:${projectId}`);
+      } catch {
+        /* Optional draft storage. */
+      }
+      showToast(tr("Comentariu adăugat!", "Comment posted!"));
       fetchComments();
     } else {
-      showToast("Eroare la adăugare.", "error");
+      showToast(tr("Eroare la adăugare.", "Couldn't post your comment."), "error");
     }
   };
 
   const handleDeleteComment = async (commentId: string) => {
-    if (!confirm("Ștergi acest comentariu?")) return;
-
-    const { error } = await supabase
-      .from("project_comments")
-      .delete()
-      .eq("id", commentId);
+    const { error } = await supabase.from("project_comments").delete().eq("id", commentId);
+    setConfirmDeleteId(null);
 
     if (!error) {
-      showToast("Comentariu șters.");
+      showToast(tr("Comentariu șters.", "Comment deleted."));
       fetchComments();
     } else {
-      showToast("Eroare la ștergere.", "error");
+      showToast(tr("Eroare la ștergere.", "Couldn't delete the comment."), "error");
     }
   };
 
@@ -1471,210 +1673,214 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
 
     if (!error) {
       setEditingCommentId(null);
-      showToast("Comentariu actualizat!");
+      showToast(tr("Comentariu actualizat!", "Comment updated!"));
       fetchComments();
     } else {
-      showToast("Eroare la editare.", "error");
+      showToast(tr("Eroare la editare.", "Couldn't update the comment."), "error");
     }
   };
 
   const handleVote = async (commentId: string, type: "up" | "down") => {
     if (!currentUserId) {
-      showToast("Conectează-te pentru a vota.", "error");
+      showToast(tr("Conectează-te pentru a vota.", "Sign in to vote."), "error");
       return;
     }
 
     const targetComment = comments.find((c) => c.id === commentId);
     if (!targetComment) return;
 
-    const currentVote = targetComment.user_vote;
-
-    if (currentVote === type) {
+    if (targetComment.user_vote === type) {
+      await supabase.from("comment_votes").delete().eq("comment_id", commentId).eq("user_id", currentUserId);
+    } else {
       await supabase
         .from("comment_votes")
-        .delete()
-        .eq("comment_id", commentId)
-        .eq("user_id", currentUserId);
-    } else {
-      await supabase.from("comment_votes").upsert({
-        comment_id: commentId,
-        user_id: currentUserId,
-        vote_type: type,
-      }, { onConflict: "user_id,comment_id" });
+        .upsert({ comment_id: commentId, user_id: currentUserId, vote_type: type }, { onConflict: "user_id,comment_id" });
     }
 
     fetchComments();
   };
 
+  const textLink = `rounded-md text-[13px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`;
+
   return (
-    <section id="comments" className="mt-10 scroll-mt-28 border-t border-slate-200 pt-6 space-y-5 min-w-0">
-      <h2 className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
-        <MessageSquare className="h-4 w-4 text-lime-600" />
-        {tr("Comunitate", "Community")} ({comments.length})
+    <section id="comments" aria-labelledby="comments-title" className="min-w-0 scroll-mt-28 border-t border-zinc-200 pt-10">
+      <h2 id="comments-title" className="flex items-center gap-2 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+        <MessageSquare size={22} strokeWidth={1.75} aria-hidden="true" />
+        {tr("Comunitate", "Community")}
+        <span className="text-zinc-400">{comments.length}</span>
       </h2>
 
-      <form onSubmit={handleAddComment} className="space-y-2.5 min-w-0">
+      <form onSubmit={handleAddComment} className="mt-6">
+        <label htmlFor="new-comment" className="sr-only">
+          {tr("Comentariul tău", "Your comment")}
+        </label>
         <textarea
+          id="new-comment"
           rows={3}
           value={newCommentText}
           onChange={(e) => {
             setNewCommentText(e.target.value);
-            try { sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: e.target.value, createdAt: Date.now() })); } catch { /* Optional draft storage. */ }
+            try {
+              sessionStorage.setItem(`reznex:comment:${projectId}`, JSON.stringify({ text: e.target.value, createdAt: Date.now() }));
+            } catch {
+              /* Optional draft storage. */
+            }
           }}
-          aria-label={tr("Comentariul tău", "Your comment")}
           placeholder={tr("Scrie o întrebare sau spune-ne ce ai construit…", "Ask a question or tell us what you built…")}
-          className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-900 outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 disabled:bg-slate-50 resize-none placeholder:text-slate-400 shadow-sm"
+          className={`${FIELD} resize-none py-3 leading-[1.5]`}
         />
-        {(
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isSubmitting || !newCommentText.trim()}
-              className="rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 hover:bg-[#b5db30] disabled:opacity-50 transition-colors shadow-sm"
-            >
-              {isSubmitting ? tr("Se trimite...", "Sending...") : currentUserId ? tr("Adaugă comentariu", "Post comment") : tr("Intră gratuit și continuă discuția", "Join free to continue the conversation")}
-            </button>
-          </div>
-        )}
+        <div className="mt-3 flex justify-end">
+          <button type="submit" disabled={isSubmitting || !newCommentText.trim()} className={BTN_PRIMARY}>
+            {isSubmitting
+              ? tr("Se trimite...", "Sending...")
+              : currentUserId
+                ? tr("Adaugă comentariu", "Post comment")
+                : tr("Intră gratuit și continuă discuția", "Join free to continue the conversation")}
+          </button>
+        </div>
       </form>
 
-      <div className="space-y-3 min-w-0">
+      <div className="mt-8">
         {comments.length === 0 ? (
-          <p className="text-center text-xs text-slate-500 py-4">{tr("Niciun comentariu adăugat încă.", "No comments yet.")}</p>
+          <p className="py-6 text-center text-[15px] text-zinc-500">
+            {tr("Niciun comentariu adăugat încă.", "No comments yet.")}
+          </p>
         ) : (
-          comments.map((comment) => {
-            const isCommentOwner = currentUserId === comment.user_id;
+          <ul className="divide-y divide-zinc-200">
+            {comments.map((comment) => {
+              const isCommentOwner = currentUserId === comment.user_id;
+              const profileHref = `/profile/${comment.profiles?.username || comment.user_id}`;
 
-            return (
-              <div
-                key={comment.id}
-                className="flex gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0"
-              >
-                <Link
-                  href={`/profile/${comment.profiles?.username || comment.user_id}`}
-                  className="h-8 w-8 shrink-0 rounded-full bg-slate-100 border border-slate-200 overflow-hidden hover:border-amber-400 transition-colors"
-                  title={`${tr("Vezi profilul lui", "View")} ${comment.profiles?.username || 'Maker'}`}
-                >
-                  {comment.profiles?.avatar_url ? (
-                    <img
-                      src={comment.profiles.avatar_url}
-                      alt={comment.profiles.username}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center text-slate-400">
-                      <User size={14} />
-                    </div>
-                  )}
-                </Link>
+              return (
+                <li key={comment.id} className="flex gap-3 py-5">
+                  <Link href={profileHref} className={`shrink-0 rounded-full ${FOCUS}`} aria-label={comment.profiles?.username || "Maker"}>
+                    <Avatar src={comment.profiles?.avatar_url} label={comment.profiles?.username || "Maker"} size={36} />
+                  </Link>
 
-                <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                      <Link
-                        href={`/profile/${comment.profiles?.username || comment.user_id}`}
-                        className="text-xs font-bold text-slate-900 hover:text-amber-600 transition-colors truncate"
-                      >
-                        {comment.profiles?.username || "Maker"}
-                      </Link>
-                      <Link
-                        href={`/profile/${comment.profiles?.username || comment.user_id}`}
-                        className="text-[10px] font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition-colors"
-                      >
-                        {tr("Vezi Profil", "View Profile")}
-                      </Link>
-                      <span className="text-[10px] text-slate-400 shrink-0">
-                        {new Date(comment.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", {
-                          day: "numeric",
-                          month: "short",
-                        })}
-                      </span>
-                    </div>
-
-                    {isCommentOwner && editingCommentId !== comment.id && (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={() => startEdit(comment)}
-                          className="text-[10px] font-medium text-slate-500 hover:text-slate-900"
-                        >
-                          {tr("Editează", "Edit")}
-                        </button>
-                        <span className="text-slate-300 text-[10px]">•</span>
-                        <button
-                          onClick={() => handleDeleteComment(comment.id)}
-                          className="text-[10px] font-medium text-slate-500 hover:text-rose-600"
-                        >
-                          {tr("Șterge", "Delete")}
-                        </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="flex min-w-0 items-baseline gap-2">
+                        <Link href={profileHref} className={`truncate rounded-md text-[15px] font-semibold text-zinc-950 ${FOCUS}`}>
+                          {comment.profiles?.username || "Maker"}
+                        </Link>
+                        <span className="shrink-0 text-[13px] text-zinc-400">
+                          {new Date(comment.created_at).toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </span>
                       </div>
+
+                      {isCommentOwner && editingCommentId !== comment.id && (
+                        <div className="flex shrink-0 items-center gap-3">
+                          {confirmDeleteId === comment.id ? (
+                            <>
+                              <button type="button" onClick={() => handleDeleteComment(comment.id)} className={`${textLink} !text-rose-600`}>
+                                {tr("Confirmă ștergerea", "Confirm delete")}
+                              </button>
+                              <button type="button" onClick={() => setConfirmDeleteId(null)} className={textLink}>
+                                {tr("Anulează", "Cancel")}
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button type="button" onClick={() => startEdit(comment)} className={textLink}>
+                                {tr("Editează", "Edit")}
+                              </button>
+                              <button type="button" onClick={() => setConfirmDeleteId(comment.id)} className={textLink}>
+                                {tr("Șterge", "Delete")}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {editingCommentId === comment.id ? (
+                      <div className="mt-2 space-y-3">
+                        <label htmlFor={`edit-${comment.id}`} className="sr-only">
+                          {tr("Editează comentariul", "Edit comment")}
+                        </label>
+                        <textarea
+                          id={`edit-${comment.id}`}
+                          rows={3}
+                          value={editingText}
+                          onChange={(e) => setEditingText(e.target.value)}
+                          className={`${FIELD} resize-none py-3 leading-[1.5]`}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingCommentId(null)}
+                            className={`inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100 ${FOCUS}`}
+                          >
+                            {tr("Anulează", "Cancel")}
+                          </button>
+                          <button type="button" onClick={() => handleSaveEdit(comment.id)} className={`${BTN_DARK} !h-10`}>
+                            {tr("Salvează", "Save")}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="mt-1.5 whitespace-pre-line break-words text-[16px] leading-[1.55] text-zinc-700 [overflow-wrap:anywhere]">
+                          {locale === "en"
+                            ? commentTranslations[`comment:${comment.id}`]?.comment_content || comment.content
+                            : comment.content}
+                        </p>
+
+                        <div className="mt-3 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleVote(comment.id, "up")}
+                            aria-pressed={comment.user_vote === "up"}
+                            aria-label={tr("Vot pozitiv", "Upvote")}
+                            className={`inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.94] active:duration-75 ${
+                              comment.user_vote === "up"
+                                ? "bg-zinc-950 text-white"
+                                : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
+                            } ${FOCUS}`}
+                          >
+                            <ChevronUp size={16} strokeWidth={2.5} aria-hidden="true" />
+                            {comment.likes_count || 0}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleVote(comment.id, "down")}
+                            aria-pressed={comment.user_vote === "down"}
+                            aria-label={tr("Vot negativ", "Downvote")}
+                            className={`inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.94] active:duration-75 ${
+                              comment.user_vote === "down"
+                                ? "bg-zinc-950 text-white"
+                                : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
+                            } ${FOCUS}`}
+                          >
+                            <ChevronDown size={16} strokeWidth={2.5} aria-hidden="true" />
+                            {comment.dislikes_count || 0}
+                          </button>
+                        </div>
+                      </>
                     )}
                   </div>
-
-                  {editingCommentId === comment.id ? (
-                    <div className="space-y-2 pt-1">
-                      <textarea
-                        rows={2}
-                        value={editingText}
-                        onChange={(e) => setEditingText(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 outline-none focus:border-lime-500"
-                      />
-                      <div className="flex gap-2 justify-end">
-                        <button
-                          onClick={() => setEditingCommentId(null)}
-                          className="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800"
-                        >
-                          {tr("Anulează", "Cancel")}
-                        </button>
-                        <button
-                          onClick={() => handleSaveEdit(comment.id)}
-                          className="px-3 py-1 text-xs font-bold bg-lime-500 text-slate-950 rounded-lg hover:bg-lime-400"
-                        >
-                          {tr("Salvează", "Save")}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
-                        {locale === "en" ? commentTranslations[`comment:${comment.id}`]?.comment_content || comment.content : comment.content}
-                    </p>
-                  )}
-
-                  {editingCommentId !== comment.id && (
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={() => handleVote(comment.id, "up")}
-                        className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-lg border transition-all ${
-                          comment.user_vote === "up"
-                            ? "bg-lime-50 border-lime-300 text-lime-900 font-bold"
-                            : "border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-                        }`}
-                      >
-                        ▲ <span>{comment.likes_count || 0}</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleVote(comment.id, "down")}
-                        className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-lg border transition-all ${
-                          comment.user_vote === "down"
-                            ? "bg-rose-50 border-rose-200 text-rose-700 font-bold"
-                            : "border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-                        }`}
-                      >
-                        ▼ <span>{comment.dislikes_count || 0}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[100] flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs text-white shadow-xl">
-          <span>{toast.message}</span>
-        </div>
+        <motion.div
+          role="status"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className={`fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-[80] -translate-x-1/2 rounded-full px-5 py-3 text-[14px] font-medium text-white shadow-lg backdrop-blur-md ${
+            toast.type === "error" ? "bg-rose-600/95" : "bg-zinc-950/90"
+          }`}
+        >
+          {toast.message}
+        </motion.div>
       )}
     </section>
   );

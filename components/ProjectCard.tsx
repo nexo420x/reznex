@@ -26,8 +26,10 @@ function ImageWithFallback({ src, alt }: { src?: string | null; alt: string }) {
   if (!src || broken) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-zinc-200 text-zinc-400">
-        <CircuitBoard size={30} strokeWidth={1.5} aria-hidden="true" />
-        <span className="text-[13px] font-medium">{locale === "en" ? "No image" : "Fără imagine"}</span>
+        <CircuitBoard size={26} strokeWidth={1.5} aria-hidden="true" />
+        <span className="hidden text-[13px] font-medium sm:block">
+          {locale === "en" ? "No image" : "Fără imagine"}
+        </span>
       </div>
     );
   }
@@ -55,20 +57,25 @@ function Avatar({ src, label }: { src?: string | null; label: string }) {
         alt=""
         loading="lazy"
         onError={() => setBroken(true)}
-        className="h-6 w-6 shrink-0 rounded-full object-cover"
+        className="h-5 w-5 shrink-0 rounded-full object-cover sm:h-6 sm:w-6"
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-300 text-[11px] font-semibold uppercase text-zinc-700"
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-300 text-[10px] font-semibold uppercase text-zinc-700 sm:h-6 sm:w-6 sm:text-[11px]"
     >
       {label.replace(/^maker\s*#?/i, "").charAt(0) || "R"}
     </span>
   );
 }
 
+/**
+ * One component, two layouts:
+ * - phones: a compact row (square thumbnail + title + meta), ~130px tall
+ * - sm and up: the full card (16:10 cover, description, components, footer)
+ */
 export function ProjectCard({ project }: { project: any }) {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
@@ -101,38 +108,45 @@ export function ProjectCard({ project }: { project: any }) {
   return (
     <article
       className={[
-        "group relative flex h-full flex-col rounded-[28px] bg-[#f5f5f7] p-2.5",
+        "group relative flex h-full flex-row gap-3 rounded-[22px] bg-[#f5f5f7] p-2",
+        "sm:flex-col sm:gap-0 sm:rounded-[28px] sm:p-2.5",
         "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75",
         "[@media(hover:hover)]:hover:bg-[#efeff2]",
       ].join(" ")}
     >
       {/* Cover */}
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-zinc-200">
+      <div className="relative aspect-square w-[6.75rem] shrink-0 self-start overflow-hidden rounded-[16px] bg-zinc-200 sm:aspect-[16/10] sm:w-full sm:self-auto sm:rounded-[20px]">
         <ImageWithFallback src={project.image_url} alt={project.title || ""} />
         {project.category && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/75 px-3 py-1 text-[12px] font-semibold text-zinc-900 backdrop-blur-md [@media(prefers-reduced-transparency:reduce)]:bg-white">
+          <span className="absolute left-3 top-3 hidden rounded-full bg-white/75 px-3 py-1 text-[12px] font-semibold text-zinc-900 backdrop-blur-md sm:block [@media(prefers-reduced-transparency:reduce)]:bg-white">
             {categoryLabel(locale, project.category)}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-3.5 pb-3 pt-4">
-        <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950 [text-wrap:balance]">
+      <div className="flex min-w-0 flex-1 flex-col py-0.5 pr-1.5 sm:px-3.5 sm:pb-3 sm:pt-4">
+        {project.category && (
+          <p className="text-[12px] font-semibold text-zinc-500 sm:hidden">
+            {categoryLabel(locale, project.category)}
+          </p>
+        )}
+
+        <h3 className="mt-0.5 line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-zinc-950 sm:mt-0 sm:line-clamp-none sm:text-[19px] sm:tracking-[-0.02em] sm:[text-wrap:balance]">
           {/* Stretched link: the whole card is clickable, the author link stays separate. */}
           <Link
             href={href}
-            className={`after:absolute after:inset-0 after:rounded-[28px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-zinc-950 focus-visible:after:ring-offset-2`}
+            className="after:absolute after:inset-0 after:rounded-[22px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-zinc-950 focus-visible:after:ring-offset-2 sm:after:rounded-[28px]"
           >
             {project.title}
           </Link>
         </h3>
 
-        <p className="mt-1.5 line-clamp-2 min-h-[2.9em] text-[15px] leading-[1.45] text-zinc-600">
+        <p className="mt-1.5 hidden min-h-[2.9em] text-[15px] leading-[1.45] text-zinc-600 sm:line-clamp-2">
           {project.description}
         </p>
 
         {visibleTags.length > 0 && (
-          <ul className="mt-4 flex flex-wrap items-center gap-1.5" aria-label={tr("Componente", "Components")}>
+          <ul className="mt-4 hidden flex-wrap items-center gap-1.5 sm:flex" aria-label={tr("Componente", "Components")}>
             {visibleTags.map((tag, i) => (
               <li
                 key={`${tag}-${i}`}
@@ -146,53 +160,54 @@ export function ProjectCard({ project }: { project: any }) {
         )}
 
         {hasMeta && (
-          <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-medium text-zinc-500">
+          <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium text-zinc-500 sm:mt-4 sm:gap-x-4 sm:gap-y-1.5 sm:text-[13px]">
             {difficulty && (
               <li className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
                   className={`h-1.5 w-1.5 rounded-full ${DIFFICULTY_DOT[difficulty] || "bg-zinc-400"}`}
                 />
-                <Gauge size={14} strokeWidth={2} aria-hidden="true" />
+                <Gauge size={14} strokeWidth={2} aria-hidden="true" className="hidden sm:block" />
                 {difficultyLabel(locale, difficulty)}
               </li>
             )}
             {duration && (
-              <li className="inline-flex items-center gap-1.5">
-                <Clock size={14} strokeWidth={2} aria-hidden="true" />
+              <li className="inline-flex items-center gap-1">
+                <Clock size={13} strokeWidth={2} aria-hidden="true" />
                 {duration}
               </li>
             )}
             {hasCode && (
-              <li className="inline-flex items-center gap-1.5">
-                <Code2 size={14} strokeWidth={2} aria-hidden="true" />
-                {tr("Cod inclus", "Code included")}
+              <li className="inline-flex items-center gap-1">
+                <Code2 size={13} strokeWidth={2} aria-hidden="true" />
+                <span className="sm:hidden">{tr("Cod", "Code")}</span>
+                <span className="hidden sm:inline">{tr("Cod inclus", "Code included")}</span>
               </li>
             )}
           </ul>
         )}
 
         {/* Footer is always present, so every card ends the same way. */}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-zinc-200 pt-4">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2.5 sm:border-t sm:border-zinc-200 sm:pt-4">
           {authorTarget ? (
             <Link
               href={`/profile/${authorTarget}`}
               title={tr(`Vezi profilul lui ${creatorLabel}`, `View ${creatorLabel}'s profile`)}
-              className={`relative z-10 -ml-1 inline-flex min-w-0 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[14px] font-medium text-zinc-900 transition-colors [@media(hover:hover)]:hover:bg-white ${FOCUS}`}
+              className={`relative z-10 -ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-full py-0.5 pl-1 pr-2 text-[13px] font-medium text-zinc-900 transition-colors sm:gap-2 sm:py-1 sm:pr-3 sm:text-[14px] [@media(hover:hover)]:hover:bg-white ${FOCUS}`}
             >
               <Avatar src={project.profiles?.avatar_url} label={creatorLabel} />
               <span className="truncate">{creatorLabel}</span>
             </Link>
           ) : (
-            <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-medium text-zinc-700">
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-zinc-700 sm:gap-2 sm:text-[14px]">
               <Avatar label={creatorLabel} />
               <span className="truncate">{creatorLabel}</span>
             </span>
           )}
 
           {createdAt && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-500">
-              <CalendarDays size={14} strokeWidth={2} aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-zinc-500 sm:text-[13px]">
+              <CalendarDays size={14} strokeWidth={2} aria-hidden="true" className="hidden sm:block" />
               {createdAt}
             </span>
           )}
@@ -204,13 +219,18 @@ export function ProjectCard({ project }: { project: any }) {
 
 export function ProjectCardSkeleton() {
   return (
-    <div aria-hidden="true" className="flex h-full flex-col rounded-[28px] bg-[#f5f5f7] p-2.5">
-      <div className="aspect-[16/10] animate-pulse rounded-[20px] bg-zinc-200 motion-reduce:animate-none" />
-      <div className="space-y-3 px-3.5 pb-4 pt-5">
-        <div className="h-5 w-3/4 animate-pulse rounded-md bg-zinc-200 motion-reduce:animate-none" />
-        <div className="h-4 w-full animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none" />
-        <div className="h-4 w-2/3 animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none" />
-        <div className="h-8 w-full animate-pulse rounded-full bg-zinc-200/60 motion-reduce:animate-none" />
+    <div
+      aria-hidden="true"
+      className="flex h-full flex-row gap-3 rounded-[22px] bg-[#f5f5f7] p-2 sm:flex-col sm:gap-0 sm:rounded-[28px] sm:p-2.5"
+    >
+      <div className="aspect-square w-[6.75rem] shrink-0 animate-pulse rounded-[16px] bg-zinc-200 motion-reduce:animate-none sm:aspect-[16/10] sm:w-full sm:rounded-[20px]" />
+      <div className="min-w-0 flex-1 space-y-2.5 py-1 pr-1.5 sm:space-y-3 sm:px-3.5 sm:pb-4 sm:pt-5">
+        <div className="h-3 w-1/4 animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none sm:hidden" />
+        <div className="h-4 w-3/4 animate-pulse rounded-md bg-zinc-200 motion-reduce:animate-none sm:h-5" />
+        <div className="h-3 w-1/2 animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none sm:hidden" />
+        <div className="hidden h-4 w-full animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none sm:block" />
+        <div className="hidden h-4 w-2/3 animate-pulse rounded-md bg-zinc-200/80 motion-reduce:animate-none sm:block" />
+        <div className="hidden h-8 w-full animate-pulse rounded-full bg-zinc-200/60 motion-reduce:animate-none sm:block" />
       </div>
     </div>
   );

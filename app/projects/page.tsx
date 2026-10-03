@@ -26,6 +26,9 @@ const inter = Inter({
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+/* Projects shown per "page". Keeps the first screen light and the scroll short. */
+const PAGE_SIZE = 12;
+
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
@@ -33,6 +36,12 @@ const PRIMARY_BTN =
   "inline-flex h-12 items-center justify-center rounded-full bg-[#facc15] px-7 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 " +
   "transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
   "[@media(hover:hover)]:hover:bg-[#eab308] " +
+  FOCUS;
+
+const SOFT_BTN =
+  "inline-flex h-11 items-center justify-center rounded-full bg-[#f5f5f7] px-6 text-[15px] font-semibold text-zinc-950 " +
+  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#e8e8ed] " +
   FOCUS;
 
 const heroContainer: Variants = {
@@ -57,6 +66,7 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>("Toate");
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   /* Old links (/projects?new=1#new-project) keep working: they land on the new page. */
   useEffect(() => {
@@ -138,6 +148,11 @@ export default function ProjectsPage() {
     fetchProjects();
   }, [fetchProjects]);
 
+  /* A new search or category starts from the first page again. */
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [query, activeCategory]);
+
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
     return localizedProjects.filter((project) => {
@@ -157,7 +172,15 @@ export default function ProjectsPage() {
   const hasProjects = projects.length > 0;
   const hasFilteredProjects = filteredProjects.length > 0;
 
+  const visibleProjects = filteredProjects.slice(0, visibleCount);
+  const remaining = filteredProjects.length - visibleProjects.length;
+
   const publishLabel = t("projects.publish", "Publică un proiect");
+
+  const countLabel =
+    locale === "en"
+      ? `${visibleProjects.length} of ${filteredProjects.length} ${filteredProjects.length === 1 ? "project" : "projects"}`
+      : `${visibleProjects.length} din ${filteredProjects.length} ${filteredProjects.length === 1 ? "proiect" : "proiecte"}`;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -170,8 +193,8 @@ export default function ProjectsPage() {
         <Navbar />
 
         <main className="flex-1">
-          {/* Hero */}
-          <section className="relative isolate overflow-hidden px-5 pb-12 pt-32 text-center sm:px-8 sm:pb-16 sm:pt-40">
+          {/* Hero: tighter on phones so the projects start sooner */}
+          <section className="relative isolate overflow-hidden px-5 pb-8 pt-28 text-center sm:px-8 sm:pb-16 sm:pt-40">
             <HeroTraces />
 
             <motion.div
@@ -182,14 +205,14 @@ export default function ProjectsPage() {
             >
               <motion.h1
                 variants={heroItem}
-                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+                className="[font-size:clamp(2.25rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
               >
                 {t("projects.title", "Proiecte hardware & embedded")}
               </motion.h1>
 
               <motion.p
                 variants={heroItem}
-                className="mt-6 max-w-[38rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+                className="mt-4 max-w-[38rem] text-[clamp(1rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] sm:mt-6"
               >
                 {t(
                   "projects.description",
@@ -197,7 +220,7 @@ export default function ProjectsPage() {
                 )}
               </motion.p>
 
-              <motion.div variants={heroItem} className="mt-10 flex flex-col items-center gap-4">
+              <motion.div variants={heroItem} className="mt-7 flex flex-col items-center gap-3 sm:mt-10 sm:gap-4">
                 {isAuthenticated ? (
                   <Link href="/projects/new" className={PRIMARY_BTN}>
                     {publishLabel}
@@ -221,7 +244,7 @@ export default function ProjectsPage() {
 
           <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
             {/* Search + categories */}
-            <div className="mb-10 space-y-5">
+            <div className="mb-6 space-y-4 sm:mb-10 sm:space-y-5">
               <div className="relative mx-auto max-w-xl">
                 <label htmlFor="projects-search" className="sr-only">
                   {tr("Caută proiecte", "Search projects")}
@@ -273,23 +296,16 @@ export default function ProjectsPage() {
                 </div>
               </div>
 
-              {!isLoading && hasProjects && (
+              {!isLoading && hasFilteredProjects && (
                 <p role="status" className="text-center text-sm text-zinc-500">
-                  {filteredProjects.length}{" "}
-                  {locale === "en"
-                    ? filteredProjects.length === 1
-                      ? "project"
-                      : "projects"
-                    : filteredProjects.length === 1
-                      ? "proiect"
-                      : "proiecte"}
+                  {countLabel}
                 </p>
               )}
             </div>
 
             {/* Loading */}
             {isLoading && (
-              <div className="grid gap-5 pb-24 sm:grid-cols-2 sm:pb-32 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 pb-20 sm:grid-cols-2 sm:gap-5 sm:pb-32 lg:grid-cols-3">
                 {placeholderCards.map((_, index) => (
                   <ProjectCardSkeleton key={index} />
                 ))}
@@ -298,7 +314,7 @@ export default function ProjectsPage() {
 
             {/* No projects at all */}
             {!isLoading && !hasProjects && (
-              <div className="mx-auto mb-24 flex max-w-2xl flex-col items-center rounded-[32px] bg-[#f5f5f7] px-6 py-16 text-center sm:mb-32 sm:py-20">
+              <div className="mx-auto mb-20 flex max-w-2xl flex-col items-center rounded-[32px] bg-[#f5f5f7] px-6 py-14 text-center sm:mb-32 sm:py-20">
                 <CircuitBoard size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
                 <h2 className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
                   {tr("Niciun proiect publicat încă.", "No projects have been published yet.")}
@@ -328,7 +344,7 @@ export default function ProjectsPage() {
 
             {/* No results for the current filters */}
             {!isLoading && hasProjects && !hasFilteredProjects && (
-              <div className="py-16 pb-24 text-center sm:pb-32" role="status">
+              <div className="pb-20 pt-10 text-center sm:pb-32 sm:pt-16" role="status">
                 <p className="text-[17px] font-medium text-zinc-600">
                   {tr(
                     "Niciun rezultat. Schimbă termenul de căutare sau alege categoria „Toate”.",
@@ -348,12 +364,29 @@ export default function ProjectsPage() {
               </div>
             )}
 
-            {/* Grid */}
+            {/* List on phones, grid from sm up */}
             {!isLoading && hasFilteredProjects && (
-              <div className="grid gap-5 pb-24 sm:grid-cols-2 sm:pb-32 lg:grid-cols-3">
-                {filteredProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
+              <div className="pb-20 sm:pb-32">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                  {visibleProjects.map((project) => (
+                    <ProjectCard key={project.id} project={project} />
+                  ))}
+                </div>
+
+                {remaining > 0 && (
+                  <div className="mt-8 flex justify-center sm:mt-12">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                      className={SOFT_BTN}
+                    >
+                      {tr(
+                        `Arată încă ${Math.min(PAGE_SIZE, remaining)}`,
+                        `Show ${Math.min(PAGE_SIZE, remaining)} more`
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

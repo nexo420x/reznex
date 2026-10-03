@@ -69,6 +69,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
   const [isGeneratingQr, setIsGeneratingQr] = useState(true);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [generatedPdfUrl, setGeneratedPdfUrl] = useState<string | null>(null);
   const t = useTranslations();
 
   // Link direct către pagina antenei sau a proiectului de pe Reznex
@@ -105,6 +106,10 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
     generateQr();
   }, [targetUrl]);
 
+  useEffect(() => () => {
+    if (generatedPdfUrl) URL.revokeObjectURL(generatedPdfUrl);
+  }, [generatedPdfUrl]);
+
   if (!isClient) return null;
 
   if (isGeneratingQr) {
@@ -126,14 +131,17 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
 
     setIsGeneratingPdf(true);
     setPdfError(null);
+    if (generatedPdfUrl) {
+      URL.revokeObjectURL(generatedPdfUrl);
+      setGeneratedPdfUrl(null);
+    }
     triggerHaptic("click");
 
     // iOS blocks a new tab opened only after an async operation. Reserve it
     // during the user gesture, then navigate it to the generated PDF.
     const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const mobileTab = isMobileDevice
-      ? window.open("", "_blank", "noopener,noreferrer")
-      : null;
+    const mobileTab = isMobileDevice ? window.open("", "_blank") : null;
+    if (mobileTab) mobileTab.opener = null;
 
     try {
       const sourceImages = (item.imageUrls?.length
@@ -165,6 +173,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
       });
       const blob = await pdfInstance.toBlob();
       const blobUrl = URL.createObjectURL(blob);
+      setGeneratedPdfUrl(blobUrl);
       const anchor = document.createElement("a");
       anchor.href = blobUrl;
       anchor.download = fileName;
@@ -177,7 +186,6 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
         mobileTab.location.href = blobUrl;
       }
 
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
     } catch (error) {
       console.error("Eroare la generarea fișei tehnice PDF:", error);
       if (mobileTab) mobileTab.close();
@@ -205,6 +213,17 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
         <Download className="h-3.5 w-3.5 text-amber-800 opacity-80" />
       </button>
       {pdfError && <span className="text-xs font-semibold text-rose-600">{pdfError}</span>}
+      {generatedPdfUrl && (
+        <a
+          href={generatedPdfUrl}
+          download={fileName}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-bold text-amber-800 underline underline-offset-2"
+        >
+          {t("pdf.downloadFallback", "PDF-ul e pregătit. Apasă aici dacă descărcarea nu a pornit.")}
+        </a>
+      )}
     </div>
   );
 }
