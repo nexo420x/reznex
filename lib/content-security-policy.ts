@@ -1,7 +1,7 @@
 export function contentSecurityPolicy(nonce: string, development = false) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''} https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${development ? " 'unsafe-eval'" : ''} https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: blob: https://fonts.gstatic.com",
