@@ -1,74 +1,44 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import confetti from "canvas-confetti";
-import { Mail, Send, CheckCircle2, AlertCircle, UserCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlertCircle, CheckCircle2, Mail, Send, ShieldCheck, UserCheck } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
-// ICONIȚE SVG CUSTOM PREMIUM CREATE PENTRU REZNEX
-function CustomSparkleIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor" fillOpacity="0.25" />
-    </svg>
-  );
-}
-
-function VerifiedShieldIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.8 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fillOpacity="0.15" />
-      <path d="m9 12 2 2 4-4" strokeWidth="2.5" />
-    </svg>
-  );
-}
-
-function MailBadgeIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <rect width="20" height="16" x="2" y="4" rx="4" fill="currentColor" fillOpacity="0.1" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </svg>
-  );
-}
-
 export default function NewsletterWidget({ className = "" }: { className?: string }) {
   const { user } = useAuth();
+  const authenticatedEmail = user?.email;
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const t = useTranslations();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isAlreadySubscribed, setIsAlreadySubscribed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Autocompletare premium & verificare automată dacă e deja abonat
   useEffect(() => {
-    if (user?.email) {
-      if (!email) {
-        setEmail(user.email);
-      }
-
-      // Verificare proactivă în baza de date Supabase
-      fetch('/api/newsletter/subscribe')
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.isSubscribed) {
-            setIsAlreadySubscribed(true);
-          }
-        })
-        .catch(() => {});
+    if (!authenticatedEmail) {
+      setIsAlreadySubscribed(false);
+      return;
     }
-  }, [user]);
+    setEmail((current) => current || authenticatedEmail);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    fetch("/api/newsletter/subscribe")
+      .then((res) => res.json())
+      .then((data) => {
+        setIsAlreadySubscribed(Boolean(data.isSubscribed));
+      })
+      .catch(() => {});
+  }, [authenticatedEmail]);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!email.trim() || !email.includes("@")) {
-      setErrorMsg(t("newsletter.invalid", "Introdu o adresă de email validă."));
+      setErrorMsg(t("newsletter.invalid", "Introdu o adresă de e-mail validă."));
       return;
     }
 
@@ -77,151 +47,154 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
     triggerHaptic("send");
 
     try {
-      const res = await fetch("/api/newsletter/subscribe", {
+      const response = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
+      const data = await response.json();
 
-      const data = await res.json();
-
-      if (res.ok && data.success) {
+      if (response.ok && data.success) {
         triggerHaptic("success");
-        if (data.isAlreadySubscribed || (data.message && data.message.includes("deja abonat"))) {
+        if (data.isAlreadySubscribed || data.message?.includes("deja abonat")) {
           setIsAlreadySubscribed(true);
         } else {
           setIsSuccess(true);
-          confetti({
-            particleCount: 65,
-            spread: 65,
-            origin: { y: 0.8 },
-            colors: ["#facc15", "#eab308", "#10b981", "#000000"],
-          });
         }
       } else {
-        setErrorMsg(locale === "en" && data.error ? "We couldn't subscribe you. Please try again." : data.error || t("newsletter.error", "A apărut o eroare la abonare."));
+        setErrorMsg(locale === "en" && data.error
+          ? "We couldn't subscribe you. Please try again."
+          : data.error || t("newsletter.error", "A apărut o eroare la abonare."));
       }
-    } catch (err) {
+    } catch {
       setErrorMsg(t("newsletter.network", "Eroare de rețea. Te rugăm să încerci din nou."));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className={`w-full max-w-2xl mx-auto p-4 sm:p-5 rounded-2xl bg-zinc-950 text-white border border-zinc-800/90 shadow-[0_12px_35px_rgba(0,0,0,0.12)] relative overflow-hidden ${className}`}>
-      {/* Background Subtle Glows */}
-      <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/10 blur-[75px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-40 h-40 bg-emerald-400/5 blur-[70px] rounded-full pointer-events-none" />
+  const stateMotion = {
+    initial: reduceMotion ? false : { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+  };
 
-      <div className="relative z-10 max-w-xl mx-auto space-y-3">
-        {/* INSIGNĂ HEADER CU SVG CUSTOM */}
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-[#facc15] font-bold text-[9px] uppercase tracking-[0.12em]">
-          <CustomSparkleIcon className="w-3 h-3 text-amber-400" />
-          <span>REZNEX NEWSLETTER</span>
+  return (
+    <section
+      aria-labelledby="newsletter-title"
+      className={`mx-auto w-full max-w-3xl rounded-[28px] border border-zinc-200/80 bg-white p-5 shadow-[0_12px_36px_rgba(24,24,27,0.045)] sm:rounded-[32px] sm:p-8 ${className}`}
+    >
+      <div className="mx-auto max-w-2xl">
+        <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.04em] text-zinc-500">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-800">
+            <Mail className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span>{tr("NEWSLETTER REZNEX", "REZNEX NEWSLETTER")}</span>
         </div>
 
-        <div className="space-y-1">
-          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-            {t("newsletter.title", "Noutățile din tehnologie & RF, direct în inbox.")}
-          </h3>
-          <p className="text-xs font-medium text-zinc-400 leading-relaxed max-w-2xl">
-            {t("newsletter.description", "Proiecte, ghiduri și noutăți tehnice. Fără spam, doar conținut curat.")}
+        <div className="mt-4">
+          <h2 id="newsletter-title" className="text-[22px] font-semibold leading-[1.12] tracking-[-0.035em] text-zinc-950 sm:text-[26px]">
+            {t("newsletter.title", "Noutăți din tehnologie și RF, direct în inbox.")}
+          </h2>
+          <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600">
+            {t("newsletter.description", "Proiecte, ghiduri și noutăți tehnice. Fără spam, doar conținut util.")}
           </p>
         </div>
 
-        {/* STARE 1: EJA ABONAT CONFIRMAT */}
         {isAlreadySubscribed ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-300 space-y-1.5 text-xs font-bold"
+            role="status"
+            {...stateMotion}
+            className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5"
           >
-            <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm">
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-amber-400" />
-              <span>{t("newsletter.already", "Ești deja abonat la Reznex Newsletter!")} 🎉</span>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" strokeWidth={1.8} aria-hidden="true" />
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.015em] text-zinc-950">
+                  {t("newsletter.already", "Ești deja abonat la newsletterul Reznex.")}
+                </h3>
+                <p className="mt-1 break-words text-sm leading-[1.5] text-zinc-700">
+                  {tr("Adresa", "The address")} <strong className="font-semibold text-zinc-950">{email || user?.email}</strong> {tr("este activă și va primi edițiile viitoare.", "is active and will receive future editions.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsAlreadySubscribed(false)}
+                  className="mt-3 rounded-sm text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+                >
+                  {t("newsletter.subscribeAnother", "Vrei să abonezi o altă adresă de e-mail?")}
+                </button>
+              </div>
             </div>
-            <p className="text-zinc-300 font-medium leading-relaxed">
-              {tr("Adresa", "The address")} <span className="text-amber-300 font-extrabold">{email || user?.email}</span> {tr("este activă în baza noastră de date. Vei primi toate edițiile viitoare direct în inbox!", "is on our list. You'll receive future editions straight to your inbox!")}
-            </p>
-            <button
-              onClick={() => setIsAlreadySubscribed(false)}
-              className="text-[11px] text-zinc-400 hover:text-white underline transition-colors cursor-pointer pt-1 block"
-            >
-              {t("newsletter.subscribeAnother", "Vrei să abonezi o altă adresă de e-mail?")}
-            </button>
           </motion.div>
         ) : isSuccess ? (
-          /* STARE 2: TRIMIS EMAIL DE CONFIRMARE */
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 space-y-1 text-xs font-bold"
+            role="status"
+            {...stateMotion}
+            className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5"
           >
-            <div className="flex items-center gap-2 text-emerald-400 font-extrabold text-sm">
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>{t("newsletter.confirm", "Verifică-ți Inbox-ul!")} 📩</span>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" strokeWidth={1.8} aria-hidden="true" />
+              <div>
+                <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.015em] text-zinc-950">
+                  {t("newsletter.confirm", "Verifică-ți inboxul")}
+                </h3>
+                <p className="mt-1 text-sm leading-[1.5] text-zinc-700">
+                  {t("newsletter.confirmDescription", "Am trimis un link de confirmare la")} <strong className="break-all font-semibold text-zinc-950">{email}</strong>. {tr("Accesează-l pentru a confirma abonarea.", "Open it to confirm your subscription.")}
+                </p>
+              </div>
             </div>
-            <p className="text-zinc-300 font-medium">
-              {t("newsletter.confirmDescription", "Am trimis un link de confirmare la")} <span className="text-amber-400 font-extrabold">{email}</span>. {tr("Apasă pe el pentru a activa abonarea gratuită!", "Click it to confirm your free subscription!")}
-            </p>
           </motion.div>
         ) : (
-          /* STARE 3: FORMULAR ABONARE */
-          <form onSubmit={handleSubmit} className="space-y-3">
-            {/* INSIGNĂ UTILIZATOR AUTENTIFICAT / AUTOCOMPLETARE PREMIUM */}
+          <form onSubmit={handleSubmit} className="mt-5 space-y-3">
             {user?.email && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
-                <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>
-                  {tr("Completat automat din contul tău:", "Filled in from your account:")} <strong className="text-white">{user.email}</strong>
-                </span>
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#f5f5f7] px-3 py-2 text-xs leading-snug text-zinc-600">
+                <UserCheck className="h-4 w-4 shrink-0 text-zinc-700" aria-hidden="true" />
+                <span className="min-w-0">{tr("Completat din contul tău:", "From your account:")} <strong className="break-all font-semibold text-zinc-900">{user.email}</strong></span>
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" strokeWidth={1.8} aria-hidden="true" />
                 <input
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
                   placeholder={tr("nume@domeniu.ro", "name@example.com")}
-                  className={`w-full bg-zinc-900/90 border rounded-xl px-4 py-2.5 pl-10 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all ${
-                    user?.email ? "border-amber-400/50 bg-amber-950/10" : "border-zinc-700/80"
-                  }`}
+                  aria-invalid={Boolean(errorMsg)}
+                  aria-describedby={errorMsg ? "newsletter-error" : undefined}
+                  className="h-12 w-full rounded-full border border-zinc-200 bg-[#fbfbfd] pl-11 pr-4 text-[15px] text-zinc-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-950/10"
                 />
-                <MailBadgeIcon className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
               </div>
-
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#ebd024] text-black font-bold text-xs transition-all duration-200 shadow-md active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#facc15] px-6 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 transition-[transform,background-color] duration-200 ease-out hover:bg-[#eab308] active:scale-[0.97] active:duration-75 disabled:cursor-wait disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 motion-reduce:transition-none"
               >
-                <span>{isSubmitting ? tr("Se trimite...", "Submitting...") : tr("Abonează-te gratuit", "Subscribe for free")}</span>
-                <Send className="w-3.5 h-3.5" />
+                <span>{isSubmitting ? tr("Se trimite…", "Sending…") : t("newsletter.submit", "Abonează-te")}</span>
+                <Send className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               </button>
             </div>
 
             {errorMsg && (
-              <div className="text-rose-400 text-xs font-bold flex items-center gap-1.5 pt-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
+              <p id="newsletter-error" role="alert" className="flex items-center gap-2 text-sm font-medium text-rose-700">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {errorMsg}
+              </p>
             )}
 
-            <div className="flex items-center gap-4 text-[11px] font-semibold text-zinc-400 pt-1">
-              <span className="flex items-center gap-1">
-                <VerifiedShieldIcon className="w-4 h-4 text-emerald-400" />
-                0% Spam
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs leading-[1.4] text-zinc-500">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-700" strokeWidth={1.8} aria-hidden="true" />
+                {tr("Fără spam", "No spam")}
               </span>
-              <span>•</span>
-              <span>{tr("Dezabonare cu un clic, oricând", "One-click unsubscribe, anytime")}</span>
+              <span className="hidden h-1 w-1 rounded-full bg-zinc-300 sm:block" aria-hidden="true" />
+              <span>{tr("Te poți dezabona oricând, cu un singur clic.", "Unsubscribe anytime with one click.")}</span>
             </div>
           </form>
         )}
       </div>
-    </div>
+    </section>
   );
 }
