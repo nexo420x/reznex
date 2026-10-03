@@ -1090,6 +1090,11 @@ interface PortfolioPDFProps {
   securityHash?: string;
   locale: Locale;
   assetBaseUrl: string;
+  assets?: {
+    logo: string;
+    signature: string;
+    stamp: string;
+  };
 }
 
 /* ============================================================================
@@ -1102,6 +1107,7 @@ export default function PortfolioPDF({
   qrCodeUrl,
   locale,
   assetBaseUrl,
+  assets,
 }: PortfolioPDFProps) {
   // React-PDF renders through its own reconciler, outside the app's context
   // providers. Resolve translations from the explicit locale instead of a hook.
@@ -1114,6 +1120,9 @@ export default function PortfolioPDF({
   const displayRole =
     user?.role ||
     "Hardware Engineer · Systems · Electronics";
+  const logoAsset = assets?.logo || `${assetBaseUrl}/logo-nobg.png`;
+  const signatureAsset = assets?.signature || `${assetBaseUrl}/petru%20sign.png`;
+  const stampAsset = assets?.stamp || `${assetBaseUrl}/reznex%20stamp.png`;
 
   /*
    * CANONICAL IDENTITY
@@ -1269,13 +1278,13 @@ export default function PortfolioPDF({
 
         <Image
           fixed
-          src={`${assetBaseUrl}/logo-nobg.png`}
+          src={logoAsset}
           style={styles.largeWatermark}
         />
 
         <Image
           fixed
-          src={`${assetBaseUrl}/logo-nobg.png`}
+          src={logoAsset}
           style={styles.secondaryWatermark}
         />
 
@@ -1328,7 +1337,7 @@ export default function PortfolioPDF({
           <View style={styles.headerLeft}>
             <View style={styles.brandRow}>
               <Image
-                src={`${assetBaseUrl}/logo-nobg.png`}
+                src={logoAsset}
                 style={styles.logo}
               />
 
@@ -1681,13 +1690,13 @@ export default function PortfolioPDF({
           <View style={styles.signatureArea}>
             {/* Handwritten signature representation */}
             <Image
-              src={`${assetBaseUrl}/petru%20sign.png`}
+              src={signatureAsset}
               style={styles.signature}
             />
 
             {/* Official Reznex stamp */}
             <Image
-              src={`${assetBaseUrl}/reznex%20stamp.png`}
+              src={stampAsset}
               style={styles.stamp}
             />
           </View>

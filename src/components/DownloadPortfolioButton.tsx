@@ -16,6 +16,24 @@ interface Props {
 
 const EMPTY_PROJECTS: Project[] = [];
 
+async function fetchAssetAsDataUrl(url: string): Promise<string> {
+  const response = await fetch(url, { credentials: "same-origin", cache: "force-cache" });
+  if (!response.ok) {
+    throw new Error(`PDF asset request failed (${response.status}): ${url}`);
+  }
+
+  const blob = await response.blob();
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error(`PDF asset could not be converted: ${url}`));
+    };
+    reader.onerror = () => reject(reader.error || new Error(`PDF asset could not be read: ${url}`));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export default function DownloadPortfolioButton({ user, projects: initialProjects = EMPTY_PROJECTS }: Props) {
   const [isClient, setIsClient] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
@@ -93,6 +111,12 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
     if (mobileTab) mobileTab.opener = null;
 
     try {
+      const assetOrigin = window.location.origin;
+      const [logo, signature, stamp] = await Promise.all([
+        fetchAssetAsDataUrl(new URL("/logo-nobg.png", assetOrigin).href),
+        fetchAssetAsDataUrl(new URL("/petru%20sign.png", assetOrigin).href),
+        fetchAssetAsDataUrl(new URL("/reznex%20stamp.png", assetOrigin).href),
+      ]);
       const pdfDocument = (
         <PortfolioPDF
           user={user}
@@ -101,6 +125,11 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
           securityHash={securityHash}
           locale={locale}
           assetBaseUrl={window.location.origin}
+          assets={{
+            logo,
+            signature,
+            stamp,
+          }}
         />
       );
       const pdfInstance = pdf(pdfDocument);
