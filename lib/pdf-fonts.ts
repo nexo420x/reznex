@@ -30,22 +30,40 @@ export function ensurePdfFonts(): Promise<void> {
       fontAsDataUrl("/portfolio-roboto-bold.ttf"),
       fontAsDataUrl("/fonts/segoeui.ttf"),
       fontAsDataUrl("/fonts/segoeuib.ttf"),
-    ]).then(([robotoRegular, robotoBold, segoeRegular, segoeBold]) => {
-      Font.register({
-        family: "Roboto",
-        fonts: [
-          { src: robotoRegular, fontWeight: "normal" },
-          { src: robotoBold, fontWeight: "bold" },
-        ],
+    ])
+      .then(([robotoRegular, robotoBold, segoeRegular, segoeBold]) => {
+        Font.register({
+          family: "Roboto",
+          fonts: [
+            { src: robotoRegular, fontWeight: "normal" },
+            { src: robotoBold, fontWeight: "bold" },
+          ],
+        });
+        Font.register({
+          family: "ReznexSans",
+          fonts: [
+            { src: segoeRegular, fontWeight: 400 },
+            { src: segoeBold, fontWeight: 700 },
+          ],
+        });
+      })
+      .catch((error) => {
+        console.error("Custom PDF fonts unavailable; using PDF standard fonts.", error);
+        Font.register({
+          family: "Roboto",
+          fonts: [
+            { src: "Helvetica", fontWeight: "normal" },
+            { src: "Helvetica-Bold", fontWeight: "bold" },
+          ],
+        });
+        Font.register({
+          family: "ReznexSans",
+          fonts: [
+            { src: "Helvetica", fontWeight: 400 },
+            { src: "Helvetica-Bold", fontWeight: 700 },
+          ],
+        });
       });
-      Font.register({
-        family: "ReznexSans",
-        fonts: [
-          { src: segoeRegular, fontWeight: 400 },
-          { src: segoeBold, fontWeight: 700 },
-        ],
-      });
-    });
   }
 
   return fontsPromise;

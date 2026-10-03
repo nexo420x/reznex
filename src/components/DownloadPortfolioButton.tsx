@@ -157,7 +157,8 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
     } catch (error) {
       console.error("Portfolio PDF generation failed:", error);
       mobileTab?.close();
-      setPdfError(t("pdf.error", "Nu s-a putut genera PDF-ul. Încearcă din nou."));
+      const detail = error instanceof Error && error.message ? ` (${error.message})` : "";
+      setPdfError(`${t("pdf.error", "Nu s-a putut genera PDF-ul. Încearcă din nou.")}${detail}`);
     } finally {
       setIsGeneratingPdf(false);
     }

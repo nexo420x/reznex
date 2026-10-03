@@ -191,7 +191,8 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
     } catch (error) {
       console.error("Eroare la generarea fișei tehnice PDF:", error);
       if (mobileTab) mobileTab.close();
-      setPdfError(t("pdf.error", "Nu s-a putut genera PDF-ul. Încearcă din nou."));
+      const detail = error instanceof Error && error.message ? ` (${error.message})` : "";
+      setPdfError(`${t("pdf.error", "Nu s-a putut genera PDF-ul. Încearcă din nou.")}${detail}`);
     } finally {
       setIsGeneratingPdf(false);
     }
