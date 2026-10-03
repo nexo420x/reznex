@@ -1084,7 +1084,7 @@ export default function Navbar() {
                                 className={`flex min-h-[96px] flex-col justify-between rounded-[22px] bg-[#f5f5f7] p-4 ${PRESS} active:scale-[0.97] ${FOCUS}`}
                               >
                                 <span className="flex items-center justify-between">
-                                  <QIcon size={22} className="text-zinc-900" />
+                                  <QIcon size={22} className="h-[22px] w-[22px] shrink-0 text-zinc-900" />
                                   {quick.badge && <NavBadge>{quick.badge}</NavBadge>}
                                 </span>
                                 <span className="mt-3 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-zinc-950">
