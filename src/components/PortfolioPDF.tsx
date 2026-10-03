@@ -8,21 +8,12 @@ import {
   View,
   StyleSheet,
   Image,
-  Font,
 } from "@react-pdf/renderer";
 import { translate } from "@/lib/i18n";
 import type { Locale } from "@/context/LocaleContext";
 
 // Bundle Roboto so generated PDFs render Romanian comma-below characters
 // consistently and do not depend on a third-party font CDN at download time.
-Font.register({
-  family: "Roboto",
-  fonts: [
-    { src: "/portfolio-roboto-regular.ttf", fontWeight: "normal" },
-    { src: "/portfolio-roboto-bold.ttf", fontWeight: "bold" },
-  ],
-});
-
 /*
 ===============================================================================
 REZNEX — SECURE TECHNICAL RECORD

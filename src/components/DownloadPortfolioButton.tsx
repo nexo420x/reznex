@@ -8,6 +8,7 @@ import PortfolioPDF, { Project, UserProfile } from "./PortfolioPDF";
 import { supabase } from "@/lib/supabase";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { ensurePdfFonts } from "@/lib/pdf-fonts";
 
 interface Props {
   user: UserProfile;
@@ -111,6 +112,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
     if (mobileTab) mobileTab.opener = null;
 
     try {
+      await ensurePdfFonts();
       const assetOrigin = window.location.origin;
       const [logo, signature, stamp] = await Promise.all([
         fetchAssetAsDataUrl(new URL("/logo-nobg.png", assetOrigin).href),

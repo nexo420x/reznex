@@ -8,16 +8,7 @@ import {
   View,
   StyleSheet,
   Image,
-  Font,
 } from "@react-pdf/renderer";
-
-Font.register({
-  family: "ReznexSans",
-  fonts: [
-    { src: "/fonts/segoeui.ttf", fontWeight: 400 },
-    { src: "/fonts/segoeuib.ttf", fontWeight: 700 },
-  ],
-});
 
 export interface SpecItemData {
   id: string;

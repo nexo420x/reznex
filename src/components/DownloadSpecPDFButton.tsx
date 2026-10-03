@@ -7,6 +7,7 @@ import { FileText, Loader2, Download } from "lucide-react";
 import TechnicalSpecPDF, { SpecItemData } from "./TechnicalSpecPDF";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useTranslations } from "@/context/LocaleContext";
+import { ensurePdfFonts } from "@/lib/pdf-fonts";
 
 interface DownloadSpecPDFButtonProps {
   item: SpecItemData;
@@ -144,6 +145,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
     if (mobileTab) mobileTab.opener = null;
 
     try {
+      await ensurePdfFonts();
       const sourceImages = (item.imageUrls?.length
         ? item.imageUrls
         : item.imageUrl
