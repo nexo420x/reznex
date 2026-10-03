@@ -16,7 +16,7 @@ import Footer from "@/components/Footer";
 import AuthActionLink from "@/components/AuthActionLink";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "@/context/LocaleContext";
-import { NewProjectForm } from "@/components/projects/ProjectSubmissionForm";
+import NewProjectForm from "@/components/projects/ProjectSubmissionForm";
 
 export default function NewProjectPage() {
   const { user, loading } = useAuth();

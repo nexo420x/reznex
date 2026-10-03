@@ -1,82 +1,54 @@
 "use client";
-import { uploadVerifiedFile } from "@/lib/upload-client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  Check,
+  CircuitBoard,
+  FileCode,
+  ImagePlus,
+  Plus,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { useCallback, useRef, useState } from "react";
-import { useLocale } from "@/context/LocaleContext";
+import { uploadVerifiedFile } from "@/lib/upload-client";
 import GithubProjectImport from "@/components/GithubProjectImport";
 import { useSessionDraft } from "@/lib/use-session-draft";
 import { prefetchContentTranslation } from "@/lib/use-content-translations";
 import { authHref } from "@/lib/auth-navigation";
-import { CircuitBoard, ImagePlus, X, Code2, Clock, Gauge, Wrench, Cpu, Table, Trash2, Paperclip, Check, Tag, FileCode, ExternalLink, ShoppingCart } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
+import {
+  DESCRIPTION_MAX,
+  DIFFICULTIES,
+  FORM_CATEGORIES,
+  IMAGES_BUCKET,
+  MAX_FILE_SIZE_MB,
+  MAX_IMAGE_SIZE_MB,
+  MAX_UPLOAD_IMAGE_DIMENSION,
+  MAX_UPLOAD_IMAGE_QUALITY,
+  categoryLabel,
+  difficultyLabel,
+  formatBytes,
+  slugify,
+  type ComponentLink,
+  type Difficulty,
+  type FormErrors,
+  type ProjectLinks,
+  type UploadedFile,
+  type UploadedImage,
+} from "@/lib/projects-shared";
 
-const CATEGORIES = [
-  "Toate",
-  "Arduino",
-  "ESP32",
-  "STM32",
-  "Raspberry Pi",
-  "PCB",
-  "IoT",
-  "Robotică",
-  "Automatizări",
-];
-
-const FORM_CATEGORIES = CATEGORIES.filter((c) => c !== "Toate");
-
-const DIFFICULTIES = ["Începător", "Intermediar", "Avansat"] as const;
-type Difficulty = (typeof DIFFICULTIES)[number];
-
-type UploadedImage = {
-  id: string;
-  url: string;
-  name: string;
-  file: File;
-};
-
-type UploadedFile = {
-  id: string;
-  name: string;
-  file: File;
-};
-
-type ProjectLinks = {
-  github?: string;
-  youtube?: string;
-  website?: string;
-  docs?: string;
-};
-
-type ComponentLink = {
-  id: string;
-  name: string;
-  url: string;
-  price: string;
-};
-
-type FormErrors = {
-  title?: string;
-  description?: string;
-  images?: string;
-  diagram?: string;
-  attachments?: string;
-  submit?: string;
-};
-
-const IMAGES_BUCKET = "project-images";
-const MAX_IMAGE_SIZE_MB = 8;
-const MAX_FILE_SIZE_MB = 8;
-const MAX_UPLOAD_IMAGE_DIMENSION = 2400;
-const MAX_UPLOAD_IMAGE_QUALITY = 0.82;
+/* ─── Upload helpers (unchanged logic) ─────────────────────────────────── */
 
 async function optimizeProjectImage(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
 
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(
-      1,
-      MAX_UPLOAD_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height)
-    );
+    const scale = Math.min(1, MAX_UPLOAD_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -126,19 +98,166 @@ async function uploadProjectFile(
   return { data: null, error: lastError };
 }
 
+/* ─── Style tokens (same system as the rest of the site) ───────────────── */
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+
+const FIELD =
+  "w-full rounded-2xl bg-[#f5f5f7] px-4 text-base font-medium text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950";
+
+const BTN_DARK =
+  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-[15px] font-semibold text-white " +
+  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-zinc-800 disabled:opacity-50 " +
+  FOCUS;
+
+const BTN_SOFT =
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-5 text-[15px] font-semibold text-zinc-950 " +
+  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#e8e8ed] " +
+  FOCUS;
+
+const BTN_PRIMARY =
+  "inline-flex h-12 items-center justify-center rounded-full bg-[#facc15] px-7 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 " +
+  "transition-[transform,background-color,opacity] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#eab308] disabled:cursor-not-allowed disabled:opacity-60 " +
+  FOCUS;
+
+const ICON_BTN =
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-zinc-800 backdrop-blur-md " +
+  "transition-[transform,background-color] duration-150 active:scale-[0.92] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-white " +
+  FOCUS;
+
+/* ─── Small building blocks ────────────────────────────────────────────── */
+
+function Section({
+  id,
+  title,
+  description,
+  first,
+  children,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  first?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`scroll-mt-28 ${first ? "" : "border-t border-zinc-200 pt-12"}`}
+    >
+      <h2
+        id={`${id}-title`}
+        className="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950"
+      >
+        {title}
+      </h2>
+      <p className="mt-2 max-w-xl text-[17px] leading-[1.5] text-zinc-600">{description}</p>
+      <div className="mt-8 space-y-8">{children}</div>
+    </section>
+  );
+}
+
+function Field({
+  label,
+  htmlFor,
+  required,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={htmlFor} className="mb-2 block text-[14px] font-semibold text-zinc-950">
+        {label}
+        {required && (
+          <span className="ml-0.5 text-red-600" aria-hidden="true">
+            *
+          </span>
+        )}
+      </label>
+      {children}
+      {hint && !error && <p className="mt-2 text-[13px] leading-[1.45] text-zinc-500">{hint}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PillGroup<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  render,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  onChange: (next: T | null) => void;
+  render: (option: T) => string;
+}) {
+  return (
+    <div>
+      <p className="mb-2 text-[14px] font-semibold text-zinc-950" id={`${label}-label`}>
+        {label}
+      </p>
+      <div role="group" aria-labelledby={`${label}-label`} className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const active = value === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(active ? null : option)}
+              className={[
+                "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold",
+                "transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] active:duration-75",
+                active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]",
+                FOCUS,
+              ].join(" ")}
+            >
+              {active && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
+              {render(option)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function ChipListInput({
+  id,
   values,
   onAdd,
   onRemove,
   placeholder,
 }: {
+  id: string;
   values: string[];
   onAdd: (value: string) => void;
   onRemove: (index: number) => void;
   placeholder: string;
 }) {
-  const [input, setInput] = useState("");
   const { locale } = useLocale();
+  const [input, setInput] = useState("");
 
   function submit() {
     const value = input.trim();
@@ -148,9 +267,10 @@ function ChipListInput({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex gap-2">
         <input
+          id={id}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -161,43 +281,36 @@ function ChipListInput({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className={`${FIELD} h-12`}
         />
-        <button
-          type="button"
-          onClick={submit}
-          className="shrink-0 rounded-xl sm:rounded-2xl bg-zinc-950 px-3.5 text-xs font-black text-white hover:bg-zinc-800 transition"
-        >
+        <button type="button" onClick={submit} className={BTN_DARK}>
           {locale === "en" ? "Add" : "Adaugă"}
         </button>
       </div>
 
       {values.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-0.5">
+        <ul className="flex flex-wrap gap-2">
           {values.map((value, index) => (
-            <span
+            <li
               key={`${value}-${index}`}
-              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100 py-0.5 pl-2.5 pr-1 text-xs font-bold text-zinc-800"
+              className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] py-1 pl-3.5 pr-1 text-[14px] font-medium text-zinc-900"
             >
               {value}
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="flex h-4 w-4 items-center justify-center rounded-full bg-zinc-200 text-zinc-600 hover:bg-zinc-950 hover:text-white transition"
+                aria-label={`${locale === "en" ? "Remove" : "Șterge"} ${value}`}
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
               >
-                <X className="h-3 w-3" />
+                <X size={14} strokeWidth={2.25} aria-hidden="true" />
               </button>
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
 }
-
-// ------------------------------------------------------------------------
-// COMPONENT LINKS INPUT (nume + link achiziție + preț opțional)
-// ------------------------------------------------------------------------
 
 function ComponentLinksInput({
   values,
@@ -209,7 +322,7 @@ function ComponentLinksInput({
   onRemove: (id: string) => void;
 }) {
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
@@ -243,91 +356,96 @@ function ComponentLinksInput({
     setError("");
   }
 
+  const hostOf = (value: string) => {
+    try {
+      return new URL(value).hostname.replace(/^www\./, "");
+    } catch {
+      return value;
+    }
+  };
+
   return (
-    <div className="space-y-2.5">
-      <div className="grid grid-cols-1 sm:grid-cols-[1.2fr_1.5fr_0.7fr_auto] gap-2">
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-label={tr("Nume componentă", "Component name")}
           placeholder={tr("Nume componentă (ex: ESP32 DevKit V1)", "Component name (e.g. ESP32 DevKit V1)")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className={`${FIELD} h-12 sm:col-span-2`}
         />
         <input
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
+          aria-label={tr("Link de achiziție", "Purchase link")}
           placeholder={tr("Link de unde poate fi cumpărată", "Where to buy it")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className={`${FIELD} h-12`}
         />
-        <input
-          type="text"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          placeholder={tr("Preț (opțional)", "Price (optional)")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
-        />
-        <button
-          type="button"
-          onClick={submit}
-          className="shrink-0 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-black text-white hover:bg-zinc-800 transition"
-        >
-          {tr("Adaugă", "Add")}
-        </button>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            aria-label={tr("Preț", "Price")}
+            placeholder={tr("Preț (opțional)", "Price (optional)")}
+            className={`${FIELD} h-12`}
+          />
+          <button type="button" onClick={submit} className={BTN_DARK}>
+            {tr("Adaugă", "Add")}
+          </button>
+        </div>
       </div>
 
-      {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-[13px] font-semibold text-red-600">
+          {error}
+        </p>
+      )}
 
       {values.length > 0 && (
-        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white overflow-hidden">
+        <ul className="divide-y divide-zinc-200 rounded-2xl bg-[#f5f5f7]">
           {values.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-2 px-3 py-2"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-zinc-900">
-                  {item.name}
-                </p>
-                <p className="truncate text-[11px] font-medium text-zinc-400">
-                  {item.url}
-                  {item.price && (
-                    <span className="ml-1.5 font-bold text-zinc-600">
-                      · {item.price}
-                    </span>
-                  )}
+            <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold text-zinc-950">{item.name}</p>
+                <p className="truncate text-[13px] text-zinc-500">
+                  {hostOf(item.url)}
+                  {item.price && <span className="font-medium text-zinc-700"> · {item.price}</span>}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onRemove(item.id)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-950 hover:text-white transition"
+                aria-label={`${tr("Șterge", "Remove")} ${item.name}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
               >
-                <X className="h-3.5 w-3.5" />
+                <X size={16} strokeWidth={2.25} aria-hidden="true" />
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
 }
 
-// ------------------------------------------------------------------------
-// NEW PROJECT FORM (Optimizat Mobil)
-// ------------------------------------------------------------------------
+/* ─── The form ─────────────────────────────────────────────────────────── */
 
-export function NewProjectForm({
+export default function NewProjectForm({
+  userId,
   onCancel,
   onProjectCreated,
-  userId,
 }: {
-  onCancel: () => void;
-  onProjectCreated: () => void;
   userId: string;
+  onCancel?: () => void;
+  onProjectCreated?: () => void;
 }) {
+  const router = useRouter();
   const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -349,53 +467,76 @@ export function NewProjectForm({
 
   const [tableColumns, setTableColumns] = useState<string[]>(["Nume Componentă", "Valoare / Model"]);
   const [tableRows, setTableRows] = useState<Record<string, string>[]>([
-    { "Nume Componentă": "", "Valoare / Model": "" }
+    { "Nume Componentă": "", "Valoare / Model": "" },
   ]);
   const [newColName, setNewColName] = useState("");
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
-  const descriptionMax = 800;
-  const restoreDraft = useCallback((draft: Record<string, unknown>) => {
-    if (typeof draft.title === "string") setTitle(draft.title);
-    if (typeof draft.description === "string") setDescription(draft.description);
-    if (typeof draft.code === "string") setCode(draft.code);
-    if (typeof draft.duration === "string") setDuration(draft.duration);
-    if (typeof draft.category === "string" && FORM_CATEGORIES.includes(draft.category)) setCategory(draft.category);
-    if (typeof draft.difficulty === "string" && DIFFICULTIES.includes(draft.difficulty as Difficulty)) setDifficulty(draft.difficulty as Difficulty);
-    if (Array.isArray(draft.materials)) setMaterials(draft.materials.filter(v => typeof v === "string"));
-    if (Array.isArray(draft.electronicComponents)) setElectronicComponents(draft.electronicComponents.filter(v => typeof v === "string"));
-    if (Array.isArray(draft.componentLinks)) setComponentLinks(draft.componentLinks);
-    if (Array.isArray(draft.tableColumns)) setTableColumns(draft.tableColumns);
-    if (Array.isArray(draft.tableRows)) setTableRows(draft.tableRows);
-    if (typeof draft.linkGithub === "string") setLinkGithub(draft.linkGithub);
-    if (typeof draft.linkYoutube === "string") setLinkYoutube(draft.linkYoutube);
-    if (typeof draft.linkWebsite === "string") setLinkWebsite(draft.linkWebsite);
-    if (typeof draft.linkDocs === "string") setLinkDocs(draft.linkDocs);
+
+  /* Free preview URLs when the page closes. */
+  const previewUrls = useRef<string[]>([]);
+  useEffect(() => {
+    previewUrls.current = [...images.map((i) => i.url), ...(diagram ? [diagram.url] : [])];
+  }, [images, diagram]);
+  useEffect(() => () => previewUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  const restoreDraft = useCallback((draftValues: Record<string, unknown>) => {
+    if (typeof draftValues.title === "string") setTitle(draftValues.title);
+    if (typeof draftValues.description === "string") setDescription(draftValues.description);
+    if (typeof draftValues.code === "string") setCode(draftValues.code);
+    if (typeof draftValues.duration === "string") setDuration(draftValues.duration);
+    if (typeof draftValues.category === "string" && FORM_CATEGORIES.includes(draftValues.category)) setCategory(draftValues.category);
+    if (typeof draftValues.difficulty === "string" && DIFFICULTIES.includes(draftValues.difficulty as Difficulty)) setDifficulty(draftValues.difficulty as Difficulty);
+    if (Array.isArray(draftValues.materials)) setMaterials(draftValues.materials.filter((v) => typeof v === "string"));
+    if (Array.isArray(draftValues.electronicComponents)) setElectronicComponents(draftValues.electronicComponents.filter((v) => typeof v === "string"));
+    if (Array.isArray(draftValues.componentLinks)) setComponentLinks(draftValues.componentLinks);
+    if (Array.isArray(draftValues.tableColumns)) setTableColumns(draftValues.tableColumns);
+    if (Array.isArray(draftValues.tableRows)) setTableRows(draftValues.tableRows);
+    if (typeof draftValues.linkGithub === "string") setLinkGithub(draftValues.linkGithub);
+    if (typeof draftValues.linkYoutube === "string") setLinkYoutube(draftValues.linkYoutube);
+    if (typeof draftValues.linkWebsite === "string") setLinkWebsite(draftValues.linkWebsite);
+    if (typeof draftValues.linkDocs === "string") setLinkDocs(draftValues.linkDocs);
   }, []);
-  const draft = useSessionDraft(`reznex:project-draft:${userId}`, {
-    title, description, code, duration, category, difficulty, materials, electronicComponents,
-    componentLinks, tableColumns, tableRows, linkGithub, linkYoutube, linkWebsite, linkDocs,
-  }, restoreDraft);
+
+  const draft = useSessionDraft(
+    `reznex:project-draft:${userId}`,
+    {
+      title,
+      description,
+      code,
+      duration,
+      category,
+      difficulty,
+      materials,
+      electronicComponents,
+      componentLinks,
+      tableColumns,
+      tableRows,
+      linkGithub,
+      linkYoutube,
+      linkWebsite,
+      linkDocs,
+    },
+    restoreDraft
+  );
+
+  /* ── Files ── */
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
+    const all = Array.from(fileList);
+    const tooLarge = all.some((file) => file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024);
 
-    const tooLarge = Array.from(fileList).some(
-      (file) => file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024
-    );
-
-    const next: UploadedImage[] = Array.from(fileList)
-      .filter(
-        (file) =>
-          file.type.startsWith("image/") &&
-          file.size <= MAX_IMAGE_SIZE_MB * 1024 * 1024
-      )
+    const next: UploadedImage[] = all
+      .filter((file) => file.type.startsWith("image/") && file.size <= MAX_IMAGE_SIZE_MB * 1024 * 1024)
       .map((file) => ({
         id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
         url: URL.createObjectURL(file),
@@ -407,33 +548,52 @@ export function NewProjectForm({
       setImages((prev) => [...prev, ...next]);
       setErrors((prev) => ({ ...prev, images: undefined }));
     }
-
     if (tooLarge) {
       setErrors((prev) => ({
         ...prev,
-        images: tr(`Unele imagini depășesc ${MAX_IMAGE_SIZE_MB}MB și au fost omise.`, `Some images exceed ${MAX_IMAGE_SIZE_MB} MB and were skipped.`),
+        images: tr(
+          `Unele imagini depășesc ${MAX_IMAGE_SIZE_MB}MB și au fost omise.`,
+          `Some images exceed ${MAX_IMAGE_SIZE_MB} MB and were skipped.`
+        ),
       }));
     }
   }
 
   function removeImage(id: string) {
-    setImages((prev) => prev.filter((img) => img.id !== id));
+    setImages((prev) => {
+      const target = prev.find((img) => img.id === id);
+      if (target) URL.revokeObjectURL(target.url);
+      return prev.filter((img) => img.id !== id);
+    });
+  }
+
+  function makeCover(id: string) {
+    setImages((prev) => {
+      const target = prev.find((img) => img.id === id);
+      if (!target) return prev;
+      return [target, ...prev.filter((img) => img.id !== id)];
+    });
   }
 
   function handleDiagramChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-      setErrors(prev => ({ ...prev, diagram: tr(`Diagrama depășește limita de ${MAX_IMAGE_SIZE_MB}MB.`, `The diagram exceeds the ${MAX_IMAGE_SIZE_MB} MB limit.`) }));
+      setErrors((prev) => ({
+        ...prev,
+        diagram: tr(`Diagrama depășește limita de ${MAX_IMAGE_SIZE_MB}MB.`, `The diagram exceeds the ${MAX_IMAGE_SIZE_MB} MB limit.`),
+      }));
       return;
     }
-    setDiagram({
-      id: `diagram-${Date.now()}`,
-      url: URL.createObjectURL(file),
-      name: file.name,
-      file
-    });
-    setErrors(prev => ({ ...prev, diagram: undefined }));
+    if (diagram) URL.revokeObjectURL(diagram.url);
+    setDiagram({ id: `diagram-${Date.now()}`, url: URL.createObjectURL(file), name: file.name, file });
+    setErrors((prev) => ({ ...prev, diagram: undefined }));
+  }
+
+  function removeDiagram() {
+    if (diagram) URL.revokeObjectURL(diagram.url);
+    setDiagram(null);
   }
 
   function handleAttachmentsChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -442,75 +602,94 @@ export function NewProjectForm({
     const next: UploadedFile[] = [];
     let tooLarge = false;
 
-    Array.from(fileList).forEach(file => {
+    Array.from(fileList).forEach((file) => {
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         tooLarge = true;
       } else {
-        next.push({
-          id: `attach-${file.name}-${Date.now()}`,
-          name: file.name,
-          file
-        });
+        next.push({ id: `attach-${file.name}-${Date.now()}-${Math.random()}`, name: file.name, file });
       }
     });
 
     if (next.length > 0) {
-      setAttachments(prev => [...prev, ...next]);
+      setAttachments((prev) => [...prev, ...next]);
+      setErrors((prev) => ({ ...prev, attachments: undefined }));
     }
     if (tooLarge) {
-      setErrors(prev => ({ ...prev, attachments: tr(`Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.`, `Some files exceed the ${MAX_FILE_SIZE_MB} MB limit.`) }));
+      setErrors((prev) => ({
+        ...prev,
+        attachments: tr(
+          `Unele fișiere depășesc limita de ${MAX_FILE_SIZE_MB}MB.`,
+          `Some files exceed the ${MAX_FILE_SIZE_MB} MB limit.`
+        ),
+      }));
     }
+    e.target.value = "";
   }
+
+  /* ── Spec table ── */
 
   function addColumn() {
     const name = newColName.trim();
-    if (!name) return;
-    if (tableColumns.includes(name)) return;
-    setTableColumns(prev => [...prev, name]);
-    setTableRows(prev => prev.map(row => ({ ...row, [name]: "" })));
+    if (!name || tableColumns.includes(name)) return;
+    setTableColumns((prev) => [...prev, name]);
+    setTableRows((prev) => prev.map((row) => ({ ...row, [name]: "" })));
     setNewColName("");
   }
 
   function removeColumn(colName: string) {
-    setTableColumns(prev => prev.filter(c => c !== colName));
-    setTableRows(prev => prev.map(row => {
-      const copy = { ...row };
-      delete copy[colName];
-      return copy;
-    }));
+    setTableColumns((prev) => prev.filter((c) => c !== colName));
+    setTableRows((prev) =>
+      prev.map((row) => {
+        const copy = { ...row };
+        delete copy[colName];
+        return copy;
+      })
+    );
   }
 
   function addRow() {
     const newRow: Record<string, string> = {};
-    tableColumns.forEach(col => { newRow[col] = ""; });
-    setTableRows(prev => [...prev, newRow]);
+    tableColumns.forEach((col) => {
+      newRow[col] = "";
+    });
+    setTableRows((prev) => [...prev, newRow]);
   }
 
   function updateRowValue(rowIndex: number, colName: string, val: string) {
-    setTableRows(prev => prev.map((row, idx) => idx === rowIndex ? { ...row, [colName]: val } : row));
+    setTableRows((prev) => prev.map((row, idx) => (idx === rowIndex ? { ...row, [colName]: val } : row)));
   }
 
   function removeRow(rowIndex: number) {
-    setTableRows(prev => prev.filter((_, idx) => idx !== rowIndex));
+    setTableRows((prev) => prev.filter((_, idx) => idx !== rowIndex));
   }
+
+  /* ── Validate + submit ── */
 
   function validate(): boolean {
     const next: FormErrors = {};
     if (!title.trim()) next.title = tr("Titlul proiectului este obligatoriu.", "Project title is required.");
-    if (!description.trim())
-      next.description = tr("Descrierea este obligatorie.", "Description is required.");
-    if (images.length === 0)
-      next.images = tr("Adaugă cel puțin o imagine a proiectului.", "Add at least one project image.");
-    setErrors(next);
-    return Object.keys(next).length === 0;
+    if (!description.trim()) next.description = tr("Descrierea este obligatorie.", "Description is required.");
+    if (images.length === 0) next.images = tr("Adaugă cel puțin o imagine a proiectului.", "Add at least one project image.");
+    setErrors((prev) => ({ ...prev, ...next, diagram: prev.diagram, attachments: prev.attachments }));
+
+    const firstInvalid = next.title ? "project-title" : next.description ? "project-description" : next.images ? "project-images" : null;
+    if (firstInvalid) {
+      const el = document.getElementById(firstInvalid);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (el as HTMLElement | null)?.focus({ preventScroll: true });
+      return false;
+    }
+    return true;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isSubmitting || submitted) return;
     if (!validate()) return;
 
     setIsSubmitting(true);
-    setErrors((prev) => ({ ...prev, submit: undefined }));
+    setSubmitError(null);
+    setStatus(null);
 
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -521,14 +700,13 @@ export function NewProjectForm({
         return;
       }
 
-    setErrors((prev) => ({ ...prev, submit: tr("Se încarcă imaginile...", "Uploading images...") }));
       const uploadedUrls: string[] = [];
-      for (const img of images) {
+      for (let i = 0; i < images.length; i += 1) {
+        const img = images[i];
+        setStatus(tr(`Se încarcă imaginile (${i + 1}/${images.length})...`, `Uploading images (${i + 1}/${images.length})...`));
         const optimizedFile = await optimizeProjectImage(img.file);
         const extension = optimizedFile.name.split(".").pop() || "jpg";
-        const path = `${user.id}/gallery-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2)}.${extension}`;
+        const path = `${user.id}/gallery-${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
 
         const { error: uploadError } = await uploadProjectFile(optimizedFile, path, {
           contentType: optimizedFile.type,
@@ -537,48 +715,49 @@ export function NewProjectForm({
         if (uploadError) {
           const isMissingBucket = /bucket not found/i.test(uploadError.message);
           const isNetworkError = /failed to fetch|network|timeout/i.test(uploadError.message);
-          setErrors((prev) => ({
-            ...prev,
-            submit: isMissingBucket
+          setSubmitError(
+            isMissingBucket
               ? tr(`Bucket-ul "${IMAGES_BUCKET}" nu există în Supabase.`, `The "${IMAGES_BUCKET}" storage bucket wasn't found.`)
               : isNetworkError
-                ? tr(`Conexiunea s-a întrerupt la încărcarea "${img.name}". Am încercat automat de 3 ori; verifică internetul și apasă din nou Publică.`, `The connection dropped while uploading "${img.name}". We tried three times; check your connection and try publishing again.`)
-              : tr(`Încărcarea "${img.name}" a eșuat: ${uploadError.message}`, `Couldn't upload "${img.name}": ${uploadError.message}`),
-          }));
+                ? tr(
+                    `Conexiunea s-a întrerupt la încărcarea "${img.name}". Am încercat automat de 3 ori; verifică internetul și apasă din nou Publică.`,
+                    `The connection dropped while uploading "${img.name}". We tried three times; check your connection and try publishing again.`
+                  )
+                : tr(`Încărcarea "${img.name}" a eșuat: ${uploadError.message}`, `Couldn't upload "${img.name}": ${uploadError.message}`)
+          );
+          setStatus(null);
           setIsSubmitting(false);
           return;
         }
 
-        const { data: publicUrlData } = supabase.storage
-          .from(IMAGES_BUCKET)
-          .getPublicUrl(path);
-
+        const { data: publicUrlData } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
         uploadedUrls.push(publicUrlData.publicUrl);
       }
 
-      let diagramUrl = null;
+      let diagramUrl: string | null = null;
       if (diagram) {
+        setStatus(tr("Se încarcă schema...", "Uploading the schematic..."));
         const ext = diagram.file.name.split(".").pop() || "jpg";
         const path = `${user.id}/diagram-${Date.now()}.${ext}`;
         const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, diagram.file);
         if (uploadError) throw uploadError;
-        {
-          const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
-          diagramUrl = data.publicUrl;
-        }
+        const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
+        diagramUrl = data.publicUrl;
       }
 
       const uploadedAttachments: { name: string; url: string }[] = [];
-      for (const att of attachments) {
+      for (let i = 0; i < attachments.length; i += 1) {
+        const att = attachments[i];
+        setStatus(tr(`Se încarcă fișierele (${i + 1}/${attachments.length})...`, `Uploading files (${i + 1}/${attachments.length})...`));
         const ext = att.file.name.split(".").pop() || "zip";
         const path = `${user.id}/files-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
         const { error: uploadError } = await uploadVerifiedFile(IMAGES_BUCKET, path, att.file);
         if (uploadError) throw uploadError;
-        {
-          const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
-          uploadedAttachments.push({ name: att.name, url: data.publicUrl });
-        }
+        const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
+        uploadedAttachments.push({ name: att.name, url: data.publicUrl });
       }
+
+      setStatus(tr("Se salvează proiectul...", "Saving your project..."));
 
       const links: ProjectLinks = {
         github: linkGithub.trim() || undefined,
@@ -589,7 +768,7 @@ export function NewProjectForm({
 
       const cleanedCustomTable = {
         columns: tableColumns,
-        rows: tableRows.filter(row => Object.values(row).some(val => val.trim() !== ""))
+        rows: tableRows.filter((row) => Object.values(row).some((val) => val.trim() !== "")),
       };
 
       const cleanedComponentLinks = componentLinks.map(({ name, url, price }) => ({
@@ -598,42 +777,33 @@ export function NewProjectForm({
         price: price || null,
       }));
 
-      const generatedSlug = title
-        .toLowerCase()
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/[\s_]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      const projectSlug =
-        generatedSlug || `proiect-${Date.now().toString(36)}`;
-
-      const { data: createdProject, error } = await supabase.from("projects").insert({
-        title,
-        description,
-        slug: projectSlug,
-        image_url: uploadedUrls[0] || null,
-        gallery: uploadedUrls,
-        user_id: user.id,
-        category,
-        difficulty,
-        duration: duration.trim() || null,
-        materials,
-        electronic_components: electronicComponents,
-        component_links: cleanedComponentLinks,
-        links,
-        code: code.trim() || null,
-        diagram_url: diagramUrl,
-        custom_tables: cleanedCustomTable,
-        attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null
-      }).select("id").single();
+      const { data: createdProject, error } = await supabase
+        .from("projects")
+        .insert({
+          title,
+          description,
+          slug: slugify(title),
+          image_url: uploadedUrls[0] || null,
+          gallery: uploadedUrls,
+          user_id: user.id,
+          category,
+          difficulty,
+          duration: duration.trim() || null,
+          materials,
+          electronic_components: electronicComponents,
+          component_links: cleanedComponentLinks,
+          links,
+          code: code.trim() || null,
+          diagram_url: diagramUrl,
+          custom_tables: cleanedCustomTable,
+          attachments: uploadedAttachments.length > 0 ? uploadedAttachments : null,
+        })
+        .select("id, slug")
+        .single();
 
       if (error) {
-        setErrors((prev) => ({
-          ...prev,
-          submit: tr(`Publicarea a eșuat: ${error.message}`, `Couldn't publish the project: ${error.message}`),
-        }));
+        setSubmitError(tr(`Publicarea a eșuat: ${error.message}`, `Couldn't publish the project: ${error.message}`));
+        setStatus(null);
         setIsSubmitting(false);
         return;
       }
@@ -642,488 +812,547 @@ export function NewProjectForm({
 
       draft.clear();
       setSubmitted(true);
-      onProjectCreated();
-      onCancel();
-    } catch (err: any) {
-      const msg = err?.message || String(err);
+      setStatus(tr("Proiect publicat.", "Project published."));
+      onProjectCreated?.();
+      router.push(createdProject?.slug ? `/projects/${createdProject.slug}` : "/projects");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus(null);
       if (msg.toLowerCase().includes("failed to fetch")) {
-        setErrors((prev) => ({
-          ...prev,
-          submit: tr("Eroare de conexiune la rețea. Te rugăm să verifici conexiunea la internet sau să dezactivezi extensiile de tip adblocker și să reîncerci.", "Network error. Check your internet connection or disable ad-blocking extensions, then try again."),
-        }));
+        setSubmitError(
+          tr(
+            "Eroare de conexiune la rețea. Verifică conexiunea la internet sau dezactivează extensiile de tip adblocker și încearcă din nou.",
+            "Network error. Check your internet connection or disable ad-blocking extensions, then try again."
+          )
+        );
       } else {
-        setErrors((prev) => ({ ...prev, submit: tr(`Eroare: ${msg}`, `Error: ${msg}`) }));
+        setSubmitError(tr(`Eroare: ${msg}`, `Error: ${msg}`));
       }
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  /* ── Navigation between sections (desktop) ── */
+
+  const basicsDone = Boolean(title.trim() && description.trim());
+  const mediaDone = images.length > 0;
+  const nav = [
+    { id: "sec-media", label: tr("Imagini și schemă", "Images and schematic"), required: true, done: mediaDone },
+    { id: "sec-basics", label: tr("Despre proiect", "About the project"), required: true, done: basicsDone },
+    { id: "sec-hardware", label: tr("Hardware", "Hardware"), required: false, done: false },
+    { id: "sec-specs", label: tr("Specificații și cod", "Specs and code"), required: false, done: false },
+    { id: "sec-links", label: tr("Linkuri", "Links"), required: false, done: false },
+  ];
+
+  const busy = isSubmitting || submitted;
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-[24px] border border-white/90 bg-white/90 p-4 text-zinc-900 shadow-[0_18px_60px_rgba(24,24,27,0.08)] backdrop-blur-2xl sm:rounded-[32px] sm:p-8"
-    >
-      <div className="mb-6 sm:mb-8 border-b border-zinc-100 pb-4 sm:pb-6 flex items-center justify-between">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-zinc-500 uppercase tracking-[0.14em] mb-1">
-            <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
-            <span>{tr("Formular Publicare", "Project submission")}</span>
-          </div>
-          <h2 className="text-lg sm:text-2xl font-semibold tracking-tight text-zinc-950">{tr("Detalii proiect", "Project details")}</h2>
-        </div>
-        <button
-          type="button"
-          onClick={onCancel}
-          aria-label={tr("Înapoi la proiecte", "Back to projects")}
-          title={tr("Înapoi la proiecte", "Back to projects")}
-          className="rounded-full p-2 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <GithubProjectImport disabled={isSubmitting} onImport={imported => {
-        setTitle(value => value.trim() ? value : imported.title);
-        setDescription(value => value.trim() ? value : imported.description);
-        setLinkGithub(value => value.trim() ? value : imported.github);
-        setLinkDocs(value => value.trim() ? value : imported.docs);
-      }}/>
-      <p role="status" className="mb-6 rounded-xl bg-zinc-50 px-4 py-3 text-xs font-medium leading-relaxed text-zinc-500">
-        {draft.storageError ? tr("Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici.", "Your browser can't save this draft. Keep this page open until you publish.") : draft.restored ? tr("Am recuperat ciorna ta. Textele se păstrează pe acest dispozitiv; după reîncărcare, fotografiile și fișierele trebuie selectate din nou.", "Your draft is back. Text is saved on this device; after reloading, you'll need to select your photos and files again.") : tr("Textele ciornei se păstrează pe acest dispozitiv, inclusiv după închiderea aplicației. Fotografiile și fișierele trebuie selectate din nou după reîncărcare.", "Draft text is saved on this device, even after you close the app. You'll need to select your photos and files again after reloading.")}
-      </p>
-      <div className="space-y-6 sm:space-y-8">
-        {/* Drag & Drop Galerie */}
-        <div>
-          <FieldLabel required icon={ImagePlus}>{tr("Imagini Proiect", "Project Images")}</FieldLabel>
-          <p className="mb-2.5 text-xs font-medium text-zinc-500">
-            {tr("Selectează fotografii cu proiectul tău. Prima imagine va deveni copertă.", "Choose photos of your project. The first image will be used as the cover.")}
-          </p>
-
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDraggingOver(true);
-            }}
-            onDragLeave={() => setIsDraggingOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDraggingOver(false);
-              addFiles(e.dataTransfer.files);
-            }}
-            onClick={() => fileInputRef.current?.click()}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl sm:rounded-2xl border-2 border-dashed p-5 sm:p-8 text-center transition-all ${
-              isDraggingOver
-                ? "border-zinc-900 bg-zinc-50"
-                : errors.images
-                ? "border-red-400 bg-red-50/20"
-                : "border-zinc-200 bg-zinc-50/50 hover:border-zinc-400 hover:bg-zinc-50"
-            }`}
-          >
-            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white shadow-xs border border-zinc-200">
-              <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700" />
-            </div>
-            <p className="mt-2.5 text-xs font-bold text-zinc-900">
-              {tr("Apasă pentru încărcare sau trage fișierele aici", "Click to upload or drag files here")}
-            </p>
-            <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">PNG, JPG, WEBP ({tr("Max. 8MB per imagine", "Max. 8 MB per image")})</span>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) => addFiles(e.target.files)}
-            />
-          </div>
-
-          {errors.images && (
-            <p className="mt-1.5 text-xs font-bold text-red-600">{errors.images}</p>
-          )}
-
-          {images.length > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {images.map((img, i) => (
-                <div
-                  key={img.id}
-                  className="group relative aspect-video overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={img.name}
-                    className="h-full w-full object-cover"
-                  />
-                  {i === 0 && (
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-zinc-950 px-2 py-0.5 text-[8px] font-black text-white">
-                      {tr("Copertă", "Cover")}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeImage(img.id);
-                    }}
-                    className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-xs transition hover:bg-white"
+    <form onSubmit={handleSubmit} noValidate className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+      {/* Section index */}
+      <nav aria-label={tr("Secțiunile formularului", "Form sections")} className="hidden lg:block">
+        <ol className="sticky top-28 space-y-1">
+          {nav.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-[#f5f5f7] ${FOCUS}`}
+              >
+                <span>{item.label}</span>
+                {item.required ? (
+                  <span
+                    aria-label={item.done ? tr("Completat", "Done") : tr("Obligatoriu", "Required")}
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                      item.done ? "bg-zinc-950 text-white" : "ring-1 ring-inset ring-zinc-300"
+                    }`}
                   >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+                    {item.done && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                  </span>
+                ) : (
+                  <span className="text-[12px] text-zinc-400">{tr("Opțional", "Optional")}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="min-w-0 rounded-[32px] border border-zinc-200 bg-white/85 p-4 shadow-[0_18px_42px_rgba(24,24,27,0.04)] backdrop-blur-sm sm:p-6 lg:p-8">
+        {/* Import + draft note */}
+        <div className="mb-8 rounded-2xl border border-zinc-200 bg-[#f7f7f5] p-4 sm:p-5">
+          <GithubProjectImport
+            disabled={isSubmitting}
+            onImport={(imported) => {
+              setTitle((value) => (value.trim() ? value : imported.title));
+              setDescription((value) => (value.trim() ? value : imported.description));
+              setLinkGithub((value) => (value.trim() ? value : imported.github));
+              setLinkDocs((value) => (value.trim() ? value : imported.docs));
+            }}
+          />
+          <p role="status" className="mt-4 text-[13px] leading-[1.5] text-zinc-500">
+            {draft.storageError
+              ? tr(
+                  "Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici.",
+                  "Your browser can't save this draft. Keep this page open until you publish."
+                )
+              : draft.restored
+                ? tr(
+                    "Am recuperat ciorna ta. Textele se păstrează pe acest dispozitiv; după reîncărcare, fotografiile și fișierele trebuie selectate din nou.",
+                    "Your draft is back. Text is saved on this device; after reloading, you'll need to select your photos and files again."
+                  )
+                : tr(
+                    "Textele ciornei se păstrează pe acest dispozitiv, inclusiv după închiderea aplicației. Fotografiile și fișierele trebuie selectate din nou după reîncărcare.",
+                    "Draft text is saved on this device, even after you close the app. You'll need to select your photos and files again after reloading."
+                  )}
+          </p>
         </div>
 
-        {/* Titlu & Descriere */}
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
-          <div>
-            <FieldLabel required htmlFor="project-title">
-              {tr("Titlu Proiect", "Project Title")}
-            </FieldLabel>
-            <input
-              id="project-title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={tr("ex: Stație Meteo ESP32", "e.g. ESP32 Weather Station")}
-              className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
-            />
-            {errors.title && <p className="mt-1 text-xs text-red-600 font-bold">{errors.title}</p>}
-          </div>
+        <div className="space-y-14">
+          {/* 1. Media */}
+          <Section
+            first
+            id="sec-media"
+            title={tr("Imagini și schemă", "Images and schematic")}
+            description={tr(
+              "Începe cu pozele. Prima imagine devine coperta proiectului și te ajută să atragi atenția imediat.",
+              "Start with the photos. The first image becomes the project cover and immediately grabs attention."
+            )}
+          >
+            <Field label={tr("Fotografii", "Photos")} htmlFor="project-images" required error={errors.images}>
+              <button
+                type="button"
+                id="project-images"
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingOver(true);
+                }}
+                onDragLeave={() => setIsDraggingOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingOver(false);
+                  addFiles(e.dataTransfer.files);
+                }}
+                className={[
+                  "flex w-full flex-col items-center justify-center rounded-[24px] border-2 border-dashed px-6 py-10 text-center",
+                  "transition-[background-color,border-color] duration-150",
+                  isDraggingOver
+                    ? "border-zinc-950 bg-white"
+                    : errors.images
+                      ? "border-red-400 bg-red-50/40"
+                      : "border-zinc-300 bg-[#f5f5f7] [@media(hover:hover)]:hover:border-zinc-500",
+                  FOCUS,
+                ].join(" ")}
+              >
+                <ImagePlus size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
+                <span className="mt-3 text-[16px] font-semibold text-zinc-950">
+                  {tr("Alege fotografii sau trage-le aici", "Choose photos or drag them here")}
+                </span>
+                <span className="mt-1 text-[13px] text-zinc-500">
+                  PNG, JPG, WEBP · {tr(`maxim ${MAX_IMAGE_SIZE_MB}MB per imagine`, `max. ${MAX_IMAGE_SIZE_MB} MB per image`)}
+                </span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
 
-          <div>
-            <FieldLabel required htmlFor="project-description">
-              {tr("Descriere (max", "Description (max")} {descriptionMax} {tr("caractere)", "characters)")}
-            </FieldLabel>
-            <textarea
-              id="project-description"
-              value={description}
-              maxLength={descriptionMax}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-              placeholder={tr("Scurtă prezentare a funcționalităților...", "A short overview of what your project does...")}
-              className="w-full resize-none rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
-            />
-            {errors.description && <p className="mt-1 text-xs text-red-600 font-bold">{errors.description}</p>}
-          </div>
-        </div>
-
-        <div className="h-px bg-zinc-100" />
-
-        {/* Categorie & Dificultate */}
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
-          <div>
-            <FieldLabel icon={Tag}>{tr("Categorie", "Category")}</FieldLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {FORM_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(category === cat ? null : cat)}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                    category === cat
-                      ? "bg-zinc-950 text-white shadow-xs"
-                      : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
-                  }`}
-                >
-                  {category === cat && <Check className="h-3 w-3 text-[#c8f044]" />}
-                  {locale === "en" ? ({ "Robotică": "Robotics", "Automatizări": "Automation" } as Record<string, string>)[cat] || cat : cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <FieldLabel icon={Gauge}>{tr("Dificultate", "Difficulty")}</FieldLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {DIFFICULTIES.map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setDifficulty(difficulty === level ? null : level)}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                    difficulty === level
-                      ? "bg-zinc-950 text-white shadow-xs"
-                      : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
-                  }`}
-                >
-                  {difficulty === level && <Check className="h-3 w-3 text-[#c8f044]" />}
-                  {locale === "en" ? ({ "Începător": "Beginner", "Intermediar": "Intermediate", "Avansat": "Advanced" } as Record<string, string>)[level] || level : level}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Diagramă Electronică */}
-        <div>
-          <FieldLabel icon={CircuitBoard}>{tr("Schemă Electronică / Diagramă", "Circuit Schematic / Diagram")}</FieldLabel>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => diagramInputRef.current?.click()}
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-100 transition"
-            >
-              <ImagePlus className="h-4 w-4 text-zinc-500" />
-              {tr("Alege Schemă", "Choose a Schematic")}
-            </button>
-            <input ref={diagramInputRef} type="file" accept="image/*" className="hidden" onChange={handleDiagramChange} />
-            {diagram && <span className="text-xs font-bold text-zinc-700 truncate max-w-full">✓ {diagram.name}</span>}
-          </div>
-        </div>
-
-        {/* Tabel Specificații Custom */}
-        <div>
-          <FieldLabel icon={Table}>{tr("Tabel Specificații Pini / Date Tehnice", "Pinout / Technical Specifications Table")}</FieldLabel>
-          
-          <div className="flex flex-col sm:flex-row gap-2 mb-3 max-w-md">
-            <input
-              type="text"
-              value={newColName}
-              onChange={(e) => setNewColName(e.target.value)}
-              placeholder={tr("Nume coloană nouă (ex: Pin)", "New column name (e.g. Pin)")}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
-            />
-            <button type="button" onClick={addColumn} className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-bold text-white shrink-0 hover:bg-zinc-800 transition">
-              + {tr("Coloană", "Column")}
-            </button>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50/50">
-            <table className="w-full text-left text-xs min-w-[300px]">
-              <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-100/80">
-                  {tableColumns.map(col => (
-                    <th key={col} className="p-2 font-bold text-zinc-800 min-w-[120px]">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="truncate">{col}</span>
-                        <button type="button" onClick={() => removeColumn(col)} className="text-zinc-400 hover:text-red-500 transition">
-                          <X className="h-3 w-3" />
+              {images.length > 0 && (
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {images.map((img, i) => (
+                    <li key={img.id} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-200">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img.url} alt={img.name} className="h-full w-full object-cover" />
+                      {i === 0 && (
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/80 px-2.5 py-1 text-[12px] font-semibold text-zinc-950 backdrop-blur-md">
+                          {tr("Copertă", "Cover")}
+                        </span>
+                      )}
+                      <div className="absolute right-2 top-2 flex gap-1.5">
+                        {i !== 0 && (
+                          <button
+                            type="button"
+                            onClick={() => makeCover(img.id)}
+                            aria-label={tr(`Folosește ${img.name} ca copertă`, `Use ${img.name} as the cover`)}
+                            title={tr("Fă copertă", "Make cover")}
+                            className={ICON_BTN}
+                          >
+                            <Star size={16} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeImage(img.id)}
+                          aria-label={tr(`Șterge ${img.name}`, `Remove ${img.name}`)}
+                          className={ICON_BTN}
+                        >
+                          <X size={16} strokeWidth={2.25} aria-hidden="true" />
                         </button>
                       </div>
-                    </th>
+                    </li>
                   ))}
-                  <th className="p-2 w-8"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="border-b border-zinc-200/60 bg-white last:border-0">
-                    {tableColumns.map(col => (
-                      <td key={col} className="p-1">
-                        <input
-                          type="text"
-                          value={row[col] || ""}
-                          onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
-                          placeholder={tr("Adaugă valoare...", "Add a value...")}
-                          className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none"
-                        />
-                      </td>
-                    ))}
-                    <td className="p-1 text-center">
-                      <button type="button" onClick={() => removeRow(rowIndex)} className="text-zinc-400 hover:text-red-500 transition">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <button type="button" onClick={addRow} className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline">
-            + {tr("Adaugă rând", "Add row")}
-          </button>
-        </div>
+                </ul>
+              )}
+            </Field>
 
-        {/* Atașamente */}
-        <div>
-          <FieldLabel icon={Paperclip}>{tr("Atașamente Arhivă Cod / Gerber (.zip, .rar)", "Code / Gerber Archive Attachments (.zip, .rar)")}</FieldLabel>
-          <div className="flex flex-col items-start gap-2">
-            <button
-              type="button"
-              onClick={() => attachmentInputRef.current?.click()}
-              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-extrabold text-zinc-800 hover:bg-zinc-50 shadow-xs"
+            <Field
+              label={tr("Schemă electronică / diagramă", "Circuit schematic / diagram")}
+              htmlFor="project-diagram"
+              error={errors.diagram}
+              hint={tr("Opțional. O imagine cu schema de conexiuni.", "Optional. An image of the wiring schematic.")}
             >
-              <FileCode className="h-4 w-4 text-zinc-500" />
-              {tr("Selectează Arhivă (Max. 150MB)", "Choose archive (max. 150 MB)")}
-            </button>
-            <input ref={attachmentInputRef} type="file" multiple className="hidden" onChange={handleAttachmentsChange} />
-
-            {attachments.length > 0 && (
-              <div className="w-full max-w-md divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white p-2">
-                {attachments.map(att => (
-                  <div key={att.id} className="flex items-center justify-between py-1 px-2 text-xs text-zinc-600 font-medium">
-                    <span className="truncate max-w-[200px]">🗂 {att.name}</span>
-                    <button type="button" onClick={() => setAttachments(p => p.filter(x => x.id !== att.id))} className="text-zinc-400 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
+              {diagram ? (
+                <div className="flex items-center gap-4 rounded-2xl bg-[#f5f5f7] p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={diagram.url} alt="" className="h-16 w-24 shrink-0 rounded-xl bg-white object-contain" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-semibold text-zinc-950">{diagram.name}</p>
+                    <p className="text-[13px] text-zinc-500">{formatBytes(diagram.file.size)}</p>
                   </div>
-                ))}
-              </div>
+                  <button
+                    type="button"
+                    onClick={removeDiagram}
+                    aria-label={tr("Șterge schema", "Remove the schematic")}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                  >
+                    <X size={16} strokeWidth={2.25} aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <button type="button" id="project-diagram" onClick={() => diagramInputRef.current?.click()} className={BTN_SOFT}>
+                  <CircuitBoard size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {tr("Alege schema", "Choose a schematic")}
+                </button>
+              )}
+              <input ref={diagramInputRef} type="file" accept="image/*" className="hidden" onChange={handleDiagramChange} />
+            </Field>
+          </Section>
+
+          {/* 2. About */}
+          <Section
+            id="sec-basics"
+            title={tr("Despre proiect", "About the project")}
+            description={tr(
+              "Un titlu clar și o descriere scurtă spun comunității ce ai construit.",
+              "A clear title and a short description tell the community what you built."
             )}
-          </div>
+          >
+            <Field label={tr("Titlu proiect", "Project title")} htmlFor="project-title" required error={errors.title}>
+              <input
+                id="project-title"
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: undefined }));
+                }}
+                aria-invalid={Boolean(errors.title)}
+                placeholder={tr("ex: Stație meteo ESP32", "e.g. ESP32 weather station")}
+                className={`${FIELD} h-12 ${errors.title ? "ring-2 ring-red-500" : ""}`}
+              />
+            </Field>
+
+            <Field
+              label={tr("Descriere", "Description")}
+              htmlFor="project-description"
+              required
+              error={errors.description}
+              hint={`${description.length}/${DESCRIPTION_MAX}`}
+            >
+              <textarea
+                id="project-description"
+                value={description}
+                maxLength={DESCRIPTION_MAX}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  if (errors.description) setErrors((prev) => ({ ...prev, description: undefined }));
+                }}
+                rows={4}
+                aria-invalid={Boolean(errors.description)}
+                placeholder={tr("Scurtă prezentare a funcționalităților...", "A short overview of what your project does...")}
+                className={`${FIELD} resize-none py-3 leading-[1.5] ${errors.description ? "ring-2 ring-red-500" : ""}`}
+              />
+            </Field>
+
+            <PillGroup
+              label={tr("Categorie", "Category")}
+              options={FORM_CATEGORIES}
+              value={category}
+              onChange={setCategory}
+              render={(c) => categoryLabel(locale, c)}
+            />
+
+            <div className="grid gap-8 sm:grid-cols-2">
+              <PillGroup
+                label={tr("Dificultate", "Difficulty")}
+                options={DIFFICULTIES}
+                value={difficulty}
+                onChange={setDifficulty}
+                render={(d) => difficultyLabel(locale, d)}
+              />
+              <Field label={tr("Timp estimat de execuție", "Estimated build time")} htmlFor="project-duration">
+                <input
+                  id="project-duration"
+                  type="text"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  placeholder={tr("ex: 2 ore, un weekend", "e.g. 2 hours, a weekend")}
+                  className={`${FIELD} h-12`}
+                />
+              </Field>
+            </div>
+          </Section>
+
+          {/* 3. Hardware */}
+          <Section
+            id="sec-hardware"
+            title={tr("Hardware", "Hardware")}
+            description={tr(
+              "Ce ai folosit și de unde poate cumpăra cineva aceleași componente.",
+              "What you used, and where someone can buy the same parts."
+            )}
+          >
+            <div className="grid gap-8 sm:grid-cols-2">
+              <Field label={tr("Componente hardware", "Hardware components")} htmlFor="project-components">
+                <ChipListInput
+                  id="project-components"
+                  values={electronicComponents}
+                  onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
+                  onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
+                  placeholder={tr("ex: ESP32, senzor BME280", "e.g. ESP32, BME280 sensor")}
+                />
+              </Field>
+              <Field label={tr("Ustensile și materiale", "Tools and materials")} htmlFor="project-materials">
+                <ChipListInput
+                  id="project-materials"
+                  values={materials}
+                  onAdd={(v) => setMaterials((prev) => [...prev, v])}
+                  onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
+                  placeholder={tr("ex: breadboard", "e.g. breadboard")}
+                />
+              </Field>
+            </div>
+
+            <Field
+              label={tr("Unde se cumpără componentele", "Where to buy the components")}
+              hint={tr(
+                "Opțional. Vizitatorii pot da click pe fiecare componentă și ajung direct la comerciant. Prețul e orientativ.",
+                "Optional. Visitors can click a component to go straight to the seller. The price is an estimate."
+              )}
+            >
+              <ComponentLinksInput
+                values={componentLinks}
+                onAdd={(item) =>
+                  setComponentLinks((prev) => [...prev, { id: `comp-${Date.now()}-${Math.random()}`, ...item }])
+                }
+                onRemove={(id) => setComponentLinks((prev) => prev.filter((c) => c.id !== id))}
+              />
+            </Field>
+          </Section>
+
+          {/* 4. Specs + code */}
+          <Section
+            id="sec-specs"
+            title={tr("Specificații și cod", "Specs and code")}
+            description={tr(
+              "Pinout-uri, date tehnice și codul principal. Tot ce ajută pe cineva să reia proiectul.",
+              "Pinouts, technical data and the main code: everything someone needs to rebuild it."
+            )}
+          >
+            <Field label={tr("Tabel de specificații / pinout", "Specifications / pinout table")}>
+              <div className="mb-3 flex max-w-md gap-2">
+                <input
+                  type="text"
+                  value={newColName}
+                  onChange={(e) => setNewColName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addColumn();
+                    }
+                  }}
+                  aria-label={tr("Nume coloană nouă", "New column name")}
+                  placeholder={tr("Coloană nouă (ex: Pin)", "New column (e.g. Pin)")}
+                  className={`${FIELD} h-11`}
+                />
+                <button type="button" onClick={addColumn} className={BTN_SOFT}>
+                  <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+                  {tr("Coloană", "Column")}
+                </button>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl bg-[#f5f5f7]">
+                <table className="w-full min-w-[320px] text-left">
+                  <thead>
+                    <tr>
+                      {tableColumns.map((col) => (
+                        <th key={col} scope="col" className="min-w-[140px] px-3 pb-2 pt-3 text-[13px] font-semibold text-zinc-700">
+                          <span className="flex items-center justify-between gap-1">
+                            <span className="truncate">{col}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeColumn(col)}
+                              aria-label={tr(`Șterge coloana ${col}`, `Remove column ${col}`)}
+                              className={`flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-red-600 ${FOCUS}`}
+                            >
+                              <X size={14} strokeWidth={2.25} aria-hidden="true" />
+                            </button>
+                          </span>
+                        </th>
+                      ))}
+                      <th className="w-10 px-1" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableRows.map((row, rowIndex) => (
+                      <tr key={rowIndex}>
+                        {tableColumns.map((col) => (
+                          <td key={col} className="px-2 py-1">
+                            <input
+                              type="text"
+                              value={row[col] || ""}
+                              onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
+                              aria-label={`${col}, ${tr("rândul", "row")} ${rowIndex + 1}`}
+                              placeholder="…"
+                              className="h-10 w-full rounded-xl bg-white px-3 text-[15px] font-medium text-zinc-950 outline-none transition-shadow focus:ring-2 focus:ring-zinc-950"
+                            />
+                          </td>
+                        ))}
+                        <td className="px-1 text-center">
+                          <button
+                            type="button"
+                            onClick={() => removeRow(rowIndex)}
+                            aria-label={tr(`Șterge rândul ${rowIndex + 1}`, `Remove row ${rowIndex + 1}`)}
+                            className={`flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-red-600 ${FOCUS}`}
+                          >
+                            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="px-3 pb-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={addRow}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-zinc-950 transition-colors [@media(hover:hover)]:hover:bg-white ${FOCUS}`}
+                  >
+                    <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+                    {tr("Adaugă rând", "Add row")}
+                  </button>
+                </div>
+              </div>
+            </Field>
+
+            <Field label={tr("Cod sursă", "Source code")} htmlFor="project-code" hint={tr("Opțional. Secvența principală de cod.", "Optional. The main code snippet.")}>
+              <textarea
+                id="project-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                rows={8}
+                spellCheck={false}
+                placeholder={tr("// Lipește secvența principală de cod...", "// Paste the main code snippet here...")}
+                className="w-full resize-y rounded-2xl bg-zinc-950 p-4 font-mono text-[13px] leading-[1.6] text-zinc-100 outline-none placeholder:text-zinc-500 focus:ring-2 focus:ring-zinc-950 focus:ring-offset-2"
+              />
+            </Field>
+
+            <Field
+              label={tr("Arhive și fișiere (cod, Gerber)", "Archives and files (code, Gerber)")}
+              error={errors.attachments}
+              hint={tr(`Maxim ${MAX_FILE_SIZE_MB}MB per fișier.`, `Max. ${MAX_FILE_SIZE_MB} MB per file.`)}
+            >
+              <button type="button" onClick={() => attachmentInputRef.current?.click()} className={BTN_SOFT}>
+                <FileCode size={18} strokeWidth={1.75} aria-hidden="true" />
+                {tr("Alege fișiere", "Choose files")}
+              </button>
+              <input ref={attachmentInputRef} type="file" multiple className="hidden" onChange={handleAttachmentsChange} />
+
+              {attachments.length > 0 && (
+                <ul className="mt-3 divide-y divide-zinc-200 rounded-2xl bg-[#f5f5f7]">
+                  {attachments.map((att) => (
+                    <li key={att.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-semibold text-zinc-950">{att.name}</p>
+                        <p className="text-[13px] text-zinc-500">{formatBytes(att.file.size)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== att.id))}
+                        aria-label={tr(`Șterge ${att.name}`, `Remove ${att.name}`)}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                      >
+                        <X size={16} strokeWidth={2.25} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Field>
+          </Section>
+
+          {/* 5. Links */}
+          <Section
+            id="sec-links"
+            title={tr("Linkuri", "Links")}
+            description={tr(
+              "Repository, demo video, site sau documentație. Toate sunt opționale.",
+              "Repository, demo video, website or docs. All optional."
+            )}
+          >
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="GitHub" htmlFor="link-github">
+                <input id="link-github" type="url" value={linkGithub} onChange={(e) => setLinkGithub(e.target.value)} placeholder="https://github.com/…" className={`${FIELD} h-12`} />
+              </Field>
+              <Field label="YouTube" htmlFor="link-youtube">
+                <input id="link-youtube" type="url" value={linkYoutube} onChange={(e) => setLinkYoutube(e.target.value)} placeholder="https://youtube.com/…" className={`${FIELD} h-12`} />
+              </Field>
+              <Field label={tr("Website proiect", "Project website")} htmlFor="link-website">
+                <input id="link-website" type="url" value={linkWebsite} onChange={(e) => setLinkWebsite(e.target.value)} placeholder="https://…" className={`${FIELD} h-12`} />
+              </Field>
+              <Field label={tr("Documentație", "Documentation")} htmlFor="link-docs">
+                <input id="link-docs" type="url" value={linkDocs} onChange={(e) => setLinkDocs(e.target.value)} placeholder="https://…" className={`${FIELD} h-12`} />
+              </Field>
+            </div>
+          </Section>
         </div>
 
-        {/* Componente & Tehnologii */}
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
-          <div>
-            <FieldLabel icon={Cpu}>{tr("Componente Hardware", "Hardware Components")}</FieldLabel>
-            <ChipListInput
-              values={electronicComponents}
-              onAdd={(v) => setElectronicComponents((prev) => [...prev, v])}
-              onRemove={(i) => setElectronicComponents((prev) => prev.filter((_, idx) => idx !== i))}
-              placeholder={tr("ex: ESP32, Senzor BME280...", "e.g. ESP32, BME280 sensor...")}
-            />
-          </div>
-
-          <div>
-            <FieldLabel icon={Wrench}>{tr("Ustensile / Materiale", "Tools / Materials")}</FieldLabel>
-            <ChipListInput
-              values={materials}
-              onAdd={(v) => setMaterials((prev) => [...prev, v])}
-              onRemove={(i) => setMaterials((prev) => prev.filter((_, idx) => idx !== i))}
-              placeholder={tr("ex: Breadboard...", "e.g. breadboard...")}
-            />
-          </div>
-        </div>
-
-        {/* Componente cu link de achiziție + preț */}
-        <div>
-          <FieldLabel icon={ShoppingCart}>
-            {tr("Unde pot fi cumpărate componentele (opțional)", "Where to buy the components (optional)")}
-          </FieldLabel>
-          <p className="mb-2.5 text-xs font-medium text-zinc-500">
-            {tr("Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.", "List the components you used and add a link where anyone can buy them (a store, AliExpress, and so on), plus an optional estimated price. Visitors can click a component to go straight to the seller.")}
-          </p>
-          <ComponentLinksInput
-            values={componentLinks}
-            onAdd={(item) =>
-              setComponentLinks((prev) => [
-                ...prev,
-                { id: `comp-${Date.now()}-${Math.random()}`, ...item },
-              ])
-            }
-            onRemove={(id) =>
-              setComponentLinks((prev) => prev.filter((c) => c.id !== id))
-            }
-          />
-        </div>
-
-        {/* Timp & Linkuri */}
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
-          <div>
-            <FieldLabel icon={Clock}>{tr("Timp estimat de execuție", "Estimated build time")}</FieldLabel>
-            <input
-              type="text"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              placeholder={tr("ex: 2 ore, un weekend", "e.g. 2 hours, a weekend")}
-              className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none"
-            />
-          </div>
-
-          <div>
-            <FieldLabel icon={ExternalLink}>{tr("Link-uri Proiect", "Project Links")}</FieldLabel>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input
-                type="url"
-                value={linkGithub}
-                onChange={(e) => setLinkGithub(e.target.value)}
-                placeholder="Repository GitHub"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
-              />
-              <input
-                type="url"
-                value={linkYoutube}
-                onChange={(e) => setLinkYoutube(e.target.value)}
-                placeholder="Link Demo YouTube"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
-              />
-              <input
-                type="url"
-                value={linkWebsite}
-                onChange={(e) => setLinkWebsite(e.target.value)}
-                placeholder={tr("Website Proiect (opțional)", "Project website (optional)")}
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
-              />
-              <input
-                type="url"
-                value={linkDocs}
-                onChange={(e) => setLinkDocs(e.target.value)}
-                placeholder={tr("Documentație (opțional)", "Documentation (optional)")}
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none"
-              />
+        {/* Action bar: floats above the content, stays reachable on long forms */}
+        <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mt-14">
+          <div className="flex flex-col gap-3 rounded-[24px] bg-white/80 px-4 py-3 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white sm:flex-row sm:items-center sm:justify-between sm:pl-5">
+            <p aria-live="polite" className={`min-w-0 text-[14px] leading-snug ${submitError ? "font-semibold text-red-600" : "text-zinc-600"}`}>
+              {submitError ||
+                status ||
+                tr("Titlul, descrierea și o imagine sunt obligatorii.", "A title, a description and one image are required.")}
+            </p>
+            <div className="flex shrink-0 items-center justify-end gap-2">
+              <Link
+                href="/projects"
+                onClick={(event) => {
+                  if (onCancel) {
+                    event.preventDefault();
+                    onCancel();
+                  }
+                }}
+                className={`${BTN_SOFT} ${busy ? "pointer-events-none opacity-50" : ""}`}
+                aria-disabled={busy}
+              >
+                {tr("Anulează", "Cancel")}
+              </Link>
+              <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+                {isSubmitting ? tr("Se publică...", "Publishing...") : tr("Publică proiectul", "Publish project")}
+              </button>
             </div>
           </div>
         </div>
-
-        {/* Cod Sursă Quick-Paste */}
-        <div>
-          <FieldLabel icon={Code2} htmlFor="project-code">
-            {tr("Secvență Cod Sursă (Opțional)", "Source Code (Optional)")}
-          </FieldLabel>
-          <textarea
-            id="project-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            rows={4}
-            placeholder={tr("// Lipește secvența principală de cod...", "// Paste the main code snippet here...")}
-            className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-zinc-950 p-3 sm:p-4 font-mono text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-zinc-700"
-          />
-        </div>
-      </div>
-
-      {/* Footer Formular */}
-      <div className="mt-6 sm:mt-8 flex flex-col-reverse items-center gap-2.5 border-t border-zinc-100 pt-5 sm:flex-row sm:justify-end">
-        {errors.submit && (
-          <span className="w-full sm:w-auto sm:mr-auto text-xs font-black text-red-600 text-center sm:text-left">
-            {errors.submit}
-          </span>
-        )}
-        {submitted && !errors.submit && (
-          <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600">
-            <Check className="h-4 w-4" />
-            {tr("Proiectul a fost salvat cu succes!", "Project saved successfully!")}
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isSubmitting}
-          className="w-full rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-black text-zinc-700 hover:bg-zinc-50 transition sm:w-auto"
-        >
-          {tr("Anulează", "Cancel")}
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-full bg-[#c8f044] hover:bg-[#b5db30] text-black px-6 py-2.5 text-xs font-black shadow-md shadow-[#c8f044]/20 transition-all active:scale-95 border border-[#b3ea13] sm:w-auto"
-        >
-          {isSubmitting ? tr("Se procesează...", "Publishing...") : tr("Publică Proiectul", "Publish Project")}
-        </button>
       </div>
     </form>
-  );
-}
-
-function FieldLabel({
-  children,
-  required,
-  icon: Icon,
-  htmlFor,
-}: {
-  children: React.ReactNode;
-  required?: boolean;
-  icon?: React.ComponentType<{ className?: string }>;
-  htmlFor?: string;
-}) {
-  return (
-    <label
-      htmlFor={htmlFor}
-      className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-zinc-950"
-    >
-      {Icon && <Icon className="h-3.5 w-3.5 text-zinc-500 shrink-0" />}
-      <span>{children}</span>
-      {required && <span className="text-red-500">*</span>}
-    </label>
   );
 }

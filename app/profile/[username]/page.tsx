@@ -1,65 +1,96 @@
 "use client";
-import FollowMaker from "@/components/pwa/FollowMaker";
 
-import React, { useEffect, useState, use } from "react";
-import Image from "next/image";
+import React, { useEffect, useRef, useState, use } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { MotionConfig, motion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
-import Navbar from "@/src/components/Navbar";
-import { supabase } from "@/lib/supabase";
-import { computeUserBadges } from "@/src/lib/badges";
-import { BadgeCard } from "@/src/components/BadgeCard";
-import { AntennaTowerIcon } from "@/components/icons/ElectronicIcons";
-import { useTranslations } from "@/context/LocaleContext";
 import {
   User,
   Radio,
   MapPin,
   Globe,
-  Code2,
-  CalendarDays,
   Cpu,
   FolderCode,
   Sparkles,
-  ExternalLink,
+  ArrowUpRight,
   Share2,
   Check,
   ArrowLeft,
+  ChevronRight,
   Loader2,
   Award,
   Layers,
-  Wrench,
-  Shield,
   FileText,
   Lock,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
+import Navbar from "@/src/components/Navbar";
+import Footer from "@/components/Footer";
+import HeroTraces from "@/components/HeroTraces";
+import FollowMaker from "@/components/pwa/FollowMaker";
+import { supabase } from "@/lib/supabase";
+import { computeUserBadges } from "@/src/lib/badges";
+import { BadgeCard } from "@/src/components/BadgeCard";
+import { AntennaTowerIcon } from "@/components/icons/ElectronicIcons";
+import { useTranslations } from "@/context/LocaleContext";
 
-function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
+/* ─────────────────────────────────────────────────────────────────────────
+   Același sistem ca Home și Projects:
+   - fundal #fbfbfd, carduri #f5f5f7, un singur accent: galbenul pe acțiunea
+     principală și pe "solder pad"-uri.
+   - Inter, tracking strâns pe titluri mari, greutăți 400/500/600.
+   ───────────────────────────────────────────────────────────────────────── */
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
 });
+
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+
+const PRIMARY_BTN =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#facc15] px-7 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 " +
+  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#eab308] " +
+  FOCUS;
+
+const SECONDARY_BTN =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-6 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 " +
+  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#e8e8ed] " +
+  FOCUS;
+
+const DARK_BTN =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 text-[15px] font-semibold text-white " +
+  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-zinc-800 " +
+  FOCUS;
+
+const H2 =
+  "[font-size:clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+
+const LABEL = "flex items-center gap-2 text-[13px] font-semibold text-zinc-500";
+
+const heroContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+};
+
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
+};
+
+const reveal: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
+};
+
+/* ─── Tipuri ───────────────────────────────────────────────────────────── */
 
 interface ProfileData {
   id: string;
@@ -90,27 +121,182 @@ interface ProjectData {
   created_at?: string;
 }
 
-function ReznexBackgroundLogo() {
+const toHref = (url: string) => (url.startsWith("http") ? url : `https://${url}`);
+
+function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
+
+/* ─── Shell comun (același cadru ca pe Home / Projects) ────────────────── */
+
+function Shell({ children, footer = true }: { children: React.ReactNode; footer?: boolean }) {
+  return (
+    <MotionConfig reducedMotion="user">
       <div
-        className="absolute inset-0 opacity-[0.02]"
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: "24px 24px",
+          fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360] }}
-        transition={{ duration: 160, repeat: Infinity, ease: "linear" }}
-        className="w-[900px] h-[900px] relative opacity-[0.025] grayscale mix-blend-multiply"
       >
-        <Image src="/logo.png" alt="Reznex Background" fill priority className="object-contain" />
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        {footer && <Footer />}
+      </div>
+    </MotionConfig>
+  );
+}
+
+/* Card centrat pentru stările "negăsit" și "privat" */
+function StatusCard({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="relative isolate overflow-hidden px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
+      <HeroTraces />
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={reveal}
+        className="mx-auto flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7]/90 px-6 py-14 text-center backdrop-blur-xl sm:px-12 sm:py-16"
+      >
+        {children}
       </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#facc15]/10 blur-[160px] rounded-full" />
+    </section>
+  );
+}
+
+/* ─── Carduri pentru proiecte și antene ────────────────────────────────── */
+
+const CARD =
+  "group flex flex-col rounded-[28px] bg-[#f5f5f7] p-3 " +
+  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75 " +
+  "[@media(hover:hover)]:hover:bg-[#efeff2] " +
+  FOCUS;
+
+const CHIP =
+  "rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 backdrop-blur-md";
+
+function ProfileProjectCard({ project, label }: { project: ProjectData; label: string }) {
+  const targetSlug = project.slug || project.id;
+  const cover = project.image_url || (Array.isArray(project.gallery) ? project.gallery[0] : null);
+
+  return (
+    <Link href={`/projects/${targetSlug}`} className={CARD}>
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#e8e8ed]">
+        {cover ? (
+          <img
+            src={cover}
+            alt={project.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-zinc-400">
+            <FolderCode size={32} strokeWidth={1.5} aria-hidden="true" />
+          </div>
+        )}
+        {project.difficulty && <span className={`absolute right-3 top-3 ${CHIP}`}>{project.difficulty}</span>}
+      </div>
+
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+        {project.category && <span className="text-[13px] font-medium text-zinc-500">{project.category}</span>}
+        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950">
+          {project.title}
+        </h3>
+        {project.description && (
+          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600">{project.description}</p>
+        )}
+        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950">
+          {label}
+          <ChevronRight
+            size={18}
+            strokeWidth={2}
+            className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function ProfileAntennaCard({ antenna, label }: { antenna: any; label: string }) {
+  const targetSlug = antenna.slug || antenna.id;
+  const cover = Array.isArray(antenna.images) && antenna.images.length > 0 ? antenna.images[0] : null;
+
+  return (
+    <Link href={`/antene/${targetSlug}`} className={CARD}>
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-zinc-950">
+        {cover ? (
+          <img
+            src={cover}
+            alt={antenna.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-zinc-500">
+            <AntennaTowerIcon className="h-10 w-10" />
+          </div>
+        )}
+        {antenna.band && (
+          <span className={`absolute left-3 top-3 font-mono ${CHIP}`}>{antenna.band}</span>
+        )}
+        {antenna.antenna_type && <span className={`absolute right-3 top-3 ${CHIP}`}>{antenna.antenna_type}</span>}
+      </div>
+
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+        {antenna.location && (
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500">
+            <MapPin size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{antenna.location}</span>
+          </span>
+        )}
+        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950">
+          {antenna.title}
+        </h3>
+        {antenna.description && (
+          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600">{antenna.description}</p>
+        )}
+        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950">
+          {label}
+          <ChevronRight
+            size={18}
+            strokeWidth={2}
+            className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+  return (
+    <div className="flex flex-col items-center rounded-[28px] bg-[#f5f5f7] px-6 py-14 text-center">
+      <span className="text-zinc-400">{icon}</span>
+      <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.01em] text-zinc-900">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-[15px] leading-[1.45] text-zinc-500">{description}</p>
     </div>
   );
 }
+
+/* ─── Pagina ───────────────────────────────────────────────────────────── */
 
 export default function PublicProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const resolvedParams = use(params);
@@ -123,6 +309,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
   const [antennas, setAntennas] = useState<any[]>([]);
   const [copiedLink, setCopiedLink] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     async function fetchProfileAndProjects() {
@@ -197,52 +384,65 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
     fetchProfileAndProjects();
   }, [rawIdentifier]);
 
-  const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    []
+  );
+
+  const handleCopyLink = async () => {
+    if (typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
       setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      /* clipboard indisponibil: eșuăm silențios */
     }
   };
 
+  /* ── Se încarcă ── */
   if (loading) {
     return (
-      <div className={`${inter.variable} min-h-screen bg-zinc-50 text-zinc-950 font-sans flex items-center justify-center`}>
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-zinc-900" />
-          <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("profile.loading", "Se încarcă profilul Reznex...")}</p>
+      <Shell footer={false}>
+        <div className="flex min-h-[70vh] items-center justify-center px-5" role="status">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2
+              size={28}
+              strokeWidth={1.75}
+              className="animate-spin text-zinc-900 motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            <p className="text-[15px] text-zinc-500">{t("profile.loading", "Se încarcă profilul Reznex...")}</p>
+          </div>
         </div>
-      </div>
+      </Shell>
     );
   }
 
+  /* ── Profil negăsit ── */
   if (!profile) {
     return (
-      <div className={`${inter.variable} min-h-screen bg-[#fafafa] text-zinc-950 font-sans relative flex flex-col justify-between`}>
-        <ReznexBackgroundLogo />
-        <Navbar />
-
-        <main className="relative z-10 pt-32 pb-16 px-4 flex-1 flex items-center justify-center text-center">
-          <div className="max-w-md mx-auto space-y-4 bg-white/90 backdrop-blur-xl p-8 rounded-3xl border border-zinc-200 shadow-xl">
-            <div className="w-16 h-16 rounded-full bg-zinc-100 mx-auto flex items-center justify-center text-zinc-400">
-              <User className="h-8 w-8" />
-            </div>
-            <h1 className="text-2xl font-black text-zinc-950">{t("profile.notFound", "Profil Negăsit")}</h1>
-            <p className="text-xs font-bold text-zinc-500">
-              {t("profile.userNotFound", "Utilizatorul {handle} nu există sau nu și-a configurat un profil public.").replace("{handle}", `@${rawIdentifier}`)}
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-900 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>{t("profile.backToProjects", "Înapoi la Proiecte")}</span>
-              </Link>
-            </div>
-          </div>
-        </main>
-      </div>
+      <Shell>
+        <StatusCard>
+          <User size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
+          <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950">
+            {t("profile.notFound", "Profil Negăsit")}
+          </h1>
+          <p className="mt-3 max-w-sm text-[17px] leading-[1.5] text-zinc-600">
+            {t("profile.userNotFound", "Utilizatorul {handle} nu există sau nu și-a configurat un profil public.").replace(
+              "{handle}",
+              `@${rawIdentifier}`
+            )}
+          </p>
+          <Link href="/projects" className={`${PRIMARY_BTN} mt-8`}>
+            <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+            {t("profile.backToProjects", "Înapoi la Proiecte")}
+          </Link>
+        </StatusCard>
+      </Shell>
     );
   }
 
@@ -257,442 +457,368 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
   const isOwner = Boolean(currentUserId && profile && currentUserId === profile.id);
   const isPrivateAccount = profile.is_private !== false;
 
-  // ECRAN PROFIL PRIVAT PENTRU VIZITATORI
+  /* ── Ecran profil privat pentru vizitatori ── */
   if (isPrivateAccount && !isOwner) {
     return (
-      <div className={`${inter.variable} min-h-screen bg-[#fafafa] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-        <ReznexBackgroundLogo />
-        <Navbar />
-
-        <main className="relative z-10 pt-32 pb-16 px-4 flex-1 flex items-center justify-center">
-          <div className="max-w-xl w-full mx-auto text-center space-y-6 rounded-3xl bg-white/95 backdrop-blur-2xl border border-amber-500/30 p-8 sm:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.04)] relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-[90px] pointer-events-none rounded-full" />
-            
-            <div className="relative z-10 space-y-4">
-              <div className="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/30 mx-auto flex items-center justify-center text-amber-600 shadow-xs">
-                <Lock className="h-10 w-10 text-amber-500" />
-              </div>
-
-              <div className="flex justify-center pt-1">
-                <div className="relative h-24 w-24 rounded-full border-4 border-white bg-zinc-100 overflow-hidden shadow-md flex items-center justify-center">
-                  {profile.avatar_url ? (
-                    <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover opacity-90" />
-                  ) : (
-                    <User className="h-12 w-12 text-zinc-400" />
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <h1 className="text-2xl font-black text-zinc-950">{displayName}</h1>
-                <p className="text-xs font-mono font-bold text-zinc-400">{displayHandle}</p>
-              </div>
-
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs font-black uppercase tracking-wider">
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
-                <span>{t("profile.private", "Cont Privat")}</span>
-              </div>
-
-              <p className="text-xs sm:text-sm font-medium text-zinc-600 leading-relaxed max-w-md mx-auto pt-2">
-                {t("profile.privateDescription", "Reznex respectă intimitatea utilizatorilor. Profilul lui {name} este setat pe privat. Informațiile personale, biografia, rețelele sociale și proiectele sunt protejate.").replace("{name}", displayName)}
-              </p>
-
-              <div className="pt-4 flex items-center justify-center gap-3">
-                <Link
-                  href="/projects"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-950 text-white text-xs font-black hover:bg-zinc-800 transition-all shadow-md"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>{t("profile.backToCommunity", "Back to the community")}</span>
-                </Link>
-              </div>
+      <Shell>
+        <StatusCard>
+          <div className="relative">
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white">
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <User size={40} strokeWidth={1.5} className="text-zinc-400" aria-hidden="true" />
+              )}
             </div>
+            <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-950 text-white ring-4 ring-[#f5f5f7]">
+              <Lock size={16} strokeWidth={2} aria-hidden="true" />
+            </span>
           </div>
-        </main>
-      </div>
+
+          <h1 className="mt-6 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950">
+            {displayName}
+          </h1>
+          <p className="mt-1.5 font-mono text-[15px] text-zinc-500">{displayHandle}</p>
+
+          <span className="mt-5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900">
+            <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
+            {t("profile.private", "Cont Privat")}
+          </span>
+
+          <p className="mt-5 max-w-md text-[17px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+            {t(
+              "profile.privateDescription",
+              "Reznex respectă intimitatea utilizatorilor. Profilul lui {name} este setat pe privat. Informațiile personale, biografia, rețelele sociale și proiectele sunt protejate."
+            ).replace("{name}", displayName)}
+          </p>
+
+          <Link href="/projects" className={`${PRIMARY_BTN} mt-8`}>
+            <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+            {t("profile.backToCommunity", "Back to the community")}
+          </Link>
+        </StatusCard>
+      </Shell>
     );
   }
 
-  return (
-    <div className={`${inter.variable} min-h-screen bg-[#fafafa] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
-      <Navbar />
+  /* ── Profil complet ── */
+  const unlockedBadges = computeUserBadges(profile, projects.length).filter((b) => b.isUnlocked);
+  const hasAbout = Boolean(profile.bio) || skillsArray.length > 0 || unlockedBadges.length > 0;
+  const firstName = profile.full_name?.split(" ")[0] || profile.username;
 
-      <main className="relative z-10 pt-28 pb-16 px-4 sm:px-6 lg:px-8 flex-1">
-        <div className="max-w-5xl mx-auto space-y-8">
-          
-          {/* BANNER PROPRIETAR CONT PRIVAT */}
-          {isPrivateAccount && isOwner && (
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-bold text-amber-950 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-center gap-2.5">
-                <Lock className="h-5 w-5 text-amber-600 shrink-0" />
-                <span>{t("profile.privateBanner", "Your profile is currently {status}. Only you can see this information. You can change it to Public anytime from Account Settings.").replace("{status}", t("profile.privateDefault", "Private (Default)"))}</span>
-              </div>
-              <Link href="/account" className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-[11px] font-black hover:bg-amber-700 transition shadow-xs">
-                {t("profile.accountSettings", "Setări Cont")}
-              </Link>
-            </div>
-          )}
-          
-          {/* BANNER TOP & ACȚIUNI */}
-          <div className="flex items-center justify-between">
+  const stats = [
+    { value: projects.length, label: t("profile.statProjects", "Proiecte") },
+    { value: antennas.length, label: t("profile.statAntennas", "Antene") },
+    { value: unlockedBadges.length, label: t("profile.statBadges", "Insigne") },
+  ];
+
+  return (
+    <Shell>
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
+        <HeroTraces />
+
+        <div className="mx-auto max-w-[1120px]">
+          <div className="mb-8 flex items-center justify-between gap-3 sm:mb-10">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors bg-white/80 px-3.5 py-2 rounded-xl border border-zinc-200/80 shadow-xs"
+              className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{t("profile.exploreCommunity", "Explorează Comunitatea")}</span>
+              <ArrowLeft
+                size={18}
+                strokeWidth={2}
+                className="mr-1 transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+              {t("profile.exploreCommunity", "Explorează Comunitatea")}
             </Link>
-
-            <button
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/90 hover:bg-zinc-100 border border-zinc-200 text-xs font-black text-zinc-800 shadow-xs transition-all cursor-pointer"
-            >
-              {copiedLink ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  <span>{t("profile.linkCopied", "Link Copiat!")}</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-4 w-4 text-zinc-600" />
-                  <span>{t("profile.shareProfile", "Distribuie Profilul")}</span>
-                </>
-              )}
-            </button>
           </div>
 
-          {/* CARDUL PRINCIPAL DE PROFIL PUBLIC */}
-          <div className="relative rounded-3xl bg-white/95 backdrop-blur-2xl border border-zinc-200/80 p-6 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.04)] overflow-hidden space-y-8">
-            
-            {/* GLOW DECORATIV REZNEX GOLD */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-[#facc15]/15 blur-[100px] pointer-events-none rounded-full" />
-
-            {/* SECTIUNEA DE HEADER PROFIL */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10 text-center sm:text-left">
-              
-              {/* AVATAR PUBLIC */}
-              <div className="relative shrink-0">
-                <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[#facc15] via-amber-400 to-yellow-200 blur-sm opacity-80" />
-                <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-full border-4 border-white bg-zinc-100 overflow-hidden shadow-lg flex items-center justify-center">
-                  {profile.avatar_url ? (
-                    <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
-                  ) : (
-                    <User className="h-14 w-14 text-zinc-400" />
-                  )}
+          <motion.div
+            variants={heroContainer}
+            initial="hidden"
+            animate="visible"
+            className="mx-auto flex max-w-3xl flex-col items-center text-center"
+          >
+            {/* Banner proprietar cont privat */}
+            {isPrivateAccount && isOwner && (
+              <motion.div
+                variants={heroItem}
+                className="mb-10 flex w-full flex-col items-center justify-between gap-4 rounded-[24px] bg-[#f5f5f7]/90 p-5 text-left backdrop-blur-xl sm:flex-row"
+              >
+                <div className="flex items-start gap-3">
+                  <Lock size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900" aria-hidden="true" />
+                  <p className="text-[15px] leading-[1.45] text-zinc-600">
+                    {t(
+                      "profile.privateBanner",
+                      "Your profile is currently {status}. Only you can see this information. You can change it to Public anytime from Account Settings."
+                    ).replace("{status}", t("profile.privateDefault", "Private (Default)"))}
+                  </p>
                 </div>
-              </div>
+                <Link href="/account" className={`${DARK_BTN} shrink-0`}>
+                  {t("profile.accountSettings", "Setări Cont")}
+                </Link>
+              </motion.div>
+            )}
 
-              {/* DETALII IDENTITATE */}
-              <div className="space-y-3 flex-1">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                  <h1 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
-                    {displayName}
-                  </h1>
-                  <FollowMaker makerId={profile.id}/>
-                  
-                  {/* BADGE ROL */}
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
-                    <Sparkles className="h-3 w-3 text-[#facc15]" />
-                    <span>{profile.community_role || profile.role || "Maker"}</span>
+            {/* Avatar + "solder pad" */}
+            <motion.div variants={heroItem} className="relative">
+              <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7] shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white sm:h-32 sm:w-32">
+                {profile.avatar_url ? (
+                  <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
+                ) : (
+                  <User size={52} strokeWidth={1.5} className="text-zinc-400" aria-hidden="true" />
+                )}
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-1.5 right-1.5 h-4 w-4 rounded-full bg-[#facc15] ring-4 ring-[#fbfbfd]"
+              />
+            </motion.div>
+
+            <motion.h1
+              variants={heroItem}
+              className="mt-7 [font-size:clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+            >
+              {displayName}
+            </motion.h1>
+
+            <motion.p variants={heroItem} className="mt-2 font-mono text-[15px] text-zinc-500">
+              {displayHandle}
+            </motion.p>
+
+            {/* Rol + indicativ radio */}
+            <motion.div variants={heroItem} className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-zinc-950 px-3.5 text-[13px] font-semibold text-white">
+                <Sparkles size={14} strokeWidth={2} aria-hidden="true" />
+                {profile.community_role || profile.role || "Maker"}
+              </span>
+              {profile.callsign && (
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 font-mono text-[13px] font-semibold uppercase text-zinc-900">
+                  <Radio size={14} strokeWidth={2} aria-hidden="true" />
+                  {profile.callsign}
+                </span>
+              )}
+            </motion.div>
+
+            {/* Locație + linkuri */}
+            {(profile.location || profile.github_url || profile.website_url) && (
+              <motion.div
+                variants={heroItem}
+                className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[15px] text-zinc-600"
+              >
+                {profile.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                    {profile.location}
                   </span>
+                )}
+                {profile.github_url && (
+                  <a
+                    href={toHref(profile.github_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
+                  >
+                    <GithubIcon className="h-4 w-4 shrink-0" />
+                    GitHub
+                    <ArrowUpRight size={14} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />
+                  </a>
+                )}
+                {profile.website_url && (
+                  <a
+                    href={toHref(profile.website_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
+                  >
+                    <Globe size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                    Website Personal
+                    <ArrowUpRight size={14} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />
+                  </a>
+                )}
+              </motion.div>
+            )}
 
-                  {/* BADGE CALLSIGN (INDICATIV RADIO) */}
-                  {profile.callsign && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 text-[11px] font-black uppercase tracking-wider">
-                      <Radio className="h-3 w-3 text-amber-600" />
-                      <span>{profile.callsign}</span>
-                    </span>
-                  )}
+            {/* Acțiuni */}
+            <motion.div variants={heroItem} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <FollowMaker makerId={profile.id} />
+              <button type="button" onClick={handleCopyLink} className={SECONDARY_BTN}>
+                {copiedLink ? (
+                  <>
+                    <Check size={18} strokeWidth={2} className="text-emerald-600" aria-hidden="true" />
+                    {t("profile.linkCopied", "Link Copiat!")}
+                  </>
+                ) : (
+                  <>
+                    <Share2 size={18} strokeWidth={2} aria-hidden="true" />
+                    {t("profile.shareProfile", "Distribuie Profilul")}
+                  </>
+                )}
+              </button>
+              <span role="status" className="sr-only">
+                {copiedLink ? t("profile.linkCopied", "Link Copiat!") : ""}
+              </span>
+            </motion.div>
+
+            {/* Statistici */}
+            <motion.dl
+              variants={heroItem}
+              className="mt-12 grid w-full max-w-md grid-cols-3 divide-x divide-zinc-200"
+            >
+              {stats.map((stat) => (
+                <div key={stat.label} className="px-3">
+                  <dt className="order-2 mt-1 text-[13px] text-zinc-500">{stat.label}</dt>
+                  <dd className="text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950 tabular-nums">
+                    {stat.value}
+                  </dd>
                 </div>
+              ))}
+            </motion.dl>
+          </motion.div>
+        </div>
+      </section>
 
-                <p className="text-xs font-mono font-bold text-zinc-400">
-                  {displayHandle}
-                </p>
-
-                {/* META INFO: LOCAȚIE & WEB */}
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-1 text-xs font-bold text-zinc-600">
-                  {profile.location && (
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-rose-500 shrink-0" />
-                      <span>{profile.location}</span>
-                    </div>
-                  )}
-
-                  {profile.github_url && (
-                    <a
-                      href={profile.github_url.startsWith("http") ? profile.github_url : `https://${profile.github_url}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 hover:text-zinc-950 transition-colors"
-                    >
-                      <GithubIcon className="h-4 w-4 text-zinc-800 shrink-0" />
-                      <span>GitHub</span>
-                      <ExternalLink className="h-3 w-3 text-zinc-400" />
-                    </a>
-                  )}
-
-                  {profile.website_url && (
-                    <a
-                      href={profile.website_url.startsWith("http") ? profile.website_url : `https://${profile.website_url}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 hover:text-zinc-950 transition-colors"
-                    >
-                      <Globe className="h-4 w-4 text-amber-600 shrink-0" />
-                      <span>Website Personal</span>
-                      <ExternalLink className="h-3 w-3 text-zinc-400" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* BIOGRAFIE */}
+      <div className="mx-auto w-full max-w-[1120px] space-y-20 px-5 pb-24 sm:space-y-28 sm:px-8 sm:pb-32">
+        {/* Despre / specializări / insigne */}
+        {hasAbout && (
+          <motion.section
+            variants={reveal}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-80px" }}
+            className="mx-auto w-full max-w-3xl divide-y divide-zinc-200 rounded-[32px] bg-[#f5f5f7] px-7 sm:px-10"
+          >
             {profile.bio && (
-              <div className="pt-4 border-t border-zinc-100 space-y-2">
-                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-zinc-500" />
-                  <span>{t("profile.aboutUser", "Despre {name}").replace("{name}", profile.full_name?.split(" ")[0] || profile.username)}</span>
-                </h3>
-                <p className="text-xs sm:text-sm font-medium text-zinc-700 leading-relaxed bg-zinc-50/80 p-4 rounded-2xl border border-zinc-200/60 whitespace-pre-line">
+              <div className="space-y-3 py-8 sm:py-10">
+                <h2 className={LABEL}>
+                  <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t("profile.aboutUser", "Despre {name}").replace("{name}", firstName)}
+                </h2>
+                <p className="whitespace-pre-line text-[17px] leading-[1.55] text-zinc-800 [text-wrap:pretty]">
                   {profile.bio}
                 </p>
               </div>
             )}
 
-            {/* SKILLS / TEHNOLOGII */}
             {skillsArray.length > 0 && (
-              <div className="pt-4 border-t border-zinc-100 space-y-2.5">
-                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Cpu className="h-3.5 w-3.5 text-amber-500" />
-                  <span>{t("profile.specializations", "Specializări &amp; Tehnologii")}</span>
-                </h3>
-                <div className="flex flex-wrap gap-2">
+              <div className="space-y-4 py-8 sm:py-10">
+                <h2 className={LABEL}>
+                  <Cpu size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t("profile.specializations", "Specializări & Tehnologii")}
+                </h2>
+                <ul className="flex flex-wrap gap-2">
                   {skillsArray.map((skill, index) => (
-                    <span
+                    <li
                       key={`${skill}-${index}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-200/80 text-xs font-bold text-zinc-800 shadow-2xs"
+                      className="rounded-full bg-white px-4 py-2 text-[14px] font-medium text-zinc-900"
                     >
-                      <Wrench className="h-3 w-3 text-zinc-400" />
-                      <span>{skill}</span>
-                    </span>
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {unlockedBadges.length > 0 && (
+              <div className="space-y-4 py-8 sm:py-10">
+                <h2 className={LABEL}>
+                  <Award size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t("profile.badges", "Insigne & Realizări")} ({unlockedBadges.length})
+                </h2>
+                <div className="flex flex-wrap gap-2.5">
+                  {unlockedBadges.map((item) => (
+                    <BadgeCard key={item.badge.id} item={item} compact={true} />
                   ))}
                 </div>
               </div>
             )}
+          </motion.section>
+        )}
 
-            {/* INSIGNE & DISTINCȚII REZNEX */}
-            {(() => {
-              const userBadges = computeUserBadges(profile, projects.length);
-              const unlockedBadges = userBadges.filter((b) => b.isUnlocked);
-              if (unlockedBadges.length === 0) return null;
+        {/* Proiecte publicate */}
+        <motion.section
+          aria-labelledby="profile-projects"
+          variants={reveal}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+        >
+          <h2 id="profile-projects" className={H2}>
+            {t("profile.projectsPublished", "Proiecte Publicate")}{" "}
+            <span className="text-zinc-400">{projects.length}</span>
+          </h2>
 
-              return (
-                <div className="pt-4 border-t border-zinc-100 space-y-2.5">
-                  <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <Award className="h-3.5 w-3.5 text-amber-500" />
-                    <span>{t("profile.badges", "Insigne &amp; Realizări")} ({unlockedBadges.length})</span>
-                  </h3>
-                  <div className="flex flex-wrap gap-2.5">
-                    {unlockedBadges.map((item) => (
-                      <BadgeCard key={item.badge.id} item={item} compact={true} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* SECȚIUNEA DE PROIECTE PUBLICATE */}
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FolderCode className="h-5 w-5 text-amber-500" />
-                <h2 className="text-xl font-black text-zinc-950 tracking-tight">
-                  {t("profile.projectsPublished", "Proiecte Publicate")} ({projects.length})
-                </h2>
-              </div>
-            </div>
-
+          <div className="mt-8">
             {projects.length === 0 ? (
-              <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-zinc-200/80 p-10 text-center space-y-3 shadow-xs">
-                <Layers className="h-10 w-10 text-zinc-300 mx-auto" />
-                <h3 className="text-sm font-black text-zinc-800">{t("profile.noProjectsYet", "Niciun proiect publicat încă")}</h3>
-                <p className="text-xs font-medium text-zinc-500 max-w-sm mx-auto">
-                  {t("profile.noProjectsYetDesc", "Acest maker nu a încărcat încă proiecte publice pe Reznex. Reveniți mai târziu!")}
-                </p>
-              </div>
+              <EmptyState
+                icon={<Layers size={28} strokeWidth={1.5} aria-hidden="true" />}
+                title={t("profile.noProjectsYet", "Niciun proiect publicat încă")}
+                description={t(
+                  "profile.noProjectsYetDesc",
+                  "Acest maker nu a încărcat încă proiecte publice pe Reznex. Reveniți mai târziu!"
+                )}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((proj) => {
-                  const targetSlug = proj.slug || proj.id;
-                  const cover = proj.image_url || (Array.isArray(proj.gallery) ? proj.gallery[0] : null);
-
-                  return (
-                    <Link
-                      key={proj.id}
-                      href={`/projects/${targetSlug}`}
-                      className="group rounded-3xl bg-white backdrop-blur-xl border border-zinc-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between hover:-translate-y-1"
-                    >
-                      <div>
-                        {/* COPERTA PROIECT */}
-                        <div className="relative h-44 w-full bg-zinc-100 overflow-hidden">
-                          {cover ? (
-                            <img
-                              src={cover}
-                              alt={proj.title}
-                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-zinc-400">
-                              <FolderCode className="h-10 w-10 stroke-1" />
-                            </div>
-                          )}
-                          {proj.difficulty && (
-                            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-zinc-950/80 text-white text-[10px] font-black uppercase tracking-wider backdrop-blur-md">
-                              {proj.difficulty}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* DETALII PROIECT */}
-                        <div className="p-5 space-y-2">
-                          {proj.category && (
-                            <span className="text-[10px] font-black text-amber-600 uppercase tracking-widest">
-                              {proj.category}
-                            </span>
-                          )}
-                          <h3 className="text-base font-black text-zinc-950 group-hover:text-amber-600 transition-colors line-clamp-1">
-                            {proj.title}
-                          </h3>
-                          {proj.description && (
-                            <p className="text-xs font-medium text-zinc-500 line-clamp-2 leading-relaxed">
-                              {proj.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="p-5 pt-0 flex items-center justify-end">
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors">
-                          <span>{t("projects.viewProject", "Vezi proiectul")}</span>
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {projects.map((proj) => (
+                  <ProfileProjectCard key={proj.id} project={proj} label={t("projects.viewProject", "Vezi proiectul")} />
+                ))}
               </div>
             )}
           </div>
+        </motion.section>
 
-          {/* SECȚIUNEA DE ANTENE & STAȚII RF PUBLICATE */}
-          <div className="space-y-6 pt-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
-                  <AntennaTowerIcon className="w-4.5 h-4.5 text-amber-600" />
-                </div>
-                <h2 className="text-xl font-black text-zinc-950 tracking-tight">
-                  {t("profile.antennasPublished", "Antene și stații RF publicate")} ({antennas.length})
-                </h2>
-              </div>
+        {/* Antene & stații RF */}
+        <motion.section
+          aria-labelledby="profile-antennas"
+          variants={reveal}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+        >
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="profile-antennas" className={H2}>
+              {t("profile.antennasPublished", "Antene și stații RF publicate")}{" "}
+              <span className="text-zinc-400">{antennas.length}</span>
+            </h2>
 
-              {antennas.length > 0 && (
-                <Link
-                  href="/antene"
-                  className="text-xs font-black text-amber-600 hover:text-amber-700 flex items-center gap-1"
-                >
-                  <span>{t("profile.viewAllSystems", "Vezi toate sistemele")}</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </div>
+            {antennas.length > 0 && (
+              <Link
+                href="/antene"
+                className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+              >
+                {t("profile.viewAllSystems", "Vezi toate sistemele")}
+                <ChevronRight
+                  size={18}
+                  strokeWidth={2}
+                  className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+          </div>
 
+          <div className="mt-8">
             {antennas.length === 0 ? (
-              <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-zinc-200/80 p-8 text-center space-y-2 shadow-xs">
-                <Radio className="h-9 w-9 text-zinc-300 mx-auto" />
-                <h3 className="text-sm font-black text-zinc-800">{t("profile.noAntennasYet", "Nicio antenă publicată încă")}</h3>
-                <p className="text-xs font-medium text-zinc-500 max-w-sm mx-auto">
-                  {t("profile.noAntennasYetDesc", "Acest maker nu a publicat încă antene sau stații radio pe Reznex.")}
-                </p>
-              </div>
+              <EmptyState
+                icon={<Radio size={28} strokeWidth={1.5} aria-hidden="true" />}
+                title={t("profile.noAntennasYet", "Nicio antenă publicată încă")}
+                description={t(
+                  "profile.noAntennasYetDesc",
+                  "Acest maker nu a publicat încă antene sau stații radio pe Reznex."
+                )}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {antennas.map((ant) => {
-                  const targetSlug = ant.slug || ant.id;
-                  const cover = Array.isArray(ant.images) && ant.images.length > 0 ? ant.images[0] : null;
-
-                  return (
-                    <Link
-                      key={ant.id}
-                      href={`/antene/${targetSlug}`}
-                      className="group rounded-3xl bg-white backdrop-blur-xl border border-zinc-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between hover:-translate-y-1"
-                    >
-                      <div>
-                        {/* COPERTA ANTENĂ */}
-                        <div className="relative h-44 w-full bg-zinc-900 overflow-hidden">
-                          {cover ? (
-                            <img
-                              src={cover}
-                              alt={ant.title}
-                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-zinc-900 text-zinc-600">
-                              <AntennaTowerIcon className="h-10 w-10 stroke-1 text-amber-500" />
-                            </div>
-                          )}
-                          {ant.band && (
-                            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-950/80 text-[#facc15] text-[10px] font-black uppercase tracking-wider backdrop-blur-md border border-zinc-800">
-                              {ant.band}
-                            </div>
-                          )}
-                          {ant.antenna_type && (
-                            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 text-zinc-900 text-[10px] font-black uppercase tracking-wider backdrop-blur-md">
-                              {ant.antenna_type}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* DETALII ANTENĂ */}
-                        <div className="p-5 space-y-2">
-                          <h3 className="text-base font-black text-zinc-950 group-hover:text-amber-600 transition-colors line-clamp-1">
-                            {ant.title}
-                          </h3>
-                          {ant.description && (
-                            <p className="text-xs font-medium text-zinc-500 line-clamp-2 leading-relaxed">
-                              {ant.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="p-5 pt-0 flex items-center justify-between border-t border-zinc-100/60 mt-3 pt-3">
-                        {ant.location ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 truncate max-w-[170px]">
-                            <MapPin className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                            <span className="truncate">{ant.location}</span>
-                          </span>
-                        ) : (
-                          <span />
-                        )}
-
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 group-hover:text-amber-600 transition-colors shrink-0">
-                          <span>{t("profile.details", "Details")}</span>
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {antennas.map((ant) => (
+                  <ProfileAntennaCard key={ant.id} antenna={ant} label={t("profile.details", "Details")} />
+                ))}
               </div>
             )}
           </div>
-
-        </div>
-      </main>
-    </div>
+        </motion.section>
+      </div>
+    </Shell>
   );
 }

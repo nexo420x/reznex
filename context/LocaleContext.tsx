@@ -35,12 +35,14 @@ export function LocaleProvider({ children, initialLocale = "ro" }: { children: R
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
+const defaultLocaleContext: LocaleContextValue = {
+  locale: "ro",
+  setLocale: () => {},
+};
+
 export function useLocale() {
   const context = useContext(LocaleContext);
-  if (!context) {
-    throw new Error("useLocale must be used inside LocaleProvider");
-  }
-  return context;
+  return context ?? defaultLocaleContext;
 }
 
 export function useTranslations() {
