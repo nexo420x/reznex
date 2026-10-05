@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
@@ -11,12 +10,10 @@ import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
   Radio,
-  Cpu,
   Clock,
   ChevronRight,
   Unlock,
   Zap,
-  Sparkles,
   Search,
   Lock,
   AlertTriangle,
@@ -26,126 +23,49 @@ import {
   Smartphone,
 } from "lucide-react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-sans",
-});
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
+const LIME = "#c8f044";
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
-// ─── Animații & Floating Badges ──────────────────────────────────────────────
-
-const premiumScrollReveal: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.98, filter: "blur(6px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 120, damping: 18 },
-  },
+const heroContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+};
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 };
 
-const staggerCascade: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
-  },
-};
+const TRACES: { d: string; pad: [number, number] }[] = [
+  { d: "M-40 560H150L200 510H340L400 450H520", pad: [520, 450] },
+  { d: "M-40 630H230L266 594H390", pad: [390, 594] },
+  { d: "M1480 510H1290L1240 460H1100L1040 400H920", pad: [920, 400] },
+  { d: "M1480 590H1230L1194 554H1080", pad: [1080, 554] },
+];
 
-const cardPopAnim: Variants = {
-  hidden: { opacity: 0, y: 25, scale: 0.95, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 140, damping: 16 },
-  },
-};
-
-const badgePopAnim: Variants = {
-  hidden: { opacity: 0, scale: 0.4, y: 20 },
-  visible: (customDelay: number = 0) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 220, damping: 16, delay: customDelay },
-  }),
-};
-
-// ─── Background Logo Reznex ──────────────────────────────────────────────────
-
-function ReznexBackgroundLogo() {
+function HeroTraces() {
+  const reduce = useReducedMotion();
+  const mask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      {/* Glow violet specific RFID / Wireless */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#a855f7]/10 blur-[160px] rounded-full" />
-    </div>
-  );
-}
-
-// ─── Badge Sticlă Plutitoare ──────────────────────────────────────────────
-
-function ScatteredGlassBadge({
-  children,
-  className = "",
-  variant = "dark",
-  rotateDeg = 0,
-  delay = 0,
-  floatDuration = 5,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "purple" | "glass" | "dark";
-  rotateDeg?: number;
-  delay?: number;
-  floatDuration?: number;
-}) {
-  const bgStyles = {
-    purple: "bg-[#a855f7] text-white font-extrabold shadow-[0_10px_30px_rgba(168,85,247,0.35)] border border-[#c084fc]",
-    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
-    dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
-  };
-
-  return (
-    <motion.div
-      custom={delay}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={badgePopAnim}
-      className={`absolute z-30 pointer-events-auto select-none ${className}`}
-    >
-      <motion.div
-        animate={{
-          y: [-5, 5, -5],
-          rotate: [rotateDeg, rotateDeg + 2, rotateDeg - 1, rotateDeg],
-        }}
-        transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
-        whileHover={{ scale: 1.08, rotate: 0 }}
-        className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-2 transition-shadow duration-300 ${bgStyles[variant]}`}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.div>
-    </motion.div>
+    <svg aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMax slice"
+      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+      style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      {TRACES.map((trace, i) => {
+        const delay = 0.35 + i * 0.12;
+        return (
+          <g key={trace.d}>
+            <motion.path d={trace.d} fill="none" stroke="#18181b" strokeOpacity={0.16} strokeWidth={1.5}
+              strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+              initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
+              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay }} />
+            <motion.circle cx={trace.pad[0]} cy={trace.pad[1]} r={4} fill={LIME}
+              initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: delay + 1.4 }} />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -295,94 +215,61 @@ export default function RfidLearnPage() {
   });
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#a855f7] selection:text-white relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <MotionConfig reducedMotion="user">
+    <div className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#c8f044] selection:text-black`}
+      style={{ fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" }}>
       <Navbar />
 
-      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
+      <main className="flex-1">
         
         {/* HERO SECTION */}
         <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={premiumScrollReveal}
-          className="text-center flex flex-col items-center relative mb-8"
+          className="relative isolate overflow-hidden px-5 pb-14 pt-32 text-center sm:px-8 sm:pb-20 sm:pt-40"
         >
-          {/* Floating Badges */}
-          <ScatteredGlassBadge
-            variant="purple"
-            className="-top-4 -left-2 sm:left-16 hidden sm:flex"
-            rotateDeg={-5}
-            delay={0.1}
-          >
-            <Radio size={14} /> {en ? "125 kHz & 13.56 MHz explained" : "125 kHz & 13.56 MHz explicate"}
-          </ScatteredGlassBadge>
-
-          <ScatteredGlassBadge
-            variant="dark"
-            className="-top-4 -right-2 sm:right-16 hidden sm:flex"
-            rotateDeg={5}
-            delay={0.2}
-          >
-            <Cpu size={14} className="text-[#a855f7]" /> Hardware & Proxmark
-          </ScatteredGlassBadge>
-
-          {/* Tag Central Header */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest mb-6 shadow-xs">
-            <Sparkles size={13} className="text-[#a855f7]" />
-            <span>{t("rfid.badge", "Reznex RFID & NFC Knowledge Base")}</span>
-          </div>
-
-          {/* Headline Titlu Scurt & Impactant */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            {t("rfid.title", "RFID, NFC & Clonare.")} <br />
-            {en ? "Explained" : "Explicate"}{" "}
-            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              {t("rfid.titleAccent", "pe românește.")}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            {t("rfid.description", "Vezi cum funcționează undele radio pasive, cum se sparg cartelele de interfon și ce securitate au plățile cu telefonul.")}
-          </p>
-
-          {/* Search Bar Clean */}
-          <div className="w-full max-w-md relative mb-8">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <input
-              type="text"
-              placeholder={t("rfid.search", "Caută o lecție (ex: NFC, Interfon, Flipper Zero, Mifare)...")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
-            />
-          </div>
+          <HeroTraces />
+          <motion.div variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-4xl flex-col items-center">
+            <motion.h1 variants={heroItem} className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]">
+              {t("rfid.title", "RFID, NFC & Clonare.")}
+              <span className="block text-zinc-400">{en ? "Explained" : "Explicate"} {t("rfid.titleAccent", "pe românește.")}</span>
+            </motion.h1>
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] font-medium leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+              {t("rfid.description", "Vezi cum funcționează undele radio pasive, cum se sparg cartelele de interfon și ce securitate au plățile cu telefonul.")}
+            </motion.p>
+            <motion.div variants={heroItem} className="relative mt-10 w-full max-w-md">
+              <label htmlFor="rfid-search" className="sr-only">{en ? "Search lessons" : "Caută o lecție"}</label>
+              <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+              <input id="rfid-search" type="search" placeholder={t("rfid.search", "Caută: NFC, interfon, Flipper Zero, Mifare")}
+                value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-12 w-full rounded-full bg-[#f5f5f7] pl-12 pr-5 text-base font-medium text-zinc-950 placeholder:text-zinc-400 transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-zinc-950" />
+            </motion.div>
+          </motion.div>
         </motion.section>
 
+        <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8">
         {/* DISCLAIMER LEGAL PROEMINENT */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-12 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950"
+          className="mx-auto mb-14 max-w-3xl rounded-[24px] bg-amber-50 p-6 ring-1 ring-inset ring-amber-900/10 sm:p-7"
         >
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0">
+            <div className="mt-0.5 shrink-0 text-amber-700">
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div className="space-y-2 text-left">
-              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
+              <h4 className="text-[17px] font-semibold tracking-[-0.01em] text-amber-950 flex items-center gap-2">
                 <span>{t("rfid.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
               </h4>
-              <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
+              <p className="text-[15px] font-medium leading-[1.55] text-amber-950/80">
                 {en ? <>All information, hardware tools (Proxmark, Flipper Zero, T5577), and RFID/NFC procedures on <strong>Reznex</strong> are for <strong>education, research, and defensive auditing only</strong>. Reznex does not encourage or support unauthorized cloning or access to buildings and systems. Copying someone else’s access card without written permission may be a crime.</> : <>Toate informațiile, uneltele hardware (Proxmark, Flipper Zero, T5577) și procedurile RFID/NFC prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional, de cercetare și audit defensiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru clonarea neautorizată sau accesul nepermis în clădiri și sisteme. Duplicarea cartelelor terților fără acord scris constituie infracțiune.</>}
               </p>
-              <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
+              <p className="pt-1 text-[15px] font-medium text-amber-950">
                 <FileText className="h-3.5 w-3.5" />
                 <span>{en ? "By accessing and reading these materials, you confirm that you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}</span>
                 <Link 
                   href="/terms" 
-                  className="underline font-black text-amber-950 hover:text-black transition-colors"
+                  className={`rounded-sm font-semibold underline decoration-amber-900/30 underline-offset-4 transition-colors hover:decoration-amber-950 ${FOCUS}`}
                 >
                   {en ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
                 </Link>.
@@ -392,7 +279,8 @@ export default function RfidLearnPage() {
         </motion.div>
 
         {/* CONTROALE TABS */}
-        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
+        <div className="flex overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mx-auto flex gap-2">
           {[
             { id: "all", label: t("rfid.all", "Toate Lecțiile"), icon: Zap },
             { id: "fundamente", label: t("rfid.fundamentals", "Fundamente RFID"), icon: Radio },
@@ -406,10 +294,10 @@ export default function RfidLearnPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.96] ${
                   isActive
-                    ? "bg-zinc-950 text-white shadow-md scale-105"
-                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                    ? "bg-zinc-950 text-white"
+                    : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#a855f7]" : "text-zinc-500"}`} />
@@ -417,20 +305,16 @@ export default function RfidLearnPage() {
               </button>
             );
           })}
+          </div>
         </div>
 
         {/* GRID CARTONAȘE LECȚII (RUTE /rfid/[slug]) */}
-        <motion.div
-          variants={staggerCascade}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
+        <motion.div className="mt-10 grid grid-cols-1 gap-4 pb-24 sm:pb-32 md:grid-cols-2 lg:grid-cols-3">
           {filteredLessons.map((lesson) => (
-            <motion.div key={lesson.id} variants={cardPopAnim}>
+            <motion.div key={lesson.id}>
               <Link
                 href={`/rfid/${lesson.slug}`}
-                className="group rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full block"
+                className={`group relative flex h-full flex-col justify-between rounded-[24px] bg-white p-6 ring-1 ring-inset ring-zinc-200/80 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)] ${FOCUS}`}
               >
                 <div className="space-y-4">
                   
@@ -452,13 +336,13 @@ export default function RfidLearnPage() {
                   </h3>
 
                   {/* ANALOGIA */}
-                  <p className="text-xs text-zinc-500 font-semibold italic border-l-2 border-[#a855f7] pl-3 py-0.5">
-                    "{lesson.analogy}"
+                  <p className="text-xs text-zinc-500 font-medium italic border-l-2 border-[#c8f044] pl-3 py-0.5">
+                    &ldquo;{lesson.analogy}&rdquo;
                   </p>
 
                   {/* BOX UNLOCKED SKILL */}
                   <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
-                    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#a855f7] tracking-wider">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-[#c8f044] tracking-wider">
                       <Unlock className="h-3.5 w-3.5 stroke-[2.5]" />
                       <span>{en ? "What you’ll learn:" : "Ce înveți din asta:"}</span>
                     </div>
@@ -507,7 +391,7 @@ export default function RfidLearnPage() {
         <section className="mt-20 border-t border-zinc-200/80 pt-12">
           <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#a855f7] text-white">
+              <div className="p-2.5 rounded-xl bg-[#c8f044] text-zinc-950">
                 <Scale className="h-5 w-5" />
               </div>
               <h3 className="text-lg font-black tracking-tight">{en ? "Romanian law on access control and NFC" : "Cadrul Legal privind Controlul Accesului și NFC în România"}</h3>
@@ -519,39 +403,41 @@ export default function RfidLearnPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 360 – Unlawful access to a system" : "Art. 360 Cod Penal – Accesul ilegal la un sistem"}</span>
+                <span className="text-[#c8f044] font-extrabold block">{en ? "Article 360 – Unlawful access to a system" : "Art. 360 Cod Penal – Accesul ilegal la un sistem"}</span>
                 <p className="text-zinc-400">{en ? "Entering a secured area or access-control system using duplicated RFID data without authorization." : "Pătrunderea într-un spațiu securizat sau sistem de control acces prin facilitarea de date RFID duplicate fără drept."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 238 – Trespass" : "Art. 238 Cod Penal – Violarea sediului / spațiului privat"}</span>
+                <span className="text-[#c8f044] font-extrabold block">{en ? "Article 238 – Trespass" : "Art. 238 Cod Penal – Violarea sediului / spațiului privat"}</span>
                 <p className="text-zinc-400">{en ? "Unauthorized entry into private or administrative premises by bypassing barriers or intercom systems." : "Pătrunderea neautorizată în spații private sau administrative prin fraudarea sistemelor de bariere ori interfoane."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 249 – Computer fraud" : "Art. 249 Cod Penal – Frauda informatică"}</span>
+                <span className="text-[#c8f044] font-extrabold block">{en ? "Article 249 – Computer fraud" : "Art. 249 Cod Penal – Frauda informatică"}</span>
                 <p className="text-zinc-400">{en ? "Altering or using NFC/RFID identification data without authorization to obtain financial gain." : "Alterarea sau utilizarea neautorizată a datelor de identificare (NFC/RFID) pentru obținerea de beneficii materiale."}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#a855f7] font-extrabold block">{en ? "Article 365 – Illegal devices" : "Art. 365 Cod Penal – Operațiuni cu dispozitive ilegale"}</span>
+                <span className="text-[#c8f044] font-extrabold block">{en ? "Article 365 – Illegal devices" : "Art. 365 Cod Penal – Operațiuni cu dispozitive ilegale"}</span>
                 <p className="text-zinc-400">{en ? "Making, importing, or possessing equipment designed specifically to forge or copy access credentials." : "Producerea, importul sau deținerea de echipamente create special pentru falsificarea sau clonarea mijloacelor de acces."}</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
               <span>{en ? "Reznex supports defensive auditing and hardware security only. By using the platform, you agree to the full" : "Reznex promovează exclusiv auditul defensiv și securitatea hardware. Prin accesarea platformei, accepți integral"}</span>
-              <Link href="/terms" className="text-[#a855f7] hover:underline font-bold inline-flex items-center gap-1">
+              <Link href="/terms" className="text-[#c8f044] hover:underline font-bold inline-flex items-center gap-1">
                 {en ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"} <ChevronRight size={12} />
               </Link>
             </div>
           </div>
         </section>
 
+        </div>
       </main>
 
       <Footer />
       <DiscordModal />
     </div>
+    </MotionConfig>
   );
 }

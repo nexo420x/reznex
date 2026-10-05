@@ -9,6 +9,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
+import PersonalHomeDashboard from "@/components/PersonalHomeDashboard";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -608,6 +609,8 @@ function DeveloperSection() {
 /* ─── Page ─────────────────────────────────────────────────────────────── */
 
 export default function HomePage() {
+  const { user } = useAuth();
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -619,12 +622,18 @@ export default function HomePage() {
       >
         <Navbar />
         <main>
-          <Hero />
-          <StartSection />
-          <DomainsSection />
-          <LibraryBanner />
-          <DeveloperSection />
-          <PWAHomepageSection />
+          {user ? (
+            <PersonalHomeDashboard />
+          ) : (
+            <>
+              <Hero />
+              <StartSection />
+              <DomainsSection />
+              <LibraryBanner />
+              <DeveloperSection />
+              <PWAHomepageSection />
+            </>
+          )}
         </main>
         <Footer />
         <DiscordModal />
