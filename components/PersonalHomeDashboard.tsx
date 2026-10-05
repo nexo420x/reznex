@@ -11,6 +11,7 @@ import {
   CircuitBoard,
   CreditCard,
   Cpu,
+  Check,
   FileText,
   FolderPlus,
   FolderOpen,
@@ -46,6 +47,39 @@ type ProfileSummary = {
   full_name: string | null;
   skills: string[] | string | null;
 };
+
+type InterestMatch = {
+  key: "rfid" | "cyber" | "smartHome" | "esp32" | "radio";
+  label: string;
+  source: "profile" | "project";
+};
+
+const INTEREST_OPTIONS = ["ESP32", "Arduino", "Smart Home", "IoT", "Cybersecurity", "RFID", "NFC", "Antene RF", "Radioamator"];
+
+function detectInterest(skills: string, projects: ProjectSummary[]): InterestMatch | null {
+  const profileText = skills.toLocaleLowerCase();
+  const rules: Array<{ key: InterestMatch["key"]; label: string; pattern: RegExp }> = [
+    { key: "rfid", label: "RFID / NFC", pattern: /rfid|nfc/ },
+    { key: "cyber", label: "Cybersecurity", pattern: /cyber|security|securitate/ },
+    { key: "smartHome", label: "Smart Home / IoT", pattern: /smart.?home|zigbee|home assistant|\biot\b|automatiz/ },
+    { key: "esp32", label: "ESP32 / Arduino", pattern: /esp32|arduino|microcontroller|microcontroler/ },
+    { key: "radio", label: "Radio / RF", pattern: /anten|radio|\brf\b|lora/ },
+  ];
+
+  for (const rule of rules) {
+    if (rule.pattern.test(profileText)) return { key: rule.key, label: rule.label, source: "profile" };
+  }
+
+  // If the profile has no recognizable interests, use the user's own recent
+  // project categories as a real, explainable signal instead of guessing.
+  for (const project of projects) {
+    const category = project.category?.toLocaleLowerCase() || "";
+    for (const rule of rules) {
+      if (rule.pattern.test(category)) return { key: rule.key, label: rule.label, source: "project" };
+    }
+  }
+  return null;
+}
 
 const reveal: Variants = {
   hidden: { opacity: 0, y: 10 },
@@ -113,21 +147,20 @@ function getGreeting(hour: number, t: (key: string, fallback: string) => string)
   return t("home.dashboard.goodEvening", "Bună seara");
 }
 
-function getRecommendation(skills: string, t: (key: string, fallback: string) => string) {
-  const value = skills.toLowerCase();
-  if (/rfid|nfc/.test(value)) {
+function getRecommendation(interest: InterestMatch | null, t: (key: string, fallback: string) => string) {
+  if (interest?.key === "rfid") {
     return { href: "/rfid", title: t("home.dashboard.recommendRfid", "Explorează RFID și NFC"), detail: t("home.dashboard.recommendRfidDetail", "Continuă cu protocoale și tehnologii pentru carduri contactless.") };
   }
-  if (/cyber|security|securitate/.test(value)) {
+  if (interest?.key === "cyber") {
     return { href: "/cybersecurity", title: t("home.dashboard.recommendCyber", "Explorează cybersecurity"), detail: t("home.dashboard.recommendCyberDetail", "Ghiduri practice despre securitate digitală și hardware.") };
   }
-  if (/smart.?home|zigbee|home assistant|iot|automatiz/.test(value)) {
+  if (interest?.key === "smartHome") {
     return { href: "/smarthome", title: t("home.dashboard.recommendSmartHome", "Explorează Smart Home"), detail: t("home.dashboard.recommendSmartHomeDetail", "Descoperă senzori, protocoale și automatizări locale.") };
   }
-  if (/esp32|arduino|microcontroller|microcontroler/.test(value)) {
+  if (interest?.key === "esp32") {
     return { href: "/learn/esp32", title: t("home.dashboard.recommendEsp32", "Continuă cu ESP32"), detail: t("home.dashboard.recommendEsp32Detail", "Lecții și idei pentru proiecte cu microcontrolere.") };
   }
-  if (/anten|radio|\brf\b|lora/.test(value)) {
+  if (interest?.key === "radio") {
     return { href: "/antene", title: t("home.dashboard.recommendRadio", "Intră în zona radio și RF"), detail: t("home.dashboard.recommendRadioDetail", "Explorează antene, calcule și resurse radioamatoricești.") };
   }
   return { href: "/biblioteca", title: t("home.dashboard.recommendLibrary", "Găsește următoarea idee"), detail: t("home.dashboard.recommendLibraryDetail", "Lecții, ghiduri și instrumente tehnice într-un singur loc.") };
@@ -144,12 +177,16 @@ export default function PersonalHomeDashboard() {
   const [projectTranslations, setProjectTranslations] = useState<Record<string, { title?: string }>>({});
   const [loading, setLoading] = useState(true);
   const [projectLoadFailed, setProjectLoadFailed] = useState(false);
+  const [interestDraft, setInterestDraft] = useState("");
+  const [editingInterests, setEditingInterests] = useState(false);
+  const [savingInterests, setSavingInterests] = useState(false);
+  const [interestMessage, setInterestMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const userId = user?.id as string | undefined;
   const idsKey = useMemo(() => projects.map((project) => project.id).join("|"), [projects]);
   const skills = Array.isArray(profile?.skills) ? profile.skills.join(" ") : profile?.skills || "";
-  const hasMappedInterest = /rfid|nfc|cyber|security|securitate|smart.?home|zigbee|home assistant|iot|automatiz|esp32|arduino|microcontroller|microcontroler|anten|radio|\brf\b|lora/i.test(skills);
-  const recommendation = getRecommendation(skills, t);
+  const interest = detectInterest(skills, projects);
+  const recommendation = getRecommendation(interest, t);
   const greeting = currentHour === null ? t("home.dashboard.welcome", "Bine ai revenit") : getGreeting(currentHour, t);
   const displayName = profile?.full_name?.trim() || profile?.username || user?.email?.split("@")[0] || t("home.dashboard.maker", "Maker");
 
@@ -190,6 +227,8 @@ export default function PersonalHomeDashboard() {
       if (cancelled) return;
       if (profileResult.error) console.error("Dashboard profile could not be loaded:", profileResult.error);
       setProfile(profileResult.data as ProfileSummary | null);
+      const loadedSkills = profileResult.data?.skills;
+      setInterestDraft(Array.isArray(loadedSkills) ? loadedSkills.join(", ") : typeof loadedSkills === "string" ? loadedSkills : "");
       if (projectResult.error) {
         console.error("Dashboard projects could not be loaded:", projectResult.error);
         setProjects([]);
@@ -210,6 +249,44 @@ export default function PersonalHomeDashboard() {
 
     return () => { cancelled = true; };
   }, [userId]);
+
+  const saveInterests = async () => {
+    setInterestMessage(null);
+    setSavingInterests(true);
+    try {
+      const { data: { user: verifiedUser }, error: authError } = await supabase.auth.getUser();
+      if (authError || !verifiedUser || verifiedUser.id !== userId) throw new Error("auth");
+      const parsedSkills = Array.from(new Set(interestDraft.split(",").map((value) => value.trim()).filter(Boolean))).slice(0, 30);
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ skills: parsedSkills, updated_at: new Date().toISOString() })
+        .eq("id", verifiedUser.id)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("missing-profile");
+      setProfile((current) => current ? { ...current, skills: parsedSkills } : current);
+      setInterestDraft(parsedSkills.join(", "));
+      setInterestMessage({ text: t("home.dashboard.interestsSaved", "Interesele tale au fost actualizate."), error: false });
+    } catch (error) {
+      console.error("Dashboard interests could not be saved:", error);
+      setInterestMessage({
+        text: t("home.dashboard.interestsSaveError", "Nu am putut salva interesele. Verifică conexiunea și încearcă din nou."),
+        error: true,
+      });
+    } finally {
+      setSavingInterests(false);
+    }
+  };
+
+  const toggleInterest = (option: string) => {
+    const values = interestDraft.split(",").map((value) => value.trim()).filter(Boolean);
+    const existing = values.find((value) => value.toLocaleLowerCase() === option.toLocaleLowerCase());
+    setInterestDraft(existing
+      ? values.filter((value) => value.toLocaleLowerCase() !== option.toLocaleLowerCase()).join(", ")
+      : [...values, option].join(", "));
+    setInterestMessage(null);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -336,10 +413,46 @@ export default function PersonalHomeDashboard() {
                 <div className="flex items-center gap-2 text-zinc-500"><Sparkles size={16} aria-hidden="true" /><p className="text-[12px] font-semibold uppercase tracking-[0.1em]">{t("home.dashboard.nextForYou", "Următorul pas")}</p></div>
                 <h2 id="dashboard-next-title" className="mt-4 text-[21px] font-semibold leading-tight tracking-[-0.025em]">{recommendation.title}</h2>
                 <p className="mt-2 text-[14px] leading-[1.5] text-zinc-500">{recommendation.detail}</p>
+                {interest ? (
+                  <p className="mt-3 rounded-2xl bg-[#f5f5f7] px-3.5 py-3 text-[13px] leading-relaxed text-zinc-600">
+                    {interest.source === "profile"
+                      ? `${t("home.dashboard.reasonProfileStart", "Pentru că ai adăugat")} ${t(`home.dashboard.interest.${interest.key}`, interest.label)} ${t("home.dashboard.reasonProfileEnd", "la specializările tale din profil.")}`
+                      : `${t("home.dashboard.reasonProjectStart", "Pentru că proiectul tău recent este din zona")} ${t(`home.dashboard.interest.${interest.key}`, interest.label)}.`}
+                  </p>
+                ) : (
+                  <p className="mt-3 rounded-2xl bg-[#f5f5f7] px-3.5 py-3 text-[13px] leading-relaxed text-zinc-600">
+                    {t("home.dashboard.reasonFallback", "Adaugă interesele tale ca să-ți recomandăm o zonă relevantă din Reznex.")}
+                  </p>
+                )}
                 <Link href={recommendation.href} className={`mt-5 inline-flex items-center gap-1 rounded-md text-[14px] font-semibold text-zinc-950 ${FOCUS}`}>
                   {t("home.dashboard.explore", "Explorează")}
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
+                <button type="button" onClick={() => { setEditingInterests((value) => !value); setInterestMessage(null); }} className={`mt-4 block rounded-md text-[13px] font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 ${FOCUS}`}>
+                  {editingInterests ? t("home.dashboard.closeInterestEditor", "Închide editarea") : t("home.dashboard.editInterests", "Editează interesele")}
+                </button>
+                {editingInterests && (
+                  <div className="mt-4 rounded-[22px] bg-[#f5f5f7] p-4" aria-label={t("home.dashboard.editInterests", "Editează interesele")}>
+                    <label htmlFor="dashboard-interests" className="block text-[13px] font-semibold text-zinc-800">{t("home.dashboard.interestsLabel", "Specializări și interese")}</label>
+                    <p className="mt-1 text-[12px] leading-relaxed text-zinc-500">{t("home.dashboard.interestsHint", "Separă valorile prin virgulă. Le folosim pentru recomandări personalizate.")}</p>
+                    <textarea id="dashboard-interests" value={interestDraft} onChange={(event) => { setInterestDraft(event.target.value); setInterestMessage(null); }} rows={2} maxLength={500} placeholder={t("home.dashboard.interestsPlaceholder", "De ex. ESP32, RFID, Smart Home")} className="mt-3 min-h-20 w-full resize-y rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 text-[14px] text-zinc-900 outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-200" />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {INTEREST_OPTIONS.map((option) => {
+                        const selected = interestDraft.split(",").some((value) => value.trim().toLocaleLowerCase() === option.toLocaleLowerCase());
+                        return <button key={option} type="button" onClick={() => toggleInterest(option)} aria-pressed={selected} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors active:scale-[0.97] ${selected ? "bg-zinc-950 text-white" : "bg-white text-zinc-700 ring-1 ring-zinc-200 hover:ring-zinc-400"}`}>
+                          {selected && <Check size={13} aria-hidden="true" />}{option}
+                        </button>;
+                      })}
+                    </div>
+                    <div className="mt-4 flex items-center gap-3">
+                      <button type="button" disabled={savingInterests} onClick={() => void saveInterests()} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#facc15] px-4 text-[13px] font-semibold text-zinc-950 transition-transform hover:bg-[#eab308] active:scale-[0.97] disabled:cursor-wait disabled:opacity-60">
+                        {savingInterests ? t("home.dashboard.savingInterests", "Se salvează…") : t("home.dashboard.saveInterests", "Salvează interesele")}
+                      </button>
+                      <button type="button" onClick={() => { setInterestDraft(Array.isArray(profile?.skills) ? profile.skills.join(", ") : profile?.skills || ""); setEditingInterests(false); setInterestMessage(null); }} className="min-h-10 rounded-md px-2 text-[13px] font-medium text-zinc-600 hover:text-zinc-950">{t("home.dashboard.cancel", "Anulează")}</button>
+                    </div>
+                    {interestMessage && <p role="status" className={`mt-3 text-[13px] ${interestMessage.error ? "text-rose-700" : "text-emerald-700"}`}>{interestMessage.text}</p>}
+                  </div>
+                )}
               </motion.section>
 
               <motion.section initial="hidden" animate="visible" variants={reveal} transition={{ delay: 0.14 }} aria-labelledby="dashboard-saved-title" className="flex items-center justify-between gap-4 rounded-[28px] bg-[#f5f5f7] p-5 sm:rounded-[32px] sm:p-7">
@@ -383,7 +496,7 @@ export default function PersonalHomeDashboard() {
                     <h3 className="mb-2 px-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-zinc-500">{groupTitle}</h3>
                     <ul className="divide-y divide-zinc-200/80">
                       {group.links.map(({ href, key, Icon }) => {
-                        const isRecommended = hasMappedInterest && recommendation.href === href;
+                        const isRecommended = Boolean(interest) && recommendation.href === href;
                         const titleKey = `home.dashboard.link${key[0].toUpperCase()}${key.slice(1)}`;
                         return (
                           <li key={key}>

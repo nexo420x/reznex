@@ -87,3 +87,5 @@ npx reznex guide                    -> Salveaza acest fisier text (.TXT) direct 
 REZNEX ENGINEERING NETWORK
 ================================================================================
 by.petru • https://www.reznex.ro
+ 
+(nesecret)

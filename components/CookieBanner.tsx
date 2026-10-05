@@ -32,10 +32,12 @@ export default function CookieBanner() {
     localStorage.setItem("reznex_cookie_consent", "acceptat");
     setAfiseazaBanner(false);
     initScripturiTracking();
+    window.dispatchEvent(new Event("reznex:analytics-consent"));
   };
 
   const handleRefuz = () => {
     localStorage.setItem("reznex_cookie_consent", "refuzat");
+    localStorage.removeItem("reznex_analytics_visitor");
     setAfiseazaBanner(false);
   };
 

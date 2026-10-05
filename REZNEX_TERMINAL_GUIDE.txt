@@ -1,5 +1,5 @@
 ================================================================================
-           REZNEX CLI (v1.2.0) — TOATA PLATFORMA IN TERMINALUL TAU
+           REZNEX CLI (v1.2.1) — TOATA PLATFORMA IN TERMINALUL TAU
 ================================================================================
 Platforma Oficiala: https://www.reznex.ro
 Pachet Global NPM:  https://www.npmjs.com/package/reznex
@@ -84,6 +84,8 @@ npx reznex guide                    -> Salveaza acest fisier text (.TXT) direct 
 
 
 ================================================================================
-REZNEX ENGINEERING NETWORK
+REZNEX ENGINEERING NETWORK 2026
 ================================================================================
 by.petru • https://www.reznex.ro
+
+(nesecret) 

@@ -1,54 +1,62 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase"; // Asigură-te că ruta spre clientul tău Supabase e corectă
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+
+const VISITOR_KEY = 'reznex_analytics_visitor';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default function AnalyticsTracker() {
   const pathname = usePathname();
-  const supabase = createClient();
+  const firstPageView = useRef(true);
 
   useEffect(() => {
-    async function trackVisit() {
-      // Nu contorizăm vizitele pe paginile de admin ca să nu îți strici singur statisticile
-      if (pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
-
-      // Detectare Dispozitiv elementar
-      const ua = navigator.userAgent;
-      let device = "Desktop";
-      if (/tablet|ipad|playbook|silk/i.test(ua.toLowerCase())) device = "Tablet";
-      else if (/Mobile|Android|iP(hone|od)/i.test(ua)) device = "Mobile";
-
-      // Detectare OS
-      let os = "Other";
-      if (ua.indexOf("Win") !== -1) os = "Windows";
-      if (ua.indexOf("Mac") !== -1) os = "Mac";
-      if (ua.indexOf("X11") !== -1) os = "Linux";
-      if (ua.indexOf("Linux") !== -1) os = "Android";
-      if (/iPhone|iPad|iPod/.test(ua)) os = "iOS";
-
-      // Încercăm să aflăm țara nativ prin timezone sau fallback
-      let country = "Romania"; // Fallback implicit bazat pe publicul tău principal
+    const trackVisit = () => {
+      if (pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
       try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (!tz.includes("Europe/Bucharest")) {
-          // Dacă vrei precizie 100%, poți apela un API gratuit de geo-ip mai târziu
-          country = tz.split("/")[0] || "Other";
-        }
-      } catch (e) {}
+        if (localStorage.getItem('reznex_cookie_consent') !== 'acceptat') return;
+      let visitorId = localStorage.getItem(VISITOR_KEY);
+      if (!visitorId || !UUID_PATTERN.test(visitorId)) {
+        visitorId = crypto.randomUUID();
+        localStorage.setItem(VISITOR_KEY, visitorId);
+      }
 
-      // Trimitem vizita în Supabase
-      await fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        path: pathname,
-        referrer: document.referrer ? new URL(document.referrer).hostname : "Direct / Bookmark",
-        device_type: device,
-        os: os,
-        country: country
-      }) });
-    }
+      const ua = navigator.userAgent;
+      let device = 'Desktop';
+      if (/tablet|ipad|playbook|silk/i.test(ua.toLowerCase())) device = 'Tablet';
+      else if (/Mobile|Android|iP(hone|od)/i.test(ua)) device = 'Mobile';
 
-    void trackVisit().catch(() => {});
-  }, [pathname, supabase]);
+      let os = 'Other';
+      if (ua.includes('Win')) os = 'Windows';
+      else if (ua.includes('Mac')) os = 'Mac';
+      else if (ua.includes('X11')) os = 'Linux';
+      else if (ua.includes('Linux')) os = 'Android';
+      if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+
+      let country = 'Romania';
+      try {
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (!timezone.includes('Europe/Bucharest')) country = `Timezone: ${timezone.split('/')[0] || 'Unknown'}`;
+      } catch { /* Keep the default label when timezone detection is unavailable. */ }
+
+        const referrer = firstPageView.current
+          ? (document.referrer ? new URL(document.referrer).hostname : 'Direct / Bookmark')
+          : 'Internal navigation';
+        firstPageView.current = false;
+      void fetch('/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ path: pathname, referrer, device_type: device, os, country, visitor_id: visitorId }),
+      });
+      } catch {
+        // Tracking must never interrupt navigation when browser storage is unavailable.
+      }
+    };
+    trackVisit();
+    window.addEventListener('reznex:analytics-consent', trackVisit);
+    return () => window.removeEventListener('reznex:analytics-consent', trackVisit);
+  }, [pathname]);
 
   return null;
 }
