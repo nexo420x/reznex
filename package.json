@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:security": "node --test scripts/security-audit.cjs scripts/test-security-sql.cjs",
-    "test": "node --test scripts/test-access.cjs scripts/test-pwa.cjs scripts/security-audit.cjs scripts/test-security-sql.cjs && node scripts/test-pwa-sql.cjs"
+    "test:security": "node --test scripts/security-audit.cjs scripts/test-security-sql.cjs scripts/test-wip.cjs",
+    "test": "node --test scripts/test-access.cjs scripts/test-pwa.cjs scripts/security-audit.cjs scripts/test-security-sql.cjs scripts/test-wip.cjs && node scripts/test-pwa-sql.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",

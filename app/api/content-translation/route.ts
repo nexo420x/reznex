@@ -4,10 +4,11 @@ import { failure, json, limit, sameOrigin, text } from "@/lib/security";
 import { hashTranslationSource } from "@/lib/content-translations";
 import { VAULT_RESOURCES } from "@/data/vault-resources";
 import { BOARDS } from "@/lib/pinout-data";
+import { wipSession } from "@/lib/wip-server";
 
 export const dynamic = "force-dynamic";
 
-type EntityType = "antennas" | "memes" | "projects" | "vault" | "pinouts";
+type EntityType = "antennas" | "memes" | "projects" | "vault" | "pinouts" | "wip_projects" | "wip_updates" | "wip_photos";
 type Translation = Record<string, string>;
 
 const PINOUT_FIELDS = ["name", "subTitle", "description", "warningNotice", ...Array.from({ length: 40 }, (_, index) => [
@@ -20,6 +21,9 @@ const FIELD_ALLOWLIST: Record<EntityType, string[]> = {
   projects: ["title", "description", "category", "difficulty", "duration", "materials", "electronic_components", "tools", "languages", "libraries", "custom_tables", "component_links", "comment_content"],
   vault: ["title", "description", "subcategory", "instructions", "badge", "hardware_0", "hardware_1", "hardware_2", "hardware_3", "hardware_4", "hardware_5"],
   pinouts: PINOUT_FIELDS,
+  wip_projects: ["title", "description", "next_step", "materials"],
+  wip_updates: ["body"],
+  wip_photos: ["caption"],
 };
 
 function getFields(row: Record<string, unknown>, entity: EntityType): Translation {
@@ -46,7 +50,7 @@ export async function POST(request: Request) {
     sameOrigin(request);
     await limit(request, "content-translation", 30, 60_000);
     const body = await json(request, 8_000);
-    if (!["antennas", "memes", "projects", "vault", "pinouts"].includes(String(body.entity))) {
+    if (!["antennas", "memes", "projects", "vault", "pinouts", "wip_projects", "wip_updates", "wip_photos"].includes(String(body.entity))) {
       return NextResponse.json({ error: "Unsupported content type." }, { status: 400 });
     }
     const entity = body.entity as EntityType;
@@ -62,7 +66,23 @@ export async function POST(request: Request) {
     // Database rows are allowlisted before translation. Vault IDs resolve only to
     // the bundled public catalog, so clients cannot submit arbitrary text to the model.
     let sourceRows: Array<Record<string, unknown> & { id: string | number }>;
-    if (entity === "pinouts") {
+    if (entity.startsWith("wip_")) {
+      const { client, user } = await wipSession();
+      // Source rows MUST pass session RLS before even looking up cached copy.
+      // Generating new translations is an explicit, rate-limited owner action.
+      const { data, error } = await client.from(entity).select("*").in("id", ids);
+      if (error) throw error;
+      let rows = data || [];
+      if (mode === "generate") {
+        await limit(request, "wip-translate", 30, 86400000, user.id);
+        const parentIds = rows.map(row => entity === "wip_projects" ? row.id : row.project_id);
+        const { data: owned, error: ownerError } = await client.from("wip_projects").select("id").in("id", parentIds).eq("user_id", user.id).eq("visibility", "members");
+        if (ownerError) throw ownerError;
+        const allowed = new Set((owned || []).map(row => row.id));
+        rows = rows.filter(row => allowed.has(entity === "wip_projects" ? row.id : row.project_id));
+      }
+      sourceRows = rows as Array<Record<string, unknown> & { id: string }>;
+    } else if (entity === "pinouts") {
       sourceRows = Object.values(BOARDS)
         .filter((board) => ids.includes(board.id))
         .map((board) => ({
@@ -90,7 +110,7 @@ export async function POST(request: Request) {
           ...Object.fromEntries(resource.hardware.slice(0, 6).map((part, index) => [`hardware_${index}`, part])),
         }));
     } else if (entity === "projects") {
-      const database = supabaseAdmin as unknown as { from: (table: string) => any };
+      const database = supabaseAdmin;
       const projectIds = ids.filter((id) => !id.startsWith("comment:"));
       const commentIds = ids.filter((id) => id.startsWith("comment:")).map((id) => id.slice("comment:".length));
       const rows: Array<Record<string, unknown> & { id: string | number }> = [];
@@ -99,7 +119,8 @@ export async function POST(request: Request) {
         const { data, error: readError } = await database
           .from("projects")
           .select(["id", ...projectFields].join(","))
-          .in("id", projectIds);
+          .in("id", projectIds)
+          .returns<Array<Record<string, unknown> & { id: string | number }>>();
         if (readError) throw readError;
         rows.push(...((data || []) as Array<Record<string, unknown> & { id: string | number }>));
       }
@@ -116,11 +137,12 @@ export async function POST(request: Request) {
       }
       sourceRows = rows;
     } else {
-      const database = supabaseAdmin as unknown as { from: (table: string) => any };
+      const database = supabaseAdmin;
       const { data: rows, error: readError } = await database
         .from(entity)
         .select(["id", ...FIELD_ALLOWLIST[entity]].join(","))
-        .in("id", ids);
+        .in("id", ids)
+        .returns<Array<Record<string, unknown> & { id: string | number }>>();
       if (readError) throw readError;
       sourceRows = (rows || []) as Array<Record<string, unknown> & { id: string | number }>;
     }

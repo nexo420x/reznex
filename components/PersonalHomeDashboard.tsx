@@ -93,6 +93,7 @@ const PLATFORM_GROUPS = [
     key: "build",
     links: [
       { href: "/projects", key: "projects", Icon: FolderOpen },
+      { href: "/projects/wip", key: "wip", Icon: CircuitBoard },
       { href: "/learn", key: "learn", Icon: GraduationCap },
       { href: "/smarthome", key: "smartHome", Icon: House },
       { href: "/parteneri", key: "partners", Icon: Users },
@@ -123,6 +124,7 @@ const PLATFORM_GROUPS = [
 ];
 
 const PLATFORM_LINK_TITLES: Record<string, string> = {
+  wip: "Proiecte în lucru",
   projects: "Proiecte",
   learn: "Lecții de electronică",
   smartHome: "Smart Home & IoT",

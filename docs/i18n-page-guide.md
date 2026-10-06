@@ -34,3 +34,7 @@ Hook-ul `useContentTranslations()` din `lib/use-content-translations.ts` și rut
 5. Rulează typecheck/build conform scripturilor proiectului și repară regresiile înainte să declari pagina complet localizată.
 
 Automatizarea nu detectează și nu traduce în siguranță orice șir arbitrar dintr-o pagină nouă. Textele UI trebuie adăugate explicit în i18n, iar un tip nou de conținut dinamic trebuie conectat explicit la API/cache.
+
+## Proiecte WIP
+
+Tipurile `wip_projects`, `wip_updates` și `wip_photos` folosesc cache-ul existent, cu verificarea sesiunii și a accesului la sursă prin RLS înainte de citirea traducerii. În aceste pagini, hook-ul citește doar cache-ul. Generarea este permisă autorului pentru conținut partajat, la salvare/publicare, prin prefetch. Pentru mai multe înregistrări folosește `prefetchContentTranslations`, care trimite loturi de maximum 10 ID-uri. Ciornele nu sunt trimise la LLM. Vezi `docs/wip-projects.md` pentru migrare și acces.

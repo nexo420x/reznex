@@ -82,7 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...localized("", 1.0, "daily"),
 
-    // Hub-uri & Module Principale (Conținut actualizat frecvent)
+    
     ...localized("/learn", 0.9, "daily"),
     ...localized("/rfid", 0.9, "daily"),
     ...localized("/smarthome", 0.9, "daily"),
@@ -90,30 +90,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...localized("/radio", 0.9, "daily"),
     ...localized("/antene", 0.9, "daily"),
     ...localized("/projects", 0.9, "daily"),
+    { url: `${baseUrl}/projects/wip`, lastModified: new Date("2026-10-07"), changeFrequency: "weekly", priority: 0.8 },
     ...localized("/articole", 0.9, "daily"),
     ...localized("/api-key", 0.85),
     ...localized("/terminal", 0.85),
 
-    // Pagini comunitate & vault
+   
     ...localized("/portofoliu", 0.8),
     ...localized("/resurse", 0.8),
     ...localized("/memes", 0.8, "daily"),
     ...localized("/verify", 0.8, "monthly"),
     ...localized("/vault", 0.8),
 
-    // Utilitare & Referințe tehnice
+   
     ...localized("/dictionar", 0.7),
     ...localized("/pinouts", 0.7),
     ...localized("/compare", 0.7),
     ...localized("/biblioteca", 0.7),
 
-    // Pagini administrative & suport
+    
     ...localized("/parteneri", 0.5, "monthly"),
     ...localized("/despre", 0.5, "monthly"),
     ...localized("/sugestii", 0.8),
     ...localized("/contact", 0.4, "monthly"),
 
-    // Rutere dinamice pe categorii
+    
     ...sitemapLectii,
     ...sitemapRFID,
     ...sitemapSmartHome,

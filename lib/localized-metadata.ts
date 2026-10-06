@@ -8,6 +8,7 @@ type EnglishMetadata = {
 };
 
 const ENGLISH_METADATA: Record<string, EnglishMetadata> = {
+  "/projects/wip": { title: "Work in Progress: Prototypes & Build Journals | Reznex", description: "Document your hardware, ESP32, Arduino, and IoT builds in progress. Share photos, components, and updates, and get help from Reznex members.", keywords: ["work in progress", "hardware prototypes", "ESP32 projects", "Arduino projects", "build journal", "maker community"] },
   "/learn": {
     title: "Electronics Lessons | Learn Electronics with Reznex",
     description: "Explore practical electronics lessons, from essential components to complete projects.",

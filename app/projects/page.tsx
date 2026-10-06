@@ -243,6 +243,10 @@ export default function ProjectsPage() {
           </section>
 
           <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
+            {isAuthenticated && <nav aria-label={t("wip.projects", "Proiecte")} className="mx-auto mb-7 flex w-fit gap-1 rounded-full bg-zinc-100 p-1 text-sm font-medium">
+              <Link href="/projects" aria-current="page" className="rounded-full bg-white px-5 py-2.5 shadow-sm">{t("wip.projects", "Proiecte")}</Link>
+              <Link href="/projects/wip" className="rounded-full px-5 py-2.5 hover:bg-white">{t("wip.nav", "În lucru")}</Link>
+            </nav>}
             {/* Search + categories */}
             <div className="mb-6 space-y-4 sm:mb-10 sm:space-y-5">
               <div className="relative mx-auto max-w-xl">

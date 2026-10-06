@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Entity = "antennas" | "memes" | "projects" | "vault" | "pinouts";
+type Entity = "antennas" | "memes" | "projects" | "vault" | "pinouts" | "wip_projects" | "wip_updates" | "wip_photos";
 type FieldTranslations = Record<string, string>;
 type TranslationMap = Record<string, FieldTranslations>;
 
@@ -41,24 +41,29 @@ export async function prefetchContentTranslation(entity: Entity, id: string | nu
   }
 }
 
+export async function prefetchContentTranslations(entity: Entity, ids: string[]) {
+  const unique = [...new Set(ids)];
+  for (let offset = 0; offset < unique.length; offset += 10) {
+    await generateMissingTranslations(entity, unique.slice(offset, offset + 10));
+  }
+}
+
 /** Loads cached EN copy and fills only missing translation-cache entries. */
-export function useContentTranslations(entity: Entity, ids: Array<string | number>, locale: string) {
-  const [translations, setTranslations] = useState<Record<string, FieldTranslations>>({});
+export function useContentTranslations(entity: Entity, ids: Array<string | number>, locale: string, sourceVersion = "") {
+  const inputKey = ids.join("|");
   const stableIds = useMemo(
-    () => [...new Set(ids.map(String).filter(Boolean))].sort(),
-    // A joined value avoids a new effect run when callers create an array on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ids.join("|")]
+    () => [...new Set(inputKey.split("|").filter(Boolean))].sort(),
+    [inputKey]
   );
   const idKey = stableIds.join("|");
+  const resultKey = `${entity}:${idKey}:${locale}:${sourceVersion}`;
+  const [result, setResult] = useState<{ key: string; translations: TranslationMap }>({ key: "", translations: {} });
 
   useEffect(() => {
     if (locale !== "en" || !stableIds.length) {
-      setTranslations({});
       return;
     }
     const controller = new AbortController();
-    setTranslations({});
 
     void (async () => {
       const batches: string[][] = [];
@@ -78,24 +83,24 @@ export function useContentTranslations(entity: Entity, ids: Array<string | numbe
           ? payload.translations as Record<string, FieldTranslations>
           : {};
         if (!controller.signal.aborted) {
-          setTranslations((current) => ({ ...current, ...cached }));
+          setResult((current) => ({ key: resultKey, translations: { ...(current.key === resultKey ? current.translations : {}), ...cached } }));
         }
         // Backfill only cache misses. The server rechecks the source hash before
         // calling the model, so translated records never incur another LLM call.
         // Vault resources have bundled EN copy and should not trigger a paid backfill.
-        if (entity === "vault") return cached;
+        if (entity === "vault" || entity.startsWith("wip_")) return cached;
         const missing = batch.filter((id) => !cached[id]);
         if (!missing.length) return cached;
         const generated = await generateMissingTranslations(entity, missing);
         return { ...cached, ...generated };
       }));
-      if (!controller.signal.aborted) setTranslations(Object.assign({}, ...results));
+      if (!controller.signal.aborted) setResult({ key: resultKey, translations: Object.assign({}, ...results) });
     })().catch(() => {
       // Keep the source text visible if the translation service is not configured or unavailable.
     });
 
     return () => controller.abort();
-  }, [entity, idKey, locale, stableIds]);
+  }, [entity, idKey, locale, stableIds, resultKey]);
 
-  return translations;
+  return result.key === resultKey ? result.translations : {};
 }

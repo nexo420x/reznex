@@ -68,7 +68,7 @@ export const DESCRIPTION_MAX = 800;
  * "/projects/new" is now a real page, so a project titled "New" must not
  * get the slug "new" (it would be unreachable).
  */
-export const RESERVED_SLUGS = ["new"];
+export const RESERVED_SLUGS = ["new", "wip"];
 
 const CATEGORY_EN: Record<string, string> = {
   Toate: "All",
