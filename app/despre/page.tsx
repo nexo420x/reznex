@@ -313,6 +313,17 @@ export default function AboutPage() {
         <span>Spinos</span>
         <ExternalLink size={14} className="text-[#c8f044]" />
       </a>
+
+      <a
+        href="https://embeddednerd.com/reznex-review/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("about.embeddedNerdReview", "Citește articolul despre Reznex pe EmbeddedNerd (se deschide într-o filă nouă)")}
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900 px-5 py-3 text-xs font-black text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+      >
+        <span>EmbeddedNerd</span>
+        <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
+      </a>
     </div>
   </div>
 </motion.section>
