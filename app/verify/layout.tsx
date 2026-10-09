@@ -17,7 +17,7 @@ const romanianMetadata: Metadata = {
   creator: "Reznex Network",
   publisher: "Reznex Network",
   alternates: {
-    canonical: "https://reznex.ro/verify",
+    canonical: "https://www.reznex.ro/verify",
   },
   openGraph: {
     title: "Registru Public de Verificare | Reznex Network",
@@ -54,7 +54,7 @@ const englishMetadata: Metadata = {
   authors: [{ name: "Reznex Network" }],
   creator: "Reznex Network",
   publisher: "Reznex Network",
-  alternates: { canonical: "https://reznex.ro/verify" },
+  alternates: { canonical: "https://www.reznex.ro/verify" },
   openGraph: {
     title: "Public Verification Registry | Reznex Network",
     description: "A public service for validating and verifying Reznex engineering documents and portfolios.",

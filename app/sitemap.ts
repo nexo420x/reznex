@@ -1,24 +1,9 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { publicContentSitemap, SITEMAP_ORIGIN } from "@/lib/sitemap-content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.reznex.ro";
-  const buildDate = new Date("2026-09-02");
+export const revalidate = 3600;
 
-  const createSitemapEntries = (
-    routes: string[],
-    basePath: string,
-    priority = 0.8,
-    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly"
-  ) =>
-    routes.flatMap((slug) =>
-      [{
-        url: `${baseUrl}/${basePath}/${slug}`,
-        lastModified: buildDate,
-        changeFrequency,
-        priority,
-      }]
-    );
-
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lectii = [
     "cablaje", "condensator", "dioda", "esp32", "i2c", "microcontroller",
     "regulator", "releu", "rezistor", "senzordht", "spi", "tranzistor",
@@ -64,62 +49,46 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "repetoare", "rtl-sdr",
   ];
 
-  const sitemapLectii = createSitemapEntries(lectii, "learn", 0.7);
-  const sitemapRFID = createSitemapEntries(lectiiRFID, "rfid", 0.8);
-  const sitemapSmartHome = createSitemapEntries(lectiiSmartHome, "smarthome", 0.8);
-  const sitemapCybersecurity = createSitemapEntries(lectiiCybersecurity, "cybersecurity", 0.8);
-  const sitemapPregatire = createSitemapEntries(paginiPregatire, "pregatire", 0.8);
-  const sitemapRadio = createSitemapEntries(paginiRadio, "radio", 0.8);
-
-  const localized = (path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly") =>
-    [{
-      url: `${baseUrl}${path}`,
-      lastModified: buildDate,
-      changeFrequency,
-      priority,
-    }]
-
-  return [
-    ...localized("", 1.0, "daily"),
-
-    
-    ...localized("/learn", 0.9, "daily"),
-    ...localized("/rfid", 0.9, "daily"),
-    ...localized("/smarthome", 0.9, "daily"),
-    ...localized("/cybersecurity", 0.9, "daily"),
-    ...localized("/radio", 0.9, "daily"),
-    ...localized("/antene", 0.9, "daily"),
-    ...localized("/projects", 0.9, "daily"),
-    { url: `${baseUrl}/projects/wip`, lastModified: new Date("2026-10-07"), changeFrequency: "weekly", priority: 0.8 },
-    ...localized("/articole", 0.9, "daily"),
-    ...localized("/api-key", 0.85),
-    ...localized("/terminal", 0.85),
-
-   
-    ...localized("/portofoliu", 0.8),
-    ...localized("/resurse", 0.8),
-    ...localized("/memes", 0.8, "daily"),
-    ...localized("/verify", 0.8, "monthly"),
-    ...localized("/vault", 0.8),
-
-   
-    ...localized("/dictionar", 0.7),
-    ...localized("/pinouts", 0.7),
-    ...localized("/compare", 0.7),
-    ...localized("/biblioteca", 0.7),
-
-    
-    ...localized("/parteneri", 0.5, "monthly"),
-    ...localized("/despre", 0.5, "monthly"),
-    ...localized("/sugestii", 0.8),
-    ...localized("/contact", 0.4, "monthly"),
-
-    
-    ...sitemapLectii,
-    ...sitemapRFID,
-    ...sitemapSmartHome,
-    ...sitemapCybersecurity,
-    ...sitemapPregatire,
-    ...sitemapRadio,
+  const paths = [
+    "",
+    "/learn",
+    "/rfid",
+    "/smarthome",
+    "/cybersecurity",
+    "/radio",
+    "/antene",
+    "/projects",
+    "/projects/wip",
+    "/articole",
+    "/api-key",
+    "/terminal",
+    "/portofoliu",
+    "/resurse",
+    "/memes",
+    "/verify",
+    "/vault",
+    "/dictionar",
+    "/pinouts",
+    "/compare",
+    "/biblioteca",
+    "/parteneri",
+    "/despre",
+    "/sugestii",
+    "/contact",
+    "/privacy",
+    "/terms",
+    ...lectii.map((slug) => `/learn/${slug}`),
+    ...lectiiRFID.map((slug) => `/rfid/${slug}`),
+    ...lectiiSmartHome.map((slug) => `/smarthome/${slug}`),
+    ...lectiiCybersecurity.map((slug) => `/cybersecurity/${slug}`),
+    ...paginiPregatire.map((slug) => `/pregatire/${slug}`),
+    ...paginiRadio.map((slug) => `/radio/${slug}`),
   ];
+  const entries = [
+    ...paths.map((path) => ({ url: `${SITEMAP_ORIGIN}${path}` })),
+    ...await publicContentSitemap(),
+  ];
+  const unique = [...new Map(entries.map((entry) => [entry.url, entry])).values()];
+  if (unique.length > 50000) throw new Error("Sitemap exceeds the 50,000 URL limit");
+  return unique;
 }

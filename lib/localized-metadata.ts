@@ -206,14 +206,18 @@ const ENGLISH_METADATA: Record<string, EnglishMetadata> = {
 };
 
 export async function localizedMetadata(path: string, romanian: Metadata): Promise<Metadata> {
+  const metadata: Metadata = {
+    ...romanian,
+    alternates: { ...romanian.alternates, canonical: new URL(path, "https://www.reznex.ro").href },
+  };
   const locale = (await cookies()).get("NEXT_LOCALE")?.value;
   const english = ENGLISH_METADATA[path];
-  if (locale !== "en" || !english) return romanian;
+  if (locale !== "en" || !english) return metadata;
 
   const openGraph = romanian.openGraph ?? {};
   const twitter = romanian.twitter ?? {};
   return {
-    ...romanian,
+    ...metadata,
     title: english.title,
     description: english.description,
     keywords: english.keywords,

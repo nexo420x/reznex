@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -7,23 +8,25 @@ type Props = {
 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { slug } = await params;
-  
-  // Transformă din "statie-meteo-cu-esp32" în "Statie Meteo Cu Esp32"
+  const isEnglish = (await cookies()).get("NEXT_LOCALE")?.value === "en";
+  const canonical = `https://www.reznex.ro/projects/${encodeURIComponent(slug)}`;
   const projectTitle = slug
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
   return {
-    title: `${projectTitle} | Proiect Reznex`,
-    description: `Vezi cum a fost construit proiectul "${projectTitle}". Include scheme, listă de componente, codul sursă și documentația realizată de comunitatea Reznex.`,
+    title: `${projectTitle} | ${isEnglish ? "Reznex Project" : "Proiect Reznex"}`,
+    description: isEnglish ? `Explore ${projectTitle}, a hardware project shared by the Reznex community.` : `Descoperă ${projectTitle}, un proiect hardware publicat de comunitatea Reznex.`,
+    alternates: { canonical },
     robots: {
       index: true,
       follow: true,
     },
     openGraph: {
-      title: `${projectTitle} | Proiect Reznex`,
-      description: `Ghid complet și detalii tehnice pentru proiectul hardware: ${projectTitle}.`,
+      title: `${projectTitle} | Reznex`,
+      description: isEnglish ? `Explore the hardware project ${projectTitle} on Reznex.` : `Descoperă proiectul hardware ${projectTitle} pe Reznex.`,
+      url: canonical,
       type: "article",
     }
   };

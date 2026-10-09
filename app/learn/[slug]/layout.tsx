@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const canonical = `https://www.reznex.ro/learn/${encodeURIComponent(slug)}`;
   const titlu = slug.charAt(0).toUpperCase() + slug.slice(1);
   const locale = (await cookies()).get('NEXT_LOCALE')?.value;
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
     const lessonName = lessonNames[slug] || titlu;
     return {
+      alternates: { canonical },
       title: `${lessonName} | Reznex – Learn Electronics`,
       description: `A practical guide to ${lessonName}. Learn how to use it in your electronics projects with Reznex.`,
       openGraph: {
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   return {
+    alternates: { canonical },
     title: `${titlu} | Reznex - Învață Electronică`,
     description: `Ghid practic despre ${titlu}. Învață cum să îl folosești corect în proiectele tale de electronică pe Reznex.`,
     openGraph: {
