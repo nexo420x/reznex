@@ -8,10 +8,6 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useTranslations } from "@/context/LocaleContext";
 
-// ─── Mișcare ───────────────────────────────────────────────────────────────
-// Springs critic amortizate (fără overshoot): grațioase, non-distractive,
-// întreruptibile. Fără fundal în mișcare, fără badge-uri plutitoare.
-
 const SPRING = { type: "spring", bounce: 0, duration: 0.55 } as const;
 const PRESS = { type: "spring", bounce: 0, duration: 0.25 } as const;
 

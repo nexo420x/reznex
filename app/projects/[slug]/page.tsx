@@ -43,6 +43,7 @@ import BookmarkButton from "@/components/BookmarkButton";
 import { authHref, currentDestination } from "@/lib/auth-navigation";
 import DownloadSpecPDFButton from "@/src/components/DownloadSpecPDFButton";
 import EmbedWidgetModal from "@/src/components/EmbedWidgetModal";
+import BuildProjectButton from "@/components/projects/BuildProjectButton";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -1140,6 +1141,7 @@ export default function ProjectPage() {
 
                 {/* Sidebar: actions, facts, links */}
                 <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-28">
+                  <BuildProjectButton projectId={project.id} slug={project.slug || String(params.slug)} />
                   <div className="rounded-[28px] bg-[#f5f5f7] p-5 sm:p-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <ReactionButton projectId={project.id} currentUserId={currentUserId} />

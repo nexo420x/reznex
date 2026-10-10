@@ -7,13 +7,15 @@ import { ArrowLeft, ArrowUpRight, CircuitBoard, LockKeyhole, Pencil, Plus, Trash
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
 import { useWipCopy } from "@/lib/wip-copy";
-import { wipRequest, wipMaterials, wipHref, type WipProject, type WipUpdate, type WipPhoto } from "@/lib/wip";
+import { wipRequest, wipHref, type WipProject, type WipUpdate, type WipPhoto, type WipBuild, type BuildOrigin } from "@/lib/wip";
 import { prefetchContentTranslation, prefetchContentTranslations, useContentTranslations } from "@/lib/use-content-translations";
 import WipForm from "@/components/wip/WipForm";
 import WipPhotos from "@/components/wip/WipPhotos";
 import { WIP_BUTTON, WIP_INPUT } from "@/components/wip/WipShell";
+import WipBuildPlan from "@/components/wip/WipBuildPlan";
+import BuildAttribution from "@/components/projects/BuildAttribution";
 
-type Detail = { project: WipProject; updates: WipUpdate[]; photos: WipPhoto[]; author: string | null; hasMore: boolean };
+type Detail = { project: WipBuild; origin: BuildOrigin | null; published: { slug: string } | null; updates: WipUpdate[]; photos: WipPhoto[]; author: string | null; hasMore: boolean };
 export default function WipDetail() {
   const { id: reference } = useParams<{ id: string }>();
   return <WipDetailContent key={reference} reference={reference} />;
@@ -102,7 +104,6 @@ function WipDetailContent({ reference }: { reference: string }) {
   const translated = translations[project.id] || {};
   const date = (value: string) => new Date(value).toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", { day: "numeric", month: "short", year: "numeric" });
   const gallery = data.photos.filter(photo => !photo.update_id);
-  const components = wipMaterials(translated.materials || project.materials);
   if (editing && owner) return <div className="mx-auto max-w-3xl">
     <h1 className="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">{c("editTitle")}</h1>
     <p className="mb-7 text-sm leading-relaxed text-zinc-500">{c("editPhotosHint")}</p>
@@ -114,6 +115,7 @@ function WipDetailContent({ reference }: { reference: string }) {
       {gallery.length ? <WipPhotos featured projectId={id} photos={gallery} editable={false} shared={shared} translationVersion={translationRevision} onChange={() => {}} /> : <div className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-2xl bg-[#f5f5f7] px-6 py-10 text-center text-sm text-zinc-500"><CircuitBoard size={44} strokeWidth={1} className="text-zinc-400" /><p>{c("noPhotos")}</p>{owner && <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-medium text-zinc-900"><Plus size={15} />{c("addPhotos")}</button>}</div>}
     </section>
     <header className="mb-9">
+      {data.origin && <div className="mb-5"><BuildAttribution origin={data.origin} /></div>}
       <div className="mb-4 flex flex-wrap gap-2 text-xs font-semibold"><span className="rounded-full bg-[#fff2bd] px-3 py-1.5">{c(project.status)}</span><span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5">{!shared && <LockKeyhole size={12} />}{c(shared ? "members" : "draft")}</span></div>
       <h1 className="max-w-4xl break-words text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.04em]">{translated.title || project.title}</h1>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-500"><span>{c("author")}: {owner ? c("you") : data.author || c("unknownAuthor")}</span><span>{date(project.updated_at)}</span>{owner && <button onClick={() => setEditing(!editing)} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-zinc-900 ring-1 ring-zinc-200"><Pencil size={14} />{c(editing ? "cancel" : "edit")}</button>}{locale === "en" && <button onClick={() => setOriginal(v => !v)} className="underline underline-offset-4">{c(original ? "english" : "original")}</button>}</div>
@@ -123,6 +125,10 @@ function WipDetailContent({ reference }: { reference: string }) {
     <div className="grid items-start gap-7 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0 space-y-7">
         <section className="rounded-[28px] bg-white p-6 sm:p-8"><h2 className="mb-4 text-xl font-semibold tracking-tight">{c("description")}</h2><p className="whitespace-pre-wrap break-words leading-7 text-zinc-600">{translated.description || project.description}</p></section>
+        <WipBuildPlan key={`${project.id}:${project.materials}`} project={project} owner={!!owner} translations={original ? {} : translated} published={data.published} onSaved={(saved, labelsChanged) => {
+          setData(current => current ? { ...current, project: saved } : current);
+          if (labelsChanged && saved.visibility === "members") void translateSharedProject(saved, false);
+        }} />
         <section aria-labelledby="wip-timeline"><h2 id="wip-timeline" className="mb-5 text-2xl font-semibold tracking-tight">{c("timeline")}</h2>
           {owner && <form onSubmit={postUpdate} className="mb-7 rounded-[28px] bg-white p-6"><label className="block text-sm font-semibold" htmlFor="wip-update">{c("postUpdate")}</label><textarea id="wip-update" value={body} onChange={event => { setBody(event.target.value); requestId.current = null; }} required minLength={5} maxLength={4000} rows={4} placeholder={c("updateHint")} disabled={busy} className={WIP_INPUT} /><button className={`${WIP_BUTTON} mt-4`} disabled={busy}><Plus size={16} />{c(busy ? "saving" : "postUpdate")}</button></form>}
           {!data.updates.length && <div className="rounded-[28px] border border-dashed border-zinc-200 p-7"><p className="font-medium">{c("noUpdates")}</p><p className="mt-2 text-sm text-zinc-500">{c("noUpdatesHint")}</p></div>}
@@ -131,7 +137,7 @@ function WipDetailContent({ reference }: { reference: string }) {
         </section>
       </div>
       <aside className="space-y-5 lg:sticky lg:top-28">
-        <div className="rounded-[28px] bg-[#f1f1f4] p-6"><p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{c("category")}</p><p className="mt-2 font-semibold">{project.category === "Other" ? c("other") : project.category === "Robotics" ? c("robotics") : project.category}</p>{project.next_step && <><h2 className="mb-2 mt-6 text-sm font-semibold">{c("next")}</h2><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-600">{translated.next_step || project.next_step}</p></>}{!!components.length && <><h2 className="mb-3 mt-6 text-sm font-semibold">{c("materials")}</h2><ul className="flex flex-wrap gap-2">{components.map(item => <li key={item} className="max-w-full break-words rounded-xl bg-white px-3 py-2 text-xs font-medium text-zinc-700">{item}</li>)}</ul></>}{project.repository_url && <a href={project.repository_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{c("openRepository")}<ArrowUpRight size={16} /></a>}</div>
+        <div className="rounded-[28px] bg-[#f1f1f4] p-6"><p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{c("category")}</p><p className="mt-2 font-semibold">{project.category === "Other" ? c("other") : project.category === "Robotics" ? c("robotics") : project.category}</p>{project.next_step && <><h2 className="mb-2 mt-6 text-sm font-semibold">{c("next")}</h2><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-600">{translated.next_step || project.next_step}</p></>}{project.repository_url && <a href={project.repository_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{c("openRepository")}<ArrowUpRight size={16} /></a>}</div>
         {owner && <button disabled={busy} onClick={() => void remove()} className="min-h-11 rounded-full px-4 text-sm text-zinc-500 hover:bg-rose-50 hover:text-rose-700">{c("deleteProject")}</button>}
       </aside>
     </div>

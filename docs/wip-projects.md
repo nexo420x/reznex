@@ -55,6 +55,47 @@ autentificare; proiectele individuale și formularul `/projects/wip/new` păstre
 - Imaginile sunt servite prin API cu sesiune și RLS la fiecare acces, `private, no-store`. Linkurile nu oferă acces persoanelor deconectate.
 - Finalizarea păstrează proiectul, URL-ul și jurnalul în zona WIP. Nu copiază automat în tabelul `projects`.
 
+## Construiește și tu
+
+În **Supabase → SQL Editor → New query**, rulează integral, o singură dată,
+`supabase/migrations/20261010201925_project_builds.sql`, apoi publică aplicația.
+Necesită migrările WIP, slug și fundația de securitate deja existente.
+Nu sunt necesare pachete sau variabile de mediu noi.
+
+- Butonul de pe un proiect publicat creează un WIP privat pe contul autentificat.
+  Componentele sunt preluate în limita de 1.500 de caractere a listei WIP.
+  Fotografii, cod și descrierea autorului original nu sunt republicate automat.
+- Un index unic pentru sursă și proprietar previne duplicatele, inclusiv la
+  cereri simultane. O nouă apăsare deschide construcția existentă.
+- `origin_project_id`, `origin_title` și `origin_author` păstrează atribuirea.
+  Dacă sursa este ștearsă, titlul și autorul salvate rămân vizibile fără link.
+- `build_steps` păstrează etapele și bifarea lor; `owned_components` păstrează
+  componentele disponibile. Autorul poate edita, adăuga și reordona etapele.
+  Salvarea verifică `updated_at`, pentru a refuza suprascrierea unei versiuni noi.
+- Contorul public include doar construcțiile cu `visibility = 'members'`,
+  `status` egal cu `building` sau `help`, fără rezultat publicat. Ciornele și
+  identitatea proprietarilor nu sunt expuse prin contor.
+- „Pregătește publicarea” deschide `/projects/new?wip=ID` cu formularul existent,
+  precompletat cu titlu, descriere și componente. Descrierea este limitată la cele
+  800 de caractere permise de formular. Fotografiile finale se încarcă explicit;
+  jurnalul și imaginile din bucket-ul privat nu sunt făcute publice.
+- Inserarea în `projects` verifică proprietarul WIP și păstrează atribuirea în
+  trigger-ele din schema privată. În aceeași tranzacție, WIP devine `completed`
+  și primește `published_project_id`. `source_wip_id` este unic în `projects`.
+  Atribuirea nu poate fi rescrisă prin editarea proiectului publicat.
+- O ciornă WIP rămâne privată și după publicarea rezultatului. Numai pagina nouă
+  din `projects` este publică. Ștergerea WIP nu elimină rezultatul publicat.
+- Etapele personalizate folosesc cache-ul `wip_projects`, câmpurile `step_0`
+  până la `step_23`. Bifarea etapelor sau componentelor nu intră în hash-ul
+  traducerii și nu solicită generare LLM. Modificarea titlurilor etapelor
+  partajate solicită prefetch prin fluxul existent; ciornele rămân excluse.
+
+După migrare și deploy: pornește o construcție, repetă apăsarea pentru a vedea
+același WIP, salvează componente și etape, apoi partajează și publică rezultatul.
+Din alt cont, un WIP privat trebuie să rămână inaccesibil, iar unul partajat
+poate fi citit fără controale de editare. Atribuirea trebuie să apară atât în WIP,
+cât și pe rezultatul publicat. Migrarea nu a fost aplicată automat în producție.
+
 ## Traduceri
 
 Interfața și metadatele sunt bilingve. Cache-ul existent acceptă `wip_projects`, `wip_updates` și `wip_photos` (legende). Înainte de citirea cache-ului, sursa trece prin RLS cu sesiunea utilizatorului.

@@ -4,17 +4,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, CircuitBoard, LockKeyhole, Wrench, MessageCircle, Check } from "lucide-react";
+import { ArrowRight, Plus, CircuitBoard, LockKeyhole, Wrench, MessageCircle, Check, GitBranch } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
 import { useWipCopy } from "@/lib/wip-copy";
-import { wipRequest, wipImage, wipMaterials, wipHref, type WipProject } from "@/lib/wip";
+import { wipRequest, wipImage, wipMaterials, wipHref, type WipBuild as WipProject } from "@/lib/wip";
+import { useBuildCopy } from "@/lib/build-copy";
 import HeroTraces from "@/components/HeroTraces";
 import { useContentTranslations } from "@/lib/use-content-translations";
 import { WIP_BUTTON } from "@/components/wip/WipShell";
 
 export default function WipFeed() {
   const c = useWipCopy();
+  const buildCopy = useBuildCopy();
   const { locale } = useLocale();
   const { user, loading: authLoading } = useAuth();
   const canRead = !authLoading && !!user && !user.is_anonymous;
@@ -70,6 +72,7 @@ export default function WipFeed() {
             <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow-sm">{project.visibility === "draft" && <LockKeyhole size={12} />}{c(project.visibility === "draft" ? "draft" : project.status)}</span>
           </div>
           <div className="flex flex-1 flex-col p-6"><p className="text-xs font-medium text-zinc-500">{project.category === "Other" ? c("other") : project.category === "Robotics" ? c("robotics") : project.category}</p><h2 className="mt-2 break-words text-xl font-semibold tracking-tight">{copy.title || project.title}</h2><p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-zinc-500">{copy.description || project.description}</p>
+            {project.origin_title && <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-amber-800"><GitBranch size={14} aria-hidden="true" />{buildCopy("publicationTitle")}</span>}
             {!!components.length && <ul aria-label={c("materials")} className="mt-4 flex flex-wrap gap-1.5">{components.slice(0, 3).map(item => <li key={item} className="max-w-full truncate rounded-lg bg-[#f5f5f7] px-2.5 py-1.5 text-xs font-medium text-zinc-600">{item}</li>)}{components.length > 3 && <li className="rounded-lg bg-[#f5f5f7] px-2.5 py-1.5 text-xs text-zinc-500" aria-label={`${components.length - 3} ${c("moreComponents")}`}>+{components.length - 3}</li>}</ul>}
             <div className="mt-auto flex items-center justify-between gap-3 pt-6 text-xs text-zinc-500"><span>{c("updated")} {new Date(project.updated_at).toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO")}</span><ArrowRight size={17} className="text-zinc-900" /></div></div>
         </Link>;

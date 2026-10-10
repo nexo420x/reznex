@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,12 +17,11 @@ import Footer from "@/components/Footer";
 import AuthActionLink from "@/components/AuthActionLink";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "@/context/LocaleContext";
-import NewProjectForm from "@/components/projects/ProjectSubmissionForm";
+import ProjectSubmissionEntry from "@/components/projects/ProjectSubmissionEntry";
 
 export default function NewProjectPage() {
   const { user, loading } = useAuth();
   const t = useTranslations();
-  const router = useRouter();
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f5f7] font-sans text-zinc-950 selection:bg-[#c8f044] selection:text-black">
@@ -72,30 +72,29 @@ export default function NewProjectPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#c8f044]/35 text-zinc-900"><ShieldCheck size={25} /></div>
               <h2 id="projects-auth-title" className="mt-5 text-2xl font-semibold tracking-tight">{t("projects.new.signInTitle", "Intră în cont ca să publici")}</h2>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-zinc-600">{t("projects.new.signInDescription", "Publicarea este disponibilă membrilor Reznex. După autentificare, revii direct la formularul proiectului.")}</p>
-              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <AuthActionLink intent="publish" next="/projects/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]">
-                  {t("projects.new.signIn", "Autentificare")}
-                  <ArrowRight size={16} />
-                </AuthActionLink>
-                <Link href="/register?next=%2Fprojects%2Fnew&intent=publish" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-6 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 active:scale-[0.98]">
-                  <Sparkles size={15} />{t("projects.new.createAccount", "Creează un cont")}
-                </Link>
-              </div>
+              <Suspense fallback={null}><PublicationAuthLinks /></Suspense>
               <Link href="/projects" className="mt-5 inline-flex min-h-11 items-center gap-2 px-3 text-xs font-semibold text-zinc-500 hover:text-zinc-950">
                 <BookOpen size={14} />{t("projects.new.exploreFirst", "Explorează proiectele comunității")}
               </Link>
             </section>
           ) : (
-            <NewProjectForm
-              key={user.id}
-              userId={user.id}
-              onCancel={() => router.push("/projects")}
-              onProjectCreated={() => router.refresh()}
-            />
+            <Suspense fallback={<p role="status">{t("build.loading", "Se încarcă proiectul tău…")}</p>}>
+              <ProjectSubmissionEntry key={user.id} userId={user.id} />
+            </Suspense>
           )}
         </div>
       </main>
       <Footer />
     </div>
   );
+}
+
+function PublicationAuthLinks() {
+  const search = useSearchParams(); const t = useTranslations();
+  const source = search.get("wip");
+  const next = source ? `/projects/new?wip=${encodeURIComponent(source)}` : "/projects/new";
+  return <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+    <AuthActionLink intent="publish" next={next} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]">{t("projects.new.signIn", "Autentificare")}<ArrowRight size={16} /></AuthActionLink>
+    <Link href={`/register?next=${encodeURIComponent(next)}&intent=publish`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-6 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 active:scale-[0.98]"><Sparkles size={15} />{t("projects.new.createAccount", "Creează un cont")}</Link>
+  </div>;
 }

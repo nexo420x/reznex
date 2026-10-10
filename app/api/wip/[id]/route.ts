@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sameOrigin, limit, failure, json, text, uuid, HttpError } from "@/lib/security";
 import { wipAccess, wipJson, wipPayload } from "@/lib/wip-server";
+import { publicBuildClient } from "@/lib/project-build-server";
 type Context = { params: Promise<{ id: string }> };
 
 export async function GET(request: Request, { params }: Context) {
@@ -25,7 +26,15 @@ export async function GET(request: Request, { params }: Context) {
     const { data: photos, error: photoError } = await photoQuery;
     if (photoError) throw photoError;
     const { data: author } = await client.from("public_profiles").select("username").eq("id", project.user_id).maybeSingle();
-    return wipJson({ project, updates: page, photos: photos || [], author: author?.username || null, hasMore: (updates?.length || 0) > 20 });
+    const publicClient = await publicBuildClient();
+    const [source, published] = await Promise.all([
+      project.origin_project_id ? publicClient.from("projects").select("id,slug,title").eq("id", project.origin_project_id).maybeSingle() : null,
+      project.published_project_id ? publicClient.from("projects").select("id,slug").eq("id", project.published_project_id).maybeSingle() : null,
+    ]);
+    if (source?.error) throw source.error;
+    if (published?.error) throw published.error;
+    const origin = project.origin_title ? { id: source?.data?.id || null, slug: source?.data?.slug || null, title: source?.data?.title || project.origin_title, author: project.origin_author } : null;
+    return wipJson({ project, origin, published: published?.data || null, updates: page, photos: photos || [], author: author?.username || null, hasMore: (updates?.length || 0) > 20 });
   } catch (error) { return failure(error); }
 }
 

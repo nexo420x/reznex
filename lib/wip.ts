@@ -9,6 +9,24 @@ export type WipProject = {
   wip_photos?: WipPhoto[];
 };
 export type WipUpdate = { id: string; project_id: string; body: string; created_at: string };
+export type BuildStep = { id: string; title: string; done: boolean };
+export type BuildOrigin = { id: string | null; title: string; author: string; slug: string | null };
+export type WipBuild = WipProject & {
+  origin_project_id?: string | null;
+  origin_title?: string;
+  origin_author?: string;
+  build_steps?: BuildStep[];
+  owned_components?: string[];
+  published_project_id?: string | null;
+};
+
+export const BUILD_STEPS = [
+  ["Verifică lista componentelor", "Check the component list"],
+  ["Pregătește schema și conexiunile", "Plan the circuit and connections"],
+  ["Construiește primul prototip", "Build the first prototype"],
+  ["Testează și notează rezultatele", "Test and record the results"],
+  ["Documentează propria implementare", "Document your implementation"],
+] as const;
 
 export const wipImage = (id: string) => `/api/wip/photos/${encodeURIComponent(id)}`;
 
@@ -34,7 +52,7 @@ export async function wipRequest<T>(url: string, method = "GET", body?: unknown)
     method, cache: "no-store",
     ...(body instanceof FormData ? { body } : body !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
   });
-  if (!response.ok) throw new Error(response.status === 401 ? "auth" : response.status === 404 ? "missing" : response.status === 429 ? "limit" : "request");
+  if (!response.ok) throw new Error(response.status === 401 ? "auth" : response.status === 404 ? "missing" : response.status === 409 ? "conflict" : response.status === 429 ? "limit" : "request");
   return response.json();
 }
 

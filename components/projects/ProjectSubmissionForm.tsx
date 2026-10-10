@@ -20,6 +20,7 @@ import { useSessionDraft } from "@/lib/use-session-draft";
 import { prefetchContentTranslation } from "@/lib/use-content-translations";
 import { authHref } from "@/lib/auth-navigation";
 import { useLocale } from "@/context/LocaleContext";
+import { wipMaterials, type WipBuild } from "@/lib/wip";
 import {
   DESCRIPTION_MAX,
   DIFFICULTIES,
@@ -435,10 +436,12 @@ function ComponentLinksInput({
 
 export default function NewProjectForm({
   userId,
+  initialWip,
   onCancel,
   onProjectCreated,
 }: {
   userId: string;
+  initialWip?: WipBuild;
   onCancel?: () => void;
   onProjectCreated?: () => void;
 }) {
@@ -446,21 +449,25 @@ export default function NewProjectForm({
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState(initialWip?.title || "");
+  const [description, setDescription] = useState(initialWip?.description.slice(0, DESCRIPTION_MAX) || "");
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [code, setCode] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const [duration, setDuration] = useState("");
-  const [category, setCategory] = useState<string | null>(null);
+  const [category, setCategory] = useState<string | null>(() => {
+    const value = initialWip?.category === "Robotics" ? "Robotică" : initialWip?.category;
+    return value && FORM_CATEGORIES.includes(value) ? value : null;
+  });
   const [materials, setMaterials] = useState<string[]>([]);
-  const [electronicComponents, setElectronicComponents] = useState<string[]>([]);
+  const [electronicComponents, setElectronicComponents] = useState<string[]>(wipMaterials(initialWip?.materials || ""));
   const [componentLinks, setComponentLinks] = useState<ComponentLink[]>([]);
   const [linkGithub, setLinkGithub] = useState("");
   const [linkYoutube, setLinkYoutube] = useState("");
   const [linkWebsite, setLinkWebsite] = useState("");
   const [linkDocs, setLinkDocs] = useState("");
+  const publicationId = useRef<string | null>(null);
 
   const [diagram, setDiagram] = useState<UploadedImage | null>(null);
   const [attachments, setAttachments] = useState<UploadedFile[]>([]);
@@ -507,7 +514,7 @@ export default function NewProjectForm({
   }, []);
 
   const draft = useSessionDraft(
-    `reznex:project-draft:${userId}`,
+    `reznex:project-draft:${userId}${initialWip ? `:wip:${initialWip.id}` : ""}`,
     {
       title,
       description,
@@ -696,8 +703,16 @@ export default function NewProjectForm({
       const user = userData?.user;
 
       if (!user) {
-        window.location.assign(authHref("/projects/new", "publish"));
+        window.location.assign(authHref(initialWip ? `/projects/new?wip=${initialWip.id}` : "/projects/new", "publish"));
         return;
+      }
+
+      if (user.id !== userId) throw new Error(tr("Contul s-a schimbat. Reîncarcă pagina înainte de publicare.", "Your account has changed. Reload the page before publishing."));
+      if (initialWip) {
+        const { data: existing, error: lookupError } = await supabase.from("projects").select("slug").eq("source_wip_id", initialWip.id).eq("user_id", user.id).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (existing?.slug) { draft.clear(); setSubmitted(true); router.push(`/projects/${encodeURIComponent(existing.slug)}`); return; }
+        publicationId.current ||= crypto.randomUUID();
       }
 
       const uploadedUrls: string[] = [];
@@ -780,9 +795,10 @@ export default function NewProjectForm({
       const { data: createdProject, error } = await supabase
         .from("projects")
         .insert({
+          ...(initialWip ? { id: publicationId.current, source_wip_id: initialWip.id } : {}),
           title,
           description,
-          slug: slugify(title),
+          slug: initialWip ? `${slugify(title)}-${publicationId.current!.slice(0, 8)}` : slugify(title),
           image_url: uploadedUrls[0] || null,
           gallery: uploadedUrls,
           user_id: user.id,
@@ -802,7 +818,13 @@ export default function NewProjectForm({
         .single();
 
       if (error) {
-        setSubmitError(tr(`Publicarea a eșuat: ${error.message}`, `Couldn't publish the project: ${error.message}`));
+        if (initialWip) {
+          const { data: existing } = await supabase.from("projects").select("slug").eq("source_wip_id", initialWip.id).eq("user_id", user.id).maybeSingle();
+          if (existing?.slug) { draft.clear(); setSubmitted(true); router.push(`/projects/${encodeURIComponent(existing.slug)}`); return; }
+        }
+        setSubmitError(initialWip
+          ? tr("Nu am putut publica implementarea. Verifică dacă WIP-ul mai există în contul tău și reîncearcă; detaliile completate sunt păstrate.", "We couldn’t publish your implementation. Check that the WIP still exists in your account and try again; your edits are preserved.")
+          : tr(`Publicarea a eșuat: ${error.message}`, `Couldn't publish the project: ${error.message}`));
         setStatus(null);
         setIsSubmitting(false);
         return;

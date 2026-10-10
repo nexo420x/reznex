@@ -21,7 +21,7 @@ const FIELD_ALLOWLIST: Record<EntityType, string[]> = {
   projects: ["title", "description", "category", "difficulty", "duration", "materials", "electronic_components", "tools", "languages", "libraries", "custom_tables", "component_links", "comment_content"],
   vault: ["title", "description", "subcategory", "instructions", "badge", "hardware_0", "hardware_1", "hardware_2", "hardware_3", "hardware_4", "hardware_5"],
   pinouts: PINOUT_FIELDS,
-  wip_projects: ["title", "description", "next_step", "materials"],
+  wip_projects: ["title", "description", "next_step", "materials", ...Array.from({ length: 24 }, (_, index) => `step_${index}`)],
   wip_updates: ["body"],
   wip_photos: ["caption"],
 };
@@ -81,7 +81,10 @@ export async function POST(request: Request) {
         const allowed = new Set((owned || []).map(row => row.id));
         rows = rows.filter(row => allowed.has(entity === "wip_projects" ? row.id : row.project_id));
       }
-      sourceRows = rows as Array<Record<string, unknown> & { id: string }>;
+      sourceRows = rows.map(row => entity === "wip_projects" ? {
+        ...row,
+        ...Object.fromEntries((Array.isArray(row.build_steps) ? row.build_steps : []).slice(0, 24).map((step: { title: string }, index: number) => [`step_${index}`, step.title])),
+      } : row) as Array<Record<string, unknown> & { id: string }>;
     } else if (entity === "pinouts") {
       sourceRows = Object.values(BOARDS)
         .filter((board) => ids.includes(board.id))
