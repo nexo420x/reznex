@@ -1071,6 +1071,7 @@ const messages = {
     "invite.emailAddress": "Email address",
     "invite.friendPlaceholder": "e.g. Andrei Popescu",
     "invite.emailPlaceholder": "andrei@example.com",
+    "invite.sendError": "The invitation could not be sent. Please try again later.",
     "invite.sendSuccess": "Invitation sent successfully to {name}!",
     "invite.sending": "Sending invitation...",
     "invite.sendNow": "Send the invitation now",

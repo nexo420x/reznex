@@ -6,7 +6,7 @@ import { Loader2, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const SPRING = { type: "spring", bounce: 0, duration: 0.55 } as const;
 const PRESS = { type: "spring", bounce: 0, duration: 0.25 } as const;
@@ -78,6 +78,7 @@ export default function InviteClientPage({
   isLoggedIn: boolean;
 }) {
   const t = useTranslations();
+  const { locale } = useLocale();
   const reduceMotion = useReducedMotion();
 
   const [friendName, setFriendName] = useState("");
@@ -97,13 +98,11 @@ export default function InviteClientPage({
       const res = await fetch("/api/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, friendName }),
+        body: JSON.stringify({ email, friendName, locale }),
       });
 
-      const data = await res.json();
-
       if (!res.ok) {
-        throw new Error(data.error || "A apărut o eroare.");
+        throw new Error(t("invite.sendError", "Invitația nu a putut fi trimisă. Încearcă din nou mai târziu."));
       }
 
       setStatus({
@@ -115,10 +114,10 @@ export default function InviteClientPage({
       });
       setEmail("");
       setFriendName("");
-    } catch (err: any) {
+    } catch {
       setStatus({
         type: "error",
-        msg: err.message || "A apărut o eroare la trimitere.",
+        msg: t("invite.sendError", "Invitația nu a putut fi trimisă. Încearcă din nou mai târziu."),
       });
     } finally {
       setLoading(false);

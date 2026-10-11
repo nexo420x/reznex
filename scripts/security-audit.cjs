@@ -122,13 +122,32 @@ test('SEC-04: revoked key rejected and malformed scopes grant nothing',async()=>
  }
 });
 test('SEC-05: exhausted invitation quota produces no account mutation or email',async()=>{
- const h=harness({},user);h.rate.checkRateLimit=async()=>({success:false,resetInSeconds:60});
+ const h=harness({},user,{resend:{Resend:class{constructor(){throw Error('Email forbidden');}}}});h.rate.checkRateLimit=async()=>({success:false,resetInSeconds:60});
  h.db.client.auth.admin=new Proxy({},{get(){throw Error('Admin auth mutation forbidden');}});
  const r=await h.load('app/api/invite/route.ts').POST(request('/api/invite',{email:'b@example.invalid',friendName:'Bob'}));assert.equal(r.status,429);assert.equal(h.db.calls.length,0);
 });
-test('SEC-05: legitimate invitation never enumerates or deletes existing accounts',async()=>{
- const h=harness({},user);let invitations=0;h.db.client.auth.admin={inviteUserByEmail:async()=>{invitations++;return {error:{code:'email_exists'}};},deleteUser:()=>{throw Error('Deletion forbidden');},listUsers:()=>{throw Error('Enumeration forbidden');}};
- const r=await h.load('app/api/invite/route.ts').POST(request('/api/invite',{email:'b@example.invalid',friendName:'Bob'}));assert.equal(r.status,200);assert.equal(invitations,1);
+test('SEC-05: invitation sends registration email without creating, reading or deleting identities',async()=>{
+ let delivered;
+ const h=harness({},user,{resend:{Resend:class{emails={send:async payload=>{delivered=payload;return {error:null};}};}}});
+ h.db.client.auth.admin=new Proxy({},{get(){throw Error('Auth admin access forbidden');}});
+ const r=await h.load('app/api/invite/route.ts').POST(request('/api/invite',{email:'b@example.invalid',friendName:'<script>Bob</script>',locale:'en'}));
+ assert.equal(r.status,200);assert.equal(delivered.to,'b@example.invalid');
+ assert.match(delivered.text,/\/register/);assert.match(delivered.text,/does not create an account/);
+ assert.match(delivered.html,/&lt;script&gt;/);assert.ok(!delivered.html.includes('<script>'));
+ assert.equal(h.db.calls.length,1);assert.equal(h.db.calls[0].table,'invitations');
+ assert.equal(h.db.calls[0].upsert.sender_id,A);
+});
+test('SEC-05: failed invitation delivery reports failure and creates no invitation or user',async()=>{
+ const h=harness({},user,{resend:{Resend:class{emails={send:async()=>({error:{name:'provider_failure'}})};}}});
+ const r=await h.load('app/api/invite/route.ts').POST(request('/api/invite',{email:'b@example.invalid',friendName:'Bob'}));
+ assert.equal(r.status,503);assert.equal(h.db.calls.length,0);
+});
+test('SEC-05: Romanian invitation uses normal signup and no automatic authentication token',async()=>{
+ let delivered;
+ const h=harness({},user,{resend:{Resend:class{emails={send:async payload=>{delivered=payload;return {error:null};}};}}});
+ const r=await h.load('app/api/invite/route.ts').POST(request('/api/invite',{email:'b@example.invalid',friendName:'Bob'}));
+ assert.equal(r.status,200);assert.match(delivered.subject,/Reznex/);assert.match(delivered.text,/nu creează un cont/);
+ assert.ok(!delivered.html.includes('token_hash'));assert.ok(!delivered.html.includes('/auth/callback'));
 });
 for(const mode of ['missing-key','unknown-hash','vendor-failure','malicious','stale'])test('SEC-06: scan fails closed for '+mode,async t=>{
  env(t,'VIRUSTOTAL_API_KEY',mode==='missing-key'?undefined:'synthetic');
