@@ -154,7 +154,7 @@ interface FooterProps {
   logoHeight?: number;
 }
 
-export default function Footer({ logoWidth = 230, logoHeight = 68 }: FooterProps) {
+export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps) {
   const year = new Date().getFullYear();
   const { locale, setLocale } = useLocale();
   const t = useTranslations();
@@ -255,6 +255,14 @@ export default function Footer({ logoWidth = 230, logoHeight = 68 }: FooterProps
                 <span className="h-full w-1/3 bg-[#CE1126]" />
               </span>
             </span>
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("reznex:open-cookie-settings"))}
+              className={`rounded-sm text-zinc-500 transition-colors duration-200 [@media(hover:hover)]:hover:text-zinc-950 [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`}
+            >
+              {en ? "Cookie settings" : "Setări cookie"}
+            </button>
 
             <label className="inline-flex h-8 items-center gap-2 rounded-full bg-white pl-3.5 pr-2 text-zinc-600 ring-1 ring-zinc-950/10 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-zinc-950">
               <span>{en ? "Language" : "Limbă"}</span>

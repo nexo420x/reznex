@@ -2,152 +2,30 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { motion, MotionConfig, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import BookmarkButton from "@/components/BookmarkButton";
-import {
-  Wifi,
-  ShieldAlert,
-  Globe,
-  Cpu,
-  Clock,
-  ChevronRight,
-  Unlock,
-  Zap,
-  Sparkles,
-  Search,
-  Lock,
-  AlertTriangle,
-  Scale,
-  FileText,
-} from "lucide-react";
+import { Clock, ChevronRight, Unlock, Search, AlertTriangle, Scale, X } from "lucide-react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-sans",
-});
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
 
-// ─── Animații & Floating Badges ──────────────────────────────────────────────
+/* Tokens: pagină #fbfbfd, suprafețe #f5f5f7, galben rezervat acțiunilor. Easing Apple peste tot. */
+const APPLE_EASE: [number, number, number, number] = [0.28, 0.11, 0.32, 1];
+const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+const PRESS = `transition-[transform,background-color,box-shadow,color] duration-200 ${EASE} active:scale-[0.97] active:duration-75`;
+const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
 
-const premiumScrollReveal: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.98, filter: "blur(6px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 120, damping: 18 },
-  },
+const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
+const heroItem: Variants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: APPLE_EASE } } };
+const cardIn: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: (i: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.7, ease: APPLE_EASE, delay: Math.min(i, 8) * 0.05 } }),
 };
-
-const staggerCascade: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
-  },
-};
-
-const cardPopAnim: Variants = {
-  hidden: { opacity: 0, y: 25, scale: 0.95, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 140, damping: 16 },
-  },
-};
-
-const badgePopAnim: Variants = {
-  hidden: { opacity: 0, scale: 0.4, y: 20 },
-  visible: (customDelay: number = 0) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 220, damping: 16, delay: customDelay },
-  }),
-};
-
-// ─── Background Logo Reznex ──────────────────────────────────────────────────
-
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/8 blur-[160px] rounded-full" />
-    </div>
-  );
-}
-
-// ─── Badge Sticlă Plutitoare ──────────────────────────────────────────────
-
-function ScatteredGlassBadge({
-  children,
-  className = "",
-  variant = "dark",
-  rotateDeg = 0,
-  delay = 0,
-  floatDuration = 5,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "yellow" | "glass" | "dark";
-  rotateDeg?: number;
-  delay?: number;
-  floatDuration?: number;
-}) {
-  const bgStyles = {
-    yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.35)] border border-[#fde047]",
-    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
-    dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
-  };
-
-  return (
-    <motion.div
-      custom={delay}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={badgePopAnim}
-      className={`absolute z-30 pointer-events-auto select-none ${className}`}
-    >
-      <motion.div
-        animate={{
-          y: [-5, 5, -5],
-          rotate: [rotateDeg, rotateDeg + 2, rotateDeg - 1, rotateDeg],
-        }}
-        transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
-        whileHover={{ scale: 1.08, rotate: 0 }}
-        className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-2 transition-shadow duration-300 ${bgStyles[variant]}`}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 // ─── Structura Lecțiilor ──────────────────────────────────────────────────
 
@@ -277,7 +155,20 @@ const LESSONS_EN: Record<string, { title: string; category: string; analogy: str
   "ghid-fortificare": { title: "A Practical Hardening Guide: Protect Your Home", category: "Practical Protection", analogy: "Like changing the locks: remove default passwords and block unwanted access.", skill: "Learn five simple steps to make your home network much harder to break into." },
 };
 
-// ─── Componenta Main ──────────────────────────────────────────────────────
+const LEVEL: Record<Lesson["difficulty"], 1 | 2 | 3> = { "Ușor": 1, Mediu: 2, Avansat: 3 };
+
+/* Nivelul ca trei puncte: se citește dintr-o privire, fără text în plus. */
+function LevelDots({ level }: { level: number }) {
+  return (
+    <span className="inline-flex items-center gap-1" aria-hidden="true">
+      {[1, 2, 3].map((n) => (
+        <span key={n} className={`h-1.5 w-1.5 rounded-full ${n <= level ? "bg-zinc-900" : "bg-zinc-300"}`} />
+      ))}
+    </span>
+  );
+}
+
+// ─── Pagina ────────────────────────────────────────────────────────────────
 
 export default function LearnPage() {
   const t = useTranslations();
@@ -287,306 +178,244 @@ export default function LearnPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const localizedLessons = LESSONS_DATA.map((lesson) => {
+    const level = LEVEL[lesson.difficulty];
     const english = LESSONS_EN[lesson.slug];
-    if (!isEnglish || !english) return lesson;
+    if (!isEnglish || !english) return { ...lesson, level };
     return {
       ...lesson,
+      level,
       title: english.title,
       categoryLabel: english.category,
       analogy: english.analogy,
       unlockedSkill: english.skill,
-      difficulty: lesson.difficulty === "Ușor" ? "Beginner" : lesson.difficulty === "Mediu" ? "Intermediate" : "Advanced",
+      difficulty: (lesson.difficulty === "Ușor" ? "Beginner" : lesson.difficulty === "Mediu" ? "Intermediate" : "Advanced") as string,
     };
   });
+
+  const q = searchQuery.toLowerCase();
   const filteredLessons = localizedLessons.filter((lesson) => {
     const matchesTab = activeTab === "all" || lesson.category === activeTab;
-    const matchesSearch =
-      lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.analogy.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.unlockedSkill.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = lesson.title.toLowerCase().includes(q) || lesson.analogy.toLowerCase().includes(q) || lesson.unlockedSkill.toLowerCase().includes(q);
     return matchesTab && matchesSearch;
   });
 
+  const tabs = [
+    { id: "all", label: isEnglish ? "All lessons" : "Toate lecțiile" },
+    { id: "retele", label: isEnglish ? "How networks work" : "Cum funcționează rețelele" },
+    { id: "atacuri", label: isEnglish ? "Types of attacks" : "Tipuri de atacuri" },
+    { id: "hardware", label: "Hardware & ESP32" },
+    { id: "securitate", label: isEnglish ? "How to stay safe" : "Cum te protejezi" },
+  ];
+
+  const laws = isEnglish
+    ? [
+        { title: "Criminal Code Art. 360 — Illegal access", text: "Unauthorized access to a computer system is punishable by 3 months to 3 years in prison or a fine." },
+        { title: "Criminal Code Art. 361 — Illegal interception", text: "Unauthorized interception of a data transmission (for example, a Wi-Fi MITM attack) is punishable by 1 to 5 years in prison." },
+        { title: "Criminal Code Art. 362 — Data interference", text: "Unauthorized alteration, deletion, or blocking of data is punishable by 1 to 5 years in prison." },
+        { title: "Criminal Code Art. 363 — System disruption", text: "Seriously disrupting a system’s operation (for example, through DDoS or deauthentication attacks) is punishable by 2 to 7 years in prison." },
+      ]
+    : [
+        { title: "Art. 360 Cod Penal – Accesul ilegal", text: "Accesul fără drept la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă." },
+        { title: "Art. 361 Cod Penal – Interceptarea ilegală", text: "Interceptarea neautorizată a unei transmisii de date (ex: atacuri MITM pe Wi-Fi) se pedepsește cu închisoare de la 1 la 5 ani." },
+        { title: "Art. 362 Cod Penal – Alterarea datelor", text: "Modificarea, ștergerea sau blocarea accesului la date fără drept se pedepsește cu închisoare de la 1 la 5 ani." },
+        { title: "Art. 363 Cod Penal – Perturbarea sistemelor", text: "Fapta de a perturba grav funcționarea unui sistem (ex: atacuri DDoS sau Deauth) se pedepsește cu închisoare de la 2 la 7 ani." },
+      ];
+
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
-      <Navbar />
+    <MotionConfig reducedMotion="user">
+      <div
+        className={`${inter.variable} relative flex min-h-screen flex-col justify-between overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
+      >
+        <Navbar />
 
-      <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
-        
-        {/* HERO SECTION */}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={premiumScrollReveal}
-          className="text-center flex flex-col items-center relative mb-8"
-        >
-          {/* Floating Badges */}
-          <ScatteredGlassBadge
-            variant="yellow"
-            className="-top-4 -left-2 sm:left-16 hidden sm:flex"
-            rotateDeg={-5}
-            delay={0.1}
-          >
-            <Wifi size={14} /> {isEnglish ? "No fluff. Just hands-on." : "Fără BS. Doar Practică."}
-          </ScatteredGlassBadge>
-
-          <ScatteredGlassBadge
-            variant="dark"
-            className="-top-4 -right-2 sm:right-16 hidden sm:flex"
-            rotateDeg={5}
-            delay={0.2}
-          >
-            <Cpu size={14} className="text-[#facc15]" /> Hardware + Cyber
-          </ScatteredGlassBadge>
-
-          {/* Tag Central Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950 text-white text-[11px] font-black uppercase tracking-widest shadow-xs">
-              <Sparkles size={13} className="text-[#facc15]" />
-              <span>{t("cyber.badge", "Reznex Knowledge Base")}</span>
-            </div>
-            <BookmarkButton
-              variant="badge"
-              item={{
-                id: "cybersecurity-hub",
-                title: isEnglish ? "Cybersecurity & Hacking Guides" : "Ghiduri Cybersecurity & Hackers",
-                category: "Cybersecurity",
-                url: "/cybersecurity",
-              }}
-            />
-          </div>
-
-          {/* Headline Titlu Scurt & Impactant */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
-            {isEnglish ? "Attacks & Networks." : "Atacuri & Rețele."} <br />
-            {isEnglish ? "Explained " : "Explicate "}
-            <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
-              {isEnglish ? "in plain English." : "pe românește."}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
-            {isEnglish ? "See how real-world network attacks work—and what a $2 chip has to do with your security." : "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta."}
-          </p>
-
-          {/* Search Bar Clean */}
-          <div className="w-full max-w-md relative mb-8">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <input
-              type="text"
-              placeholder={isEnglish ? "Search lessons (e.g. Wi-Fi, phishing, ESP32, router)..." : "Caută o lecție (ex: Wi-Fi, Phishing, ESP32, Router)..."}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
-            />
-          </div>
-        </motion.section>
-
-        {/* DISCLAIMER LEGAL PROEMINENT */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-12 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950"
-        >
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <div className="space-y-2 text-left">
-              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
-                <span>{isEnglish ? "Legal Notice & Educational Purpose" : t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}</span>
-              </h4>
-              <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
-                {isEnglish ? <>All information, hardware concepts (ESP32, BadUSB), and technical demonstrations on <strong>Reznex</strong> are provided for <strong>strictly educational and preventive purposes</strong>. Reznex does not encourage or support illegal use of this material. Testing or attacking networks and devices without the owner’s prior written permission is a serious offence.</> : <>Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong>Reznex</strong> au un scop <strong>strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constitue infracțiune gravă.</>}
-              </p>
-              <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" />
-                <span>{isEnglish ? "By accessing and reading these materials, you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}</span>
-                <Link 
-                  href="/terms" 
-                  className="underline font-black text-amber-950 hover:text-black transition-colors"
-                >
-                  {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
-                </Link>.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* CONTROALE TABS */}
-        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2 scrollbar-none">
-          {[
-            { id: "all", label: isEnglish ? "All lessons" : "Toate Lecțiile", icon: Zap },
-            { id: "retele", label: isEnglish ? "How networks work" : "Cum Funcționează Rețelele", icon: Globe },
-            { id: "atacuri", label: isEnglish ? "Types of attacks" : "Tipuri de Atacuri", icon: ShieldAlert },
-            { id: "hardware", label: isEnglish ? "Hardware & ESP32" : "Hardware & ESP32", icon: Cpu },
-            { id: "securitate", label: isEnglish ? "How to stay safe" : "Cum Te Protejezi", icon: Lock },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? "bg-zinc-950 text-white shadow-md scale-105"
-                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* GRID CARTONAȘE LECȚII */}
-        <motion.div
-          variants={staggerCascade}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {filteredLessons.map((lesson) => (
-            <motion.div key={lesson.id} variants={cardPopAnim}>
-              <Link
-                href={`/cybersecurity/${lesson.slug}`}
-                className="group rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full block"
-              >
-                <div className="space-y-4">
-                  
-                  {/* BADGES TOP */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
-                      {lesson.categoryLabel}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1.5 text-[11px] font-black text-zinc-400">
-                        <Clock className="h-3.5 w-3.5 text-zinc-500" />
-                        <span>{lesson.durationMinutes} min</span>
-                      </div>
-                      <BookmarkButton
-                        variant="icon"
-                        item={{
-                          id: `cyber-${lesson.slug}`,
-                          title: lesson.title,
-                          category: "Cybersecurity",
-                          url: `/cybersecurity/${lesson.slug}`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* TITLU LECȚIE */}
-                  <h3 className="text-base sm:text-lg font-black text-zinc-950 group-hover:text-black transition-colors leading-snug">
-                    {lesson.title}
-                  </h3>
-
-                  {/* ANALOGIA */}
-                  <p className="text-xs text-zinc-500 font-semibold italic border-l-2 border-[#facc15] pl-3 py-0.5">
-                    "{lesson.analogy}"
-                  </p>
-
-                  {/* BOX UNLOCKED SKILL */}
-                  <div className="rounded-2xl bg-zinc-950 text-white p-4 space-y-1 border border-zinc-800 shadow-xs relative overflow-hidden">
-                    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-[#facc15] tracking-wider">
-                      <Unlock className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>{isEnglish ? "What you'll learn:" : "Ce înveți din asta:"}</span>
-                    </div>
-                    
-                    <p className="text-xs font-semibold text-zinc-300 leading-relaxed">
-                      {lesson.unlockedSkill}
-                    </p>
-                  </div>
-
-                </div>
-
-                {/* FOOTER CARTONAȘ */}
-                <div className="pt-4 mt-6 border-t border-zinc-100 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-zinc-500">
-                    {isEnglish ? "Level:" : "Nivel:"} <strong className="text-zinc-900 font-extrabold">{lesson.difficulty}</strong>
-                  </span>
-
-                  <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
-                    <span>{isEnglish ? "Read lesson" : "Citește Lecția"}</span>
-                    <ChevronRight className="h-4 w-4" />
-                  </div>
-                </div>
-
-              </Link>
+        <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
+          {/* Hero */}
+          <motion.section variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <motion.div variants={heroItem} className="flex items-center gap-3">
+              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{t("cyber.badge", "Reznex Knowledge Base")}</span>
+              <BookmarkButton
+                variant="badge"
+                item={{
+                  id: "cybersecurity-hub",
+                  title: isEnglish ? "Cybersecurity & Hacking Guides" : "Ghiduri Cybersecurity & Hackers",
+                  category: "Cybersecurity",
+                  url: "/cybersecurity",
+                }}
+              />
             </motion.div>
-          ))}
-        </motion.div>
 
-        {/* FEEDBACK NICIUN REZULTAT */}
-        {filteredLessons.length === 0 && (
-          <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">{isEnglish ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
-            <button
-              onClick={() => {
-                setActiveTab("all");
-                setSearchQuery("");
-              }}
-              className="text-xs font-black text-zinc-950 underline cursor-pointer"
-            >
-              {isEnglish ? "Reset filters" : "Resetează filtrele"}
-            </button>
-          </div>
-        )}
+            <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">
+              {isEnglish ? "Attacks & Networks." : "Atacuri & Rețele."}
+              <span className="block text-zinc-400">{isEnglish ? "Explained in plain English." : "Explicate pe românește."}</span>
+            </motion.h1>
 
-        {/* SECTIUNE INFORMARE JURIDICĂ (LEGISLAȚIE RO) */}
-        <section className="mt-20 border-t border-zinc-200/80 pt-12">
-          <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#facc15] text-black">
-                <Scale className="h-5 w-5" />
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+              {isEnglish ? "See how real-world network attacks work—and what a $2 chip has to do with your security." : "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta."}
+            </motion.p>
+
+            <motion.div variants={heroItem} className="relative mt-9 w-full max-w-lg">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={isEnglish ? "Search lessons" : "Caută o lecție"}
+                placeholder={isEnglish ? "Search lessons (e.g. Wi-Fi, phishing, ESP32)" : "Caută o lecție (ex: Wi-Fi, Phishing, ESP32)"}
+                className="h-12 w-full rounded-full bg-[#f5f5f7] pl-11 pr-5 text-[16px] text-zinc-950 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950"
+              />
+            </motion.div>
+          </motion.section>
+
+          {/* Avertisment legal: vizibil, dar calm */}
+          <motion.aside
+            role="note"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: APPLE_EASE, delay: 0.35 }}
+            className="mx-auto mt-14 max-w-4xl rounded-[28px] bg-[#fffbeb] p-6 ring-1 ring-amber-200/70 sm:mt-20 sm:rounded-[32px] sm:p-8"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white text-amber-700 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-zinc-950">
+                  {isEnglish ? "Legal Notice & Educational Purpose" : t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}
+                </h2>
+                <p className="mt-2 text-[15px] leading-[1.55] text-zinc-700">
+                  {isEnglish ? <>All information, hardware concepts (ESP32, BadUSB), and technical demonstrations on <strong className="font-semibold">Reznex</strong> are provided for <strong className="font-semibold">strictly educational and preventive purposes</strong>. Reznex does not encourage or support illegal use of this material. Testing or attacking networks and devices without the owner’s prior written permission is a serious offence.</> : <>Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong className="font-semibold">Reznex</strong> au un scop <strong className="font-semibold">strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constituie infracțiune gravă.</>}
+                </p>
+                <p className="mt-3 text-[14px] leading-[1.5] text-zinc-600">
+                  {isEnglish ? "By accessing and reading these materials, you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}
+                  <Link href="/terms" className={`rounded-sm font-medium text-zinc-950 underline decoration-zinc-400 underline-offset-4 transition-colors hover:decoration-zinc-950 ${FOCUS}`}>
+                    {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
+                  </Link>.
+                </p>
               </div>
-              <h3 className="text-lg font-black tracking-tight">{isEnglish ? "Romanian Legal Framework (Criminal Code)" : "Cadrul Legal din România (Codul Penal)"}</h3>
             </div>
+          </motion.aside>
 
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-              {isEnglish ? <>Unauthorized hacking can lead to criminal liability under <strong>Law No. 161/2003</strong> and the <strong>Romanian Criminal Code</strong> (Title VII — Computer-related offences):</> : <>Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong>Legii nr. 161/2003</strong> și <strong>Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):</>}
+          {/* Filtre */}
+          <div className="mt-14 sm:mt-20">
+            <div role="group" aria-label={isEnglish ? "Lesson categories" : "Categorii de lecții"} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+              {tabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p role="status" className="mt-4 text-center text-[13px] text-zinc-500 tabular-nums">
+              {filteredLessons.length} {isEnglish ? (filteredLessons.length === 1 ? "lesson" : "lessons") : filteredLessons.length === 1 ? "lecție" : "lecții"}
+            </p>
+          </div>
+
+          {/* Lecții */}
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredLessons.map((lesson, i) => (
+              <motion.div key={lesson.id} variants={cardIn} custom={i} initial="hidden" animate="visible">
+                <Link
+                  href={`/cybersecurity/${lesson.slug}`}
+                  className={`group flex h-full flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06] transition-[transform,box-shadow] duration-300 ${EASE} active:scale-[0.99] [@media(hover:hover)]:hover:shadow-[0_24px_60px_-28px_rgba(24,24,27,0.3)] ${FOCUS}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500">{lesson.categoryLabel}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 tabular-nums">
+                          <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          {lesson.durationMinutes} min
+                        </span>
+                        <BookmarkButton
+                          variant="icon"
+                          item={{ id: `cyber-${lesson.slug}`, title: lesson.title, category: "Cybersecurity", url: `/cybersecurity/${lesson.slug}` }}
+                        />
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-[1.375rem] font-semibold leading-[1.18] tracking-[-0.025em] text-zinc-950 [text-wrap:balance]">{lesson.title}</h3>
+
+                    <p className="mt-3 text-[16px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">{lesson.analogy}</p>
+
+                    <div className="mt-5 rounded-[20px] bg-[#f5f5f7] p-4">
+                      <p className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-900">
+                        <Unlock className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                        {isEnglish ? "What you'll learn" : "Ce înveți din asta"}
+                      </p>
+                      <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600">{lesson.unlockedSkill}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4">
+                    <span className="inline-flex items-center gap-2 text-[13px] text-zinc-500">
+                      <LevelDots level={lesson.level} />
+                      <span><span className="sr-only">{isEnglish ? "Level: " : "Nivel: "}</span>{lesson.difficulty}</span>
+                    </span>
+                    <span className="inline-flex items-center text-[14px] font-medium text-zinc-950">
+                      {isEnglish ? "Read lesson" : "Citește lecția"}
+                      <ChevronRight className={`ml-0.5 h-4 w-4 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          {filteredLessons.length === 0 && (
+            <div className="mx-auto mt-4 flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7] px-8 py-14 text-center">
+              <p className="text-[17px] font-semibold tracking-[-0.015em]">{isEnglish ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
+              <button
+                type="button"
+                onClick={() => { setActiveTab("all"); setSearchQuery(""); }}
+                className={`mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-[14px] font-medium text-zinc-950 ring-1 ring-zinc-950/[0.08] [@media(hover:hover)]:hover:bg-zinc-50 ${PRESS} ${FOCUS}`}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                {isEnglish ? "Reset filters" : "Resetează filtrele"}
+              </button>
+            </div>
+          )}
+
+          {/* Cadrul legal */}
+          <section aria-labelledby="law-title" className="mt-20 rounded-[32px] bg-[#f5f5f7] p-6 sm:mt-28 sm:rounded-[40px] sm:p-12">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+              <Scale className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <h2 id="law-title" className={`${H2} mt-5`}>{isEnglish ? "Romanian Legal Framework (Criminal Code)" : "Cadrul legal din România (Codul Penal)"}</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600">
+              {isEnglish ? <>Unauthorized hacking can lead to criminal liability under <strong className="font-semibold text-zinc-900">Law No. 161/2003</strong> and the <strong className="font-semibold text-zinc-900">Romanian Criminal Code</strong> (Title VII — Computer-related offences):</> : <>Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong className="font-semibold text-zinc-900">Legii nr. 161/2003</strong> și <strong className="font-semibold text-zinc-900">Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):</>}
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 360 — Illegal access" : "Art. 360 Cod Penal – Accesul ilegal"}</span>
-                <p className="text-zinc-400">{isEnglish ? "Unauthorized access to a computer system is punishable by 3 months to 3 years in prison or a fine." : "Accesul fără drept la un sistem informatic se pedepsește cu închisoare de la 3 luni la 3 ani sau cu amendă."}</p>
-              </div>
+            <ul className="mt-8 grid gap-3 md:grid-cols-2 md:gap-4">
+              {laws.map((law) => (
+                <li key={law.title} className="rounded-[22px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">{law.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600">{law.text}</p>
+                </li>
+              ))}
+            </ul>
 
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 361 — Illegal interception" : "Art. 361 Cod Penal – Interceptarea ilegală"}</span>
-                <p className="text-zinc-400">{isEnglish ? "Unauthorized interception of a data transmission (for example, a Wi-Fi MITM attack) is punishable by 1 to 5 years in prison." : "Interceptarea neautorizată a unei transmisii de date (ex: atacuri MITM pe Wi-Fi) se pedepsește cu închisoare de la 1 la 5 ani."}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 362 — Data interference" : "Art. 362 Cod Penal – Alterarea datelor"}</span>
-                <p className="text-zinc-400">{isEnglish ? "Unauthorized alteration, deletion, or blocking of data is punishable by 1 to 5 years in prison." : "Modificarea, ștergerea sau blocarea accesului la date fără drept se pedepsește cu închisoare de la 1 la 5 ani."}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800/80 space-y-1">
-                <span className="text-[#facc15] font-extrabold block">{isEnglish ? "Criminal Code Art. 363 — System disruption" : "Art. 363 Cod Penal – Perturbarea sistemelor"}</span>
-                <p className="text-zinc-400">{isEnglish ? "Seriously disrupting a system’s operation (for example, through DDoS or deauthentication attacks) is punishable by 2 to 7 years in prison." : "Fapta de a perturba grav funcționarea unui sistem (ex: atacuri DDoS sau Deauth) se pedepsește cu închisoare de la 2 la 7 ani."}</p>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-zinc-800 text-xs text-zinc-400 font-semibold text-center flex flex-col sm:flex-row items-center justify-center gap-2">
+            <p className="mt-8 flex flex-col items-start gap-1.5 border-t border-zinc-200 pt-6 text-[14px] text-zinc-600 sm:flex-row sm:items-center sm:gap-2">
               <span>{isEnglish ? "Reznex promotes defensive security only. By using the platform, you fully agree to the" : "Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral"}</span>
-              <Link href="/terms" className="text-[#facc15] hover:underline font-bold inline-flex items-center gap-1">
-                {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"} <ChevronRight size={12} />
+              <Link href="/terms" className={`group inline-flex items-center rounded-sm font-medium text-zinc-950 ${FOCUS}`}>
+                {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
+                <ChevronRight size={16} strokeWidth={2} className={`ml-0.5 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
               </Link>
-            </div>
-          </div>
-        </section>
+            </p>
+          </section>
+        </main>
 
-      </main>
-
-      <Footer />
-      <DiscordModal />
-    </div>
+        <Footer />
+        <DiscordModal />
+      </div>
+    </MotionConfig>
   );
 }

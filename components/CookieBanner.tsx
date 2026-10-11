@@ -1,108 +1,193 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { readConsent, clearAnalyticsStorage } from "@/lib/cookie-consent";
 import { usePathname } from "next/navigation";
-import { Cookie, ShieldCheck } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Regulile după care funcționează bannerul (GDPR + ePrivacy):
+   1. Nimic non-esențial nu pornește înainte de acord. Bannerul în sine folosește
+      doar localStorage pentru a ține minte alegerea (necesar strict, exceptat de la acord).
+   2. "Doar esențiale" și "Acceptă tot" au aceeași dimensiune, formă și pondere vizuală.
+      Refuzul nu e ascuns și nu cere mai mulți pași decât acceptul.
+   3. Nu blochează site-ul (nu e "cookie wall"): paginile rămân utilizabile.
+   4. Acordul se poate retrage oricând: evenimentul `reznex:open-cookie-settings`
+      redeschide bannerul (vezi butonul "Setări cookie" din subsol).
+   5. Alegerea expiră după 12 luni, apoi se cere din nou.
+   6. Dacă stocarea e blocată de browser, nu presupunem acord: nu se pornește nimic.
+   ───────────────────────────────────────────────────────────────────────── */
+
+const CONSENT_KEY = "reznex_cookie_consent"; // "acceptat" | "refuzat"
+const CONSENT_AT_KEY = "reznex_cookie_consent_at"; // ISO timestamp (dovada momentului alegerii)
+const VISITOR_KEY = "reznex_analytics_visitor";
+
+
+export const OPEN_COOKIE_SETTINGS_EVENT = "reznex:open-cookie-settings";
+const ACCEPT_EVENT = "reznex:analytics-consent";
+const WITHDRAW_EVENT = "reznex:analytics-consent-withdrawn";
+
+type Consent = "acceptat" | "refuzat";
+
+/* Funcție utilitară pentru orice buton "Setări cookie" din site */
+export function openCookieSettings() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
+}
+
+function writeConsent(value: Consent): boolean {
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+    localStorage.setItem(CONSENT_AT_KEY, new Date().toISOString());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+
+/* Același stil pentru ambele butoane: refuzul nu e mai mic, mai pal sau mai greu de găsit decât acceptul. */
+const CHOICE_BTN = `inline-flex h-11 flex-1 items-center justify-center rounded-full bg-black/[0.07] px-4 text-[14px] font-medium tracking-[-0.01em] text-zinc-950 transition-[transform,background-color] duration-200 ${EASE} active:scale-[0.97] active:duration-75 [@media(hover:hover)]:hover:bg-black/[0.12] ${FOCUS}`;
+
+const LINK = `rounded-sm font-medium text-zinc-950 underline decoration-zinc-400 underline-offset-2 transition-colors hover:decoration-zinc-950 ${FOCUS}`;
+
 export default function CookieBanner() {
-  const [afiseazaBanner, setAfiseazaBanner] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reopened, setReopened] = useState(false);
+  const [current, setCurrent] = useState<Consent | null>(null);
   const pathname = usePathname();
   const { locale } = useLocale();
   const t = useTranslations();
-  const localizedHref = (path: string) => path;
+  const firstBtnRef = useRef<HTMLButtonElement>(null);
+  const en = locale === "en";
 
+  // La încărcare: dacă nu există o alegere valabilă, arătăm bannerul. Nimic nu pornește până atunci.
   useEffect(() => {
-    // Verificăm dacă utilizatorul a făcut deja o alegere
-    const consimtamantSalvat = localStorage.getItem("reznex_cookie_consent");
-
-    if (!consimtamantSalvat) {
-      setAfiseazaBanner(true);
-    } else if (consimtamantSalvat === "acceptat") {
-      initScripturiTracking();
-    }
+    const timer = window.setTimeout(() => {
+      const existing = readConsent();
+      setCurrent(existing);
+      setVisible(!existing);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const initScripturiTracking = () => {
-    console.log("Reznex GDPR: Scripturile de analiză au fost activate.");
-  };
+  // Redeschidere din "Setări cookie" + sincronizare între taburi
+  useEffect(() => {
+    const onOpen = () => {
+      setCurrent(readConsent());
+      setReopened(true);
+      setVisible(true);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CONSENT_KEY || e.key === null) {
+        const next = readConsent();
+        setCurrent(next);
+        setVisible(!next);
+      }
+    };
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  // Dacă utilizatorul a cerut explicit setările, mutăm focusul pe prima alegere
+  useEffect(() => {
+    if (visible && reopened) firstBtnRef.current?.focus();
+  }, [visible, reopened]);
+
+  const close = useCallback(() => {
+    setVisible(false);
+    setReopened(false);
+  }, []);
 
   const handleAccept = () => {
-    localStorage.setItem("reznex_cookie_consent", "acceptat");
-    setAfiseazaBanner(false);
-    initScripturiTracking();
-    window.dispatchEvent(new Event("reznex:analytics-consent"));
+    if (writeConsent("acceptat")) {
+      setCurrent("acceptat");
+      // Analizele anonime pornesc DOAR de aici: componenta de analytics ascultă acest eveniment
+      window.dispatchEvent(new Event(ACCEPT_EVENT));
+    }
+    close();
   };
 
-  const handleRefuz = () => {
-    localStorage.setItem("reznex_cookie_consent", "refuzat");
-    localStorage.removeItem("reznex_analytics_visitor");
-    setAfiseazaBanner(false);
+  const handleRefuse = () => {
+    const wasAccepted = current === "acceptat";
+    writeConsent("refuzat");
+    setCurrent("refuzat");
+    try {
+      localStorage.removeItem(VISITOR_KEY);
+    } catch {
+      /* stocare indisponibilă: nu avem ce șterge */
+    }
+    // Retragerea acordului: componentele de analiză trebuie să se oprească imediat
+    clearAnalyticsStorage();
+    window.dispatchEvent(new Event(WITHDRAW_EVENT));
+    if (wasAccepted) window.location.reload();
+    close();
   };
 
-  // Blochează afișarea bannerului pe pagina de mentenanță
-  if (!afiseazaBanner || pathname === "/maintenance-login") {
-    return null;
-  }
+  // Pagina de mentenanță nu afișează bannerul
+  const show = visible && pathname !== "/maintenance-login";
 
   return (
-    <div
-      className="fixed bottom-24 left-6 right-6 md:left-auto md:max-w-md bg-[#0a0a0c]/95 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.8)] z-50 flex flex-col gap-4 text-white selection:bg-[#c8f044] selection:text-black"
-      style={{ animation: "slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-    >
-      <div className="flex items-start gap-3.5">
-        <div className="p-2.5 bg-zinc-900 border border-white/10 rounded-2xl text-[#c8f044] shrink-0 shadow-[0_0_15px_rgba(200,240,68,0.1)]">
-          <Cookie className="h-5 w-5" />
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-white">
-              {t("cookies.title", "Confidențialitate")}
-            </h4>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c8f044]/10 border border-[#c8f044]/20 text-[9px] font-extrabold text-[#c8f044]">
-              <ShieldCheck className="h-2.5 w-2.5" />
-              GDPR Safe
-            </span>
-          </div>
-          <p className="text-xs font-semibold text-zinc-400 leading-relaxed">
-            {t("cookies.description", "Folosim cookie-uri esențiale și analize anonime de trafic pentru a optimiza comunitatea Reznex. Fără reclame sau urmărire invazivă.")}
-          </p>
-        </div>
-      </div>
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            role="region"
+            aria-labelledby="cookie-title"
+            aria-describedby="cookie-desc"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.5, ease: [0.28, 0.11, 0.32, 1] }}
+            className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] rounded-[28px] bg-white/80 p-5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.3)] ring-1 ring-black/[0.06] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-[400px] [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+          >
+            <h2 id="cookie-title" className="text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
+              {t("cookies.title", en ? "Privacy" : "Confidențialitate")}
+            </h2>
 
-      <div className="text-[11px] font-medium text-zinc-500 border-t border-white/5 pt-3">
-        {t("cookies.browseAgreement", "Navigând pe site, ești de acord cu")}{" "}
-        <Link href={localizedHref("/terms")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
-          {t("common.terms", "Termenii")}
-        </Link>{" "}
-        {t("common.and", "and")}{" "}
-        <Link href={localizedHref("/privacy")} className="text-zinc-300 underline hover:text-[#c8f044] transition-colors">
-          {t("common.privacy", "Politica de Confidențialitate")}
-        </Link>.
-      </div>
+            <p id="cookie-desc" className="mt-1.5 text-[13px] leading-[1.5] text-zinc-600">
+              {t(
+                "cookies.description",
+                "Folosim stocare esențială și, cu acordul tău, Reznex Analytics, Google Analytics, Vercel Analytics și Speed Insights pentru statistici de trafic și performanță. Analizele pot utiliza identificatori online și date despre dispozitiv."
+              )}{" "}
+              {t(
+                "cookies.consentNote",
+                "Cookie-urile esențiale sunt necesare ca site-ul să funcționeze. Analizele pornesc doar dacă accepți."
+              )}
+            </p>
 
-      <div className="flex items-center gap-2.5 justify-end pt-1">
-        <button
-          onClick={handleRefuz}
-          className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent hover:border-white/10 transition-all cursor-pointer"
-        >
-          {t("cookies.essential", "Doar esențiale")}
-        </button>
-        <button
-          onClick={handleAccept}
-          className="px-5 py-2 rounded-xl text-xs font-black bg-[#c8f044] text-black hover:bg-[#b5db30] transition-all shadow-[0_8px_20px_rgba(200,240,68,0.2)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-        >
-          {t("cookies.acceptAll", "Acceptă tot")}
-        </button>
-      </div>
+            <p className="mt-2.5 text-[12px] leading-[1.5] text-zinc-500">
+              {t("cookies.browseAgreement", en ? "Read our" : "Detalii în")}{" "}
+              <Link href="/terms" className={LINK}>{t("common.terms", en ? "Terms" : "Termeni")}</Link>{" "}
+              {en ? "and" : "și"}{" "}
+              <Link href="/privacy" className={LINK}>{t("common.privacy", en ? "Privacy Policy" : "Politica de Confidențialitate")}</Link>.
+            </p>
 
-      <style>{`
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(24px) scale(0.96); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-      `}</style>
-    </div>
+            {reopened && current && (
+              <p className="mt-2.5 text-[12px] font-medium text-zinc-700" role="status">
+                {en ? "Your current choice: " : "Alegerea ta curentă: "}
+                {current === "acceptat" ? (en ? "accept all" : "acceptat tot") : (en ? "essential only" : "doar esențiale")}
+              </p>
+            )}
+
+            <div className="mt-4 flex gap-2.5">
+              <button ref={firstBtnRef} type="button" onClick={handleRefuse} className={CHOICE_BTN}>
+                {t("cookies.essential", "Doar esențiale")}
+              </button>
+              <button type="button" onClick={handleAccept} className={CHOICE_BTN}>
+                {t("cookies.acceptAll", "Acceptă tot")}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

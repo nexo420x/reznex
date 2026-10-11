@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { readConsent } from '@/lib/cookie-consent';
 
 const VISITOR_KEY = 'reznex_analytics_visitor';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,7 +15,7 @@ export default function AnalyticsTracker() {
     const trackVisit = () => {
       if (pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
       try {
-        if (localStorage.getItem('reznex_cookie_consent') !== 'acceptat') return;
+        if (readConsent() !== 'acceptat') return;
       let visitorId = localStorage.getItem(VISITOR_KEY);
       if (!visitorId || !UUID_PATTERN.test(visitorId)) {
         visitorId = crypto.randomUUID();

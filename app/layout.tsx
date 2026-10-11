@@ -8,15 +8,11 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
+import ConsentAnalytics from "@/components/ConsentAnalytics";
 import AuthAuditListener from "@/components/AuthAuditListener";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import AnalyticsTracker from "@/src/components/AnalyticsTracker"; 
-import { GoogleAnalytics } from '@next/third-parties/google';
 import RezAIWidget from "@/components/RezAIWidget";
 import { ToastProvider } from "@/context/ToastContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
-import GoogleOneTap from "@/components/GoogleOneTap";
 import CommandPalette from "@/components/CommandPalette";
 import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
 import { DynamicIslandProvider } from "@/context/DynamicIslandContext";
@@ -220,26 +216,19 @@ export default async function RootLayout({
                 {/* REZNEX DYNAMIC ISLAND WIDGET */}
                 <ReznexDynamicIsland />
 
-                {/* GOOGLE ONE-TAP SIGN-IN (AUTENTIFICARE RAPIDĂ 1-TAP) */}
-                <GoogleOneTap />
 
                 {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
                 <CommandPalette />
 
                 {/* ANALYTICS SUPABASE (TIMP REAL) */}
-                <AnalyticsTracker />
+                <ConsentAnalytics nonce={nonce} />
 
                 {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
                 <AuthAuditListener />
 
                 {children}
-                
-                {/* ANALYTICS OFICIAL VERCEL */}
-                <Analytics />
 
-                {/* VERCEL SPEED INSIGHTS */}
-                <SpeedInsights />
-                
+
                 {/* BANNER COOKIE */}
                 <CookieBanner />
 
@@ -256,8 +245,6 @@ export default async function RootLayout({
           </AuthProvider>
         </LocaleProvider>
 
-        {/* GOOGLE ANALYTICS (G-LJSVHQP016) */}
-        <GoogleAnalytics gaId="G-LJSVHQP016" nonce={nonce} />
       </body>
     </html>
   );

@@ -1,0 +1,210 @@
+{
+  "checkedAt": "2026-10-11T11:49:07.693Z",
+  "passed": true,
+  "checks": [
+    {
+      "path": "/admin",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/users",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/projects",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/chats",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/logs",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/analytics",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/newsletter",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/chats?_rsc=security-audit",
+      "forgedCookie": false,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/analytics",
+      "method": "GET",
+      "forgedCookie": false,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/analytics/search-console",
+      "method": "GET",
+      "forgedCookie": false,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/maintenance",
+      "method": "POST",
+      "forgedCookie": false,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/newsletter/status",
+      "method": "POST",
+      "forgedCookie": false,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/newsletter/send-digest",
+      "method": "POST",
+      "forgedCookie": false,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/users",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/projects",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/chats",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/logs",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/analytics",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/newsletter",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/admin/chats?_rsc=security-audit",
+      "forgedCookie": true,
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/analytics",
+      "method": "GET",
+      "forgedCookie": true,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/analytics/search-console",
+      "method": "GET",
+      "forgedCookie": true,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/admin/maintenance",
+      "method": "POST",
+      "forgedCookie": true,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/newsletter/status",
+      "method": "POST",
+      "forgedCookie": true,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/api/newsletter/send-digest",
+      "method": "POST",
+      "forgedCookie": true,
+      "status": 403,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/en/admin/users",
+      "status": 307,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "path": "/ro/admin/chats",
+      "status": 307,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "supabaseResource": "profiles?select=email&limit=1",
+      "status": 401
+    },
+    {
+      "supabaseResource": "public_profiles?select=id&limit=1",
+      "status": 200
+    },
+    {
+      "supabaseResource": "rpc/reznex_is_admin",
+      "status": 200
+    }
+  ]
+}

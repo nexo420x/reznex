@@ -1,5 +1,11 @@
 # Corecții de securitate admin — 11 octombrie 2026
 
+## Stare finală
+
+Corecțiile DB sunt aplicate în producție. Codul și actualizările de dependențe sunt publicate pe `main`, commit [098ba0e](https://github.com/nexo420x/reznex/commit/098ba0e51bd57a2b0667a04a2ede30c99ad5ab5b). [Deploymentul Vercel](https://vercel.com/nexo420xs-projects/reznex/6TEHkAMGimpd3tU7cdAFvU6SYTnL) și [verificările GitHub](https://github.com/nexo420x/reznex/actions/runs/38136743310) au reușit. Modificările locale preexistente ale utilizatorului nu au fost incluse în publicare și au fost păstrate în workspace.
+
+După deployment, **31/31 probe HTTP live au trecut**: toate cele 7 pagini admin, acces RSC, API-urile administrative și de newsletter cu sesiune lipsă sau cookie fals, redirecturi RO/EN, antete private/no-store, refuzul citirii anonime a e-mailurilor, funcția admin anonimă returnând false și proiecția publică funcțională. Script: `scripts/test-admin-live-readonly.cjs`; dovezi: `admin-live-http-2026-10-11.json`. Nu s-a trimis niciun e-mail și nu s-au modificat date prin aceste probe.
+
 ## Modificări
 
 - Eliminarea tuturor politicilor vechi/permisive de pe `profiles`, inclusiv cele reintroduse în producție. Membrii citesc numai propriul profil; datele publice se citesc prin proiecția `public_profiles`, fără e-mail și rol.

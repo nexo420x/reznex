@@ -1,0 +1,239 @@
+{
+  "checkedAt": "2026-10-11T11:20:24.879Z",
+  "database": {
+    "admins": {
+      "total": 1,
+      "with_verified_mfa": 1
+    },
+    "owner": {
+      "matching_admins": 1
+    },
+    "profileGrants": [
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      }
+    ],
+    "nonOwnerVisibleEmails": 2,
+    "functions": [
+      {
+        "proname": "guard_profile_identity",
+        "definition": "CREATE OR REPLACE FUNCTION public.guard_profile_identity()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nbegin\r\n  if auth.uid() is null then return new; end if; -- trusted SQL/auth provisioner, not browser RLS\r\n  if tg_op='INSERT' then\r\n    if not public.reznex_is_admin() then\r\n      if new.id<>auth.uid() or coalesce(new.role,'user')<>'user' then raise exception 'Invalid profile identity'; end if;\r\n      new.role:='user';\r\n      select email into new.email from auth.users where id=auth.uid();\r\n    end if;\r\n  else\r\n    if new.id<>old.id then raise exception 'Immutable identity'; end if;\r\n    if not public.reznex_is_admin() and (new.role is distinct from old.role or new.email is distinct from old.email or new.provider is distinct from old.provider) then raise exception 'Protected profile fields'; end if;\r\n  end if;\r\n  if octet_length(to_jsonb(new)::text)>16000 then raise exception 'Profile too large'; end if;\r\n  return new;\r\nend $function$\n"
+      },
+      {
+        "proname": "reznex_is_admin",
+        "definition": "CREATE OR REPLACE FUNCTION public.reznex_is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\n  select coalesce((auth.jwt()->>'aal')='aal2',false) and exists(select 1 from public.profiles where id=auth.uid() and role='admin');\r\n$function$\n"
+      }
+    ],
+    "policies": [
+      {
+        "tablename": "audit_logs",
+        "policyname": "admin_read",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "reznex_is_admin()",
+        "with_check": null
+      },
+      {
+        "tablename": "chats",
+        "policyname": "delete_own_chats",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "qual": "(user_id = auth.uid())",
+        "with_check": null
+      },
+      {
+        "tablename": "chats",
+        "policyname": "own_chats",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "(user_id = auth.uid())",
+        "with_check": null
+      },
+      {
+        "tablename": "messages",
+        "policyname": "own_messages",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "(EXISTS ( SELECT 1\n   FROM chats\n  WHERE ((chats.id = messages.chat_id) AND (chats.user_id = auth.uid()))))",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "Permite vizualizare profil propriu",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "Permite vizualizare profiluri publice",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "((is_private = false) OR (is_private IS NULL))",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "Profiles public view",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(is_private = false)",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "Users can view own profile",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profile_admin_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "qual": "reznex_is_admin()",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profile_owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((id = auth.uid()) AND (role = 'user'::text))"
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profile_owner_read",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "((id = auth.uid()) OR reznex_is_admin())",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profile_owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "qual": "((id = auth.uid()) OR reznex_is_admin())",
+        "with_check": "((id = auth.uid()) OR reznex_is_admin())"
+      },
+      {
+        "tablename": "site_settings",
+        "policyname": "settings_public",
+        "roles": "{anon,authenticated}",
+        "cmd": "SELECT",
+        "qual": "(id = 'global'::text)",
+        "with_check": null
+      }
+    ],
+    "rls": [
+      {
+        "relname": "audit_logs",
+        "relrowsecurity": true
+      },
+      {
+        "relname": "chats",
+        "relrowsecurity": true
+      },
+      {
+        "relname": "messages",
+        "relrowsecurity": true
+      },
+      {
+        "relname": "newsletter_subscribers",
+        "relrowsecurity": true
+      },
+      {
+        "relname": "profiles",
+        "relrowsecurity": true
+      },
+      {
+        "relname": "site_settings",
+        "relrowsecurity": true
+      }
+    ],
+    "triggers": [
+      {
+        "trigger_name": "reznex_profile_audit",
+        "action_statement": "EXECUTE FUNCTION reznex_profile_audit()"
+      },
+      {
+        "trigger_name": "reznex_profile_audit",
+        "action_statement": "EXECUTE FUNCTION reznex_profile_audit()"
+      },
+      {
+        "trigger_name": "reznex_profile_identity",
+        "action_statement": "EXECUTE FUNCTION guard_profile_identity()"
+      },
+      {
+        "trigger_name": "reznex_profile_identity",
+        "action_statement": "EXECUTE FUNCTION guard_profile_identity()"
+      },
+      {
+        "trigger_name": "reznex_upload_reference",
+        "action_statement": "EXECUTE FUNCTION guard_upload_reference()"
+      }
+    ]
+  },
+  "http": [
+    {
+      "path": "/admin",
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "frameProtection": true
+    },
+    {
+      "path": "/admin/users",
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "frameProtection": true
+    },
+    {
+      "path": "/admin/chats",
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "frameProtection": true
+    },
+    {
+      "path": "/admin/analytics",
+      "status": 307,
+      "location": "/login",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "frameProtection": true
+    },
+    {
+      "path": "/api/admin/analytics",
+      "status": 403,
+      "location": null,
+      "cacheControl": "private, no-store",
+      "frameProtection": false
+    },
+    {
+      "path": "/api/admin/analytics/search-console",
+      "status": 403,
+      "location": null,
+      "cacheControl": "private, no-store",
+      "frameProtection": false
+    }
+  ]
+}

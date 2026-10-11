@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, useEffect, useRef, ElementType, useMemo } from "react";
-import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent, type PanInfo } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
@@ -273,6 +273,84 @@ const QUICK_ACCES_LINKS: NavLink[] = [
   { name: "Simulare ANCOM", href: "/pregatire/simulare", icon: AncomBadgeIcon },
 ];
 
+// --- TRADUCERI NAVIGARE (constante de modul: nu se recreează la fiecare randare) ---
+
+const EN_LABELS: Record<string, string> = {
+  "Învățare": "Learn",
+  "Lecții de Bază": "Core Lessons",
+  "Condensator": "Capacitor",
+  "Diodă": "Diode",
+  "Regulator Voltaj": "Voltage Regulator",
+  "Microcontrollere & PCB": "Microcontrollers & PCB",
+  "Unelte & Ghiduri": "Tools & Guides",
+  "Comparație Hardware": "Hardware Comparison",
+  "Dicționar Tehnic": "Technical Dictionary",
+  "Cursuri Specializate": "Specialized Courses",
+  "Curs RFID & NFC": "RFID & NFC Course",
+  "Wi-Fi & Routere": "Wi-Fi & Routers",
+  "Atacuri DDoS": "DDoS Attacks",
+  "Pregătire ANCOM": "ANCOM Exam Prep",
+  "Simulări & Teste": "Practice Tests",
+  "Simulare Generală Examen": "Full Exam Practice Test",
+  "Simulare Clasa 4": "Class IV Practice Test",
+  "Grile pe Capitole": "Chapter-by-Chapter Questions",
+  "Materiale Studiul Examenului": "Exam Study Materials",
+  "Radiotehnică": "Radio Technology",
+  "Legislație Radio": "Radio Regulations",
+  "Codul Q": "Q Code",
+  "Ghid Examen ANCOM": "ANCOM Exam Guide",
+  "Siguranță Radiofrecvență": "RF Safety",
+  "Radioamatorism": "Amateur Radio",
+  "Echipamente & Instrumente": "Equipment & Tools",
+  "Antene & Sisteme RF": "Antennas & RF Systems",
+  "Calculator Antene": "Antenna Calculator",
+  "Hartă Repetoare Radio": "Radio Repeater Map",
+  "Ghid RTL-SDR": "RTL-SDR Guide",
+  "Ghiduri & Licențiere": "Guides & Licensing",
+  "Obținere Licență ANCOM": "Getting an ANCOM License",
+  "Proiecte Radio ESP32": "ESP32 Radio Projects",
+  "Resurse": "Resources",
+  "Portofoliu & Instrumente": "Portfolio & Tools",
+  "Generare Portofoliu": "Portfolio Builder",
+  "Verificare Portofoliu": "Portfolio Verification",
+  "Invită un prieten": "Invite a Friend",
+  "Comunitate & Conținut": "Community & Content",
+  "Biblioteca Tehnică": "Technical Library",
+  "Hub Resurse": "Resource Hub",
+  "Informații Reznex": "About Reznex",
+  "Despre Reznex": "About Reznex",
+  "Sugestii Platformă": "Suggest a Feature",
+  "Parteneri": "Partners",
+  "Contact": "Contact",
+  "Intră gratuit": "Join for free",
+  "Contul meu": "My account",
+  "Chei API & Sincronizare": "API Keys & Sync",
+  "Deconectare": "Sign out",
+  "Membru": "Member",
+  "Înapoi la Meniu": "Back to menu",
+  "Caută lecții, antene, cybersecurity...": "Search lessons, antennas, cybersecurity...",
+};
+
+const RO_KEYS: Record<string, string> = {
+  "Învățare": "nav.learn",
+  "Pregătire ANCOM": "nav.exam",
+  "Radioamatorism": "nav.radio",
+  "Resurse": "nav.resources",
+  "Lecții de Bază": "nav.lessonBasics",
+  "Microcontrollere & PCB": "nav.microcontrollers",
+  "Unelte & Ghiduri": "nav.toolsGuides",
+  "Cursuri Specializate": "nav.specializedCourses",
+  "Vulnerabilități & Atacuri": "nav.vulnerabilities",
+  "Hardware & Defensivă": "nav.defensiveHardware",
+  "Simulări & Teste": "nav.simulations",
+  "Materiale Studiul Examenului": "nav.examMaterials",
+  "Echipamente & Instrumente": "nav.equipment",
+  "Ghiduri & Licențiere": "nav.licensing",
+  "Portofoliu & Instrumente": "nav.portfolioTools",
+  "Comunitate & Conținut": "nav.communityContent",
+  "Informații Reznex": "nav.reznexInfo",
+};
+
 /* ─────────────────────────────────────────────────────────────────────────
    Sistem vizual (același ca pe Home / Projects / Profil / Cont):
    - material translucid pentru bară și panouri (blur + saturate),
@@ -305,6 +383,12 @@ const CTA_BTN =
   "[@media(hover:hover)]:hover:bg-[#eab308] " +
   FOCUS;
 
+/* Cât așteaptă meniul înainte să se închidă după ce cursorul pleacă, și cât înainte să se deschidă la prima trecere. */
+const CLOSE_DELAY = 140;
+const OPEN_INTENT_DELAY = 70;
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
 function getInitial(label?: string | null) {
   if (!label) return "?";
   return label.trim().charAt(0).toUpperCase();
@@ -327,6 +411,7 @@ function Avatar({
       style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
         <img src={avatarUrl} alt={label || "Avatar"} className="h-full w-full object-cover" />
       ) : (
         <span className="font-semibold">{getInitial(label)}</span>
@@ -354,9 +439,132 @@ function MenuLines() {
   );
 }
 
+/* ─── Panoul mega-menu ───────────────────────────────────────────────────
+   Cheia reparației: cât timp panoul rulează animația de ieșire, `useIsPresent`
+   e false. Atunci îl facem transparent pentru cursor (pointer-events-none), ca
+   un panou care dispare să nu poată fi "atins" și redeschis din greșeală.
+   Spațiul dintre bară și panou e umplut cu `pt-2` (pod invizibil), ca trecerea
+   cursorului de la buton la panou să nu închidă meniul. */
+function MegaPanel({
+  category,
+  onPointerEnter,
+  onNavigate,
+  openLabel,
+  renderHref,
+}: {
+  category: NavCategory;
+  onPointerEnter: () => void;
+  onNavigate: () => void;
+  openLabel: string;
+  renderHref: (href: string) => string;
+}) {
+  const isPresent = useIsPresent();
+
+  return (
+    <motion.div
+      id="mega-menu"
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+      transition={SPRING}
+      onPointerEnter={(e) => {
+        if (isPresent && e.pointerType === "mouse") onPointerEnter();
+      }}
+      className={`absolute inset-x-5 top-full mx-auto hidden max-w-[1120px] pt-2 sm:inset-x-8 lg:block ${
+        isPresent ? "" : "pointer-events-none"
+      }`}
+    >
+      <div
+        className={`rounded-[32px] border border-black/[0.06] bg-[#fbfbfd]/95 shadow-[0_30px_80px_rgba(0,0,0,0.2)] ${BLUR} ${SOLID_IF_REDUCED}`}
+      >
+        {/* Conținutul se schimbă cu un fade scurt când treci de la o categorie la alta, fără să se repună tot panoul */}
+        <motion.div
+          key={category.href}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.18 }}
+          className="px-8 pb-7 pt-7"
+        >
+          <div
+            className="grid gap-x-10 gap-y-8"
+            style={{ gridTemplateColumns: `repeat(${category.columns.length}, minmax(0, 1fr))` }}
+          >
+            {category.columns.map((col, idx) => (
+              <div key={idx}>
+                <h3 className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">{col.title}</h3>
+                <ul className="space-y-0.5">
+                  {col.links.map((link) => {
+                    const LinkIcon = link.icon;
+                    return (
+                      <li key={link.name}>
+                        <Link
+                          href={renderHref(link.href)}
+                          onClick={onNavigate}
+                          className={`group flex items-center gap-3 rounded-2xl px-2 py-2 [@media(hover:hover)]:hover:bg-black/[0.04] ${PRESS} ${FOCUS}`}
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f7] text-zinc-900">
+                            <LinkIcon size={17} />
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em] text-zinc-950">
+                            {link.name}
+                          </span>
+                          {link.badge && <NavBadge>{link.badge}</NavBadge>}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 border-t border-black/[0.06] pt-4">
+            <Link
+              href={renderHref(category.href)}
+              onClick={onNavigate}
+              className={`group inline-flex items-center rounded-md text-[14px] font-medium text-zinc-950 ${FOCUS}`}
+            >
+              {openLabel} {category.name}
+              <ChevronRight
+                size={16}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* Voalul de sub bară: estompează pagina cât timp meniul e deschis.
+   La fel ca panoul, nu primește evenimente de cursor cât timp dispare. */
+function MegaScrim({ onPointerEnter, onClick }: { onPointerEnter: () => void; onClick: () => void }) {
+  const isPresent = useIsPresent();
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onPointerEnter={(e) => {
+        if (isPresent && e.pointerType === "mouse") onPointerEnter();
+      }}
+      onClick={onClick}
+      className={`fixed inset-0 z-[99] hidden bg-zinc-950/25 backdrop-blur-xl backdrop-saturate-150 lg:block ${
+        isPresent ? "" : "pointer-events-none"
+      }`}
+    />
+  );
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  /* Păstrăm href-ul categoriei (stabil), nu numele localizat: schimbarea limbii nu mai strică meniul deschis */
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [activeMobileCategory, setActiveMobileCategory] = useState<NavCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -366,9 +574,22 @@ export default function Navbar() {
   const { locale, setLocale } = useLocale();
   const t = useTranslations();
   const pathname = usePathname();
+
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetScrollRef = useRef<HTMLDivElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const sheetCloseRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeRef = useRef<string | null>(null);
+  const lastPointerType = useRef<string>("mouse");
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    activeRef.current = activeDropdown;
+  }, [activeDropdown]);
 
   const [profile, setProfile] = useState<{ username: string; avatarUrl: string }>({
     username: "",
@@ -424,84 +645,9 @@ export default function Navbar() {
   const localizedHref = (href: string) => href;
 
   const localizeNavText = (value: string) => {
-    if (locale === "en") {
-      const englishLabels: Record<string, string> = {
-        "Învățare": "Learn",
-        "Lecții de Bază": "Core Lessons",
-        "Condensator": "Capacitor",
-        "Diodă": "Diode",
-        "Regulator Voltaj": "Voltage Regulator",
-        "Microcontrollere & PCB": "Microcontrollers & PCB",
-        "Unelte & Ghiduri": "Tools & Guides",
-        "Comparație Hardware": "Hardware Comparison",
-        "Dicționar Tehnic": "Technical Dictionary",
-        "Cursuri Specializate": "Specialized Courses",
-        "Curs RFID & NFC": "RFID & NFC Course",
-        "Wi-Fi & Routere": "Wi-Fi & Routers",
-        "Atacuri DDoS": "DDoS Attacks",
-        "Pregătire ANCOM": "ANCOM Exam Prep",
-        "Simulări & Teste": "Practice Tests",
-        "Simulare Generală Examen": "Full Exam Practice Test",
-        "Simulare Clasa 4": "Class IV Practice Test",
-        "Grile pe Capitole": "Chapter-by-Chapter Questions",
-        "Materiale Studiul Examenului": "Exam Study Materials",
-        "Radiotehnică": "Radio Technology",
-        "Legislație Radio": "Radio Regulations",
-        "Codul Q": "Q Code",
-        "Ghid Examen ANCOM": "ANCOM Exam Guide",
-        "Siguranță Radiofrecvență": "RF Safety",
-        "Radioamatorism": "Amateur Radio",
-        "Echipamente & Instrumente": "Equipment & Tools",
-        "Antene & Sisteme RF": "Antennas & RF Systems",
-        "Calculator Antene": "Antenna Calculator",
-        "Hartă Repetoare Radio": "Radio Repeater Map",
-        "Ghid RTL-SDR": "RTL-SDR Guide",
-        "Ghiduri & Licențiere": "Guides & Licensing",
-        "Obținere Licență ANCOM": "Getting an ANCOM License",
-        "Proiecte Radio ESP32": "ESP32 Radio Projects",
-        "Resurse": "Resources",
-        "Portofoliu & Instrumente": "Portfolio & Tools",
-        "Generare Portofoliu": "Portfolio Builder",
-        "Verificare Portofoliu": "Portfolio Verification",
-        "Invită un prieten": "Invite a Friend",
-        "Comunitate & Conținut": "Community & Content",
-        "Biblioteca Tehnică": "Technical Library",
-        "Hub Resurse": "Resource Hub",
-        "Informații Reznex": "About Reznex",
-        "Despre Reznex": "About Reznex",
-        "Sugestii Platformă": "Suggest a Feature",
-        "Parteneri": "Partners",
-        "Contact": "Contact",
-        "Intră gratuit": "Join for free",
-        "Contul meu": "My account",
-        "Chei API & Sincronizare": "API Keys & Sync",
-        "Deconectare": "Sign out",
-        "Membru": "Member",
-        "Înapoi la Meniu": "Back to menu",
-        "Caută lecții, antene, cybersecurity...": "Search lessons, antennas, cybersecurity...",
-      };
-      if (englishLabels[value]) return englishLabels[value];
-    }
-    const translations: Record<string, string> = {
-      "Învățare": t("nav.learn", value),
-      "Pregătire ANCOM": t("nav.exam", value),
-      "Radioamatorism": t("nav.radio", value),
-      "Resurse": t("nav.resources", value),
-      "Lecții de Bază": t("nav.lessonBasics", value),
-      "Microcontrollere & PCB": t("nav.microcontrollers", value),
-      "Unelte & Ghiduri": t("nav.toolsGuides", value),
-      "Cursuri Specializate": t("nav.specializedCourses", value),
-      "Vulnerabilități & Atacuri": t("nav.vulnerabilities", value),
-      "Hardware & Defensivă": t("nav.defensiveHardware", value),
-      "Simulări & Teste": t("nav.simulations", value),
-      "Materiale Studiul Examenului": t("nav.examMaterials", value),
-      "Echipamente & Instrumente": t("nav.equipment", value),
-      "Ghiduri & Licențiere": t("nav.licensing", value),
-      "Portofoliu & Instrumente": t("nav.portfolioTools", value),
-      "Comunitate & Conținut": t("nav.communityContent", value),
-      "Informații Reznex": t("nav.reznexInfo", value),
-    };
-    return translations[value] ?? value;
+    if (locale === "en" && EN_LABELS[value]) return EN_LABELS[value];
+    const key = RO_KEYS[value];
+    return key ? t(key, value) : value;
   };
 
   const localizedCategories = CATEGORIES.map((category) => ({
@@ -537,19 +683,64 @@ export default function Navbar() {
         setOpen(false);
         setActiveMobileCategory(null);
         setSearchQuery("");
+      } else {
+        setActiveDropdown(null);
       }
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  /* Blocăm derularea paginii cât timp sheet-ul mobil e deschis */
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  /* Focus: la deschidere mutăm focusul în sheet, la închidere îl întoarcem pe butonul care l-a deschis */
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
+    if (open) {
+      const id = requestAnimationFrame(() => sheetCloseRef.current?.focus());
+      wasOpen.current = true;
+      return () => cancelAnimationFrame(id);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      menuBtnRef.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  /* Capcană de focus în sheet (Tab / Shift+Tab rămân înăuntru) */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      const items = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const current = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (current === first || !sheetRef.current.contains(current))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (current === last || !sheetRef.current.contains(current))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  /* La schimbarea nivelului în sheet, revenim sus în listă */
+  useEffect(() => {
+    sheetScrollRef.current?.scrollTo({ top: 0 });
+  }, [activeMobileCategory]);
+
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
@@ -566,10 +757,10 @@ export default function Navbar() {
         setSearchQuery("");
       }
     };
-    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKey);
     };
   }, []);
@@ -585,6 +776,7 @@ export default function Navbar() {
   useEffect(
     () => () => {
       if (closeTimer.current) clearTimeout(closeTimer.current);
+      if (openTimer.current) clearTimeout(openTimer.current);
     },
     []
   );
@@ -598,14 +790,38 @@ export default function Navbar() {
 
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
-  /* Hover-intent doar pentru mouse; touch și tastatură folosesc click */
-  const openDropdown = (name: string) => {
+  /* Hover-intent doar pentru mouse; touch și tastatură folosesc click.
+     - Dacă un meniu e deja deschis, comutăm instant între categorii.
+     - Dacă nu, așteptăm o clipă scurtă ca o trecere accidentală peste bară să nu deschidă nimic. */
+  const clearTimers = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    setActiveDropdown(name);
+    if (openTimer.current) clearTimeout(openTimer.current);
+    closeTimer.current = null;
+    openTimer.current = null;
   };
-  const scheduleClose = () => {
+
+  const openDropdown = (id: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setActiveDropdown(null), 140);
+    closeTimer.current = null;
+    if (activeRef.current) {
+      if (openTimer.current) clearTimeout(openTimer.current);
+      setActiveDropdown(id);
+      return;
+    }
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = setTimeout(() => setActiveDropdown(id), OPEN_INTENT_DELAY);
+  };
+
+  const scheduleClose = () => {
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = null;
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setActiveDropdown(null), CLOSE_DELAY);
+  };
+
+  const closeDropdownNow = () => {
+    clearTimers();
+    setActiveDropdown(null);
   };
 
   const closeSheet = () => {
@@ -620,9 +836,11 @@ export default function Navbar() {
     if (projected > 90) setActiveMobileCategory(null);
   };
 
-  const openCategory = localizedCategories.find((c) => c.name === activeDropdown) || null;
+  const openCategory = localizedCategories.find((c) => c.href === activeDropdown) || null;
 
   const t2 = (ro: string, en: string) => (locale === "en" ? en : ro);
+
+  const toggleLocale = () => setLocale(locale === "ro" ? "en" : "ro");
 
   return (
     <>
@@ -679,16 +897,24 @@ export default function Navbar() {
 
               {localizedCategories.map((cat) => {
                 const active = isActive(localizedHref(cat.href));
-                const isOpen = activeDropdown === cat.name;
+                const isOpen = activeDropdown === cat.href;
 
                 return (
                   <button
-                    key={cat.name}
+                    key={cat.href}
                     type="button"
-                    onClick={() => setActiveDropdown(isOpen ? null : cat.name)}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && openDropdown(cat.name)}
+                    onPointerDown={(e) => { lastPointerType.current = e.pointerType; }}
+                    onClick={(e) => {
+                      clearTimers();
+                      /* Mouse: meniul s-a deschis deja la hover, un click nu trebuie să-l închidă.
+                         Touch și tastatură (detail 0): comută deschis / închis. */
+                      if (e.detail > 0 && lastPointerType.current === "mouse") setActiveDropdown(cat.href);
+                      else setActiveDropdown(isOpen ? null : cat.href);
+                    }}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && openDropdown(cat.href)}
                     aria-haspopup="true"
                     aria-expanded={isOpen}
+                    aria-controls={isOpen ? "mega-menu" : undefined}
                     className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                       active || isOpen
                         ? "bg-black/[0.06] text-zinc-950"
@@ -708,10 +934,10 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni desktop */}
-            <div className="hidden items-center justify-self-end gap-2 lg:flex">
+            <div className="hidden items-center justify-self-end gap-2 lg:flex" onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}>
               <button
                 type="button"
-                onClick={() => setLocale(locale === "ro" ? "en" : "ro")}
+                onClick={toggleLocale}
                 aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
                 title={locale === "ro" ? "English" : "Română"}
                 className={`flex h-9 min-w-9 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 [@media(hover:hover)]:hover:bg-black/[0.09] ${PRESS} ${FOCUS}`}
@@ -753,7 +979,7 @@ export default function Navbar() {
                         exit={{ opacity: 0, scale: 0.96, y: -6 }}
                         transition={SPRING}
                         style={{ transformOrigin: "top right" }}
-                        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-[24px] bg-white/85 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.14)] backdrop-blur-2xl backdrop-saturate-150 ${SOLID_IF_REDUCED.replace(/#fbfbfd/g, "white")}`}
+                        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-[24px] bg-white/85 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.14)] backdrop-blur-2xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none`}
                       >
                         <div className="flex items-center gap-3 rounded-2xl bg-[#f5f5f7] p-3">
                           <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={40} />
@@ -809,7 +1035,7 @@ export default function Navbar() {
             <div className="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
-                onClick={() => setLocale(locale === "ro" ? "en" : "ro")}
+                onClick={toggleLocale}
                 aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
                 className={`flex h-10 min-w-10 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 ${PRESS} ${FOCUS}`}
               >
@@ -826,10 +1052,12 @@ export default function Navbar() {
                 </Link>
               )}
               <button
+                ref={menuBtnRef}
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-label={t2("Deschide meniul", "Open menu")}
                 aria-expanded={open}
+                aria-controls="mobile-menu"
                 className={`flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.05] text-zinc-900 ${PRESS} ${FOCUS}`}
               >
                 <MenuLines />
@@ -838,87 +1066,24 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Panou mega-menu desktop: se "materializează" sub bară */}
+        {/* Panou mega-menu desktop */}
         <AnimatePresence>
           {openCategory && (
-            <motion.div
-              key={openCategory.name}
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={SPRING}
-              onPointerEnter={(e) => e.pointerType === "mouse" && openDropdown(openCategory.name)}
-              className={`absolute inset-x-5 top-full mx-auto mt-2 hidden max-w-[1120px] rounded-[32px] border border-black/[0.06] bg-[#fbfbfd]/95 shadow-[0_30px_80px_rgba(0,0,0,0.2)] sm:inset-x-8 lg:block ${BLUR} ${SOLID_IF_REDUCED}`}
-            >
-              <div className="px-8 pb-7 pt-7">
-                <div
-                  className="grid gap-x-10 gap-y-8"
-                  style={{ gridTemplateColumns: `repeat(${openCategory.columns.length}, minmax(0, 1fr))` }}
-                >
-                  {openCategory.columns.map((col, idx) => (
-                    <div key={idx}>
-                      <h3 className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">{col.title}</h3>
-                      <ul className="space-y-0.5">
-                        {col.links.map((link) => {
-                          const LinkIcon = link.icon;
-                          return (
-                            <li key={link.name}>
-                              <Link
-                                href={localizedHref(link.href)}
-                                onClick={() => setActiveDropdown(null)}
-                                className={`group flex items-center gap-3 rounded-2xl px-2 py-2 [@media(hover:hover)]:hover:bg-black/[0.04] ${PRESS} ${FOCUS}`}
-                              >
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f7] text-zinc-900">
-                                  <LinkIcon size={17} />
-                                </span>
-                                <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em] text-zinc-950">
-                                  {link.name}
-                                </span>
-                                {link.badge && <NavBadge>{link.badge}</NavBadge>}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-6 border-t border-black/[0.06] pt-4">
-                  <Link
-                    href={localizedHref(openCategory.href)}
-                    onClick={() => setActiveDropdown(null)}
-                    className={`group inline-flex items-center rounded-md text-[14px] font-medium text-zinc-950 ${FOCUS}`}
-                  >
-                    {t2("Deschide", "Open")} {openCategory.name}
-                    <ChevronRight
-                      size={16}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
+            <MegaPanel
+              key="mega"
+              category={openCategory}
+              onPointerEnter={() => openDropdown(openCategory.href)}
+              onNavigate={closeDropdownNow}
+              openLabel={t2("Deschide", "Open")}
+              renderHref={localizedHref}
+            />
           )}
         </AnimatePresence>
       </nav>
 
-      {/* Voalul de sub bară: estompează pagina cât timp meniul e deschis */}
+      {/* Voalul de sub bară */}
       <AnimatePresence>
-        {openCategory && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
-            onClick={() => setActiveDropdown(null)}
-            className="fixed inset-0 z-[99] hidden bg-zinc-950/25 backdrop-blur-xl backdrop-saturate-150 lg:block"
-          />
-        )}
+        {openCategory && <MegaScrim key="scrim" onPointerEnter={scheduleClose} onClick={closeDropdownNow} />}
       </AnimatePresence>
 
       {/* --- MENIU MOBIL: sheet full-screen, material translucid --- */}
@@ -926,6 +1091,8 @@ export default function Navbar() {
         {open && (
           <motion.div
             key="mobile-sheet"
+            id="mobile-menu"
+            ref={sheetRef}
             role="dialog"
             aria-modal="true"
             aria-label={t2("Meniu", "Menu")}
@@ -933,7 +1100,8 @@ export default function Navbar() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.985 }}
             transition={SPRING}
-            className={`fixed inset-0 z-[999999] flex flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 lg:hidden ${SOLID_IF_REDUCED}`}
+            style={{ paddingTop: "env(safe-area-inset-top)" }}
+            className={`fixed inset-0 z-[999999] flex h-[100dvh] flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 lg:hidden ${SOLID_IF_REDUCED}`}
           >
             {/* Antet */}
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
@@ -961,6 +1129,7 @@ export default function Navbar() {
               )}
 
               <button
+                ref={sheetCloseRef}
                 type="button"
                 onClick={closeSheet}
                 aria-label={t2("Închide", "Close")}
@@ -985,6 +1154,8 @@ export default function Navbar() {
                 <input
                   id="nav-search"
                   type="search"
+                  enterKeyHint="search"
+                  autoComplete="off"
                   placeholder={localizeNavText("Caută lecții, antene, cybersecurity...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -1004,7 +1175,7 @@ export default function Navbar() {
             </div>
 
             {/* Corp derulabil */}
-            <div className="relative flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-6">
+            <div ref={sheetScrollRef} className="relative flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-6">
               {searchQuery.trim() !== "" ? (
                 /* Rezultate căutare */
                 <div role="status" aria-live="polite">
@@ -1030,7 +1201,7 @@ export default function Navbar() {
                                 <LinkIcon size={16} />
                               </span>
                               <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-zinc-950">
-                                {link.name}
+                                {localizeNavText(link.name)}
                               </span>
                               <span className="shrink-0 text-[12px] text-zinc-500">{localizeNavText(link.categoryName || "")}</span>
                             </Link>
@@ -1112,7 +1283,7 @@ export default function Navbar() {
                             </Link>
                           </li>
                           {localizedCategories.map((cat) => (
-                            <li key={cat.name}>
+                            <li key={cat.href}>
                               <button
                                 type="button"
                                 onClick={() => setActiveMobileCategory(cat)}
@@ -1131,7 +1302,7 @@ export default function Navbar() {
                   ) : (
                     /* NIVEL 2: drill-down, cu swipe-back (rubber band spre dreapta) */
                     <motion.div
-                      key={activeMobileCategory.name}
+                      key={activeMobileCategory.href}
                       initial={{ opacity: 0, x: 32 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 32 }}
@@ -1178,6 +1349,15 @@ export default function Navbar() {
                           </ul>
                         </section>
                       ))}
+
+                      <Link
+                        href={localizedHref(activeMobileCategory.href)}
+                        onClick={closeSheet}
+                        className={`group inline-flex items-center rounded-md px-1 text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+                      >
+                        {t2("Deschide", "Open")} {activeMobileCategory.name}
+                        <ChevronRight size={17} strokeWidth={2} aria-hidden="true" className="ml-0.5" />
+                      </Link>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1186,7 +1366,17 @@ export default function Navbar() {
 
             {/* Subsol: acțiunea principală mereu la îndemână */}
             <div className="shrink-0 border-t border-black/[0.06] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-              <HapticsToggle variant="compact" className="mb-3 w-full justify-center" />
+              <div className="mb-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleLocale}
+                  aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
+                  className={`flex h-11 min-w-11 items-center justify-center rounded-full bg-black/[0.06] px-4 text-[13px] font-semibold text-zinc-800 ${PRESS} ${FOCUS}`}
+                >
+                  {locale === "ro" ? "EN" : "RO"}
+                </button>
+                <HapticsToggle variant="compact" className="flex-1 justify-center" />
+              </div>
               {!user ? (
                 <AuthActionLink onContinue={() => setOpen(false)} className={`${CTA_BTN} h-12 w-full text-[15px]`}>
                   {locale === "en" ? "Join Reznex for free" : "Intră gratuit în Reznex"}
