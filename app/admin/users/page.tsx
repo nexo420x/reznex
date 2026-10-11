@@ -273,11 +273,10 @@ export default function AdminUsersPage() {
       
       {/* HEADER LIGHT CU ACCENT LIME & BUTOANE EXPORT */}
       <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
         
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
               {en ? 'User management' : 'Management utilizatori'}
             </h1>
             <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
@@ -289,7 +288,7 @@ export default function AdminUsersPage() {
             <button
               onClick={exportToPDF}
               disabled={loading || users.length === 0}
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#c8f044] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#facc15] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <FileText size={15} />
               <span>Export PDF</span>
@@ -304,8 +303,8 @@ export default function AdminUsersPage() {
               <span>Export Excel</span>
             </button>
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
-              <Users size={14} className="text-[#88ad05]" />
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700">
+              <Users size={14} className="text-[#806400]" />
               <span>{users.length} {en ? 'members' : 'membri'}</span>
             </div>
           </div>
@@ -316,7 +315,7 @@ export default function AdminUsersPage() {
       <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
         <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{en ? 'Member directory' : 'Registru membri'}</h2>
+            <h2 className="text-base font-semibold text-slate-900 tracking-tight">{en ? 'Member directory' : 'Registru membri'}</h2>
             <p className="mt-0.5 text-xs font-semibold text-slate-500">{en ? 'All accounts registered on the platform' : 'Lista completă a conturilor create pe platformă'}</p>
           </div>
 
@@ -328,7 +327,7 @@ export default function AdminUsersPage() {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">
+          <div className="p-12 text-center text-xs font-bold text-slate-400 motion-reduce:animate-none">
             {en ? 'Loading users...' : 'Se încarcă lista de utilizatori...'}
           </div>
         ) : users.length === 0 ? (
@@ -339,7 +338,7 @@ export default function AdminUsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
                   <th className="py-4 px-6">{en ? 'User / email' : 'Utilizator / email'}</th>
                   <th className="py-4 px-6">{en ? 'Joined' : 'Dată înscriere'}</th>
                   <th className="py-4 px-6">{en ? 'Current role' : 'Rol curent'}</th>
@@ -352,7 +351,7 @@ export default function AdminUsersPage() {
                     
                     {/* Username & Email */}
                     <td className="py-4 px-6 whitespace-nowrap">
-                      <div className="font-extrabold text-slate-900">{user.username || (en ? 'No username' : 'Fără username')}</div>
+                      <div className="font-semibold text-slate-900">{user.username || (en ? 'No username' : 'Fără username')}</div>
                       <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 mt-0.5">
                         <Mail size={12} />
                         <span>{user.email || (en ? 'Not provided' : 'Nespecificat')}</span>
@@ -376,7 +375,7 @@ export default function AdminUsersPage() {
                     {/* Rol */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       {user.role === 'admin' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-semibold text-black">
                           <ShieldCheck size={12} />
                           Admin
                         </span>

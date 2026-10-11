@@ -87,7 +87,7 @@ export default function AdminProjectsPage() {
     doc.setFillColor(15, 23, 42); // Slate-900
     doc.rect(0, 0, 210, 26, 'F');
 
-    doc.setTextColor(200, 240, 68); // Lime #c8f044
+    doc.setTextColor(200, 240, 68); // Lime #facc15
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(15);
     doc.text('REZNEX PLATFORM', 14, 17);
@@ -271,15 +271,14 @@ export default function AdminProjectsPage() {
       
       {/* HEADER PAGE */}
       <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
         
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
                 {en ? 'Project management' : 'Management proiecte'}
               </h1>
-              <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-600">
+              <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
                 Admin Mode
               </span>
             </div>
@@ -292,7 +291,7 @@ export default function AdminProjectsPage() {
             <button
               onClick={exportToPDF}
               disabled={loading || projects.length === 0}
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#c8f044] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#facc15] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <FileText size={15} />
               <span>{en ? 'Export secure PDF' : 'Export PDF (securizat)'}</span>
@@ -307,8 +306,8 @@ export default function AdminProjectsPage() {
               <span>Export Excel</span>
             </button>
 
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
-              <FolderKanban size={14} className="text-[#88ad05]" />
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700">
+              <FolderKanban size={14} className="text-[#806400]" />
               <span>{projects.length} {en ? 'total' : 'în total'}</span>
             </div>
           </div>
@@ -319,7 +318,7 @@ export default function AdminProjectsPage() {
       <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
         <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{en ? 'All projects' : 'Toate proiectele'}</h2>
+            <h2 className="text-base font-semibold text-slate-900 tracking-tight">{en ? 'All projects' : 'Toate proiectele'}</h2>
             <p className="mt-0.5 text-xs font-semibold text-slate-500">{en ? 'Live, up-to-date project directory' : 'Registru complet actualizat în timp real'}</p>
           </div>
 
@@ -331,7 +330,7 @@ export default function AdminProjectsPage() {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">
+          <div className="p-12 text-center text-xs font-bold text-slate-400 motion-reduce:animate-none">
             {en ? 'Loading projects...' : 'Se încarcă proiectele...'}
           </div>
         ) : projects.length === 0 ? (
@@ -342,7 +341,7 @@ export default function AdminProjectsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
                   <th className="py-4 px-6">{en ? 'Project details' : 'Detalii proiect'}</th>
                   <th className="py-4 px-6">Creator (Maker)</th>
                   <th className="py-4 px-6">{en ? 'Published' : 'Data publicării'}</th>
@@ -353,7 +352,7 @@ export default function AdminProjectsPage() {
                 {projects.map((project) => (
                   <tr key={project.id} className="transition-colors hover:bg-slate-50/50">
                     <td className="py-4 px-6 min-w-[240px] max-w-[340px]">
-                      <div className="font-extrabold text-slate-900 break-words line-clamp-1">{project.title}</div>
+                      <div className="font-semibold text-slate-900 break-words line-clamp-1">{project.title}</div>
                       <div className="text-[11px] font-medium text-slate-400 break-words line-clamp-2 mt-0.5">
                         {project.description || (en ? 'No description.' : 'Fără descriere.')}
                       </div>

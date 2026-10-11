@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
-import Image from 'next/image';
+import AdminPortrait from '@/components/admin/AdminPortrait';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
 import { useLocale, useTranslations } from '@/context/LocaleContext';
 import {
@@ -97,73 +97,41 @@ export default function AdminDashboard() {
   const stats = [
     { name: tr('Utilizatori înscriși', 'Registered users'), value: userCount, icon: Users },
     { name: tr('Proiecte active', 'Active projects'), value: projectCount, icon: FolderKanban },
-    { name: tr('Echipa Admin', 'Admin team'), value: adminCount, icon: ShieldCheck },
+    { name: t('admin.design.adminAccess', 'Acces administrativ'), value: adminCount, icon: ShieldCheck },
   ];
 
   return (
     <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
       
-      {/* ─── HEADER LIGHT CU ACCENTE LIME ─── */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
-        
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-5">
-            
-            {/* AVATAR ROTUND CIRCULAR CU INEL LIME */}
-            <div className="relative shrink-0">
-              <div className="h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-full ring-2 ring-[#c8f044] p-1 bg-gradient-to-tr from-[#c8f044]/30 via-slate-100 to-transparent shadow-[0_0_20px_rgba(200,240,68,0.3)]">
-                <div className="relative h-full w-full overflow-hidden rounded-full">
-                  <Image
-                    src="/petru2.png"
-                    alt={displayName}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-              </div>
-              <span className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#c8f044] shadow-sm" />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                <Radio size={12} className="text-[#88ad05] animate-pulse" />
-                <span>{today}</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                {tr('Salut,', 'Hello,')} <span className="text-[#7aa200]">{displayName}</span>
-              </h1>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500">
-                {tr('Panoul central Reznex este securizat și conectat la Supabase.', 'The Reznex control panel is secure and connected to Supabase.')}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <header className="admin-dashboard-hero">
+        <div className="mb-6"><AdminPortrait size={76} /></div>
+        <span className="admin-kicker">{t('admin.design.overview', 'Privire de ansamblu')}</span>
+        <h1>{t('admin.design.hello', 'Salut,')} {displayName.charAt(0).toUpperCase() + displayName.slice(1)}.</h1>
+        <p>{t('admin.design.intro', 'Panoul de administrare al platformei Reznex. ')}</p>
+        <p className="!mt-4 !text-xs" suppressHydrationWarning>{today}</p>
+      </header>
 
       {/* ─── GRID STATISTICI LIGHT CU ACCENTE LIME ─── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
         {stats.map((stat) => (
           <div
             key={stat.name}
-            className="group relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#c8f044] hover:shadow-md hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm transition-all duration-300 hover:border-[#facc15] hover:shadow-md hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between">
               <div className="space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{stat.name}</p>
-                <p className="text-3xl font-black tracking-tight text-slate-900 font-mono">
+                <p className="text-[10px] font-semibold tracking-wide text-slate-400">{stat.name}</p>
+                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
                   {loading ? '...' : stat.value}
                 </p>
               </div>
-              <div className="rounded-2xl p-3 bg-[#c8f044]/20 border border-[#c8f044]/40 text-slate-900 shadow-sm group-hover:scale-105 transition-transform">
+              <div className="rounded-2xl p-3 bg-slate-50 border border-slate-100 text-slate-900 shadow-sm group-hover:scale-105 transition-transform">
                 <stat.icon size={22} />
               </div>
             </div>
-            <div className="mt-4 flex w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-[#c8f044] text-black">
+            <div className="mt-4 flex w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium bg-slate-50 text-slate-500">
               <ArrowUpRight size={12} />
-              <span>{tr('Sincronizat live', 'Live sync')}</span>
+              <span>{t('admin.design.snapshot', 'La ultima încărcare')}</span>
             </div>
           </div>
         ))}
@@ -176,7 +144,7 @@ export default function AdminDashboard() {
         <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm lg:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 p-6">
             <div>
-              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{tr('Membri înscriși recent', 'Recently joined members')}</h2>
+              <h2 className="text-base font-semibold text-slate-900 tracking-tight">{tr('Membri înscriși recent', 'Recently joined members')}</h2>
               <p className="mt-0.5 text-xs font-semibold text-slate-500">{tr('Control acces și rolurile utilizatorilor', 'Manage access and user roles')}</p>
             </div>
             <a href="/admin/users" className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 transition-all">
@@ -185,14 +153,14 @@ export default function AdminDashboard() {
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-xs font-bold text-slate-400 animate-pulse">{tr('Se încarcă datele...', 'Loading data...')}</div>
+            <div className="p-12 text-center text-xs font-bold text-slate-400 motion-reduce:animate-none">{tr('Se încarcă datele...', 'Loading data...')}</div>
           ) : recentUsers.length === 0 ? (
             <div className="p-12 text-center text-xs font-bold text-slate-400">{tr('Nu au fost găsiți utilizatori.', 'No users found.')}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
                     <th className="py-4 px-6">{tr('Utilizator', 'User')}</th>
                     <th className="py-4 px-6">{tr('Data înscrierii', 'Joined')}</th>
                     <th className="py-4 px-6">{tr('Rol', 'Role')}</th>
@@ -203,7 +171,7 @@ export default function AdminDashboard() {
                   {recentUsers.map((u) => (
                     <tr key={u.id} className="transition-colors hover:bg-slate-50/50">
                       <td className="py-4 px-6 whitespace-nowrap">
-                        <div className="font-extrabold text-slate-900">{u.username || tr('Maker anonim', 'Anonymous maker')}</div>
+                        <div className="font-semibold text-slate-900">{u.username || tr('Maker anonim', 'Anonymous maker')}</div>
                         <div className="text-[11px] font-medium text-slate-400">{u.email || '-'}</div>
                       </td>
                       <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
@@ -216,7 +184,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-4 px-6 whitespace-nowrap">
                         {u.role === 'admin' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-semibold text-black">
                             {tr('Administrator', 'Admin')}
                           </span>
                         ) : (
@@ -249,7 +217,7 @@ export default function AdminDashboard() {
         <div className="space-y-5">
           <div className="rounded-3xl p-6 bg-white border border-slate-200/80 shadow-sm space-y-4">
             <div>
-              <h2 className="text-base font-black text-slate-900 uppercase tracking-wide">{tr('Centru de control rapid', 'Quick control centre')}</h2>
+              <h2 className="text-base font-semibold text-slate-900 tracking-tight">{tr('Centru de control rapid', 'Quick control centre')}</h2>
               <p className="mt-0.5 text-xs font-semibold text-slate-500">{tr('Acces rapid și setări de sistem', 'Quick access and system settings')}</p>
             </div>
 
@@ -264,15 +232,15 @@ export default function AdminDashboard() {
                   className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-900 p-3 text-white transition-all hover:bg-black hover:shadow-md"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="rounded-xl bg-[#c8f044] p-2 text-black font-bold shrink-0">
+                    <div className="rounded-xl bg-[#facc15] p-2 text-black font-bold shrink-0">
                       <Globe size={15} />
                     </div>
                     <div className="overflow-hidden">
-                      <p className="text-xs font-black leading-tight">reznex.ro</p>
+                      <p className="text-xs font-semibold leading-tight">reznex.ro</p>
                       <p className="text-[10px] text-slate-400 font-semibold truncate">{tr('Site live', 'Live website')}</p>
                     </div>
                   </div>
-                  <ArrowUpRight size={14} className="text-[#c8f044] shrink-0 opacity-75 group-hover:opacity-100 transition-opacity" />
+                  <ArrowUpRight size={14} className="text-[#facc15] shrink-0 opacity-75 group-hover:opacity-100 transition-opacity" />
                 </a>
 
                 <a
@@ -286,7 +254,7 @@ export default function AdminDashboard() {
                       <Laptop size={15} />
                     </div>
                     <div className="overflow-hidden">
-                      <p className="text-xs font-black leading-tight">Localhost</p>
+                      <p className="text-xs font-semibold leading-tight">Localhost</p>
                       <p className="text-[10px] text-slate-500 font-semibold truncate">:3000</p>
                     </div>
                   </div>
@@ -294,38 +262,19 @@ export default function AdminDashboard() {
                 </a>
               </div>
 
-              {/* ANUNȚ GLOBAL */}
-              <button 
-                onClick={() => alert(tr('Modulul de anunțuri globale va fi disponibil în curând.', 'Global announcements are coming soon.'))}
-                className="group flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-left transition-all hover:bg-slate-100 cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-[#c8f044] p-2 text-black font-bold shadow-sm">
-                    <Sparkles size={16} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-900">{tr('Anunț global', 'Global announcement')}</p>
-                    <p className="text-[11px] font-semibold text-slate-500">{tr('Notificare pentru toți makerii', 'Notify all makers')}</p>
-                  </div>
-                </div>
-              </button>
+              <a href="/admin/newsletter" className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 hover:bg-slate-50">
+                {t('admin.design.communicate', 'Comunică cu membrii')}<ArrowUpRight size={16} aria-hidden="true" />
+              </a>
 
               {/* COMPONENTA DE MENTENANȚĂ */}
               <MaintenanceControls />
             </div>
           </div>
 
-          {/* INFRASTRUCTURĂ */}
-          <div className="relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-6 text-white shadow-md">
-            <div className="pointer-events-none absolute -bottom-6 -right-6 rotate-12 text-[#c8f044]/10">
-              <Zap size={130} />
-            </div>
-            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Infrastructură', 'Infrastructure')}</h3>
-            <p className="mt-1 text-lg font-black text-white">{tr('Sistem protejat și securizat', 'Protected and secure system')}</p>
-            <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#c8f044]/30 bg-[#c8f044]/10 p-3">
-              <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#c8f044]" />
-              <p className="text-[11px] font-bold text-[#c8f044]">{tr('Baza de date rulează pe Supabase.', 'Database is running on Supabase.')}</p>
-            </div>
+          <div className="rounded-3xl border border-slate-200 bg-white p-6">
+            <ShieldCheck size={22} strokeWidth={1.5} className="mb-4 text-slate-600" aria-hidden="true" />
+            <h2>{t('admin.design.accessTitle', 'Acces personal')}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">{t('admin.design.accessHint', 'Administrarea este rezervată contului tău, cu verificarea sesiunii și autentificare în doi pași.')}</p>
           </div>
         </div>
 

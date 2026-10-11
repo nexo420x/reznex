@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
+import { Toggle } from "@/components/ui/liquid-toggle";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import {
@@ -262,37 +263,6 @@ function Field({
         {children}
       </div>
     </div>
-  );
-}
-
-/* Switch în stil iOS, cu knob pe spring critic (fără overshoot), întreruptibil */
-function Switch({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onChange}
-      className={`relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out ${
-        checked ? "bg-[#34c759]" : "bg-zinc-300"
-      } ${FOCUS}`}
-    >
-      <motion.span
-        initial={false}
-        animate={{ x: checked ? 20 : 0 }}
-        transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-        className="h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]"
-      />
-    </button>
   );
 }
 
@@ -1002,10 +972,10 @@ export default function AccountPage() {
                         : t("account.public", "Cont Public (Vizibil comunității)")}
                     </span>
                   </div>
-                  <Switch
+                  <Toggle
                     checked={!isPrivate}
-                    onChange={() => setIsPrivate((v) => !v)}
-                    label={t("account.public", "Cont Public (Vizibil comunității)")}
+                    onCheckedChange={(checked) => setIsPrivate(!checked)}
+                    aria-label={t("account.public", "Cont Public (Vizibil comunității)")}
                   />
                 </div>
               </div>

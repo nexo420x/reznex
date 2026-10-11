@@ -155,7 +155,7 @@ export async function proxy(request: NextRequest) {
   const response = await handleRequest(request);
   if (!isApi) response.headers.set('Content-Security-Policy', csp);
   if (isApi) response.headers.set('Cache-Control', 'private, no-store');
-  if (/^\/(?:ro\/|en\/)?admin(?:\/|$)/.test(request.nextUrl.pathname)) {
+  if (/^\/(?:ro\/|en\/)?(?:admin|auth\/mfa)(?:\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('Pragma', 'no-cache');
     response.headers.set('Expires', '0');

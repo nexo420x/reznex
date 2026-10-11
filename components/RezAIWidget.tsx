@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ThinkingOrb } from "thinking-orbs";
+import { AIAssistantInterface, RezaiModePicker } from "@/components/ui/ai-assistant-interface";
+import { RezaiDictation } from "@/components/ui/rezai-dictation";
+import { buildRezaiPrompt, type RezaiMode } from "@/lib/rezai-prompts";
 import { supabase } from "@/lib/supabase";
 import {
   X,
@@ -17,30 +19,21 @@ import {
   Lock,
   LogIn,
   RefreshCw,
+  Plus,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
-import { useTranslations } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import AuthActionLink from "@/components/AuthActionLink";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  prompt?: string;
 }
-
-const THINKING_STEPS: Array<{
-  state: "working" | "searching" | "solving" | "weaving" | "shaping";
-  text: string;
-}> = [
-  { state: "working", text: "RezAI procesează întrebarea..." },
-  { state: "searching", text: "Caută în documentație..." },
-  { state: "solving", text: "Analizează circuitele și codul..." },
-  { state: "weaving", text: "Formulează răspunsul..." },
-];
 
 const DEFAULT_INITIAL_MESSAGE: Message = {
   role: "assistant",
-  content:
-    "Salut! Eu sunt **RezAI**, asistentul tău pentru electronică și cod hardware pe Reznex. Cu ce te pot ajuta azi?",
+  content: "",
 };
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
@@ -89,12 +82,10 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 
 export default function RezAIWidget() {
   const t = useTranslations();
-  const thinkingSteps = [
-    { state: "working" as const, text: t("rezai.thinking.processing", "RezAI procesează întrebarea...") },
-    { state: "searching" as const, text: t("rezai.thinking.searching", "Caută în documentație...") },
-    { state: "solving" as const, text: t("rezai.thinking.solving", "Analizează circuitele și codul...") },
-    { state: "weaving" as const, text: t("rezai.thinking.formulating", "Formulează răspunsul...") },
-  ];
+  const { locale } = useLocale();
+  const [mode, setMode] = useState<RezaiMode>("chat");
+  const [dictating, setDictating] = useState(false);
+  const [userName, setUserName] = useState("");
   const pathname = usePathname();
 
   const EXAM_ROUTES = [
@@ -139,9 +130,26 @@ export default function RezAIWidget() {
     return () => window.removeEventListener("reznex:image-viewer", handleImageViewerChange);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => document.querySelector<HTMLButtonElement>('[data-rezai-panel] button')?.focus(), 0);
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setIsOpen(false); setDictating(false); }
+      if (event.key !== 'Tab') return;
+      const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-rezai-panel] button:not(:disabled), [data-rezai-panel] textarea:not(:disabled), [data-rezai-panel] select:not(:disabled), [data-rezai-panel] a[href]')).filter(node => node.getClientRects().length);
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    window.addEventListener('keydown', keyboard);
+    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', keyboard); previous?.focus(); };
+  }, [isOpen]);
+
   // Referințe
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
 
   // Blochează scroll-ul paginii din spate pe mobil la deschiderea chatului
   useEffect(() => {
@@ -197,10 +205,11 @@ export default function RezAIWidget() {
       if (currentUser) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("avatar_url")
+          .select("avatar_url, username, full_name")
           .eq("id", currentUser.id)
           .single();
 
+        setUserName(profile?.full_name?.trim().split(/\s+/)[0] || profile?.username || "");
         if (
           profile?.avatar_url &&
           profile.avatar_url.trim() !== "" &&
@@ -226,10 +235,11 @@ export default function RezAIWidget() {
         if (currentUser) {
           const { data: profile } = await supabase
             .from("profiles")
-            .select("avatar_url")
+            .select("avatar_url, username, full_name")
             .eq("id", currentUser.id)
             .single();
 
+          setUserName(profile?.full_name?.trim().split(/\s+/)[0] || profile?.username || "");
           if (
             profile?.avatar_url &&
             profile.avatar_url.trim() !== "" &&
@@ -251,52 +261,42 @@ export default function RezAIWidget() {
   }, []);
 
   // Istoric chat
-  const [messages, setMessages] = useState<Message[]>(() => {
-    if (typeof window !== "undefined") {
-      const savedMessages = sessionStorage.getItem("rezai_chat_history");
-      if (savedMessages) {
-        try {
-          const parsed = JSON.parse(savedMessages);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch (e) {
-          console.error("Eroare la parsarea chat-ului din sessionStorage:", e);
-        }
-      }
-    }
-    return [DEFAULT_INITIAL_MESSAGE];
-  });
+  const [messages, setMessages] = useState<Message[]>([DEFAULT_INITIAL_MESSAGE]);
+  const [historyOwner, setHistoryOwner] = useState<string | null>(null);
+  useEffect(() => {
+    setMessages([DEFAULT_INITIAL_MESSAGE]);
+    setInput('');
+    setMode('chat');
+    setDictating(false);
+    setIsLoading(false);
+    if (!user?.id) { setHistoryOwner(null); return; }
+    try {
+      const saved = sessionStorage.getItem('rezai_chat_history:' + user.id);
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      if (Array.isArray(parsed) && parsed.length <= 100 && parsed.every(message => message && ['user', 'assistant'].includes(message.role) && typeof message.content === 'string' && message.content.length <= 16000 && (message.prompt === undefined || typeof message.prompt === 'string'))) setMessages(parsed);
+    } catch { /* Chat remains usable if browser storage is unavailable. */ }
+    setHistoryOwner(user.id);
+    return () => { requestRef.current?.abort(); requestRef.current = null; };
+  }, [user?.id]);
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [thinkingStepIndex, setThinkingStepIndex] = useState(0);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isLoading) {
-      setThinkingStepIndex(0);
-      interval = setInterval(() => {
-        setThinkingStepIndex((prev) => (prev + 1) % thinkingSteps.length);
-      }, 2500);
-    } else {
-      setThinkingStepIndex(0);
+    if (user?.id && historyOwner === user.id) {
+      try { sessionStorage.setItem('rezai_chat_history:' + user.id, JSON.stringify(messages)); }
+      catch { /* Storage limits must not break sending. */ }
     }
-    return () => clearInterval(interval);
-  }, [isLoading, thinkingSteps.length]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && messages.length > 0) {
-      sessionStorage.setItem("rezai_chat_history", JSON.stringify(messages));
-    }
-  }, [messages]);
+  }, [messages, historyOwner, user?.id]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
-    if (isOpen) scrollToBottom();
-  }, [messages, isLoading, isOpen, thinkingStepIndex]);
+    if (isOpen && messages.some(message => message.role === 'user')) scrollToBottom();
+  }, [messages, isLoading, isOpen]);
 
   // Redimensionare automată textarea
   useEffect(() => {
@@ -312,7 +312,7 @@ export default function RezAIWidget() {
   if (isExamPage) return null;
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isLoading || dictating) return;
     triggerHaptic("send");
 
     const userMsg = input.trim();
@@ -323,25 +323,31 @@ export default function RezAIWidget() {
 
     const updatedMessages: Message[] = [
       ...messages,
-      { role: "user", content: userMsg },
+      { role: "user", content: userMsg, prompt: buildRezaiPrompt(mode, userMsg, locale) },
     ];
 
     setMessages(updatedMessages);
     setIsLoading(true);
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 60000);
 
     try {
-      const apiMessages = updatedMessages.map((m) => ({
+      const apiMessages = updatedMessages.filter(message => message.content.trim()).slice(-21).map((m) => ({
         role: m.role,
-        content: m.content,
+        content: (m.prompt || m.content).slice(0, 8000),
       }));
+      while (apiMessages.length > 1 && new TextEncoder().encode(JSON.stringify({ messages: apiMessages })).length > 60000) apiMessages.shift();
 
       const res = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: apiMessages }),
       });
 
       const data = await res.json();
+      if (controller.signal.aborted) return;
 
       if (res.ok && data.reply) {
         setMessages([
@@ -354,26 +360,31 @@ export default function RezAIWidget() {
           {
             role: "assistant",
             content:
-              data.error || "Eroare de conexiune. Te rog să încerci din nou.",
+              data.error || t("rezai.connectionError", "Eroare de conexiune. Te rog să încerci din nou."),
           },
         ]);
       }
     } catch (error) {
+      if (controller.signal.aborted && requestRef.current !== controller) return;
       console.error("Eroare RezAI Widget:", error);
       setMessages([
         ...updatedMessages,
         {
           role: "assistant",
-          content: "Nu m-am putut conecta la server.",
+          content: t("rezai.serverError", "Nu m-am putut conecta la server."),
         },
       ]);
     } finally {
-      setIsLoading(false);
+      window.clearTimeout(timeout);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setIsLoading(false);
+      }
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }
@@ -385,7 +396,7 @@ export default function RezAIWidget() {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
-  const currentThinking = thinkingSteps[thinkingStepIndex];
+
 
   if (isImageViewerOpen) return null;
 
@@ -393,11 +404,11 @@ export default function RezAIWidget() {
     <div className="font-sans">
       {/* CHAT MODAL / WINDOW */}
       {isOpen && (
-        <div data-rezai-panel className="rezai-panel fixed inset-0 z-[99999] flex flex-col overflow-hidden bg-[#fbfaf8] text-slate-900 shadow-2xl">
+        <div data-rezai-panel role="dialog" aria-modal="true" aria-label="RezAI" className="rezai-panel rezai-redesign fixed inset-0 z-[99999] flex flex-col overflow-hidden bg-[#fbfbfd] text-slate-900 shadow-2xl">
           {/* Header */}
           <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-5 py-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 to-white p-1.5 shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-sm">
                 <Image
                   src="/logo-circle.png"
                   alt="RezAI Icon"
@@ -410,11 +421,11 @@ export default function RezAIWidget() {
                 <div className="flex items-center gap-2">
                   <h3 className="flex items-center text-[15px] font-black tracking-tight">
                     <span className="text-slate-950">Rez</span>
-                    <span className="ml-0.5 bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
+                    <span className="ml-0.5 text-zinc-950">
                       AI
                     </span>
                   </h3>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800">
+                  <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-600">
                     {t("rezai.badge", "Asistent AI")}
                   </span>
                 </div>
@@ -424,13 +435,16 @@ export default function RezAIWidget() {
               </div>
             </div>
 
+            <div className="flex items-center gap-2">
+            <button type="button" disabled={isLoading || dictating} onClick={() => { setMessages([DEFAULT_INITIAL_MESSAGE]); setInput(''); setMode('chat'); }} aria-label={t('rezai.newChat', 'Conversație nouă')} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-100 disabled:opacity-40"><Plus size={18} /></button>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => { setIsOpen(false); setDictating(false); }}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-950 active:scale-95"
               aria-label={t("rezai.close", "Închide")}
             >
               <X size={16} />
             </button>
+            </div>
           </div>
 
           {/* Autentificare & Stări */}
@@ -463,11 +477,12 @@ export default function RezAIWidget() {
           ) : (
             <>
               {/* Istoric Mesaje */}
-              <div data-rezai-scroll className="relative z-10 flex w-full min-h-0 max-w-full flex-1 flex-col gap-4 overflow-y-auto overscroll-contain bg-[#f7f6f3] p-4 text-xs sm:gap-5 sm:p-5">
-                {messages.map((msg, index) => (
+              <div data-rezai-scroll className="relative z-10 flex w-full min-h-0 max-w-full flex-1 flex-col gap-4 overflow-y-auto overscroll-contain bg-[#fbfbfd] p-4 text-xs sm:gap-5 sm:p-5">
+                {!messages.some(message => message.role === "user") && <AIAssistantInterface name={userName} mode={mode} onModeChange={next => { if (!dictating) { setMode(next); textareaRef.current?.focus(); } }} />}
+                {messages.filter(message => message !== messages[0] || message.role !== 'assistant').map((msg, index) => (
                   <div
                     key={index}
-                    className={`flex w-full max-w-full shrink-0 items-end gap-2.5 sm:gap-3 ${
+                    className={`mx-auto flex w-full max-w-3xl shrink-0 items-end gap-2.5 sm:gap-3 ${
                       msg.role === "user" ? "justify-end" : "justify-start"
                     }`}
                   >
@@ -663,14 +678,11 @@ export default function RezAIWidget() {
                     {/* Indicator status dynamic */}
                     <div className="flex items-center gap-2.5 bg-white text-slate-700 px-3.5 py-1.5 rounded-2xl border border-slate-200/80 shadow-xs backdrop-blur-md transition-all duration-300">
                       <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden">
-                        <ThinkingOrb
-                          key={currentThinking.state}
-                          state={currentThinking.state}
-                        />
+                        <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       </div>
 
                       <span className="font-medium text-slate-600 text-[11px] whitespace-nowrap">
-                        {currentThinking.text}
+                        {t("rezai.thinking.processing", "RezAI procesează întrebarea...")}
                       </span>
                     </div>
                   </div>
@@ -678,26 +690,16 @@ export default function RezAIWidget() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Form Input Auto-Expandable */}
-                <div className="relative z-10 shrink-0 border-t border-black/[0.06] bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-5">
-                <div className="flex items-end gap-2 rounded-[20px] border border-slate-200 bg-[#f8f8f6] p-2 pl-4 shadow-inner transition-all focus-within:border-amber-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-amber-100/70">
-                  <textarea
-                    ref={textareaRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder={t("rezai.sendPlaceholder", "Trimite un mesaj lui RezAI...")}
-                    rows={1}
-                    className="max-h-36 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm font-normal leading-relaxed text-slate-800 outline-none placeholder:text-slate-400"
-                  />
-                  <button
-                    onClick={handleSend}
-                    disabled={!input.trim() || isLoading}
-                    className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-[0_5px_14px_rgba(245,158,11,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-35 active:scale-95"
-                  >
-                    <Send size={15} className="text-slate-950" />
-                  </button>
+              <div className="rezai-composer relative z-10 shrink-0 bg-[#fbfbfd] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+                <div className="rezai-composer-box mx-auto w-full max-w-3xl rounded-[24px] border border-zinc-200 bg-white p-4 shadow-[0_8px_40px_-20px_rgba(0,0,0,0.15)] focus-within:border-zinc-400">
+                  <textarea ref={textareaRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={handleKeyDown} disabled={dictating || isLoading} maxLength={7000} aria-label={t("rezai.messageLabel", "Mesaj pentru RezAI")} placeholder={mode === 'code' ? t('rezai.codePlaceholder', 'Ce vrei să codez? Spune-mi limbajul, placa sau funcționalitatea…') : t("rezai.sendPlaceholder", "Trimite un mesaj lui RezAI...")} rows={1} className="max-h-36 min-h-10 w-full resize-none bg-transparent text-[15px] leading-6 text-zinc-900 outline-none placeholder:text-zinc-400 disabled:opacity-60" />
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <RezaiModePicker mode={mode} onChange={setMode} disabled={isLoading || dictating} />
+                    <button onClick={handleSend} aria-label={t('rezai.send', 'Trimite mesajul')} disabled={!input.trim() || isLoading || dictating} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400"><Send size={16} /></button>
+                  </div>
+                  <div className="rezai-voice-row mt-2 border-t border-zinc-100 pt-2"><RezaiDictation value={input} onChange={setInput} onListeningChange={setDictating} disabled={isLoading} /></div>
                 </div>
+                <p className="mx-auto mt-2 max-w-3xl text-center text-[10px] text-zinc-500">{t('rezai.accuracy', 'RezAI poate greși. Verifică informațiile și codul înainte de utilizare.')}</p>
               </div>
             </>
           )}
@@ -708,6 +710,7 @@ export default function RezAIWidget() {
       {!isOpen && pathname !== "/atelier" && (
         <button
           onClick={() => setIsOpen(true)}
+          aria-label={t("rezai.open", "Deschide RezAI")}
           data-rezai-launcher className="fixed bottom-6 right-5 z-[99999] cursor-pointer select-none"
         >
           <div className="group relative flex items-center gap-2.5 rounded-full bg-slate-950 px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] border border-slate-800/80 backdrop-blur-md transition-transform hover:scale-105 active:scale-95">

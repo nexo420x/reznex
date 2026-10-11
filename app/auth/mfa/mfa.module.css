@@ -1,0 +1,43 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 90svh;
+  padding: 7rem 1.25rem 4rem;
+  background: #fbfbfd;
+  color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+}
+.halo { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 35%, #fff3cb 0, transparent 57%); }
+.shell { width: 100%; max-width: 460px; text-align: center; }
+.eyebrow { margin-bottom: 1.5rem; color: #6e6553; font-size: .625rem; font-weight: 600; letter-spacing: .19em; text-transform: uppercase; }
+.card { padding: 2.5rem; border: 1px solid #fff; border-radius: 2rem; background: rgba(255,255,255,.86); box-shadow: 0 24px 80px -30px #51432326, 0 2px 6px #00000003; backdrop-filter: blur(20px); }
+.icon { display: grid; place-items: center; width: 4rem; height: 4rem; margin: 0 auto 1.75rem; border-radius: 1.35rem; background: linear-gradient(145deg, #fff9e7, #ffedb5); color: #946400; box-shadow: inset 0 1px 0 #fff; }
+.title { margin: 0; font-size: clamp(2rem, 6vw, 2.625rem); line-height: 1.08; font-weight: 600; letter-spacing: -.045em; text-wrap: balance; }
+.subtitle { margin: 1rem auto 0; max-width: 20rem; font-size: .9375rem; line-height: 1.65; color: #6e6e73; }
+.status { margin: 1.75rem 0 1.25rem; min-height: 2.75rem; font-size: .8125rem; line-height: 1.65; color: #65656b; }
+.label { display: block; margin-bottom: .75rem; text-align: left; font-size: .75rem; font-weight: 500; color: #515154; }
+.code { position: relative; border-radius: .875rem; }
+.input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; cursor: text; }
+.digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; border-radius: .875rem; }
+.code:focus-within .digits { outline: 2px solid #9e7200; outline-offset: 5px; }
+.digit { display: grid; place-items: center; height: 3.5rem; border: 1px solid #dedee3; border-radius: .75rem; background: #f5f5f7; color: #85858b; font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, border-color .15s; }
+.filled { border-color: #dabd69; background: #fffaf0; color: #1d1d1f; }
+.hint { margin: .875rem 0 1.5rem; text-align: left; color: #76767b; font-size: .6875rem; line-height: 1.6; }
+.button { display: flex; align-items: center; justify-content: center; gap: .65rem; width: 100%; min-height: 3rem; padding: .75rem 1.25rem; border-radius: 999px; background: #facc15; color: #25200f; font-size: .875rem; font-weight: 600; transition: transform .2s, background .2s; touch-action: manipulation; }
+.button:hover { background: #f1c313; }
+.button:active { transform: scale(.97); transition-duration: 75ms; }
+.button:focus-visible, .continue:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 4px; }
+.button:disabled { cursor: not-allowed; background: #f1f1f3; color: #929297; }
+.protection { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: 1.5rem; color: #76767b; font-size: .6875rem; }
+.brand { margin-top: 2rem; font-size: .5625rem; font-weight: 500; letter-spacing: .2em; color: #76767b; }
+.qr { display: flex; justify-content: center; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid #eee; border-radius: 1rem; background: white; }
+.welcome { padding: 3rem 1rem; }
+.welcomeIcon { width: 5rem; height: 5rem; border-radius: 50%; margin-bottom: 2rem; }
+.welcomeTitle { font-size: clamp(2.5rem, 8vw, 3.75rem); }
+.continue { display: inline-flex; align-items: center; gap: .5rem; margin-top: 2rem; padding: .5rem; border-radius: .5rem; color: #755700; font-size: .8125rem; }
+@media (max-width: 400px) { .card { padding: 2rem 1.5rem; } .digits { gap: .375rem; } .digit { height: 3.125rem; } }
+@media (prefers-reduced-transparency: reduce) { .card { background: white; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .card { background: white; border-color: #757575; } .subtitle, .status, .hint, .brand, .protection { color: #424245; } }
+@media (prefers-reduced-motion: reduce) { .button, .digit { transition: none; } .button:active { transform: none; } }

@@ -137,7 +137,6 @@ export default async function AdminChatsPage({
       
       {/* HEADER LIGHT CU ACCENTE LIME */}
       <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-[#c8f044]/20 blur-[80px]" />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4">
@@ -149,12 +148,12 @@ export default async function AdminChatsPage({
             </Link>
 
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                <Lock size={12} className="text-[#88ad05]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold tracking-wide text-slate-600">
+                <Lock size={12} className="text-[#806400]" />
                 <span>{en ? 'Live decryption (AES-256)' : 'Decriptare live (AES-256)'}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                {en ? 'Monitoring ' : 'Monitorizare '}<span className="text-[#7aa200]">RezAI Logs</span>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                {en ? 'Monitoring ' : 'Monitorizare '}<span className="text-[#806400]">RezAI Logs</span>
               </h1>
             </div>
           </div>
@@ -166,8 +165,8 @@ export default async function AdminChatsPage({
               allMessagesDecrypted={allDecryptedMessages}
             />
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-700">
-              <Bot size={15} className="text-[#88ad05]" />
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700">
+              <Bot size={15} className="text-[#806400]" />
               <span>{chats.length} {en ? 'sessions' : 'sesiuni'}</span>
             </div>
           </div>
@@ -177,15 +176,15 @@ export default async function AdminChatsPage({
       {/* CASERTA CLASSIFIED SECURITY NOTICE */}
       <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#c8f044]/10 p-2 text-[#c8f044] border border-[#c8f044]/20">
+          <div className="rounded-xl bg-[#facc15]/10 p-2 text-[#facc15] border border-[#facc15]/20">
             <ShieldAlert size={18} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#c8f044]">
+              <span className="text-[10px] font-semibold tracking-wide text-[#facc15]">
                 SECURITY LEVEL: HIGH-ENCRYPTION AUDIT
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c8f044] animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#facc15] motion-reduce:animate-none" />
             </div>
             <p className="text-xs font-medium text-slate-300">
               {en ? <>Data is encrypted at rest using <strong>AES-256-GCM</strong>. Messages are decrypted in memory only for your administrator session.</> : <>Stocarea folosește cifrare <strong>AES-256-GCM</strong> pe disc. Mesajele sunt decriptate în memorie exclusiv pentru sesiunea ta de administrator.</>}
@@ -203,8 +202,8 @@ export default async function AdminChatsPage({
         {/* LISTĂ SESIUNI (LEFT SIDEBAR) */}
         <div className="lg:col-span-4 overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col max-h-[750px]">
           <div className="border-b border-slate-100 p-5 bg-slate-50/50">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-              <MessageSquare size={16} className="text-[#88ad05]" />
+            <h2 className="text-sm font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+              <MessageSquare size={16} className="text-[#806400]" />
               <span>{en ? 'Recent conversations' : 'Conversații recente'}</span>
             </h2>
             <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
@@ -233,21 +232,21 @@ export default async function AdminChatsPage({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p
-                        className={`text-xs font-black line-clamp-1 ${
+                        className={`text-xs font-semibold line-clamp-1 ${
                           isActive ? "text-white" : "text-slate-900"
                         }`}
                       >
                         {chat.title || (en ? 'New conversation' : 'Conversație nouă')}
                       </p>
                       {isActive && (
-                        <span className="h-2 w-2 rounded-full bg-[#c8f044] shrink-0 animate-pulse mt-1" />
+                        <span className="h-2 w-2 rounded-full bg-[#facc15] shrink-0 motion-reduce:animate-none mt-1" />
                       )}
                     </div>
 
                     <div className="mt-2 flex items-center justify-between text-[10px] font-bold">
                       <span
                         className={`flex items-center gap-1 ${
-                          isActive ? "text-[#c8f044]" : "text-slate-500"
+                          isActive ? "text-[#facc15]" : "text-slate-500"
                         }`}
                       >
                         <User size={11} />
@@ -279,10 +278,10 @@ export default async function AdminChatsPage({
               <div className="flex items-center justify-between border-b border-slate-100 p-5 bg-slate-50/50">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-black text-slate-900">
+                    <h2 className="text-base font-semibold text-slate-900">
                       {activeChat.title}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#c8f044] px-2.5 py-0.5 text-[10px] font-black text-black">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-semibold text-black">
                       <ShieldCheck size={11} />
                       {en ? 'Decrypted' : 'Decriptat'}
                     </span>
@@ -323,7 +322,7 @@ export default async function AdminChatsPage({
                           className={`h-8 w-8 rounded-2xl flex items-center justify-center shrink-0 text-xs font-bold shadow-xs ${
                             isUser
                               ? "bg-slate-900 text-white"
-                              : "bg-[#c8f044] text-black border border-[#b8df33]"
+                              : "bg-[#facc15] text-black border border-[#e5c65d]"
                           }`}
                         >
                           {isUser ? <User size={15} /> : <Bot size={15} />}
@@ -337,7 +336,7 @@ export default async function AdminChatsPage({
                                 : "bg-white text-slate-800 border border-slate-200/80 rounded-tl-none"
                             }`}
                           >
-                            <div className="font-bold text-[10px] uppercase tracking-wider mb-1 opacity-60">
+                            <div className="font-bold text-[10px] tracking-wide mb-1 opacity-60">
                               {isUser ? (en ? 'User' : 'Utilizator') : 'RezAI Assistant'}
                             </div>
                             <p className="whitespace-pre-wrap font-sans text-xs">

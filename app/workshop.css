@@ -364,3 +364,35 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep the original assistant footprint, with a compact responsive welcome. */
+.rezai-redesign [data-rezai-scroll] { container: rezai-content / size; }
+.rezai-redesign .rezai-welcome { margin-block: auto; flex-shrink: 0; }
+.rezai-redesign .rezai-welcome h2 { overflow-wrap: anywhere; }
+@container rezai-content (max-height: 300px) {
+  .rezai-welcome { padding-block: 4px; }
+  .rezai-welcome-logo { width: 36px; height: 36px; margin-bottom: 8px; }
+  .rezai-welcome-brand { display: none; }
+  .rezai-welcome-intro { margin-block: 6px 10px; font-size: 12px; line-height: 16px; }
+  .rezai-template-hint { margin-top: 8px; }
+}
+@container rezai-content (max-height: 210px) {
+  .rezai-welcome-logo, .rezai-welcome-intro, .rezai-template-hint { display: none; }
+  .rezai-welcome h2 { margin-bottom: 10px; font-size: 22px; }
+}
+@media (max-height: 520px) {
+  .rezai-redesign [data-rezai-scroll] { padding-block: 4px; }
+  .rezai-redesign .rezai-composer { padding-block: 6px; }
+  .rezai-redesign .rezai-composer-box { padding: 8px 12px; }
+  .rezai-redesign .rezai-voice-disclosure { display: none; }
+  .rezai-redesign .rezai-voice-row { margin-top: 4px; padding-top: 4px; }
+}
+@media (max-height: 520px) and (min-width: 640px) {
+  .rezai-panel.rezai-redesign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); }
+  .rezai-redesign > div:first-child { grid-column: 1 / -1; padding-block: 8px; }
+  .rezai-redesign .rezai-composer { min-height: 0; overflow-y: auto; }
+}
+@container rezai-content (max-height: 300px) {
+  .rezai-welcome { padding-block: 0; }
+  .rezai-welcome-logo { width: 32px; height: 32px; margin-bottom: 6px; }
+}
