@@ -133,6 +133,12 @@ async function handleRequest(request: NextRequest) {
     if (!profile || profile.role !== 'admin') {
       return redirectWithCookies('/')
     }
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (assuranceError || assurance?.currentLevel !== 'aal2') {
+      return redirectWithCookies('/auth/mfa')
+    }
+    const { data: ownerAuthorized, error: ownerError } = await supabase.rpc('reznex_is_admin')
+    if (ownerError || ownerAuthorized !== true) return redirectWithCookies('/')
   }
 
   return response
@@ -149,6 +155,11 @@ export async function proxy(request: NextRequest) {
   const response = await handleRequest(request);
   if (!isApi) response.headers.set('Content-Security-Policy', csp);
   if (isApi) response.headers.set('Cache-Control', 'private, no-store');
+  if (/^\/(?:ro\/|en\/)?admin(?:\/|$)/.test(request.nextUrl.pathname)) {
+    response.headers.set('Cache-Control', 'private, no-store');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+  }
   return response;
 }
 

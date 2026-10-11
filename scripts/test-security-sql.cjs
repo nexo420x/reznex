@@ -15,9 +15,19 @@ async function setup(t){
  insert into profiles(id,username,email,role,is_private,bio) values('${A}','alice','a@example.invalid','user',true,'private biography'),('${B}','bob','b@example.invalid','user',false,'public biography'),('${ADMIN}','admin','admin@example.invalid','admin',true,null);
  insert into newsletter_subscribers(email,token) values('synthetic@example.invalid',gen_random_uuid());
  insert into site_settings(id,maintenance_password) values('global','synthetic-password');`);
+ await db.exec(`alter table auth.users add column banned_until timestamptz;
+ create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
+ create table auth.mfa_factors(id uuid primary key,user_id uuid references auth.users(id),status text);
+ insert into auth.sessions values('44444444-4444-4444-8444-444444444444','${ADMIN}',null);
+ insert into auth.mfa_factors values('55555555-5555-4555-8555-555555555555','${ADMIN}','verified');
+ create or replace function auth.jwt() returns jsonb language sql stable as
+ 'select jsonb_build_object(''aal'',coalesce(nullif(current_setting(''request.jwt.claim.aal'',true),''''),''aal1''),''session_id'',current_setting(''request.jwt.claim.session_id'',true))';
+ create policy legacy_public_profiles on profiles for select to public using(is_private=false);
+ set reznex.admin_owner_id='${ADMIN}';`);
+ await db.exec(fs.readFileSync('supabase/migrations/20261011112437_admin_owner_lockdown.sql','utf8'));
  return db;
 }
-async function as(db,role,id='',aal='aal1'){await db.exec(`reset role;set request.jwt.claim.sub='${id}';set request.jwt.claim.aal='${aal}';set role ${role}`);}
+async function as(db,role,id='',aal='aal1',sessionId='44444444-4444-4444-8444-444444444444'){await db.exec(`reset role;set request.jwt.claim.sub='${id}';set request.jwt.claim.aal='${aal}';set request.jwt.claim.session_id='${sessionId}';set role ${role}`);}
 const doc=JSON.stringify({title:'Test',body:'Synthetic',photos:[],checklist:[]});
 test('SEC-13/14/03: public projection excludes secrets; own email and public authors remain readable',async t=>{
  const db=await setup(t); await as(db,'anon');
@@ -31,13 +41,61 @@ test('SEC-13/14/03: public projection excludes secrets; own email and public aut
 });
 test('SEC-13: role/email/provider protected on UPDATE and forged role rejected on INSERT; admin requires MFA',async t=>{
  const db=await setup(t);await as(db,'authenticated',A);
- for(const update of ["role='admin'","email='forged@example.invalid'","provider='forged'"]) await assert.rejects(db.query('update profiles set '+update),/Protected profile/);
+ for(const update of ["role='admin'","email='forged@example.invalid'","provider='forged'"]) await assert.rejects(db.query('update profiles set '+update),/Protected profile|reserved for the configured owner/);
  await db.query("update profiles set bio='new own biography'");
  await as(db,'authenticated',ADMIN);assert.equal((await db.query('select * from profiles')).rows.length,1);
  await as(db,'authenticated',ADMIN,'aal2');assert.equal((await db.query('select * from profiles')).rows.length,3);
- await db.query(`update profiles set role='admin' where id='${B}'`);
+ await assert.rejects(db.query(`update profiles set role='admin' where id='${B}'`),/reserved for the configured owner/);
+ await assert.rejects(db.query(`update profiles set role='user' where id='${ADMIN}'`),/Protected profile role/);
  await as(db,'postgres');await db.query(`delete from profiles where id='${A}'`);await as(db,'authenticated',A);
- await assert.rejects(db.query(`insert into profiles(id,role) values('${A}','admin')`),/Invalid profile/);
+ await assert.rejects(db.query(`insert into profiles(id,role) values('${A}','admin')`),/reserved for the configured owner/);
+});
+
+test('Admin lockdown: legacy profile leak removed, configured owner only, private configuration inaccessible',async t=>{
+ const db=await setup(t);
+ await as(db,'authenticated',A,'aal2');
+ assert.equal((await db.query('select count(email)::int as n from profiles')).rows[0].n,1);
+ assert.equal((await db.query("select reznex_is_admin() as allowed")).rows[0].allowed,false);
+ await assert.rejects(db.query('select * from reznex_private.admin_owner'),/permission denied/);
+ await assert.rejects(db.query('select * from auth.sessions'),/permission denied/);
+ await as(db,'service_role');
+ await assert.rejects(db.query(`update reznex_private.admin_owner set user_id='${B}'`),/permission denied/);
+ await as(db,'postgres');
+ await db.exec(`alter table profiles disable trigger reznex_profile_identity;update profiles set role='admin' where id='${B}';alter table profiles enable trigger reznex_profile_identity;
+ insert into auth.sessions values('66666666-6666-4666-8666-666666666666','${B}',null);
+ insert into auth.mfa_factors values('77777777-7777-4777-8777-777777777777','${B}','verified');`);
+ await as(db,'authenticated',B,'aal2','66666666-6666-4666-8666-666666666666');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
+ assert.equal((await db.query('select count(*)::int as n from profiles')).rows[0].n,1);
+});
+
+test('Admin lockdown: missing, malformed, expired and revoked sessions deny access immediately',async t=>{
+ const db=await setup(t);
+ for(const sid of ['', 'malformed', '00000000-0000-4000-8000-000000000000']){
+  await as(db,'authenticated',ADMIN,'aal2',sid);
+  assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
+ }
+ await as(db,'postgres');
+ await db.exec("update auth.sessions set not_after=now()-interval '1 minute'");
+ await as(db,'authenticated',ADMIN,'aal2');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
+ await as(db,'postgres');await db.exec('update auth.sessions set not_after=null');
+ await as(db,'authenticated',ADMIN,'aal2');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,true);
+ await assert.rejects(db.query(`delete from profiles where id='${ADMIN}'`),/Owner profile cannot be deleted/);
+ await as(db,'postgres');await db.exec('delete from auth.sessions');
+ await as(db,'authenticated',ADMIN,'aal2');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
+});
+
+test('Admin lockdown: MFA removal and account ban invalidate admin authorization',async t=>{
+ const db=await setup(t);
+ await db.exec(`update auth.users set banned_until=now()+interval '1 day' where id='${ADMIN}'`);
+ await as(db,'authenticated',ADMIN,'aal2');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
+ await as(db,'postgres');await db.exec(`update auth.users set banned_until=null;delete from auth.mfa_factors`);
+ await as(db,'authenticated',ADMIN,'aal2');
+ assert.equal((await db.query('select reznex_is_admin() as allowed')).rows[0].allowed,false);
 });
 test('SEC-01/10: chat owner isolation and no browser plaintext writes',async t=>{
  const db=await setup(t);const chat='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

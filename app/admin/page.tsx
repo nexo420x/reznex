@@ -4,14 +4,13 @@ import { useEffect, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
 import Image from 'next/image';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
-import { useLocale } from '@/context/LocaleContext';
+import { useLocale, useTranslations } from '@/context/LocaleContext';
 import {
   Users,
   FolderKanban,
   ShieldCheck,
   Sparkles,
   Trash2,
-  UserCheck,
   ArrowUpRight,
   Radio,
   Calendar,
@@ -22,6 +21,7 @@ import {
 
 export default function AdminDashboard() {
   const { locale } = useLocale();
+  const t = useTranslations();
   const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
   // Optimizat: instanța Supabase creată cu useMemo
   const supabase = useMemo(() => createClient(), []);
@@ -70,29 +70,6 @@ export default function AdminDashboard() {
     loadDashboardData();
   }, [supabase]);
 
-  const handleToggleRole = async (userId: string, currentRole: string, username: string) => {
-    const nextRole = currentRole === 'admin' ? 'user' : 'admin';
-    if (!confirm(tr(`Schimbi rolul lui "${username}" în ${nextRole.toUpperCase()}?`, `Change ${username}'s role to ${nextRole.toUpperCase()}?`))) return;
-
-    try {
-      const { error } = await supabase.from('profiles').update({ role: nextRole }).eq('id', userId);
-      if (error) throw error;
-
-      setRecentUsers(recentUsers.map(u => u.id === userId ? { ...u, role: nextRole } : u));
-      setAdminCount(prev => nextRole === 'admin' ? prev + 1 : prev - 1);
-
-      await fetch('/api/audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'user_role_change',
-          description: tr(`Direct din Dashboard: Rol modificat pentru "${username}" în "${nextRole}".`, `From the dashboard: changed ${username}'s role to "${nextRole}".`)
-        }),
-      });
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
 
   const handleDeleteUser = async (userId: string, username: string) => {
     if (!confirm(tr(`Ștergi definitiv profilul lui "${username}"?`, `Permanently delete ${username}'s profile?`))) return;
@@ -250,16 +227,10 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
                         <div className="flex items-center justify-end gap-2">
-                  <button
-                            onClick={() => handleToggleRole(u.id, u.role, u.username)}
-                            title={tr('Schimbă rolul', 'Change role')}
-                            className="rounded-xl p-2 bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
-                          >
-                            <UserCheck size={14} />
-                          </button>
                     <button
                             onClick={() => handleDeleteUser(u.id, u.username)}
-                            title={tr('Șterge definitiv', 'Delete permanently')}
+                            disabled={u.role === 'admin'}
+                            title={u.role === 'admin' ? t('admin.members.ownerProtected', 'Profilul proprietarului este protejat') : tr('Șterge definitiv', 'Delete permanently')}
                             className="rounded-xl p-2 bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 transition-all cursor-pointer"
                           >
                             <Trash2 size={14} />

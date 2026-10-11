@@ -2,6 +2,8 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "admin.members.ownerOnly": "Manage Reznex community members. Administrative access is reserved for the owner and cannot be granted to other accounts from this panel.",
+    "admin.members.ownerProtected": "The owner's profile is protected",
     "build.eyebrow": "From inspiration to your workbench",
     "build.title": "Build it yourself.",
     "build.intro": "Start your own implementation with a component list and a plan you can adapt as you go.",

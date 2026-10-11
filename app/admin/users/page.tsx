@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useLocale } from '@/context/LocaleContext';
+import { useLocale, useTranslations } from '@/context/LocaleContext';
 import { createClient } from '@/lib/supabase';
-import { Users, Trash2, ShieldCheck, User, Calendar, Mail, UserCheck, FileText, FileSpreadsheet } from 'lucide-react';
+import { Users, Trash2, ShieldCheck, User, Calendar, Mail, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from '@/lib/export-sheet';
@@ -31,6 +31,7 @@ const clean = (text: string | null | undefined): string => {
 
 export default function AdminUsersPage() {
   const { locale } = useLocale();
+  const t = useTranslations();
   const en = locale === 'en';
   const supabase = createClient();
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -234,38 +235,6 @@ export default function AdminUsersPage() {
     await saveExportLog('EXCEL');
   };
 
-  // 4. Schimbare Rol
-  const handleToggleRole = async (userId: string, currentRole: string, username: string | null) => {
-    const displayName = username || (en ? 'Unnamed user' : 'Utilizator fără nume');
-    const nextRole = currentRole === 'admin' ? 'user' : 'admin';
-    const confirmChange = confirm(en ? `Change ${displayName}'s role to ${nextRole.toUpperCase()}?` : `Sigur vrei să schimbi rolul lui "${displayName}" în ${nextRole.toUpperCase()}?`);
-    if (!confirmChange) return;
-
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ role: nextRole })
-        .eq('id', userId);
-
-      if (error) throw error;
-
-      setUsers(users.map(u => u.id === userId ? { ...u, role: nextRole } : u));
-
-      await fetch('/api/audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'user_role_change',
-          description: `Adminul a modificat rolul utilizatorului "${displayName}" din "${currentRole}" în "${nextRole}".`
-        }),
-      });
-
-      alert(en ? `Role updated to ${nextRole.toUpperCase()}.` : `Rolul a fost actualizat cu succes în ${nextRole.toUpperCase()}!`);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : (en ? 'Unknown error' : 'Eroare necunoscută');
-      alert(en ? `Could not update the role: ${message}` : `Eroare la actualizarea rolului: ${message}`);
-    }
-  };
 
   // 5. Ștergere Utilizator
   const handleDeleteUser = async (userId: string, username: string | null) => {
@@ -312,7 +281,7 @@ export default function AdminUsersPage() {
               {en ? 'User management' : 'Management utilizatori'}
             </h1>
             <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
-              {en ? 'Manage Reznex community members, update administrator permissions, or remove abusive accounts.' : 'Gestionează membrii comunității Reznex, modifică permisiunile administrative sau elimină conturile abuzive.'}
+              {t('admin.members.ownerOnly', 'Gestionează membrii comunității Reznex. Accesul administrativ este rezervat proprietarului și nu poate fi acordat altor conturi din panou.')}
             </p>
           </div>
 
@@ -422,18 +391,11 @@ export default function AdminUsersPage() {
                     {/* Acțiuni */}
                     <td className="py-4 px-6 text-right whitespace-nowrap text-xs">
                       <div className="flex items-center justify-end gap-2">
-                        <button 
-                          onClick={() => handleToggleRole(user.id, user.role, user.username)}
-                          title={en ? 'Change role' : 'Schimbă rol'}
-                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 font-bold hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
-                        >
-                          <UserCheck size={14} />
-                          <span>{en ? 'Change role' : 'Schimbă rolul'}</span>
-                        </button>
 
                         <button 
                           onClick={() => handleDeleteUser(user.id, user.username)}
-                          title={en ? 'Delete permanently' : 'Șterge definitiv'}
+                          disabled={user.role === 'admin'}
+                          title={user.role === 'admin' ? t('admin.members.ownerProtected', 'Profilul proprietarului este protejat') : (en ? 'Delete permanently' : 'Șterge definitiv')}
                           className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold hover:bg-rose-100 transition-all cursor-pointer"
                         >
                           <Trash2 size={14} />

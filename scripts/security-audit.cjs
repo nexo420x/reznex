@@ -59,9 +59,43 @@ test('SEC-03: proxy rejects the old literal cookie while maintenance is active',
 test('Admin authorization requires validated user, role and aal2; downgrade is immediate',async()=>{
  for(const [role,aal,expected] of [['admin','aal1',false],['admin','aal2',true],['user','aal2',false]]){
   const h=harness({profiles:{data:{id:A,role}}},user);h.db.client.auth.mfa={getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:aal},error:null})};
+  h.db.client.rpc=async()=>({data:true,error:null});
   assert.equal((await h.load('lib/admin-auth.ts').verifyAdminServer()).isAdmin,expected);
  }
 });
+test('Admin server guard rejects non-owner, revoked session and unavailable DB authorization even with admin role and MFA',async()=>{
+ for(const result of [{data:false,error:null},{data:null,error:{code:'unavailable'}},{data:'true',error:null}]){
+  const h=harness({profiles:{data:{id:A,role:'admin'}}},user);
+  h.db.client.auth.mfa={getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal2'},error:null})};
+  h.db.client.rpc=async name=>{assert.equal(name,'reznex_is_admin');return result;};
+  assert.equal((await h.load('lib/admin-auth.ts').verifyAdminServer()).isAdmin,false);
+ }
+});
+
+test('Administrative APIs refuse a role/MFA-valid account when owner/session authorization fails',async()=>{
+ for(const [file,method] of [['app/api/admin/analytics/route.ts','GET'],['app/api/admin/analytics/search-console/route.ts','GET'],['app/api/admin/maintenance/route.ts','POST'],['app/api/newsletter/status/route.ts','POST'],['app/api/newsletter/send-digest/route.ts','POST']]){
+  const h=harness({profiles:{data:{id:A,role:'admin'}}},user,{resend:{Resend:class {emails={send(){throw Error('Email forbidden in authorization test');}};}}});
+  h.db.client.auth.mfa={getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal2'},error:null})};
+  h.db.client.rpc=async()=>({data:false,error:null});
+  const r=await h.load(file)[method](method==='GET'?new Request('https://reznex.test/api/admin/analytics'):request('/api/admin/maintenance',{}));
+  assert.equal(r.status,403,file);
+  assert.ok(h.db.calls.every(c=>c.table==='profiles'&&!c.insert&&!c.update&&!c.delete),file);
+ }
+});
+
+test('Admin proxy enforces MFA and owner/session authorization, and disables caching even on redirects',async()=>{
+ const {database}=require('./security-test-helpers.cjs');
+ for(const [aal,authorized,expected] of [['aal1',true,'/auth/mfa'],['aal2',false,'/'],['aal2',true,null]]){
+  const db=database({profiles:{data:{role:'admin'}}},user);
+  db.client.auth.mfa={getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:aal},error:null})};
+  db.client.rpc=async()=>({data:authorized,error:null});
+  const proxy=loader({'@supabase/ssr':{createServerClient:()=>db.client}})('proxy.ts').proxy;
+  const r=await proxy(new NextRequest('https://reznex.test/admin/users'));
+  assert.equal(r.headers.get('location')?new URL(r.headers.get('location')).pathname:null,expected);
+  assert.equal(r.headers.get('cache-control'),'private, no-store');
+ }
+});
+
 test('SEC-11: unavailable shared quota fails closed and arbitrary forwarding headers are ignored',async t=>{
  env(t,'VERCEL',undefined);env(t,'TRUSTED_PROXY_IP_HEADER',undefined);
  const rate=loader({'@/lib/supabase-admin':{supabaseAdmin:{rpc:async()=>({error:{code:'missing_rpc'},data:null})}}})('lib/rate-limit.ts');
