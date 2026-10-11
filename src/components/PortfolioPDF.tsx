@@ -12,61 +12,37 @@ import {
 import { translate } from "@/lib/i18n";
 import type { Locale } from "@/context/LocaleContext";
 
-// Bundle Roboto so generated PDFs render Romanian comma-below characters
-// consistently and do not depend on a third-party font CDN at download time.
+// Fontul Roboto este înregistrat în afara acestui fișier, ca PDF-urile generate să afișeze
+// corect diacriticele românești fără un CDN extern la momentul descărcării.
 /*
 ===============================================================================
 REZNEX — SECURE TECHNICAL RECORD
 ===============================================================================
 
-SECURITY IDENTIFIERS
---------------------
+IDENTIFICATORI (neschimbați)
+----------------------------
+Documentul folosește DOAR acești doi identificatori:
 
-The document uses ONLY these two identifiers:
+1. UUID canonic          C5428089-5955-4048-BBA4-1FEF7953D8F7
+2. Cod scurt aprobat     RZX-C542-D8F7
 
-1. Canonical UUID
+NU există: RZX-PORT-..., ID-uri aleatoare, hash-uri false sau hash-uri secundare.
+UUID-ul este autoritar; codul RZX este derivat determinist din el.
 
-   C5428089-5955-4048-BBA4-1FEF7953D8F7
-
-2. Approved short verification code
-
-   RZX-C542-D8F7
-
-NO:
-- RZX-PORT-...
-- random document IDs
-- fake hashes
-- secondary generated verification hashes
-
-The UUID is authoritative.
-The short RZX code is deterministically derived from it.
-
-IMPORTANT SECURITY NOTE
------------------------
-
-Visual security elements are deterrents and authenticity indicators.
-
-For actual document authenticity, the backend at:
-
-    reznex.ro/verify
-
-must resolve the canonical UUID against the authoritative Reznex
-database and confirm the current status of the record.
-
-The PDF itself must not be treated as the source of truth.
+NOTĂ DE SECURITATE
+------------------
+Elementele vizuale sunt măsuri de descurajare și indicatori de autenticitate.
+Autenticitatea reală se stabilește doar prin backend-ul de la reznex.ro/verify,
+care rezolvă UUID-ul canonic în baza de date Reznex. PDF-ul nu e sursa de adevăr.
 
 ASSETS
 ------
-
-public/logo-nobg.png
-public/reznex stamp.png
-public/petru sign.png
-
+public/logo-nobg.png · public/reznex stamp.png · public/petru sign.png
 ===============================================================================
 */
 
 /* ============================================================================
-   HELPERS
+   HELPERS (neschimbate)
 ============================================================================ */
 
 const normalizeUUID = (id?: string) => {
@@ -92,958 +68,182 @@ const formatDate = () =>
     })
     .toUpperCase();
 
+/* Linie de microtext: arată ca o linie fină, dar conține codul documentului.
+   Lungimea e aleasă să încapă pe un singur rând A4 fără trunchiere. */
+const microUnit = (code: string) => `${code} · REZNEX · VERIFIED · `;
+const microLine = (code: string) => microUnit(code).repeat(7);
+
 /* ============================================================================
    STYLES
 ============================================================================ */
 
+const INK = "#1D1D1F";
+const GRAY = "#6E6E73";
+const SOFT = "#86868B";
+const HAIR = "#D2D2D7";
+const SURFACE = "#F5F5F7";
+const YELLOW = "#FACC15";
+
 const styles = StyleSheet.create({
-  /* ==========================================================================
-     PAGE
-  ========================================================================== */
-
+  /* PAGE */
   page: {
-    paddingTop: 39,
-    paddingBottom: 78,
-    paddingHorizontal: 40,
-    backgroundColor: "#F7F7F5",
+    paddingTop: 52,
+    paddingBottom: 82,
+    paddingHorizontal: 44,
+    backgroundColor: "#FFFFFF",
     fontFamily: "Roboto",
-    color: "#09090B",
+    color: INK,
     position: "relative",
   },
 
-  /* ==========================================================================
-     PERIMETER SECURITY FRAME
-  ========================================================================== */
-
-  topBar: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 3,
-    backgroundColor: "#09090B",
-  },
-
-  limeTopBar: {
-    position: "absolute",
-    top: 3,
-    left: 0,
-    width: 64,
-    height: 2,
-    backgroundColor: "#C8F044",
-  },
-
-  leftRail: {
-    position: "absolute",
-    top: 27,
-    bottom: 31,
-    left: 18,
-    width: 0.7,
-    backgroundColor: "#CECEC9",
-  },
-
-  rightRail: {
-    position: "absolute",
-    top: 27,
-    bottom: 31,
-    right: 18,
-    width: 0.7,
-    backgroundColor: "#CECEC9",
-  },
-
-  /* ==========================================================================
-     CORNER MARKERS
-  ========================================================================== */
-
-  cornerTL: {
-    position: "absolute",
-    top: 27,
-    left: 18,
-    width: 20,
-    height: 20,
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderColor: "#09090B",
-  },
-
-  cornerTR: {
-    position: "absolute",
-    top: 27,
-    right: 18,
-    width: 20,
-    height: 20,
-    borderTopWidth: 1,
-    borderRightWidth: 1,
-    borderColor: "#09090B",
-  },
-
-  cornerBLOuter: {
-    position: "absolute",
-    bottom: 31,
-    left: 18,
-    width: 23,
-    height: 23,
-    borderBottomWidth: 1,
-    borderLeftWidth: 1,
-    borderColor: "#09090B",
-  },
-
-  cornerBROuter: {
-    position: "absolute",
-    bottom: 31,
-    right: 18,
-    width: 20,
-    height: 20,
-    borderBottomWidth: 1,
-    borderRightWidth: 1,
-    borderColor: "#09090B",
-  },
-
-  /*
-   * Special bottom-left security bite.
-   *
-   * It intentionally enters the document area instead of simply
-   * sitting on the page edge.
-   */
-  securityBiteHorizontal: {
-    position: "absolute",
-    bottom: 31,
-    left: 18,
-    width: 58,
-    height: 1,
-    backgroundColor: "#09090B",
-  },
-
-  securityBiteVertical: {
-    position: "absolute",
-    bottom: 31,
-    left: 18,
-    width: 1,
-    height: 58,
-    backgroundColor: "#09090B",
-  },
-
-  securityBiteInner: {
-    position: "absolute",
-    bottom: 42,
-    left: 29,
-    width: 25,
-    height: 25,
-    borderLeftWidth: 0.7,
-    borderBottomWidth: 0.7,
-    borderColor: "#C8F044",
-  },
-
-  securityBiteCut: {
-    position: "absolute",
-    bottom: 54,
-    left: 42,
-    width: 7,
-    height: 7,
-    borderWidth: 0.7,
-    borderColor: "#09090B",
-  },
-
-  /* ==========================================================================
-     TOP / BOTTOM MICROTEXT
-  ========================================================================== */
-
-  microTopLeft: {
-    position: "absolute",
-    top: 16,
-    left: 40,
-    fontSize: 3.8,
-    color: "#A3A3A0",
-    letterSpacing: 0.75,
-    textTransform: "uppercase",
-  },
-
-  microTopRight: {
-    position: "absolute",
-    top: 16,
-    right: 40,
-    fontSize: 3.7,
-    color: "#A3A3A0",
-    letterSpacing: 0.4,
-  },
-
-  microBottomLeft: {
-    position: "absolute",
-    bottom: 19,
-    left: 40,
-    fontSize: 3.7,
-    color: "#A3A3A0",
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
-
-  microBottomRight: {
-    position: "absolute",
-    bottom: 19,
-    right: 40,
-    fontSize: 3.7,
-    color: "#A3A3A0",
-    letterSpacing: 0.4,
-  },
-
-  /* ==========================================================================
-     BACKGROUND WATERMARKS
-  ========================================================================== */
-
-  largeWatermark: {
-    position: "absolute",
-    top: 275,
-    left: 175,
-    width: 255,
-    height: 255,
-    objectFit: "contain",
-    opacity: 0.024,
-  },
-
-  secondaryWatermark: {
-    position: "absolute",
-    top: 625,
-    right: 50,
-    width: 105,
-    height: 105,
-    objectFit: "contain",
-    opacity: 0.017,
-  },
-
-  /*
-   * Repeated watermark layer.
-   * Extremely low opacity intentionally.
-   */
-  watermarkTextLayer: {
-    position: "absolute",
-    top: 410,
-    left: 70,
-    width: 460,
-    opacity: 0.017,
-    transform: "rotate(-24deg)",
-    alignItems: "center",
-  },
-
-  watermarkText: {
-    fontSize: 12,
-    fontWeight: "bold",
-    color: "#09090B",
-    letterSpacing: 3.2,
-    textAlign: "center",
-  },
-
-  watermarkTextSmall: {
-    marginTop: 8,
-    fontSize: 5,
-    color: "#09090B",
-    letterSpacing: 1.9,
-    textAlign: "center",
-  },
-
-  /* ==========================================================================
-     REGISTRATION / SECURITY MARK
-  ========================================================================== */
-
-  registrationMark: {
-    position: "absolute",
-    top: 101,
-    right: 21,
-    width: 34,
-    height: 34,
-  },
-
-  registrationHorizontal: {
-    position: "absolute",
-    top: 17,
-    left: 0,
-    width: 34,
-    height: 0.7,
-    backgroundColor: "#C8C8C4",
-  },
-
-  registrationVertical: {
-    position: "absolute",
-    left: 17,
-    top: 0,
-    width: 0.7,
-    height: 34,
-    backgroundColor: "#C8C8C4",
-  },
-
-  registrationCenter: {
-    position: "absolute",
-    top: 14,
-    left: 14,
-    width: 6,
-    height: 6,
-    borderWidth: 0.7,
-    borderColor: "#C8F044",
-  },
-
-  securityDotA: {
-    position: "absolute",
-    top: 149,
-    right: 24,
-    width: 2,
-    height: 2,
-    backgroundColor: "#09090B",
-  },
-
-  securityDotB: {
-    position: "absolute",
-    top: 153,
-    right: 28,
-    width: 2,
-    height: 2,
-    backgroundColor: "#09090B",
-  },
-
-  securityDotC: {
-    position: "absolute",
-    top: 157,
-    right: 24,
-    width: 2,
-    height: 2,
-    backgroundColor: "#C8F044",
-  },
-
-  /* ==========================================================================
-     HEADER
-  ========================================================================== */
-
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    paddingBottom: 16,
-    marginBottom: 15,
-    borderBottomWidth: 1.2,
-    borderBottomColor: "#09090B",
-  },
-
-  headerLeft: {
-    flex: 1,
-    paddingRight: 20,
-  },
-
-  brandRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  logo: {
-    width: 54,
-    height: 54,
-    marginRight: 13,
-    objectFit: "contain",
-  },
-
-  brandCopy: {
-    flexDirection: "column",
-  },
-
-  brandEyebrow: {
-    fontSize: 5.8,
-    color: "#737373",
-    fontWeight: "bold",
-    letterSpacing: 1.5,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-
-  brandName: {
-    fontSize: 11.2,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 1.8,
-  },
-
-  profileBlock: {
-    marginTop: 17,
-  },
-
-  profileName: {
-    fontSize: 25,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: -0.9,
-  },
-
-  profileRole: {
-    marginTop: 4,
-    fontSize: 8.2,
-    color: "#404040",
-  },
-
-  /* ==========================================================================
-     VERIFICATION PANEL
-  ========================================================================== */
-
-  verificationPanel: {
-    width: 134,
-    paddingLeft: 13,
-    borderLeftWidth: 1,
-    borderLeftColor: "#D0D0CC",
-  },
-
-  verificationLabel: {
-    fontSize: 5.5,
-    color: "#737373",
-    fontWeight: "bold",
-    letterSpacing: 1.25,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-
-  shortCode: {
-    fontSize: 8.1,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.65,
-  },
-
-  verifiedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 12,
-  },
-
-  verifiedSquare: {
-    width: 5,
-    height: 5,
-    backgroundColor: "#C8F044",
-    marginRight: 5,
-  },
-
-  verifiedText: {
-    fontSize: 5.7,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.7,
-  },
-
-  issuedText: {
-    marginTop: 5,
-    fontSize: 5.6,
-    color: "#737373",
-  },
-
-  /* ==========================================================================
-     METADATA GRID
-  ========================================================================== */
-
-  metadataGrid: {
-    width: "100%",
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#D0D0CC",
-    marginBottom: 18,
-  },
-
-  metadataA: {
-    width: "24%",
-    paddingVertical: 9,
-    paddingRight: 9,
-    borderRightWidth: 1,
-    borderRightColor: "#D0D0CC",
-  },
-
-  metadataB: {
-    width: "21%",
-    paddingVertical: 9,
-    paddingHorizontal: 9,
-    borderRightWidth: 1,
-    borderRightColor: "#D0D0CC",
-  },
-
-  metadataC: {
-    width: "33%",
-    paddingVertical: 9,
-    paddingHorizontal: 9,
-    borderRightWidth: 1,
-    borderRightColor: "#D0D0CC",
-  },
-
-  metadataD: {
-    width: "22%",
-    paddingVertical: 9,
-    paddingLeft: 9,
-  },
-
-  metadataLabel: {
-    fontSize: 5.3,
-    color: "#737373",
-    fontWeight: "bold",
-    letterSpacing: 0.75,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-
-  metadataValue: {
-    fontSize: 6.9,
-    color: "#171717",
-    fontWeight: "bold",
-  },
-
-  metadataUUID: {
-    fontSize: 5.15,
-    color: "#171717",
-    fontWeight: "bold",
-    letterSpacing: 0.08,
-    lineHeight: 1.25,
-  },
-
-  /* ==========================================================================
-     SECTIONS
-  ========================================================================== */
-
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    marginBottom: 7,
-  },
-
-  sectionLeft: {
-    flexDirection: "row",
-    alignItems: "baseline",
-  },
-
-  sectionNumber: {
-    fontSize: 5.8,
-    color: "#8A8A87",
-    fontWeight: "bold",
-    letterSpacing: 0.8,
-    marginRight: 7,
-  },
-
-  sectionTitle: {
-    fontSize: 9.5,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
-  },
-
-  sectionMeta: {
-    fontSize: 5.4,
-    color: "#858581",
-    fontWeight: "bold",
-    letterSpacing: 0.7,
-    textTransform: "uppercase",
-  },
-
-  sectionRule: {
-    height: 1,
-    backgroundColor: "#09090B",
-    marginBottom: 9,
-  },
-
-  /* ==========================================================================
-     DOMAINS
-  ========================================================================== */
-
-  domains: {
-    flexDirection: "row",
-    marginBottom: 17,
-  },
-
-  domain: {
-    flex: 1,
-    minHeight: 39,
-    padding: 7,
-    backgroundColor: "#FFFFFF",
-    borderTopWidth: 2,
-    borderTopColor: "#09090B",
-    borderRightWidth: 0.7,
-    borderRightColor: "#D8D8D4",
-  },
-
-  domainLast: {
-    flex: 1,
-    minHeight: 39,
-    padding: 7,
-    backgroundColor: "#FFFFFF",
-    borderTopWidth: 2,
-    borderTopColor: "#C8F044",
-  },
-
-  domainNumber: {
-    fontSize: 5.1,
-    color: "#A0A09D",
-    fontWeight: "bold",
-    letterSpacing: 0.8,
-    marginBottom: 4,
-  },
-
-  domainName: {
-    fontSize: 6.5,
-    color: "#171717",
-    fontWeight: "bold",
-    textTransform: "uppercase",
-  },
-
-  /* ==========================================================================
-     PROJECTS
-  ========================================================================== */
-
-  projectRow: {
-    flexDirection: "row",
-    paddingVertical: 9,
-    borderBottomWidth: 0.7,
-    borderBottomColor: "#D4D4D0",
-  },
-
-  projectIndex: {
-    width: 30,
-    fontSize: 8,
-    color: "#A0A09D",
-    fontWeight: "bold",
-  },
-
-  projectBody: {
-    flex: 1,
-    paddingRight: 8,
-  },
-
-  projectTitleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-  },
-
-  projectTitle: {
-    flex: 1,
-    fontSize: 8.4,
-    color: "#09090B",
-    fontWeight: "bold",
-  },
-
-  projectTag: {
-    maxWidth: 135,
-    marginLeft: 8,
-    fontSize: 5.1,
-    color: "#555555",
-    fontWeight: "bold",
-    letterSpacing: 0.45,
-    textTransform: "uppercase",
-  },
-
-  projectDescription: {
-    marginTop: 3,
-    fontSize: 6.5,
-    color: "#444444",
-    lineHeight: 1.35,
-  },
-
-  techRow: {
-    flexDirection: "row",
-    marginTop: 4,
-    paddingTop: 4,
-    borderTopWidth: 0.5,
-    borderTopColor: "#E1E1DD",
-  },
-
-  techLabel: {
-    fontSize: 5.1,
-    color: "#7A7A77",
-    fontWeight: "bold",
-    letterSpacing: 0.6,
-    marginRight: 5,
-  },
-
-  techValue: {
-    flex: 1,
-    fontSize: 5.6,
-    color: "#171717",
-    fontWeight: "bold",
-  },
-
-  /* ==========================================================================
-     AUTHENTICITY BLOCK
-  ========================================================================== */
-
-  authenticityBlock: {
-    marginTop: 16,
-    padding: 11,
-    backgroundColor: "#ECECE8",
-    borderTopWidth: 2,
-    borderTopColor: "#09090B",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  authenticityContent: {
-    flex: 1,
-    paddingRight: 12,
-  },
-
-  authenticityHeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-
-  authenticityMarker: {
-    width: 6,
-    height: 6,
-    backgroundColor: "#C8F044",
-    marginRight: 6,
-  },
-
-  authenticityTitle: {
-    fontSize: 8,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
-
-  authenticityDescription: {
-    fontSize: 6.1,
-    color: "#505050",
-    lineHeight: 1.35,
-  },
-
-  verificationDataRow: {
-    flexDirection: "row",
-    marginTop: 8,
-  },
-
-  verificationData: {
-    marginRight: 20,
-  },
-
-  verificationDataLabel: {
-    fontSize: 4.8,
-    color: "#7A7A77",
-    fontWeight: "bold",
-    letterSpacing: 0.65,
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-
-  verificationDataValue: {
-    fontSize: 6,
-    color: "#09090B",
-    fontWeight: "bold",
-  },
-
-  fullUUID: {
-    fontSize: 5.25,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.08,
-  },
-
-  qrContainer: {
-    alignItems: "center",
-  },
-
-  qrFrame: {
-    width: 68,
-    height: 68,
-    padding: 5,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#09090B",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  qr: {
-    width: 56,
-    height: 56,
-    objectFit: "contain",
-  },
-
-  qrCaption: {
-    marginTop: 3,
-    fontSize: 4.3,
-    color: "#555555",
-    fontWeight: "bold",
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-  },
-
-  /* ==========================================================================
-     AUTHORIZATION / SIGNATURE / STAMP
-  ========================================================================== */
-
-  authorizationSection: {
-    marginTop: 13,
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-  },
-
-  authorizationCopy: {
-    flex: 1,
-  },
-
-  authorizationLabel: {
-    fontSize: 5.2,
-    color: "#737373",
-    fontWeight: "bold",
-    letterSpacing: 0.9,
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-
-  authorizationName: {
-    fontSize: 7.3,
-    color: "#09090B",
-    fontWeight: "bold",
-  },
-
-  authorizationRole: {
-    marginTop: 2,
-    fontSize: 5.7,
-    color: "#555555",
-  },
-
-  signatureArea: {
-    width: 230,
-    height: 58,
-    position: "relative",
-    justifyContent: "flex-end",
-  },
-
-  signature: {
-    position: "absolute",
-    right: 94,
-    bottom: 2,
-    width: 108,
-    height: 36,
-    objectFit: "contain",
-  },
-
-  /*
-   * Natural stamp placement:
-   * slightly rotated, partially independent from the signature,
-   * and not perfectly centered.
-   */
-  stamp: {
-    position: "absolute",
-    right: 5,
-    bottom: 0,
-    width: 82,
-    height: 82,
-    objectFit: "contain",
-    opacity: 0.84,
-    transform: "rotate(-11deg)",
-  },
-
-  /* ==========================================================================
-     DISCLAIMER
-  ========================================================================== */
-
-  disclaimerBlock: {
-    marginTop: 12,
-    padding: 8,
-    backgroundColor: "#F4F4F5",
-    borderWidth: 0.5,
-    borderColor: "#E4E4E7",
-    borderRadius: 2,
-  },
-
-  disclaimerTitle: {
-    fontFamily: "Roboto",
-    fontSize: 6.5,
-    fontWeight: "bold",
-    color: "#09090B",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 4,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#D4D4D8",
-    paddingBottom: 2,
-  },
-
-  disclaimerText: {
-    fontSize: 5.5,
-    color: "#52525B",
-    lineHeight: 1.35,
-    textAlign: "justify",
-  },
-
-  disclaimerStrong: {
-    fontWeight: "bold",
-    color: "#09090B",
-  },
-
-  /* ==========================================================================
-     FOOTER
-  ========================================================================== */
-
-  footer: {
-    position: "absolute",
-    bottom: 38,
-    left: 40,
-    right: 40,
-    paddingTop: 5,
-    borderTopWidth: 0.6,
-    borderTopColor: "#D0D0CC",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  footerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  footerBrand: {
-    fontSize: 5.6,
-    color: "#09090B",
-    fontWeight: "bold",
-    letterSpacing: 0.8,
-  },
-
-  footerDivider: {
-    width: 1,
-    height: 7,
-    backgroundColor: "#C8F044",
-    marginHorizontal: 7,
-  },
-
-  footerText: {
-    fontSize: 5.2,
-    color: "#737373",
-  },
-
-  footerCode: {
-    fontSize: 5.2,
-    color: "#525252",
-    fontWeight: "bold",
-    letterSpacing: 0.3,
-  },
-
-  /* ==========================================================================
-     EXTREMELY SUBTLE SECURITY TEXT
-  ========================================================================== */
-
-  hiddenSecurityLayer: {
-    position: "absolute",
-    top: 510,
-    left: 56,
-    width: 470,
-    opacity: 0.015,
-    transform: "rotate(-90deg)",
-  },
-
-  hiddenSecurityText: {
-    fontSize: 4.8,
-    color: "#09090B",
-    letterSpacing: 1,
-    textAlign: "center",
-  },
+  /* PERIMETER SECURITY FRAME */
+  topBar: { position: "absolute", top: 0, left: 0, right: 0, height: 3, backgroundColor: INK },
+  yellowTopBar: { position: "absolute", top: 3, left: 0, width: 64, height: 2, backgroundColor: YELLOW },
+  leftRail: { position: "absolute", top: 27, bottom: 31, left: 18, width: 0.7, backgroundColor: "#E1E1E6" },
+  rightRail: { position: "absolute", top: 27, bottom: 31, right: 18, width: 0.7, backgroundColor: "#E1E1E6" },
+
+  /* CORNER MARKERS */
+  cornerTL: { position: "absolute", top: 27, left: 18, width: 18, height: 18, borderTopWidth: 1, borderLeftWidth: 1, borderColor: INK },
+  cornerTR: { position: "absolute", top: 27, right: 18, width: 18, height: 18, borderTopWidth: 1, borderRightWidth: 1, borderColor: INK },
+  cornerBLOuter: { position: "absolute", bottom: 31, left: 18, width: 18, height: 18, borderBottomWidth: 1, borderLeftWidth: 1, borderColor: INK },
+  cornerBROuter: { position: "absolute", bottom: 31, right: 18, width: 18, height: 18, borderBottomWidth: 1, borderRightWidth: 1, borderColor: INK },
+
+  /* Detaliu de securitate stânga-jos: două pătrate mici, greu de imitat la fel */
+  securityBiteInner: { position: "absolute", bottom: 40, left: 27, width: 14, height: 14, borderLeftWidth: 0.7, borderBottomWidth: 0.7, borderColor: YELLOW },
+  securityBiteCut: { position: "absolute", bottom: 49, left: 36, width: 5, height: 5, borderWidth: 0.7, borderColor: INK },
+
+  /* MICROTEXT */
+  microLineTop: { position: "absolute", top: 14, left: 44, fontSize: 2.8, color: "#B4B4B9", letterSpacing: 0.45 },
+  microLineBottom: { position: "absolute", bottom: 12, left: 44, fontSize: 2.8, color: "#B4B4B9", letterSpacing: 0.45 },
+  microTopLeft: { position: "absolute", top: 20, left: 44, fontSize: 3.8, color: "#A1A1A6", letterSpacing: 0.75, textTransform: "uppercase" },
+  microTopRight: { position: "absolute", top: 20, right: 44, fontSize: 3.7, color: "#A1A1A6", letterSpacing: 0.4 },
+  microBottomLeft: { position: "absolute", bottom: 19, left: 44, fontSize: 3.7, color: "#A1A1A6", letterSpacing: 0.6, textTransform: "uppercase" },
+  microBottomRight: { position: "absolute", bottom: 19, right: 44, fontSize: 3.7, color: "#A1A1A6", letterSpacing: 0.4 },
+
+  /* WATERMARKS */
+  largeWatermark: { position: "absolute", top: 275, left: 175, width: 255, height: 255, objectFit: "contain", opacity: 0.03 },
+  secondaryWatermark: { position: "absolute", top: 625, right: 50, width: 105, height: 105, objectFit: "contain", opacity: 0.02 },
+
+  /* Filigran țesut: rânduri diagonale cu codul și UUID-ul, la opacitate foarte mică */
+  watermarkTextLayer: { position: "absolute", top: 330, left: 40, width: 520, opacity: 0.04, transform: "rotate(-24deg)", alignItems: "center" },
+  watermarkText: { fontSize: 11, fontWeight: "bold", color: INK, letterSpacing: 3, textAlign: "center" },
+  watermarkTextSmall: { marginTop: 7, marginBottom: 28, fontSize: 5, color: INK, letterSpacing: 1.9, textAlign: "center" },
+
+  /* REGISTRATION / SECURITY MARK */
+  registrationMark: { position: "absolute", top: 96, right: 21, width: 34, height: 34 },
+  registrationHorizontal: { position: "absolute", top: 17, left: 0, width: 34, height: 0.7, backgroundColor: "#D6D6DB" },
+  registrationVertical: { position: "absolute", left: 17, top: 0, width: 0.7, height: 34, backgroundColor: "#D6D6DB" },
+  registrationCenter: { position: "absolute", top: 14, left: 14, width: 6, height: 6, borderWidth: 0.7, borderColor: YELLOW },
+  securityDotA: { position: "absolute", top: 144, right: 24, width: 2, height: 2, backgroundColor: INK },
+  securityDotB: { position: "absolute", top: 148, right: 28, width: 2, height: 2, backgroundColor: INK },
+  securityDotC: { position: "absolute", top: 152, right: 24, width: 2, height: 2, backgroundColor: YELLOW },
+
+  /* HEADER */
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingBottom: 18, marginBottom: 16 },
+  headerLeft: { flex: 1, paddingRight: 20 },
+  brandRow: { flexDirection: "row", alignItems: "center" },
+  logo: { width: 44, height: 44, marginRight: 11, objectFit: "contain" },
+  brandCopy: { flexDirection: "column" },
+  brandEyebrow: { fontSize: 6.5, color: SOFT, fontWeight: "bold", marginBottom: 3 },
+  brandName: { fontSize: 12, color: INK, fontWeight: "bold", letterSpacing: 0.4 },
+  profileBlock: { marginTop: 22 },
+  profileName: { fontSize: 34, color: INK, fontWeight: "bold", letterSpacing: -1.3 },
+  profileRole: { marginTop: 6, fontSize: 10.5, color: GRAY },
+
+  /* VERIFICATION PANEL */
+  verificationPanel: { width: 150, padding: 13, backgroundColor: SURFACE, borderRadius: 12 },
+  verificationLabel: { fontSize: 6.3, color: SOFT, fontWeight: "bold", marginBottom: 5 },
+  shortCode: { fontSize: 12, color: INK, fontWeight: "bold", letterSpacing: 0.5 },
+  verifiedRow: { flexDirection: "row", alignItems: "center", marginTop: 11 },
+  verifiedSquare: { width: 6, height: 6, borderRadius: 3, backgroundColor: YELLOW, marginRight: 6 },
+  verifiedText: { fontSize: 6.5, color: INK, fontWeight: "bold", letterSpacing: 0.5 },
+  issuedText: { marginTop: 5, fontSize: 6, color: GRAY },
+
+  /* METADATA GRID */
+  metadataGrid: { width: "100%", flexDirection: "row", backgroundColor: SURFACE, borderRadius: 12, marginBottom: 24 },
+  metadataA: { width: "24%", paddingVertical: 11, paddingHorizontal: 11, borderRightWidth: 0.7, borderRightColor: "#E1E1E6" },
+  metadataB: { width: "21%", paddingVertical: 11, paddingHorizontal: 11, borderRightWidth: 0.7, borderRightColor: "#E1E1E6" },
+  metadataC: { width: "33%", paddingVertical: 11, paddingHorizontal: 11, borderRightWidth: 0.7, borderRightColor: "#E1E1E6" },
+  metadataD: { width: "22%", paddingVertical: 11, paddingHorizontal: 11 },
+  metadataLabel: { fontSize: 6, color: SOFT, fontWeight: "bold", marginBottom: 4 },
+  metadataValue: { fontSize: 7.6, color: INK, fontWeight: "bold" },
+  metadataUUID: { fontSize: 5.15, color: INK, fontWeight: "bold", letterSpacing: 0.08, lineHeight: 1.25 },
+
+  /* SECTIONS */
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 7 },
+  sectionLeft: { flexDirection: "row", alignItems: "baseline" },
+  sectionNumber: { fontSize: 7.5, color: SOFT, fontWeight: "bold", marginRight: 8 },
+  sectionTitle: { fontSize: 16, color: INK, fontWeight: "bold", letterSpacing: -0.45 },
+  sectionMeta: { fontSize: 6.5, color: SOFT, fontWeight: "bold" },
+  sectionRule: { height: 0.7, backgroundColor: HAIR, marginBottom: 11 },
+
+  /* DOMAINS */
+  domains: { flexDirection: "row", marginBottom: 24 },
+  domain: { flex: 1, minHeight: 44, padding: 9, marginRight: 6, backgroundColor: SURFACE, borderRadius: 10 },
+  domainLast: { flex: 1, minHeight: 44, padding: 9, backgroundColor: SURFACE, borderRadius: 10, borderBottomWidth: 2, borderBottomColor: YELLOW },
+  domainNumber: { fontSize: 5.8, color: SOFT, fontWeight: "bold", marginBottom: 6 },
+  domainName: { fontSize: 8, color: INK, fontWeight: "bold" },
+
+  /* PROJECTS */
+  projectRow: { flexDirection: "row", paddingVertical: 10, borderBottomWidth: 0.7, borderBottomColor: "#E1E1E6" },
+  projectIndex: { width: 28, fontSize: 8.5, color: SOFT, fontWeight: "bold" },
+  projectBody: { flex: 1, paddingRight: 8 },
+  projectTitleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  projectTitle: { flex: 1, fontSize: 11, color: INK, fontWeight: "bold", letterSpacing: -0.2 },
+  projectTag: { maxWidth: 140, marginLeft: 8, fontSize: 5.8, color: GRAY, fontWeight: "bold" },
+  projectDescription: { marginTop: 4, fontSize: 8, color: GRAY, lineHeight: 1.45 },
+  techRow: { flexDirection: "row", marginTop: 5, paddingTop: 5, borderTopWidth: 0.5, borderTopColor: "#E8E8EC" },
+  techLabel: { fontSize: 5.6, color: SOFT, fontWeight: "bold", letterSpacing: 0.5, marginRight: 6 },
+  techValue: { flex: 1, fontSize: 6.6, color: INK, fontWeight: "bold" },
+
+  /* AUTHENTICITY BLOCK (conținutul, hash-ul și QR-ul rămân ca înainte) */
+  authenticityBlock: { marginTop: 18, padding: 13, backgroundColor: SURFACE, borderRadius: 14, flexDirection: "row", alignItems: "center" },
+  authenticityContent: { flex: 1, paddingRight: 12 },
+  authenticityHeading: { flexDirection: "row", alignItems: "center", marginBottom: 4 },
+  authenticityMarker: { width: 6, height: 6, borderRadius: 3, backgroundColor: YELLOW, marginRight: 6 },
+  authenticityTitle: { fontSize: 9, color: INK, fontWeight: "bold" },
+  authenticityDescription: { fontSize: 6.3, color: GRAY, lineHeight: 1.4 },
+  verificationDataRow: { flexDirection: "row", marginTop: 8 },
+  verificationData: { marginRight: 20 },
+  verificationDataLabel: { fontSize: 5, color: SOFT, fontWeight: "bold", marginBottom: 2 },
+  verificationDataValue: { fontSize: 6.3, color: INK, fontWeight: "bold" },
+  fullUUID: { fontSize: 5.25, color: INK, fontWeight: "bold", letterSpacing: 0.08 },
+  qrContainer: { alignItems: "center" },
+  qrFrame: { width: 68, height: 68, padding: 5, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: INK, alignItems: "center", justifyContent: "center" },
+  qr: { width: 56, height: 56, objectFit: "contain" },
+  qrCaption: { marginTop: 3, fontSize: 4.3, color: GRAY, fontWeight: "bold", letterSpacing: 0.5, textTransform: "uppercase" },
+
+  /* AUTHORIZATION / SIGNATURE / STAMP */
+  authorizationSection: { marginTop: 14, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  authorizationCopy: { flex: 1 },
+  authorizationLabel: { fontSize: 5.8, color: SOFT, fontWeight: "bold", marginBottom: 3 },
+  authorizationName: { fontSize: 7.8, color: INK, fontWeight: "bold" },
+  authorizationRole: { marginTop: 2, fontSize: 6, color: GRAY },
+  signatureArea: { width: 230, height: 58, position: "relative", justifyContent: "flex-end" },
+  signature: { position: "absolute", right: 94, bottom: 2, width: 108, height: 36, objectFit: "contain" },
+  /* Ștampilă ușor rotită și independentă de semnătură, pentru aspect natural */
+  stamp: { position: "absolute", right: 5, bottom: 0, width: 82, height: 82, objectFit: "contain", opacity: 0.84, transform: "rotate(-11deg)" },
+
+  /* DISCLAIMER */
+  disclaimerBlock: { marginTop: 12, paddingTop: 9, borderTopWidth: 0.7, borderTopColor: HAIR },
+  disclaimerTitle: { fontFamily: "Roboto", fontSize: 6.2, fontWeight: "bold", color: INK, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 },
+  disclaimerText: { fontSize: 5.5, color: GRAY, lineHeight: 1.35, textAlign: "justify" },
+
+  /* FOOTER */
+  footer: { position: "absolute", bottom: 36, left: 44, right: 44, paddingTop: 6, borderTopWidth: 0.6, borderTopColor: HAIR, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  footerLeft: { flexDirection: "row", alignItems: "center" },
+  footerBrand: { fontSize: 6, color: INK, fontWeight: "bold", letterSpacing: 0.4 },
+  footerDivider: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: YELLOW, marginHorizontal: 7 },
+  footerText: { fontSize: 5.4, color: SOFT },
+  footerCode: { fontSize: 5.2, color: GRAY, fontWeight: "bold", letterSpacing: 0.3 },
+
+  /* EXTREMELY SUBTLE SECURITY TEXT */
+  hiddenSecurityLayer: { position: "absolute", top: 510, left: 56, width: 470, opacity: 0.02, transform: "rotate(-90deg)" },
+  hiddenSecurityText: { fontSize: 4.8, color: INK, letterSpacing: 1, textAlign: "center" },
 });
 
 /* ============================================================================
-   TYPES
+   TYPES (neschimbate)
 ============================================================================ */
 
 export interface Project {
@@ -1070,13 +270,9 @@ interface PortfolioPDFProps {
   qrCodeUrl?: string;
 
   /*
-   * Kept for backwards compatibility with existing callers.
-   *
-   * We intentionally do not use this to generate another hash.
-   * The only identifiers rendered by the document are:
-   *
-   *   full UUID
-   *   RZX short code
+   * Păstrat pentru compatibilitate cu apelanții existenți.
+   * Intenționat nu îl folosim pentru un alt hash: singurii identificatori
+   * afișați sunt UUID-ul complet și codul scurt RZX.
    */
   securityHash?: string;
   locale: Locale;
@@ -1100,36 +296,25 @@ export default function PortfolioPDF({
   assetBaseUrl,
   assets,
 }: PortfolioPDFProps) {
-  // React-PDF renders through its own reconciler, outside the app's context
-  // providers. Resolve translations from the explicit locale instead of a hook.
+  // React-PDF randează prin propriul reconciler, în afara provider-elor aplicației.
+  // Traducerile se rezolvă din locale-ul explicit, nu printr-un hook.
   const t = (key: string, fallback: string) => translate(locale, key, fallback);
-  const displayName =
-    user?.full_name ||
-    user?.username ||
-    "Utilizator Reznex";
+  const displayName = user?.full_name || user?.username || "Utilizator Reznex";
 
-  const displayRole =
-    user?.role ||
-    "Hardware Engineer · Systems · Electronics";
+  const displayRole = user?.role || "Hardware Engineer · Systems · Electronics";
   const logoAsset = assets?.logo || `${assetBaseUrl}/logo-nobg.png`;
   const signatureAsset = assets?.signature || `${assetBaseUrl}/petru%20sign.png`;
   const stampAsset = assets?.stamp || `${assetBaseUrl}/reznex%20stamp.png`;
 
-  /*
-   * CANONICAL IDENTITY
-   */
+  /* IDENTITATE CANONICĂ */
   const fullUUID = normalizeUUID(user?.id);
 
-  /*
-   * ONLY APPROVED SHORT CODE
-   */
+  /* SINGURUL COD SCURT APROBAT */
   const shortCode = createApprovedShortCode(fullUUID);
 
   const issueDate = formatDate();
 
-  /*
-   * Technical domains from the user's existing projects.
-   */
+  /* Domenii tehnice din proiectele existente */
   const technologies = projects
     .flatMap((project) => [
       ...(project.languages || []),
@@ -1138,20 +323,12 @@ export default function PortfolioPDF({
     ])
     .filter(Boolean);
 
-  const uniqueTechnologies = Array.from(
-    new Set(technologies)
-  );
+  const uniqueTechnologies = Array.from(new Set(technologies));
 
   const domains =
     uniqueTechnologies.length > 0
       ? uniqueTechnologies.slice(0, 5)
-      : [
-          "Hardware",
-          "Embedded",
-          "Electronics",
-          "Prototyping",
-          "Engineering",
-        ];
+      : ["Hardware", "Embedded", "Electronics", "Prototyping", "Engineering"];
 
   return (
     <Document
@@ -1161,481 +338,269 @@ export default function PortfolioPDF({
       creator="Reznex"
       producer="Reznex"
     >
-      <Page
-        size="A4"
-        style={styles.page}
-      >
-        {/* ==================================================================
-            FIXED SECURITY FRAME
-            These elements repeat on every rendered page.
-        ================================================================== */}
+      <Page size="A4" style={styles.page}>
+        {/* CADRU DE SECURITATE FIX (se repetă pe fiecare pagină) */}
+        <View fixed style={styles.topBar} />
+        <View fixed style={styles.yellowTopBar} />
+        <View fixed style={styles.leftRail} />
+        <View fixed style={styles.rightRail} />
 
-        <View
-          fixed
-          style={styles.topBar}
-        />
+        <View fixed style={styles.cornerTL} />
+        <View fixed style={styles.cornerTR} />
+        <View fixed style={styles.cornerBLOuter} />
+        <View fixed style={styles.cornerBROuter} />
 
-        <View
-          fixed
-          style={styles.limeTopBar}
-        />
+        <View fixed style={styles.securityBiteInner} />
+        <View fixed style={styles.securityBiteCut} />
 
-        <View
-          fixed
-          style={styles.leftRail}
-        />
+        {/* MICROTEXT */}
+        <Text fixed style={styles.microLineTop}>
+          {microLine(shortCode)}
+        </Text>
 
-        <View
-          fixed
-          style={styles.rightRail}
-        />
+        <Text fixed style={styles.microLineBottom}>
+          {microLine(shortCode)}
+        </Text>
 
-        <View
-          fixed
-          style={styles.cornerTL}
-        />
-
-        <View
-          fixed
-          style={styles.cornerTR}
-        />
-
-        <View
-          fixed
-          style={styles.cornerBLOuter}
-        />
-
-        <View
-          fixed
-          style={styles.cornerBROuter}
-        />
-
-        {/* Special bottom-left "bite" */}
-        <View
-          fixed
-          style={styles.securityBiteHorizontal}
-        />
-
-        <View
-          fixed
-          style={styles.securityBiteVertical}
-        />
-
-        <View
-          fixed
-          style={styles.securityBiteInner}
-        />
-
-        <View
-          fixed
-          style={styles.securityBiteCut}
-        />
-
-        {/* ==================================================================
-            MICRO SECURITY MARKERS
-        ================================================================== */}
-
-        <Text
-          fixed
-          style={styles.microTopLeft}
-        >
+        <Text fixed style={styles.microTopLeft}>
           REZNEX // VERIFIED TECHNICAL RECORD // {shortCode}
         </Text>
 
-        <Text
-          fixed
-          style={styles.microTopRight}
-        >
+        <Text fixed style={styles.microTopRight}>
           {fullUUID}
         </Text>
 
-        <Text
-          fixed
-          style={styles.microBottomLeft}
-        >
+        <Text fixed style={styles.microBottomLeft}>
           AUTHENTICITY // {shortCode} // {fullUUID}
         </Text>
 
-        <Text
-          fixed
-          style={styles.microBottomRight}
-        >
+        <Text fixed style={styles.microBottomRight}>
           REZNEX // {shortCode} // VERIFIED
         </Text>
 
-        {/* ==================================================================
-            WATERMARKS
-        ================================================================== */}
+        {/* FILIGRANE */}
+        <Image fixed src={logoAsset} style={styles.largeWatermark} />
 
-        <Image
-          fixed
-          src={logoAsset}
-          style={styles.largeWatermark}
-        />
+        <Image fixed src={logoAsset} style={styles.secondaryWatermark} />
 
-        <Image
-          fixed
-          src={logoAsset}
-          style={styles.secondaryWatermark}
-        />
+        <View fixed style={styles.watermarkTextLayer}>
+          <Text style={styles.watermarkText}>REZNEX · {shortCode} · VERIFIED</Text>
 
-        <View
-          fixed
-          style={styles.watermarkTextLayer}
-        >
-          <Text style={styles.watermarkText}>
-            REZNEX · {shortCode} · VERIFIED
-          </Text>
+          <Text style={styles.watermarkTextSmall}>{fullUUID} · REZNEX · AUTHENTICITY</Text>
 
-          <Text style={styles.watermarkTextSmall}>
-            {fullUUID} · REZNEX · AUTHENTICITY · VERIFIED · REZNEX
-          </Text>
+          <Text style={styles.watermarkText}>REZNEX · {shortCode} · VERIFIED</Text>
+
+          <Text style={styles.watermarkTextSmall}>{fullUUID} · REZNEX · AUTHENTICITY</Text>
+
+          <Text style={styles.watermarkText}>REZNEX · {shortCode} · VERIFIED</Text>
         </View>
 
-        {/* ==================================================================
-            REGISTRATION MARK
-        ================================================================== */}
-
-        <View
-          fixed
-          style={styles.registrationMark}
-        >
+        {/* MARCAJ DE ÎNREGISTRARE */}
+        <View fixed style={styles.registrationMark}>
           <View style={styles.registrationHorizontal} />
           <View style={styles.registrationVertical} />
           <View style={styles.registrationCenter} />
         </View>
 
-        <View
-          fixed
-          style={styles.securityDotA}
-        />
+        <View fixed style={styles.securityDotA} />
+        <View fixed style={styles.securityDotB} />
+        <View fixed style={styles.securityDotC} />
 
-        <View
-          fixed
-          style={styles.securityDotB}
-        />
-
-        <View
-          fixed
-          style={styles.securityDotC}
-        />
-
-        {/* ==================================================================
-            HEADER
-        ================================================================== */}
-
+        {/* ANTET */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.brandRow}>
-              <Image
-                src={logoAsset}
-                style={styles.logo}
-              />
+              <Image src={logoAsset} style={styles.logo} />
 
               <View style={styles.brandCopy}>
-                <Text style={styles.brandEyebrow}>
-                  Engineering Network
-                </Text>
+                <Text style={styles.brandEyebrow}>Engineering Network</Text>
 
-                <Text style={styles.brandName}>
-                  REZNEX
-                </Text>
+                <Text style={styles.brandName}>REZNEX</Text>
               </View>
             </View>
 
             <View style={styles.profileBlock}>
-              <Text style={styles.profileName}>
-                {displayName}
-              </Text>
+              <Text style={styles.profileName}>{displayName}</Text>
 
-              <Text style={styles.profileRole}>
-                {displayRole}
-              </Text>
+              <Text style={styles.profileRole}>{displayRole}</Text>
             </View>
           </View>
 
-          {/* ================================================================
-              VERIFICATION PANEL
-
-              NO "PORT"
-              NO GENERATED DOCUMENT ID
-          ================================================================= */}
-
+          {/* Panou de verificare: fără "PORT", fără ID generat */}
           <View style={styles.verificationPanel}>
-            <Text style={styles.verificationLabel}>
-              Verification
-            </Text>
+            <Text style={styles.verificationLabel}>Verification</Text>
 
-            <Text style={styles.shortCode}>
-              {shortCode}
-            </Text>
+            <Text style={styles.shortCode}>{shortCode}</Text>
 
             <View style={styles.verifiedRow}>
               <View style={styles.verifiedSquare} />
 
-              <Text style={styles.verifiedText}>
-                VERIFIED RECORD
-              </Text>
+              <Text style={styles.verifiedText}>VERIFIED RECORD</Text>
             </View>
 
-            <Text style={styles.issuedText}>
-              ISSUED {issueDate}
-            </Text>
+            <Text style={styles.issuedText}>ISSUED {issueDate}</Text>
           </View>
         </View>
 
-        {/* ==================================================================
-            METADATA GRID
-        ================================================================== */}
-
+        {/* METADATE */}
         <View style={styles.metadataGrid}>
           <View style={styles.metadataA}>
-            <Text style={styles.metadataLabel}>
-              Technical Record
-            </Text>
+            <Text style={styles.metadataLabel}>Technical Record</Text>
 
-            <Text style={styles.metadataValue}>
-              {projects.length} registered projects
-            </Text>
+            <Text style={styles.metadataValue}>{projects.length} registered projects</Text>
           </View>
 
           <View style={styles.metadataB}>
-            <Text style={styles.metadataLabel}>
-              Network Status
-            </Text>
+            <Text style={styles.metadataLabel}>Network Status</Text>
 
-            <Text style={styles.metadataValue}>
-              Active / Verified
-            </Text>
+            <Text style={styles.metadataValue}>Active / Verified</Text>
           </View>
 
           <View style={styles.metadataC}>
-            <Text style={styles.metadataLabel}>
-              Canonical Identity
-            </Text>
+            <Text style={styles.metadataLabel}>Canonical Identity</Text>
 
-            <Text
-              style={styles.metadataUUID}
-              wrap={false}
-            >
+            <Text style={styles.metadataUUID} wrap={false}>
               {fullUUID}
             </Text>
           </View>
 
           <View style={styles.metadataD}>
-            <Text style={styles.metadataLabel}>
-              Verification Code
-            </Text>
+            <Text style={styles.metadataLabel}>Verification Code</Text>
 
-            <Text style={styles.metadataValue}>
-              {shortCode}
-            </Text>
+            <Text style={styles.metadataValue}>{shortCode}</Text>
           </View>
         </View>
 
-        {/* ==================================================================
-            SECTION 01
-        ================================================================== */}
-
+        {/* SECȚIUNEA 01 */}
         <View style={styles.sectionHeader}>
           <View style={styles.sectionLeft}>
-            <Text style={styles.sectionNumber}>
-              01
-            </Text>
+            <Text style={styles.sectionNumber}>01</Text>
 
-            <Text style={styles.sectionTitle}>
-              Technical Profile
-            </Text>
+            <Text style={styles.sectionTitle}>Technical Profile</Text>
           </View>
 
-          <Text style={styles.sectionMeta}>
-            Core domains
-          </Text>
+          <Text style={styles.sectionMeta}>Core domains</Text>
         </View>
 
         <View style={styles.sectionRule} />
 
         <View style={styles.domains}>
           {domains.map((domain, index) => {
-            const isLast =
-              index === domains.length - 1;
+            const isLast = index === domains.length - 1;
 
             return (
-              <View
-                key={`${domain}-${index}`}
-                style={
-                  isLast
-                    ? styles.domainLast
-                    : styles.domain
-                }
-              >
-                <Text style={styles.domainNumber}>
-                  {String(index + 1).padStart(2, "0")}
-                </Text>
+              <View key={`${domain}-${index}`} style={isLast ? styles.domainLast : styles.domain}>
+                <Text style={styles.domainNumber}>{String(index + 1).padStart(2, "0")}</Text>
 
-                <Text style={styles.domainName}>
-                  {domain}
-                </Text>
+                <Text style={styles.domainName}>{domain}</Text>
               </View>
             );
           })}
         </View>
 
-        {/* ==================================================================
-            SECTION 02
-        ================================================================== */}
-
+        {/* SECȚIUNEA 02 */}
         <View style={styles.sectionHeader}>
           <View style={styles.sectionLeft}>
-            <Text style={styles.sectionNumber}>
-              02
-            </Text>
+            <Text style={styles.sectionNumber}>02</Text>
 
-            <Text style={styles.sectionTitle}>
-              Project Register
-            </Text>
+            <Text style={styles.sectionTitle}>Project Register</Text>
           </View>
 
-          <Text style={styles.sectionMeta}>
-            {String(projects.length).padStart(2, "0")} records
-          </Text>
+          <Text style={styles.sectionMeta}>{String(projects.length).padStart(2, "0")} records</Text>
         </View>
 
         <View style={styles.sectionRule} />
 
-       {projects.length > 0 ? (
-  projects.map((project, index) => {
-    const projectTechnologies = [
-      ...(project.languages || []),
-      ...(project.tools || []),
-      ...(project.libraries || []),
-    ];
+        {projects.length > 0 ? (
+          projects.map((project, index) => {
+            const projectTechnologies = [
+              ...(project.languages || []),
+              ...(project.tools || []),
+              ...(project.libraries || []),
+            ];
 
-    return (
-      <View
-        key={project.id}
-        style={styles.projectRow}
-        wrap={false}
-      >
-        <Text style={styles.projectIndex}>
-          {String(index + 1).padStart(2, "0")}
-        </Text>
+            return (
+              <View key={project.id} style={styles.projectRow} wrap={false}>
+                <Text style={styles.projectIndex}>{String(index + 1).padStart(2, "0")}</Text>
 
-        <View style={styles.projectBody}>
-          <View style={styles.projectTitleRow}>
-            <Text style={styles.projectTitle}>
-              {project.title || "Untitled Technical Project"}
-            </Text>
+                <View style={styles.projectBody}>
+                  <View style={styles.projectTitleRow}>
+                    <Text style={styles.projectTitle}>{project.title || "Untitled Technical Project"}</Text>
 
-            {(project.category || project.difficulty) && (
-              <Text style={styles.projectTag}>
-                {[project.category, project.difficulty]
-                  .filter(Boolean)
-                  .join(" · ")}
+                    {(project.category || project.difficulty) && (
+                      <Text style={styles.projectTag}>
+                        {[project.category, project.difficulty].filter(Boolean).join(" · ")}
+                      </Text>
+                    )}
+                  </View>
+
+                  <Text style={styles.projectDescription}>
+                    {project.description || "No description supplied."}
+                  </Text>
+
+                  {projectTechnologies.length > 0 && (
+                    <View style={styles.techRow}>
+                      <Text style={styles.techLabel}>STACK</Text>
+                      <Text style={styles.techValue}>{projectTechnologies.join(" · ")}</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            );
+          })
+        ) : (
+          <View style={styles.projectRow} wrap={false}>
+            <Text style={styles.projectIndex}>00</Text>
+
+            <View style={{ flex: 1, flexDirection: "column" }}>
+              <Text style={{ fontSize: 11, color: INK, fontWeight: "bold", marginBottom: 3 }}>
+                No public projects registered
               </Text>
-            )}
-          </View>
 
-          <Text style={styles.projectDescription}>
-            {project.description || "No description supplied."}
-          </Text>
-
-          {projectTechnologies.length > 0 && (
-            <View style={styles.techRow}>
-              <Text style={styles.techLabel}>STACK</Text>
-              <Text style={styles.techValue}>
-                {projectTechnologies.join(" · ")}
+              <Text style={{ fontSize: 8, color: GRAY, lineHeight: 1.45 }}>
+                This technical record currently contains no public project entries.
               </Text>
             </View>
-          )}
-        </View>
-      </View>
-    );
-  })
-) : (
-  /* ==================================================================
-     FALLBACK FIX (FĂRĂ FLEX: 1 PE TEXT)
-  ================================================================== */
-  <View style={styles.projectRow} wrap={false}>
-    <Text style={styles.projectIndex}>00</Text>
+          </View>
+        )}
 
-    <View style={{ flex: 1, flexDirection: "column" }}>
-      <Text
-        style={{
-          fontSize: 8.4,
-          color: "#09090B",
-          fontWeight: "bold",
-          marginBottom: 3,
-        }}
-      >
-        No public projects registered
-      </Text>
-
-      <Text
-        style={{
-          fontSize: 6.5,
-          color: "#444444",
-          lineHeight: 1.35,
-        }}
-      >
-        This technical record currently contains no public project entries.
-      </Text>
-    </View>
-  </View>
-)}
-
-        {/* ==================================================================
-            AUTHENTICITY
-        ================================================================== */}
-
-        <View
-          style={styles.authenticityBlock}
-          wrap={false}
-        >
+        {/* AUTENTICITATE (logică, hash și QR neschimbate) */}
+        <View style={styles.authenticityBlock} wrap={false}>
           <View style={styles.authenticityContent}>
             <View style={styles.authenticityHeading}>
               <View style={styles.authenticityMarker} />
 
               <Text style={styles.authenticityTitle}>
-                        {t("portfolio.authenticityVerification", "Verificarea autenticității")}
+                {t("portfolio.authenticityVerification", "Verificarea autenticității")}
               </Text>
             </View>
 
             <Text style={styles.authenticityDescription}>
-              {t("portfolio.authenticityDescription", "Acest document este emis prin rețeaua de verificare Reznex. Identitatea canonică de mai jos trebuie verificată în serviciul oficial Reznex înainte de a te baza pe acest document.")}
+              {t(
+                "portfolio.authenticityDescription",
+                "Acest document este emis prin rețeaua de verificare Reznex. Identitatea canonică de mai jos trebuie verificată în serviciul oficial Reznex înainte de a te baza pe acest document."
+              )}
             </Text>
 
             <View style={styles.verificationDataRow}>
               <View style={styles.verificationData}>
-                <Text style={styles.verificationDataLabel}>
-                  {t("portfolio.verificationCode", "Cod de verificare")}
-                </Text>
+                <Text style={styles.verificationDataLabel}>{t("portfolio.verificationCode", "Cod de verificare")}</Text>
 
-                <Text style={styles.verificationDataValue}>
-                  {shortCode}
-                </Text>
+                <Text style={styles.verificationDataValue}>{shortCode}</Text>
               </View>
 
               <View style={styles.verificationData}>
-                <Text style={styles.verificationDataLabel}>
-                  {t("portfolio.canonicalIdentity", "Identitate canonică")}
-                </Text>
+                <Text style={styles.verificationDataLabel}>{t("portfolio.canonicalIdentity", "Identitate canonică")}</Text>
 
-                <Text style={styles.fullUUID}>
-                  {fullUUID}
-                </Text>
+                <Text style={styles.fullUUID}>{fullUUID}</Text>
               </View>
             </View>
 
             <View style={styles.verificationDataRow}>
               <View style={styles.verificationData}>
-                <Text style={styles.verificationDataLabel}>
-                  {t("portfolio.verification", "Verificare")}
-                </Text>
+                <Text style={styles.verificationDataLabel}>{t("portfolio.verification", "Verificare")}</Text>
 
-                <Text style={styles.verificationDataValue}>
-                  reznex.ro/verify
-                </Text>
+                <Text style={styles.verificationDataValue}>reznex.ro/verify</Text>
               </View>
             </View>
           </View>
@@ -1643,35 +608,20 @@ export default function PortfolioPDF({
           {qrCodeUrl && (
             <View style={styles.qrContainer}>
               <View style={styles.qrFrame}>
-                <Image
-                  src={qrCodeUrl}
-                  style={styles.qr}
-                />
+                <Image src={qrCodeUrl} style={styles.qr} />
               </View>
 
-              <Text style={styles.qrCaption}>
-                {t("portfolio.scanToVerify", "Scanează pentru verificare")}
-              </Text>
+              <Text style={styles.qrCaption}>{t("portfolio.scanToVerify", "Scanează pentru verificare")}</Text>
             </View>
           )}
         </View>
 
-        {/* ==================================================================
-            AUTHORIZATION / SIGNATURE / STAMP
-        ================================================================== */}
-
-        <View
-          style={styles.authorizationSection}
-          wrap={false}
-        >
+        {/* AUTORIZARE / SEMNĂTURĂ / ȘTAMPILĂ */}
+        <View style={styles.authorizationSection} wrap={false}>
           <View style={styles.authorizationCopy}>
-            <Text style={styles.authorizationLabel}>
-              {t("portfolio.authorizedBy", "Autorizat de")}
-            </Text>
+            <Text style={styles.authorizationLabel}>{t("portfolio.authorizedBy", "Autorizat de")}</Text>
 
-            <Text style={styles.authorizationName}>
-              PETRU HÂRJABĂ · FOUNDER, REZNEX
-            </Text>
+            <Text style={styles.authorizationName}>PETRU HÂRJABĂ · FOUNDER, REZNEX</Text>
 
             <Text style={styles.authorizationRole}>
               {t("portfolio.authorizationRole", "Autorizare specifică documentului · Reznex")}
@@ -1679,83 +629,62 @@ export default function PortfolioPDF({
           </View>
 
           <View style={styles.signatureArea}>
-            {/* Handwritten signature representation */}
-            <Image
-              src={signatureAsset}
-              style={styles.signature}
-            />
+            <Image src={signatureAsset} style={styles.signature} />
 
-            {/* Official Reznex stamp */}
-            <Image
-              src={stampAsset}
-              style={styles.stamp}
-            />
+            <Image src={stampAsset} style={styles.stamp} />
           </View>
         </View>
 
-        {/* ==================================================================
-            LEGAL / USAGE DISCLAIMER & COMPLIANCE
-        ================================================================== */}
-
+        {/* NOTIFICARE LEGALĂ */}
         <View style={styles.disclaimerBlock} wrap={false}>
           <Text style={styles.disclaimerTitle}>
             {t("portfolio.documentNotice", "NOTIFICARE DOCUMENT · DECLINARE LEGALĂ ȘI NOTIFICARE STATUTARĂ")}
           </Text>
 
-          {/* 1. Statutul Legal & Serviciul de Verificare */}
           <Text style={styles.disclaimerText}>
-            {t("portfolio.legalNature", "1. NATURA JURIDICĂ A DOCUMENTULUI: Prezentul document este un dosar tehnic de prezentare emis exclusiv în cadrul rețelei Reznex. Prezentul PDF nu constituie un certificat oficial emis de o autoritate publică, un act administrativ sau o certificare de competență profesională reglementată. În sensul Regulamentului (UE) nr. 910/2014 (eIDAS) și al Legii nr. 214/2024, reprezentarea grafică a semnăturii nu constituie o semnătură electronică calificată sau avansată. Autenticitatea datelor este garantată exclusiv prin identificatorul canonic transmis și validat prin serviciul oficial de verificare reznex.ro/verify. În caz de neconcordanță între acest fișier și registrul digital, datele din serviciul online Reznex prevalează.")}
+            {t(
+              "portfolio.legalNature",
+              "1. NATURA JURIDICĂ A DOCUMENTULUI: Prezentul document este un dosar tehnic de prezentare emis exclusiv în cadrul rețelei Reznex. Prezentul PDF nu constituie un certificat oficial emis de o autoritate publică, un act administrativ sau o certificare de competență profesională reglementată. În sensul Regulamentului (UE) nr. 910/2014 (eIDAS) și al Legii nr. 214/2024, reprezentarea grafică a semnăturii nu constituie o semnătură electronică calificată sau avansată. Autenticitatea datelor este garantată exclusiv prin identificatorul canonic transmis și validat prin serviciul oficial de verificare reznex.ro/verify. În caz de neconcordanță între acest fișier și registrul digital, datele din serviciul online Reznex prevalează."
+            )}
           </Text>
 
-          {/* 2. Proprietate Intelectuală & Protecția Identității Vizuale */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
-            {t("portfolio.intellectualProperty", "2. PROPRIETATE INTELECTUALĂ ȘI MĂRCI: Denumirea Reznex, identitatea vizuală, marcajele de securitate și structura tehnică a prezentului dosar sunt protejate de Legea nr. 8/1996 privind dreptul de autor și drepturile conexe, precum și de Legea nr. 84/1998 privind mărcile și indicațiile geografice. Reproducerea, extragerea, modificarea, decuparea sau aplicarea neautorizată a elementelor grafice pe alte înscrisuri pentru a crea o aparență falsă de afiliere sau autorizare este strict interzisă și atrage răspunderea civilă și penală.")}
+            {t(
+              "portfolio.intellectualProperty",
+              "2. PROPRIETATE INTELECTUALĂ ȘI MĂRCI: Denumirea Reznex, identitatea vizuală, marcajele de securitate și structura tehnică a prezentului dosar sunt protejate de Legea nr. 8/1996 privind dreptul de autor și drepturile conexe, precum și de Legea nr. 84/1998 privind mărcile și indicațiile geografice. Reproducerea, extragerea, modificarea, decuparea sau aplicarea neautorizată a elementelor grafice pe alte înscrisuri pentru a crea o aparență falsă de afiliere sau autorizare este strict interzisă și atrage răspunderea civilă și penală."
+            )}
           </Text>
 
-          {/* 3. Protecția Semnăturii & Nulitatea Extragerei Grafice */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
-            {t("portfolio.signatureProtection", "3. PROTECȚIA SEMNĂTURII ȘI INTERDICȚIA DE REUTILIZARE: Reprezentarea grafică a semnăturii (Petru Hârjabă) este incorporată exclusiv pentru contextul și scopul prezentului document. Extragerea, copierea, vectorizarea sau reutilizarea acestei imagini grafice pe contracte, oferte, certificate, comunicări comerciale sau orice alte înscrisuri este fără valoare juridică, neautorizată și nulă de drept. Utilizarea neautorizată a imaginii semnăturii sau a elementelor de identificare ale emitentului constituie fals în înscrisuri sub semnătură privată (Art. 322 Cod Penal) sau uz de fals (Art. 323 Cod Penal) și va fi sancționată conform legii.")}
+            {t(
+              "portfolio.signatureProtection",
+              "3. PROTECȚIA SEMNĂTURII ȘI INTERDICȚIA DE REUTILIZARE: Reprezentarea grafică a semnăturii (Petru Hârjabă) este incorporată exclusiv pentru contextul și scopul prezentului document. Extragerea, copierea, vectorizarea sau reutilizarea acestei imagini grafice pe contracte, oferte, certificate, comunicări comerciale sau orice alte înscrisuri este fără valoare juridică, neautorizată și nulă de drept. Utilizarea neautorizată a imaginii semnăturii sau a elementelor de identificare ale emitentului constituie fals în înscrisuri sub semnătură privată (Art. 322 Cod Penal) sau uz de fals (Art. 323 Cod Penal) și va fi sancționată conform legii."
+            )}
           </Text>
 
-          {/* 4. Protecția Datelor & Drepturi Rezervate */}
           <Text style={[styles.disclaimerText, { marginTop: 3 }]}>
-            <Text style={styles.disclaimerStrong}>4. CADRU LEGAL APLICABIL:</Text>{" "}
-            {t("portfolio.dataProtection", "4. PROTECȚIA DATELOR ȘI DREPTURI REZERVATE: Prelucrarea datelor tehnice și a identificatorilor din acest document respectă Regulamentul (UE) 2016/679 (GDPR). Prezentul aviz nu limitează remediile juridice disponibile titularului drepturilor în baza legislației privind concurența neloială (Legea nr. 11/1991), protecția identității și remediile de drept comun potrivit Codului Civil Român.")}
+            {t(
+              "portfolio.dataProtection",
+              "4. PROTECȚIA DATELOR ȘI DREPTURI REZERVATE: Prelucrarea datelor tehnice și a identificatorilor din acest document respectă Regulamentul (UE) 2016/679 (GDPR). Prezentul aviz nu limitează remediile juridice disponibile titularului drepturilor în baza legislației privind concurența neloială (Legea nr. 11/1991), protecția identității și remediile de drept comun potrivit Codului Civil Român."
+            )}
           </Text>
         </View>
 
-        {/* ==================================================================
-            SUBTLE HIDDEN SECURITY LAYER
-        ================================================================== */}
-
-        <View
-          fixed
-          style={styles.hiddenSecurityLayer}
-        >
+        {/* STRAT DE SECURITATE ASCUNS */}
+        <View fixed style={styles.hiddenSecurityLayer}>
           <Text style={styles.hiddenSecurityText}>
-            {shortCode} · {fullUUID} · REZNEX · VERIFIED ·{" "}
-            {shortCode} · {fullUUID}
+            {shortCode} · {fullUUID} · REZNEX · VERIFIED · {shortCode} · {fullUUID}
           </Text>
         </View>
 
-        {/* ==================================================================
-            FOOTER
-        ================================================================== */}
-
-        <View
-          fixed
-          style={styles.footer}
-        >
+        {/* SUBSOL */}
+        <View fixed style={styles.footer}>
           <View style={styles.footerLeft}>
-            <Text style={styles.footerBrand}>
-              REZNEX
-            </Text>
+            <Text style={styles.footerBrand}>REZNEX</Text>
 
             <View style={styles.footerDivider} />
 
-            <Text style={styles.footerText}>
-              HARDWARE & ENGINEERING NETWORK
-            </Text>
+            <Text style={styles.footerText}>HARDWARE & ENGINEERING NETWORK</Text>
           </View>
 
           <Text style={styles.footerCode}>
