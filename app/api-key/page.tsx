@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,41 +11,12 @@ import { useAuth } from "@/context/AuthContext";
 import { useTranslations, useLocale } from "@/context/LocaleContext";
 import { useToast } from "@/context/ToastContext";
 import { triggerHaptic } from "@/lib/audio-haptics";
-import { SCOPE_LABELS, VALID_SCOPES, ApiScope } from "@/lib/api-key";
+import type { ApiScope } from "@/lib/api-key";
 import {
-  Key,
-  Copy,
-  Check,
-  Trash2,
-  Plus,
-  ShieldCheck,
-  Code2,
-  Terminal,
-  ExternalLink,
-  Sparkles,
-  AlertTriangle,
-  Radio,
-  FolderOpen,
-  User,
-  Clock,
-  LogIn,
-  UserPlus,
-  ChevronRight,
-  Info,
-  Layers,
-  Zap,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  Server,
-  Globe,
+  Key, Copy, Check, Trash2, ShieldCheck, AlertTriangle, Radio, FolderOpen, User, LogIn, UserPlus, ChevronRight, RefreshCw,
 } from "lucide-react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-sans",
-});
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
 
 interface ApiKeyItem {
   id: string;
@@ -57,684 +28,25 @@ interface ApiKeyItem {
   created_at: string;
 }
 
-export default function ApiKeyPage() {
-  const t = useTranslations();
-  const { locale } = useLocale();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
-  const { user, loading: authLoading } = useAuth();
-  const toast = useToast();
+type CodeTab = "nextjs" | "react" | "vanilla" | "curl" | "json";
 
-  // Stări pentru formulare și date
-  const [keys, setKeys] = useState<ApiKeyItem[]>([]);
-  const [loadingKeys, setLoadingKeys] = useState<boolean>(true);
-  const [keyName, setKeyName] = useState<string>("Portofoliul meu Personal");
-  const [selectedScopes, setSelectedScopes] = useState<ApiScope[]>([
-    "projects",
-    "antennas",
-    "profile",
-  ]);
-  const [isGenerating, setIsGenerating] = useState<boolean>(false);
+/* Tokens: pagină #fbfbfd, suprafețe #f5f5f7, galben doar pentru acțiunea principală. */
+const APPLE_EASE: [number, number, number, number] = [0.28, 0.11, 0.32, 1];
+const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+const PRESS = `transition-[transform,background-color,box-shadow,color] duration-200 ${EASE} active:scale-[0.97] active:duration-75`;
+const PRIMARY_BTN = `inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#facc15] px-7 text-[15px] font-medium tracking-[-0.01em] text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] disabled:cursor-wait disabled:opacity-60 ${PRESS} ${FOCUS}`;
+const SECONDARY_BTN = `inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-7 text-[15px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`;
+const CARD = "rounded-[32px] bg-white p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] sm:rounded-[40px] sm:p-10";
+const LABEL = "mb-2 block text-[13px] font-semibold tracking-[-0.01em] text-zinc-900";
+const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+const SECTION = "mt-20 sm:mt-28";
 
-  // Cheie nou generată afișată o singură dată
-  const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<boolean>(false);
+const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
+const heroItem: Variants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: APPLE_EASE } } };
 
-  // Tab activ pentru secțiunea de documentație / code snippets
-  const [activeCodeTab, setActiveCodeTab] = useState<
-    "nextjs" | "react" | "vanilla" | "curl" | "json"
-  >("nextjs");
-
-  // Modal confirmare ștergere
-  const [keyToDelete, setKeyToDelete] = useState<ApiKeyItem | null>(null);
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
-  // ─── 1. Preluarea cheilor utilizatorului ─────────────────────────────────────
-  const fetchKeys = async () => {
-    if (!user) return;
-    setLoadingKeys(true);
-    try {
-      const res = await fetch("/api/user/api-keys");
-      const data = await res.json();
-      if (res.ok && data.keys) {
-        setKeys(data.keys);
-      } else {
-        console.error("Error fetching keys:", data.error);
-      }
-    } catch (err) {
-      console.error("Fetch keys error:", err);
-    } finally {
-      setLoadingKeys(false);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchKeys();
-    }
-  }, [user]);
-
-  // ─── 2. Generarea unui nou API Key ──────────────────────────────────────────
-  const handleGenerateKey = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!keyName.trim()) {
-      toast.error("Eroare", "Te rugăm să introduci un nume descriptiv pentru cheie.");
-      return;
-    }
-    if (selectedScopes.length === 0) {
-      toast.error("Eroare", "Trebuie să bifezi cel puțin o permisiune (scope).");
-      return;
-    }
-
-    setIsGenerating(true);
-    triggerHaptic("click");
-
-    try {
-      const res = await fetch("/api/user/api-keys", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: keyName.trim(),
-          scopes: selectedScopes,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.apiKey) {
-        triggerHaptic("success");
-        setNewlyCreatedKey(data.apiKey);
-        toast.success("Cheie generată cu succes!", "Copiaz-o acum într-un loc sigur.");
-        setKeyName("Portofoliu " + (keys.length + 2));
-        fetchKeys();
-      } else {
-        triggerHaptic("error");
-        toast.error("Eroare la generare", data.error || "Nu s-a putut genera cheia.");
-      }
-    } catch (err) {
-      triggerHaptic("error");
-      toast.error("Eroare de conexiune", "A apărut o problemă la comunicarea cu serverul.");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  // ─── 3. Ștergerea / Revocarea unei chei ──────────────────────────────────────
-  const handleRevokeKey = async () => {
-    if (!keyToDelete) return;
-    setIsDeleting(true);
-    triggerHaptic("click");
-
-    try {
-      const res = await fetch("/api/user/api-keys", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keyId: keyToDelete.id }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        triggerHaptic("success");
-        toast.success("Cheie revocată", "Cheia API a fost ștearsă definitiv.");
-        setKeys((prev) => prev.filter((k) => k.id !== keyToDelete.id));
-        setKeyToDelete(null);
-      } else {
-        triggerHaptic("error");
-        toast.error("Eroare", data.error || "Nu s-a putut revoca cheia.");
-      }
-    } catch (err) {
-      triggerHaptic("error");
-      toast.error("Eroare", "A apărut o problemă la ștergere.");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  // ─── 4. Toggle Scopes ───────────────────────────────────────────────────────
-  const toggleScope = (scope: ApiScope) => {
-    triggerHaptic("toggle");
-    setSelectedScopes((prev) =>
-      prev.includes(scope)
-        ? prev.filter((s) => s !== scope)
-        : [...prev, scope]
-    );
-  };
-
-  // ─── 5. Helper Copiere ──────────────────────────────────────────────────────
-  const copyToClipboard = (text: string, label: string = "Cheia API") => {
-    triggerHaptic("click");
-    navigator.clipboard.writeText(text);
-    setCopiedKey(true);
-    toast.success("Copiat în clipboard!", `${label} a fost salvată în memorie.`);
-    setTimeout(() => setCopiedKey(false), 3000);
-  };
-
-  // Formatare dată în română
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return t("common.never", "Niciodată");
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
-  return (
-    <div
-      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
-    >
-      <Navbar />
-
-      <main className="pt-28 sm:pt-36 pb-20 px-4 sm:px-6 relative z-10 max-w-6xl mx-auto">
-        {/* ─── A. HERO & ONBOARDING ────────────────────────────────────────── */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 border border-[#facc15]/40 text-xs font-black text-amber-950 mb-6 shadow-sm">
-            <Key className="w-3.5 h-3.5 text-amber-800" />
-            <span>{tr("SINCRONIZARE AUTOMATĂ REZNEX", "AUTOMATIC REZNEX SYNC")}</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
-            {t("apiKey.title", "Conectează-ți proiectele Reznex cu")}{" "}
-            <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
-              {tr("site-ul tău.", "your website.")}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto">
-            {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău personal, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio—without entering everything twice.")}
-          </p>
-        </div>
-
-        {/* ─── CASETĂ EXPLICATIVĂ: Ce este și cu ce te ajută? ──────────────── */}
-        <div className="mb-14 p-6 sm:p-8 rounded-3xl bg-amber-50/70 border border-amber-200/80 shadow-sm relative overflow-hidden">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="p-3.5 rounded-2xl bg-[#facc15] text-black font-black shadow-sm shrink-0 mt-1 md:mt-0">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight mb-1.5">
-                  {tr("Ce este un API Key și cu ce te ajută?", "What is an API key, and what can you do with it?")}
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed max-w-2xl">
-                  {tr("Un ", "An ")}<strong>API key</strong>{tr(" este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.", " securely connects your Reznex account to an external website or portfolio. Whenever you publish a project or antenna on Reznex, it can appear on your site automatically through our public API, keeping your portfolio up to date.")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-black text-amber-950 bg-white/90 px-4 py-2.5 rounded-2xl border border-amber-200 shrink-0 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>{tr("CORS Activ • Citire Read-Only • Criptare SHA-256", "CORS enabled • Read-only access • SHA-256 encryption")}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── B. STAREA 1: UTILIZATOR NEAUTENTIFICAT ──────────────────────── */}
-        {!authLoading && !user && (
-          <div className="p-8 sm:p-12 rounded-3xl bg-white border border-zinc-200 shadow-xl text-center max-w-2xl mx-auto mb-16">
-            <div className="w-16 h-16 rounded-3xl bg-amber-100 text-amber-900 flex items-center justify-center mx-auto mb-6 shadow-sm border border-amber-200">
-              <Key className="w-8 h-8 text-amber-800" />
-            </div>
-
-            <h3 className="text-2xl font-black text-zinc-950 tracking-tight mb-3">
-              {tr("Trebuie să fii autentificat pentru a genera o cheie API", "Sign in to generate an API key")}
-            </h3>
-
-            <p className="text-sm text-zinc-600 font-semibold leading-relaxed mb-8 max-w-md mx-auto">
-              {tr("Conectează-te la contul tău Reznex pentru a accesa panoul de configurare a cheilor și a-ți conecta portofoliul extern.", "Sign in to Reznex to manage your API keys and connect your external portfolio.")}
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                href="/login?redirect=/api-key"
-                onClick={() => triggerHaptic("click")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <LogIn className="w-4 h-4 stroke-[2.5]" />
-                <span>{tr("Autentificare / Login", "Sign in")}</span>
-              </Link>
-
-              <Link
-                href="/register"
-                onClick={() => triggerHaptic("click")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-zinc-800"
-              >
-                <UserPlus className="w-4 h-4 stroke-[2.5]" />
-                <span>{tr("Creează Cont Gratuit", "Create a free account")}</span>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* ─── C. STAREA 2: UTILIZATOR AUTENTIFICAT ────────────────────────── */}
-        {!authLoading && user && (
-          <div className="space-y-12">
-            {/* 1. SECȚIUNE GENERARE CHEIE NOUĂ */}
-            <div className="p-6 sm:p-10 rounded-3xl bg-white border border-zinc-200 shadow-sm relative overflow-hidden">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-amber-100/80 text-amber-900 border border-amber-200">
-                    <Plus className="w-5 h-5 text-amber-800" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
-                      {tr("Generează o Cheie API Nouă", "Generate a new API key")}
-                    </h3>
-                    <p className="text-xs text-zinc-500 font-semibold">
-                      {tr("Configurează numele și permisiunile de date pe care le expui prin API", "Choose a name and the data this key can access")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <form onSubmit={handleGenerateKey} className="space-y-6">
-                {/* Nume Cheie */}
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2">
-                    {tr("Nume / Etichetă Cheie (Ex: Site Personal, Portofoliu Astro, CV)", "Key name (e.g. Personal site, Astro portfolio, CV)")}
-                  </label>
-                  <input
-                    type="text"
-                    value={keyName}
-                    onChange={(e) => setKeyName(e.target.value)}
-                    placeholder="Ex: Portofoliul meu Next.js"
-                    maxLength={50}
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] focus:border-transparent transition-all"
-                  />
-                </div>
-
-                {/* Configurator de Permisiuni (Scopes) */}
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 mb-2.5">
-                    {tr("Permisiuni Date (Alege ce informații vor fi accesibile prin acest API Key)", "Data permissions (choose what this API key can access)")}
-                  </label>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    {/* Scope 1: Projects */}
-                    <div
-                      onClick={() => toggleScope("projects")}
-                      className={`cursor-pointer p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
-                        selectedScopes.includes("projects")
-                          ? "bg-amber-50/70 border-amber-400 text-amber-950 shadow-sm"
-                          : "bg-zinc-50 border-zinc-200 text-zinc-600 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <FolderOpen className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">{tr("Proiecte Hardware", "Hardware projects")}</span>
-                        </div>
-                        <div
-                          className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
-                            selectedScopes.includes("projects")
-                              ? "bg-[#facc15] text-black font-black"
-                              : "border border-zinc-300"
-                          }`}
-                        >
-                          {selectedScopes.includes("projects") && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        {tr("Scheme, componente, categorii și cod sursă publicate de tine.", "Your published schematics, components, categories, and source code.")}
-                      </p>
-                    </div>
-
-                    {/* Scope 2: Antennas */}
-                    <div
-                      onClick={() => toggleScope("antennas")}
-                      className={`cursor-pointer p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
-                        selectedScopes.includes("antennas")
-                          ? "bg-amber-50/70 border-amber-400 text-amber-950 shadow-sm"
-                          : "bg-zinc-50 border-zinc-200 text-zinc-600 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Radio className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">{tr("Antene & Sisteme RF", "Antennas & RF systems")}</span>
-                        </div>
-                        <div
-                          className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
-                            selectedScopes.includes("antennas")
-                              ? "bg-[#facc15] text-black font-black"
-                              : "border border-zinc-300"
-                          }`}
-                        >
-                          {selectedScopes.includes("antennas") && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        {tr("Antene postate, frecvențe, benzi radio și imagini din laborator.", "Your antennas, frequencies, radio bands, and lab photos.")}
-                      </p>
-                    </div>
-
-                    {/* Scope 3: Profile */}
-                    <div
-                      onClick={() => toggleScope("profile")}
-                      className={`cursor-pointer p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
-                        selectedScopes.includes("profile")
-                          ? "bg-amber-50/70 border-amber-400 text-amber-950 shadow-sm"
-                          : "bg-zinc-50 border-zinc-200 text-zinc-600 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <User className="w-4 h-4 text-amber-700" />
-                          <span className="text-xs font-black">{tr("Profil & Social Links", "Profile & social links")}</span>
-                        </div>
-                        <div
-                          className={`w-5 h-5 rounded-md flex items-center justify-center text-xs ${
-                            selectedScopes.includes("profile")
-                              ? "bg-[#facc15] text-black font-black"
-                              : "border border-zinc-300"
-                          }`}
-                        >
-                          {selectedScopes.includes("profile") && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed">
-                        {tr("Bio, avatar, callsign radio, locație, skills și link GitHub/Website.", "Your bio, avatar, radio callsign, location, skills, and GitHub or website links.")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex items-center justify-end">
-                  <button
-                    type="submit"
-                    disabled={isGenerating}
-                    className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-sm transition-all duration-200 shadow-md hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 cursor-pointer"
-                  >
-                    {isGenerating ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>{tr("Se generează cheia...", "Generating key...")}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Key className="w-4 h-4 stroke-[2.5]" />
-                        <span>{tr("Generează API Key Nou", "Generate API key")}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              {/* ─── CASETA SPECIALĂ CU CHEIA SECRETĂ (AFIȘATĂ O SINGURĂ DATĂ) ─── */}
-              <AnimatePresence>
-                {newlyCreatedKey && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -15 }}
-                    className="mt-8 p-6 rounded-3xl bg-zinc-950 text-white border-2 border-[#facc15] shadow-2xl relative"
-                  >
-                    <div className="flex items-start justify-between gap-4 mb-3">
-                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#facc15]">
-                        <AlertTriangle className="w-4 h-4 text-[#facc15]" />
-                        <span>{tr("Cheie API Nou Generată — Salveaz-o acum!", "API key created — save it now!")}</span>
-                      </div>
-                      <button
-                        onClick={() => setNewlyCreatedKey(null)}
-                        className="text-zinc-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg hover:bg-zinc-800 transition-colors"
-                      >
-                        {tr("Am salvat-o ✕", "I’ve saved it ✕")}
-                      </button>
-                    </div>
-
-                    <p className="text-xs text-zinc-300 font-medium mb-4 leading-relaxed">
-                      {tr("Această cheie este afișată ", "This key is shown ")}<strong>{tr("o singură dată", "only once")}</strong>{tr(". Din motive de securitate, nu o vei mai putea vedea ulterior în clar în platformă. Copiaz-o și adaug-o în fișierul ", ". For security, you won’t be able to view it again in Reznex. Copy it and add it to your website’s ")}<code className="text-[#facc15] bg-zinc-900 px-1.5 py-0.5 rounded font-mono">.env.local</code>{tr(" al site-ului tău.", " file.")}
-                    </p>
-
-                    <div className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3 font-mono text-xs sm:text-sm text-emerald-400 select-all overflow-x-auto">
-                      <span className="font-bold tracking-wider">{newlyCreatedKey}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(newlyCreatedKey, "Cheia secretă API")}
-                        className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs transition-colors cursor-pointer"
-                      >
-                        {copiedKey ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 stroke-[3]" />
-                            <span>{tr("Copiat!", "Copied!")}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>{tr("Copiază Cheia", "Copy key")}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* 2. TABEL MANAGEMENT CHEI EXISTENTE */}
-            <div className="p-6 sm:p-10 rounded-3xl bg-white border border-zinc-200 shadow-sm">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-zinc-100 text-zinc-800 border border-zinc-200">
-                    <Key className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
-                      {tr("Cheile Tale API Active", "Your active API keys")} ({keys.length})
-                    </h3>
-                    <p className="text-xs text-zinc-500 font-semibold">
-                      {tr("Gestionează și revocă cheile care au acces la datele tale", "Manage and revoke keys that can access your data")}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={fetchKeys}
-                  title={tr("Reîncarcă cheile", "Refresh keys")}
-                  className="p-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-zinc-600 border border-zinc-200 transition-colors"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-              </div>
-
-              {loadingKeys ? (
-                <div className="py-12 text-center text-zinc-400 text-xs font-bold flex items-center justify-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin text-[#facc15]" />
-                  <span>{tr("Se încarcă cheile API...", "Loading API keys...")}</span>
-                </div>
-              ) : keys.length === 0 ? (
-                <div className="py-12 text-center text-zinc-500 text-xs sm:text-sm font-semibold">
-                  <Key className="w-8 h-8 text-zinc-300 mx-auto mb-3" />
-                  <p>{tr("Nu ai generat încă nicio cheie API.", "You haven’t created any API keys yet.")}</p>
-                  <p className="text-zinc-400 text-xs mt-1">
-                    {tr("Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.", "Use the form above to create your first sync key.")}
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-zinc-100 text-zinc-400 font-black uppercase text-[10px] tracking-wider">
-                        <th className="py-3 px-3">{tr("Nume & Prefix", "Name & prefix")}</th>
-                        <th className="py-3 px-3">{tr("Permisiuni (Scopes)", "Permissions (scopes)")}</th>
-                        <th className="py-3 px-3">{tr("Creată la", "Created")}</th>
-                        <th className="py-3 px-3">{tr("Ultima Utilizare", "Last used")}</th>
-                        <th className="py-3 px-3 text-right">{tr("Acțiune", "Action")}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-100 font-medium">
-                      {keys.map((k) => (
-                        <tr key={k.id} className="hover:bg-zinc-50/60 transition-colors">
-                          {/* Nume & Prefix */}
-                          <td className="py-4 px-3">
-                            <div className="font-black text-zinc-950 text-sm mb-0.5">{k.name}</div>
-                            <div className="font-mono text-zinc-500 text-[11px] flex items-center gap-1.5">
-                              <span>{k.key_prefix}</span>
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title={tr("Activă", "Active")} />
-                            </div>
-                          </td>
-
-                          {/* Scopes */}
-                          <td className="py-4 px-3">
-                            <div className="flex flex-wrap gap-1">
-                              {k.scopes.map((s) => (
-                                <span
-                                  key={s}
-                                  className="px-2 py-0.5 rounded-full bg-amber-100/70 border border-amber-200/80 text-amber-950 text-[10px] font-extrabold uppercase tracking-wide"
-                                >
-                                  {s}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-
-                          {/* Created */}
-                          <td className="py-4 px-3 text-zinc-600 font-semibold whitespace-nowrap">
-                            {formatDate(k.created_at)}
-                          </td>
-
-                          {/* Last used */}
-                          <td className="py-4 px-3 text-zinc-600 font-semibold whitespace-nowrap">
-                            {k.last_used_at ? (
-                              <span className="text-emerald-700 font-bold flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {formatDate(k.last_used_at)}
-                              </span>
-                            ) : (
-                              <span className="text-zinc-400">{tr("Neutilizată încă", "Not used yet")}</span>
-                            )}
-                          </td>
-
-                          {/* Action */}
-                          <td className="py-4 px-3 text-right whitespace-nowrap">
-                            <button
-                              onClick={() => {
-                                triggerHaptic("click");
-                                setKeyToDelete(k);
-                              }}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs transition-colors border border-rose-200/60 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>{tr("Revocare", "Revoke")}</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ─── D. GHID RAPID DE UTILIZARE & CODE SNIPPETS ──────────────────── */}
-        <div className="mt-14 p-6 sm:p-10 rounded-3xl bg-zinc-950 text-white border border-amber-500/30 shadow-2xl relative overflow-hidden">
-          {/* Ambient Glow */}
-          <div className="absolute top-0 right-1/4 w-96 h-48 bg-[#facc15]/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-zinc-800">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15] bg-amber-950/80 border border-amber-800 px-3 py-1 rounded-full mb-2 inline-block">
-                {tr("DOCUMENTAȚIE & EXEMPLE DE COD", "DOCUMENTATION & CODE EXAMPLES")}
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                {tr("Cum integrezi API-ul pe site-ul tău personal", "How to add the API to your website")}
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-2 bg-zinc-900 p-1 rounded-2xl border border-zinc-800 text-xs font-bold">
-              <span className="px-3 py-1 text-emerald-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                GET /api/v1/activity
-              </span>
-            </div>
-          </div>
-
-          {/* Selector Taburi Limbaj */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <button
-              onClick={() => {
-                triggerHaptic("toggle");
-                setActiveCodeTab("nextjs");
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeCodeTab === "nextjs"
-                  ? "bg-[#facc15] text-black shadow-sm"
-                  : "bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              Next.js (App Router)
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("toggle");
-                setActiveCodeTab("react");
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeCodeTab === "react"
-                  ? "bg-[#facc15] text-black shadow-sm"
-                  : "bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              React / Vite (useEffect)
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("toggle");
-                setActiveCodeTab("vanilla");
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeCodeTab === "vanilla"
-                  ? "bg-[#facc15] text-black shadow-sm"
-                  : "bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              Vanilla JS (fetch)
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("toggle");
-                setActiveCodeTab("curl");
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeCodeTab === "curl"
-                  ? "bg-[#facc15] text-black shadow-sm"
-                  : "bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              cURL / Terminal
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("toggle");
-                setActiveCodeTab("json");
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeCodeTab === "json"
-                  ? "bg-[#facc15] text-black shadow-sm"
-                  : "bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              Exemplu JSON Response
-            </button>
-          </div>
-
-          {/* Bloc de Cod */}
-          <div className="relative rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 sm:p-6 overflow-x-auto font-mono text-xs text-zinc-200 leading-relaxed">
-            {activeCodeTab === "nextjs" && (
-              <pre>{`// app/projects/page.tsx (Next.js Server Component)
+const CODE: Record<CodeTab, string> = {
+  nextjs: `// app/projects/page.tsx (Next.js Server Component)
 export default async function PortfolioProjectsPage() {
   const res = await fetch("https://www.reznex.ro/api/v1/activity", {
     headers: {
@@ -766,11 +78,8 @@ export default async function PortfolioProjectsPage() {
       </div>
     </section>
   );
-}`}</pre>
-            )}
-
-            {activeCodeTab === "react" && (
-              <pre>{`// Componentă React / Vite (Client Side)
+}`,
+  react: `// Componentă React / Vite (Client Side)
 import { useEffect, useState } from "react";
 
 export function ReznexActivityWidget() {
@@ -801,11 +110,8 @@ export function ReznexActivityWidget() {
       <p>Antene RF active: {activity.stats.total_antennas}</p>
     </div>
   );
-}`}</pre>
-            )}
-
-            {activeCodeTab === "vanilla" && (
-              <pre>{`// Vanilla JavaScript
+}`,
+  vanilla: `// Vanilla JavaScript
 async function loadReznexData() {
   try {
     const response = await fetch("https://www.reznex.ro/api/v1/activity", {
@@ -823,18 +129,12 @@ async function loadReznexData() {
   }
 }
 
-loadReznexData();`}</pre>
-            )}
-
-            {activeCodeTab === "curl" && (
-              <pre>{`# Test rapid direct din Terminal / cURL
+loadReznexData();`,
+  curl: `# Test rapid direct din Terminal / cURL
 curl -X GET "https://www.reznex.ro/api/v1/activity" \\
   -H "Authorization: Bearer rzx_live_YOUR_API_KEY_HERE" \\
-  -H "Content-Type: application/json"`}</pre>
-            )}
-
-            {activeCodeTab === "json" && (
-              <pre>{`{
+  -H "Content-Type: application/json"`,
+  json: `{
   "success": true,
   "user": {
     "username": "nume_utilizator",
@@ -894,162 +194,547 @@ curl -X GET "https://www.reznex.ro/api/v1/activity" \\
     "generated_at": "2026-09-20T19:00:00.000Z",
     "powered_by": "Reznex Maker Platform (https://www.reznex.ro)"
   }
-}`}</pre>
-            )}
-          </div>
-        </div>
+}`,
+};
 
-        {/* ─── E. INSTRUCȚIUNI PAS CU PAS PENTRU SITE-URI PERSONALE ────────── */}
-        <div className="mt-14">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#facc15] bg-black px-3.5 py-1 rounded-full mb-3 inline-block shadow-sm">
-              {tr("GHID DE INTEGRARE", "INTEGRATION GUIDE")}
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
-              {tr("Cum funcționează în 3 pași simpli", "How it works in 3 simple steps")}
-            </h3>
-          </div>
+const CODE_TABS: { id: CodeTab; label: string }[] = [
+  { id: "nextjs", label: "Next.js" },
+  { id: "react", label: "React / Vite" },
+  { id: "vanilla", label: "Vanilla JS" },
+  { id: "curl", label: "cURL" },
+  { id: "json", label: "JSON" },
+];
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Pasul 1 */}
-            <div className="p-6 rounded-3xl bg-white border border-zinc-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#facc15] text-black font-black flex items-center justify-center mb-4 text-base shadow-sm">
-                  1
-                </div>
-                <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  {tr("Generezi Cheia API", "Generate your API key")}
-                </h4>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  {tr("Alegi numele cheii și bifezi ce date vrei să fie vizibile (proiecte, antene, detalii profil).", "Choose a name for the key and select which data to share: projects, antennas, and profile details.")}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-mono text-zinc-400">
-                rzx_live_9f83...4e6a
-              </div>
-            </div>
+export default function ApiKeyPage() {
+  const t = useTranslations();
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const { user, loading: authLoading } = useAuth();
+  const toast = useToast();
 
-            {/* Pasul 2 */}
-            <div className="p-6 rounded-3xl bg-white border border-zinc-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#facc15] text-black font-black flex items-center justify-center mb-4 text-base shadow-sm">
-                  2
-                </div>
-                <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  {tr("Salvezi în .env pe site-ul tău", "Add it to your site’s .env file")}
-                </h4>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  {tr("Adaugi cheia în fișierul de mediu al proiectului tău (Next.js, Astro, Remix, Hugo, etc.) pentru a o păstra în siguranță.", "Store the key in your project’s environment file (Next.js, Astro, Remix, Hugo, and more) to keep it secure.")}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-mono text-amber-800 bg-amber-50 px-2 py-1 rounded">
-                REZNEX_API_KEY=rzx_live_...
-              </div>
-            </div>
+  const [keys, setKeys] = useState<ApiKeyItem[]>([]);
+  const [loadingKeys, setLoadingKeys] = useState<boolean>(true);
+  const [keyName, setKeyName] = useState<string>("Portofoliul meu Personal");
+  const [selectedScopes, setSelectedScopes] = useState<ApiScope[]>(["projects", "antennas", "profile"]);
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
-            {/* Pasul 3 */}
-            <div className="p-6 rounded-3xl bg-white border border-zinc-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#facc15] text-black font-black flex items-center justify-center mb-4 text-base shadow-sm">
-                  3
-                </div>
-                <h4 className="text-base font-black text-zinc-950 mb-2 tracking-tight">
-                  {tr("Sincronizare 100% Automată", "100% automatic sync")}
-                </h4>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
-                  {tr("Site-ul tău va prelua automat proiectele din Reznex. Oricând postezi ceva nou pe Reznex, apare și pe portofoliul tău!", "Your site will pull projects from Reznex automatically. Whenever you publish something new, it’ll show up in your portfolio too!")}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-zinc-100 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                <span>{tr("Zero mentenanță manuală", "No manual upkeep")}</span>
-              </div>
-            </div>
-          </div>
+  // Cheia nou generată se afișează o singură dată
+  const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-          {/* ─── CREDITS & PARTNER RECOGNITION (QX ROBOTICS) ──────────────── */}
-          <div className="mt-12 p-5 sm:p-6 rounded-3xl bg-white/80 border border-zinc-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden">
-            <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="relative w-12 h-12 rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 p-1.5 shrink-0 shadow-sm flex items-center justify-center">
-                <Image
-                  src="/quixilir.png"
-                  alt="QX Robotics"
-                  width={44}
-                  height={44}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-[#facc15]/30 border border-[#facc15]/50 px-2 py-0.5 rounded-full">
-                    {tr("Mulțumiri Speciale", "Special thanks")}
-                  </span>
-                  <span className="text-xs font-black text-zinc-950">QX Robotics</span>
-                </div>
-                <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                  {tr("Mulțumim partenerului nostru ", "Thanks to our partner ")}<strong>QX Robotics</strong>{tr(" pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.", " for the idea and vision behind this API sync integration.")}
-                </p>
-              </div>
-            </div>
+  const [activeCodeTab, setActiveCodeTab] = useState<CodeTab>("nextjs");
 
-            <Link
-              href="/parteneri"
-              onClick={() => triggerHaptic("click")}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 font-black text-xs transition-colors shrink-0 border border-zinc-200 shadow-sm"
-            >
-              <span>{tr("Partener Reznex", "Reznex partner")}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </main>
+  const [keyToDelete, setKeyToDelete] = useState<ApiKeyItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
-      {/* ─── MODAL CONFIRMARE REVOCARE / ȘTERGERE ──────────────────────────── */}
-      <AnimatePresence>
-        {keyToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="p-6 sm:p-8 rounded-3xl bg-white text-zinc-950 max-w-md w-full border border-zinc-200 shadow-2xl relative"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-800 flex items-center justify-center mb-4 border border-rose-200">
-                <AlertTriangle className="w-6 h-6 text-rose-600" />
-              </div>
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
 
-              <h3 className="text-xl font-black text-zinc-950 tracking-tight mb-2">
-                {tr("Revoci cheia „", "Revoke key “")}{keyToDelete.name}{tr("”?", "”?")}
-              </h3>
+  // ─── 1. Preluarea cheilor ────────────────────────────────────────────
+  const fetchKeys = useCallback(async () => {
+    if (!user) return;
+    setLoadingKeys(true);
+    try {
+      const res = await fetch("/api/user/api-keys");
+      const data = await res.json();
+      if (res.ok && data.keys) setKeys(data.keys);
+      else console.error("Error fetching keys:", data.error);
+    } catch (err) {
+      console.error("Fetch keys error:", err);
+    } finally {
+      setLoadingKeys(false);
+    }
+  }, [user]);
 
-              <p className="text-xs text-zinc-600 font-medium leading-relaxed mb-6">
-                {tr("Site-urile sau aplicațiile care folosesc această cheie (", "Websites and apps using this key (")}{keyToDelete.key_prefix}{tr(") nu vor mai putea sincroniza datele de pe Reznex. Această acțiune este ireversibilă.", ") will no longer sync data from Reznex. This action can’t be undone.")}
+  useEffect(() => {
+    if (user) fetchKeys();
+  }, [user, fetchKeys]);
+
+  // ─── 2. Generare ─────────────────────────────────────────────────────
+  const handleGenerateKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!keyName.trim()) {
+      toast.error(tr("Eroare", "Error"), tr("Te rugăm să introduci un nume descriptiv pentru cheie.", "Enter a descriptive name for the key."));
+      return;
+    }
+    if (selectedScopes.length === 0) {
+      toast.error(tr("Eroare", "Error"), tr("Trebuie să bifezi cel puțin o permisiune (scope).", "Select at least one permission (scope)."));
+      return;
+    }
+
+    setIsGenerating(true);
+    triggerHaptic("click");
+
+    try {
+      const res = await fetch("/api/user/api-keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: keyName.trim(), scopes: selectedScopes }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.apiKey) {
+        triggerHaptic("success");
+        setNewlyCreatedKey(data.apiKey);
+        toast.success(tr("Cheie generată cu succes!", "Key created!"), tr("Copiaz-o acum într-un loc sigur.", "Copy it now and store it somewhere safe."));
+        setKeyName("Portofoliu " + (keys.length + 2));
+        fetchKeys();
+      } else {
+        triggerHaptic("error");
+        toast.error(tr("Eroare la generare", "Could not create key"), data.error || tr("Nu s-a putut genera cheia.", "The key could not be created."));
+      }
+    } catch {
+      triggerHaptic("error");
+      toast.error(tr("Eroare de conexiune", "Connection error"), tr("A apărut o problemă la comunicarea cu serverul.", "There was a problem reaching the server."));
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // ─── 3. Revocare ─────────────────────────────────────────────────────
+  const handleRevokeKey = async () => {
+    if (!keyToDelete) return;
+    setIsDeleting(true);
+    triggerHaptic("click");
+
+    try {
+      const res = await fetch("/api/user/api-keys", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyId: keyToDelete.id }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        triggerHaptic("success");
+        toast.success(tr("Cheie revocată", "Key revoked"), tr("Cheia API a fost ștearsă definitiv.", "The API key was permanently deleted."));
+        setKeys((prev) => prev.filter((k) => k.id !== keyToDelete.id));
+        setKeyToDelete(null);
+      } else {
+        triggerHaptic("error");
+        toast.error(tr("Eroare", "Error"), data.error || tr("Nu s-a putut revoca cheia.", "The key could not be revoked."));
+      }
+    } catch {
+      triggerHaptic("error");
+      toast.error(tr("Eroare", "Error"), tr("A apărut o problemă la ștergere.", "Something went wrong while deleting."));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // ─── 4. Scopes ───────────────────────────────────────────────────────
+  const toggleScope = (scope: ApiScope) => {
+    triggerHaptic("toggle");
+    setSelectedScopes((prev) => (prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]));
+  };
+
+  // ─── 5. Copiere ──────────────────────────────────────────────────────
+  const copyToClipboard = async (text: string, label: string, id: string) => {
+    triggerHaptic("click");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      toast.success(tr("Copiat în clipboard!", "Copied to clipboard!"), label);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedId(null), 2500);
+    } catch {
+      toast.error(tr("Nu am putut copia", "Could not copy"), tr("Selectează textul manual și copiază-l.", "Select the text manually and copy it."));
+    }
+  };
+
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return t("common.never", "Niciodată");
+    try {
+      return new Date(dateStr).toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  // Modal: Escape, blocare scroll
+  useEffect(() => {
+    if (!keyToDelete) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !isDeleting) setKeyToDelete(null); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [keyToDelete, isDeleting]);
+
+  const scopeTiles: { id: ApiScope; Icon: typeof FolderOpen; title: string; desc: string }[] = [
+    { id: "projects", Icon: FolderOpen, title: tr("Proiecte hardware", "Hardware projects"), desc: tr("Scheme, componente, categorii și cod sursă publicate de tine.", "Your published schematics, components, categories, and source code.") },
+    { id: "antennas", Icon: Radio, title: tr("Antene și sisteme RF", "Antennas & RF systems"), desc: tr("Antene postate, frecvențe, benzi radio și imagini din laborator.", "Your antennas, frequencies, radio bands, and lab photos.") },
+    { id: "profile", Icon: User, title: tr("Profil și linkuri", "Profile & social links"), desc: tr("Bio, avatar, callsign radio, locație, skills și link GitHub/Website.", "Your bio, avatar, radio callsign, location, skills, and GitHub or website links.") },
+  ];
+
+  const steps = [
+    { n: "1", title: tr("Generezi cheia API", "Generate your API key"), text: tr("Alegi numele cheii și bifezi ce date vrei să fie vizibile (proiecte, antene, detalii profil).", "Choose a name for the key and select which data to share: projects, antennas, and profile details."), foot: <span className="font-mono">rzx_live_9f83…4e6a</span> },
+    { n: "2", title: tr("O salvezi în .env", "Add it to your .env file"), text: tr("Adaugi cheia în fișierul de mediu al proiectului tău (Next.js, Astro, Remix, Hugo, etc.) pentru a o păstra în siguranță.", "Store the key in your project’s environment file (Next.js, Astro, Remix, Hugo, and more) to keep it secure."), foot: <span className="font-mono">REZNEX_API_KEY=rzx_live_…</span> },
+    { n: "3", title: tr("Sincronizare automată", "Automatic sync"), text: tr("Site-ul tău preia automat proiectele din Reznex. Oricând postezi ceva nou pe Reznex, apare și pe portofoliul tău.", "Your site pulls projects from Reznex automatically. Whenever you publish something new, it shows up in your portfolio too."), foot: <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />{tr("Zero mentenanță manuală", "No manual upkeep")}</span> },
+  ];
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div
+        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
+      >
+        <Navbar />
+
+        <main className="mx-auto w-full max-w-[980px] px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
+          {/* Hero */}
+          <motion.div variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">
+              {tr("Sincronizare automată Reznex", "Automatic Reznex sync")}
+            </motion.p>
+            <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">
+              {t("apiKey.title", "Conectează-ți proiectele Reznex cu")}
+              <span className="block text-zinc-400">{tr("site-ul tău.", "your website.")}</span>
+            </motion.h1>
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+              {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio—without entering everything twice.")}
+            </motion.p>
+          </motion.div>
+
+          {/* Explicație */}
+          <section aria-labelledby="what-title" className="mt-14 rounded-[32px] bg-[#f5f5f7] p-6 sm:mt-20 sm:rounded-[40px] sm:p-10">
+            <h2 id="what-title" className={H2}>{tr("Ce este un API Key și cu ce te ajută?", "What is an API key, and what can you do with it?")}</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600 sm:text-[17px] [text-wrap:pretty]">
+              {tr("Un ", "An ")}<strong className="font-semibold text-zinc-900">API key</strong>{tr(" este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.", " securely connects your Reznex account to an external website or portfolio. Whenever you publish a project or antenna on Reznex, it can appear on your site automatically through our public API, keeping your portfolio up to date.")}
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {[tr("CORS activ", "CORS enabled"), tr("Citire read-only", "Read-only access"), tr("Criptare SHA-256", "SHA-256 encryption")].map((label) => (
+                <li key={label} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" strokeWidth={1.75} aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Neautentificat */}
+          {!authLoading && !user && (
+            <section className={`${CARD} mx-auto mt-14 max-w-2xl text-center sm:mt-20`}>
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#f5f5f7] text-zinc-900">
+                <Key className="h-7 w-7" strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <h2 className="mt-6 text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] [text-wrap:balance]">
+                {tr("Trebuie să fii autentificat pentru a genera o cheie API", "Sign in to generate an API key")}
+              </h2>
+              <p className="mx-auto mt-3 max-w-md text-[16px] leading-[1.5] text-zinc-600">
+                {tr("Conectează-te la contul tău Reznex pentru a accesa panoul de configurare a cheilor și a-ți conecta portofoliul extern.", "Sign in to Reznex to manage your API keys and connect your external portfolio.")}
               </p>
-
-              <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setKeyToDelete(null)}
-                  className="px-5 py-2.5 rounded-full text-xs font-black text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
-                >
-                  {tr("Anulează", "Cancel")}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleRevokeKey}
-                  disabled={isDeleting}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-colors shadow-md cursor-pointer disabled:opacity-50"
-                >
-                  {isDeleting ? tr("Se revocă...", "Revoking...") : tr("Revocă Cheia", "Revoke key")}
-                </button>
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+                <Link href="/login?redirect=/api-key" onClick={() => triggerHaptic("click")} className={PRIMARY_BTN}>
+                  <LogIn size={17} aria-hidden="true" />
+                  {tr("Autentificare", "Sign in")}
+                </Link>
+                <Link href="/register" onClick={() => triggerHaptic("click")} className={SECONDARY_BTN}>
+                  <UserPlus size={17} aria-hidden="true" />
+                  {tr("Creează cont gratuit", "Create a free account")}
+                </Link>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </section>
+          )}
 
-      <Footer />
-    </div>
+          {/* Autentificat */}
+          {!authLoading && user && (
+            <div className="mt-14 space-y-5 sm:mt-20">
+              <section aria-labelledby="generate-title" className={CARD}>
+                <h2 id="generate-title" className={H2}>{tr("Generează o cheie API nouă", "Generate a new API key")}</h2>
+                <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600">{tr("Alege numele și datele pe care le expune această cheie.", "Choose a name and the data this key can access.")}</p>
+
+                <form onSubmit={handleGenerateKey} className="mt-8 space-y-7">
+                  <div>
+                    <label htmlFor="key-name" className={LABEL}>{tr("Nume cheie (ex: Site personal, Portofoliu Astro, CV)", "Key name (e.g. Personal site, Astro portfolio, CV)")}</label>
+                    <input
+                      id="key-name"
+                      type="text"
+                      value={keyName}
+                      onChange={(e) => setKeyName(e.target.value)}
+                      placeholder="Ex: Portofoliul meu Next.js"
+                      maxLength={50}
+                      autoComplete="off"
+                      className="h-12 w-full rounded-2xl bg-[#f5f5f7] px-4 text-[16px] text-zinc-950 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950"
+                    />
+                  </div>
+
+                  <fieldset>
+                    <legend className={LABEL}>{tr("Permisiuni: ce poate citi această cheie", "Permissions: what this key can read")}</legend>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      {scopeTiles.map(({ id, Icon, title, desc }) => {
+                        const on = selectedScopes.includes(id);
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            role="checkbox"
+                            aria-checked={on}
+                            onClick={() => toggleScope(id)}
+                            className={`flex flex-col rounded-[22px] p-4 text-left ${PRESS} ${FOCUS} ${on ? "bg-white ring-2 ring-zinc-950" : "bg-[#f5f5f7] [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                          >
+                            <span className="flex items-center justify-between">
+                              <span className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${on ? "bg-[#f5f5f7]" : "bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]"} text-zinc-900`}>
+                                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                              </span>
+                              <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-zinc-950 text-white" : "ring-1 ring-inset ring-zinc-300"}`}>
+                                {on && <Check size={14} strokeWidth={3} aria-hidden="true" />}
+                              </span>
+                            </span>
+                            <span className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">{title}</span>
+                            <span className="mt-1 text-[13px] leading-[1.45] text-zinc-600">{desc}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <div className="flex sm:justify-end">
+                    <button type="submit" disabled={isGenerating} className={`${PRIMARY_BTN} w-full sm:w-auto`}>
+                      {isGenerating ? (<><RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />{tr("Se generează cheia...", "Generating key...")}</>) : (<><Key className="h-4 w-4" strokeWidth={2} aria-hidden="true" />{tr("Generează cheia", "Generate key")}</>)}
+                    </button>
+                  </div>
+                </form>
+
+                <AnimatePresence>
+                  {newlyCreatedKey && (
+                    <motion.div
+                      role="status"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.5, ease: APPLE_EASE }}
+                      className="mt-8 rounded-[28px] bg-[#fff8db] p-5 ring-1 ring-[#facc15]/60 sm:p-7"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                          <AlertTriangle className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          {tr("Cheie nouă: salveaz-o acum", "New key: save it now")}
+                        </p>
+                        <button type="button" onClick={() => setNewlyCreatedKey(null)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium text-zinc-700 [@media(hover:hover)]:hover:bg-black/5 ${PRESS} ${FOCUS}`}>
+                          {tr("Am salvat-o", "I’ve saved it")}
+                        </button>
+                      </div>
+
+                      <p className="mt-2 text-[14px] leading-[1.5] text-zinc-700">
+                        {tr("Această cheie este afișată ", "This key is shown ")}<strong className="font-semibold">{tr("o singură dată", "only once")}</strong>{tr(". Din motive de securitate, nu o vei mai putea vedea ulterior în clar în platformă. Copiaz-o și adaug-o în fișierul ", ". For security, you won’t be able to view it again in Reznex. Copy it and add it to your website’s ")}<code className="rounded bg-black/[0.06] px-1.5 py-0.5 font-mono text-[13px]">.env.local</code>{tr(" al site-ului tău.", " file.")}
+                      </p>
+
+                      <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-zinc-950 p-3 sm:flex-row sm:items-center sm:pl-5">
+                        <code className="min-w-0 flex-1 select-all overflow-x-auto whitespace-nowrap px-2 py-1 font-mono text-[13px] text-emerald-400 sm:px-0 sm:text-[14px]">{newlyCreatedKey}</code>
+                        <button type="button" onClick={() => copyToClipboard(newlyCreatedKey, tr("Cheia secretă API", "Secret API key"), "secret")} className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#facc15] px-5 text-[14px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}>
+                          {copiedId === "secret" ? (<><Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />{tr("Copiat", "Copied")}</>) : (<><Copy className="h-4 w-4" aria-hidden="true" />{tr("Copiază cheia", "Copy key")}</>)}
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </section>
+
+              {/* Chei existente */}
+              <section aria-labelledby="keys-title" className={CARD}>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 id="keys-title" className={H2}>{tr("Cheile tale active", "Your active API keys")} <span className="text-zinc-400 tabular-nums">{keys.length}</span></h2>
+                    <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600">{tr("Gestionează și revocă cheile care au acces la datele tale.", "Manage and revoke keys that can access your data.")}</p>
+                  </div>
+                  <button type="button" onClick={fetchKeys} aria-label={tr("Reîncarcă cheile", "Refresh keys")} title={tr("Reîncarcă cheile", "Refresh keys")} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`}>
+                    <RefreshCw className={`h-4 w-4 ${loadingKeys ? "animate-spin" : ""}`} aria-hidden="true" />
+                  </button>
+                </div>
+
+                {loadingKeys && keys.length === 0 ? (
+                  <div role="status" aria-label={tr("Se încarcă cheile API...", "Loading API keys...")} className="mt-8 space-y-3">
+                    {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-[22px] bg-[#f5f5f7] motion-reduce:animate-none" />)}
+                  </div>
+                ) : keys.length === 0 ? (
+                  <div className="mt-8 rounded-[24px] bg-[#f5f5f7] px-6 py-12 text-center">
+                    <Key className="mx-auto h-8 w-8 text-zinc-400" strokeWidth={1.5} aria-hidden="true" />
+                    <p className="mt-4 text-[17px] font-semibold tracking-[-0.015em]">{tr("Nu ai generat încă nicio cheie API.", "You haven’t created any API keys yet.")}</p>
+                    <p className="mt-1 text-[15px] text-zinc-600">{tr("Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.", "Use the form above to create your first sync key.")}</p>
+                  </div>
+                ) : (
+                  <ul className="mt-8 divide-y divide-zinc-200/80">
+                    {keys.map((k) => (
+                      <li key={k.id} className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 md:flex-row md:items-center md:gap-8">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[17px] font-semibold tracking-[-0.015em]">{k.name}</p>
+                          <p className="mt-1 flex items-center gap-2 font-mono text-[13px] text-zinc-500">
+                            <span className="truncate">{k.key_prefix}</span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[12px] font-medium text-emerald-700">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                              {tr("Activă", "Active")}
+                            </span>
+                          </p>
+                          <ul className="mt-3 flex flex-wrap gap-1.5">
+                            {k.scopes.map((s) => (
+                              <li key={s} className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[12px] font-medium text-zinc-700">{s}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-4 text-[13px] md:block md:w-52 md:space-y-2">
+                          <div>
+                            <dt className="text-zinc-500">{tr("Creată la", "Created")}</dt>
+                            <dd className="mt-0.5 font-medium text-zinc-900">{formatDate(k.created_at)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-zinc-500">{tr("Ultima utilizare", "Last used")}</dt>
+                            <dd className={`mt-0.5 font-medium ${k.last_used_at ? "text-zinc-900" : "text-zinc-400"}`}>{k.last_used_at ? formatDate(k.last_used_at) : tr("Neutilizată încă", "Not used yet")}</dd>
+                          </div>
+                        </dl>
+
+                        <button
+                          type="button"
+                          onClick={() => { triggerHaptic("click"); setKeyToDelete(k); }}
+                          className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-rose-50 px-5 text-[14px] font-medium text-rose-700 [@media(hover:hover)]:hover:bg-rose-100 md:shrink-0 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          {tr("Revocare", "Revoke")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* Documentație */}
+          <section aria-labelledby="docs-title" className={SECTION}>
+            <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{tr("Documentație și exemple de cod", "Documentation & code examples")}</p>
+            <h2 id="docs-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+              {tr("Cum integrezi API-ul pe site-ul tău", "How to add the API to your website")}
+            </h2>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f5f7] pl-4 pr-1.5 font-mono text-[13px] text-zinc-800">
+                GET /api/v1/activity
+                <button type="button" onClick={() => copyToClipboard("https://www.reznex.ro/api/v1/activity", tr("Endpoint-ul API", "API endpoint"), "endpoint")} aria-label={tr("Copiază endpoint-ul", "Copy endpoint")} className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 [@media(hover:hover)]:hover:bg-black/5 [@media(hover:hover)]:hover:text-zinc-950 ${PRESS} ${FOCUS}`}>
+                  {copiedId === "endpoint" ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                </button>
+              </span>
+            </div>
+
+            <div role="tablist" aria-label={tr("Limbaj", "Language")} className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
+              {CODE_TABS.map(({ id, label }) => {
+                const active = id === activeCodeTab;
+                return (
+                  <button
+                    key={id}
+                    id={`tab-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls="code-panel"
+                    onClick={() => { triggerHaptic("toggle"); setActiveCodeTab(id); }}
+                    className={`h-9 shrink-0 rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div id="code-panel" role="tabpanel" aria-labelledby={`tab-${activeCodeTab}`} className="relative mt-4 overflow-hidden rounded-[24px] bg-zinc-950 sm:rounded-[28px]">
+              <button type="button" onClick={() => copyToClipboard(CODE[activeCodeTab], tr("Exemplul de cod", "Code example"), "snippet")} className={`absolute right-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-[13px] font-medium text-zinc-100 [@media(hover:hover)]:hover:bg-white/20 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}>
+                {copiedId === "snippet" ? (<><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />{tr("Copiat", "Copied")}</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" />{tr("Copiază", "Copy")}</>)}
+              </button>
+              <pre tabIndex={0} className="max-h-[32rem] overflow-auto p-5 pt-14 font-mono text-[12.5px] leading-[1.65] text-zinc-200 focus-visible:outline-none sm:p-7 sm:pt-14 sm:text-[13px]">{CODE[activeCodeTab]}</pre>
+            </div>
+          </section>
+
+          {/* Pași */}
+          <section aria-labelledby="steps-title" className={SECTION}>
+            <div className="mx-auto max-w-xl text-center">
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{tr("Ghid de integrare", "Integration guide")}</p>
+              <h2 id="steps-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+                {tr("Cum funcționează, în 3 pași", "How it works, in 3 steps")}
+              </h2>
+            </div>
+
+            <ol className="mt-10 grid gap-4 md:grid-cols-3">
+              {steps.map((s) => (
+                <li key={s.n} className="flex flex-col justify-between rounded-[28px] bg-[#f5f5f7] p-6 sm:p-7">
+                  <div>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-white text-[17px] font-semibold tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.06)]">{s.n}</span>
+                    <h3 className="mt-5 text-[19px] font-semibold leading-tight tracking-[-0.02em]">{s.title}</h3>
+                    <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600">{s.text}</p>
+                  </div>
+                  <p className="mt-6 overflow-x-auto whitespace-nowrap border-t border-zinc-200 pt-4 text-[12px] font-medium text-zinc-500">{s.foot}</p>
+                </li>
+              ))}
+            </ol>
+
+            {/* Mulțumiri partener */}
+            <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[28px] bg-white p-5 ring-1 ring-black/[0.06] sm:flex-row sm:items-center sm:p-6">
+              <div className="flex items-center gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-zinc-950 p-2">
+                  <Image src="/quixilir.png" alt="QX Robotics" width={44} height={44} className="h-full w-full object-contain" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-semibold text-zinc-500">{tr("Mulțumiri speciale", "Special thanks")}</p>
+                  <p className="mt-0.5 text-[15px] leading-[1.45] text-zinc-700">
+                    {tr("Mulțumim partenerului nostru ", "Thanks to our partner ")}<strong className="font-semibold text-zinc-950">QX Robotics</strong>{tr(" pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.", " for the idea and vision behind this API sync integration.")}
+                  </p>
+                </div>
+              </div>
+              <Link href="/parteneri" onClick={() => triggerHaptic("click")} className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}>
+                {tr("Partener Reznex", "Reznex partner")}
+                <ChevronRight size={18} strokeWidth={2} className={`ml-0.5 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        </main>
+
+        {/* Revocare: bottom sheet pe telefon, dialog pe desktop */}
+        <AnimatePresence>
+          {keyToDelete && (
+            <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: APPLE_EASE }}
+                onClick={() => { if (!isDeleting) setKeyToDelete(null); }}
+                aria-hidden="true"
+                className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm [@media(prefers-reduced-transparency:reduce)]:bg-zinc-950/70 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+              />
+              <motion.div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="revoke-title"
+                aria-describedby="revoke-desc"
+                initial={{ opacity: 0, y: 48 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 48 }}
+                transition={{ duration: 0.5, ease: APPLE_EASE }}
+                className="relative w-full max-w-md rounded-t-[32px] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.35)] sm:rounded-[32px] sm:p-8"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                  <AlertTriangle className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <h2 id="revoke-title" className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.03em]">
+                  {tr("Revoci cheia „", "Revoke key “")}{keyToDelete.name}{"”?"}
+                </h2>
+                <p id="revoke-desc" className="mt-2 text-[15px] leading-[1.5] text-zinc-600">
+                  {tr("Site-urile sau aplicațiile care folosesc această cheie (", "Websites and apps using this key (")}<span className="font-mono text-[13px]">{keyToDelete.key_prefix}</span>{tr(") nu vor mai putea sincroniza datele de pe Reznex. Această acțiune este ireversibilă.", ") will no longer sync data from Reznex. This action can’t be undone.")}
+                </p>
+                <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <button type="button" autoFocus onClick={() => setKeyToDelete(null)} disabled={isDeleting} className={SECONDARY_BTN}>
+                    {tr("Anulează", "Cancel")}
+                  </button>
+                  <button type="button" onClick={handleRevokeKey} disabled={isDeleting} className={`inline-flex h-12 items-center justify-center gap-2 rounded-full bg-rose-600 px-7 text-[15px] font-medium text-white [@media(hover:hover)]:hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600`}>
+                    {isDeleting ? (<><RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />{tr("Se revocă...", "Revoking...")}</>) : tr("Revocă cheia", "Revoke key")}
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
