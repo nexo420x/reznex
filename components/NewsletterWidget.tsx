@@ -82,7 +82,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
   return (
     <section
       aria-labelledby="newsletter-title"
-      className={`mx-auto w-full max-w-3xl rounded-[28px] border border-zinc-200/80 bg-white p-5 shadow-[0_12px_36px_rgba(24,24,27,0.045)] sm:rounded-[32px] sm:p-8 ${className}`}
+      className={`mx-auto w-full max-w-3xl rounded-[28px] border border-zinc-200/60 bg-white/85 p-5 shadow-[0_8px_32px_-12px_rgba(24,24,27,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none sm:rounded-[32px] sm:p-8 ${className}`}
     >
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.04em] text-zinc-500">

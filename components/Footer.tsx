@@ -173,7 +173,7 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
   ];
 
   return (
-    <footer data-site-chrome className="relative z-10 bg-[#f5f5f7] pb-10 pt-20 text-zinc-600">
+    <footer data-site-chrome className="relative z-10 bg-[linear-gradient(to_bottom,transparent_0%,rgba(245,245,247,0.45)_55%,#f5f5f7_100%)] pb-10 pt-14 text-zinc-600 sm:pt-20">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <NewsletterWidget className="mb-14" />
 
