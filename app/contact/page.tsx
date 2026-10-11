@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import ContactSendButton from "@/components/ui/contact-send-button";
 import { useTranslations } from "@/context/LocaleContext";
 import { 
   Mail, 
   MessageSquare, 
-  Send, 
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
@@ -141,10 +141,24 @@ export default function ContactPage() {
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isDelivered, setIsDelivered] = useState(false);
+  const [sendAttempt, setSendAttempt] = useState(0);
+  const submitLock = useRef(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const finishSendAnimation = useCallback(() => {
+    setIsSuccess(true);
+    setIsDelivered(false);
+    setFormState({ name: "", email: "", message: "" });
+    setCustomSubject("");
+    submitLock.current = false;
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitLock.current) return;
+    submitLock.current = true;
+    setSendAttempt((attempt) => attempt + 1);
     setIsSubmitting(true);
     setErrorMessage(null);
     
@@ -163,15 +177,16 @@ export default function ContactPage() {
       });
 
       if (!response.ok) {
-        throw new Error("A apărut o eroare la trimiterea mesajului. Te rugăm să încerci din nou.");
+        setErrorMessage(t("contact.sendError", "Mesajul nu a putut fi trimis. Te rugăm să încerci din nou."));
+        submitLock.current = false;
+        return;
       }
 
-      setIsSuccess(true);
-      setFormState({ name: "", email: "", message: "" });
+      setIsDelivered(true);
       setSelectedSubject(subjectOptions[0]);
-      setCustomSubject("");
-    } catch (error: any) {
-      setErrorMessage(error.message || "Nu s-a putut stabili conexiunea cu serverul.");
+    } catch {
+      setErrorMessage(t("contact.connectionError", "Nu s-a putut stabili conexiunea cu serverul. Te rugăm să încerci din nou."));
+      submitLock.current = false;
     } finally {
       setIsSubmitting(false);
     }
@@ -307,6 +322,7 @@ export default function ContactPage() {
                       {/* EROARE LA TRIMITERE */}
                       {errorMessage && (
                         <motion.div 
+                          role="alert"
                           initial={{ opacity: 0, y: -10 }}
                           animate={{ opacity: 1, y: 0 }}
                           className="flex items-center gap-3 rounded-2xl bg-rose-50 p-4 text-xs font-extrabold text-rose-600 border border-rose-200"
@@ -317,6 +333,7 @@ export default function ContactPage() {
                       )}
 
                       {/* INPUTURI DATE PERSONALE */}
+                      <fieldset disabled={isSubmitting || isDelivered} className="min-w-0 space-y-6">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         {/* Nume */}
                         <div className="space-y-2">
@@ -417,25 +434,9 @@ export default function ContactPage() {
                       </div>
 
                       {/* BUTON TRIMITERE */}
-                      <div className="flex justify-end pt-2">
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#c8f044] hover:bg-[#b5db30] px-7 py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <span>{t("contact.sending", "Se trimite...")}</span>
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
-                            </>
-                          ) : (
-                            <>
-                              <span>{t("contact.submit", "Trimite mesajul")}</span>
-                              <Send className="h-3.5 w-3.5" />
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      </fieldset>
+                      <ContactSendButton key={sendAttempt} sending={isSubmitting}
+                        delivered={isDelivered} onComplete={finishSendAnimation} />
 
                     </motion.form>
                   )}

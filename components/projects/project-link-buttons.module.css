@@ -1,0 +1,88 @@
+/* GitHub: adapted from Uiverse.io by Creatlydev. */
+.github {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: none;
+  border-radius: 100px;
+  padding: 0.75rem 1rem;
+  font-size: 0.825rem;
+  font-weight: 800;
+  line-height: 1rem;
+  text-decoration: none;
+  background-color: rgba(0, 0, 0, 0.4);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: #fff;
+  transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    background-color 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    box-shadow 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    color 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* YouTube: adapted from Uiverse.io by Mangesh636. */
+.youtube {
+  isolation: isolate;
+  background: transparent;
+  position: relative;
+  padding: 5px 15px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgb(255 0 0);
+  border-radius: 25px;
+  overflow: hidden;
+  color: rgb(255 0 0);
+  transition: color 0.3s 0.1s ease-out;
+  text-align: center;
+}
+
+.youtube span { margin: 10px; }
+
+.youtube::before {
+  position: absolute;
+  inset: 0 0 0 -5em;
+  margin: auto;
+  content: "";
+  border-radius: 50%;
+  display: block;
+  width: 20em;
+  height: 20em;
+  transition: box-shadow 0.5s ease-out;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.github svg, .youtube svg { flex-shrink: 0; }
+.github:focus-visible, .youtube:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .github:hover {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 0 1px rgba(252, 232, 3, 0.08);
+    color: #fce803;
+    transform: translate(0, -0.25rem);
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+  .youtube:hover { color: #fff; }
+  .youtube:hover::before { box-shadow: inset 0 0 0 10em rgb(255 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github, .youtube, .youtube::before { transition: none; }
+  .github:hover { transform: none; }
+}

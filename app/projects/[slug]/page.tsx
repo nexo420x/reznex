@@ -5,6 +5,8 @@ import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
 import { Inter } from "next/font/google";
+import { SiGithub, SiYoutube } from "react-icons/si";
+import projectLinkStyles from "@/components/projects/project-link-buttons.module.css";
 import {
   AlertTriangle,
   Check,
@@ -1171,18 +1173,22 @@ export default function ProjectPage() {
                     )}
 
                     {linkItems.length > 0 && (
-                      <div className="mt-5 flex flex-wrap gap-2">
+                      <div className="mt-5 flex flex-wrap items-center gap-2">
                         {linkItems.map(({ key, url, label, Icon }) => (
                           <a
                             key={key}
                             href={url as string}
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            className={BTN_WHITE}
+                            className={key === "github" ? projectLinkStyles.github : key === "youtube" ? projectLinkStyles.youtube : BTN_WHITE}
                           >
-                            <Icon size={16} strokeWidth={2} aria-hidden="true" />
-                            {label}
-                            <ExternalLink size={13} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />
+                            {key === "github" ? <SiGithub size={19} aria-hidden="true" />
+                              : key === "youtube" ? <SiYoutube size={21} aria-hidden="true" />
+                              : <Icon size={16} strokeWidth={2} aria-hidden="true" />}
+                            <span>{label}</span>
+                            {key !== "github" && key !== "youtube" && (
+                              <ExternalLink size={13} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />
+                            )}
                           </a>
                         ))}
                       </div>

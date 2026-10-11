@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Ban, CircuitBoard } from "lucide-react";
 import NewsletterWidget from "./NewsletterWidget";
+import socialStyles from "./footer-socials.module.css";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
 const DISCORD_URL = "https://discord.gg/Uq762at3Sb";
@@ -147,8 +148,6 @@ const FOCUS = "rounded-sm focus-visible:outline focus-visible:outline-2 focus-vi
 
 const LINK_CLS = `inline-flex items-center gap-1.5 py-1.5 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-600 transition-colors duration-200 ${EASE} [@media(hover:hover)]:hover:text-zinc-950 [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`;
 
-const SOCIAL_CLS = `flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-[color,background-color,transform] duration-200 ${EASE} active:scale-[0.92] active:duration-75 [@media(hover:hover)]:hover:bg-zinc-950/[0.05] [@media(hover:hover)]:hover:text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950`;
-
 interface FooterProps {
   logoWidth?: number;
   logoHeight?: number;
@@ -161,14 +160,15 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
   const en = locale === "en";
 
   const socials = [
-    { href: INSTAGRAM_URL, label: "Instagram @reznex.ro", node: <InstagramIcon /> },
-    { href: TIKTOK_URL, label: "TikTok @reznex.ro", node: <TikTokIcon /> },
-    { href: FACEBOOK_URL, label: "Facebook @reznex", node: <FacebookIcon /> },
-    { href: LINKEDIN_URL, label: en ? "Reznex on LinkedIn" : "Compania Reznex pe LinkedIn", node: <LinkedInIcon /> },
+    { network: "instagram", href: INSTAGRAM_URL, label: "Instagram @reznex.ro", node: <InstagramIcon /> },
+    { network: "tiktok", href: TIKTOK_URL, label: "TikTok @reznex.ro", node: <TikTokIcon /> },
+    { network: "facebook", href: FACEBOOK_URL, label: "Facebook @reznex", node: <FacebookIcon /> },
+    { network: "linkedin", href: LINKEDIN_URL, label: en ? "Reznex on LinkedIn" : "Compania Reznex pe LinkedIn", node: <LinkedInIcon /> },
     {
+      network: "discord",
       href: DISCORD_URL,
       label: "Discord Community",
-      node: <Image src="/discord.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain brightness-0 opacity-55" />,
+      node: <Image src="/discord.svg" alt="" width={20} height={20} className="object-contain brightness-0 invert" />,
     },
   ];
 
@@ -188,10 +188,12 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
                 "Platformă completă dedicată electronicii, sistemelor embedded, IoT, cybersecurity și pregătirii pentru examenul de radioamator din România."
               )}
             </p>
-            <div className="-ml-2 mt-5 flex flex-wrap items-center">
-              {socials.map(({ href, label, node }) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={SOCIAL_CLS}>
-                  {node}
+            <div className={socialStyles.card}>
+              {socials.map(({ network, href, label, node }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+                  data-network={network} className={socialStyles.button}>
+                  <span className={socialStyles.background} aria-hidden="true" />
+                  <span className={socialStyles.glass} aria-hidden="true">{node}</span>
                 </a>
               ))}
             </div>

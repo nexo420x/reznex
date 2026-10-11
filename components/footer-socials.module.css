@@ -1,0 +1,106 @@
+/* Adapted from Uiverse.io by vinodjangid07. */
+.card {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  width: 194px;
+  max-width: 100%;
+  margin-top: 20px;
+}
+
+.button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 34px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #66666f;
+  transition: color 220ms ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glass {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(24, 24, 27, 0.07);
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: background-color 300ms ease, border-color 300ms ease,
+    backdrop-filter 300ms ease, box-shadow 300ms ease;
+}
+
+.glass svg, .glass img { width: 16px; height: 16px; }
+.glass img { filter: brightness(0); opacity: 0.56; transition: filter 220ms ease, opacity 220ms ease; }
+
+.background {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: #181818;
+  opacity: 0;
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(.22, 1, .36, 1), box-shadow 300ms ease;
+}
+
+.button[data-network="instagram"] .background {
+  background: linear-gradient(135deg, #6c39bb, #d42b7e 52%, #f5a348);
+}
+.button[data-network="tiktok"] .background { background: #181818; }
+.button[data-network="facebook"] .background { background: #1877f2; }
+.button[data-network="linkedin"] .background { background: #0077b5; }
+.button[data-network="discord"] .background { background: #5865f2; }
+
+.button:focus-visible { outline: 2px solid #18181b; outline-offset: 4px; color: #fff; }
+.button:focus-visible .glass img { filter: brightness(0) invert(1); opacity: 1; }
+.button:focus-visible .background {
+  opacity: 1;
+  transform: scale(1.08);
+  box-shadow: 0 3px 8px rgba(24, 24, 27, 0.08);
+}
+.button:focus-visible .glass {
+  border-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+@media (hover: hover) {
+  .button:hover { color: #fff; }
+  .button:hover .glass img { filter: brightness(0) invert(1); opacity: 1; }
+  .button:hover .background {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: 0 3px 8px rgba(24, 24, 27, 0.08);
+  }
+  .button:hover .glass {
+    border-color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+}
+
+.button:active .background { transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .background, .glass, .glass img { transition: none; }
+  .button:hover .background, .button:focus-visible .background,
+  .button:active .background { transform: none; }
+}
