@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import styles from "./cookie-banner.module.css";
 import { readConsent, clearAnalyticsStorage } from "@/lib/cookie-consent";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
@@ -139,6 +140,7 @@ export default function CookieBanner() {
       <AnimatePresence>
         {show && (
           <motion.div
+            data-cookie-banner
             role="region"
             aria-labelledby="cookie-title"
             aria-describedby="cookie-desc"
@@ -146,7 +148,7 @@ export default function CookieBanner() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.5, ease: [0.28, 0.11, 0.32, 1] }}
-            className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] rounded-[28px] bg-white/80 p-5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.3)] ring-1 ring-black/[0.06] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-[400px] [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+            className={`${styles.banner} fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] rounded-[28px] bg-white/80 p-5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.3)] ring-1 ring-black/[0.06] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-[400px] [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none`}
           >
             <h2 id="cookie-title" className="text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
               {t("cookies.title", en ? "Privacy" : "Confidențialitate")}

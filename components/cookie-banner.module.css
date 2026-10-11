@@ -1,0 +1,14 @@
+/* Leave a separate row for RezAI and the mobile safe area. */
+@media (max-width: 639px) {
+  .banner {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 112px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :global(.reznex-app) .banner {
+    bottom: calc(166px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 182px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  }
+}
