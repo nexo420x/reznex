@@ -324,6 +324,26 @@ export default function AboutPage() {
         <span>EmbeddedNerd</span>
         <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
       </a>
+      <a
+        href="https://webby.ro/reznex-platforma-romaneasca-pentru-electronica-esp-32-si-io-t/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("about.webbyArticle", "Citește articolul despre Reznex pe Webby (se deschide într-o filă nouă)")}
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900 px-5 py-3 text-xs font-black text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+      >
+        <span>Webby</span>
+        <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
+      </a>
+      <a
+        href="https://fii-informat.ro/reznex-platforma-creata-de-un-tanar-de-16-ani-care-te-ajuta-sa-inveti-electronica-prin-proiecte-practice/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("about.fiiInformatArticle", "Citește articolul despre Reznex pe Fii Informat (se deschide într-o filă nouă)")}
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900 px-5 py-3 text-xs font-black text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+      >
+        <span>Fii Informat</span>
+        <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
+      </a>
     </div>
   </div>
 </motion.section>

@@ -447,6 +447,8 @@ const messages = {
     "about.embeddedNerdReview": "Read the Reznex review on EmbeddedNerd (opens in a new tab)",
     "about.mediaDescription": "Reznex and its mission to bring a modern alternative to Romania's electronics and amateur radio communities have drawn attention from local and regional press.",
     "about.press": "Press & media",
+    "about.webbyArticle": "Read the article about Reznex on Webby (opens in a new tab)",
+    "about.fiiInformatArticle": "Read the article about Reznex on Fii Informat (opens in a new tab)",
     "about.pressPraise": "Recognized by the national press.",
     "about.joinTitle": "Join the community.",
     "about.joinDescription": "Help build Romania's first complete ecosystem for makers and amateur radio enthusiasts.",
