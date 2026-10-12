@@ -344,6 +344,16 @@ export default function AboutPage() {
         <span>Fii Informat</span>
         <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
       </a>
+      <a
+        href="https://newsiasi.ro/reznex-platforma-romaneasca-pentru-o-casa-inteligenta-si-proiecte-de-electronica/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("about.newsIasiArticle", "Citește articolul despre Reznex pe News Iași (se deschide într-o filă nouă)")}
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900 px-5 py-3 text-xs font-black text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+      >
+        <span>News Iași</span>
+        <ExternalLink size={14} className="text-[#c8f044]" aria-hidden="true" />
+      </a>
     </div>
   </div>
 </motion.section>

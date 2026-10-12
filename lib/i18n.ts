@@ -449,6 +449,7 @@ const messages = {
     "about.press": "Press & media",
     "about.webbyArticle": "Read the article about Reznex on Webby (opens in a new tab)",
     "about.fiiInformatArticle": "Read the article about Reznex on Fii Informat (opens in a new tab)",
+    "about.newsIasiArticle": "Read the article about Reznex on News Iași (opens in a new tab)",
     "about.pressPraise": "Recognized by the national press.",
     "about.joinTitle": "Join the community.",
     "about.joinDescription": "Help build Romania's first complete ecosystem for makers and amateur radio enthusiasts.",
