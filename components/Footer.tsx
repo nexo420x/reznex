@@ -233,9 +233,26 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
         </div>
 
         <div className="flex flex-col items-start justify-between gap-5 pt-7 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-500 sm:flex-row sm:items-center">
-          <p>
-            © {year} REZNEX ENGINEERING NETWORK. {en ? "All rights reserved." : "Toate drepturile rezervate."}
-          </p>
+          <div className="flex flex-col items-start gap-5">
+            <p>
+              © {year} REZNEX ENGINEERING NETWORK. {en ? "All rights reserved." : "Toate drepturile rezervate."}
+            </p>
+            <a
+              href="https://sellwithboost.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex shrink-0 items-center ${FOCUS}`}
+            >
+              {/* Preserve the provider's direct image URL for badge verification. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://sellwithboost.com/badge/listing.svg"
+                alt={t("footer.swbListing", "Listat pe Sell With boost")}
+                style={{ height: 40, width: "auto" }}
+                className="block"
+              />
+            </a>
+          </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="inline-flex items-center gap-1.5">

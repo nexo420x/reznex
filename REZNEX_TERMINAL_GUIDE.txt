@@ -1,91 +1,53 @@
 ================================================================================
-           REZNEX CLI (v1.2.1) — TOATA PLATFORMA IN TERMINALUL TAU
-================================================================================
-Platforma Oficiala: https://www.reznex.ro
-Pachet Global NPM:  https://www.npmjs.com/package/reznex
-Compatibilitate:    Windows (CMD/PowerShell), macOS, Linux (Zero instalare necesara)
+                    REZNEX ENGINEERING & MAKER NETWORK
+                        GHID COMPLET COMENZI TERMINAL
 ================================================================================
 
-[ 1. MODUL INTERACTIV TUI ]
+1. COMENZI PROFIL & AUTENTIFICARE
 --------------------------------------------------------------------------------
-Tasteaza simplu in consola:
-   npx reznex
-sau:
-   npx reznex menu
+npx reznex whoami               Afiseaza profilul tau, badge-urile si proiectele
+npx reznex login [API_KEY]      Salveaza API Key-ul personal local (~/.reznexrc)
+npx reznex logout               Sterge cheia locala din terminal
 
-Iti va deschide meniul vizual interactiv din care poti accesa toate instrumentele
-si ghidurile fara a fi nevoie sa memorezi parametrii.
+2. DIAGRAME PINOUT HARDWARE (ASCII ART)
+--------------------------------------------------------------------------------
+npx reznex pinout esp32         ESP32 DevKit V1 (30 & 38 pini, I2C, SPI, ADC)
+npx reznex pinout nano          Arduino Nano / Uno (ATmega328P)
+npx reznex pinout pico          Raspberry Pi Pico (RP2040)
+npx reznex pinout stm32         STM32 BluePill (ARM Cortex-M3)
+npx reznex pinout sx1276        Modul LoRa RF 868MHz / 433MHz
+npx reznex pinout rc522         Modul Cititor RFID 13.56MHz
+npx reznex pinout nrf24l01      Transceiver RF 2.4GHz
+npx reznex pinout dht22         Senzor Temperatura & Umiditate
 
+3. CALCULATOARE HARDWARE & RF
+--------------------------------------------------------------------------------
+npx reznex calc dipole <MHz>    Calculeaza lungimea totala si a fiecarui brat
+npx reznex calc yagi <MHz>      Calculeaza dimensiuni Yagi-Uda 3 elemente
+npx reznex calc coax <cablu> <m> [145/435]  Calculeaza atenuarea pe linie in dB
+npx reznex calc ohm <V> <A>     Calculeaza rezistenta si puterea disipata
+npx reznex calc divider <V> <R1> <R2>  Calculeaza tensiunea Vout divizor
 
-================================================================================
-[ 2. TOATE COMENZILE DISPONIBILE IN TERMINAL ]
-================================================================================
+4. RADIOAMATORI & PREGATIRE ANCOM
+--------------------------------------------------------------------------------
+npx reznex radio [COD_Q]        Dictionar coduri Q (QTH, QSL, QSO, QRM, etc.)
+npx reznex radio NATO           Tabela de deletraj fonetic ICAO/NATO
+npx reznex exam                 Simulator interactiv de examen radioamator
+npx reznex ancom bands          Tabelul de frecvente si benzi alocate in Romania
+npx reznex repeaters [filtru]   Lista completa a repetoarelor radio din Romania
 
---- A. PROFIL & SINCRONIZARE CONT ---
-npx reznex whoami                   -> Afiseaza profilul tau, badge-urile, proiectele si antenele
-npx reznex login [API_KEY]          -> Salveaza API Key-ul local in ~/.reznexrc
-npx reznex logout                   -> Sterge cheia locala din calculator
+5. GHIDURI TEHNICE & SECURITATE
+--------------------------------------------------------------------------------
+npx reznex cyber [topic]        Ghiduri BadUSB, Deauth WiFi, MitM, Phishing
+npx reznex smarthome [topic]    Ghiduri Zigbee, Home Assistant, Relee doza
+npx reznex rfid [topic]         Ghiduri RFID 125kHz, MIFARE Classic, DESFire
+npx reznex dict [termen]        Dictionar explicativ pentru termeni tehnici
 
-
---- B. DIAGRAME PINOUT HARDWARE (ASCII ART) ---
-npx reznex pinout esp32             -> Schema pini ESP32 DevKit V1 (30 / 38 pini, I2C, SPI, ADC)
-npx reznex pinout nano              -> Schema pini Arduino Nano / Uno (ATmega328P)
-npx reznex pinout pico              -> Schema pini Raspberry Pi Pico (RP2040)
-npx reznex pinout stm32             -> Schema pini STM32 BluePill (ARM Cortex-M3)
-npx reznex pinout sx1276            -> Conexiuni SPI Modul LoRa SX1276 / SX1278 (868MHz / 433MHz)
-npx reznex pinout rc522             -> Conexiuni Cititor RFID RC522 (13.56 MHz)
-npx reznex pinout nrf24l01          -> Conexiuni Modul RF 2.4GHz Transceiver
-npx reznex pinout dht22             -> Conexiuni Senzor Temperatura & Umiditate
-
-
---- C. CALCULATOARE HARDWARE & RF ---
-npx reznex calc dipole <MHz>        -> Calculeaza lungimea totala si a fiecarui brat (ex: 145.5)
-npx reznex calc yagi <MHz>          -> Calculeaza dimensiuni Yagi-Uda 3 elemente (Reflector, Driven, Director)
-npx reznex calc coax <cablu> <m>    -> Calculeaza atenuarea in dB si puterea livrata (rg58, rg213, h155, lmr400)
-npx reznex calc ohm <V> <A>         -> Calculeaza rezistenta necesara (Ohmi) si puterea (Watti)
-npx reznex calc divider <V> <R1> <R2> -> Calculeaza tensiunea Vout a unui divizor rezistiv
-
-
---- D. RADIOAMATORI, REPETOARE & PREGATIRE ANCOM ---
-npx reznex exam                     -> Simulator interactiv de examen radioamator cu evaluare pe loc
-npx reznex bands                    -> Tabelul complet al benzilor si frecventelor alocate in Romania (ANCOM)
-npx reznex repeaters [filtru]       -> Lista completa a repetoarelor VHF/UHF din Romania (subton, shift, locatie)
-npx reznex radio [COD_Q]            -> Dictionar coduri Q (QTH, QSL, QSO, QRM, QRN, QRZ, QSY, QRP, etc.)
-npx reznex radio NATO               -> Tabela de deletraj fonetic ICAO/NATO sau deletraj indicativ (ex: radio YO3KRI)
-
-
---- E. GHIDURI CYBERSECURITY & ATACURI HARDWARE ---
-npx reznex cyber badusb             -> Descriere vector de atac BadUSB HID si metode de preventie
-npx reznex cyber deauth             -> Explicatie atac WiFi Deauthentication si protectie 802.11w
-npx reznex cyber mitm               -> Atacuri ARP Poisoning & DNS Spoofing si protectie TLS/DoH
-npx reznex cyber phishing           -> Inginerie sociala si protectie prin chei FIDO2 / YubiKey
-
-
---- F. GHIDURI SMART HOME & IOT ---
-npx reznex smarthome zigbee         -> Comparatie Zigbee 3.0 MESH vs WiFi si Matter
-npx reznex smarthome homeassistant  -> Integrare locala 100% fara dependenta de cloud extern
-npx reznex smarthome relee          -> Schema montaj relee inteligente in doza (cu/fara nul)
-
-
---- G. GHIDURI RFID & CARDURI CONTACTLESS ---
-npx reznex rfid 125khz              -> Carduri LF (EM4100/T5577), lipsa criptarii si riscuri clonare
-npx reznex rfid mifare              -> Vulnerabilitati MIFARE Classic (Crypto-1, Darkside, Nested)
-npx reznex rfid desfire             -> Standardul modern securizat MIFARE DESFire EV2/EV3 (AES-128)
-npx reznex rfid flipper             -> Unelte de audit hardware si cercetare RF
-
-
---- H. DICTIONAR TEHNIC & INGINERIE ---
-npx reznex dict [termen]            -> Cauta termeni precum: SWR, PWM, I2C, SPI, UART, LoRa, BALUN, CTCSS, ADC, DAC
-
-
---- I. NAVIGARE & RESURSE ---
-npx reznex open [sectiune]          -> Deschide in browser: biblioteca, antene, proiecte, repetoare, api-key, etc.
-npx reznex guide                    -> Salveaza acest fisier text (.TXT) direct in folderul curent de lucru
-
+6. NAVIGARE & RESURSE WEB
+--------------------------------------------------------------------------------
+npx reznex open [sectiune]      Deschide pagina dorita in browserul implicit
+npx reznex guide                Re-genereaza acest fisier text pe calculatorul tau
 
 ================================================================================
-REZNEX ENGINEERING NETWORK 2026
+REZNEX ENGINEERING NETWORK • https://www.reznex.ro • contact@reznex.ro
 ================================================================================
-by.petru • https://www.reznex.ro
-
-(nesecret) 

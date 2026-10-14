@@ -717,6 +717,7 @@ const messages = {
     "footer.radioAncom": "Radio & ANCOM",
     "footer.communityHub": "Community & Hub",
     "footer.companyLegal": "Company & Legal",
+    "footer.swbListing": "Listed on Sell With boost",
     "contact.badge": "support & collaboration",
     "contact.title": "let's talk.",
     "contact.subtitle": "Have a suggestion, a proposal, or something to report? Leave us a message below and we'll get back to you as soon as we can.",
