@@ -2,6 +2,9 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "halloween.toggle": "Halloween decorations",
+    "halloween.disable": "Turn off Halloween decorations",
+    "halloween.enable": "Turn on Halloween decorations",
     "admin.design.bye": "See you soon, Petru.",
     "admin.design.byeHint": "Heading back to the website.",
     "admin.design.continueSite": "Continue to website",

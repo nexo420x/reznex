@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BookOpen, Check, ChevronRight, Copy, FolderOpen, Layers, Library } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
+import { HalloweenHero } from "@/components/seasonal/Halloween";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
@@ -193,6 +194,7 @@ function Hero() {
   return (
     <section className="relative isolate overflow-hidden px-5 pb-28 pt-32 text-center sm:px-8 sm:pb-40 sm:pt-44">
       <HeroTraces />
+      <HalloweenHero />
 
       <motion.div
         variants={heroContainer}

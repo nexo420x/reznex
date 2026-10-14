@@ -14,6 +14,7 @@ import {
   Layers, FileCode, Search, ArrowLeft, Smile, Lightbulb,
 } from "lucide-react";
 import HapticsToggle from "@/components/HapticsToggle";
+import { HalloweenToggle } from "@/components/seasonal/Halloween";
 import AuthActionLink from "@/components/AuthActionLink";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
@@ -367,12 +368,6 @@ const SOLID_IF_REDUCED =
 
 const BLUR = "backdrop-blur-2xl backdrop-saturate-150";
 
-/* Fișierul logo are mici margini interne. Le compensăm ca marginea vizibilă a logo-ului
-   să cadă exact pe marginea conținutului paginii (stânga) și pe centrul barii (vertical).
-   Valori în px; dacă vrei să-l muți fin, schimbi doar aceste două numere. */
-const LOGO_OFFSET_X = 12; // spre stânga
-const LOGO_OFFSET_Y = 2; // în sus
-
 const SPRING = { type: "spring" as const, bounce: 0, duration: 0.4 };
 
 const PRESS = "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] active:duration-75";
@@ -470,7 +465,7 @@ function MegaPanel({
       onPointerEnter={(e) => {
         if (isPresent && e.pointerType === "mouse") onPointerEnter();
       }}
-      className={`absolute inset-x-5 top-full mx-auto hidden max-w-[1120px] pt-2 sm:inset-x-8 lg:block ${
+      className={`absolute inset-x-5 top-full mx-auto hidden max-w-[1120px] pt-2 sm:inset-x-8 xl:block ${
         isPresent ? "" : "pointer-events-none"
       }`}
     >
@@ -554,7 +549,7 @@ function MegaScrim({ onPointerEnter, onClick }: { onPointerEnter: () => void; on
         if (isPresent && e.pointerType === "mouse") onPointerEnter();
       }}
       onClick={onClick}
-      className={`fixed inset-0 z-[99] hidden bg-zinc-950/25 backdrop-blur-xl backdrop-saturate-150 lg:block ${
+      className={`fixed inset-0 z-[99] hidden bg-zinc-950/25 backdrop-blur-xl backdrop-saturate-150 xl:block ${
         isPresent ? "" : "pointer-events-none"
       }`}
     />
@@ -679,7 +674,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
+      if (window.innerWidth >= 1280) {
         setOpen(false);
         setActiveMobileCategory(null);
         setSearchQuery("");
@@ -847,7 +842,7 @@ export default function Navbar() {
       <nav
         data-site-chrome
         ref={navRef}
-        className={`fixed left-0 right-0 top-0 z-[100] transition-[background-color,box-shadow] duration-300 ${BLUR} ${SOLID_IF_REDUCED} ${
+        className={`seasonal-navbar fixed left-0 right-0 top-0 z-[100] transition-[background-color,box-shadow] duration-300 ${BLUR} ${SOLID_IF_REDUCED} ${
           openCategory
             ? "bg-[#fbfbfd]/95 shadow-[0_1px_0_rgba(0,0,0,0.08)]"
             : scrolled
@@ -858,31 +853,33 @@ export default function Navbar() {
           if (e.pointerType === "mouse") scheduleClose();
         }}
       >
-        <div className="mx-auto max-w-[1184px] px-5 sm:px-8">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div
-            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ease-out lg:grid lg:grid-cols-[auto_1fr_auto] ${
+            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ease-out xl:grid xl:grid-cols-[auto_1fr_auto] ${
               scrolled ? "h-[60px]" : "h-[68px]"
             }`}
           >
             {/* Logo */}
+            <div className="halloween-brand shrink-0 justify-self-start">
             <Link
               href={localizedHref("/")}
-              className={`relative block h-full w-[168px] shrink-0 justify-self-start overflow-hidden rounded-md ${FOCUS} focus-visible:outline-offset-[-2px]`}
+              className={`halloween-brand-link rounded-md ${FOCUS}`}
               aria-label="Reznex"
             >
               <Image
                 src="/logo.png"
                 alt="Reznex"
-                width={200}
-                height={190}
+                width={1536}
+                height={1024}
                 priority
-                className="absolute top-1/2 h-28 w-auto max-w-none object-contain mix-blend-multiply"
-                style={{ left: -LOGO_OFFSET_X, transform: `translateY(calc(-50% - ${LOGO_OFFSET_Y}px))` }}
+                className="halloween-brand-image mix-blend-multiply"
               />
             </Link>
+            <HalloweenToggle />
+            </div>
 
             {/* Navigare desktop */}
-            <div className="hidden items-center justify-self-center gap-0.5 lg:flex">
+            <div className="hidden items-center justify-self-center gap-0.5 whitespace-nowrap xl:flex">
               <Link
                 href={localizedHref("/")}
                 onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
@@ -934,7 +931,7 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni desktop */}
-            <div className="hidden items-center justify-self-end gap-2 lg:flex" onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}>
+            <div className="hidden items-center justify-self-end gap-2 xl:flex" onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}>
               <button
                 type="button"
                 onClick={toggleLocale}
@@ -1032,7 +1029,7 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni mobil */}
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex items-center gap-2 xl:hidden">
               <button
                 type="button"
                 onClick={toggleLocale}
@@ -1101,7 +1098,7 @@ export default function Navbar() {
             exit={{ opacity: 0, scale: 0.985 }}
             transition={SPRING}
             style={{ paddingTop: "env(safe-area-inset-top)" }}
-            className={`fixed inset-0 z-[999999] flex h-[100dvh] flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 lg:hidden ${SOLID_IF_REDUCED}`}
+            className={`fixed inset-0 z-[999999] flex h-[100dvh] flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 xl:hidden ${SOLID_IF_REDUCED}`}
           >
             {/* Antet */}
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
