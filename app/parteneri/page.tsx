@@ -10,7 +10,8 @@ import Footer from "@/components/Footer";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import quixilirLogo from "@/public/quixilir.png";
 import instapressLogo from "@/public/logo-instapress.png";
-import { Phone, Globe, ArrowUpRight, ArrowRight, ShoppingBag, Check } from "lucide-react";
+import zenithLogo from "@/public/logo-zenith.png";
+import { Phone, Mail, Globe, ArrowUpRight, ArrowRight, ShoppingBag, Check } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
 
@@ -75,7 +76,7 @@ const SECONDARY_PARTNERS: Partner[] = [
   },
 ];
 
-/* Tokens: pagină #fbfbfd, suprafețe #f5f5f7, galben doar pe acțiunea principală. */
+/* Tokens: pagină #fbfbfd, suprafețe #f5f5f7, cobalt pentru Zenith. */
 const APPLE_EASE: [number, number, number, number] = [0.28, 0.11, 0.32, 1];
 const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
@@ -204,6 +205,60 @@ export default function PartnersPage() {
           </motion.section>
 
           <div className="mx-auto mt-14 max-w-[960px] space-y-5 sm:mt-20">
+            <motion.article
+              variants={reveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+              aria-labelledby="zenith-title"
+              className="relative overflow-hidden rounded-[32px] bg-[#eef3fc] shadow-[0_24px_70px_-40px_rgba(22,62,145,0.35)] ring-1 ring-[#163e91]/10 sm:rounded-[40px]"
+            >
+              <div aria-hidden="true" className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#285bd4]/40 to-transparent" />
+              <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_260px] lg:gap-12 lg:p-12">
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em] text-[#1948a5]">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2459cc]" />
+                    {t("partners.zenith.badge", "Partener principal")}
+                  </p>
+                  <h2 id="zenith-title" className="mt-4 text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-[#10234b]">
+                    Zenith<span className="block">Advertising</span>
+                  </h2>
+                  <p className="mt-5 text-[clamp(1.125rem,2vw,1.375rem)] font-medium leading-snug tracking-[-0.025em] text-[#1948a5] [text-wrap:balance]">
+                    {t("partners.zenith.headline", "Ideile noastre. Pe marele ecran.")}
+                  </p>
+                  <p className="mt-3 max-w-lg text-[16px] leading-[1.65] text-[#4b5c77] [text-wrap:pretty]">
+                    {t("partners.zenith.description", "Zenith Advertising aduce Reznex în oraș prin spoturi difuzate pe un ecran LED de mari dimensiuni. Un sprijin esențial care oferă vizibilitate proiectului nostru și îl aduce mai aproape de oameni.")}
+                  </p>
+                  <a
+                    href="https://zenithadvertising.ro/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t("partners.zenith.visitLabel", "Vizitează Zenith Advertising (se deschide într-o filă nouă)")}
+                    className={`mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1948a5] px-6 py-3 text-[14px] font-medium text-white shadow-sm hover:bg-[#123984] ${PRESS} ${FOCUS}`}
+                  >
+                    {t("partners.zenith.visit", "Descoperă Zenith")}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+                <div className="mx-auto w-full max-w-[260px] rounded-[28px] bg-white p-7 shadow-[0_16px_40px_-24px_rgba(16,35,75,0.3)] ring-1 ring-[#163e91]/[0.06]">
+                  <Image src={zenithLogo} alt="Zenith Advertising" sizes="204px" className="h-auto w-full" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 border-t border-[#163e91]/10 bg-white/40 px-6 py-5 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+                <p className="text-[12px] font-medium text-[#4b5c77]">{t("partners.zenith.contact", "În legătură directă cu Zenith")}</p>
+                <div className="flex min-w-0 flex-col gap-x-6 gap-y-1 sm:flex-row sm:flex-wrap">
+                  <a href="mailto:zenithadvertising26@gmail.com" className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg text-[13px] font-medium text-[#1948a5] hover:underline ${FOCUS}`}>
+                    <Mail size={16} className="shrink-0" aria-hidden="true" />
+                    <span className="break-all">zenithadvertising26@gmail.com</span>
+                  </a>
+                  <a href="tel:+40727017116" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-[13px] font-medium tabular-nums text-[#1948a5] hover:underline ${FOCUS}`}>
+                    <Phone size={16} className="shrink-0" aria-hidden="true" />
+                    0727 017 116
+                  </a>
+                </div>
+              </div>
+            </motion.article>
+
             {/* InstaPress */}
             <motion.article
               variants={reveal}
@@ -243,7 +298,7 @@ export default function PartnersPage() {
               </div>
             </motion.article>
 
-            {/* QX Robotics: partenerul principal */}
+            {/* QX Robotics */}
             <motion.article
               variants={reveal}
               initial="hidden"

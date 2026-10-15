@@ -288,6 +288,10 @@ export default function AboutPage() {
     <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-3 tracking-tight">
       {t("about.mediaTitle", "Apariții în Media - Reznex")}
     </h2>
+    <Link href="/media" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+      {t("media.aboutLink", "Descoperă partenerii media și toate aparițiile")}
+      <ArrowRight size={16} aria-hidden="true" />
+    </Link>
     
     <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-6 max-w-2xl">
       {t("about.mediaDescription", "Impactul platformei Reznex și misiunea de a aduce o alternativă modernă pentru comunitățile de electroniști și radioamatori din România au atras atenția presei locale și regionale.")}
