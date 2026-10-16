@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { pushAdmin, pushConfigured, validPushEndpoint } from "@/lib/push-server";
+import { bytes, HttpError, limit } from "@/lib/security";
+import { translate } from "@/lib/i18n";
 export async function GET() { return NextResponse.json({ configured: pushConfigured(), publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null }); }
 export async function POST(request: NextRequest) { return mutate(request, false); }
 export async function DELETE(request: NextRequest) { return mutate(request, true); }
@@ -9,7 +11,15 @@ async function mutate(request: NextRequest, remove: boolean) {
   const client = await createClient(); const { data: { user } } = await client.auth.getUser();
   if (!user) return NextResponse.json({ error: "Conectează-te întâi." }, { status: 401 });
   if (!pushConfigured()) return NextResponse.json({ error: "Notificările necesită configurarea serverului." }, { status: 503 });
-  let body; try { const text = await request.text(); if (text.length > 4096) throw new Error(); body = JSON.parse(text); } catch { return NextResponse.json({ error: "Date invalide." }, { status: 400 }); }
+  let body;
+  try {
+    await limit(request, "push-mutation", 20, 60000, user.id);
+    body = JSON.parse((await bytes(request, 4096)).toString("utf8"));
+  } catch (error) {
+    const status = error instanceof HttpError ? error.status : 400;
+    const locale = request.cookies.get("NEXT_LOCALE")?.value === "en" ? "en" : "ro";
+    return NextResponse.json({ error: translate(locale, "push.requestRejected", "Cererea nu poate fi procesată. Verifică datele și încearcă din nou mai târziu.") }, { status, headers: { "Cache-Control": "private, no-store" } });
+  }
   if (!validPushEndpoint(body?.endpoint)) return NextResponse.json({ error: "Serviciu push incompatibil." }, { status: 400 });
   const admin = pushAdmin();
   if (remove) { const { error } = await admin.from("push_subscriptions").delete().eq("endpoint", body.endpoint).eq("user_id", user.id); return NextResponse.json({ ok: !error }, { status: error ? 503 : 200 }); }

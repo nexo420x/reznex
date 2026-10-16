@@ -1,0 +1,13 @@
+✔ push stops oversized streams without Content-Length before database writes (94.6872ms)
+✔ push quota failure blocks writes and returns localized errors in both locales (96.8457ms)
+✔ push legitimate subscription still saves the authenticated owner (20.4484ms)
+✔ translation global budget blocks paid requests and cache hits remain available (53.999ms)
+✔ translation cache miss consumes exactly one shared generation allowance (22.958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 554.4521

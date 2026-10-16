@@ -1,0 +1,170 @@
+
+> reznex@0.1.0 build
+> next build
+
+▲ Next.js 16.3.8 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 21ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.2s
+  Running TypeScript ...
+  Finished TypeScript in 40s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/111) ...
+  Generating static pages using 15 workers (27/111) 
+  Generating static pages using 15 workers (55/111) 
+  Generating static pages using 15 workers (83/111) 
+✓ Generating static pages using 15 workers (111/111) in 4.8s
+  Finalizing page optimization ...
+
+Route (app)                                Revalidate  Expire
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /account
+├ ƒ /admin
+├ ƒ /admin/analytics
+├ ƒ /admin/chats
+├ ƒ /admin/logs
+├ ƒ /admin/newsletter
+├ ƒ /admin/projects
+├ ƒ /admin/users
+├ ƒ /antene
+├ ƒ /antene/[slug]
+├ ƒ /api-key
+├ ƒ /api/admin/analytics
+├ ƒ /api/admin/analytics/search-console
+├ ƒ /api/admin/maintenance
+├ ƒ /api/analytics
+├ ƒ /api/audit
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/auth/password-reset
+├ ƒ /api/badge/[type]/[slug]
+├ ƒ /api/chat
+├ ƒ /api/chats
+├ ƒ /api/chats/[id]
+├ ƒ /api/check-email
+├ ƒ /api/contact
+├ ƒ /api/content-translation
+├ ƒ /api/invite
+├ ƒ /api/maintenance-verify
+├ ƒ /api/moderate
+├ ƒ /api/newsletter/confirm
+├ ƒ /api/newsletter/confirmm
+├ ƒ /api/newsletter/send-digest
+├ ƒ /api/newsletter/status
+├ ƒ /api/newsletter/subscribe
+├ ƒ /api/newsletter/unsubscribe
+├ ƒ /api/projects/[id]/build
+├ ƒ /api/projects/import-github
+├ ƒ /api/pwa/dispatch
+├ ƒ /api/pwa/push
+├ ƒ /api/repeaters
+├ ƒ /api/reports
+├ ƒ /api/scan
+├ ƒ /api/uploads
+├ ƒ /api/user/api-keys
+├ ƒ /api/v1/activity
+├ ƒ /api/wip
+├ ƒ /api/wip/[id]
+├ ƒ /api/wip/[id]/photos
+├ ƒ /api/wip/[id]/plan
+├ ƒ /api/wip/[id]/updates/[updateId]
+├ ƒ /api/wip/photos/[photoId]
+├ ƒ /articole
+├ ƒ /atelier
+├ ƒ /auth/callback
+├ ƒ /auth/email-confirmed
+├ ƒ /auth/mfa
+├ ƒ /auth/reset-password
+├ ƒ /biblioteca
+├ ƒ /compare
+├ ƒ /contact
+├ ƒ /cybersecurity
+├ ƒ /cybersecurity/badusb
+├ ƒ /cybersecurity/ddos
+├ ƒ /cybersecurity/deauth
+├ ƒ /cybersecurity/dns-http
+├ ƒ /cybersecurity/ghid-fortificare
+├ ƒ /cybersecurity/mitm
+├ ƒ /cybersecurity/phishing
+├ ƒ /cybersecurity/radio-signal
+├ ƒ /cybersecurity/wifi-router
+├ ƒ /despre
+├ ƒ /dictionar
+├ ƒ /embed/antene/[slug]
+├ ƒ /embed/projects/[slug]
+├ ƒ /forgot-password
+├ ƒ /invite
+├ ƒ /learn
+├ ƒ /learn/[slug]
+├ ƒ /login
+├ ƒ /maintenance-login
+├ ƒ /media
+├ ƒ /memes
+├ ƒ /newsletter/confirm
+├ ƒ /newsletter/unsubscribe
+├ ƒ /parteneri
+├ ƒ /pinouts
+├ ƒ /portofoliu
+├ ƒ /pregatire/cod-q
+├ ƒ /pregatire/ghid-ancom
+├ ƒ /pregatire/grile-pe-capitole
+├ ƒ /pregatire/legislatie
+├ ƒ /pregatire/radiotehnica
+├ ƒ /pregatire/siguranta
+├ ƒ /pregatire/simulare
+├ ƒ /pregatire/simulare/clasa-4
+├ ƒ /privacy
+├ ƒ /profile/[username]
+├ ƒ /projects
+├ ƒ /projects/[slug]
+├ ƒ /projects/[slug]/edit
+├ ƒ /projects/new
+├ ƒ /projects/wip
+├ ƒ /projects/wip/[id]
+├ ƒ /projects/wip/new
+├ ƒ /radio
+├ ƒ /radio/calculator-antene
+├ ƒ /radio/licenta-ancom
+├ ƒ /radio/proiecte-esp32
+├ ƒ /radio/repetoare
+├ ƒ /radio/rtl-sdr
+├ ƒ /register
+├ ƒ /resurse
+├ ƒ /rfid
+├ ƒ /rfid/clonare-interfon-125khz
+├ ƒ /rfid/cum-functioneaza-tagurile
+├ ƒ /rfid/desfire-ultralight-securitate
+├ ƒ /rfid/flipper-zero-rfid
+├ ƒ /rfid/ghid-protectie-rfid
+├ ƒ /rfid/introducere-rfid-nfc
+├ ƒ /rfid/mifare-classic-vulnerabilitati
+├ ƒ /rfid/nfc-plati-telefon
+├ ƒ /rfid/relay-attack-automotive
+├ ○ /robots.txt
+├ ○ /sitemap.xml                                   1h      1y
+├ ƒ /smarthome
+├ ƒ /smarthome/asistenti-vocali-si-rutine
+├ ƒ /smarthome/ecosisteme-si-hub-uri
+├ ƒ /smarthome/iluminat-inteligent
+├ ƒ /smarthome/introducere
+├ ƒ /smarthome/prize-si-aparate-clasice
+├ ƒ /smarthome/securitate-smart-home
+├ ƒ /smarthome/senzori-de-miscare
+├ ƒ /smarthome/siguranta
+├ ƒ /smarthome/termostate-si-climatizare
+├ ƒ /smarthome/wifi-zigbee
+├ ƒ /sugestii
+├ ƒ /terminal
+├ ƒ /terms
+├ ƒ /vault
+├ ƒ /verify
+└ ƒ /verify/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,772 @@
+{
+  "checkedAt": "2026-10-15T19:07:01.243Z",
+  "tables": [
+    {
+      "schema": "public",
+      "name": "accounts",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "analytics_visits",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "antenna_comments",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "antenna_likes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "antenna_posts",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "antenna_votes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "antennas",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "audit_logs",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "chats",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "comment_votes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "content_translations",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "invitations",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "invitations_log",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "maker_follows",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "meme_votes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "memes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "messages",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "newsletter_subscribers",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "page_views",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "profiles",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "project_comments",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "project_reactions",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "project_reports",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "projects",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "public_profiles",
+      "rls": false,
+      "relkind": "v",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": [
+        "security_barrier=true",
+        "security_invoker=false"
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "push_preferences",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "push_subscriptions",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "repeaters",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "sessions",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "site_settings",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "user_api_keys",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "users",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "verification_tokens",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "wip_photos",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "wip_projects",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "wip_updates",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "workshop_notes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "public",
+      "name": "workshop_notifications",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "reznex_private",
+      "name": "admin_owner",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "reznex_private",
+      "name": "approved_uploads",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "reznex_private",
+      "name": "pwa_notification_jobs",
+      "rls": false,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "reznex_private",
+      "name": "security_quotas",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "buckets",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "buckets_analytics",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "buckets_vectors",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "migrations",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": false,
+      "member_select": false,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "objects",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "s3_multipart_uploads",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "s3_multipart_uploads_parts",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    },
+    {
+      "schema": "storage",
+      "name": "vector_indexes",
+      "rls": true,
+      "relkind": "r",
+      "anon_select": true,
+      "member_select": true,
+      "reloptions": null
+    }
+  ],
+  "functions": [
+    {
+      "proname": "claim_workshop_notifications",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "consume_security_quota",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "enqueue_workshop_engagement",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "get_total_users",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": true,
+      "member_execute": true
+    },
+    {
+      "proname": "guard_api_key_count",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "guard_content_write",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "guard_profile_identity",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "guard_upload_reference",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "handle_new_user",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "anon_execute": true,
+      "member_execute": true
+    },
+    {
+      "proname": "record_approved_upload",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "reznex_antenna_vote_count",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "reznex_is_admin",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": true,
+      "member_execute": true
+    },
+    {
+      "proname": "reznex_meme_vote_count",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "reznex_profile_audit",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "sync_workshop_note",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": true
+    },
+    {
+      "proname": "wip_assign_slug",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "wip_photo_limit",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "wip_touch_parent",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "wip_touch_project",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "workshop_comment_notification",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "workshop_project_like_notification",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    },
+    {
+      "proname": "workshop_project_notification",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "member_execute": false
+    }
+  ],
+  "http": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": null,
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-MmE1ZDA1ZjMtOTE0MS00MWI2LTlkMGEtZWI3NjFhM2JjNzUw' 'strict-dynamic' 'wasm-unsafe-eval' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: blob: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/admin",
+      "status": 307,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": "/login",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-ZGIyNWJlNmEtYzcxYy00MTA5LWJhMzQtNzA0NDJiOWEyMmE5' 'strict-dynamic' 'wasm-unsafe-eval' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: blob: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/admin/users",
+      "status": 307,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": "/login",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-MWQxNTViY2QtYjQ0Ny00Njc2LTg3YjMtMzUxZGEyYTJiNmJl' 'strict-dynamic' 'wasm-unsafe-eval' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: blob: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/auth/mfa",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": null,
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-N2VlOTQxZjgtMzgxNC00MzAwLWIzODAtOTI5YjVlZGY0MjNk' 'strict-dynamic' 'wasm-unsafe-eval' https://accounts.google.com https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data: blob: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://*.vercel-insights.com; frame-src 'self' blob: https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://wokwi.com; worker-src 'self' blob:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/admin/analytics",
+      "status": 403,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": null,
+        "content-security-policy": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/chats",
+      "status": 401,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": null,
+        "content-security-policy": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/user/api-keys",
+      "status": 401,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": null,
+        "content-security-policy": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/pwa/push",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "location": null,
+        "content-security-policy": null,
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    }
+  ],
+  "schemaCreate": [
+    {
+      "anon_create": false,
+      "member_create": false
+    }
+  ],
+  "legacyChat": {
+    "legacy_messages": 0
+  },
+  "adminMfa": {
+    "admins": 1,
+    "with_verified_factor": 1
+  },
+  "auth": {
+    "status": 401
+  }
+}

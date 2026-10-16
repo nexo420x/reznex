@@ -180,6 +180,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ translations }, { headers: { "Cache-Control": "private, no-store" } });
       }
 
+      // A cache miss must consume a shared budget before any paid provider call.
+      // IP limits alone cannot contain distributed or concurrent cache misses.
+      await limit(request, "translation-generation-global", 200, 86400000, "all");
+
       const aiResponse = await fetch("https://internal.llmapi.ai/v1/chat/completions", {
         method: "POST",
         signal: AbortSignal.timeout(30_000),

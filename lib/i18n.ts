@@ -2,6 +2,7 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "push.requestRejected": "The request could not be processed. Check the data and try again later.",
     "halloween.toggle": "Halloween decorations",
     "halloween.disable": "Turn off Halloween decorations",
     "halloween.enable": "Turn on Halloween decorations",

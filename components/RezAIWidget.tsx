@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { safeRezaiUrl } from "@/lib/rezai-safety";
 import AuthActionLink from "@/components/AuthActionLink";
 
 interface Message {
@@ -343,7 +344,7 @@ export default function RezAIWidget() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: apiMessages, locale, pagePath: pathname }),
       });
 
       const data = await res.json();
@@ -508,6 +509,9 @@ export default function RezAIWidget() {
                       {msg.role === "assistant" ? (
                         <div className="prose prose-xs max-w-none space-y-2 break-words overflow-hidden text-[13px] leading-[1.7] text-slate-800 [overflow-wrap:anywhere] sm:text-[13.5px]">
                           <ReactMarkdown
+                            skipHtml
+                            disallowedElements={["img"]}
+                            urlTransform={safeRezaiUrl}
                             remarkPlugins={[remarkGfm]}
                             components={{
                               h1: ({ node, ...props }) => (
