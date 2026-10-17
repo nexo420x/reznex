@@ -1,57 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import Navbar from "@/src/components/Navbar";
-import { useLocale } from "@/context/LocaleContext";
+import { useState } from 'react';
+import Link from 'next/link';
+import { useLocale } from '@/context/LocaleContext';
 import {
   ArrowLeft,
   Cpu,
-  Zap,
+  Layers,
+  Activity,
+  Sliders,
   CheckCircle2,
-  AlertTriangle,
   Code2,
   Copy,
   Check,
-  Layers,
-  Activity,
-  Terminal,
-  HelpCircle,
-} from "lucide-react";
+  ShieldAlert,
+  Zap,
+} from 'lucide-react';
 
 export default function MicrocontrollersLessonPage() {
-  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+
   const [copied, setCopied] = useState(false);
 
-  const codeExample = locale === "en" ? `// Set the pin connected to the LED
-const int ledPin = 13;
+  // Simulator PWM (Pulse Width Modulation)
+  const [dutyCycle, setDutyCycle] = useState<number>(50); // 50%
+  const [vcc, setVcc] = useState<number>(5.0); // 5V
+  const effectiveVoltage = ((vcc * dutyCycle) / 100).toFixed(2);
 
-void setup() {
-  // Set the pin as an OUTPUT
-  pinMode(ledPin, OUTPUT);
-}
-
-void loop() {
-  digitalWrite(ledPin, HIGH); // Send 5 V to the pin -> LED turns on
-  delay(1000);                // Wait 1,000 milliseconds (1 second)
-
-  digitalWrite(ledPin, LOW);  // Send 0 V to the pin -> LED turns off
-  delay(1000);                // Wait another second
-}` : `// Definim pinul la care am conectat LED-ul
-const int ledPin = 13;
-
-void setup() {
-  // Configurăm pinul ca fiind de tip IEȘIRE (Output)
-  pinMode(ledPin, OUTPUT);
-}
-
-void loop() {
-  digitalWrite(ledPin, HIGH); // Trimitem 5V la pin -> LED-ul se aprinde
-  delay(1000);                // Așteptăm 1000 milisecunde (1 secundă)
-
-  digitalWrite(ledPin, LOW);  // Trimitem 0V la pin -> LED-ul se stinge
-  delay(1000);                // Așteptăm încă o secundă
-}`;
+  // Selector Arhitectură
+  const [selectedArch, setSelectedArch] = useState<'avr' | 'arm' | 'esp' | 'pi'>('avr');
 
   const copyCode = () => {
     navigator.clipboard.writeText(codeExample);
@@ -59,244 +37,341 @@ void loop() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const codeExample = `// Control PWM Hardware cu timer intern (Fara functii blocante delay())
+const int pwmPin = 9; // Pin cu capabilitate Timer PWM
+
+void setup() {
+  pinMode(pwmPin, OUTPUT);
+}
+
+void loop() {
+  // Generare semnal analogic simulat (0 - 255 pentru 8-bit PWM)
+  for (int duty = 0; duty <= 255; duty += 5) {
+    analogWrite(pwmPin, duty); // Modifica factorul de umplere (Duty Cycle)
+    delay(20);
+  }
+  for (int duty = 255; duty >= 0; duty -= 5) {
+    analogWrite(pwmPin, duty);
+    delay(20);
+  }
+}`;
+
   return (
-    <>
-      <Navbar />
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
+      
+      {/* Buton Înapoi Stil Apple */}
+      <div className="mb-8">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+        >
+          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+          <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
+        </Link>
+      </div>
 
-      <main className="min-h-screen bg-white py-12">
-        <div className="mx-auto max-w-4xl px-6 lg:px-8">
-          {/* Înapoi la cuprins */}
-          <Link
-            href="/learn"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-gray-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {tr('Înapoi la biblioteca de lecții', 'Back to the lesson library')}
-          </Link>
-
-          {/* Header Lecție */}
-          <header className="mb-12 border-b border-gray-100 pb-8">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
-              <Cpu className="h-4 w-4" />
-              {tr('Ghid Fundamentare & Hardware', 'Foundations & hardware guide')}
-            </div>
-            <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-              {tr('Microcontrolere & Prototipare', 'Microcontrollers & prototyping')}
-            </h1>
-            <p className="mt-3 text-lg leading-relaxed text-gray-600">
-              {tr('Ghidul complet pentru makeri: de la creierul cipului de siliciu până la primul tău proiect interactiv cu LED-uri și senzori.', 'A maker’s guide to microcontrollers, from the silicon chip at the heart of a board to your first interactive LED and sensor project.')}
-            </p>
-          </header>
-
-          {/* Conținut Ghid */}
-          <article className="space-y-12 text-gray-700 leading-relaxed">
-            {/* Secțiunea 1 */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">1</span>
-                {tr('Ce este, de fapt, un Microcontroler?', 'What is a microcontroller, really?')}
-              </h2>
-              <p>
-                {tr('Gândește-te la un calculator obișnuit (PC). El are procesor (CPU), memorie RAM separat (plăcuțele pe care le montezi), un hard disk/SSD separat pentru fișiere și placă video separat.', 'A desktop computer has separate parts: a processor (CPU), RAM, a drive for files, and often a graphics card.')}
-              </p>
-              <p>
-                {tr('Un ', 'A ')}<strong>{tr('microcontroler', 'microcontroller')}</strong>{tr(' (scurtat adesea ', ' (often shortened to ')}<strong>MCU</strong> – <em>Microcontroller Unit</em>){tr(' le ia pe toate acestea și le împachetează într-un singur cip de siliciu de câțiva milimetri.', ' combines these functions on a single silicon chip just a few millimetres across.')}
-              </p>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                  <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-blue-600" /> {tr('CPU (Procesorul)', 'CPU (processor)')}
-                  </h3>
-                  <p className="mt-1 text-xs text-gray-600">{tr('Execută instrucțiunile din codul tău, una câte una, în fracțiuni de secundă.', 'Runs your code instructions one by one, in fractions of a second.')}</p>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                  <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-amber-600" /> {tr('Memoria Flash', 'Flash memory')}
-                  </h3>
-                  <p className="mt-1 text-xs text-gray-600">{tr('Echivalentul hard disk-ului. Codul rămâne salvat chiar și după ce oprești alimentarea.', 'Like a hard drive: your code stays saved even when the power is off.')}</p>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                  <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-emerald-600" /> {tr('Memoria RAM (SRAM)', 'RAM (SRAM)')}
-                  </h3>
-                  <p className="mt-1 text-xs text-gray-600">{tr('Memoria temporară pentru variabile. Se șterge complet când deconectezi curentul.', 'Temporary storage for variables. It clears when you disconnect the power.')}</p>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                  <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Terminal className="h-4 w-4 text-purple-600" /> I/O peripherals
-                  </h3>
-                  <p className="mt-1 text-xs text-gray-600">{tr('Circuitul de conexiune dintre creierul cipului și pinii exteriori.', 'The circuitry that connects the chip’s core to its external pins.')}</p>
-                </div>
-              </div>
-
-              <blockquote className="rounded-xl border-l-4 border-blue-600 bg-blue-50/50 p-4 text-sm text-blue-900">
-                <strong>💡 {tr('Exemplu practic:', 'Example:')}</strong> {tr('Cipul ', 'The ')}<strong>ATmega328P</strong>{tr(' (creierul de pe Arduino Uno) are ', ' (the chip used on the Arduino Uno) has ')}<strong>32 KB Flash</strong> {tr('și ', 'and ')}<strong>2 KB RAM</strong>{tr('. Pare minuscul pe lângă un telefon mobil, dar pentru a citi un senzor de temperatură și a deschide o supapă, 32 KB înseamnă un spațiu uriaș!', '. That seems tiny next to a phone, but it’s plenty of room to read a temperature sensor and control a valve.')}
-              </blockquote>
-            </section>
-
-            {/* Secțiunea 2 */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">2</span>
-                {tr('Microcontroler vs. Placă de Dezvoltare', 'Microcontroller vs. development board')}
-              </h2>
-              <p>
-                {tr('Deseori auzi oamenii spunând ', 'You’ll often hear people say ')}<em>{tr('„am cumpărat un microcontroler Arduino”', '“I bought an Arduino microcontroller”')}</em>{tr('. Tehnic, este o mică greșeală de exprimare:', '. Technically, that’s not quite right:')}
-              </p>
-
-              <div className="space-y-3">
-                <div className="flex gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-xs">
-                  <span className="font-bold text-gray-900 shrink-0">1.</span>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{tr('Microcontrolerul', 'The microcontroller')}</h3>
-                    <p className="text-sm text-gray-600">{tr('Este doar cipul negru cu piciorușe (ex: ', 'Just the chip itself (for example, ')}<em>ATmega328P</em> {tr('sau ', 'or ')}<em>ESP32-DWD</em>{tr('). Fără un circuit de suport, nu îl poți conecta ușor la un PC.', '). Without supporting circuitry, it’s not easy to connect directly to a PC.')}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-xs">
-                  <span className="font-bold text-gray-900 shrink-0">2.</span>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{tr('Placa de Dezvoltare', 'The development board')}</h3>
-                    <p className="text-sm text-gray-600">{tr('Este PCB-ul complet (albastru, verde sau negru) care include convertorul USB-Serial, regulatorul de tensiune de 5V/3.3V, cristalul de cuart și pinii (headers) ușor de folosit.', 'A complete circuit board, with a USB-to-serial converter, 5 V or 3.3 V regulator, crystal oscillator, and easy-to-use headers.')}</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Secțiunea 3 - Tabel Comparativ */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">3</span>
-                {tr('Bătălia Uriașilor: Arduino vs. ESP32 vs. Raspberry Pi', 'The contenders: Arduino vs. ESP32 vs. Raspberry Pi')}
-              </h2>
-              <p>{tr('Alegerea plăcii potrivite îți va salva ore întregi de muncă. Iată diferențele majore:', 'Choosing the right board can save you hours. Here are the main differences:')}</p>
-
-              <div className="overflow-x-auto rounded-xl border border-gray-200">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-100 text-gray-900 font-semibold border-b border-gray-200">
-                    <tr>
-                      <th className="p-3">{tr('Caracteristică', 'Feature')}</th>
-                      <th className="p-3">Arduino (Uno / Nano)</th>
-                      <th className="p-3">ESP32</th>
-                      <th className="p-3">Raspberry Pi (SBC)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 bg-white">
-                    <tr>
-                      <td className="p-3 font-medium text-gray-900">{tr('Arhitectură', 'Architecture')}</td>
-                      <td className="p-3 text-gray-600">{tr('8-bit (Microcontroler)', '8-bit (microcontroller)')}</td>
-                      <td className="p-3 text-gray-600">32-bit Dual-Core</td>
-                      <td className="p-3 text-gray-600">{tr('64-bit Quad-Core (PC complet)', '64-bit quad-core (full computer)')}</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-medium text-gray-900">{tr('Viteză Procesor', 'CPU speed')}</td>
-                      <td className="p-3 text-gray-600">16 MHz</td>
-                      <td className="p-3 text-gray-600">240 MHz</td>
-                      <td className="p-3 text-gray-600">~1.8 GHz</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-medium text-gray-900">{tr('Conectivitate', 'Connectivity')}</td>
-                      <td className="p-3 text-gray-600">{tr('Fără (necesită module)', 'None (modules required)')}</td>
-                      <td className="p-3 font-semibold text-emerald-600">{tr('Wi-Fi & Bluetooth Integrate', 'Built-in Wi-Fi & Bluetooth')}</td>
-                      <td className="p-3 text-gray-600">Wi-Fi, BT, HDMI, Ethernet</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-medium text-gray-900">{tr('Consum Curent', 'Power draw')}</td>
-                      <td className="p-3 text-gray-600">{tr('Foarte Mic (~20 mA)', 'Very low (~20 mA)')}</td>
-                      <td className="p-3 text-gray-600">{tr('Mic (are mod Deep Sleep)', 'Low (deep-sleep mode)')}</td>
-                      <td className="p-3 text-gray-600">{tr('Mare (Sursă 5V/3A)', 'High (5 V / 3 A supply)')}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            {/* Secțiunea 4 - Reguli de aur */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">4</span>
-                {tr('Reguli de Aur: Cum să NU îți prăjești placa', 'Golden rules: how not to fry your board')}
-              </h2>
-
-              <div className="rounded-2xl border border-red-200 bg-red-50/40 p-6 space-y-4">
-                <div className="flex gap-3">
-                  <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold text-red-900">{tr('1. Masa Comună (GND) este OBLIGATORIE', '1. A common ground (GND) is essential')}</h3>
-                    <p className="text-sm text-red-700 mt-1">{tr('Dacă folosești o sursă externă de alimentare (ex: baterii pentru motoare), leagă ', 'If you use an external power supply (such as batteries for a motor), connect ')}<strong>{tr('GND-ul sursei cu GND-ul plăcii', 'the supply ground to the board ground')}</strong>{tr('. Fără masa comună, semnalele nu funcționează sau poți distruge pinii.', '. Without a shared ground, signals may not work and pins could be damaged.')}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold text-red-900">{tr('2. Atenție la Tensiunea Pinilor (5V vs 3.3V)', '2. Check pin voltage levels (5 V vs 3.3 V)')}</h3>
-                    <p className="text-sm text-red-700 mt-1">{tr('Arduino Uno lucrează pe ', 'Arduino Uno uses ')}<strong>5 V</strong>{tr(', pe când ESP32 și Raspberry Pi pe ', ', while ESP32 and Raspberry Pi use ')}<strong>3.3 V</strong>{tr('. Dacă trimiți 5V direct într-un pin de ESP32, cipul se va arde instantaneu.', '. Sending 5 V directly to an ESP32 pin can destroy the chip.')}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold text-red-900">{tr('3. Nu alimenta motoare direct din pinii GPIO', '3. Don’t power motors from GPIO pins')}</h3>
-                    <p className="text-sm text-red-700 mt-1">{tr('Un pin de microcontroler suportă doar ~20mA. Un motor mic cere peste 200mA. Folosește mereu un tranzistor sau un driver dedicat (ex: L298N).', 'A microcontroller pin may support only about 20 mA, while even a small motor can draw over 200 mA. Use a transistor or motor driver such as the L298N.')}</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Secțiunea 5 - Proiect Practic */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">5</span>
-                {tr('Primul Proiect Practic: "Blink"', 'Your first hands-on project: Blink')}
-              </h2>
-              <p>{tr('În lumea hardware, primul proiect este aprinderea și stingerea unui LED la intervale regulate.', 'A classic first hardware project: blinking an LED at regular intervals.')}</p>
-
-              {/* Codul Sursă cu Buton de Copy */}
-              <div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900">
-                <div className="flex items-center justify-between bg-gray-800/80 px-4 py-2.5 text-xs text-gray-300">
-                  <div className="flex items-center gap-2">
-                    <Code2 className="h-4 w-4 text-emerald-400" />
-                    <span>main.cpp (Arduino IDE)</span>
-                  </div>
-                  <button
-                    onClick={copyCode}
-                    className="flex items-center gap-1.5 rounded-md bg-gray-700 px-2.5 py-1 text-xs text-white transition hover:bg-gray-600"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? tr('Copiat!', 'Copied!') : tr('Copiază codul', 'Copy code')}
-                  </button>
-                </div>
-                <pre className="p-4 font-mono text-xs sm:text-sm leading-relaxed text-emerald-300 overflow-x-auto">
-                  <code>{codeExample}</code>
-                </pre>
-              </div>
-            </section>
-          </article>
-
-          {/* Footer Navigare Lecții */}
-          <footer className="mt-16 border-t border-gray-100 pt-8 flex items-center justify-between">
-            <Link
-              href="/learn/rezistor"
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 transition"
-            >
-              {tr('← Lecția anterioară: Rezistorul', '← Previous lesson: Resistors')}
-            </Link>
-
-            <Link
-              href="/learn/esp32"
-              className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 transition"
-            >
-              {tr('Lecția următoare: ESP32 →', 'Next lesson: ESP32 →')}
-            </Link>
-          </footer>
+      {/* Header-ul ghidului */}
+      <div className="mb-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
+          <Cpu size={13} className="text-amber-800" />
+          <span>{tr('Arhitecturi Embedded & Sisteme de Calcul', 'Embedded Architectures & Computing')}</span>
         </div>
-      </main>
-    </>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+          {tr('Microcontrolere: Arhitectură, Memorie & Periferice', 'Microcontrollers: Architecture, Memory & Peripherals')}
+        </h1>
+
+        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+          {tr(
+            'Cum funcționează un calculator complet pe un singur cip de siliciu: diferența dintre MCU și MPU, harta memoriei (Flash/SRAM/EEPROM) și modularea în durată a impulsurilor (PWM).',
+            'Inside a self-contained computer on a single chip: MCU vs MPU fundamentals, memory architectures (Flash/SRAM/EEPROM), and pulse-width modulation (PWM).'
+          )}
+        </p>
+      </div>
+
+      <div className="h-px bg-zinc-200/80 my-8" />
+
+      {/* SECȚIUNEA 1: MCU VS CPU (SOC) */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('1. Microcontroler (MCU) vs. Microprocesor (MPU)', '1. Microcontroller (MCU) vs. Microprocessor (MPU)')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Un microprocesor clasic (cum este cel din laptop sau Raspberry Pi) este doar o unitate de calcul brută: nu funcționează fără cipuri externe de memorie RAM DDR, stocare SSD și controllere de alimentare, rulând un sistem de operare complex precum Linux. În schimb, un ',
+            'A microprocessor (like your PC or Raspberry Pi CPU) is pure compute logic: it requires external DDR RAM, NAND storage, and PMICs, running full multi-tasking operating systems. In contrast, a '
+          )}
+          <strong>{tr('microcontroler (MCU)', 'microcontroller (MCU)')}</strong>
+          {tr(
+            ' integrează pe o singură pastilă de siliciu tot ce are nevoie: procesor, memorie Flash, SRAM, convertoare analog-digitale (ADC) și timere hardware, pornind codul instantaneu în microsecunde (Bare-Metal).',
+            ' integrates CPU, Flash, SRAM, ADCs, and hardware timers onto one monolithic die, executing bare-metal code within microseconds of power-on.'
+          )}
+        </p>
+
+        {/* Butoane selector arhitectură */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setSelectedArch('avr')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              selectedArch === 'avr' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+            }`}
+          >
+            ATmega328P (8-bit)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedArch('arm')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              selectedArch === 'arm' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+            }`}
+          >
+            STM32 (Cortex-M4)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedArch('esp')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              selectedArch === 'esp' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+            }`}
+          >
+            ESP32 (Dual-Core)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedArch('pi')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              selectedArch === 'pi' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+            }`}
+          >
+            Raspberry Pi (MPU Linux)
+          </button>
+        </div>
+
+        {/* Card profil arhitectură */}
+        <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+          {selectedArch === 'avr' && (
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">AVR RISC • 16 MHz • 5V Logic</span>
+              <div className="text-base font-black text-zinc-950">Microchip ATmega328P (Arduino Uno)</div>
+              <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                {tr(
+                  'Memorie: 32 KB Flash, 2 KB SRAM, 1 KB EEPROM. Arhitectură Harvard clasică pe 8 biți. Extrem de tolerant la erori electrice (suportă 5V curat și 20mA per pin), ideal pentru începători.',
+                  'Memory: 32 KB Flash, 2 KB SRAM, 1 KB EEPROM. Classic 8-bit Harvard architecture. Resilient to electrical mistakes with 5V tolerance and 20mA per pin.'
+                )}
+              </p>
+            </div>
+          )}
+
+          {selectedArch === 'arm' && (
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">ARM Cortex-M4 • 168 MHz • 3.3V Logic</span>
+              <div className="text-base font-black text-zinc-950">STMicroelectronics STM32F401 / F411 ("Black Pill")</div>
+              <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                {tr(
+                  'Memorie: 512 KB Flash, 128 KB SRAM. Include FPU hardware (procesor matematic în virgulă mobilă) și controllere DMA (Direct Memory Access) capabile să transfere date fără a încărca procesorul.',
+                  'Memory: 512 KB Flash, 128 KB SRAM. Features hardware FPU and autonomous DMA engines for zero-CPU background data transfers.'
+                )}
+              </p>
+            </div>
+          )}
+
+          {selectedArch === 'esp' && (
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Xtensa LX6 • 240 MHz • 3.3V Logic</span>
+              <div className="text-base font-black text-zinc-950">Espressif ESP32-WROOM-32D</div>
+              <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                {tr(
+                  'Memorie: 4 MB Flash extern, 520 KB SRAM intern. Radio Wi-Fi + Bluetooth BLE integrat. Rulează FreeRTOS cu multitasking preemptiv.',
+                  'Memory: 4 MB external SPI Flash, 520 KB internal SRAM. Dual wireless radios running preemptive FreeRTOS multitasking.'
+                )}
+              </p>
+            </div>
+          )}
+
+          {selectedArch === 'pi' && (
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">ARM Cortex-A76 • 2.4 GHz • Multi-Core MPU</span>
+              <div className="text-base font-black text-zinc-950">Raspberry Pi 5 (Single Board Computer)</div>
+              <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                {tr(
+                  'Memorie: 4GB - 8GB LPDDR4x RAM, slot MicroSD / NVMe PCIe. Rulează Linux complet. NU este potrivit pentru control în timp real la nivel de microsecunde (non-real-time kernel jitter).',
+                  'Memory: 4GB - 8GB LPDDR4x RAM with NVMe storage. Runs desktop Linux; unsuitable for hard real-time sub-microsecond determinism.'
+                )}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 2: SIMULATORUL INTERACTIV PWM */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Activity size={18} className="text-zinc-950" />
+              <h3 className="text-lg font-black text-zinc-950 tracking-tight">
+                {tr('Simulator Interactiv: Modulația PWM (Pulse Width Modulation)', 'Interactive Simulator: Pulse Width Modulation (PWM)')}
+              </h3>
+            </div>
+            <span className="text-xs font-mono text-zinc-500">Timer Hardware 490 Hz</span>
+          </div>
+          <p className="text-xs text-zinc-500">
+            {tr(
+              'Microcontrolerele digitale nu pot emite tensiuni analogice intermediare (cum ar fi 2.5V). În schimb, comută ultrarapid între 0V și 5V; modificând procentul de timp activ (Duty Cycle), sarcina resimte o tensiune medie proporțională.',
+              'Digital MCUs cannot natively output analog voltages. They switch rapidly between 0V and Vcc; adjusting the Duty Cycle varies effective RMS voltage.'
+            )}
+          </p>
+        </div>
+
+        <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-6">
+          
+          {/* Slider Duty Cycle */}
+          <div>
+            <div className="flex justify-between text-xs font-bold mb-1.5">
+              <span className="text-zinc-700">{tr('Factor de Umplere (Duty Cycle):', 'Duty Cycle Percentage:')}</span>
+              <span className="font-mono text-zinc-950">{dutyCycle}% ({Math.round((dutyCycle / 100) * 255)} / 255)</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={dutyCycle}
+              onChange={(e) => setDutyCycle(Number(e.target.value))}
+              className="w-full accent-zinc-950 cursor-pointer"
+            />
+          </div>
+
+          {/* Formă de undă PWM generată */}
+          <div className="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+            <div className="flex justify-between text-[10px] font-mono text-zinc-400 mb-2">
+              <span>{tr('Osciloscop Digital Semnal GPIO (Timer PWM)', 'Digital Scope: GPIO Pin Waveform')}</span>
+              <span>T = 2.04 ms (f = 490 Hz)</span>
+            </div>
+            
+            {/* Vizualizare impulsuri */}
+            <div className="h-20 w-full flex items-end gap-1 overflow-hidden pt-2">
+              {[1, 2, 3, 4, 5].map((period) => (
+                <div key={period} className="flex-1 flex h-full items-end border-b border-zinc-700">
+                  {/* High state */}
+                  <div
+                    style={{ width: `${dutyCycle}%` }}
+                    className="h-full bg-[#facc15] border-t-2 border-r-2 border-[#facc15] transition-all"
+                  />
+                  {/* Low state */}
+                  <div
+                    style={{ width: `${100 - dutyCycle}%` }}
+                    className="h-0.5 bg-zinc-700 transition-all"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Rezultat Tensiune Eficace */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-white border border-zinc-200">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block mb-0.5">
+                {tr('Tensiune Medie Rezultată (V_eff)', 'Effective Equivalent Voltage')}
+              </span>
+              <div className="text-2xl font-black text-zinc-950 font-mono">
+                {effectiveVoltage} V
+              </div>
+            </div>
+
+            {/* Simulare luminozitate LED */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-zinc-600">{tr('Efect pe LED / Motor:', 'LED Brightness Preview:')}</span>
+              <div
+                style={{
+                  opacity: Math.max(0.05, dutyCycle / 100),
+                  boxShadow: `0 0 ${dutyCycle / 4}px rgba(250, 204, 21, ${dutyCycle / 100})`,
+                }}
+                className="w-8 h-8 rounded-full bg-[#facc15] border border-amber-500 transition-all"
+              />
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 3: HARTA MEMORIEI EMBEDDED */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('2. Triada Memoriei: Flash vs. SRAM vs. EEPROM', '2. Memory Architecture: Flash vs. SRAM vs. EEPROM')}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">
+              {tr('Memoria Flash (ROM Non-Volatil)', 'Flash ROM (Non-Volatile)')}
+            </span>
+            <div className="text-base font-black text-zinc-950">{tr('Stocare Cod & Constante', 'Binary Code & Strings')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr(
+                'Aici se compilează instrucțiunile mașină (.hex / .bin). Datele rămân intacte după deconectarea alimentării. Cicluri de scriere: ~10.000 cicluri.',
+                'Stores compiled instructions and read-only assets. Retains contents without power. Endurance: ~10,000 flash cycles.'
+              )}
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-amber-800 tracking-wider block">
+              {tr('Memoria SRAM (RAM Volatil)', 'Static RAM (Volatile)')}
+            </span>
+            <div className="text-base font-black text-amber-950">{tr('Variabile, Heap & Stack', 'Live State, Stack & Heap')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr(
+                'Memorie ultrarapidă în care rulează variabilele tale. La oprirea alimentării, conținutul dispare instantaneu. Dacă depășești cei 2 KB pe Arduino, apare fenomenul de Stack Overflow.',
+                'Blazing-fast read/write memory. Power-down wipes contents instantly. Exceeding RAM bounds causes catastrophic stack collision.'
+              )}
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">
+              {tr('Memoria EEPROM (NVRAM)', 'EEPROM (Byte-Addressable)')}
+            </span>
+            <div className="text-base font-black text-zinc-950">{tr('Setări & Calibrări Senzori', 'Settings & Calibration')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr(
+                'Poate fi ștearsă și scrisă octet cu octet. Ideală pentru stocarea parolelor Wi-Fi, pragurilor de temperatură sau contorilor de ore de funcționare (100.000 cicluri).',
+                'Byte-level non-volatile memory for Wi-Fi credentials, sensor offsets, and operating hour meters (100,000 cycles).'
+              )}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 4: COD EXEMPLU TIMER PWM FĂRĂ DELAY */}
+      <section className="mb-16 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('3. Cod Model: Control PWM Hardware', '3. Model Implementation: Hardware Timer PWM')}
+        </h2>
+
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-white shadow-xs">
+          <div className="flex items-center justify-between bg-zinc-900/90 px-4 py-3 border-b border-zinc-800 text-xs">
+            <div className="flex items-center gap-2 font-mono text-zinc-300">
+              <Code2 size={15} className="text-amber-400" />
+              <span>hardware_pwm_timer.ino</span>
+            </div>
+            <button
+              onClick={copyCode}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200 hover:bg-zinc-700 transition active:scale-95 cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              <span>{copied ? tr('Copiat!', 'Copied!') : tr('Copiază', 'Copy')}</span>
+            </button>
+          </div>
+
+          <pre className="p-4 sm:p-6 font-mono text-xs sm:text-sm text-zinc-300 overflow-x-auto leading-relaxed">
+            <code>{codeExample}</code>
+          </pre>
+        </div>
+      </section>
+
+    </main>
   );
 }

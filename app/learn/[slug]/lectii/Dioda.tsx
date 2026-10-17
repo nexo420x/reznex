@@ -3,166 +3,221 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from '@/context/LocaleContext';
+import { ArrowLeft, Zap, ShieldAlert, CheckCircle2, Sliders, Activity } from 'lucide-react';
 
 export default function DiodaPage() {
-  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+
+  // Simulator Stare
   const [baterieInversa, setBaterieInversa] = useState(false);
   const [tipCurent, setTipCurent] = useState<'DC' | 'AC'>('DC');
   const [fazaAlternanta, setFazaAlternanta] = useState(true);
 
-  return (
-    <main style={{ maxWidth: '850px', margin: '40px auto 0 auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif', flex: '1 0 auto', width: '100%', boxSizing: 'border-box' }}>
+  // Calculator Rezistență de Balast LED (R = (Vin - Vf) / I)
+  const [ledVin, setLedVin] = useState(5.0); // 5V USB
+  const [ledVf, setLedVf] = useState(2.0); // 2V Roșu / Galben
+  const [ledMa, setLedMa] = useState(15); // 15mA
 
-      {/* Buton Înapoi */}
-      <Link href="/learn" className="inline-flex items-center gap-2 text-sm font-medium text-[#9BA0A8] hover:text-[#15161A] transition-colors mb-8">
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        {tr('Înapoi la lecții', 'Back to lessons')}
-      </Link>
+  const calculatedR = Math.max(10, Math.round(((ledVin - ledVf) / (ledMa / 1000))));
+  const standardR = [220, 330, 470, 1000].find((val) => val >= calculatedR) || calculatedR;
+
+  return (
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
+      
+      {/* Buton Înapoi Stil Apple */}
+      <div className="mb-8">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+        >
+          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+          <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
+        </Link>
+      </div>
 
       {/* Header-ul ghidului */}
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 px-2.5 py-1 rounded-md">
-          {tr('Ghid Practic pentru Începători', 'A practical guide for beginners')}
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#15161A] mt-4 mb-3 tracking-tight">
-          {tr('Ce este o Diodă și cum funcționează?', 'What is a diode and how does it work?')}
+      <div className="mb-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
+          <Zap size={13} className="text-amber-800" />
+          <span>{tr('Semiconductori Fundamentali', 'Semiconductors Guide')}</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+          {tr('Dioda – Supapa de Sens a Curentului Electric', 'The Diode: One-Way Electrical Valve')}
         </h1>
-        <p className="text-base sm:text-lg text-[#60646C] leading-relaxed">
-          {tr('Cea mai simplă explicație despre componenta care controlează sensul curentului electric.', 'A simple guide to the component that controls the direction of electric current.')}
+
+        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+          {tr(
+            'Protecție la polaritate inversă, redresare AC/DC, căderea de tensiune Vf și calculul rezistenței de balast pentru orice LED.',
+            'Reverse polarity protection, AC/DC rectification, forward voltage drop Vf, and LED ballast resistor calculations.'
+          )}
         </p>
       </div>
 
-      <hr className="border-[#ECEDF1] my-8" />
+      <div className="h-px bg-zinc-200/80 my-8" />
 
-      {/* SECȚIUNEA 1: EXPLICATIA SIMPLA */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('1. Ce este o diodă? (Analogia cu supapa de apă)', '1. What is a diode? (The water valve analogy)')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Imaginează-ți o ', 'Imagine a ')}<strong>{tr('supapă montată pe o țeavă de apă', 'valve fitted in a water pipe')}</strong>{tr(': ea lasă apa să curgă într-o singură direcție, dar dacă apa încearcă să vină înapoi, supapa se închide instantaneu și blochează totul.', ': it lets water flow one way, then closes to stop any flow in the opposite direction.')}
+      {/* SECȚIUNEA 1: EXPLICATIA FIZICĂ */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('1. Ce este o diodă? (Analogia supapei de sens)', '1. What is a diode? (The check-valve analogy)')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Imaginează-ți o ',
+            'Imagine a '
+          )}
+          <strong>{tr('supapă cu clapetă montată pe o țeavă hidraulică', 'hydraulic check-valve')}</strong>:
+          {tr(
+            ' apa poate împinge clapeta și trece înainte, dar dacă presiunea se inversează, clapeta se trântește și blochează complet returul. Exact asta face o diodă semiconductor (joncțiune P-N): lasă electronii să treacă din Anod (+) spre Catod (-) și taie complet curentul în sens invers.',
+            ' water pushes the flap open in the forward direction, but reversing the flow slams it shut. A semiconductor diode (P-N junction) does the exact same thing: allows current from Anode (+) to Cathode (-), while blocking reverse current.'
+          )}
         </p>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Exact asta face și o ', 'That’s exactly what a ')}<strong>{tr('diodă', 'diode')}</strong>{tr(' în circuitele electrice: este o piesă care ', ' does in an electrical circuit: it ')}<strong>{tr('lasă curentul electric să treacă într-un singur sens', 'lets current flow in one direction')}</strong>{tr(' și îl blochează complet dacă vine din sens invers.', ' and blocks it from flowing the other way.')}
-        </p>
-        <div className="bg-[#F8F9FA] p-4 rounded-xl border border-[#ECEDF1] space-y-2 text-sm">
-          <p>{tr('Dioda are două borne (picioare):', 'A diode has two terminals (leads):')}</p>
-          <ul className="list-disc pl-6 space-y-1">
-            <li><strong>{tr('Anod (+)', 'Anode (+)')}</strong> – {tr('intrarea prin care vrea curentul să intre.', 'the side where conventional current enters.')}</li>
-            <li><strong>{tr('Catod (-)', 'Cathode (−)')}</strong> – {tr('ieșirea. Pe componenta reală, Catodul este marcat mereu cu o ', 'the side where current exits. On a physical diode, the cathode is marked with a ')}<strong>{tr('linie dungată (gri sau neagră)', 'coloured band (usually grey or black)')}</strong>.</li>
-          </ul>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">
+              {tr('Identificare Fizică pe Placă', 'Physical Package Marking')}
+            </span>
+            <div className="flex items-center gap-3 text-xs font-bold text-zinc-900">
+              <span className="px-2.5 py-1 bg-zinc-100 rounded-lg border border-zinc-200">
+                {tr('Anod (+): Fără marcaj', 'Anode (+): Clean side')}
+              </span>
+              <span className="px-2.5 py-1 bg-zinc-950 text-white rounded-lg border border-zinc-800">
+                {tr('Catod (-): Dungă argintie / albă', 'Cathode (-): Banded stripe')}
+              </span>
+            </div>
+          </div>
+          <div className="text-xs text-zinc-500 font-mono">
+            {tr('Cădere de tensiune tipică: 0.7V (Siliciu) • 0.3V (Schottky)', 'Typical Vf: 0.7V (Silicon) • 0.3V (Schottky)')}
+          </div>
         </div>
       </section>
 
-      {/* SECȚIUNEA 2: SIMULATORUL INTERACTIV (RESPONSIVE) */}
-      <section className="mb-12 bg-[#F8F9FA] border border-[#ECEDF1] rounded-2xl p-4 sm:p-6">
-        <h3 className="text-base font-bold text-[#15161A] mb-2">{tr('Experimentează: Pune dioda la treabă!', 'Try it: put the diode to work!')}</h3>
-        <p className="text-xs text-[#60646C] mb-6">
-          {tr('Apasă pe butoane ca să vezi cum dioda lasă curentul să treacă sau cum îl blochează când întorci bateria.', 'Use the controls to see when the diode lets current through and what happens when you reverse the battery.')}
-        </p>
+      {/* SECȚIUNEA 2: SIMULATORUL INTERACTIV AC / DC */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="mb-6">
+          <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-[#facc15]/20 border border-[#facc15]/40 px-2.5 py-0.5 rounded-full mb-1.5 inline-block">
+            {tr('LABORATOR INTERACTIV 1', 'INTERACTIVE LAB 1')}
+          </span>
+          <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
+            {tr('Simulator Circuit: Redresare & Protecție Baterie', 'Circuit Simulator: Rectification & Protection')}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-600 font-medium">
+            {tr(
+              'Alege tipul de curent și testează polaritatea pentru a observa comportamentul diodei în timp real.',
+              'Choose between DC battery or AC alternating current and toggle polarity to see conduction in action.'
+            )}
+          </p>
+        </div>
 
-        {/* Control Moduri */}
-        <div className="flex flex-col sm:flex-row gap-2 mb-6 border-b border-[#ECEDF1] pb-4">
+        {/* Taburi Mod Curent */}
+        <div className="flex gap-2 mb-6">
           <button
             type="button"
             onClick={() => setTipCurent('DC')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all text-center ${tipCurent === 'DC' ? 'bg-[#15161A] text-white' : 'bg-gray-100 text-[#60646C]'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              tipCurent === 'DC'
+                ? 'bg-zinc-950 text-white shadow-xs'
+                : 'bg-zinc-100 text-zinc-600 hover:text-black'
+            }`}
           >
-            {tr('Baterie normală (Curent Continuu)', 'Battery (direct current)')}
+            {tr('Baterie (Curent Continuu DC)', 'DC Battery Supply')}
           </button>
           <button
             type="button"
             onClick={() => setTipCurent('AC')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all text-center ${tipCurent === 'AC' ? 'bg-[#15161A] text-white' : 'bg-gray-100 text-[#60646C]'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              tipCurent === 'AC'
+                ? 'bg-zinc-950 text-white shadow-xs'
+                : 'bg-zinc-100 text-zinc-600 hover:text-black'
+            }`}
           >
-            {tr('Priză / Alternator (Curent Alternativ)', 'Mains / alternator (alternating current)')}
+            {tr('Alternator / Priză (Curent Alternativ AC)', 'AC Alternating Supply')}
           </button>
         </div>
 
-        {/* Panou Simulator */}
-        <div className="bg-white border border-[#ECEDF1] rounded-xl p-4 sm:p-6 shadow-sm flex flex-col items-center gap-6 overflow-hidden">
-
+        {/* Simulator Graphic Box */}
+        <div className="bg-zinc-950 rounded-2xl p-6 border border-zinc-800 text-white font-mono flex flex-col items-center gap-6">
+          
           {tipCurent === 'AC' && (
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-[#F4F6F8] p-3 rounded-lg w-full justify-between">
-              <span className="text-xs font-medium text-[#60646C]">{tr('Simulează curentul de la priză (care își schimbă sensul non-stop):', 'Simulate mains current, which constantly changes direction:')}</span>
+            <div className="flex items-center justify-between w-full bg-zinc-900 p-3 rounded-xl border border-zinc-800 text-xs">
+              <span className="text-zinc-400">
+                {tr('Alternanță sinusoidă AC:', 'AC sinusoidal half-wave:')}
+              </span>
               <button
                 type="button"
                 onClick={() => setFazaAlternanta(!fazaAlternanta)}
-                className="w-full sm:w-auto px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded hover:bg-blue-700 transition-colors whitespace-nowrap"
+                className="px-3 py-1 rounded-lg bg-[#facc15] text-black font-bold text-xs hover:bg-[#eab308] cursor-pointer"
               >
-                {fazaAlternanta ? tr('Sens Direct +', 'Forward direction +') : tr('Sens Invers -', 'Reverse direction −')}
+                {fazaAlternanta ? tr('Semiciclu Pozitiv (+)', 'Positive Half (+)') : tr('Semiciclu Negativ (-)', 'Negative Half (-)')}
               </button>
             </div>
           )}
 
-          {/* Schema grafică scalabilă */}
-          <div className="flex items-center justify-center gap-2 sm:gap-6 font-mono w-full max-w-full overflow-x-auto py-2">
-
-            {/* Sursa ta */}
-            <div className="flex flex-col items-center border p-1.5 sm:p-2 rounded bg-[#F4F6F8] min-w-[75px] sm:min-w-[90px] text-center">
-              <span className="text-[9px] sm:text-[10px] text-gray-400">{tr('Sursa ta', 'Your source')}</span>
-              <span className="font-bold text-[11px] sm:text-sm truncate max-w-[80px] sm:max-w-none">
-                {tipCurent === 'DC'
-                  ? (baterieInversa ? tr('Inversă', 'Reversed') : tr('Normală', 'Normal'))
-                  : (fazaAlternanta ? tr('Direct', 'Forward') : tr('Invers', 'Reverse'))
-                }
-              </span>
+          {/* Schemă Circuit Scalabilă */}
+          <div className="flex items-center justify-center gap-3 sm:gap-6 w-full py-4 text-xs">
+            {/* Sursa */}
+            <div className="px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-center font-bold">
+              {tipCurent === 'DC'
+                ? (!baterieInversa ? '+12V DC [BAT]' : '-12V REV [BAT]')
+                : (fazaAlternanta ? '+12V AC PHASE' : '-12V AC PHASE')}
             </div>
 
-            <span className="text-gray-300 text-xs sm:text-sm">─▶</span>
+            <span className="text-zinc-600 font-bold">──▶</span>
 
-            {/* Dioda */}
-            <div className="flex flex-col items-center flex-shrink-0">
-              <svg width="50" height="35" viewBox="0 0 60 40" className="sm:w-[65px] sm:h-[40px]">
-                <line x1="0" y1="20" x2="20" y2="20" stroke="#15161A" strokeWidth="2" />
+            {/* Simbol Diodă SVG */}
+            <div className="flex flex-col items-center">
+              <svg width="60" height="40" viewBox="0 0 60 40" className="stroke-white">
+                <line x1="0" y1="20" x2="20" y2="20" strokeWidth="2" />
                 <polygon
                   points="20,10 40,20 20,30"
-                  fill={
-                    tipCurent === 'DC'
-                      ? (!baterieInversa ? "#2563eb" : "#15161A")
-                      : (fazaAlternanta ? "#2563eb" : "#15161A")
-                  }
-                  stroke="#15161A"
+                  fill={(tipCurent === 'DC' ? !baterieInversa : fazaAlternanta) ? '#34d399' : '#3f3f46'}
                   strokeWidth="2"
                 />
-                <line x1="40" y1="10" x2="40" y2="30" stroke="#15161A" strokeWidth="2" />
-                <line x1="40" y1="20" x2="60" y2="20" stroke="#15161A" strokeWidth="2" />
+                <line x1="40" y1="10" x2="40" y2="30" strokeWidth="2.5" />
+                <line x1="40" y1="20" x2="60" y2="20" strokeWidth="2" />
               </svg>
-              <span className="text-[8px] sm:text-[9px] text-gray-400 mt-1 whitespace-nowrap">Dioda</span>
+              <span className="text-[10px] text-zinc-500 mt-1">Diodă 1N4007</span>
             </div>
 
-            <span className="text-gray-300 text-xs sm:text-sm">─</span>
+            <span className="text-zinc-600 font-bold">──▶</span>
 
             {/* Consumator / LED */}
-            <div className="flex flex-col items-center flex-shrink-0">
-              {(() => {
-                let aprins = false;
-                if (tipCurent === 'DC' && !baterieInversa) aprins = true;
-                if (tipCurent === 'AC' && fazaAlternanta) aprins = true;
-
-                return (
-                  <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${aprins ? 'bg-amber-400 border-amber-500 shadow-md animate-pulse' : 'bg-gray-100 border-gray-300'}`}>
-                    💡
-                  </div>
-                );
-              })()}
-              <span className="text-[8px] sm:text-[10px] text-gray-400 mt-1">{tr('Becul', 'Bulb')}</span>
-            </div>
+            {(() => {
+              const conducts = (tipCurent === 'DC' && !baterieInversa) || (tipCurent === 'AC' && fazaAlternanta);
+              return (
+                <div className={`px-4 py-2 rounded-xl border text-center font-bold transition-all duration-300 ${
+                  conducts ? 'bg-amber-400 text-black border-amber-300 shadow-[0_0_20px_rgba(250,204,21,0.5)]' : 'bg-zinc-900 text-zinc-500 border-zinc-800'
+                }`}>
+                  {conducts ? tr('BEC APRINS', 'LOAD ACTIVE') : tr('BLOCAT', 'OFF')}
+                </div>
+              );
+            })()}
           </div>
 
-          {/* Text explicativ dinamic */}
-          <div className="text-xs text-center border-t pt-4 w-full text-[#3c3f44] leading-relaxed px-2">
+          {/* Verdict Explicație */}
+          <div className="text-xs text-center border-t border-zinc-800/80 pt-4 w-full text-zinc-300 leading-relaxed">
             {tipCurent === 'DC' ? (
               baterieInversa ? (
-                <span><strong>{tr('Bateria e pusă invers:', 'The battery is reversed:')}</strong> {tr('Curentul încearcă să intre prin spatele diodei. Supapa se închide. Becul rămâne ', 'Current tries to enter through the back of the diode, so the valve closes and the bulb stays ')}<strong>{tr('stins', 'off')}</strong>.</span>
+                <span className="text-red-400">
+                  {tr('Polaritate inversată detectată! Dioda este în blocare (Reverse Bias). Circuitul tău este salvat de la scurtcircuit.', 'Reverse polarity detected! Diode is in Reverse Bias. Your downstream ICs are saved from reverse polarity destruction.')}
+                </span>
               ) : (
-                <span><strong>{tr('Bateria e pusă corect:', 'The battery is connected correctly:')}</strong> {tr('Curentul intră în direcția săgeții. Dioda se deschide (pierzi doar ~0.7V ca taxă de trecere), iar becul se ', 'Current flows in the direction of the arrow. The diode conducts (with a drop of about 0.7 V), and the bulb turns ')}<strong>{tr('aprinde', 'on')}</strong>!</span>
+                <span className="text-emerald-400">
+                  {tr('Polaritate corectă (Forward Bias). Dioda conduce curentul spre sarcină cu o mică pierdere de ~0.7V.', 'Normal Forward Bias conduction. Current flows safely to the load with ~0.7V drop across the silicon junction.')}
+                </span>
               )
             ) : (
               fazaAlternanta ? (
-                <span><strong>{tr('Undă Pozitivă:', 'Positive half-cycle:')}</strong> {tr('Curentul merge înainte, dioda îl lasă să treacă, iar curentul ajunge cu succes la bec.', 'Current flows forward, the diode conducts, and the bulb lights up.')}</span>
+                <span className="text-emerald-400">
+                  {tr('Jumătatea pozitivă a undei sinusoidale trece prin diodă.', 'Positive AC alternation conducts through the diode.')}
+                </span>
               ) : (
-                <span><strong>{tr('Undă Negativă:', 'Negative half-cycle:')}</strong> {tr('Curentul vrea să se întoarcă înapoi prin circuit. Dioda blochează complet drumul! Așa se transformă curentul alternativ în curent continuu (redresare).', 'Current tries to flow the other way, but the diode blocks it. This is how a diode rectifies alternating current into direct current.')}</span>
+                <span className="text-amber-400">
+                  {tr('Jumătatea negativă a undei este tăiată complet. Aceasta este redresarea mono-alternanță!', 'Negative half-cycle is blocked. This forms a half-wave rectifier!')}
+                </span>
               )
             )}
           </div>
@@ -171,59 +226,147 @@ export default function DiodaPage() {
             <button
               type="button"
               onClick={() => setBaterieInversa(!baterieInversa)}
-              className="w-full sm:w-auto px-4 py-2 bg-[#15161A] text-white text-xs font-semibold rounded-lg hover:bg-gray-800 transition-colors shadow-sm"
+              className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-white font-bold transition-all cursor-pointer"
             >
-              {tr('Întoarce Bateria pe dos', 'Reverse the battery')}
+              {baterieInversa ? tr('Restabilește Polaritatea Normală (+)', 'Restore Normal Polarity (+)') : tr('Inversează Bateria (-)', 'Reverse Battery Polarity (-)')}
             </button>
           )}
         </div>
       </section>
 
-      {/* SECȚIUNEA 3: TIPURI DE DIODE */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('2. Cele mai folosite tipuri de diode', '2. Common types of diode')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-6">
-          {tr('Diodele vin în diferite forme, în funcție de super-puterea lor specială:', 'Diodes come in several types, each with its own strengths:')}
-        </p>
+      {/* SECȚIUNEA 3: CALCULATOR DE REZISTENȚĂ DE BALAST LED */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-zinc-50 p-6 sm:p-8">
+        <div className="mb-6">
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 bg-white border border-zinc-200 px-2.5 py-0.5 rounded-full mb-1.5 inline-block">
+            {tr('LABORATOR INTERACTIV 2', 'INTERACTIVE LAB 2')}
+          </span>
+          <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
+            {tr('Calculator Rezistență de Balast pentru LED', 'LED Current-Limiting Resistor Calculator')}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-600 font-medium">
+            {tr(
+              'Un LED este tot o diodă! Fără o rezistență de limitare serie, un LED se arde în câteva milisecunde.',
+              'An LED is a diode too! Without a series ballast resistor, an LED burns out within milliseconds.'
+            )}
+          </p>
+        </div>
 
-        <div className="space-y-4">
-          <div className="p-4 border rounded-xl border-[#ECEDF1] bg-white">
-            <h3 className="font-bold text-[#15161A] text-sm mb-1">1. Dioda LED (Light Emitting Diode)</h3>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('Da, beculețele LED din lanterne, ecrane sau decorațiuni sunt tot diode! Când curentul trece prin ele în sensul corect, ele emit lumină. Dacă le pui invers în circuit, nu vor lumina și vor bloca curentul.', 'LEDs in torches, displays, and decorations are diodes too. They emit light when current flows the right way; reverse them and they won’t light up or pass current.')}
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+          <div className="space-y-4">
+            <div>
+              <div className="flex justify-between text-xs font-black text-zinc-900 mb-1">
+                <span>{tr('Tensiune Sursă (Vin):', 'Supply Voltage (Vin):')}</span>
+                <span className="font-mono text-zinc-950 font-bold">{ledVin} V</span>
+              </div>
+              <input
+                type="range"
+                min="3.3"
+                max="12"
+                step="0.1"
+                value={ledVin}
+                onChange={(e) => setLedVin(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+              <span className="text-[10px] text-zinc-400">3.3V (ESP32) • 5V (USB/Arduino) • 12V</span>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-black text-zinc-900 mb-1">
+                <span>{tr('Cădere de Tensiune LED (Vf):', 'LED Forward Drop (Vf):')}</span>
+                <span className="font-mono text-amber-800 font-bold">{ledVf} V</span>
+              </div>
+              <input
+                type="range"
+                min="1.8"
+                max="3.4"
+                step="0.1"
+                value={ledVf}
+                onChange={(e) => setLedVf(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+              <span className="text-[10px] text-zinc-400">~1.8V Roșu • ~2.1V Verde • ~3.2V Albastru/Alb</span>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-black text-zinc-900 mb-1">
+                <span>{tr('Curent Dorit LED (I):', 'Desired Current (I):')}</span>
+                <span className="font-mono text-emerald-700 font-bold">{ledMa} mA</span>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="25"
+                value={ledMa}
+                onChange={(e) => setLedMa(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+              <span className="text-[10px] text-zinc-400">10-20mA este optim pentru un LED standard</span>
+            </div>
           </div>
 
-          <div className="p-4 border rounded-xl border-[#ECEDF1] bg-white">
-            <h3 className="font-bold text-[#15161A] text-sm mb-1">2. Dioda Rectificatoare (Standard)</h3>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('Sunt micile piese negre cu o dungă argintie (ex: 1N4007). Se folosesc în încărcătoarele de telefon pentru a transforma curentul periculos și oscilant de la priză (AC) în curent stabil și curat (DC) de care are nevoie bateria ta.', 'These small black components with a silver band (such as the 1N4007) are used in power supplies to rectify AC into the DC a device needs.')}
-            </p>
-          </div>
+          <div className="flex flex-col justify-center gap-3 bg-zinc-50 p-5 rounded-xl border border-zinc-200/80 font-mono text-xs">
+            <div>
+              <span className="text-[10px] text-zinc-500 uppercase tracking-wider block">
+                {tr('Formula: R = (Vin - Vf) / I', 'Formula: R = (Vin - Vf) / I')}
+              </span>
+              <span className="text-2xl font-black text-zinc-950 font-mono">
+                {calculatedR} Ω
+              </span>
+              <span className="text-[11px] text-zinc-600 block mt-1">
+                {tr('Valoare comercială standard E24 recomandată:', 'Closest E24 standard value:')}{' '}
+                <strong className="text-amber-800 text-sm">{standardR} Ω</strong>
+              </span>
+            </div>
 
-          <div className="p-4 border rounded-xl border-[#ECEDF1] bg-white">
-            <h3 className="font-bold text-[#15161A] text-sm mb-1">3. Dioda Schottky</h3>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('O diodă specială care reacționează super rapid și "fură" mai puțină energie din circuit atunci când curentul trece prin ea. Este perfectă pentru circuitele solare sau aparatele pe baterii unde contează fiecare strop de curent.', 'A fast diode with a lower forward-voltage drop, which wastes less power. It’s useful in solar circuits and battery-powered devices where every bit of energy matters.')}
-            </p>
-          </div>
-
-          <div className="p-4 border rounded-xl border-[#ECEDF1] bg-white">
-            <h3 className="font-bold text-[#15161A] text-sm mb-1">4. Dioda Zener</h3>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('Aceasta este o diodă "rebelă". În sens normal funcționează ca oricare alta, dar este proiectată special să poată lăsa curentul să treacă înapoi (în sens invers) fără să se strice, doar atunci când tensiunea depășește o anumită valoare fixă. E folosită ca o centură de siguranță pentru stabilizarea tensiunii.', 'A Zener diode behaves like a regular diode in the forward direction, but is designed to conduct in reverse once a specified breakdown voltage is reached. It’s often used to clamp or regulate voltage.')}
-            </p>
+            <div className="pt-2 border-t border-zinc-200">
+              <span className="text-[10px] text-zinc-500 uppercase tracking-wider block">
+                {tr('Putere disipată pe rezistență:', 'Resistor Power Loss:')}
+              </span>
+              <span className="text-sm font-bold text-zinc-800">
+                {((ledVin - ledVf) * (ledMa / 1000) * 1000).toFixed(1)} mW (Sub 250mW, rezistor standard 1/4W e perfect)
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECȚIUNEA 4: REGULI DE AUR */}
-      <section className="mb-16 border-l-4 border-amber-500 bg-amber-50/50 rounded-r-xl p-5">
-        <h4 className="text-sm font-bold text-amber-900 mb-1">{tr('⚠️ La ce să fii atent când lucrezi cu o diodă:', '⚠️ Things to watch out for when using diodes:')}</h4>
-        <ul className="list-disc pl-5 text-xs text-amber-800 space-y-1.5 leading-relaxed">
-          <li><strong>{tr('Nu o monta invers:', 'Check the polarity:')}</strong> {tr('Dacă ai construit un proiect și nu pornește, verifică dacă dunga de pe diodă (Catodul) este îndreptată spre direcția corectă de ieșire a curentului.', 'If your project won’t start, check that the band marking the cathode is facing the right way for current to flow.')}</li>
-          <li><strong>{tr('Căderea de tensiune:', 'Forward voltage drop:')}</strong> {tr('Ține minte că o diodă normală de siliciu mănâncă în jur de 0.7V din circuit. Dacă alimentezi ceva cu o baterie de 5V printr-o diodă, la ieșire vei mai avea doar în jur de 4.3V!', 'A standard silicon diode drops about 0.7 V. If you feed a circuit with 5 V through one, you’ll have roughly 4.3 V left at the output.')}</li>
-        </ul>
+      {/* SECȚIUNEA 4: TIPURI CHEIE DE DIODE */}
+      <section className="mb-16 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('2. Tipuri de diode indispensabile pe bancul de lucru', '2. Essential Diode Types in the Lab')}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-black uppercase text-zinc-700 bg-zinc-100 px-2 py-0.5 rounded-md mb-2 inline-block">
+              SERIA 1N400x
+            </span>
+            <h4 className="font-black text-sm text-zinc-950 mb-1">
+              {tr('Diodă de Redresare (ex: 1N4007)', 'Rectifier Diode (e.g. 1N4007)')}
+            </h4>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr(
+                'Suportă până la 1000V și 1A. Ideală pentru punți redresoare, protecție la relee inductive (Flyback diode) și surse clasice.',
+                'Handles up to 1000V and 1A. Ideal for rectifier bridges, inductive relay flyback protection, and linear power supplies.'
+              )}
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-black uppercase text-amber-800 bg-[#facc15]/20 px-2 py-0.5 rounded-md mb-2 inline-block">
+              CĂDERE MICĂ (LOW VF)
+            </span>
+            <h4 className="font-black text-sm text-zinc-950 mb-1">
+              {tr('Diodă Schottky (ex: 1N5819 / BAT54)', 'Schottky Diode (e.g. 1N5819 / BAT54)')}
+            </h4>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr(
+                'Comută ultra-rapid și are cădere de tensiune de doar 0.2V - 0.3V (față de 0.7V). Esențială în circuite pe baterii și convertoare comutație (Buck/Boost).',
+                'Switches ultra-fast with only 0.2V - 0.3V drop (vs 0.7V). Essential in battery-operated gear and switching converters.'
+              )}
+            </p>
+          </div>
+        </div>
       </section>
 
     </main>

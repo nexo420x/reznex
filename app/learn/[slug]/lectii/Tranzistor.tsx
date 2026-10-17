@@ -3,161 +3,422 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from '@/context/LocaleContext';
+import { ArrowLeft, Cpu, ShieldAlert, CheckCircle2, Sliders, Activity, Zap, Flame, Sparkles } from 'lucide-react';
 
 export default function TranzistorPage() {
-  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+
+  // Simulator Stare
   const [bazaActiva, setBazaActiva] = useState(false);
 
+  // Calculator Rezistență Bază în Saturație
+  // Ib = (Ic / beta) * overdrive
+  // Rb = (Vgpio - Vbe) / Ib
+  const [vGpio, setVGpio] = useState<number>(3.3); // 3.3V ESP32 / 5V Arduino
+  const [iLoadMa, setILoadMa] = useState<number>(150); // 150mA sarcină (ex: releu mic, motor)
+  const [betaGain, setBetaGain] = useState<number>(100); // hFE tipic 2N2222 / BC547
+  const [overdrive, setOverdrive] = useState<number>(3); // factor de supraconducție pentru saturație fermă (2x - 5x)
+
+  // Calcule
+  const vBe = 0.7; // Căderea joncțiunii Bază-Emitor Siliciu
+  const ibRequiredMa = (iLoadMa / betaGain) * overdrive;
+  const rbCalculated = Math.max(10, Math.round(((vGpio - vBe) / (ibRequiredMa / 1000))));
+
+  // Rezistențe standard din seria E24
+  const standardE24 = [100, 150, 220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 10000];
+  const recommendedR = standardE24.reduce((prev, curr) => 
+    Math.abs(curr - rbCalculated) < Math.abs(prev - rbCalculated) ? curr : prev
+  );
+
+  // Putere disipată în Rb
+  const powerDissipatedMw = Math.round(Math.pow(vGpio - vBe, 2) / (rbCalculated || 1) * 1000);
+
   return (
-    <main style={{ maxWidth: '850px', margin: '40px auto 0 auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif', flex: '1 0 auto', width: '100%', boxSizing: 'border-box' }}>
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
       
-      {/* Buton Înapoi */}
-      <Link href="/learn" className="inline-flex items-center gap-2 text-sm font-medium text-[#9BA0A8] hover:text-[#15161A] transition-colors mb-8">
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        {tr('Înapoi la lecții', 'Back to lessons')}
-      </Link>
+      {/* Buton Înapoi Stil Apple */}
+      <div className="mb-8">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+        >
+          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+          <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
+        </Link>
+      </div>
 
       {/* Header-ul ghidului */}
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 px-2.5 py-1 rounded-md">
-          {tr('Ghid Practic pentru Începători', 'A practical guide for beginners')}
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#15161A] mt-4 mb-3 tracking-tight">
-          {tr('Tranzistorul – Robinetul Controlat Electric', 'The Transistor: An Electrically Controlled Valve')}
+      <div className="mb-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
+          <Cpu size={13} className="text-amber-800" />
+          <span>{tr('Semiconductori & Comutație', 'Semiconductors & Switching')}</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+          {tr('Tranzistorul – Comutatorul Electronic de Putere', 'The Transistor: Electronic Power Switch')}
         </h1>
-        <p className="text-base sm:text-lg text-[#60646C] leading-relaxed">
-          {tr('Cum funcționează piesa care stă la baza întregii tehnologii moderne, explicată simplu, fără bătăi de cap.', 'A straightforward guide to the component at the heart of modern technology.')}
+
+        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+          {tr(
+            'Cum controlezi curenți mari de la o ieșire digitală de 3.3V, calculul rezistenței de bază pentru saturație fermă și diferența BJT vs MOSFET.',
+            'How to switch heavy loads from a 3.3V logic pin, base resistor saturation calculations, and BJT vs MOSFET fundamentals.'
+          )}
         </p>
       </div>
 
-      <hr className="border-[#ECEDF1] my-8" />
+      <div className="h-px bg-zinc-200/80 my-8" />
 
-      {/* SECȚIUNEA 1: EXPLICATIA SIMPLA */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('1. Ce este un tranzistor? (Analogia cu robinetul)', '1. What is a transistor? (The tap analogy)')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Dacă dioda era doar o supapă simplă, tranzistorul este un ', 'If a diode is a simple one-way valve, a transistor is a ')}<strong>{tr('robinet cu manetă', 'tap with a handle')}</strong>{tr('. Imaginează-ți un robinet clasic: ai o țeavă prin care vine multă apă (intrarea) și o țeavă prin care apa iese. Ca să curgă apa, trebuie să învârți de manetă cu degetul, folosind o forță foarte mică.', '. Picture a pipe carrying a lot of water. A tiny movement of the handle controls whether that water can flow.')}
+      {/* SECȚIUNEA 1: EXPLICATIA FIZICĂ & ANALOGIA ROBINETULUI */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('1. Ce este un tranzistor? (Analogia robinetului amplificator)', '1. What is a transistor? (The valve analogy)')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Dacă dioda este doar o supapă pasivă cu sens unic, tranzistorul bipolar NPN funcționează precum un ',
+            'While a diode is a passive check-valve, an NPN bipolar transistor operates like an '
+          )}
+          <strong>{tr('robinet hidraulic acționat electronic', 'electrically driven flow valve')}</strong>.
+          {tr(
+            ' Printr-o mișcare minusculă aplicată manetei (un curent de doar câțiva miliamperi injectat în Bază), permiți unui torent masiv de apă (amperi întregi) să curgă neobstrucționat între Colector și Emitor.',
+            ' By applying a minute current into the Base terminal, you allow a large current to pass freely from Collector to Emitter.'
+          )}
         </p>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Un tranzistor face exact același lucru, dar cu curentul electric. Are 3 picioare (borne):', 'A transistor does the same thing with electric current. It has three terminals:')}
-        </p>
-        <div className="bg-[#F8F9FA] p-4 rounded-xl border border-[#ECEDF1] space-y-2 text-sm">
-          <ul className="list-disc pl-6 space-y-1.5">
-            <li><strong>{tr('Colector (C):', 'Collector (C):')}</strong> {tr('Țeava de intrare, pe unde vine curentul mare (de exemplu, de la o baterie puternică).', 'The input pipe, carrying the larger current from a source such as a battery.')}</li>
-            <li><strong>{tr('Emitor (E):', 'Emitter (E):')}</strong> {tr('Țeava de ieșire, pe unde pleacă curentul mai departe în circuit.', 'The output pipe, carrying current onward through the circuit.')}</li>
-            <li><strong>{tr('Bază (B):', 'Base (B):')}</strong> {tr('Maneta robinetului. Când trimiți un curent foarte mic în Bază, tranzistorul se "deschide" și lasă curentul mare să treacă liber de la Colector la Emitor.', 'The tap handle. A small current into the base switches the transistor on, allowing a larger current to flow from collector to emitter.')}</li>
-          </ul>
+
+        {/* Pinout card */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block mb-1">
+              {tr('Pin 1 • Colector (C)', 'Pin 1 • Collector (C)')}
+            </span>
+            <div className="text-sm font-black text-zinc-900 mb-1">{tr('Intrarea de sarcină', 'Load input rail')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr('Conectat la polul negativ al sarcinii tale (motor, releu, bandă LED alimentată la 12V sau 24V).', 'Connected to the negative terminal of your load (motor, relay, 12V/24V LED strip).')}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 shadow-xs">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block mb-1">
+              {tr('Pin 2 • Bază (B)', 'Pin 2 • Base (B)')}
+            </span>
+            <div className="text-sm font-black text-amber-950 mb-1">{tr('Semnalul de control', 'Logic control gate')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr('Pinul logic de la microcontroler (3.3V / 5V) conectat OBLIGATORIU printr-o rezistență de limitare Rb.', 'Logic output pin from MCU, connected MANDATORILY through a current-limiting resistor Rb.')}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block mb-1">
+              {tr('Pin 3 • Emitor (E)', 'Pin 3 • Emitter (E)')}
+            </span>
+            <div className="text-sm font-black text-zinc-900 mb-1">{tr('Masa de referință (GND)', 'Ground reference')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr('Legat direct la masa comună (GND) a circuitului în configurația clasică de comutație Low-Side.', 'Tied directly to common circuit GND in a classic Low-Side switching configuration.')}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* SECȚIUNEA 2: SIMULATORUL INTERACTIV (RESPONSIVE) */}
-      <section className="mb-12 bg-[#F8F9FA] border border-[#ECEDF1] rounded-2xl p-4 sm:p-6">
-        <h3 className="text-base font-bold text-[#15161A] mb-2">{tr('Simularea: Tranzistorul ca un Comutator', 'Simulation: the transistor as a switch')}</h3>
-        <p className="text-xs text-[#60646C] mb-6">
-          {tr('Apasă pe buton ca să trimiți un semnal mic în ', 'Press the button to send a small signal to the ')}<strong>{tr('Bază (B)', 'base (B)')}</strong>{tr('. Puntea se va activa și va lăsa curentul mare de 12V să treacă prin tranzistor ca să învârtă motorul.', '. The transistor switches on and lets the 12 V supply power the motor.')}
-        </p>
-
-        {/* Grafic Circuit */}
-        <div className="bg-white border border-[#ECEDF1] rounded-xl p-4 sm:p-6 shadow-sm flex flex-col items-center gap-6 overflow-hidden">
-          <div className="flex items-center justify-center gap-2 sm:gap-6 font-mono w-full max-w-full overflow-x-auto py-2">
-            
-            {/* Colector */}
-            <div className="flex flex-col items-center border p-1.5 sm:p-2 rounded bg-[#F4F6F8] min-w-[75px] sm:min-w-[90px] text-center flex-shrink-0">
-              <span className="text-[9px] sm:text-[10px] text-gray-400">{tr('Colector (C)', 'Collector (C)')}</span>
-              <span className="font-bold text-xs sm:text-sm text-blue-600">{tr('Forță 12V', '12 V supply')}</span>
+      {/* SECȚIUNEA 2: SIMULATORUL INTERACTIV AL CIRCUITULUI */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Activity size={18} className="text-zinc-950" />
+              <h3 className="text-lg font-black text-zinc-950 tracking-tight">
+                {tr('Simulator Interactiv: Comutație Low-Side NPN', 'Interactive Simulator: NPN Low-Side Switch')}
+              </h3>
             </div>
-
-            <span className="text-gray-300 text-xs sm:text-sm">──▶</span>
-
-            {/* Tranzistorul central */}
-            <div className="flex flex-col items-center p-2 sm:p-4 bg-[#F8F9FA] border rounded-lg relative flex-shrink-0">
-              <svg width="50" height="50" viewBox="0 0 60 60" className="sm:w-[60px] sm:h-[60px]">
-                <line x1="10" y1="15" x2="30" y2="25" stroke="#15161A" strokeWidth="2" />
-                <line x1="10" y1="45" x2="30" y2="35" stroke="#15161A" strokeWidth="2" />
-                <line x1="30" y1="15" x2="30" y2="45" stroke="#15161A" strokeWidth="3" />
-                <line x1="30" y1="30" x2="55" y2="30" stroke={bazaActiva ? "#b45309" : "#15161A"} strokeWidth="2" />
-                <circle cx="30" cy="30" r="4" fill={bazaActiva ? "#10b981" : "#ef4444"} />
-              </svg>
-              
-              <div className="absolute top-[38px] right-[-15px] sm:right-[-10px] flex flex-col items-center">
-                <span className="text-[8px] sm:text-[9px] font-bold text-amber-700">{tr('Bază (B)', 'Base (B)')}</span>
-                <span className="text-[7px] sm:text-[8px] text-gray-400">{bazaActiva ? tr('Semnal ON', 'Signal ON') : '0 V'}</span>
-              </div>
-            </div>
-
-            <span className="text-gray-300 text-xs sm:text-sm">──▶</span>
-
-            {/* Emitor / Motor */}
-            <div className="flex flex-col items-center flex-shrink-0">
-              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center font-bold text-base sm:text-lg border-dashed transition-all duration-500 ${bazaActiva ? 'bg-emerald-50 border-emerald-500 text-emerald-600 animate-spin' : 'bg-gray-50 border-gray-300 text-gray-400'}`}>
-                ⚙️
-              </div>
-              <span className="text-[8px] sm:text-[10px] text-gray-400 mt-1">{tr('Emitor (E)', 'Emitter (E)')}</span>
-            </div>
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${bazaActiva ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-100 text-zinc-500 border border-zinc-200'}`}>
+              {bazaActiva ? tr('Tranzistor Saturat (ON)', 'Transistor Saturated (ON)') : tr('Tranzistor Blocat (OFF)', 'Transistor Cut-Off (OFF)')}
+            </span>
           </div>
-
-          {/* Starea curentă */}
-          <div className="text-xs text-center border-t pt-4 w-full text-[#3c3f44] leading-relaxed px-2">
-            {bazaActiva ? (
-              <span><strong>{tr('Tranzistor Deschis (ON):', 'Transistor on:')}</strong> {tr('Ai trimis curent în Bază. Robinetul s-a deschis complet, iar curentul trece de la Colector la Emitor. Motorul se învârte!', 'Current is flowing into the base. The valve is open, current flows from collector to emitter, and the motor spins!')}</span>
-            ) : (
-              <span><strong>{tr('Tranzistor Închis (OFF):', 'Transistor off:')}</strong> {tr('Curentul în Bază este zero. Robinetul este blocat strâns. Curentul de 12V nu poate trece mai departe, motorul stă pe loc.', 'There is no base current, so the valve is closed. The 12 V supply can’t reach the motor, so it stays still.')}</span>
+          <p className="text-xs text-zinc-500">
+            {tr(
+              'Apasă pe butonul de semnal GPIO pentru a trimite curent în bază și a vedea cum sarcina de 12V este acționată instantaneu.',
+              'Click the GPIO toggle to inject base current and observe the 12V high-power load turn on instantly.'
             )}
+          </p>
+        </div>
+
+        {/* Panou vizual circuit */}
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-6 flex flex-col items-center justify-center gap-6">
+          
+          <div className="flex flex-col sm:flex-row items-center justify-between w-full max-w-xl gap-4 font-mono text-xs">
+            
+            {/* Sursă logică MCU */}
+            <div className="flex flex-col items-center p-3 rounded-xl bg-white border border-zinc-200 shadow-xs w-full sm:w-36 text-center">
+              <span className="text-[10px] text-zinc-400 font-sans font-bold uppercase">{tr('Microcontroler', 'MCU Output')}</span>
+              <span className={`text-sm font-black mt-1 ${bazaActiva ? 'text-amber-600' : 'text-zinc-400'}`}>
+                {bazaActiva ? 'GPIO: HIGH (3.3V)' : 'GPIO: LOW (0V)'}
+              </span>
+              <span className="text-[10px] text-zinc-400 mt-1">
+                {bazaActiva ? `Ib ≈ ${(ibRequiredMa).toFixed(1)} mA` : 'Ib = 0 mA'}
+              </span>
+            </div>
+
+            <div className="text-zinc-400 font-bold hidden sm:block">───[ Rb ]───▶</div>
+
+            {/* Tranzistor Simbol SVG */}
+            <div className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col items-center ${bazaActiva ? 'bg-amber-500/10 border-amber-400 shadow-sm' : 'bg-white border-zinc-200'}`}>
+              <svg width="60" height="60" viewBox="0 0 60 60" className="overflow-visible">
+                {/* Linia verticală de bază */}
+                <line x1="24" y1="14" x2="24" y2="46" stroke="#18181b" strokeWidth="3" strokeLinecap="round" />
+                {/* Firul de intrare bază */}
+                <line x1="0" y1="30" x2="24" y2="30" stroke={bazaActiva ? "#f59e0b" : "#71717a"} strokeWidth="2.5" />
+                {/* Ramura Colector */}
+                <line x1="24" y1="20" x2="48" y2="6" stroke={bazaActiva ? "#10b981" : "#71717a"} strokeWidth="2.5" />
+                {/* Ramura Emitor cu săgeată NPN */}
+                <line x1="24" y1="40" x2="48" y2="54" stroke={bazaActiva ? "#10b981" : "#71717a"} strokeWidth="2.5" />
+                <polygon points="44,52 49,55 45,46" fill={bazaActiva ? "#10b981" : "#71717a"} />
+              </svg>
+              <span className="text-[10px] font-black uppercase text-zinc-500 mt-2">NPN BJT (2N2222)</span>
+            </div>
+
+            <div className="text-zinc-400 font-bold hidden sm:block">◀─── (GND)</div>
+
+            {/* Sarcină (Motor / Bec 12V) */}
+            <div className={`flex flex-col items-center p-3 rounded-xl border shadow-xs w-full sm:w-36 text-center transition-all duration-300 ${bazaActiva ? 'bg-emerald-500/10 border-emerald-300' : 'bg-white border-zinc-200'}`}>
+              <span className="text-[10px] text-zinc-400 font-sans font-bold uppercase">{tr('Sarcină 12V', '12V Load')}</span>
+              <div className="text-2xl my-1 animate-pulse">
+                {bazaActiva ? '⚡ Motor ON' : '💤 Inactiv'}
+              </div>
+              <span className="text-[10px] font-mono text-zinc-500">
+                {bazaActiva ? `Ic ≈ ${iLoadMa} mA` : 'Ic = 0 mA'}
+              </span>
+            </div>
+
           </div>
 
-          <button 
-            type="button"
+          {/* Buton acționare */}
+          <button
             onClick={() => setBazaActiva(!bazaActiva)}
-            className={`w-full sm:w-auto px-4 py-2 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm ${bazaActiva ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#15161A] hover:bg-gray-800'}`}
+            className={`w-full sm:w-auto px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-xs active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 ${
+              bazaActiva
+                ? 'bg-zinc-950 text-white hover:bg-zinc-800'
+                : 'bg-[#facc15] text-amber-950 hover:bg-[#f5c300]'
+            }`}
           >
-            {bazaActiva ? tr('Oprește semnalul din Bază', 'Turn off base signal') : tr('Apasă maneta (Trimite curent în Bază)', 'Press the handle (send current to the base)')}
+            <Zap size={15} />
+            <span>{bazaActiva ? tr('Oprește Semnalul GPIO (LOW)', 'Cut GPIO Signal (LOW)') : tr('Activează Semnalul GPIO (HIGH)', 'Send GPIO Signal (HIGH)')}</span>
           </button>
         </div>
       </section>
 
-      {/* SECȚIUNEA 3: NPN VS PNP */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('2. Cele două tipuri mari: NPN și PNP', '2. The two main types: NPN and PNP')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Când cumperi tranzistoare, o să vezi că se împart în două categorii importante. Diferența e doar modul în care se deschide robinetul:', 'Transistors come in two common types. The difference is how the “valve” is switched on:')}
+      {/* SECȚIUNEA 3: CALCULATORUL PENTRU REZISTENȚA DE BAZĂ (Rb) */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center gap-2 mb-2">
+          <Sliders size={18} className="text-zinc-950" />
+          <h3 className="text-lg font-black text-zinc-950 tracking-tight">
+            {tr('Calculator Inginerec: Rezistența de Bază pentru Saturație Fermă', 'Engineering Calculator: Saturation Base Resistor')}
+          </h3>
+        </div>
+        <p className="text-xs text-zinc-500 mb-6">
+          {tr(
+            'Pentru ca un tranzistor să funcționeze ca un comutator curat (saturat) și să nu se încălzească în regim activ, curentul injectat în bază trebuie multiplicat cu un factor de siguranță (Overdrive 2x-5x).',
+            'To ensure the transistor operates in deep saturation and does not dissipate excess heat in its active region, base current must be overdriven.'
+          )}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-          <div className="p-4 border border-[#ECEDF1] rounded-xl bg-white shadow-sm">
-            <h4 className="font-bold text-[#15161A] text-sm mb-1">{tr('Tranzistorul NPN (Cel mai folosit)', 'NPN transistor (the most common type)')}</h4>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('Acesta se deschide atunci când îi dai o tensiune ', 'It switches on when you apply a ')}<strong>{tr('pozitivă', 'positive voltage')}</strong>{tr(' pe Bază (pui un pic de plus). Curentul mare curge normal, de la Colector spre Emitor.', ' to the base. The larger current then flows from collector to emitter.')}
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          
+          {/* Slidere de configurare */}
+          <div className="space-y-5">
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Tensiune logică GPIO (V_gpio):', 'Logic GPIO Voltage (V_gpio):')}</span>
+                <span className="font-mono text-zinc-950">{vGpio.toFixed(1)} V</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVGpio(3.3)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${vGpio === 3.3 ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  3.3V (ESP32 / STM32)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVGpio(5.0)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${vGpio === 5.0 ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  5.0V (Arduino / AVR)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Curent cerut de sarcină (I_c):', 'Load Current (I_c):')}</span>
+                <span className="font-mono text-zinc-950">{iLoadMa} mA</span>
+              </div>
+              <input
+                type="range"
+                min="10"
+                max="600"
+                step="10"
+                value={iLoadMa}
+                onChange={(e) => setILoadMa(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+              <span className="text-[10px] text-zinc-400 block mt-1">
+                {tr('Exemple: Releu 5V = ~70mA, Motor DC mic = ~200mA, LED puternic = ~100mA', 'Examples: 5V Relay = ~70mA, Mini DC Motor = ~200mA, High-power LED = ~100mA')}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5">
+                  <span className="text-zinc-700">{tr('Câștig DC (hFE / β):', 'DC Gain (hFE / β):')}</span>
+                  <span className="font-mono text-zinc-950">{betaGain}</span>
+                </div>
+                <input
+                  type="range"
+                  min="30"
+                  max="300"
+                  step="10"
+                  value={betaGain}
+                  onChange={(e) => setBetaGain(Number(e.target.value))}
+                  className="w-full accent-zinc-950 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5">
+                  <span className="text-zinc-700">{tr('Factor Overdrive:', 'Overdrive Factor:')}</span>
+                  <span className="font-mono text-zinc-950">{overdrive}x</span>
+                </div>
+                <input
+                  type="range"
+                  min="2"
+                  max="5"
+                  step="1"
+                  value={overdrive}
+                  onChange={(e) => setOverdrive(Number(e.target.value))}
+                  className="w-full accent-zinc-950 cursor-pointer"
+                />
+              </div>
+            </div>
           </div>
-          <div className="p-4 border border-[#ECEDF1] rounded-xl bg-white shadow-sm">
-            <h4 className="font-bold text-[#15161A] text-sm mb-1">PNP transistor</h4>
-            <p className="text-xs text-[#60646C] leading-relaxed">
-              {tr('Funcționează pe dos. El stă deschis în mod normal și se închide sau se controlează când pui Baza la masă (tensiune ', 'It works the other way around. It switches on when the base is pulled low relative to the emitter (a ')}<strong>{tr('negativă sau 0V', 'negative voltage or 0 V')}</strong>{tr('). Curentul curge invers, de la Emitor la Colector.', '). Conventional current flows from emitter to collector.')}
-            </p>
+
+          {/* Rezultat Recomandat */}
+          <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex flex-col justify-between">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500 block mb-1">
+                {tr('Rezistență de Bază Teoretică (Rb)', 'Theoretical Base Resistor (Rb)')}
+              </span>
+              <div className="text-2xl font-black text-zinc-950 font-mono mb-1">
+                {rbCalculated} Ω
+              </div>
+              <p className="text-xs text-zinc-500 mb-4">
+                {tr(`Formulă: (${vGpio}V - 0.7V) / ${(ibRequiredMa / 1000).toFixed(4)}A`, `Formula: (${vGpio}V - 0.7V) / ${(ibRequiredMa / 1000).toFixed(4)}A`)}
+              </p>
+
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 mb-4">
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block mb-1">
+                  {tr('Valoare Standard E24 Recomandată', 'Recommended E24 Standard Value')}
+                </span>
+                <div className="text-3xl font-black text-amber-950 font-mono">
+                  {recommendedR >= 1000 ? `${(recommendedR / 1000).toFixed(1)} kΩ` : `${recommendedR} Ω`}
+                </div>
+                <span className="text-[11px] text-amber-900 font-medium block mt-1">
+                  {tr(`Disipă doar ${powerDissipatedMw} mW (compatibil cu orice rezistor comun de 0.25W).`, `Dissipates only ${powerDissipatedMw} mW (compatible with any 0.25W resistor).`)}
+                </span>
+              </div>
+            </div>
+
+            <div className="text-xs text-zinc-600 flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+              <span>
+                {tr(
+                  `Curentul cerut din pinul GPIO este de ${(ibRequiredMa).toFixed(1)} mA (sub limita de siguranță de 12mA).`,
+                  `Required GPIO pin drive current is ${(ibRequiredMa).toFixed(1)} mA (well within the 12mA safe limit).`
+                )}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 4: BJT vs MOSFET — CÂND SĂ SCHIMBI TEHNOLOGIA */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('2. BJT vs MOSFET: Când alegi un tranzistor N-Channel?', '2. BJT vs MOSFET: When to switch to N-Channel MOSFET?')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Tranzistoarele clasice bipolare (BJT precum 2N2222, BC547) sunt excelente pentru curenți de până la 500mA. Însă, pentru curenți mari (1A - 30A), tensiunea de saturație Vce(sat) de ~0.2V-0.4V provoacă disipare termică inutilă, iar curentul de bază devine prea mare pentru un microcontroler. În acele cazuri, trecem la ',
+            'Classic bipolar junction transistors (BJTs like 2N2222, BC547) are ideal for loads under 500mA. For heavier currents (1A - 30A), Vce(sat) creates heat and base current demands overload your MCU. In those scenarios, switch to '
+          )}
+          <strong>{tr('MOSFET-uri de nivel logic (Logic-Level N-Channel MOSFET)', 'Logic-Level N-Channel MOSFETs')}</strong>.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">
+              {tr('Tranzistor Bipolar (BJT - NPN)', 'Bipolar Junction (BJT - NPN)')}
+            </span>
+            <div className="text-base font-black text-zinc-950">2N2222 / BC547 / BD139</div>
+            <ul className="text-xs text-zinc-600 space-y-1.5 list-disc pl-4">
+              <li>{tr('Controlat în CURENT (are nevoie de curent constant în Bază)', 'CURRENT controlled (requires steady base current)')}</li>
+              <li>{tr('Ideal pentru curenți mici (< 500mA), relee miniatură, buzzere', 'Best for small loads (< 500mA), micro relays, buzzers')}</li>
+              <li>{tr('Cădere de tensiune Vce(sat) fixă (~0.2V - 0.4V)', 'Fixed saturation drop Vce(sat) (~0.2V - 0.4V)')}</li>
+              <li>{tr('Preț extrem de redus (câțiva bani bucata)', 'Extremely inexpensive')}</li>
+            </ul>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-amber-700 tracking-wider block">
+              {tr('Tranzistor cu Efect de Câmp (MOSFET Logic-Level)', 'Field Effect (Logic-Level N-MOSFET)')}
+            </span>
+            <div className="text-base font-black text-zinc-950">IRL540N / IRLZ44N / 2N7000</div>
+            <ul className="text-xs text-zinc-600 space-y-1.5 list-disc pl-4">
+              <li>{tr('Controlat în TENSIUNE (curent pe poartă I_gate = 0A în regim static)', 'VOLTAGE controlled (zero steady-state gate current)')}</li>
+              <li>{tr('Rezistență internă minusculă Rds(on) de doar 10-40 mΩ', 'Tiny internal resistance Rds(on) of 10-40 mΩ')}</li>
+              <li>{tr('Rămâne rece chiar și la curenți de 5A - 20A fără radiator masiv', 'Stays cool even at 5A - 20A without bulky heatsinks')}</li>
+              <li>{tr('ATENȚIE: Alege modele cu prefixul "L" (Logic Level, Vgs(th) < 2.5V)', 'CRITICAL: Choose "L" prefix models (Logic Level, Vgs(th) < 2.5V)')}</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* SECȚIUNEA 4: CE FACI CU EL */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('3. La ce se folosește în realitate?', '3. What are transistors used for?')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          {tr('Tranzistorul are două roluri majore în lumea hardware-ului:', 'Transistors have two major roles in electronics:')}
-        </p>
-        <ul className="list-disc pl-6 text-sm text-[#3c3f44] space-y-2">
-          <li><strong>{tr('Pe post de Întrerupător (Switch):', 'As a switch:')}</strong> {tr('Exact ca în simulatorul de mai sus. Un Arduino sau un Raspberry Pi nu au putere să pornească un motor mare sau o bandă de LED-uri lungă (s-ar prăji instant). Așa că pui un tranzistor: Arduino dă un semnal mic în Bază, iar tranzistorul dă drumul la curentul mare de la baterie spre motor.', 'Just like the simulator. An Arduino or Raspberry Pi can’t drive a large motor or long LED strip directly. A small signal from the board switches the transistor, which lets the battery power the load.')}</li>
-          <li><strong>{tr('Pe post de Amplificator:', 'As an amplifier:')}</strong> {tr('Dacă semnalul care intră în Bază e mic și variază (cum e muzica dintr-un fir de căști), tranzistorul va deschide și va închide robinetul de forță în ritmul muzicii, scoțând un semnal mult mai puternic la ieșire (așa funcționează stațiile audio și boxele).', 'A small changing signal at the base—such as audio—can control a much larger output signal. This is how amplifiers and speakers work.')}</li>
-        </ul>
-      </section>
+      {/* SECȚIUNEA 5: CELE 2 REGULI DE AUR LA PROIECTARE */}
+      <section className="mb-12 p-6 rounded-3xl bg-amber-500/10 border border-amber-500/20 space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldAlert size={20} className="text-amber-800" />
+          <h3 className="text-base font-black text-amber-950 tracking-tight">
+            {tr('Cele 2 Reguli de Aur pentru Protecția Tranzistorului', 'Two Golden Rules for Transistor Protection')}
+          </h3>
+        </div>
 
-      {/* SECȚIUNEA 5: REGULA DE AUR */}
-      <section className="mb-16 border-l-4 border-amber-500 bg-amber-50/50 rounded-r-xl p-5">
-        <h4 className="text-sm font-bold text-amber-900 mb-1">{tr('⚠️ Sfat salvator de piese (Din atelier)', '⚠️ A workshop tip that can save your parts')}</h4>
-        <p className="text-xs text-amber-800 leading-relaxed">
-          {tr('Nu lega niciodată piciorul de Bază direct la 5V sau la pinul unui Arduino fără o rezistență între ele (pune una de 1kΩ sau 2.2kΩ). Baza tranzistorului e foarte sensibilă; dacă îi dai curent direct, fără limitare, face scurt-circuit la interior și tranzistorul se arde în mai puțin de o secundă!', 'Never connect the base directly to 5 V or an Arduino pin without a current-limiting resistor (try 1 kΩ or 2.2 kΩ). Too much base current can cause an internal short and destroy the transistor almost instantly.')}
-        </p>
+        <div className="space-y-3 text-xs sm:text-sm text-zinc-800 leading-relaxed">
+          <div className="flex items-start gap-2.5">
+            <span className="font-black text-amber-900 shrink-0">1.</span>
+            <p>
+              <strong>{tr('Rezistor de Pull-Down (10 kΩ) la Masă:', 'Pull-Down Resistor (10 kΩ) to GND:')}</strong>{' '}
+              {tr(
+                'Când microcontrolerul se resetează sau este în bootloader, pinii GPIO sunt în stare de înaltă impedanță (High-Z). Fără o rezistență de 10k între Bază și GND, zgomotul electromagnetic ambiental poate porni aleatoriu tranzistorul.',
+                'During MCU boot or resets, GPIO pins enter High-Z mode. Without a 10k resistor between Base and GND, ambient EMI can inadvertently trigger the load.'
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-start gap-2.5">
+            <span className="font-black text-amber-900 shrink-0">2.</span>
+            <p>
+              <strong>{tr('Diodă Flyback antiparalel pentru sarcini inductive:', 'Flyback Diode for Inductive Loads:')}</strong>{' '}
+              {tr(
+                'Dacă comuți un releu, electromagnet sau motor, la oprire se creează un vârf inductiv invers de sute de volți. Montează OBLIGATORIU o diodă 1N4007 în paralel cu sarcina (catodul la +12V, anodul la colector).',
+                'When switching relays, solenoids, or motors, collapsing magnetic fields induce reverse spikes of hundreds of volts. Always place a 1N4007 flyback diode antiparallel across the coil.'
+              )}
+            </p>
+          </div>
+        </div>
       </section>
 
     </main>

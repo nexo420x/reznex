@@ -241,7 +241,6 @@ const RESURSE_CATEGORY: NavCategory = {
       title: "Comunitate & Conținut",
       links: [
         { name: "Articole", href: "/articole", icon: TechArticlesIcon },
-        { name: "Memes", href: "/memes", icon: Smile },
         { name: "Biblioteca Tehnică", href: "/biblioteca", icon: PCBBoardIcon },
         { name: "Hub Resurse", href: "/resurse", icon: MicrocontrollerIcon },
       ],

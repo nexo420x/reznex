@@ -3,96 +3,337 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from '@/context/LocaleContext';
+import {
+  ArrowLeft,
+  Thermometer,
+  Droplets,
+  Activity,
+  Sliders,
+  CheckCircle2,
+  Code2,
+  Copy,
+  Check,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
 
 export default function SenzorDHTPage() {
-  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
-  const [temperatura, setTemperatura] = useState(24);
-  const [umiditate, setUmiditate] = useState(45);
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+
+  const [copied, setCopied] = useState(false);
+  const [temperatura, setTemperatura] = useState<number>(24);
+  const [umiditate, setUmiditate] = useState<number>(55);
+
+  // Calcul Punct de Roua (Magnus-Tetens Formula)
+  const a = 17.27;
+  const b = 237.7;
+  const alpha = (a * temperatura) / (b + temperatura) + Math.log(umiditate / 100);
+  const dewPoint = ((b * alpha) / (a - alpha)).toFixed(1);
+
+  // Stare Confort
+  const isCondensationRisk = Number(dewPoint) >= temperatura - 2;
+
+  const copyCode = () => {
+    navigator.clipboard.writeText(codeExample);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const codeExample = `#include <DHT.h>
+
+#define DHTPIN 4     // Pinul GPIO la care este legat pinul DATA
+#define DHTTYPE DHT22 // Modelul: DHT22 (AM2302) sau DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("[DHT] Initializare senzor de mediu...");
+  dht.begin();
+}
+
+void loop() {
+  // Senzorul necesita minim 2 secunde intre citiri consecutive
+  delay(2000);
+
+  float umiditate = dht.readHumidity();
+  float temperatura = dht.readTemperature(); // Grade Celsius
+
+  // Verificam daca citirea a esuat (timeout pe magistrala single-wire)
+  if (isnan(umiditate) || isnan(temperatura)) {
+    Serial.println("⚠️ Eroare citire DHT: Verifica rezistenta de 10k pull-up!");
+    return;
+  }
+
+  // Calcul index de caldura perceput (Heat Index)
+  float heatIndex = dht.computeHeatIndex(temperatura, umiditate, false);
+
+  Serial.print("Umiditate: ");
+  Serial.print(umiditate, 1);
+  Serial.print("% | Temperatura: ");
+  Serial.print(temperatura, 1);
+  Serial.print("°C | Indice resimtit: ");
+  Serial.print(heatIndex, 1);
+  Serial.println("°C");
+}`;
 
   return (
-    <main style={{ maxWidth: '850px', margin: '40px auto 0 auto', padding: '0 20px', fontFamily: 'system-ui, sans-serif', flex: '1 0 auto', width: '100%', boxSizing: 'border-box' }}>
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
       
-      {/* Buton Înapoi */}
-      <Link href="/learn" className="inline-flex items-center gap-2 text-sm font-medium text-[#9BA0A8] hover:text-[#15161A] transition-colors mb-8">
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        {tr('Înapoi la lecții', 'Back to lessons')}
-      </Link>
+      {/* Buton Înapoi Stil Apple */}
+      <div className="mb-8">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+        >
+          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+          <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
+        </Link>
+      </div>
 
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 px-2.5 py-1 rounded-md">
-          {tr('Senzori și IoT', 'Sensors & IoT')}
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#15161A] mt-4 mb-3 tracking-tight">
-          {tr('Senzorul DHT – Cum „simte” Arduino aerul', 'The DHT Sensor: How Arduino “Feels” the Air')}
+      {/* Header-ul ghidului */}
+      <div className="mb-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
+          <Thermometer size={13} className="text-amber-800" />
+          <span>{tr('Senzori & Telemetrie de Mediu', 'Sensors & Environmental Telemetry')}</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+          {tr('Senzorii DHT11 & DHT22: Măsurare Mediu & Protocol Single-Wire', 'DHT11 & DHT22 Sensors: Ambient Telemetry & Single-Wire')}
         </h1>
-        <p className="text-base sm:text-lg text-[#60646C] leading-relaxed">
-          {tr('Prima ta interacțiune cu lumea fizică: transformăm umiditatea și temperatura în date digitale.', 'Your first connection to the physical world: turning humidity and temperature into digital data.')}
+
+        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+          {tr(
+            'Cum măsoară un polimer dielectric umiditatea relativă, calculul punctului de rouă (Dew Point), sincronizarea temporală a pachetului de 40 de biți și diferența crucială dintre DHT11 și DHT22.',
+            'Dielectric capacitive hygrometry, calculating real-time dew point, the 40-bit single-wire timing protocol, and DHT11 vs DHT22 precision tolerances.'
+          )}
         </p>
       </div>
 
-      <hr className="border-[#ECEDF1] my-8" />
+      <div className="h-px bg-zinc-200/80 my-8" />
 
-      {/* SECȚIUNEA 1: DEFINIȚIE */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('1. Ce este senzorul DHT?', '1. What is a DHT sensor?')}</h2>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          <strong>{tr('Definiție:', 'Definition:')}</strong> {tr('DHT11 sau DHT22 este un senzor digital complex care măsoară temperatura și umiditatea relativă a aerului, oferind un semnal digital calibrat la ieșire.', 'The DHT11 and DHT22 are digital sensors that measure air temperature and relative humidity and provide calibrated digital readings.')}
-        </p>
-        <p className="text-[#3c3f44] leading-relaxed mb-4">
-          <strong>{tr('Rolul său:', 'How it works:')}</strong> {tr('În interiorul acelei carcase de plastic se află de fapt două componente: un senzor capacitiv de umiditate și un termistor (care măsoară temperatura). Un mic cip integrat preia semnalele analogice de la acești senzori, le "curăță" și le transformă într-un format digital pe care Arduino îl poate citi direct.', 'Inside the plastic case are two sensing elements: a capacitive humidity sensor and a thermistor for temperature. A small controller reads their signals, processes them, and sends digital data that Arduino can read directly.')}
-        </p>
-      </section>
+      {/* SECȚIUNEA 1: PRINCIPIUL FIZIC */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('1. Cum funcționează traductorul intern?', '1. Inside the Physical Transducer')}
+        </h2>
 
-      {/* SECȚIUNEA 2: SIMULATOR */}
-      <section className="mb-12 bg-[#F8F9FA] border border-[#ECEDF1] rounded-2xl p-6">
-        <h3 className="text-base font-bold text-[#15161A] mb-2">{tr('Simulare: Citirea datelor', 'Simulation: reading sensor data')}</h3>
-        <p className="text-xs text-[#60646C] mb-6">
-          {tr('Ajustează parametrii camerei și vezi cum senzorul trimite noile valori către Arduino.', 'Adjust the room conditions and see how the sensor sends updated readings to Arduino.')}
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'În interiorul carcasei perforate se află două elemente distincte: un ',
+            'Inside the vented casing lie two independent sensing elements: a '
+          )}
+          <strong>{tr('substrat capacitiv sensibil la umiditate', 'capacitive relative humidity sensor')}</strong>
+          {tr(
+            ' (două armături metalice separate de un polimer higroscopic a cărui constantă dielectrică se modifică odată cu absorbția vaporilor de apă) și un ',
+            ' (metallic electrodes sandwiching a hygroscopic polymer film whose dielectric permittivity varies with water vapor) and an '
+          )}
+          <strong>{tr('termistor NTC', 'NTC thermistor')}</strong>
+          {tr(
+            ' (rezistență a cărei valoare scade exponențial cu temperatura). Un mic microcontroler pe 8 biți intern convertește aceste semnale analogice și le transmite serial pe un singur fir de date.',
+            ' (semiconductor resistor with negative temperature coefficient). An on-board 8-bit MCU samples both and serializes a calibrated 40-bit frame.'
+          )}
         </p>
 
-        <div className="bg-white border border-[#ECEDF1] rounded-xl p-6 shadow-sm flex flex-col md:flex-row gap-6 items-center">
-          <div className="flex-1 space-y-4 w-full">
-            <input 
-              type="range" min="15" max="35" value={temperatura} 
-              onChange={(e) => setTemperatura(Number(e.target.value))}
-              className="w-full accent-orange-500"
-            />
-            <p className="text-xs font-bold text-orange-600">Temp: {temperatura}°C</p>
-            
-            <input 
-              type="range" min="20" max="80" value={umiditate} 
-              onChange={(e) => setUmiditate(Number(e.target.value))}
-              className="w-full accent-blue-500"
-            />
-            <p className="text-xs font-bold text-blue-600">{tr('Umiditate:', 'Humidity:')} {umiditate}%</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider block">
+              DHT11 (Carcasă Albastră)
+            </span>
+            <div className="text-base font-black text-zinc-950">{tr('Versiunea Economică / Educațională', 'Entry-Level / Educational')}</div>
+            <ul className="text-xs text-zinc-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>{tr('Temperatură: 0°C până la 50°C (marjă eroare: ±2°C)', 'Temperature: 0°C to 50°C (accuracy: ±2°C)')}</li>
+              <li>{tr('Umiditate: 20% până la 80% RH (marjă eroare: ±5%)', 'Humidity: 20% to 80% RH (accuracy: ±5%)')}</li>
+              <li>{tr('Rată de eșantionare: Maxim 1 citire pe secundă (1 Hz)', 'Sampling rate: 1 Hz max')}</li>
+            </ul>
           </div>
 
-          <div className="w-full md:w-32 h-32 bg-gray-900 rounded-lg p-4 flex flex-col justify-center items-center text-white font-mono text-[10px]">
-             <span className="text-orange-400">T: {temperatura}C</span>
-             <span className="text-blue-400">H: {umiditate}%</span>
-             <div className="mt-4 border-t border-gray-700 pt-2 w-full text-center">DATA: OK</div>
+          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-amber-700 tracking-wider block">
+              DHT22 / AM2302 (Carcasă Albă)
+            </span>
+            <div className="text-base font-black text-zinc-950">{tr('Versiunea de Precizie Înaltă', 'High Precision Standard')}</div>
+            <ul className="text-xs text-zinc-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>{tr('Temperatură: -40°C până la +80°C (marjă: ±0.5°C)', 'Temperature: -40°C to +80°C (accuracy: ±0.5°C)')}</li>
+              <li>{tr('Umiditate: 0% până la 100% RH (marjă: ±2%)', 'Humidity: 0% to 100% RH (accuracy: ±2%)')}</li>
+              <li>{tr('Rezoluție: 16 biți (valori cu virgulă mobilă zecimală)', '16-bit resolution with fractional decimal points')}</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* SECȚIUNEA 3: CUM ÎL CONECTEZI */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#15161A] mb-4">{tr('2. Sfaturi de utilizare', '2. Practical tips')}</h2>
-        <ul className="list-disc pl-6 space-y-2 text-[#3c3f44] text-sm">
-          <li><strong>{tr('Semnal digital:', 'Digital signal:')}</strong> {tr('Spre deosebire de alți senzori, DHT-ul folosește un protocol propriu. Nu ai nevoie de pini analogici pe Arduino, merge pe orice pin digital!', 'Unlike many sensors, the DHT uses its own digital protocol. You don’t need an analogue input; any digital Arduino pin will work.')}</li>
-          <li><strong>{tr('Rezistența de Pull-up:', 'Pull-up resistor:')}</strong> {tr('Între pinul de Date și cel de 5V trebuie obligatoriu să pui o rezistență (de obicei de 10kΩ). Fără ea, senzorul nu poate "împinge" datele către Arduino.', 'Connect a pull-up resistor (usually 10 kΩ) between the data pin and 5 V. Without it, the sensor can’t reliably send data to Arduino.')}</li>
-          <li><strong>{tr('Răbdare:', 'Be patient:')}</strong> {tr('DHT11 e un senzor lent. Nu încerca să citești datele de 100 de ori pe secundă; o dată la 2 secunde este suficient pentru el.', 'The DHT11 is a slow sensor. Don’t read it 100 times a second; one reading every two seconds is plenty.')}</li>
-        </ul>
+      {/* SECȚIUNEA 2: CALCULATOR INTERACTIV PUNCT DE ROUĂ (DEW POINT) */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center gap-2 mb-2">
+          <Sliders size={18} className="text-zinc-950" />
+          <h3 className="text-lg font-black text-zinc-950 tracking-tight">
+            {tr('Calculator Inginerec: Punctul de Rouă (Ecuația Magnus-Tetens)', 'Engineering Calculator: Dew Point (Magnus-Tetens Formula)')}
+          </h3>
+        </div>
+        <p className="text-xs text-zinc-500 mb-6">
+          {tr(
+            'Punctul de rouă indică temperatura exactă la care vaporii de apă din aer se condensează în picături lichide pe carcase și componente electronice, provocând scurtcircuite.',
+            'Dew point indicates the threshold where moisture condenses into liquid drops onto PCB components, risking catastrophic corrosion or shorts.'
+          )}
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          
+          <div className="space-y-5">
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Temperatură Măsurată (T):', 'Ambient Temperature (T):')}</span>
+                <span className="font-mono text-zinc-950">{temperatura} °C</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="50"
+                step="1"
+                value={temperatura}
+                onChange={(e) => setTemperatura(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Umiditate Relativă (RH):', 'Relative Humidity (RH):')}</span>
+                <span className="font-mono text-zinc-950">{umiditate} %</span>
+              </div>
+              <input
+                type="range"
+                min="10"
+                max="95"
+                step="1"
+                value={umiditate}
+                onChange={(e) => setUmiditate(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-4">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500 block mb-1">
+                {tr('Punct de Rouă Calculat', 'Calculated Dew Point')}
+              </span>
+              <div className="text-3xl font-black text-zinc-950 font-mono mb-1">
+                {dewPoint} °C
+              </div>
+              <p className="text-xs text-zinc-500">
+                {tr(
+                  `La orice suprafață cu temperatura sub ${dewPoint}°C va apărea condens lichid.`,
+                  `Any surface dropping below ${dewPoint}°C will collect liquid condensation.`
+                )}
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border text-xs leading-relaxed ${
+              isCondensationRisk ? 'bg-rose-500/10 border-rose-300 text-rose-950 font-medium' : 'bg-emerald-500/10 border-emerald-300 text-emerald-950 font-medium'
+            }`}>
+              {isCondensationRisk ? (
+                <div>
+                  <strong>⚠️ {tr('RISC IMINENT DE CONDENS:', 'CONDENSATION RISK:')}</strong>{' '}
+                  {tr(
+                    'Umiditatea este foarte ridicată; la o scădere minoră de temperatură, pe placă se vor forma picături conductive de apă. Instalează un element de încălzire sau uscător cu silicagel!',
+                    'High humidity saturation. Any mild cooling will condense water across the board. Add heating or enclosure desiccant.'
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <strong>✅ {tr('CLIMAT OPTIM:', 'OPTIMAL AMBIENT:')}</strong>{' '}
+                  {tr(
+                    'Aerul este departe de saturație. Riscul de condens pe plăcile de dezvoltare este minim.',
+                    'Safe operating margin with minimal risk of surface moisture formation.'
+                  )}
+                </div>
+              )}
+            </div>
+
+          </div>
+
+        </div>
       </section>
 
-      <section className="mb-16 border-l-4 border-emerald-500 bg-emerald-50/50 rounded-r-xl p-5">
-        <h4 className="text-sm font-bold text-emerald-900 mb-1">💡 DHT11 vs DHT22</h4>
-        <p className="text-xs text-emerald-800 leading-relaxed">
-          {tr('Dacă ai nevoie de precizie (mai ales la umiditate), caută ', 'For better accuracy, especially for humidity, choose the ')}<strong>DHT22</strong>{tr('. Este puțin mai scump, dar mult mai fiabil. DHT11 este bun doar pentru teste rapide sau învățare, având o marjă de eroare destul de mare.', '. It costs a little more but is generally more reliable. The DHT11 is fine for quick experiments and learning, though its error range is wider.')}
+      {/* SECȚIUNEA 3: PROTOCOLUL SINGLE-WIRE & TIMING-UL BITILOR */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('2. Protocolul Single-Wire: Cum se transmit cei 40 de biți', '2. The Single-Wire Protocol: 40-Bit Frame Structure')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Senzorii DHT nu folosesc protocolul I2C sau UART. În schimb, folosesc un protocol asimetric pe un singur fir, unde durata impulsului HIGH determină valoarea bitului:',
+            'DHT sensors implement an unclocked single-wire timing protocol where the duration of the HIGH state encodes binary bits:'
+          )}
         </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs pt-2">
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-sans font-black uppercase text-zinc-400 block mb-1">
+              {tr('Puls de START', 'Start Signal')}
+            </span>
+            <div className="font-bold text-zinc-900">MCU trage linia LOW</div>
+            <p className="text-zinc-600 mt-1 font-sans text-xs">
+              {tr('Minim 18ms pentru DHT11 sau 1ms pentru DHT22 pentru a trezi senzorul din somn.', '18ms LOW pulse awakens the internal controller from standby.')}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
+            <span className="text-[10px] font-sans font-black uppercase text-zinc-400 block mb-1">
+              Bit '0' Logic
+            </span>
+            <div className="font-bold text-zinc-900">50 µs LOW + 26-28 µs HIGH</div>
+            <p className="text-zinc-600 mt-1 font-sans text-xs">
+              {tr('Impulsul HIGH este scurt (sub 30µs) pentru valoarea logică 0.', 'A short HIGH pulse under 30µs denotes binary 0.')}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 shadow-xs">
+            <span className="text-[10px] font-sans font-black uppercase text-amber-800 block mb-1">
+              Bit '1' Logic
+            </span>
+            <div className="font-bold text-amber-950">50 µs LOW + 70 µs HIGH</div>
+            <p className="text-zinc-600 mt-1 font-sans text-xs">
+              {tr('Impulsul HIGH este lung (~70µs) pentru valoarea logică 1.', 'An elongated HIGH pulse of ~70µs denotes binary 1.')}
+            </p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600">
+          <strong>{tr('Cei 40 de biți transmiși:', 'The 40 transmitted bits:')}</strong> [16 biți Umiditate] + [16 biți Temperatură] + [8 biți Sumă de Control Checksum].
+        </div>
       </section>
+
+      {/* SECȚIUNEA 4: COD EXEMPLU COPIABIL */}
+      <section className="mb-16 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('3. Cod Model: Citire DHT22 cu Verificare Checksum', '3. Production Code: Reading DHT22 with Checksum Validation')}
+        </h2>
+
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-white shadow-xs">
+          <div className="flex items-center justify-between bg-zinc-900/90 px-4 py-3 border-b border-zinc-800 text-xs">
+            <div className="flex items-center gap-2 font-mono text-zinc-300">
+              <Code2 size={15} className="text-amber-400" />
+              <span>dht22_telemetry.ino</span>
+            </div>
+            <button
+              onClick={copyCode}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200 hover:bg-zinc-700 transition active:scale-95 cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              <span>{copied ? tr('Copiat!', 'Copied!') : tr('Copiază', 'Copy')}</span>
+            </button>
+          </div>
+
+          <pre className="p-4 sm:p-6 font-mono text-xs sm:text-sm text-zinc-300 overflow-x-auto leading-relaxed">
+            <code>{codeExample}</code>
+          </pre>
+        </div>
+      </section>
+
     </main>
   );
 }

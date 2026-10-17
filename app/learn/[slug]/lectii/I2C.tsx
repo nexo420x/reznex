@@ -1,65 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import Navbar from "@/src/components/Navbar";
-import { useLocale } from "@/context/LocaleContext";
+import { useState } from 'react';
+import Link from 'next/link';
+import { useLocale } from '@/context/LocaleContext';
 import {
   ArrowLeft,
   Network,
   Cpu,
   Zap,
-  Check,
-  Copy,
+  CheckCircle2,
+  Sliders,
+  Activity,
   Code2,
-  AlertTriangle,
-  Radio,
-  Layers,
-  HelpCircle,
-  Search,
-} from "lucide-react";
+  Copy,
+  Check,
+  ShieldAlert,
+} from 'lucide-react';
 
 export default function I2CLessonPage() {
-  const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const { locale } = useLocale();
+  const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+
   const [copied, setCopied] = useState(false);
+  const [selectedAddr, setSelectedAddr] = useState<'0x3C' | '0x68' | '0x27' | '0x76'>('0x3C');
 
-  const codeExample = `#include <Wire.h>
+  // Calculator Rezistențe de Pull-Up I2C (Standard NXP UM10204)
+  // Rmin = (Vdd - Vol) / Iol = (Vdd - 0.4V) / 3mA
+  // Rmax = tr / (0.8473 * Cb)
+  const [vdd, setVdd] = useState<number>(3.3); // 3.3V sau 5.0V
+  const [busSpeed, setBusSpeed] = useState<'standard' | 'fast'>('fast'); // 100kHz vs 400kHz
+  const [busCapacitancePf, setBusCapacitancePf] = useState<number>(120); // 120 pF
 
-void setup() {
-  Wire.begin();
-  Serial.begin(115200);
-  while (!Serial); // ${tr("Așteptăm deschiderea Serial Monitor", "Wait for the Serial Monitor")}
-  Serial.println("\\n--- I2C Scanner Reznex ---");
-}
-
-void loop() {
-  byte error, address;
-  int nDevices = 0;
-
-  Serial.println("${tr("Se scanează magistrala I2C...", "Scanning the I2C bus...")}");
-
-  for (address = 1; address < 127; address++) {
-    // Trimitem un pachet gol de test la adresă
-    Wire.beginTransmission(address);
-    error = Wire.endTransmission();
-
-    if (error == 0) {
-      Serial.print("✅ ${tr("Dispozitiv I2C găsit la adresa", "I2C device found at address")} 0x");
-      if (address < 16) Serial.print("0");
-      Serial.print(address, HEX);
-      Serial.println(" !");
-      nDevices++;
-    }
-  }
-
-  if (nDevices == 0) {
-    Serial.println("❌ ${tr("Nu s-a găsit niciun dispozitiv I2C.", "No I2C devices found.")}");
-  } else {
-    Serial.println("${tr("Gata! Scanare completă.", "Done! Scan complete.")}\\n");
-  }
-
-  delay(5000); // Scanează din nou la fiecare 5 secunde
-}`;
+  const trMaxNs = busSpeed === 'standard' ? 1000 : 300; // ns
+  const rMinKohm = ((vdd - 0.4) / 3.0); // kOhmi
+  const rMaxKohm = (trMaxNs / (0.8473 * busCapacitancePf)); // kOhmi
+  const rRecommendedKohm = Math.min(
+    Math.max(rMinKohm * 1.5, 2.2),
+    Math.max(rMinKohm + 0.5, (rMinKohm + rMaxKohm) / 2)
+  ).toFixed(1);
 
   const copyCode = () => {
     navigator.clipboard.writeText(codeExample);
@@ -67,196 +45,331 @@ void loop() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const codeExample = `#include <Wire.h>
+
+void setup() {
+  Wire.begin(); // Initializare magistrala I2C in mod Master
+  Serial.begin(115200);
+  while (!Serial);
+  Serial.println("\\n--- Reznex I2C Bus Diagnostic Scanner ---");
+}
+
+void loop() {
+  byte error, address;
+  int deviceCount = 0;
+
+  Serial.println("Scanare adrese periferice (0x01 ... 0x7E)...");
+
+  for (address = 1; address < 127; address++) {
+    // Trimitem semnal START si pachet de adresare ACK
+    Wire.beginTransmission(address);
+    error = Wire.endTransmission();
+
+    if (error == 0) {
+      Serial.print("✅ Gasit periferic raspunzand la adresa: 0x");
+      if (address < 16) Serial.print("0");
+      Serial.print(address, HEX);
+      Serial.println();
+      deviceCount++;
+    } else if (error == 4) {
+      Serial.print("⚠️ Eroare necunoscuta la adresa: 0x");
+      Serial.println(address, HEX);
+    }
+  }
+
+  if (deviceCount == 0) {
+    Serial.println("❌ Niciun periferic gasit. Verifica rezistentele de pull-up!");
+  } else {
+    Serial.print("Scanare terminata. Total periferice active: ");
+    Serial.println(deviceCount);
+  }
+
+  delay(5000); // Re-scaneaza la fiecare 5 secunde
+}`;
+
   return (
-    <>
-      <Navbar />
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
+      
+      {/* Buton Înapoi Stil Apple */}
+      <div className="mb-8">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+        >
+          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+          <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
+        </Link>
+      </div>
 
-      <main className="min-h-screen bg-white py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          {/* Înapoi la cuprins */}
-          <Link
-            href="/learn"
-            className="mb-6 sm:mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-gray-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-              {tr('Înapoi la biblioteca de lecții', 'Back to the lesson library')}
-          </Link>
-
-          {/* Header Lecție */}
-          <header className="mb-8 sm:mb-12 border-b border-gray-100 pb-6 sm:pb-8">
-            <div className="mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
-              <Network className="h-3.5 w-3.5" />
-              {tr('Protocoale de Comunicare Serială', 'Serial Communication Protocols')}
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
-              {tr('Protocolul I2C: Comunicare pe 2 Fire', 'I²C: Communication Over Two Wires')}
-            </h1>
-            <p className="mt-3 text-base sm:text-lg leading-relaxed text-gray-600">
-              {tr('Cum poți conecta zeci de senzori, ecrane OLED și memorii pe doar două fire fizice, fără să rămâi fără pini pe plăcuță.', 'Connect dozens of sensors, OLED displays and memory devices using just two signal wires—without running out of pins on your board.')}
-            </p>
-          </header>
-
-          {/* Conținut Ghid */}
-          <article className="space-y-8 sm:space-y-12 text-gray-700 leading-relaxed text-sm sm:text-base">
-            
-            {/* Definiție Oficială și Limbaj Simplu */}
-            <section className="space-y-3 sm:space-y-4">
-              <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">1</span>
-                {tr('Ce este I2C? (Definiția pe înțelesul tuturor)', 'What is I²C? (A plain-English definition)')}
-              </h2>
-              
-              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 p-4 sm:p-6 space-y-3">
-                <p className="text-xs sm:text-sm text-gray-500 font-mono uppercase tracking-wider">{tr('Definiție tehnică:', 'Technical definition:')}</p>
-                <p className="font-medium text-gray-900 italic">
-                  {tr('„I2C (Inter-Integrated Circuit, pronunțat I-pătrat-C sau I-two-C) este un bus de comunicare serială, sincronă, multi-master/multi-slave, inventat în 1982 de Philips Semiconductor (acum NXP).”', '“I²C (Inter-Integrated Circuit, pronounced ‘I-squared-C’ or ‘I-two-C’) is a synchronous, multi-master, multi-slave serial bus introduced by Philips Semiconductor (now NXP) in 1982.”')}
-                </p>
-              </div>
-
-              <p className="pt-2">
-                <><strong>{tr('Pe scurt:', 'In plain English:')}</strong> {tr('În loc să folosești 4–8 fire pentru fiecare senzor sau ecran ?i să rămâi fără pini pe Arduino ori ESP32, ', 'Instead of running 4?8 wires to every sensor or display and running out of pins on your Arduino or ESP32, ')}<strong>{tr('I2C creează o magistrală comună', 'I²C creates a shared bus')}</strong>{tr('. Conectezi toate componentele la aceleași două fire, iar fiecare are o ', '. All devices share the same two wires, and each one has a ')}<strong>{tr('adresă unică', 'unique address')}</strong>{tr(', ca numărul unei case. Microcontrolerul apelează adresa unui dispozitiv, iar doar acesta răspunde.', ', like a house number. The microcontroller calls a device by its address, and only that device responds.')}</>
-              </p>
-            </section>
-
-            {/* Cele 2 fire magice: SDA și SCL */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">2</span>
-                {tr('Cele două fire: SDA și SCL', 'The two wires: SDA and SCL')}
-              </h2>
-
-              <p>{tr('O conexiune I2C folosește doar două linii de semnal, pe lângă alimentare (5 V/3.3 V) și GND:', 'An I²C connection uses just two signal lines, alongside power (5 V/3.3 V) and ground:')}</p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
-                  <div className="flex items-center gap-2.5 font-semibold text-gray-900 mb-1">
-                    <Radio className="h-4 w-4 text-purple-600" />
-                    <span>SDA (Serial Data)</span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-600">{tr('Linia de date. Pachetele de informații circulă în ambele sensuri, între microcontroler și dispozitiv.', 'The data line. Information travels both ways between the microcontroller and the device.')}</p>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
-                  <div className="flex items-center gap-2.5 font-semibold text-gray-900 mb-1">
-                    <Zap className="h-4 w-4 text-amber-500" />
-                    <span>SCL (Serial Clock)</span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-600">{tr('Linia de ceas. Microcontrolerul trimite impulsuri regulate pentru a sincroniza transferul de date.', 'The clock line. The microcontroller sends regular pulses to keep data transfers in sync.')}</p>
-                </div>
-              </div>
-
-              {/* Unde sunt pinii pe plăcuțe? */}
-              <div className="mt-4 rounded-xl border border-purple-100 bg-purple-50/50 p-4">
-                <h3 className="font-semibold text-purple-900 text-sm mb-2">{tr('📍 Unde găsești pinii I2C pe plăcile tale?', '📍 Where to find I²C pins on your board')}</h3>
-                <ul className="text-xs sm:text-sm text-purple-800 space-y-1">
-                  <li>• <strong>Arduino Uno:</strong> SDA = Pin A4 | SCL = Pin A5 {tr('(sau pinii dedicați de sus)', '(or the dedicated header pins)')}</li>
-                  <li>• <strong>ESP32:</strong> SDA = GPIO 21 | SCL = GPIO 22 (implicit)</li>
-                  <li>• <strong>Raspberry Pi Pico:</strong> SDA = GPIO 4 | SCL = GPIO 5</li>
-                </ul>
-              </div>
-            </section>
-
-            {/* Cum funcționează adresele I2C */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">3</span>
-                {tr('Adresele I2C: cum găsești dispozitivul?', 'I²C addresses: how to identify a device')}
-              </h2>
-
-              <p>
-                {tr('Fiecare cip I2C are din fabrică o adresă pe 7 biți, scrisă în format hexazecimal (de exemplu, ', 'Every I²C chip has a factory-set 7-bit address written in hexadecimal (for example, ')}<code>0x27</code>{tr(', ', ', ')}<code>0x68</code>{tr(' sau ', ' or ')}<code>0x3C</code>{tr(').', ').')}
-              </p>
-
-              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 p-4 sm:p-6 space-y-3">
-                <h3 className="font-semibold text-gray-900 text-sm">{tr('Adrese I2C frecvente în proiectele DIY:', 'Common I²C addresses in DIY projects:')}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
-                  <div className="bg-white p-2.5 rounded-lg border border-gray-200">
-                    <span className="font-mono font-bold text-purple-600">0x3C</span> {tr("sau", "or")} <span className="font-mono font-bold text-purple-600">0x3D</span>
-                    <p className="text-gray-500 mt-0.5">SSD1306 OLED displays</p>
-                  </div>
-                  <div className="bg-white p-2.5 rounded-lg border border-gray-200">
-                    <span className="font-mono font-bold text-purple-600">0x27</span> {tr("sau", "or")} <span className="font-mono font-bold text-purple-600">0x3F</span>
-                    <p className="text-gray-500 mt-0.5">{tr("Ecrane LCD 16x2 cu adaptor", "16×2 LCD displays with adapter")}</p>
-                  </div>
-                  <div className="bg-white p-2.5 rounded-lg border border-gray-200">
-                    <span className="font-mono font-bold text-purple-600">0x68</span>
-                    <p className="text-gray-500 mt-0.5">MPU6050 gyroscope / DS3231 clock</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Atenționări & Rezistoare Pull-up */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">4</span>
-                {tr('Atenționare Tehnică: Rezistoarele Pull-Up', 'Technical Note: Pull-Up Resistors')}
-              </h2>
-
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-6 space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="text-xs sm:text-sm text-amber-900 space-y-2">
-                    <p><strong>⚠️ {tr('Liniile I2C sunt de tip open-drain:', 'I²C lines are open-drain:')}</strong> {tr('Dispozitivele pot doar să tragă linia la GND (0 V); nu o pot ridica singure la tensiunea de alimentare.', 'Devices can pull a line down to ground (0 V), but cannot drive it high on their own.')}</p>
-                    <p><strong>💡 {tr('Soluția:', 'The fix:')}</strong> {tr('Liniile SDA și SCL au nevoie de două rezistoare de', 'SDA and SCL need two')} <strong>4.7 kΩ</strong> {tr('rezistoare pull-up conectate la VCC. Majoritatea modulelor (de exemplu, senzorul BME280 sau un ecran OLED) le au deja integrate, așa că nu trebuie să le adaugi separat decât dacă folosești cipuri fără modul.', 'pull-up resistors connected to VCC. Most breakout boards (such as a BME280 sensor or OLED display) already include them, so you usually do not need to add your own unless you are using bare chips.')}</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Cod Utilitate - I2C Scanner */}
-            <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-900 text-xs sm:text-sm font-bold text-white shrink-0">5</span>
-                {tr('Proiect practic: „I2C Scanner”', 'Hands-on project: “I2C scanner”')}
-              </h2>
-              
-              <p>
-                {tr('Ai cumpărat un senzor și nu știi ce adresă are? Încarcă acest cod utilitar pe placa ta (Arduino/ESP32). El va verifica toate cele 128 de adrese posibile și îți va afișa în Serial Monitor adresa exactă a senzorului conectat!', 'Not sure which address your sensor uses? Upload this utility to your Arduino or ESP32. It scans all 128 possible addresses and prints the connected device’s address in the Serial Monitor.')}
-              </p>
-
-              {/* Bloc Cod Responsiv */}
-              <div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900 shadow-md">
-                <div className="flex items-center justify-between bg-gray-800/90 px-4 py-2.5 text-xs text-gray-300 border-b border-gray-700">
-                  <div className="flex items-center gap-2 font-mono">
-                    <Search className="h-4 w-4 text-purple-400" />
-                    <span>i2c_scanner.ino</span>
-                  </div>
-                  <button
-                    onClick={copyCode}
-                    className="flex items-center gap-1.5 rounded-md bg-gray-700 px-2.5 py-1 text-xs text-white transition hover:bg-gray-600 active:scale-95"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? tr('Copiat!', 'Copied!') : tr('Copiază', 'Copy')}
-                  </button>
-                </div>
-                
-                <pre className="p-4 font-mono text-xs sm:text-sm leading-relaxed text-purple-300 overflow-x-auto whitespace-pre">
-                  <code>{codeExample}</code>
-                </pre>
-              </div>
-            </section>
-
-          </article>
-
-          {/* Footer Navigare Lecții */}
-          <footer className="mt-12 sm:mt-16 border-t border-gray-100 pt-6 sm:pt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-0">
-            <Link
-              href="/learn/esp32"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 transition text-center"
-            >
-              {tr('← ESP32: Ghid Complet', '← ESP32: Complete Guide')}
-            </Link>
-
-            <Link
-              href="/learn/spi"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 transition text-center"
-            >
-              {tr('Lecția următoare: Protocolul SPI →', 'Next lesson: The SPI Protocol →')}
-            </Link>
-          </footer>
+      {/* Header-ul ghidului */}
+      <div className="mb-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
+          <Network size={13} className="text-amber-800" />
+          <span>{tr('Protocoale de Comunicație Seriale', 'Serial Bus Protocols')}</span>
         </div>
-      </main>
-    </>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+          {tr('Protocolul I2C: Magistrala cu 2 Fire & Rezistențe Pull-Up', 'The I2C Protocol: Two-Wire Bus & Pull-Up Engineering')}
+        </h1>
+
+        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+          {tr(
+            'Cum conectezi până la 127 de senzori independenți folosind doar 2 pini (SDA & SCL), topologia Open-Drain și calculul precis al rezistențelor de pull-up conform standardului NXP UM10204.',
+            'Connecting up to 127 independent sensors using only 2 pins (SDA & SCL), open-drain topology, and NXP UM10204 pull-up resistor calculations.'
+          )}
+        </p>
+      </div>
+
+      <div className="h-px bg-zinc-200/80 my-8" />
+
+      {/* SECȚIUNEA 1: PRINCIPIUL OPEN-DRAIN ȘI DE CE PULL-UP ESTE OBLIGATORIU */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('1. Topologia Open-Drain: De ce nu apar scurtcircuite?', '1. Open-Drain Topology: Why Short-Circuits Never Occur')}
+        </h2>
+
+        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+          {tr(
+            'Într-un sistem clasic push-pull (cum este SPI), dacă două cipuri încearcă să transmită simultan (unul trimițând 5V iar celălalt 0V), pinii lor s-ar scurtcircuita și s-ar arde. Soluția ingenioasă din protocolul I2C este ',
+            'In standard push-pull interfaces (like SPI), if two devices drive the line simultaneously (one pulling HIGH to 5V, the other LOW to 0V), a dead short destroys both pins. I2C solves this with '
+          )}
+          <strong>{tr('arhitectura Open-Drain (Colector Deschis)', 'Open-Drain (Open-Collector) topology')}</strong>:
+          {tr(
+            ' cipurile pot doar să tragă linia la MASĂ (0V - starea activă LOW). Când nimeni nu vorbește, o pereche de rezistențe de pull-up externe readuc linia la tensiunea de alimentare (HIGH).',
+            ' chips can only pull lines down to GND (active LOW). When all devices release the line, external pull-up resistors passively restore it to Vcc (HIGH).'
+          )}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">SDA (Serial Data)</span>
+            <div className="text-sm font-black text-zinc-950">{tr('Linia Bidirecțională de Date', 'Bidirectional Data Line')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr('Transmite adresele dispozitivelor, octeții de comandă și răspunsurile senzorilor. Se schimbă DOAR când SCL este LOW.', 'Carries 7-bit device addresses, register pointers, and payloads. Transitions occur ONLY while SCL is LOW.')}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">SCL (Serial Clock)</span>
+            <div className="text-sm font-black text-zinc-950">{tr('Linia de Ceas Generată de Master', 'Master Clock Line')}</div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              {tr('Sincronizează fiecare bit transferat. Datele de pe SDA sunt considerate valide și eșantionate exact pe palierul HIGH al SCL.', 'Clock pulses generated by Master. SDA bits are officially sampled and latched on SCL rising/high edges.')}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 2: CALCULATORUL INGINERESC PENTRU PULL-UP */}
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center gap-2 mb-2">
+          <Sliders size={18} className="text-zinc-950" />
+          <h3 className="text-lg font-black text-zinc-950 tracking-tight">
+            {tr('Calculator Inginerec: Rezistențe Pull-Up I2C (NXP UM10204)', 'Engineering Calculator: I2C Pull-Up Resistors (NXP UM10204)')}
+          </h3>
+        </div>
+        <p className="text-xs text-zinc-500 mb-6">
+          {tr(
+            'Dacă rezistența este prea mică, cipurile nu pot trage linia la 0V (depășire curent de sink). Dacă este prea mare, capacitatea parazită a cablului rotunjește frontul crescător, corupând datele.',
+            'Undersized pull-ups overwhelm the 3mA sink driver; oversized pull-ups cause RC rise-time slew that corrupts data packets.'
+          )}
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          
+          <div className="space-y-5">
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Tensiune Alimentare Bus (V_dd):', 'Bus Voltage Rail (V_dd):')}</span>
+                <span className="font-mono text-zinc-950">{vdd.toFixed(1)} V</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVdd(3.3)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${vdd === 3.3 ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  3.3V (ESP32 / STM32)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVdd(5.0)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${vdd === 5.0 ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  5.0V (Arduino / AVR)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Viteză Comunicație Bus:', 'Bus Operating Speed:')}</span>
+                <span className="font-mono text-zinc-950">{busSpeed === 'standard' ? '100 kHz (Standard)' : '400 kHz (Fast-Mode)'}</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBusSpeed('standard')}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${busSpeed === 'standard' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  100 kHz (Standard)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBusSpeed('fast')}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${busSpeed === 'fast' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'}`}
+                >
+                  400 kHz (Fast-Mode)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1.5">
+                <span className="text-zinc-700">{tr('Capacitate Parazită Est. a Cablului (Cb):', 'Bus Capacitance (Cb):')}</span>
+                <span className="font-mono text-zinc-950">{busCapacitancePf} pF</span>
+              </div>
+              <input
+                type="range"
+                min="30"
+                max="400"
+                step="10"
+                value={busCapacitancePf}
+                onChange={(e) => setBusCapacitancePf(Number(e.target.value))}
+                className="w-full accent-zinc-950 cursor-pointer"
+              />
+              <span className="text-[10px] text-zinc-400 block mt-1">
+                {tr('Trasee PCB scurte = 30-80 pF • Cablu lung de 1 metru = 150-300 pF', 'Short PCB traces = 30-80 pF • 1 meter cable = 150-300 pF')}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 font-mono">
+              <div>
+                <span className="text-[10px] font-sans font-black uppercase tracking-wider text-zinc-500 block">
+                  R_min (Limita Vol)
+                </span>
+                <div className="text-lg font-black text-zinc-950">
+                  {rMinKohm.toFixed(2)} kΩ
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-sans font-black uppercase tracking-wider text-zinc-500 block">
+                  R_max (Timp Front Tr)
+                </span>
+                <div className="text-lg font-black text-amber-700">
+                  {rMaxKohm.toFixed(2)} kΩ
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 block mb-1">
+                {tr('Valoare Optimă Recomandată de Pull-Up', 'Optimal Recommended Pull-Up Value')}
+              </span>
+              <div className="text-3xl font-black text-amber-950 font-mono">
+                {rRecommendedKohm} kΩ
+              </div>
+              <span className="text-[11px] text-amber-900 font-medium block mt-1">
+                {tr(
+                  'Plasează două rezistențe cu această valoare: una între SDA și Vdd, cealaltă între SCL și Vdd.',
+                  'Place two identical resistors: one from SDA to Vdd, the other from SCL to Vdd.'
+                )}
+              </span>
+            </div>
+
+            <div className="text-[11px] text-zinc-500 leading-relaxed">
+              {tr(
+                'Timpul maxim permis de creștere al semnalului: ',
+                'Maximum allowable signal rise time: '
+              )}
+              <strong>{trMaxNs} ns</strong> (standard NXP UM10204).
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 3: ADRESE UZUALE ALE PERIFERICELOR I2C */}
+      <section className="mb-12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('2. Ghid Rapid: Adrese Hexazecimale Ale Modulelor Populare', '2. Cheat Sheet: Common Hex Addresses for I2C Devices')}
+        </h2>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedAddr('0x3C')}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              selectedAddr === '0x3C' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-800 border-zinc-200'
+            }`}
+          >
+            <div className="font-mono font-black text-base">0x3C / 0x3D</div>
+            <div className="text-xs font-bold mt-1">Ecran OLED SSD1306</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedAddr('0x68')}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              selectedAddr === '0x68' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-800 border-zinc-200'
+            }`}
+          >
+            <div className="font-mono font-black text-base">0x68</div>
+            <div className="text-xs font-bold mt-1">RTC DS3231 / MPU6050</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedAddr('0x27')}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              selectedAddr === '0x27' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-800 border-zinc-200'
+            }`}
+          >
+            <div className="font-mono font-black text-base">0x27 / 0x3F</div>
+            <div className="text-xs font-bold mt-1">Adaptor LCD 1602/2004</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedAddr('0x76')}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              selectedAddr === '0x76' ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs' : 'bg-white text-zinc-800 border-zinc-200'
+            }`}
+          >
+            <div className="font-mono font-black text-base">0x76 / 0x77</div>
+            <div className="text-xs font-bold mt-1">Senzor BMP280 / BME280</div>
+          </button>
+        </div>
+      </section>
+
+      {/* SECȚIUNEA 4: SCANNER I2C COPIABIL */}
+      <section className="mb-16 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+          {tr('3. Utilitar Diagnostic: Scanner I2C Universal', '3. Diagnostic Tool: Universal I2C Bus Scanner')}
+        </h2>
+
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-white shadow-xs">
+          <div className="flex items-center justify-between bg-zinc-900/90 px-4 py-3 border-b border-zinc-800 text-xs">
+            <div className="flex items-center gap-2 font-mono text-zinc-300">
+              <Code2 size={15} className="text-amber-400" />
+              <span>i2c_bus_scanner.ino</span>
+            </div>
+            <button
+              onClick={copyCode}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200 hover:bg-zinc-700 transition active:scale-95 cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              <span>{copied ? tr('Copiat!', 'Copied!') : tr('Copiază', 'Copy')}</span>
+            </button>
+          </div>
+
+          <pre className="p-4 sm:p-6 font-mono text-xs sm:text-sm text-zinc-300 overflow-x-auto leading-relaxed">
+            <code>{codeExample}</code>
+          </pre>
+        </div>
+      </section>
+
+    </main>
   );
 }
