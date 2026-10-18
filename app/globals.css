@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ─── Tailwind v4: activăm dark: pe baza clasei .dark (nu media query) ─── */
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ─── Custom Properties: Culori de bază care se schimbă automat cu tema ─── */
 :root {
@@ -10,20 +10,22 @@
   --card-bg: #ffffff;
   --card-bg-alt: #fafafa;
   --card-border: #e4e4e7;
-  --muted: #a1a1aa;
+  --muted: #71717a;
+  --ease-fluid: cubic-bezier(.22, 1, .36, 1);
   --input-bg: #f4f4f5;
   --input-border: #d4d4d8;
 }
 
 .dark {
-  --background: #0a0a0a;
+  --background: #09090b;
   --foreground: #ededed;
-  --card-bg: #18181b;
-  --card-bg-alt: #1c1c1f;
-  --card-border: #27272a;
-  --muted: #71717a;
-  --input-bg: #27272a;
-  --input-border: #3f3f46;
+  --card-bg: #121215;
+  --card-bg-alt: #18181b;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --muted: #a1a1aa;
+  --input-bg: #18181b;
+  --input-border: #27272a;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -44,7 +46,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.3s ease, color 0.2s ease;
+  transition: background-color 0.25s cubic-bezier(0.28, 0.11, 0.32, 1), color 0.2s ease;
+}
+
+/* ─── Apple Depth & Materials in Dark Mode ─── */
+html.dark,
+.dark body {
+  background-color: #09090b;
+  color: #ededed;
+}
+
+/* Translucent Frosted Glass Chrome in Dark Mode (WWDC material rule) */
+.dark nav[data-site-chrome] {
+  background: rgba(18, 18, 21, 0.8) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
 }
 
 /* ─── Scrollbar dark mode ─── */
@@ -52,21 +69,103 @@ body {
   width: 8px;
 }
 .dark ::-webkit-scrollbar-track {
-  background: #18181b;
+  background: #09090b;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: #27272a;
   border-radius: 4px;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+  background: #3f3f46;
+}
+
+/* ─── Apple Dark Mode Logo Invert ─── */
+.dark .halloween-brand-image,
+.dark img[alt="Reznex"],
+.dark img[alt="Reznex Logo"] {
+  filter: brightness(0) invert(1);
+  mix-blend-mode: normal !important;
+}
+
+/* ─── Apple Dark Mode Homepage Elements ─── */
+.dark .home-hero-title {
+  color: #ffffff;
+}
+.dark .home-hero-title-accent {
+  color: #facc15;
+}
+.dark .home-hero-description {
+  color: #a1a1aa;
+}
+.dark .home-hero-eyebrow {
+  background: rgba(24, 24, 27, 0.7);
+  border-color: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+.dark .home-hero-secondary {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(24, 24, 27, 0.8);
+  color: #f4f4f5;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dark .home-hero-secondary:hover {
+  background: #27272a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+.dark .home-hero-login {
+  color: #a1a1aa;
+}
+.dark .home-hero-login a {
+  color: #facc15;
+}
+.dark .home-hero-points span {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(24, 24, 27, 0.75);
+  color: #d4d4d8;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.dark .home-start-heading h2 {
+  color: #ffffff;
+}
+.dark .home-start-heading p {
+  color: #a1a1aa;
+}
+.dark .home-section-kicker {
+  color: #facc15;
+}
+.dark .home-start-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, #121215, #161619);
+  color: #f4f4f5;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .home-start-card::before {
+  background: radial-gradient(ellipse at 92% 4%, rgba(250, 204, 21, 0.12), transparent 50%), linear-gradient(140deg, #18181b 24%, #121215 100%);
+}
+.dark .home-start-card-index {
+  color: #a1a1aa;
+}
+.dark .home-start-card-icon {
+  border-color: rgba(250, 204, 21, 0.2);
+  background: linear-gradient(145deg, #272214, #1c1808);
+  color: #facc15;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.dark .home-start-card h3 {
+  color: #ffffff;
+}
+.dark .home-start-card p {
+  color: #a1a1aa;
+}
+.dark .home-start-card-action {
+  color: #facc15;
 }
 
 /* Reznex homepage: a calm, project-first maker welcome. */
 .home-hero { min-height: 540px; font-family: var(--font-sans), Inter, Arial, sans-serif; }
 .home-hero-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .home-hero-halo { position: absolute; top: 48%; left: 50%; width: min(82vw, 760px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,.14) 0, rgba(250,204,21,.06) 42%, transparent 72%); filter: blur(12px); }
-.home-hero-logo { position: absolute; top: 47%; left: 50%; width: min(82vw, 700px); height: auto; transform: translate(-50%, -50%); opacity: .075; mix-blend-mode: multiply; }
 .home-hero-orbit { position: absolute; top: 48%; left: 50%; width: min(110vw, 1050px); height: min(66vw, 510px); border: 1px solid rgba(190,133,0,.13); border-radius: 50%; transform: translate(-50%, -50%) rotate(-13deg); }
 .home-hero-orbit-two { width: min(102vw, 920px); height: min(58vw, 430px); border-color: rgba(190,133,0,.1); transform: translate(-50%, -50%) rotate(17deg); }
 .home-hero-traces { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: .62; }
@@ -123,7 +222,6 @@ body {
 @keyframes home-trace-flow { to { stroke-dashoffset: -64; } }
 @media (max-width: 760px) {
   .home-hero { min-height: 0; }
-  .home-hero-logo { top: 45%; width: min(110vw, 620px); opacity: .055; }
   .home-hero-orbit { width: 120vw; height: 58vw; }
   .home-hero-orbit-two { width: 112vw; height: 53vw; }
   .home-hero-title { font-size: clamp(1.85rem, 8.2vw, 4.2rem); letter-spacing: -.075em; }
@@ -150,7 +248,6 @@ body {
   .home-hero-eyebrow { margin-bottom: 21px; font-size: 9px; }
   .home-hero-description { max-width: 36ch; font-size: 14px; }
   .home-hero-points { margin-top: 20px; }
-  .home-hero-logo { width: min(120vw, 520px); }
 }
 @media (max-width: 359px) {
   .home-domain-grid { grid-template-columns: 1fr; }
@@ -159,4 +256,62 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .home-hero-primary, .home-hero-secondary, .home-start-card, .home-start-card-icon, .home-start-card-action svg { transition: none; }
   .home-start-beam rect, .home-hero-traces path { animation: none !important; }
+}
+
+/* Feedback is immediate; surfaces settle without delaying input. */
+.home-trace-draw { stroke-dasharray: 1; animation: home-trace-draw 1.2s var(--ease-fluid) both; }
+@keyframes home-trace-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@layer base {
+  :where(a, button, input, textarea, select, summary) {
+    -webkit-tap-highlight-color: transparent;
+    transition: color 180ms ease, background-color 220ms ease,
+      border-color 220ms ease, box-shadow 220ms ease, opacity 180ms ease;
+  }
+  :where(button, a, summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  :where(input, textarea, select) { accent-color: #ca8a04; }
+  html.dark :where(input, textarea, select) { accent-color: #facc15; }
+  html.dark option { background: #18181b; color: #f4f4f5; }
+}
+
+/* Consistent keyboard feedback on both light and dark surfaces. */
+:where(a, button, [role="button"]):focus-visible {
+  outline: 2px solid #866700;
+  outline-offset: 4px;
+}
+.dark :where(a, button, [role="button"]):focus-visible { outline-color: #facc15; }
+button:disabled { cursor: not-allowed; }
+
+/* Temporary and color-only: do not animate layout or interfere with springs. */
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow !important;
+  transition-duration: 320ms !important;
+  transition-timing-function: ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.theme-transitioning *, html.theme-transitioning *::before, html.theme-transitioning *::after {
+    transition-duration: .01ms !important;
+  }
+  :where(a, button, input, textarea, select, summary) { transition-duration: .01ms !important; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-site-chrome], .dark nav[data-site-chrome] {
+    background: var(--card-bg) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

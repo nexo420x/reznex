@@ -10,6 +10,7 @@
  */
 
 import React from "react";
+import legalHero from "../legal-hero.module.css";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
@@ -68,22 +69,22 @@ export default function TermsPage() {
   const dataActualizare = en ? "October 11, 2026" : t("terms.updatedValue", "11 octombrie 2026");
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 selection:bg-gray-100 pb-32">
+    <div className="min-h-screen bg-white dark:bg-[#121215] text-gray-900 dark:text-white dark:text-zinc-100 selection:bg-gray-100 pb-32">
       <Navbar />
 
       <main className="relative overflow-hidden">
         {/* HERO HEADER */}
-        <section className="px-6 pt-20 pb-12 text-center lg:px-8 bg-gradient-to-b from-gray-50/50 to-white border-b border-gray-100">
+        <section className={`${legalHero.hero} px-6 pt-20 pb-12 text-center lg:px-8`}>
           <div className="mx-auto max-w-[900px]">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 mb-4">
-              <Scale className="h-4 w-4 text-gray-700" />
+            <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:text-zinc-400 mb-4 dark:bg-zinc-800">
+              <Scale className="h-4 w-4 text-gray-700 dark:text-zinc-300" />
             </div>
             
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white dark:text-white sm:text-4xl">
               {tr(t("terms.title", "Termeni și Condiții Contractuale"), "Terms and Conditions")}
             </h1>
             
-            <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500 dark:text-zinc-400">
               {t("legal.review.intro", "Acest document explică regulile de utilizare Reznex. Crearea contului și utilizarea funcțiilor care cer acceptarea termenilor presupun acordul cu regulile aplicabile. Simpla navigare nu reprezintă consimțământ pentru analize, newsletter sau alte prelucrări opționale.")}
             </p>
 
@@ -94,15 +95,15 @@ export default function TermsPage() {
         </section>
 
         {/* CONȚINUT DOCUMENT */}
-        <div className="mx-auto max-w-[780px] px-6 mt-16 text-sm text-gray-600 leading-relaxed space-y-10">
-          <p className="rounded-xl border border-gray-200 p-4 text-sm font-medium">
+        <div className="mx-auto max-w-[780px] px-6 mt-16 text-sm text-gray-600 dark:text-zinc-400 leading-relaxed space-y-10">
+          <p className="rounded-xl border border-gray-200 dark:border-white/[0.08] p-4 text-sm font-medium">
             {t("legal.review.liability", "Toate limitările de răspundere din acest document se aplică numai în măsura permisă de lege. Nu exclud răspunderea pentru intenție, culpă gravă sau prejudicii aduse vieții, sănătății ori integrității pentru care legea nu permite excluderea, obligațiile GDPR sau alte drepturi imperative. Această regulă prevalează asupra oricărei formulări generale de exonerare din secțiunile tehnice.")}
           </p>
           
           {/* AVERTISMENT OBLIGATORIU */}
-          <div className="p-5 rounded-xl border border-red-100 bg-red-50/30 text-red-950 text-xs leading-relaxed space-y-2">
-            <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
+          <div className="p-5 rounded-xl border border-red-100 bg-red-50/30 text-red-950 text-xs leading-relaxed space-y-2 dark:border-red-400/25 dark:bg-red-950/30 dark:text-red-300 ">
+            <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800 dark:text-red-300 ">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-red-700 dark:text-red-300 " />
               <span>{tr(t("terms.warning", "Avertisment privind caracterul obligatoriu:"), "Important: these terms are binding")}</span>
             </p>
             <p>
@@ -112,8 +113,8 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 1 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Shield className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <Shield className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{tr(t("terms.section1", "1. Statutul Juridic al Administratorului și Lipsa Activității Comerciale"), "1. Operator status and non-commercial activity")}</span>
             </h2>
             <p>
@@ -129,15 +130,15 @@ export default function TermsPage() {
 
          {/* CAPITOLUL 2 - AI SPECIFIC & EU AI ACT */}
 <section className="space-y-3">
-  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-    <Bot className="h-4 w-4 text-emerald-600 shrink-0" />
+  <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+    <Bot className="h-4 w-4 text-emerald-600 shrink-0 dark:text-emerald-300 " />
     <span>{tr("2. Prelucrarea și Stocarea Datelor în Cadrul Serviciilor AI („RezAI”) & Conformitatea EU AI Act", "2. AI services (RezAI), data storage, and the EU AI Act")}</span>
   </h2>
   <p>
     {en ? <>Reznex includes features powered by artificial intelligence models, such as the <strong>RezAI</strong> assistant, to help users understand technical schematics, perform RF calculations, generate code, and get technical support.</> : <>Platforma Reznex integrează funcționalități bazate pe modele de Inteligență Artificială (cum ar fi asistentul virtual <strong>RezAI</strong>) pentru a asista utilizatorii în înțelegerea schemelor tehnice, calculul RF, generarea de cod și suportul tehnic.</>}
   </p>
-  <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-2 text-gray-700">
-    <p className="font-bold text-gray-900 uppercase tracking-wide text-[10px]">
+  <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 text-xs space-y-2 text-gray-700 dark:text-zinc-300">
+    <p className="font-bold text-gray-900 dark:text-white uppercase tracking-wide text-[10px]">
       {tr("[TRANSPARENȚĂ, STOCARE ȘI PROTECȚIA DATELOR ÎN REZAI — ART. 50 EU AI ACT & GDPR]:", "[REZAI TRANSPARENCY, STORAGE & DATA PROTECTION — EU AI ACT ARTICLE 50 & GDPR]:")}
     </p>
     <ul className="list-disc pl-5 space-y-2">
@@ -164,15 +165,15 @@ export default function TermsPage() {
 </section>
         {/* CAPITOLUL 3 - SERVICII AI */}
 <section className="space-y-3">
-  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-    <Bot className="h-4 w-4 text-gray-800 shrink-0" />
+  <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+    <Bot className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
     <span>{tr("3. Serviciile AI, Stocarea Istoricului de Chat și Confidențialitatea Datelor", "3. AI services, chat history, and data privacy")}</span>
   </h2>
   <p>
     {en ? <>Reznex uses <strong>artificial intelligence (AI)</strong> tools and assistants to help users understand technical documentation, generate code, and troubleshoot electrical engineering problems.</> : <>Platforma Reznex integrează instrumente și asistenți bazați pe modele de <strong>Inteligență Artificială (AI)</strong> pentru a sprijini utilizatorii în înțelegerea documentației tehnice, generarea de cod sau rezolvarea de probleme electrotehnice.</>}
   </p>
   
-  <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1">
+  <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50 text-blue-900 text-xs leading-relaxed space-y-1 dark:border-blue-400/25 dark:bg-blue-950/30 dark:text-blue-300 ">
     <p className="font-bold">
       {tr("Notă obligatorie de transparență (Conform Art. 50 din EU AI Act / Regulamentul UE 2024/1689):", "Transparency notice (EU AI Act Article 50 / Regulation (EU) 2024/1689):")}
     </p>
@@ -208,71 +209,71 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 4 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Lock className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("4. Securitatea conturilor și infrastructura de date", "4. Account Security and Data Infrastructure")}</span></h2>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Lock className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("4. Securitatea conturilor și infrastructura de date", "4. Account Security and Data Infrastructure")}</span></h2>
             <p>{tr("Dacă platforma vă permite să creați un cont pentru a participa la comunitate sau a vă salva preferințele, se aplică următoarele reguli:", "If the platform lets you create an account to join the community or save preferences, the following rules apply:")}</p>
             <p>{tr("Responsabilitatea datelor de autentificare: Sunteți singurul responsabil pentru păstrarea confidențialității parolei și a numelui de utilizator. Activitatea desfășurată prin contul dumneavoastră vă este atribuită. Dacă suspectați că securitatea contului a fost compromisă, schimbați imediat datele de autentificare.", "Account credentials: You are solely responsible for keeping your password and username confidential. Activity carried out through your account is attributed to you. If you suspect your account has been compromised, change your credentials immediately.")}</p>
             <p>{tr("Infrastructură și servicii terțe: Site-ul folosește servicii externe pentru găzduire, stocarea datelor, protecție WAF și autentificare, precum Vercel, Supabase sau Cloudflare. Administratorul nu garantează disponibilitate neîntreruptă și nu răspunde pentru întreruperi ori incidente cauzate de furnizori terți sau atacuri cibernetice de amploare.", "Infrastructure and third-party services: The site relies on external providers for hosting, data storage, WAF security, and authentication, including Vercel, Supabase, and Cloudflare. The administrator does not guarantee uninterrupted availability and is not responsible for outages or incidents caused by third-party providers or large-scale cyberattacks.")}</p>
           </section>
           {/* CAPITOLUL 5 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Trash2 className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("5. Ștergerea contului și eliminarea datelor (GDPR)", "5. Account and Data Deletion (GDPR)")}</span></h2>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Trash2 className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("5. Ștergerea contului și eliminarea datelor (GDPR)", "5. Account and Data Deletion (GDPR)")}</span></h2>
             <p>{tr("Conform legislației privind protecția datelor (GDPR), orice utilizator înregistrat poate solicita închiderea contului și ștergerea sau anonimizarea definitivă a datelor personale din sistemele noastre.", "Under data protection law (GDPR), any registered user may request account closure and the permanent deletion or anonymization of their personal data from our systems.")}</p>
             <p><strong>{tr("Cum solicitați ștergerea contului:", "How to request account deletion:")}</strong></p>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3 text-xs">
-              <p className="font-semibold text-gray-900">{tr("Alegeți una dintre cele două metode oficiale:", "Choose either of these two official methods:")}</p>
-              <ol className="list-decimal pl-5 space-y-2 text-gray-600">
-                <li><strong>{tr("Formularul de contact:", "Contact form:")}</strong> {tr("Accesați", "Visit")} <Link href="/contact" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">/contact</Link> {tr("și trimiteți o solicitare de ștergere a contului, menționând adresa de e-mail asociată.", "and request account deletion, including the email address linked to your account.")}</li>
-                <li><strong>{tr("E-mail direct:", "Email:")}</strong> {tr("Trimiteți un mesaj de la adresa asociată contului la", "Send a message from the email address linked to your account to")} <a href="mailto:contact@reznex.ro" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">contact@reznex.ro</a> {tr("cu subiectul", "with the subject line")} <em>{tr("Solicitare de ștergere a contului Reznex", "Reznex account deletion request")}</em>.</li>
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 space-y-3 text-xs">
+              <p className="font-semibold text-gray-900 dark:text-white">{tr("Alegeți una dintre cele două metode oficiale:", "Choose either of these two official methods:")}</p>
+              <ol className="list-decimal pl-5 space-y-2 text-gray-600 dark:text-zinc-400">
+                <li><strong>{tr("Formularul de contact:", "Contact form:")}</strong> {tr("Accesați", "Visit")} <Link href="/contact" className="font-bold text-gray-900 dark:text-white underline underline-offset-2 hover:text-black">/contact</Link> {tr("și trimiteți o solicitare de ștergere a contului, menționând adresa de e-mail asociată.", "and request account deletion, including the email address linked to your account.")}</li>
+                <li><strong>{tr("E-mail direct:", "Email:")}</strong> {tr("Trimiteți un mesaj de la adresa asociată contului la", "Send a message from the email address linked to your account to")} <a href="mailto:contact@reznex.ro" className="font-bold text-gray-900 dark:text-white underline underline-offset-2 hover:text-black">contact@reznex.ro</a> {tr("cu subiectul", "with the subject line")} <em>{tr("Solicitare de ștergere a contului Reznex", "Reznex account deletion request")}</em>.</li>
               </ol>
             </div>
-            <p className="text-xs text-gray-500">{tr("Solicitările sunt procesate manual cât mai curând posibil, de regulă în 48–72 de ore de la confirmarea identității.", "Requests are handled manually as soon as possible, usually within 48–72 hours after your identity is confirmed.")}</p>
+            <p className="text-xs text-gray-500 dark:text-zinc-400">{tr("Solicitările sunt procesate manual cât mai curând posibil, de regulă în 48–72 de ore de la confirmarea identității.", "Requests are handled manually as soon as possible, usually within 48–72 hours after your identity is confirmed.")}</p>
           </section>
           {/* CAPITOLUL 5.1 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Database className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("5.1. Stocare locală și tehnologii conexe (ePrivacy)", "5.1. Local Storage and Related Technologies (ePrivacy)")}</span></h2>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Database className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("5.1. Stocare locală și tehnologii conexe (ePrivacy)", "5.1. Local Storage and Related Technologies (ePrivacy)")}</span></h2>
             <p>{t("legal.review.termsStorage", "Reznex folosește stocare necesară pentru sesiune și preferințele solicitate și, numai cu acord, identificatori pentru analize. Refuzul analizelor nu împiedică folosirea funcțiilor esențiale. Detaliile și retragerea acordului sunt descrise în Politica de confidențialitate și în Setări cookie.")}</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-600"><li>{tr("Scop tehnic: Aceste date mențin sesiunea autentificată, salvează preferințe de interfață, precum tema, și păstrează temporar starea formularelor sau a instrumentelor folosite.", "Technical purpose: This data keeps you signed in, saves interface preferences such as your theme, and temporarily preserves the state of forms or tools you use.")}</li><li>{tr("Fără urmărire comercială: Platforma nu folosește cookie-uri pentru profilare comportamentală ori analiză publicitară și nu vinde sau partajează istoricul de navigare cu brokeri de date.", "No commercial tracking: The platform does not use cookies for behavioral profiling or advertising analytics, and does not sell or share browsing data with data brokers.")}</li></ul>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-600 dark:text-zinc-400"><li>{tr("Scop tehnic: Aceste date mențin sesiunea autentificată, salvează preferințe de interfață, precum tema, și păstrează temporar starea formularelor sau a instrumentelor folosite.", "Technical purpose: This data keeps you signed in, saves interface preferences such as your theme, and temporarily preserves the state of forms or tools you use.")}</li><li>{tr("Fără urmărire comercială: Platforma nu folosește cookie-uri pentru profilare comportamentală ori analiză publicitară și nu vinde sau partajează istoricul de navigare cu brokeri de date.", "No commercial tracking: The platform does not use cookies for behavioral profiling or advertising analytics, and does not sell or share browsing data with data brokers.")}</li></ul>
           </section>
           {/* CAPITOLUL 6 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><MessageSquare className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("6. Conduită, conținut publicat și raportări (DSA)", "6. Community Conduct, User Content, and Reports (DSA)")}</span></h2>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><MessageSquare className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("6. Conduită, conținut publicat și raportări (DSA)", "6. Community Conduct, User Content, and Reports (DSA)")}</span></h2>
             <p>{tr("Păstrați discuțiile din comentarii, forumuri și grupuri de chat civilizate, relevante și axate pe subiecte tehnice. Următoarele sunt interzise și pot fi eliminate:", "Keep discussions in comments, forums, and chat groups civil, relevant, and focused on technical topics. The following are prohibited and may be removed:")}</p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Atacuri și insulte: Hărțuirea, defăimarea membrilor sau folosirea unui limbaj vulgar ori agresiv.", "Abuse and insults: Harassing or defaming members, or using vulgar or aggressive language.")}</li><li>{tr("Sabotaj hardware sau software: Distribuirea ori încurajarea scripturilor dăunătoare, a codului care suprascrie firmware fără permisiune, a atacurilor software de supratensiune sau a fișierelor infectate.", "Hardware or software sabotage: Sharing or encouraging malicious scripts, code that overwrites firmware without permission, software-based overvoltage attacks, or infected files.")}</li><li>{tr("Piraterie și materiale ilegale: Distribuirea de software CAD piratat, scheme industriale licențiate fără permisiune sau materiale protejate de drepturi de autor.", "Piracy and illegal materials: Sharing pirated CAD software, industrial schematics without permission, or other copyrighted material.")}</li><li>{tr("Spam și promovare comercială ascunsă: Postarea repetată de linkuri afiliate, promovarea magazinelor ori serviciilor proprii sau publicarea de mesaje generate automat.", "Spam and undisclosed promotion: Repeatedly posting affiliate links, promoting your own store or services, or posting automated messages.")}</li></ul>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700 space-y-1 mt-2"><p className="font-bold text-gray-900">{tr("Notificare și acțiune (Regulamentul UE 2022/2065 — DSA):", "Notice and action (EU Regulation 2022/2065 — DSA):")}</p><p>{t("legal.review.noticeStart", "Raportați conținutul posibil ilegal prin /contact sau e-mail, cu URL-ul exact, explicația motivelor, dovezile relevante, numele și adresa de e-mail, precum și declarația că informațiile sunt exacte și complete, după cunoștința dumneavoastră. Excepțiile legale privind identificarea rămân aplicabile. Canal de contact pentru utilizatori și autorități, în română sau engleză:")} <code>contact@reznex.ro</code>. {t("legal.review.noticeEnd", "Sesizările sunt evaluate obiectiv și fără întârzieri nejustificate. Dacă furnizați date de contact, vă comunicăm primirea și decizia, precum și căile de contestare aplicabile. Cererile de reanalizare nu împiedică sesizarea autorităților competente sau a instanțelor.")}</p></div>
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-3 text-xs text-gray-700 dark:text-zinc-300 space-y-1 mt-2"><p className="font-bold text-gray-900 dark:text-white">{tr("Notificare și acțiune (Regulamentul UE 2022/2065 — DSA):", "Notice and action (EU Regulation 2022/2065 — DSA):")}</p><p>{t("legal.review.noticeStart", "Raportați conținutul posibil ilegal prin /contact sau e-mail, cu URL-ul exact, explicația motivelor, dovezile relevante, numele și adresa de e-mail, precum și declarația că informațiile sunt exacte și complete, după cunoștința dumneavoastră. Excepțiile legale privind identificarea rămân aplicabile. Canal de contact pentru utilizatori și autorități, în română sau engleză:")} <code>contact@reznex.ro</code>. {t("legal.review.noticeEnd", "Sesizările sunt evaluate obiectiv și fără întârzieri nejustificate. Dacă furnizați date de contact, vă comunicăm primirea și decizia, precum și căile de contestare aplicabile. Cererile de reanalizare nu împiedică sesizarea autorităților competente sau a instanțelor.")}</p></div>
           </section>
           {/* CAPITOLUL 7 */}
-          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Copyright className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("7. Proprietate intelectuală, drepturi de autor și contribuții", "7. Intellectual Property, Copyright, and Contributions")}</span></h2><p>{tr("Conținutul publicat pe Reznex, inclusiv articolele tehnice, imaginile, designul grafic, codul sursă Next.js și stilurile CSS, aparține administratorului și autorilor indicați, inclusiv Petru Hârjabă.", "Content published on Reznex—including technical articles, images, graphic design, Next.js source code, and CSS—belongs to the administrator and credited authors, including Petru Hârjabă.")}</p><p><strong>{tr("Reguli de preluare și licența pentru conținutul utilizatorilor:", "Reuse rules and the license for user content:")}</strong></p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Preluarea conținutului Reznex: Puteți reproduce cel mult 500 de caractere dacă includeți un link direct și activ către sursă. Copierea integrală nu este permisă.", "Reusing Reznex content: You may reproduce up to 500 characters if you include a direct, active link to the source. Reproducing an entire work is not permitted.")}</li><li>{t("legal.review.license", "Licența contribuțiilor: autorul își păstrează drepturile și acordă Reznex o licență gratuită, neexclusivă, mondială, limitată la stocarea, afișarea și distribuirea conținutului pentru funcțiile solicitate. Licența încetează la eliminarea conținutului, cu excepția copiilor de siguranță temporare sau a păstrării cerute de lege. Licențele open-source explicite și excepțiile legale de reutilizare rămân aplicabile. Promovarea în afara funcțiilor solicitate necesită o bază distinctă.")}</li></ul></section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Copyright className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("7. Proprietate intelectuală, drepturi de autor și contribuții", "7. Intellectual Property, Copyright, and Contributions")}</span></h2><p>{tr("Conținutul publicat pe Reznex, inclusiv articolele tehnice, imaginile, designul grafic, codul sursă Next.js și stilurile CSS, aparține administratorului și autorilor indicați, inclusiv Petru Hârjabă.", "Content published on Reznex—including technical articles, images, graphic design, Next.js source code, and CSS—belongs to the administrator and credited authors, including Petru Hârjabă.")}</p><p><strong>{tr("Reguli de preluare și licența pentru conținutul utilizatorilor:", "Reuse rules and the license for user content:")}</strong></p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Preluarea conținutului Reznex: Puteți reproduce cel mult 500 de caractere dacă includeți un link direct și activ către sursă. Copierea integrală nu este permisă.", "Reusing Reznex content: You may reproduce up to 500 characters if you include a direct, active link to the source. Reproducing an entire work is not permitted.")}</li><li>{t("legal.review.license", "Licența contribuțiilor: autorul își păstrează drepturile și acordă Reznex o licență gratuită, neexclusivă, mondială, limitată la stocarea, afișarea și distribuirea conținutului pentru funcțiile solicitate. Licența încetează la eliminarea conținutului, cu excepția copiilor de siguranță temporare sau a păstrării cerute de lege. Licențele open-source explicite și excepțiile legale de reutilizare rămân aplicabile. Promovarea în afara funcțiilor solicitate necesită o bază distinctă.")}</li></ul></section>
           {/* CAPITOLUL 8 */}
-          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><UserX className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("8. Moderare, suspendarea conturilor și monitorizarea IP", "8. Moderation, Account Suspension, and IP Monitoring")}</span></h2><p>{t("legal.review.moderation", "Pentru conținut ilegal, spam, hărțuire, încălcarea drepturilor sau atacuri de securitate putem lua măsurile de mai jos, proporțional cu gravitatea. Urgențele pot necesita intervenție imediată; motivarea și informarea se furnizează în condițiile legii. Puteți cere reanalizarea umană la contact@reznex.ro, fără a pierde dreptul de a sesiza autoritățile sau instanțele. Filtrarea automată a imaginilor utilizează Sightengine și poate produce erori.")}</p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Ștergerea sau editarea comentariilor care încalcă regulile ori se îndepărtează de subiectul tehnic al articolului.", "Removing or editing comments that break these rules or stray from the article's technical topic.")}</li><li>{tr("Suspendarea temporară sau închiderea definitivă a conturilor.", "Temporarily suspending or permanently closing accounts.")}</li><li>{tr("Blocarea adreselor IP: Filtrarea și respingerea solicitărilor HTTP de la adrese sau intervale IP asociate cu atacuri cibernetice, tentative de SQL injection, XSS ori spam masiv.", "IP blocking: Filtering and rejecting HTTP requests from IP addresses or ranges associated with cyberattacks, SQL injection attempts, XSS, or large-scale spam.")}</li></ul></section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><UserX className="h-4 w-4 text-red-500 shrink-0" /><span>{tr("8. Moderare, suspendarea conturilor și monitorizarea IP", "8. Moderation, Account Suspension, and IP Monitoring")}</span></h2><p>{t("legal.review.moderation", "Pentru conținut ilegal, spam, hărțuire, încălcarea drepturilor sau atacuri de securitate putem lua măsurile de mai jos, proporțional cu gravitatea. Urgențele pot necesita intervenție imediată; motivarea și informarea se furnizează în condițiile legii. Puteți cere reanalizarea umană la contact@reznex.ro, fără a pierde dreptul de a sesiza autoritățile sau instanțele. Filtrarea automată a imaginilor utilizează Sightengine și poate produce erori.")}</p><ul className="list-disc pl-5 space-y-1.5 text-xs"><li>{tr("Ștergerea sau editarea comentariilor care încalcă regulile ori se îndepărtează de subiectul tehnic al articolului.", "Removing or editing comments that break these rules or stray from the article's technical topic.")}</li><li>{tr("Suspendarea temporară sau închiderea definitivă a conturilor.", "Temporarily suspending or permanently closing accounts.")}</li><li>{tr("Blocarea adreselor IP: Filtrarea și respingerea solicitărilor HTTP de la adrese sau intervale IP asociate cu atacuri cibernetice, tentative de SQL injection, XSS ori spam masiv.", "IP blocking: Filtering and rejecting HTTP requests from IP addresses or ranges associated with cyberattacks, SQL injection attempts, XSS, or large-scale spam.")}</li></ul></section>
           {/* CAPITOLUL 9 */}
-          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" /><span>{tr("9. Modificarea acestor termeni", "9. Changes to These Terms")}</span></h2><p>{t("legal.review.termsChanges", "Publicăm modificările termenilor și data lor. Pentru modificări semnificative informăm utilizatorii prin mijloace adecvate și solicităm o nouă acceptare atunci când este necesară. Modificările nu elimină retroactiv drepturi și nu înlocuiesc consimțământul pentru prelucrări opționale.")}</p></section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><CheckCircle className="h-4 w-4 text-emerald-600 shrink-0 dark:text-emerald-300 " /><span>{tr("9. Modificarea acestor termeni", "9. Changes to These Terms")}</span></h2><p>{t("legal.review.termsChanges", "Publicăm modificările termenilor și data lor. Pentru modificări semnificative informăm utilizatorii prin mijloace adecvate și solicităm o nouă acceptare atunci când este necesară. Modificările nu elimină retroactiv drepturi și nu înlocuiesc consimțământul pentru prelucrări opționale.")}</p></section>
 
                     {/* CAPITOLUL 10 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Radio className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("10. Radioamatorism și examenul ANCOM", "10. Amateur Radio and the ANCOM Exam")}</span></h2>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Radio className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("10. Radioamatorism și examenul ANCOM", "10. Amateur Radio and the ANCOM Exam")}</span></h2>
             <p>{tr("Secțiunea despre unde radio, simulări de examen, teste grilă și calculatoare RF oferă resurse pentru studiu individual, cu scop educațional și informativ.", "The radio section, including exam simulations, multiple-choice quizzes, and RF calculators, provides resources for independent study and educational purposes.")}</p>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">{tr("[EXONERARE PRIVIND CORECTITUDINEA TESTELOR ȘI A NORMELOR RF]:", "[DISCLAIMER: ACCURACY OF PRACTICE QUESTIONS AND RF RULES]")}</span><p>{tr("REZNEX NU GARANTEAZĂ CORECTITUDINEA, ACURATEȚEA, COMPLETITUDINEA SAU ACTUALITATEA ÎNTREBĂRILOR, RĂSPUNSURILOR ȘI EXPLICAȚIILOR DIN SIMULĂRILE EXAMENULUI DE RADIOAMATOR ANCOM.", "REZNEX DOES NOT GUARANTEE THE ACCURACY, COMPLETENESS, OR TIMELINESS OF QUESTIONS, ANSWERS, OR EXPLANATIONS IN ITS ANCOM AMATEUR-RADIO EXAM SIMULATIONS.")}</p><p>{tr("ÎNTREBĂRILE SUNT OFERITE „CA ATARE”. POT EXISTA ERORI DE EDITARE, ÎNTREBĂRI ÎNVECHITE, TRADUCERI SAU FORMULĂRI GREȘITE ȘI MODIFICĂRI LEGISLATIVE CARE NU AU FOST ÎNCĂ INCLUSE.", "QUESTIONS ARE PROVIDED “AS IS.” THEY MAY CONTAIN EDITING ERRORS, OUTDATED MATERIAL, TRANSLATION OR WORDING ISSUES, OR LEGISLATIVE CHANGES THAT HAVE NOT YET BEEN INCORPORATED.")}</p></div>
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 dark:text-red-300 ">{tr("[EXONERARE PRIVIND CORECTITUDINEA TESTELOR ȘI A NORMELOR RF]:", "[DISCLAIMER: ACCURACY OF PRACTICE QUESTIONS AND RF RULES]")}</span><p>{tr("REZNEX NU GARANTEAZĂ CORECTITUDINEA, ACURATEȚEA, COMPLETITUDINEA SAU ACTUALITATEA ÎNTREBĂRILOR, RĂSPUNSURILOR ȘI EXPLICAȚIILOR DIN SIMULĂRILE EXAMENULUI DE RADIOAMATOR ANCOM.", "REZNEX DOES NOT GUARANTEE THE ACCURACY, COMPLETENESS, OR TIMELINESS OF QUESTIONS, ANSWERS, OR EXPLANATIONS IN ITS ANCOM AMATEUR-RADIO EXAM SIMULATIONS.")}</p><p>{tr("ÎNTREBĂRILE SUNT OFERITE „CA ATARE”. POT EXISTA ERORI DE EDITARE, ÎNTREBĂRI ÎNVECHITE, TRADUCERI SAU FORMULĂRI GREȘITE ȘI MODIFICĂRI LEGISLATIVE CARE NU AU FOST ÎNCĂ INCLUSE.", "QUESTIONS ARE PROVIDED “AS IS.” THEY MAY CONTAIN EDITING ERRORS, OUTDATED MATERIAL, TRANSLATION OR WORDING ISSUES, OR LEGISLATIVE CHANGES THAT HAVE NOT YET BEEN INCORPORATED.")}</p></div>
             <p>{tr("Folosirea acestei secțiuni este supusă următoarelor condiții:", "Use of this section is subject to the following terms:")}</p>
             <ul className="list-disc pl-5 space-y-2 text-xs"><li>{tr("Fără garanția promovării: Simulările Reznex nu garantează promovarea examenului ANCOM. Consultați bibliografia oficială pe ancom.ro.", "No guarantee of passing: Reznex practice tests do not guarantee that you will pass the ANCOM exam. Check the official study materials at ancom.ro.")}</li><li>{tr("Fără răspundere pentru rezultate sau taxe: Administratorul nu răspunde pentru nepromovarea examenului, taxe de examinare pierdute sau interpretări greșite cauzate de erori din teste.", "No liability for results or fees: The administrator is not responsible for failing an exam, lost exam fees, or incorrect interpretations caused by errors in practice questions.")}</li><li>{tr("Respectarea legislației ANCOM: Reznex susține utilizarea legală a spectrului radio. Emisia fără o autorizație sau licență de radioamator valabilă poate constitui infracțiune și se sancționează conform legii.", "Follow ANCOM rules: Reznex supports lawful use of the radio spectrum. Transmitting without a valid amateur-radio authorization or license may be a criminal offense under applicable law.")}</li><li>{tr("Calculatoare de antene și formule RF: Calculele pentru dipoli, balunuri/ununuri și atenuatoare sunt estimări teoretice. Reznex nu garantează performanța reală și nu răspunde pentru deteriorarea echipamentelor cauzată de antene construite pe baza lor.", "Antenna calculators and RF formulas: Calculations for dipoles, baluns/ununs, and attenuators are theoretical estimates. Reznex does not guarantee real-world performance or accept responsibility for equipment damage caused by antennas built from them.")}</li></ul>
           </section>
 
           {/* CAPITOLUL 11 */}
-          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><MapPin className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("11. Harta repetoarelor radio: surse și limitarea răspunderii", "11. Radio Repeater Map: Sources and Disclaimer")}</span></h2><p>{tr("Harta Reznex afișează și filtrează repetoare radio (VHF, UHF, DMR, C4FM și TETRA) ca resursă informativă pentru radioamatorii din România.", "The Reznex map displays and filters radio repeaters (VHF, UHF, DMR, C4FM, and TETRA) as an informational resource for amateur-radio operators in Romania.")}</p><div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs space-y-3 text-gray-700"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">{tr("[SURSA ȘI PRELUCRAREA DATELOR DESPRE REPETOARE]:", "[REPEATER DATA SOURCES AND PROCESSING]")}</span><ul className="list-disc pl-5 space-y-2"><li>{t("legal.review.publicData", "Date radio din surse publice: frecvențele și alți parametri tehnici sunt folosiți pentru informare. Un indicativ, o fotografie sau o locație poate identifica o persoană și poate reprezenta dată personală, chiar dacă este disponibilă public. Puteți solicita corectarea ori analiza eliminării datelor care vă privesc.")}</li><li>{tr("Surse: Datele sunt verificate și completate parțial folosind informații publice de pe", "Sources: Data is checked and partly supplemented using publicly available information from")} <a href="https://www.radioamator.ro" target="_blank" rel="noopener noreferrer" className="font-bold text-gray-900 underline underline-offset-2 hover:text-black">Radioamator.ro</a> {tr("și platforme internaționale precum", "and international platforms such as")} <strong>RepeaterBook</strong>.</li><li>{tr("Fără scraping dinamic dăunător: Reznex nu face interogări repetate, abuz de API sau redirecționări de trafic care ar încărca serverele acestor servicii. Datele sunt procesate intern și actualizate voluntar.", "No harmful dynamic scraping: Reznex does not make repeated queries, abuse APIs, or redirect traffic in a way that could burden these services. Data is processed internally and updated on a volunteer basis.")}</li><li>{tr("Proprietate intelectuală terță: Nu copiem designul, interfețele, codul sursă sau textele editoriale ale serviciilor menționate; folosim doar parametri tehnici din spectrul public.", "Third-party intellectual property: We do not copy the design, interfaces, source code, or editorial text of these services; we use only technical parameters from the public radio spectrum.")}</li><li>{tr("Starea repetoarelor: Nu garantăm că repetoarele afișate sunt active. Unele pot fi oprite, în mentenanță sau QRT, iar datele pot să nu reflecte schimbări recente făcute de operatori. Nu răspundem pentru erori de acoperire sau informații neactualizate.", "Repeater status: We do not guarantee that listed repeaters are active. Some may be offline, under maintenance, or QRT, and the data may not reflect recent operator updates. We are not responsible for coverage errors or outdated information.")}</li></ul></div></section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><MapPin className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("11. Harta repetoarelor radio: surse și limitarea răspunderii", "11. Radio Repeater Map: Sources and Disclaimer")}</span></h2><p>{tr("Harta Reznex afișează și filtrează repetoare radio (VHF, UHF, DMR, C4FM și TETRA) ca resursă informativă pentru radioamatorii din România.", "The Reznex map displays and filters radio repeaters (VHF, UHF, DMR, C4FM, and TETRA) as an informational resource for amateur-radio operators in Romania.")}</p><div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 text-xs space-y-3 text-gray-700 dark:text-zinc-300"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800 dark:text-zinc-200">{tr("[SURSA ȘI PRELUCRAREA DATELOR DESPRE REPETOARE]:", "[REPEATER DATA SOURCES AND PROCESSING]")}</span><ul className="list-disc pl-5 space-y-2"><li>{t("legal.review.publicData", "Date radio din surse publice: frecvențele și alți parametri tehnici sunt folosiți pentru informare. Un indicativ, o fotografie sau o locație poate identifica o persoană și poate reprezenta dată personală, chiar dacă este disponibilă public. Puteți solicita corectarea ori analiza eliminării datelor care vă privesc.")}</li><li>{tr("Surse: Datele sunt verificate și completate parțial folosind informații publice de pe", "Sources: Data is checked and partly supplemented using publicly available information from")} <a href="https://www.radioamator.ro" target="_blank" rel="noopener noreferrer" className="font-bold text-gray-900 dark:text-white underline underline-offset-2 hover:text-black">Radioamator.ro</a> {tr("și platforme internaționale precum", "and international platforms such as")} <strong>RepeaterBook</strong>.</li><li>{tr("Fără scraping dinamic dăunător: Reznex nu face interogări repetate, abuz de API sau redirecționări de trafic care ar încărca serverele acestor servicii. Datele sunt procesate intern și actualizate voluntar.", "No harmful dynamic scraping: Reznex does not make repeated queries, abuse APIs, or redirect traffic in a way that could burden these services. Data is processed internally and updated on a volunteer basis.")}</li><li>{tr("Proprietate intelectuală terță: Nu copiem designul, interfețele, codul sursă sau textele editoriale ale serviciilor menționate; folosim doar parametri tehnici din spectrul public.", "Third-party intellectual property: We do not copy the design, interfaces, source code, or editorial text of these services; we use only technical parameters from the public radio spectrum.")}</li><li>{tr("Starea repetoarelor: Nu garantăm că repetoarele afișate sunt active. Unele pot fi oprite, în mentenanță sau QRT, iar datele pot să nu reflecte schimbări recente făcute de operatori. Nu răspundem pentru erori de acoperire sau informații neactualizate.", "Repeater status: We do not guarantee that listed repeaters are active. Some may be offline, under maintenance, or QRT, and the data may not reflect recent operator updates. We are not responsible for coverage errors or outdated information.")}</li></ul></div></section>
           {/* CAPITOLUL 12 */}
-          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2"><Award className="h-4 w-4 text-gray-800 shrink-0" /><span>{tr("12. Portofoliul PDF și statutul său juridic", "12. PDF Portfolio and Its Legal Status")}</span></h2><p>{tr("Utilizatorii înregistrați pot genera și descărca un raport PDF cu un rezumat al proiectelor publicate, numărul lucrărilor tehnice, activitatea în comunitate și un cod sau marcaj de verificare, precum „VERIFIABLE”.", "Registered users can generate and download a PDF report summarizing their published projects, technical work, community activity, and a verification code or mark such as “VERIFIABLE.”")}</p><div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">{tr("[LIMITAREA EXPLICITĂ A VALORII JURIDICE A PORTOFOLIULUI PDF]:", "[IMPORTANT: THE PDF PORTFOLIO HAS NO OFFICIAL LEGAL OR ACADEMIC STATUS]")}</span><p>{tr("PDF-UL ATESTĂ DOAR ACTIVITATEA ÎNREGISTRATĂ ÎN INTERIORUL REZNEX, PRECUM NUMĂRUL PROIECTELOR SAU AL ARTICOLELOR ȘI ACTIVITATEA ÎNREGISTRATĂ ÎN BAZA NOASTRĂ DE DATE.", "THE PDF RECORDS ONLY ACTIVITY WITHIN REZNEX, SUCH AS PROJECT OR ARTICLE COUNTS and activity stored in our database.")}</p><p>{tr("DOCUMENTUL NU ESTE DIPLOMĂ ACADEMICĂ, CERTIFICARE PROFESIONALĂ, CALIFICARE, ACREDITARE DE STAT SAU TITLU RECUNOSCUT DE MINISTERUL EDUCAȚIEI, ANCOM ORI ALTĂ AUTORITATE SAU UNIVERSITATE.", "THIS DOCUMENT IS NOT AN ACADEMIC DIPLOMA, PROFESSIONAL CERTIFICATION, QUALIFICATION, STATE ACCREDITATION, OR CREDENTIAL RECOGNIZED BY THE MINISTRY OF EDUCATION, ANCOM, OR ANOTHER GOVERNMENT OR UNIVERSITY BODY.")}</p></div><p>{tr("Se aplică următoarele condiții de utilizare:", "The following terms apply to the portfolio:")}</p><ul className="list-disc pl-5 space-y-2 text-xs"><li>{tr("Scop: Fișierul este un portofoliu digital personal, un CV tehnic neoficial sau un rezumat informativ pentru uz individual.", "Purpose: The file is a personal digital portfolio, an unofficial technical résumé, or an informational summary for individual use.")}</li><li>{tr("Marcajul VERIFIABLE: Marcajele și codurile de verificare confirmă doar informațiile tehnice stocate în Reznex, precum faptul că proiectele sunt asociate contului indicat și data înregistrată pe platformă. Ele nu conferă documentului valoare juridică sau academică în afara Reznex.", "VERIFIABLE mark: Verification marks and codes confirm only technical information stored in Reznex, such as whether projects are linked to the specified account and the date recorded on the platform. They do not give the document legal or academic status outside Reznex.")}</li><li>{tr("Conținutul proiectelor: Reznex poate confirma existența și numărul proiectelor încărcate, dar nu certifică exactitatea inginerească, siguranța sau originalitatea lor absolută.", "Project content: Reznex may confirm that projects exist and how many were uploaded, but does not certify their engineering accuracy, safety, or originality.")}</li><li>{tr("Recunoașterea de către terți: Nu garantăm că angajatorii, instituțiile publice, universitățile sau alte entități vor accepta portofoliul ca dovadă a unei calificări profesionale.", "Third-party recognition: We do not guarantee that employers, public institutions, universities, or other organizations will accept the portfolio as proof of a professional qualification.")}</li></ul></section>
+          <section className="space-y-3"><h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2"><Award className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" /><span>{tr("12. Portofoliul PDF și statutul său juridic", "12. PDF Portfolio and Its Legal Status")}</span></h2><p>{tr("Utilizatorii înregistrați pot genera și descărca un raport PDF cu un rezumat al proiectelor publicate, numărul lucrărilor tehnice, activitatea în comunitate și un cod sau marcaj de verificare, precum „VERIFIABLE”.", "Registered users can generate and download a PDF report summarizing their published projects, technical work, community activity, and a verification code or mark such as “VERIFIABLE.”")}</p><div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3"><span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800 dark:text-zinc-200">{tr("[LIMITAREA EXPLICITĂ A VALORII JURIDICE A PORTOFOLIULUI PDF]:", "[IMPORTANT: THE PDF PORTFOLIO HAS NO OFFICIAL LEGAL OR ACADEMIC STATUS]")}</span><p>{tr("PDF-UL ATESTĂ DOAR ACTIVITATEA ÎNREGISTRATĂ ÎN INTERIORUL REZNEX, PRECUM NUMĂRUL PROIECTELOR SAU AL ARTICOLELOR ȘI ACTIVITATEA ÎNREGISTRATĂ ÎN BAZA NOASTRĂ DE DATE.", "THE PDF RECORDS ONLY ACTIVITY WITHIN REZNEX, SUCH AS PROJECT OR ARTICLE COUNTS and activity stored in our database.")}</p><p>{tr("DOCUMENTUL NU ESTE DIPLOMĂ ACADEMICĂ, CERTIFICARE PROFESIONALĂ, CALIFICARE, ACREDITARE DE STAT SAU TITLU RECUNOSCUT DE MINISTERUL EDUCAȚIEI, ANCOM ORI ALTĂ AUTORITATE SAU UNIVERSITATE.", "THIS DOCUMENT IS NOT AN ACADEMIC DIPLOMA, PROFESSIONAL CERTIFICATION, QUALIFICATION, STATE ACCREDITATION, OR CREDENTIAL RECOGNIZED BY THE MINISTRY OF EDUCATION, ANCOM, OR ANOTHER GOVERNMENT OR UNIVERSITY BODY.")}</p></div><p>{tr("Se aplică următoarele condiții de utilizare:", "The following terms apply to the portfolio:")}</p><ul className="list-disc pl-5 space-y-2 text-xs"><li>{tr("Scop: Fișierul este un portofoliu digital personal, un CV tehnic neoficial sau un rezumat informativ pentru uz individual.", "Purpose: The file is a personal digital portfolio, an unofficial technical résumé, or an informational summary for individual use.")}</li><li>{tr("Marcajul VERIFIABLE: Marcajele și codurile de verificare confirmă doar informațiile tehnice stocate în Reznex, precum faptul că proiectele sunt asociate contului indicat și data înregistrată pe platformă. Ele nu conferă documentului valoare juridică sau academică în afara Reznex.", "VERIFIABLE mark: Verification marks and codes confirm only technical information stored in Reznex, such as whether projects are linked to the specified account and the date recorded on the platform. They do not give the document legal or academic status outside Reznex.")}</li><li>{tr("Conținutul proiectelor: Reznex poate confirma existența și numărul proiectelor încărcate, dar nu certifică exactitatea inginerească, siguranța sau originalitatea lor absolută.", "Project content: Reznex may confirm that projects exist and how many were uploaded, but does not certify their engineering accuracy, safety, or originality.")}</li><li>{tr("Recunoașterea de către terți: Nu garantăm că angajatorii, instituțiile publice, universitățile sau alte entități vor accepta portofoliul ca dovadă a unei calificări profesionale.", "Third-party recognition: We do not guarantee that employers, public institutions, universities, or other organizations will accept the portfolio as proof of a professional qualification.")}</li></ul></section>
 
 {/* CAPITOLUL 13 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Database className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <Database className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{en ? "13. Automated Data Collection (Ethical Scraping), Access Limits, and Infrastructure Security" : <>13. Colectarea Automată de Date (Scraping Etic), Limitele de Acces și Securitatea Infrastructurii</>}</span>
             </h2>
             <p>
               {en ? "Reznex supports technical openness and allows users, researchers, and developers to collect and index public information (articles, projects, and guides), provided they follow ethical scraping practices and do not affect the platform's availability or performance for other community members." : <>Platforma Reznex încurajează deschiderea tehnică și permite utilizatorilor, cercetătorilor sau dezvoltatorilor colectarea și indexarea informațiilor publice (articole, proiecte, ghiduri), cu condiția ca aceste acțiuni să respecte normele unui scraping etic și să nu afecteze disponibilitatea sau performanța platformei pentru ceilalți membri ai comunității.
             </>}</p>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800">
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-gray-800 dark:text-zinc-200">
                 {en ? "[STRICT BAN ON ATTACKS AND SERVER OVERLOAD]" : <>[INTERDICȚIE ABSOLUTĂ PRIVIND ATACURILE ȘI SUPRAÎNCĂRCAREA SERVERELOR]:
               </>}</span>
               <p>
@@ -304,8 +305,8 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 14 - NOU: LINK-URI EXTERNE, FORȚĂ MAJORĂ, DIVIZIBILITATE ȘI ABSENȚA RAPORTULUI DE MUNCĂ */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Globe className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <Globe className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{en ? "14. External Links, Force Majeure, Severability, and Final Liability Clauses" : <>14. Link-uri Externe, Forță Majoră, Divizibilitate și Clauze Finale de Răspundere</>}</span>
             </h2>
             <p>
@@ -328,16 +329,16 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 16 - NOU: COSTURI COMPONENTE, PREȚURI ORIENTATIVE ȘI LINK-URI DE ACHIZIȚIE */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <Briefcase className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <Briefcase className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{en ? "15. Component Lists, Estimated Prices, and User-Provided Supplier Information (UGC)" : <>15. Lista Componentelor, Prețurile Estimative și Proveniența Materialelor (UGC)</>}</span>
             </h2>
             <p>
               {en ? "When publishing or editing a technical project, users may optionally list the hardware components used, the supplier or shop where they purchased them, and the associated cost or price." : <>În cadrul publicării sau editării proiectelor tehnice, utilizatorii au posibilitatea opțională de a specifica lista componentelor hardware utilizate, furnizorul/magazinul de unde au fost achiziționate, precum și costul/prețul aferent acestora.
             </>}</p>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 dark:text-red-300 ">
                 {en ? "[DISCLAIMER: COMPONENT PRICES AND AVAILABILITY]" : <>[EXONERARE PRIVIND PREȚURILE ȘI DISPONIBILITATEA COMPONENTELOR]:
               </>}</span>
               <p>
@@ -369,7 +370,7 @@ export default function TermsPage() {
           
           {/* CAPITOLUL 17 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
               <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
               <span>{en ? "16. Special Clause: Cybersecurity Materials, Hardware, and Dual Use" : <>16. Clauză Specială: Materiale de Securitate Cibernetică, Hardware & Dual-Use</>}</span>
             </h2>
@@ -388,7 +389,7 @@ export default function TermsPage() {
               </>}</li>
               <li>
                 <strong>{en ? "Violations of Romanian and European Law:" : <>Încălcarea Cadrului Legal Național și European:</>}</strong> {en ? "Users are expressly warned that unauthorized use of the tools and techniques described on Reznex may result in criminal liability under " : <>Utilizatorul este avertizat de mod explicit că utilizarea neautorizată a uneltelor și tehnicilor descrise pe Reznex atrage răspunderea penală conform </>}<strong>{en ? "Law No. 161/2003" : <>Legii nr. 161/2003</>}</strong> {en ? " and the " : <>și </>}<strong>{en ? "Romanian Criminal Code" : <>Codului Penal Român</>}</strong> {en ? " (Title VII):" : <>(Titlul VII):
-                </>}<ul className="list-[circle] pl-5 mt-1 space-y-1 text-[11px] text-gray-600">
+                </>}<ul className="list-[circle] pl-5 mt-1 space-y-1 text-[11px] text-gray-600 dark:text-zinc-400">
                   <li><strong>{en ? "Article 360 of the Criminal Code:" : <>Art. 360 Cod Penal:</>}</strong> {en ? "Illegal access to a computer system (punishable by 3 months to 3 years in prison or a fine)." : <>Accesul ilegal la un sistem informatic (pedeapsă cu închisoare de la 3 luni la 3 ani sau amendă).</>}</li>
                   <li><strong>{en ? "Article 361 of the Criminal Code:" : <>Art. 361 Cod Penal:</>}</strong> {en ? "Illegal interception of a computer data transmission (punishable by 1 to 5 years in prison)." : <>Interceptarea ilegală a unei transmisii de date informatice (pedeapsă cu închisoare de la 1 la 5 ani).</>}</li>
                   <li><strong>{en ? "Article 362 of the Criminal Code:" : <>Art. 362 Cod Penal:</>}</strong> {en ? "Tampering with the integrity of computer data (punishable by 1 to 5 years in prison)." : <>Alterarea integrității datelor informatice (pedeapsă cu închisoare de la 1 la 5 ani).</>}</li>
@@ -403,7 +404,7 @@ export default function TermsPage() {
           </section>
 {/* CAPITOLUL 18 */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
               <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
               <span>{en ? "17. Content Policy: Memes and Zero Tolerance for Explicit Material" : <>17. Politica de Conținut: Secțiunea Memes și Toleranță Zero pentru Materiale Explicite</>}</span>
             </h2>
@@ -424,7 +425,7 @@ export default function TermsPage() {
                 <strong>{en ? "Reports and Complaints:" : <>Sesizări și Raportare:</>}</strong> {en ? "Any report or complaint about inappropriate content, abuse, or violations of the Memes section rules must be submitted exclusively through the official " : <>Orice sesizare, plângere sau raportare cu privire la conținutul neadecvat, abuzuri sau încălcări ale regulilor din secțiunea Memes se va face exclusiv prin intermediul paginii oficiale de</>}{" "}
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-amber-500/10 text-zinc-900 hover:text-amber-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-amber-500/30 shadow-2xs backdrop-blur-xs align-middle"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 dark:bg-white/5 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 text-zinc-900 dark:text-zinc-200 hover:text-amber-600 dark:hover:text-amber-400 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 dark:border-white/10 hover:border-amber-500/30 shadow-2xs backdrop-blur-xs align-middle"
                 >
                   <span>{en ? "Contact" : <>Contact</>}</span>
                   <ArrowUpRight size={11} className="stroke-[2.5]" />
@@ -435,7 +436,7 @@ export default function TermsPage() {
           
 {/* CAPITOLUL 19 */}
 <section className="space-y-3">
-  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
+  <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
     <Home className="h-4 w-4 text-cyan-500 shrink-0" />
     <span>{en ? "18. Smart Home Section, Safety Measures, and Symbolic Certificates" : <>18. Utilizarea Secțiunii Smart Home, Măsuri de Siguranță și Diplome Simbolice</>}</span>
   </h2>
@@ -453,10 +454,10 @@ export default function TermsPage() {
       <strong>{en ? "Nature of the Diploma / Certificate of Completion:" : <>Natura Diplomei / Certificatului de Finalizare:</>}</strong> {en ? "The diploma or certificate awarded after completing the 10 Smart Home modules is a " : <>Diploma sau certificatul oferit la finalizarea celor 10 module Smart Home reprezintă un </>}<strong>{en ? "symbolic gift and a token of appreciation" : <>cadou simbolic și o recunoaștere morală</>}</strong> {en ? " from the Reznex community for completing the educational content. It is not a state-accredited diploma, professional certification, or official qualification in electrical installations or automation." : <>oferită de comunitatea Reznex pentru parcurgerea conținutului educațional. Aceasta nu reprezintă o diplomă acreditată de stat, o certificare profesională sau o calificare oficială în domeniul instalațiilor electrice ori automatizărilor.
     </>}</li>
     <li>
-      <strong>{en ? "Reproduction and Reuse of Materials:" : <>Preluarea și Reutilizarea Materialelor:</>}</strong> {en ? "Educational materials, guides, and resources may be reproduced, shared, or used in other materials or projects, provided that " : <>Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include </>}<strong>{en ? "direct credit is given and the Reznex platform is clearly acknowledged" : <>credite directe și mențiunea clară către platforma Reznex</>}</strong> {en ? " (with a direct link to " : <>(cu link direct către </>}<a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600">{en ? "https://www.reznex.ro/" : <>https://www.reznex.ro/</>}</a>{en ? "), and advance notice is sent to " : <>) și notificarea în prealabil prin adresa de e-mail </>}<a href="mailto:contact@reznex.ro" className="underline font-semibold hover:text-cyan-600">{en ? "contact@reznex.ro" : <>contact@reznex.ro</>}</a> {en ? " or through the page for " : <>sau prin intermediul paginii de</>}{" "}
+      <strong>{en ? "Reproduction and Reuse of Materials:" : <>Preluarea și Reutilizarea Materialelor:</>}</strong> {en ? "Educational materials, guides, and resources may be reproduced, shared, or used in other materials or projects, provided that " : <>Materialele didactice, ghidurile și resursele pot fi preluate, distribuite sau folosite în alte materiale/proiecte, cu condiția obligatorie de a include </>}<strong>{en ? "direct credit is given and the Reznex platform is clearly acknowledged" : <>credite directe și mențiunea clară către platforma Reznex</>}</strong> {en ? " (with a direct link to " : <>(cu link direct către </>}<a href="https://www.reznex.ro/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-cyan-600 dark:hover:text-cyan-300 ">{en ? "https://www.reznex.ro/" : <>https://www.reznex.ro/</>}</a>{en ? "), and advance notice is sent to " : <>) și notificarea în prealabil prin adresa de e-mail </>}<a href="mailto:contact@reznex.ro" className="underline font-semibold hover:text-cyan-600 dark:hover:text-cyan-300 ">{en ? "contact@reznex.ro" : <>contact@reznex.ro</>}</a> {en ? " or through the page for " : <>sau prin intermediul paginii de</>}{" "}
       <Link
         href="/contact"
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 hover:bg-cyan-500/10 text-zinc-900 hover:text-cyan-600 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 hover:border-cyan-500/30 shadow-2xs backdrop-blur-xs align-middle"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/5 dark:bg-white/5 hover:bg-cyan-500/10 text-zinc-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 text-[11px] font-black transition-all duration-300 border border-zinc-900/10 dark:border-white/10 hover:border-cyan-500/30 shadow-2xs backdrop-blur-xs align-middle"
       >
         <span>{en ? "Contact" : <>Contact</>}</span>
         <ArrowUpRight size={11} className="stroke-[2.5]" />
@@ -466,16 +467,16 @@ export default function TermsPage() {
 </section>
 {/* CAPITOLUL 20 - NOU: LINK-URI EXTERNE, DEZVĂLUIRE AFILIERE (AFFILIATE DISCLOSURE) ȘI INTEGRITATEA TRIMITERILOR COMERCIALE */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <ExternalLink className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <ExternalLink className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{en ? "19. External Links, Affiliate Transparency, and Third-Party Link Safety" : <>19. Politica Link-urilor Externe, Transparența Afilierii și Siguranța Trimiterilor Terțe</>}</span>
             </h2>
             <p>
               {en ? "Articles, hardware projects, and comments may contain hyperlinks to third-party websites, such as component stores, code repositories, datasheets, or external documentation." : <>În cadrul articolelor, proiectelor hardware sau comentariilor, pot exista legături hipertext (hyperlinks) către site-uri terțe (magazine de componente, depozite de cod, fișe tehnice / datasheets sau documentații externe).
             </>}</p>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700">
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700 dark:text-amber-300 ">
                 {en ? "[AFFILIATE AND REDIRECT LIABILITY DISCLOSURE]:" : <>[DEZVĂLUIRE PRIVIND AFILIEREA ȘI RESPONSABILITATEA REDIRECȚIONĂRILOR (DISCLOSURE)]:
               </>}</span>
               <p>
@@ -506,16 +507,16 @@ export default function TermsPage() {
           </section>
           {/* CAPITOLUL 21 - NOU: CURSUL EDUCAȚIONAL RFID & NFC, EXONERAREA DE RĂSPUNDERE ȘI STATUTUL DIPLOMEI SIMBOLICE */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <GraduationCap className="h-4 w-4 text-gray-800 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <GraduationCap className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
               <span>{en ? "20. RFID & NFC Educational Course, Disclaimer, and Status of the Symbolic Certificate" : <>20. Cursul Educațional RFID & NFC, Exonerarea de Răspundere și Statutul Diplomei Simbolice</>}</span>
             </h2>
             <p>
               {en ? "All resources, guides, written lessons, radio-protocol analyses, and technical demonstrations in the RFID & NFC Architecture course (and related Cybersecurity / Smart Home sections) are provided solely for educational, informational, and cybersecurity-awareness purposes." : <>Toate resursele, ghidurile, lecțiile text, analizele de protocoale radio și demonstrațiile tehnice prezentate în cadrul Cursului RFID & NFC Architecture (și în secțiunile conexe de Cybersecurity / Smart Home) sunt create și puse la dispoziție în scop exclusiv educațional, informativ și de conștientizare privind securitatea cibernetică.
             </>}</p>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700">
+            <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 dark:text-red-300 ">
                 {en ? "[DISCLAIMER: EDUCATIONAL PURPOSE AND STATUS OF THE CERTIFICATE]" : <>[EXONERARE PRIVIND SCOPUL EDUCAȚIONAL ȘI STATUTUL DIPLOMEI]:
               </>}</span>
               <p>
@@ -550,16 +551,16 @@ export default function TermsPage() {
 
 {/* CAPITOLUL 21 - NOU: CURSURI ONLINE, MATERIALE EDUCAȚIONALE ȘI CERTIFICATE SIMBOLICE */}
 <section className="space-y-3">
-  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-    <GraduationCap className="h-4 w-4 text-gray-800 shrink-0" />
+  <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+    <GraduationCap className="h-4 w-4 text-gray-800 shrink-0 dark:text-zinc-200" />
     <span>{en ? "20.1. Educational Courses (RFID), Learning Materials, and Certificates Without Official Recognition" : <>20.1. Cursurile Educaționale (RFID), Materialele Didactice și Certificatele Fără Valoare Oficială</>}</span>
   </h2>
   <p>
     {en ? "Reznex provides users with learning modules and interactive technical courses, including a course on RFID technology. These materials are intended solely for personal development, encouraging an interest in electronics, and informational and educational purposes." : <>Platforma Reznex pune la dispoziția utilizatorilor module de învățare și cursuri tehnice interactive (cum ar fi cursul dedicat tehnologiei RFID). Accesarea și parcurgerea acestor materiale sunt destinate exclusiv dezvoltării personale, stimulării pasiunii pentru electronică și scopurilor informativ-educaționale.
   </>}</p>
 
-  <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-3">
-    <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700">
+  <div className="bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.08] rounded-xl p-4 font-mono text-xs text-gray-700 dark:text-zinc-300 space-y-3">
+    <span className="font-bold uppercase block tracking-wide text-[10px] text-amber-700 dark:text-amber-300 ">
       {en ? "[DISCLAIMER: EDUCATIONAL CONTENT AND SYMBOLIC CERTIFICATES]" : <>[DISCLAIMER PRIVIND CARACTERUL EDUCAȚIONAL ȘI DIPLOMELE SIMBOLICE]:
     </>}</span>
     <p>
@@ -592,8 +593,8 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 22 - NOU: ANTENE, FOTOGRAFIA DE TEREN ȘI OBIECTIVE STRATEGIC/MILITARE */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <StrategicAntennaShieldIcon className="h-4 w-4 text-red-700 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <StrategicAntennaShieldIcon className="h-4 w-4 text-red-700 shrink-0 dark:text-red-300 " />
               <span>
                 {en ? "21. Field Photography, Radio Antennas, and Restrictions on Photographing Strategic or Military Sites" : <>21. Fotografia de Teren, Antenele Radio și Interdicția Fotografierii Obiectivelor Strategice sau Militare
               </>}</span>
@@ -603,15 +604,15 @@ export default function TermsPage() {
               {en ? "The antenna and radio-infrastructure section of Reznex is strictly technical and educational, and is intended for radio amateurs and RF engineering enthusiasts." : <>Secțiunea dedicată antenelor și infrastructurilor radio din cadrul platformei Reznex are un scop strict tehnic, didactic și educativ, adresat exclusiv comunității de radioamatori și pasionaților de inginerie RF.
             </>}</p>
 
-            <div className="bg-red-50/80 border border-red-200/80 rounded-xl p-4 font-mono text-xs text-red-950 space-y-3 shadow-xs">
-              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 flex items-center gap-1.5">
+            <div className="bg-red-50/80 border border-red-200/80 rounded-xl p-4 font-mono text-xs text-red-950 space-y-3 shadow-xs dark:bg-red-950/30 dark:border-red-400/25 dark:text-red-300 ">
+              <span className="font-bold uppercase block tracking-wide text-[10px] text-red-700 flex items-center gap-1.5 dark:text-red-300 ">
                 <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
                 {en ? "[STRICT BAN ON MILITARY AND STRATEGIC SITES]:" : <>[INTERDICȚIE STRICTĂ PRIVIND OBIECTIVELE MILITARE ȘI STRATEGICE]:
               </>}</span>
               <p className="font-extrabold uppercase">
                 {en ? "REZNEX STRICTLY PROHIBITS PHOTOGRAPHING, FILMING, MAPPING, OR PUBLISHING ANY MATERIAL SHOWING ANTENNAS, RF TOWERS, RADIO-NAVIGATION STATIONS, OR EQUIPMENT located within or forming part of military bases, defense units, or the state?s strategic sites." : <>REZNEX INTERZICE CU DESĂVÂRȘIRE FOTOGRAFIEREA, FILMAREA, HARTA RASTER SAU PUBLICAREA PE PLATFORMĂ A ORICĂROR MATERIALE REPREZENTÂND ANTENE, TURNURI RF, STAȚII DE RADIONAVIGAȚIE SAU ECHIPAMENTE AFLATE ÎN CADRUL SAU ÎN STRUCTURA BAZELOR MILITARE, UNITĂȚILOR DE APĂRARE SAU OBIECTIVELOR STRATEGICE ALE STATULUI.
               </>}</p>
-              <p className="text-[11px] font-semibold text-red-900">
+              <p className="text-[11px] font-semibold text-red-900 dark:text-red-300 ">
                 {en ? "Reznex does not support or encourage, and strongly condemns, any attempt to collect visual or geospatial data about national-security infrastructure without authorization." : <>Reznex nu susține, nu încurajează și dezavuează ferm orice încercare de culegere nedestinată de date vizuale sau geospațiale aferente infrastructurilor de siguranță națională.
               </>}</p>
             </div>
@@ -620,7 +621,7 @@ export default function TermsPage() {
               {en ? "Users who upload photographs, coordinates, or specifications about radio antennas assume full legal responsibility and must strictly comply with the following provisions:" : <>Utilizatorii care încarcă fotografii, coordonate sau specificații privind antene radio își asumă integral responsabilitatea legală, cu respectarea strictă a următoarelor dispoziții:
             </>}</p>
 
-            <ul className="list-disc pl-5 space-y-2 text-xs text-gray-700">
+            <ul className="list-disc pl-5 space-y-2 text-xs text-gray-700 dark:text-zinc-300">
               <li>
                 {t("legal.review.photography", "Respectați restricțiile legale de acces și fotografiere, indicatoarele de interdicție, dreptul la viață privată și protecția informațiilor clasificate. Obțineți autorizațiile cerute pentru zona și activitatea concretă; vizibilitatea unui obiectiv din spațiul public nu reprezintă automat permisiune de fotografiere sau publicare.")}</li>
               <li>
@@ -638,30 +639,30 @@ export default function TermsPage() {
 
           {/* CAPITOLUL 23 */}
           <section className="space-y-3 pt-4">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-2">
-              <FileText className="h-4 w-4 text-gray-700 shrink-0" />
+            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-gray-100 dark:border-white/[0.08] pb-2">
+              <FileText className="h-4 w-4 text-gray-700 dark:text-zinc-300 shrink-0" />
               <span>{en ? "22. Dispute Resolution and Governing Law" : <>22. Soluționarea Neînțelegerilor și Legea Aplicabilă</>}</span>
             </h2>
             <p>
               {en ? "These terms are governed by the substantive and procedural laws in force in Romania. Any disagreement, dispute, or complaint relating to use of the website, its content, or the community?s operation will be addressed amicably through respectful communication." : <>Prezenții termeni sunt guvernați de legislația materială și procesuală în vigoare pe teritoriul României. Orice neînțelegere, dispută sau reclamație apărută în legătură cu utilizarea site-ului, conținutul lui sau funcționarea comunității va fi analizată și rezolvată pe cale amiabilă, prin intermediul unei comunicări civilizate.
             </>}</p>
 
-            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/80 p-4 space-y-2">
-              <p className="text-xs font-bold text-gray-900 flex items-center gap-2">
-                <Mail className="h-4 w-4 text-gray-700" />
+            <div className="mt-4 rounded-xl border border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-[#18181b]/80 p-4 space-y-2">
+              <p className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <Mail className="h-4 w-4 text-gray-700 dark:text-zinc-300" />
                 <span>{en ? "Official support and reporting channels:" : <>Canale oficiale de suport și sesizări:</>}</span>
               </p>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-medium text-gray-700 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-medium text-gray-700 dark:text-zinc-300 pt-1">
                 <Link 
                   href="/contact" 
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] px-3 py-1.5 text-gray-900 dark:text-white shadow-xs hover:border-gray-400 transition-colors"
                 >
                   <span>{en ? "Contact form" : <>Formular Contact</>}</span>
                   <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
                 </Link>
                 <a 
                   href="mailto:contact@reznex.ro" 
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-gray-900 shadow-xs hover:border-gray-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] px-3 py-1.5 text-gray-900 dark:text-white shadow-xs hover:border-gray-400 transition-colors"
                 >
                   <span>{en ? "contact@reznex.ro" : <>contact@reznex.ro</>}</span>
                   <Mail className="h-3.5 w-3.5 text-gray-400" />

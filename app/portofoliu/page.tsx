@@ -35,7 +35,7 @@ const PRIMARY_BTN =
   "[@media(hover:hover)]:hover:bg-[#eab308] " +
   FOCUS;
 
-const LEDE = "text-[17px] leading-[1.5] text-zinc-600 [text-wrap:pretty]";
+const LEDE = "text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]";
 
 /* ─── Hero motion ──────────────────────────────────────────────────────── */
 
@@ -153,7 +153,7 @@ export default function PortofoliuPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black dark:bg-zinc-900 `}
         style={{
           fontFamily:
             "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
@@ -174,13 +174,13 @@ export default function PortofoliuPage() {
             >
               <motion.h1
                 variants={heroItem}
-                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
               >
                 {t("portfolio.title", "Toate proiectele tale")}
                 <span className="block text-zinc-400">{tr("într-o singură imagine.", "all in one place.")}</span>
               </motion.h1>
 
-              <motion.p variants={heroItem} className="mt-6 max-w-[36rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+              <motion.p variants={heroItem} className="mt-6 max-w-[36rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
                 {tr(
                   "Exportă proiectele, schemele și articolele tale de pe Reznex într-un PDF cu cod QR și microtext de atestare.",
                   "Export your Reznex projects, schematics and articles as a PDF with a QR code and verification microtext."
@@ -189,26 +189,26 @@ export default function PortofoliuPage() {
 
               <motion.div
                 variants={heroItem}
-                className="mt-12 w-full max-w-2xl rounded-[32px] bg-[#f5f5f7] px-6 py-10 sm:px-12 sm:py-12"
+                className="mt-12 w-full max-w-2xl rounded-[32px] bg-[#f5f5f7] dark:bg-[#18181b] px-6 py-10 sm:px-12 sm:py-12"
               >
                 {loading ? (
                   <div
                     role="status"
                     aria-label={tr("Se încarcă", "Loading")}
-                    className="mx-auto h-12 w-full max-w-xs animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none"
+                    className="mx-auto h-12 w-full max-w-xs animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none dark:bg-zinc-800"
                   />
                 ) : formattedUser ? (
                   <div className="flex flex-col items-center gap-6">
-                    <p className="text-[15px] text-zinc-500">
+                    <p className="text-[15px] text-zinc-500 dark:text-zinc-400">
                       {tr("Conectat ca", "Signed in as")}{" "}
-                      <span className="font-medium text-zinc-950">{formattedUser.full_name}</span>
+                      <span className="font-medium text-zinc-950 dark:text-white">{formattedUser.full_name}</span>
                     </p>
                     <DownloadPortfolioButton user={formattedUser} />
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
-                    <Lock size={24} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
-                    <h2 className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+                    <Lock size={24} strokeWidth={1.75} className="text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
+                    <h2 className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 dark:text-white">
                       {tr("Conectează-te ca să-ți descarci portofoliul", "Sign in to download your portfolio")}
                     </h2>
                     <p className={`${LEDE} mt-3 max-w-md`}>
@@ -231,17 +231,17 @@ export default function PortofoliuPage() {
             <div className="mx-auto max-w-2xl">
               <h2
                 id="inside-title"
-                className="text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950"
+                className="text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 dark:text-white"
               >
                 {tr("Ce găsești în PDF", "What's inside the PDF")}
               </h2>
-              <ul className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200">
+              <ul className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200 dark:border-white/[0.08] dark:divide-white/10">
                 {FACTS.map(({ Icon, title, desc }) => (
                   <li key={title} className="flex items-start gap-4 py-5">
-                    <Icon size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900" aria-hidden="true" />
+                    <Icon size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
                     <div>
-                      <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-zinc-950">{title}</h3>
-                      <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500">{desc}</p>
+                      <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-zinc-950 dark:text-white">{title}</h3>
+                      <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">{desc}</p>
                     </div>
                   </li>
                 ))}

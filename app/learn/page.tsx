@@ -385,18 +385,18 @@ export default function LearnIndex() {
 
   return (
     <div
-      className={`${inter.variable} min-h-screen flex flex-col bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
+      className={`${inter.variable} min-h-screen flex flex-col bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
     >
       {/* BACKGROUND SUBTIL CARTOFIAT DE INGINERIE */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
         <div
-          className="absolute inset-0 opacity-[0.015]"
+          className="absolute inset-0 opacity-[0.015] dark:opacity-[0.035]"
           style={{
-            backgroundImage: `radial-gradient(#000 1.2px, transparent 1.2px)`,
+            backgroundImage: `radial-gradient(currentColor 1.2px, transparent 1.2px)`,
             backgroundSize: "32px 32px",
           }}
         />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#facc15]/10 blur-[150px] rounded-full pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#facc15]/10 dark:bg-[#facc15]/5 blur-[150px] rounded-full pointer-events-none" />
       </div>
 
       <Navbar />
@@ -404,8 +404,8 @@ export default function LearnIndex() {
       <main className="flex-1 relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
         {/* HERO SECTION APPLE-STYLE */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 border border-[#facc15]/40 text-xs font-black text-amber-950 mb-5 shadow-sm">
-            <Compass className="w-3.5 h-3.5 text-amber-800" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 dark:bg-[#facc15]/10 border border-[#facc15]/40 dark:border-[#facc15]/30 text-xs font-black text-amber-950 dark:text-amber-300 mb-5 shadow-sm">
+            <Compass className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
             <span>
               {isEnglish
                 ? "PRACTICAL HARDWARE ENGINEERING • REZNEX HUB"
@@ -413,38 +413,38 @@ export default function LearnIndex() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 leading-[1.1] mb-5">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-[1.1] mb-5">
             {isEnglish ? "Understand the physics" : "Înțelege electronica"}{" "}
             <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
               {isEnglish ? "behind your circuits." : "din spatele plăcilor."}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
             {isEnglish
-              ? "No sterile theory. Real components, practical equations, interactive calculators, and laboratory schematics built specifically for makers and engineers."
-              : "Fără teorie sterilă. Componente reale, formule practice de laborator, calculatoare interactive și diagrame concepute special pentru makeri și ingineri."}
+              ? "No inutil theory. Real components, practical equations, interactive calculators, and laboratory schematics built specifically for makers and engineers."
+              : "Fără teorie inutilă. Componente reale, formule practice de laborator, calculatoare interactive și diagrame concepute special pentru makeri și ingineri."}
           </p>
 
           {/* STATS STRIP CONCIS */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs font-black text-zinc-800">
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-xs">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs font-black text-zinc-800 dark:text-zinc-200">
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
               <Sparkles size={13} className="text-amber-500" />
               <span>{isEnglish ? "12 Core Modules" : "12 Module Fundamentale"}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-xs">
-              <SlidersHorizontal size={13} className="text-emerald-600" />
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+              <SlidersHorizontal size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>{isEnglish ? "Simulators Included" : "Calculatoare Interactive"}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-xs">
-              <CheckCircle2 size={13} className="text-zinc-900" />
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+              <CheckCircle2 size={13} className="text-zinc-900 dark:text-zinc-100" />
               <span>{isEnglish ? "Zero Blind Copying" : "Zero Copiat Orbeste"}</span>
             </div>
           </div>
         </div>
 
         {/* CONTROALE NAVIGARE & CĂUTARE (APPLE SEGMENTED CONTROLS) */}
-        <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4 bg-white/80 p-2 sm:p-2.5 rounded-3xl border border-zinc-200/80 backdrop-blur-xl shadow-xs">
+        <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4 bg-white/80 dark:bg-[#121215]/80 p-2 sm:p-2.5 rounded-3xl border border-zinc-200/80 dark:border-white/10 backdrop-blur-xl shadow-xs">
           {/* Segmented Filter Buttons */}
           <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
             <button
@@ -452,8 +452,8 @@ export default function LearnIndex() {
               onClick={() => setActiveCategory("all")}
               className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
                 activeCategory === "all"
-                  ? "bg-zinc-950 text-white shadow-sm"
-                  : "bg-zinc-100/80 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/70"
+                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
+                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
               }`}
             >
               {isEnglish ? "All Lessons" : "Toate Lecțiile"} ({LECTII.length})
@@ -464,8 +464,8 @@ export default function LearnIndex() {
               onClick={() => setActiveCategory("discrete")}
               className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
                 activeCategory === "discrete"
-                  ? "bg-zinc-950 text-white shadow-sm"
-                  : "bg-zinc-100/80 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/70"
+                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
+                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
               }`}
             >
               {isEnglish ? "Discrete & Passive" : "Componente Discrete"}
@@ -476,8 +476,8 @@ export default function LearnIndex() {
               onClick={() => setActiveCategory("mcu")}
               className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
                 activeCategory === "mcu"
-                  ? "bg-zinc-950 text-white shadow-sm"
-                  : "bg-zinc-100/80 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/70"
+                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
+                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
               }`}
             >
               {isEnglish ? "MCU & IoT" : "Microcontrolere & IoT"}
@@ -488,8 +488,8 @@ export default function LearnIndex() {
               onClick={() => setActiveCategory("protocols")}
               className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
                 activeCategory === "protocols"
-                  ? "bg-zinc-950 text-white shadow-sm"
-                  : "bg-zinc-100/80 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/70"
+                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
+                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
               }`}
             >
               {isEnglish ? "Protocols & PCB" : "Protocoale & Cablaje"}
@@ -498,19 +498,19 @@ export default function LearnIndex() {
 
           {/* Search Box Instantaneu */}
           <div className="relative w-full md:w-72">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isEnglish ? "Search resistor, SPI, ESP32..." : "Caută rezistor, SPI, ESP32..."}
-              className="w-full bg-zinc-100/80 border border-zinc-200/80 rounded-2xl pl-10 pr-9 py-2 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+              className="w-full bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl pl-10 pr-9 py-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-950"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
               >
                 <X size={14} />
               </button>
@@ -520,9 +520,9 @@ export default function LearnIndex() {
 
         {/* GRID CARDURI LECTII APPLE-STYLE */}
         {filteredLectii.length === 0 ? (
-          <div className="text-center py-20 bg-white/70 rounded-3xl border border-zinc-200 p-8 shadow-xs">
-            <BookOpen className="w-10 h-10 text-zinc-400 mx-auto mb-3" />
-            <p className="text-sm font-bold text-zinc-700">
+          <div className="text-center py-20 bg-white/70 dark:bg-[#121215]/70 rounded-3xl border border-zinc-200 dark:border-white/10 p-8 shadow-xs">
+            <BookOpen className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" />
+            <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
               {isEnglish
                 ? "No lessons match your search query."
                 : "Nicio lecție nu corespunde căutării tale."}
@@ -533,7 +533,7 @@ export default function LearnIndex() {
                 setActiveCategory("all");
                 setSearchQuery("");
               }}
-              className="mt-3 px-4 py-2 rounded-xl bg-zinc-950 text-white text-xs font-bold"
+              className="mt-3 px-4 py-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold"
             >
               {isEnglish ? "Reset Filters" : "Resetează Filtrele"}
             </button>
@@ -558,20 +558,20 @@ export default function LearnIndex() {
                     href={`/learn/${lectie.slug}`}
                     className="group block h-full no-underline"
                   >
-                    <div className="relative flex flex-col justify-between h-full rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-7 shadow-xs hover:shadow-md hover:border-zinc-400/80 transition-all duration-300 overflow-hidden active:scale-[0.98]">
+                    <div className="relative flex flex-col justify-between h-full rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-7 shadow-xs hover:shadow-md dark:hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] hover:border-zinc-400/80 dark:hover:border-white/[0.18] transition-all duration-300 overflow-hidden active:scale-[0.98]">
                       {/* Top Specular Line subtil */}
-                      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-zinc-200 to-transparent" />
+                      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-zinc-200 dark:via-white/[0.15] to-transparent" />
 
                       <div>
                         {/* Header: Iconita Neagra/Galbena + Badges */}
                         <div className="flex items-center justify-between gap-3 mb-5">
-                          <div className="w-11 h-11 rounded-2xl bg-zinc-950 text-[#facc15] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
+                          <div className="w-11 h-11 rounded-2xl bg-zinc-950 dark:bg-[#18181f] text-[#facc15] border border-transparent dark:border-white/10 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
                             {icon}
                           </div>
 
                           <div className="flex items-center gap-2">
                             {lectie.hasCalculator && (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#facc15]/20 text-amber-950 border border-[#facc15]/50">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#facc15]/20 dark:bg-[#facc15]/15 text-amber-950 dark:text-amber-300 border border-[#facc15]/50 dark:border-[#facc15]/30">
                                 {isEnglish ? "Interactive" : "Simulator"}
                               </span>
                             )}
@@ -588,25 +588,25 @@ export default function LearnIndex() {
                         </div>
 
                         {/* Categorie Text */}
-                        <span className="text-[11px] font-black uppercase tracking-wider text-zinc-400 block mb-1.5">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-1.5">
                           {categoryLabel}
                         </span>
 
                         {/* Titlu */}
-                        <h2 className="text-base sm:text-lg font-black text-zinc-950 group-hover:text-black mb-2 tracking-tight leading-snug">
+                        <h2 className="text-base sm:text-lg font-black text-zinc-950 dark:text-zinc-50 group-hover:text-black dark:group-hover:text-amber-400 mb-2 tracking-tight leading-snug transition-colors">
                           {title}
                         </h2>
 
                         {/* Descriere */}
-                        <p className="text-xs sm:text-sm text-zinc-600 font-medium leading-relaxed mb-6">
+                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed mb-6">
                           {desc}
                         </p>
                       </div>
 
                       {/* Footer Card */}
-                      <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-2 mt-auto">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 font-mono">
-                          <Clock size={13} className="text-zinc-400" />
+                      <div className="pt-4 border-t border-zinc-100 dark:border-white/[0.08] flex items-center justify-between gap-2 mt-auto">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-mono">
+                          <Clock size={13} className="text-zinc-500 dark:text-zinc-400" />
                           <span>
                             {isEnglish
                               ? `${lectie.timpCitire.replace(" min", " min read")}`
@@ -614,7 +614,7 @@ export default function LearnIndex() {
                           </span>
                         </div>
 
-                        <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 group-hover:translate-x-1 transition-transform">
+                        <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 dark:text-zinc-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all">
                           <span>{isEnglish ? "Open Guide" : "Deschide Ghidul"}</span>
                           <ArrowRight size={14} className="stroke-[3]" />
                         </div>

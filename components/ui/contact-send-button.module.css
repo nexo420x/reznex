@@ -343,3 +343,13 @@
     transition-duration: 0.01s;
   }
 }
+
+:global(.dark) .button:focus-visible {
+  outline-color: #ffffff;
+}
+:global(.dark) .trail {
+  color: #f4f4f5;
+}
+:global(.dark) .plane {
+  color: #18181b;
+}

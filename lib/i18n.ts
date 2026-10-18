@@ -2,6 +2,12 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "theme.light": "Light",
+    "theme.dark": "Dark",
+    "theme.system": "System",
+    "theme.switchLight": "Switch to light mode",
+    "theme.switchDark": "Switch to dark mode",
+    "theme.appearance": "Appearance",
     "push.requestRejected": "The request could not be processed. Check the data and try again later.",
     "halloween.toggle": "Halloween decorations",
     "halloween.disable": "Turn off Halloween decorations",
@@ -715,7 +721,7 @@ const messages = {
     "vault.search": "Search ESP32, BME280, enclosure...",
     "dictionary.search": "Search a term (e.g. Payload, VPN, ESP32, Firewall)...",
     "memes.search": "Search a meme (e.g. Portfolio, AI, Scanner, Linux)...",
-    "footer.description": "A complete platform for electronics, embedded systems, IoT, cybersecurity, and Romanian amateur radio exam preparation.",
+    "footer.description": "A Romanian platform for electronics, embedded systems, IoT, robotics, cybersecurity, and amateur radio, with free resources, technical tools, and community projects.",
     "footer.radio": "Radio section",
     "footer.learningHardware": "Learning & Hardware",
     "footer.radioAncom": "Radio & ANCOM",

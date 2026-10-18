@@ -14,6 +14,7 @@ import {
   Layers, FileCode, Search, ArrowLeft, Smile, Lightbulb,
 } from "lucide-react";
 import HapticsToggle from "@/components/HapticsToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 import { HalloweenToggle } from "@/components/seasonal/Halloween";
 import AuthActionLink from "@/components/AuthActionLink";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
@@ -419,7 +420,7 @@ function Avatar({
 /* Badge "NOU" / "CLI": text discret + "solder pad" galben */
 function NavBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
       {children}
     </span>
@@ -471,7 +472,7 @@ function MegaPanel({
       }`}
     >
       <div
-        className={`rounded-[32px] border border-black/[0.06] bg-[#fbfbfd]/95 shadow-[0_30px_80px_rgba(0,0,0,0.2)] ${BLUR} ${SOLID_IF_REDUCED}`}
+        className={`rounded-[32px] border border-black/[0.06] bg-[#fbfbfd]/95 shadow-[0_30px_80px_rgba(0,0,0,0.2)] dark:border-white/[0.08] dark:bg-[#121215]/95 dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)] ${BLUR} ${SOLID_IF_REDUCED}`}
       >
         {/* Conținutul se schimbă cu un fade scurt când treci de la o categorie la alta, fără să se repună tot panoul */}
         <motion.div
@@ -487,7 +488,7 @@ function MegaPanel({
           >
             {category.columns.map((col, idx) => (
               <div key={idx}>
-                <h3 className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">{col.title}</h3>
+                <h3 className="mb-2 px-2 text-[12px] font-semibold text-zinc-500 dark:text-zinc-400">{col.title}</h3>
                 <ul className="space-y-0.5">
                   {col.links.map((link) => {
                     const LinkIcon = link.icon;
@@ -496,12 +497,12 @@ function MegaPanel({
                         <Link
                           href={renderHref(link.href)}
                           onClick={onNavigate}
-                          className={`group flex items-center gap-3 rounded-2xl px-2 py-2 [@media(hover:hover)]:hover:bg-black/[0.04] ${PRESS} ${FOCUS}`}
+                          className={`group flex items-center gap-3 rounded-2xl px-2 py-2 [@media(hover:hover)]:hover:bg-black/[0.04] dark:[@media(hover:hover)]:hover:bg-white/[0.06] ${PRESS} ${FOCUS}`}
                         >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f7] text-zinc-900">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f7] text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100">
                             <LinkIcon size={17} />
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em] text-zinc-950">
+                          <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em] text-zinc-950 dark:text-white">
                             {link.name}
                           </span>
                           {link.badge && <NavBadge>{link.badge}</NavBadge>}
@@ -514,11 +515,11 @@ function MegaPanel({
             ))}
           </div>
 
-          <div className="mt-6 border-t border-black/[0.06] pt-4">
+          <div className="mt-6 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
             <Link
               href={renderHref(category.href)}
               onClick={onNavigate}
-              className={`group inline-flex items-center rounded-md text-[14px] font-medium text-zinc-950 ${FOCUS}`}
+              className={`group inline-flex items-center rounded-md text-[14px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}
             >
               {openLabel} {category.name}
               <ChevronRight
@@ -550,7 +551,7 @@ function MegaScrim({ onPointerEnter, onClick }: { onPointerEnter: () => void; on
         if (isPresent && e.pointerType === "mouse") onPointerEnter();
       }}
       onClick={onClick}
-      className={`fixed inset-0 z-[99] hidden bg-zinc-950/25 backdrop-blur-xl backdrop-saturate-150 xl:block ${
+      className={`fixed inset-0 z-[99] hidden bg-zinc-950/25 dark:bg-black/60 backdrop-blur-xl backdrop-saturate-150 xl:block ${
         isPresent ? "" : "pointer-events-none"
       }`}
     />
@@ -845,10 +846,10 @@ export default function Navbar() {
         ref={navRef}
         className={`seasonal-navbar fixed left-0 right-0 top-0 z-[100] transition-[background-color,box-shadow] duration-300 ${BLUR} ${SOLID_IF_REDUCED} ${
           openCategory
-            ? "bg-[#fbfbfd]/95 shadow-[0_1px_0_rgba(0,0,0,0.08)]"
+            ? "bg-[#fbfbfd]/95 shadow-[0_1px_0_rgba(0,0,0,0.08)] dark:bg-zinc-900/95 "
             : scrolled
-            ? "bg-[#fbfbfd]/85 shadow-[0_1px_0_rgba(0,0,0,0.06)]"
-            : "bg-[#fbfbfd]/70 shadow-[0_1px_0_rgba(0,0,0,0)]"
+            ? "bg-[#fbfbfd]/85 shadow-[0_1px_0_rgba(0,0,0,0.06)] dark:bg-zinc-900/85 "
+            : "bg-[#fbfbfd]/70 shadow-[0_1px_0_rgba(0,0,0,0)] dark:bg-zinc-900/70 "
         }`}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") scheduleClose();
@@ -876,7 +877,7 @@ export default function Navbar() {
                 className="halloween-brand-image mix-blend-multiply"
               />
             </Link>
-            <HalloweenToggle />
+            <div className="hidden xl:block"><HalloweenToggle /></div>
             </div>
 
             {/* Navigare desktop */}
@@ -886,8 +887,8 @@ export default function Navbar() {
                 onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
                 className={`inline-flex h-9 items-center rounded-full px-2.5 text-[13px] xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                   pathname === "/"
-                    ? "bg-black/[0.06] text-zinc-950"
-                    : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950"
+                    ? "bg-black/[0.06] text-zinc-950 dark:bg-white/[0.08] dark:text-white"
+                    : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white"
                 }`}
               >
                 {t("nav.home", "Acasă")}
@@ -915,8 +916,8 @@ export default function Navbar() {
                     aria-controls={isOpen ? "mega-menu" : undefined}
                     className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                       active || isOpen
-                        ? "bg-black/[0.06] text-zinc-950"
-                        : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950"
+                        ? "bg-black/[0.06] text-zinc-950 dark:bg-white/[0.08] dark:text-white"
+                        : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white"
                     }`}
                   >
                     {cat.name}
@@ -938,10 +939,11 @@ export default function Navbar() {
                 onClick={toggleLocale}
                 aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
                 title={locale === "ro" ? "English" : "Română"}
-                className={`flex h-9 min-w-9 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 [@media(hover:hover)]:hover:bg-black/[0.09] ${PRESS} ${FOCUS}`}
+                className={`flex h-9 min-w-9 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 [@media(hover:hover)]:hover:bg-black/[0.09] dark:bg-white/[0.08] dark:text-zinc-200 dark:[@media(hover:hover)]:hover:bg-white/[0.12] ${PRESS} ${FOCUS}`}
               >
                 {locale === "ro" ? "EN" : "RO"}
               </button>
+              <ThemeToggle variant="icon" />
               <HapticsToggle variant="icon" />
 
               {!user ? (
@@ -956,15 +958,15 @@ export default function Navbar() {
                     onClick={() => setMenuOpen((v) => !v)}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    className={`flex items-center gap-2 rounded-full bg-black/[0.05] py-1 pl-1 pr-3 [@media(hover:hover)]:hover:bg-black/[0.09] ${PRESS} ${FOCUS}`}
+                    className={`flex items-center gap-2 rounded-full bg-black/[0.05] py-1 pl-1 pr-3 [@media(hover:hover)]:hover:bg-black/[0.09] dark:bg-white/[0.08] dark:[@media(hover:hover)]:hover:bg-white/[0.12] ${PRESS} ${FOCUS}`}
                   >
                     <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={30} />
-                    <span className="max-w-[110px] truncate text-[13px] font-medium text-zinc-900">{displayName}</span>
+                    <span className="max-w-[110px] truncate text-[13px] font-medium text-zinc-900 dark:text-zinc-100">{displayName}</span>
                     <ChevronDown
                       size={13}
                       strokeWidth={2.25}
                       aria-hidden="true"
-                      className={`text-zinc-500 transition-transform duration-300 ease-out ${menuOpen ? "rotate-180" : ""}`}
+                      className={`text-zinc-500 transition-transform duration-300 ease-out  dark:text-zinc-400 ${menuOpen ? "rotate-180" : ""}`}
                     />
                   </button>
 
@@ -977,13 +979,13 @@ export default function Navbar() {
                         exit={{ opacity: 0, scale: 0.96, y: -6 }}
                         transition={SPRING}
                         style={{ transformOrigin: "top right" }}
-                        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-[24px] bg-white/85 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.14)] backdrop-blur-2xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none`}
+                        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-[24px] bg-white/85 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:bg-[#161619]/90 dark:border dark:border-white/10 dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-[#161619] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none`}
                       >
-                        <div className="flex items-center gap-3 rounded-2xl bg-[#f5f5f7] p-3">
+                        <div className="flex items-center gap-3 rounded-2xl bg-[#f5f5f7] p-3 dark:bg-white/[0.05]">
                           <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={40} />
                           <div className="min-w-0">
-                            <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">{displayName}</p>
-                            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-500">
+                            <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">{displayName}</p>
+                            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
                               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
                               {localizeNavText("Membru")}
                             </p>
@@ -1003,21 +1005,21 @@ export default function Navbar() {
                               href={localizedHref(item.href)}
                               role="menuitem"
                               onClick={() => setMenuOpen(false)}
-                              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-zinc-900 [@media(hover:hover)]:hover:bg-black/[0.05] ${PRESS} ${FOCUS}`}
+                              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-zinc-900 [@media(hover:hover)]:hover:bg-black/[0.05] dark:text-zinc-100 dark:[@media(hover:hover)]:hover:bg-white/[0.06] ${PRESS} ${FOCUS}`}
                             >
-                              <span className="text-zinc-600" aria-hidden="true">{item.icon}</span>
+                              <span className="text-zinc-600 dark:text-zinc-400" aria-hidden="true">{item.icon}</span>
                               {item.label}
                             </Link>
                           ))}
                         </div>
 
-                        <div className="mx-3 my-1 h-px bg-zinc-200/80" />
+                        <div className="mx-3 my-1 h-px bg-zinc-200/80 dark:bg-white/10" />
 
                         <button
                           type="button"
                           onClick={handleLogout}
                           role="menuitem"
-                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-rose-600 [@media(hover:hover)]:hover:bg-rose-50 ${PRESS} ${FOCUS}`}
+                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-rose-600 [@media(hover:hover)]:hover:bg-rose-50 dark:text-rose-400 dark:[@media(hover:hover)]:hover:bg-rose-500/10 ${PRESS} ${FOCUS}`}
                         >
                           <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
                           {localizeNavText("Deconectare")}
@@ -1030,21 +1032,12 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni mobil */}
-            <div className="flex items-center gap-2 xl:hidden">
-              <button
-                type="button"
-                onClick={toggleLocale}
-                aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 ${PRESS} ${FOCUS}`}
-              >
-                {locale === "ro" ? "EN" : "RO"}
-              </button>
-              <HapticsToggle variant="icon" />
+            <div className="flex shrink-0 items-center gap-3 xl:hidden">
               {user && (
                 <Link
                   href={localizedHref("/account")}
                   aria-label={localizeNavText("Contul meu")}
-                  className={`rounded-full transition-transform duration-150 active:scale-90 ${FOCUS}`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.96] ${FOCUS}`}
                 >
                   <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={36} />
                 </Link>
@@ -1056,7 +1049,7 @@ export default function Navbar() {
                 aria-label={t2("Deschide meniul", "Open menu")}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                className={`flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.05] text-zinc-900 ${PRESS} ${FOCUS}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100 ${PRESS} ${FOCUS}`}
               >
                 <MenuLines />
               </button>
@@ -1099,7 +1092,7 @@ export default function Navbar() {
             exit={{ opacity: 0, scale: 0.985 }}
             transition={SPRING}
             style={{ paddingTop: "env(safe-area-inset-top)" }}
-            className={`fixed inset-0 z-[999999] flex h-[100dvh] flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 xl:hidden ${SOLID_IF_REDUCED}`}
+            className={`fixed inset-0 z-[999999] flex h-[100dvh] flex-col bg-[#fbfbfd]/95 backdrop-blur-2xl backdrop-saturate-150 dark:bg-[#09090b]/98 dark:text-zinc-100 xl:hidden ${SOLID_IF_REDUCED}`}
           >
             {/* Antet */}
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
@@ -1107,7 +1100,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setActiveMobileCategory(null)}
-                  className={`flex h-10 items-center gap-1.5 rounded-full text-[15px] font-medium text-zinc-950 ${PRESS} ${FOCUS}`}
+                  className={`flex h-10 items-center gap-1.5 rounded-full text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${PRESS} ${FOCUS}`}
                 >
                   <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
                   {localizeNavText("Înapoi la Meniu")}
@@ -1131,7 +1124,7 @@ export default function Navbar() {
                 type="button"
                 onClick={closeSheet}
                 aria-label={t2("Închide", "Close")}
-                className={`flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.06] text-zinc-900 ${PRESS} ${FOCUS}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100 ${PRESS} ${FOCUS}`}
               >
                 <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
@@ -1157,14 +1150,14 @@ export default function Navbar() {
                   placeholder={localizeNavText("Caută lecții, antene, cybersecurity...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-11 w-full rounded-full bg-black/[0.06] pl-11 pr-10 text-base text-zinc-950 placeholder:text-zinc-500 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 [&::-webkit-search-cancel-button]:appearance-none"
+                  className="h-11 w-full rounded-full bg-black/[0.06] pl-11 pr-10 text-base text-zinc-950 placeholder:text-zinc-500 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:bg-white/[0.08] dark:text-white dark:placeholder-zinc-400 dark:focus:ring-white/20 [&::-webkit-search-cancel-button]:appearance-none dark:placeholder:text-zinc-400"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label={t2("Șterge căutarea", "Clear search")}
-                    className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-500 ${FOCUS}`}
+                    className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-500  dark:text-zinc-400 ${FOCUS}`}
                   >
                     <X size={15} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -1177,15 +1170,15 @@ export default function Navbar() {
               {searchQuery.trim() !== "" ? (
                 /* Rezultate căutare */
                 <div role="status" aria-live="polite">
-                  <p className="mb-3 mt-2 px-1 text-[13px] font-medium text-zinc-500">
+                  <p className="mb-3 mt-2 px-1 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                     {t2("Rezultate Căutare", "Search Results")} ({filteredLinks.length})
                   </p>
                   {filteredLinks.length === 0 ? (
-                    <p className="py-10 text-center text-[17px] text-zinc-500">
+                    <p className="py-10 text-center text-[17px] text-zinc-500 dark:text-zinc-400">
                       {t2("Niciun rezultat găsit pentru", "No results found for")} „{searchQuery}”
                     </p>
                   ) : (
-                    <ul className="divide-y divide-zinc-200/70 overflow-hidden rounded-[22px] bg-[#f5f5f7]">
+                    <ul className="divide-y divide-zinc-200/70 overflow-hidden rounded-[22px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] dark:divide-white/[0.06]">
                       {filteredLinks.map((link) => {
                         const LinkIcon = link.icon;
                         return (
@@ -1193,15 +1186,15 @@ export default function Navbar() {
                             <Link
                               href={localizedHref(link.href)}
                               onClick={closeSheet}
-                              className={`flex items-center gap-3 px-4 py-3.5 active:bg-black/[0.05] ${FOCUS}`}
+                              className={`flex items-center gap-3 px-4 py-3.5 active:bg-black/[0.05] dark:active:bg-white/[0.06] ${FOCUS}`}
                             >
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-zinc-900">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100">
                                 <LinkIcon size={16} />
                               </span>
-                              <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-zinc-950">
+                              <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-zinc-950 dark:text-white">
                                 {localizeNavText(link.name)}
                               </span>
-                              <span className="shrink-0 text-[12px] text-zinc-500">{localizeNavText(link.categoryName || "")}</span>
+                              <span className="shrink-0 text-[12px] text-zinc-500 dark:text-zinc-400">{localizeNavText(link.categoryName || "")}</span>
                             </Link>
                           </li>
                         );
@@ -1225,23 +1218,23 @@ export default function Navbar() {
                         <Link
                           href={localizedHref("/account")}
                           onClick={closeSheet}
-                          className={`flex items-center gap-3 rounded-[22px] bg-[#f5f5f7] p-4 ${PRESS} active:scale-[0.985] ${FOCUS}`}
+                          className={`flex items-center gap-3 rounded-[22px] bg-[#f5f5f7] p-4 dark:bg-[#121215] dark:border dark:border-white/[0.08] ${PRESS} active:scale-[0.985] ${FOCUS}`}
                         >
                           <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={44} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[17px] font-semibold tracking-[-0.01em] text-zinc-950">{displayName}</p>
-                            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] text-zinc-500">
+                            <p className="truncate text-[17px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">{displayName}</p>
+                            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] text-zinc-500 dark:text-zinc-400">
                               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
                               {t2("Membru al comunității", "Community member")}
                             </p>
                           </div>
-                          <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-zinc-300" aria-hidden="true" />
+                          <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-zinc-300 dark:text-zinc-600" aria-hidden="true" />
                         </Link>
                       )}
 
                       {/* Acces rapid */}
                       <section aria-label={t2("Acces Rapid", "Quick Access")}>
-                        <h2 className="mb-3 px-1 text-[13px] font-semibold text-zinc-500">{t2("Acces Rapid", "Quick Access")}</h2>
+                        <h2 className="mb-3 px-1 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{t2("Acces Rapid", "Quick Access")}</h2>
                         <div className="grid grid-cols-2 gap-3">
                           {localizedQuickLinks.map((quick) => {
                             const QIcon = quick.icon;
@@ -1250,13 +1243,13 @@ export default function Navbar() {
                                 key={quick.href}
                                 href={localizedHref(quick.href)}
                                 onClick={closeSheet}
-                                className={`flex min-h-[96px] flex-col justify-between rounded-[22px] bg-[#f5f5f7] p-4 ${PRESS} active:scale-[0.97] ${FOCUS}`}
+                                className={`flex min-h-[96px] flex-col justify-between rounded-[22px] bg-[#f5f5f7] p-4 dark:bg-[#121215] dark:border dark:border-white/[0.08] ${PRESS} active:scale-[0.97] ${FOCUS}`}
                               >
                                 <span className="flex items-center justify-between">
-                                  <QIcon size={22} className="h-[22px] w-[22px] shrink-0 text-zinc-900" />
+                                  <QIcon size={22} className="h-[22px] w-[22px] shrink-0 text-zinc-900 dark:text-zinc-100" />
                                   {quick.badge && <NavBadge>{quick.badge}</NavBadge>}
                                 </span>
-                                <span className="mt-3 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-zinc-950">
+                                <span className="mt-3 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-zinc-950 dark:text-white">
                                   {quick.name}
                                 </span>
                               </Link>
@@ -1267,15 +1260,15 @@ export default function Navbar() {
 
                       {/* Categorii: tipografie mare, fără decor */}
                       <section aria-label={t2("Categorii", "Categories")}>
-                        <h2 className="mb-1 px-1 text-[13px] font-semibold text-zinc-500">{t2("Categorii", "Categories")}</h2>
-                        <ul className="divide-y divide-zinc-200/80">
+                        <h2 className="mb-1 px-1 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{t2("Categorii", "Categories")}</h2>
+                        <ul className="divide-y divide-zinc-200/80 dark:divide-white/[0.06]">
                           <li>
                             <Link
                               href={localizedHref("/")}
                               onClick={closeSheet}
                               className={`flex items-center justify-between px-1 py-4 active:opacity-60 ${FOCUS}`}
                             >
-                              <span className="text-[1.5rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950">
+                              <span className="text-[1.5rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950 dark:text-white">
                                 {t("nav.home", "Acasă")}
                               </span>
                             </Link>
@@ -1287,10 +1280,10 @@ export default function Navbar() {
                                 onClick={() => setActiveMobileCategory(cat)}
                                 className={`flex w-full items-center justify-between px-1 py-4 text-left active:opacity-60 ${FOCUS}`}
                               >
-                                <span className="text-[1.5rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950">
+                                <span className="text-[1.5rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950 dark:text-white">
                                   {cat.name}
                                 </span>
-                                <ChevronRight size={20} strokeWidth={2} className="text-zinc-300" aria-hidden="true" />
+                                <ChevronRight size={20} strokeWidth={2} className="text-zinc-300 dark:text-zinc-600" aria-hidden="true" />
                               </button>
                             </li>
                           ))}
@@ -1313,16 +1306,16 @@ export default function Navbar() {
                       className="space-y-7 pt-1"
                     >
                       <div className="flex items-center gap-3 px-1">
-                        <activeMobileCategory.icon size={26} className="text-zinc-900" />
-                        <h2 className="text-[2rem] font-semibold leading-none tracking-[-0.035em] text-zinc-950">
+                        <activeMobileCategory.icon size={26} className="text-zinc-900 dark:text-zinc-100" />
+                        <h2 className="text-[2rem] font-semibold leading-none tracking-[-0.035em] text-zinc-950 dark:text-white">
                           {activeMobileCategory.name}
                         </h2>
                       </div>
 
                       {activeMobileCategory.columns.map((col, idx) => (
                         <section key={idx} aria-label={col.title}>
-                          <h3 className="mb-2 px-1 text-[13px] font-semibold text-zinc-500">{col.title}</h3>
-                          <ul className="divide-y divide-zinc-200/70 overflow-hidden rounded-[22px] bg-[#f5f5f7]">
+                          <h3 className="mb-2 px-1 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{col.title}</h3>
+                          <ul className="divide-y divide-zinc-200/70 overflow-hidden rounded-[22px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] dark:divide-white/[0.06]">
                             {col.links.map((link) => {
                               const LinkIcon = link.icon;
                               return (
@@ -1330,16 +1323,16 @@ export default function Navbar() {
                                   <Link
                                     href={localizedHref(link.href)}
                                     onClick={closeSheet}
-                                    className={`flex items-center gap-3 px-4 py-3.5 transition-colors duration-100 active:bg-black/[0.05] ${FOCUS}`}
+                                    className={`flex items-center gap-3 px-4 py-3.5 transition-colors duration-100 active:bg-black/[0.05] dark:active:bg-white/[0.06] ${FOCUS}`}
                                   >
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-zinc-900">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-zinc-900 dark:bg-white/[0.08] dark:text-zinc-100">
                                       <LinkIcon size={16} />
                                     </span>
-                                    <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-zinc-950">
+                                    <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-0.01em] text-zinc-950 dark:text-white">
                                       {link.name}
                                     </span>
                                     {link.badge && <NavBadge>{link.badge}</NavBadge>}
-                                    <ChevronRight size={16} strokeWidth={2} className="shrink-0 text-zinc-300" aria-hidden="true" />
+                                    <ChevronRight size={16} strokeWidth={2} className="shrink-0 text-zinc-300 dark:text-zinc-600" aria-hidden="true" />
                                   </Link>
                                 </li>
                               );
@@ -1351,7 +1344,7 @@ export default function Navbar() {
                       <Link
                         href={localizedHref(activeMobileCategory.href)}
                         onClick={closeSheet}
-                        className={`group inline-flex items-center rounded-md px-1 text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+                        className={`group inline-flex items-center rounded-md px-1 text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}
                       >
                         {t2("Deschide", "Open")} {activeMobileCategory.name}
                         <ChevronRight size={17} strokeWidth={2} aria-hidden="true" className="ml-0.5" />
@@ -1363,17 +1356,19 @@ export default function Navbar() {
             </div>
 
             {/* Subsol: acțiunea principală mereu la îndemână */}
-            <div className="shrink-0 border-t border-black/[0.06] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-              <div className="mb-3 flex items-center gap-2">
+            <div className="shrink-0 border-t border-black/[0.06] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 dark:border-white/[0.08]">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={toggleLocale}
                   aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
-                  className={`flex h-11 min-w-11 items-center justify-center rounded-full bg-black/[0.06] px-4 text-[13px] font-semibold text-zinc-800 ${PRESS} ${FOCUS}`}
+                  className={`flex h-11 min-w-11 items-center justify-center rounded-full bg-black/[0.06] px-4 text-[13px] font-semibold text-zinc-800 dark:bg-white/[0.08] dark:text-zinc-200 ${PRESS} ${FOCUS}`}
                 >
                   {locale === "ro" ? "EN" : "RO"}
                 </button>
-                <HapticsToggle variant="compact" className="flex-1 justify-center" />
+                <ThemeToggle variant="icon" className="h-11 w-11" />
+                <HapticsToggle variant="icon" className="h-11 w-11 shrink-0" />
+                <HalloweenToggle />
               </div>
               {!user ? (
                 <AuthActionLink onContinue={() => setOpen(false)} className={`${CTA_BTN} h-12 w-full text-[15px]`}>
@@ -1383,7 +1378,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={`flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f5f5f7] text-[15px] font-semibold text-rose-600 ${PRESS} ${FOCUS}`}
+                  className={`flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f5f5f7] text-[15px] font-semibold text-rose-600 dark:bg-[#18181b] dark:text-rose-400 ${PRESS} ${FOCUS}`}
                 >
                   <LogOut size={18} strokeWidth={2} aria-hidden="true" />
                   {localizeNavText("Deconectare")}

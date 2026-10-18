@@ -292,27 +292,27 @@ export default function RezAISelectionExplainer() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ type: "spring", stiffness: 350, damping: 28 }}
-              className="relative w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-amber-200/80 z-10 space-y-4 overflow-hidden"
+              className="relative w-full max-w-lg bg-white dark:bg-[#121215] rounded-3xl p-6 shadow-2xl border border-amber-200/80 dark:border-amber-400/25 z-10 space-y-4 overflow-hidden"
             >
               {/* Glow ambient background */}
-              <div className="absolute -top-12 -right-12 w-40 h-40 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -top-12 -right-12 w-40 h-40 bg-amber-400/15 dark:bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
 
               {/* Header Modal */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 shadow-2xs">
+                  <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-400 shadow-2xs">
                     <RezAiSparkleIcon className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-xs font-black tracking-wider uppercase text-slate-900">
+                      <h3 className="text-xs font-black tracking-wider uppercase text-slate-900 dark:text-white">
                         {t("rezai.explainer", "RezAI Explainer")}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[9px] font-black text-amber-900">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/40 text-[9px] font-black text-amber-900 dark:text-amber-300">
                         {t("rezai.instant", "INSTANT")}
                       </span>
                     </div>
-                    <p className="text-[11px] font-semibold text-slate-500">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
                       {t("rezai.technicalAssistant", "Asistent tehnic hardware & securitate")}
                     </p>
                   </div>
@@ -320,7 +320,7 @@ export default function RezAISelectionExplainer() {
 
                 <button
                   onClick={handleClose}
-                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   title={t("rezai.close", "Închide")}
                 >
                   <X className="h-5 w-5" />
@@ -328,9 +328,9 @@ export default function RezAISelectionExplainer() {
               </div>
 
               {/* Termenul Selectat Tag */}
-              <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-2 text-xs">
-                <span className="font-bold text-amber-900 shrink-0">{t("rezai.selectedTerm", "Termen selectat:")}</span>
-                <span className="font-black text-slate-900 italic break-words">
+              <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-500/30 flex items-start gap-2 text-xs">
+                <span className="font-bold text-amber-900 dark:text-amber-300 shrink-0">{t("rezai.selectedTerm", "Termen selectat:")}</span>
+                <span className="font-black text-slate-900 dark:text-zinc-100 italic break-words">
                   „{selectedText}”
                 </span>
               </div>
@@ -343,10 +343,10 @@ export default function RezAISelectionExplainer() {
                   </div>
 
                   <div className="space-y-1 max-w-xs">
-                    <h4 className="text-sm font-bold text-slate-900">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                       {t("rezai.authRequired", "Autentificare Necesară")}
                     </h4>
-                    <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 font-medium leading-relaxed">
                       {t("rezai.authDescription", "Conectează-te pe Reznex pentru a folosi asistentul RezAI Explainer.")}
                     </p>
                   </div>
@@ -355,25 +355,25 @@ export default function RezAISelectionExplainer() {
    <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-explainer", JSON.stringify({ text: selectedText, path: window.location.pathname, createdAt: Date.now() })); } catch {} }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 transition hover:bg-[#b5db30]">
      <LogIn size={14}/>{t("rezai.freeContinue", "Intră gratuit și continuă cu RezAI")}
    </AuthActionLink>
-   <p className="text-[11px] font-semibold text-zinc-500">{t("rezai.freeNoCard", "Cont gratuit. Fără card.")}</p>
+   <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{t("rezai.freeNoCard", "Cont gratuit. Fără card.")}</p>
  </div>
                 </div>
               ) : (
                 /* IF LOGGED IN: Corp Răspuns AI */
                 <>
-                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-3 text-xs leading-relaxed text-slate-800">
+                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-3 text-xs leading-relaxed text-slate-800 dark:text-zinc-200">
                     {isLoading ? (
-                      <div className="py-8 flex flex-col items-center justify-center gap-3 text-slate-500">
+                      <div className="py-8 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-zinc-400">
                         <div className="relative flex items-center justify-center">
                           <div className="absolute inset-0 rounded-full bg-amber-400/30 blur-md animate-ping" />
-                          <RefreshCw className="h-6 w-6 animate-spin text-amber-600 relative z-10" />
+                          <RefreshCw className="h-6 w-6 animate-spin text-amber-600 dark:text-amber-400 relative z-10" />
                         </div>
-                        <span className="font-bold text-xs text-amber-950">
+                        <span className="font-bold text-xs text-amber-950 dark:text-amber-300">
                           {t("rezai.analyzing", "RezAI analizează termenul...")}
                         </span>
                       </div>
                     ) : (
-                      <div className="prose prose-xs max-w-none text-slate-800 space-y-2">
+                      <div className="prose prose-xs dark:prose-invert max-w-none text-slate-800 dark:text-zinc-200 space-y-2">
                         <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img"]} urlTransform={safeRezaiUrl}>
                           {explanation}
                         </ReactMarkdown>
@@ -383,15 +383,15 @@ export default function RezAISelectionExplainer() {
 
                   {/* Acțiuni Subsol */}
                   {!isLoading && explanation && (
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-3">
                       <button
                         onClick={handleCopy}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 text-xs font-bold transition-all cursor-pointer"
                       >
                         {copied ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
-                            <span className="text-emerald-700">{t("rezai.copy", "Copiat!")}</span>
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            <span className="text-emerald-500">{t("rezai.copy", "Copiat!")}</span>
                           </>
                         ) : (
                           <>
@@ -403,10 +403,10 @@ export default function RezAISelectionExplainer() {
 
                       <button
                         onClick={handleClose}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 hover:bg-black text-amber-300 text-xs font-black transition-all shadow-sm cursor-pointer border border-slate-800"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 dark:bg-amber-400 hover:bg-black dark:hover:bg-amber-300 text-amber-300 dark:text-black text-xs font-black transition-all shadow-sm cursor-pointer border border-slate-800 dark:border-transparent"
                       >
                         <span>{t("rezai.understood", "Am înțeles")}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
+                        <ArrowRight className="h-3.5 w-3.5 text-amber-400 dark:text-black" />
                       </button>
                     </div>
                   )}

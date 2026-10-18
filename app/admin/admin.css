@@ -53,3 +53,146 @@
 @media (prefers-reduced-motion: reduce) { .admin-workspace *, .admin-workspace *::before, .admin-workspace *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (prefers-reduced-transparency: reduce) { .admin-topbar { background: white; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .admin-sidebar, .admin-topbar, .admin-pages .rz-card { border-color: #777; } }
+
+/* ─── Apple Dark Mode for Reznex Admin Workspace ─── */
+.dark .admin-workspace {
+  background: #09090b;
+  color: #ededed;
+}
+
+.dark .admin-sidebar {
+  background: #121215;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-brand {
+  color: #ffffff;
+}
+
+.dark .admin-brand small {
+  color: #a1a1aa;
+}
+
+.dark .admin-navigation a {
+  color: #a1a1aa;
+}
+
+.dark .admin-navigation a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.dark .admin-navigation a[aria-current='page'] {
+  background: #18181b;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+
+.dark .admin-navigation a[aria-current='page']::after {
+  background: #facc15;
+}
+
+.dark .admin-identity {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-avatar {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.dark .admin-portrait {
+  background: #18181b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.dark .admin-farewell {
+  background: #09090b;
+  color: #ededed;
+}
+
+.dark .admin-identity-name {
+  color: #ffffff;
+}
+
+.dark .admin-identity-label,
+.dark .admin-network {
+  color: #a1a1aa;
+}
+
+.dark .admin-topbar {
+  background: rgba(18, 18, 21, 0.8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-topbar p,
+.dark .admin-topbar span {
+  color: #a1a1aa;
+}
+
+.dark .admin-pages .rz-card {
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ededed;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.dark .admin-pages table {
+  color: #ededed;
+}
+
+.dark .admin-pages th {
+  color: #a1a1aa;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-pages td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dark .admin-dashboard-hero {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-dashboard-hero h1 {
+  color: #ffffff;
+}
+
+.dark .admin-dashboard-hero p {
+  color: #a1a1aa;
+}
+
+.dark .admin-kicker {
+  color: #facc15;
+}
+
+.dark .admin-mobile {
+  background: #121215;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .admin-pages input,
+.dark .admin-pages select,
+.dark .admin-pages textarea {
+  background: #18181b !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.dark .admin-pages .bg-white {
+  background-color: #121215 !important;
+}
+
+.dark .admin-pages .border-zinc-200,
+.dark .admin-pages .border-gray-200,
+.dark .admin-pages .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .admin-pages .text-zinc-900,
+.dark .admin-pages .text-gray-900,
+.dark .admin-pages .text-slate-900 {
+  color: #ffffff !important;
+}

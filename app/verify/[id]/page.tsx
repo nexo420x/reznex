@@ -62,94 +62,94 @@ export default async function VerifyPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-[#c8f044] selection:text-black flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-white dark:text-zinc-100 font-sans selection:bg-[#c8f044] selection:text-black flex flex-col justify-between">
       <Navbar />
 
       <main className="pt-32 pb-20 px-4 sm:px-6 max-w-xl mx-auto w-full flex-1 flex flex-col justify-center">
         {/* TITLU MATUR SI CURAT */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {tr("Verificare Certificat", "Certificate verification")}
           </h1>
-          <p className="text-xs text-slate-500 font-medium mt-1">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
             {tr("Validarea autenticității în registrul tehnic Reznex", "Verify this record against the Reznex technical registry")}
           </p>
         </div>
 
         {/* CARD CERTIFICAT PREMIUM - CULORI DESCHISE */}
         {isValid ? (
-          <div className="relative overflow-hidden bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50">
+          <div className="relative overflow-hidden bg-white dark:bg-[#121215] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-xl">
             {/* Accent Reznex Sus */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-200 flex">
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-200 dark:bg-zinc-800 flex">
               <div className="w-20 h-full bg-[#c8f044]" />
             </div>
 
             {/* Header Certificat */}
-            <div className="flex items-start justify-between pb-6 border-b border-slate-100 mt-1">
+            <div className="flex items-start justify-between pb-6 border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] mt-1">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 rounded-2xl text-emerald-600">
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 rounded-2xl text-emerald-600 dark:bg-emerald-950/30 dark:border-emerald-400/25 dark:text-emerald-300 ">
                   <CheckCircle2 size={24} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 ">
                       {tr("Document Autentic & Validat", "Authentic & verified document")}
                     </span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   </div>
-                  <h2 className="text-base sm:text-lg font-mono font-bold text-slate-900 tracking-wide mt-0.5">
+                  <h2 className="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-white tracking-wide mt-0.5">
                     {displayHash}
                   </h2>
                 </div>
               </div>
 
-              <span className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-mono font-bold text-slate-600 uppercase tracking-wider">
+              <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-mono font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider">
                 VERIFIED RECORD
               </span>
             </div>
 
             {/* Grid Detalii */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 py-6 border-b border-slate-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 py-6 border-b border-slate-100 dark:border-white/[0.06]">
               {/* Titular */}
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
-                <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-slate-600 shadow-sm">
+              <div className="bg-slate-50 dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.08] rounded-2xl p-4 flex items-center gap-3.5">
+                <div className="p-2.5 bg-white dark:bg-[#121215] border border-slate-200/60 dark:border-white/[0.08] text-slate-600 dark:text-zinc-300 shadow-sm">
                   <User size={18} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     {tr("Titular Portofoliu", "Portfolio owner")}
                   </p>
-                  <p className="text-sm font-bold text-slate-900 truncate mt-0.5">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
                     {getDisplayName()}
                   </p>
                 </div>
               </div>
 
               {/* Rol */}
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
-                <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-slate-600 shadow-sm">
+              <div className="bg-slate-50 dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.08] rounded-2xl p-4 flex items-center gap-3.5">
+                <div className="p-2.5 bg-white dark:bg-[#121215] border border-slate-200/60 dark:border-white/[0.08] text-slate-600 dark:text-zinc-300 shadow-sm">
                   <Briefcase size={18} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     {tr("Specializare / Rol", "Specialty / Role")}
                   </p>
-                  <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-zinc-200 truncate mt-0.5">
                     {user.community_role || tr("Inginer / Maker", "Engineer / Maker")}
                   </p>
                 </div>
               </div>
 
               {/* Proiecte */}
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
-                <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-slate-600 shadow-sm">
+              <div className="bg-slate-50 dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.08] rounded-2xl p-4 flex items-center gap-3.5">
+                <div className="p-2.5 bg-white dark:bg-[#121215] border border-slate-200/60 dark:border-white/[0.08] text-slate-600 dark:text-zinc-300 shadow-sm">
                   <FolderGit2 size={18} />
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     {tr("Proiecte Înregistrate", "Published projects")}
                   </p>
-                  <p className="text-sm font-bold text-slate-900 mt-0.5">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                     {projectsCount || 0}{" "}
                     {projectsCount === 1 ? tr("Proiect", "project") : tr("Proiecte", "projects")}
                   </p>
@@ -157,15 +157,15 @@ export default async function VerifyPage({ params }: Props) {
               </div>
 
               {/* Emitent */}
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
-                <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-slate-600 shadow-sm">
+              <div className="bg-slate-50 dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.08] rounded-2xl p-4 flex items-center gap-3.5">
+                <div className="p-2.5 bg-white dark:bg-[#121215] border border-slate-200/60 dark:border-white/[0.08] text-slate-600 dark:text-zinc-300 shadow-sm">
                   <Building2 size={18} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     {tr("Sistem Emitent", "Issuing system")}
                   </p>
-                  <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate mt-0.5">
                     Reznex Network
                   </p>
                 </div>
@@ -173,30 +173,30 @@ export default async function VerifyPage({ params }: Props) {
             </div>
 
             {/* Subsol Card / UUID */}
-            <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-500 font-mono text-[11px]">
+            <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-500 dark:text-zinc-400 font-mono text-[11px]">
               <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto">
                 <Key size={14} className="shrink-0 text-slate-400" />
                 <span className="truncate">UUID: {user.id}</span>
               </div>
-              <span className="text-emerald-700 font-bold shrink-0">
+              <span className="text-emerald-700 font-bold shrink-0 dark:text-emerald-300 ">
                 {tr("STATUS: ACTIV", "STATUS: ACTIVE")}
               </span>
             </div>
           </div>
         ) : (
           /* CARD NEGĂSIT */
-          <div className="bg-white border border-rose-200 rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-lg">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+          <div className="bg-white dark:bg-[#121215] border border-rose-200 dark:border-rose-900/40 rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-lg">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <ShieldAlert size={24} />
             </div>
 
             <div>
-              <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                 {tr("Document Negăsit sau Nevalidat", "Record not found or invalid")}
               </h2>
-              <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto mt-2">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed max-w-md mx-auto mt-2">
                 {tr("ID-ul interogat (", "The requested ID (")}
-                <code className="text-slate-900 font-mono bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 font-semibold">
+                <code className="text-slate-900 dark:text-white font-mono bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900/40 font-semibold">
                   {cleanId}
                 </code>
                 ) {tr("nu a putut fi identificat în registrul de certitudini Reznex.", "could not be found in the Reznex verification registry.")}
@@ -209,7 +209,7 @@ export default async function VerifyPage({ params }: Props) {
         <div className="mt-8 text-center">
           <Link
             href="/verify"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors py-2 px-4 rounded-xl hover:bg-slate-200/50"
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white transition-colors py-2 px-4 rounded-xl hover:bg-slate-200/50 dark:hover:bg-white/10"
           >
             <ArrowLeft size={14} />
             <span>{tr("Înapoi la registrul de căutare", "Back to the verification registry")}</span>

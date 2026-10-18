@@ -105,18 +105,18 @@ const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
 const FIELD =
-  "w-full rounded-2xl bg-[#f5f5f7] px-4 text-base font-medium text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950";
+  "w-full rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-4 text-base font-medium text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20";
 
 const BTN_DARK =
-  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-[15px] font-semibold text-white " +
+  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-950 dark:bg-white px-5 text-[15px] font-semibold text-white dark:text-zinc-950 " +
   "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-zinc-800 disabled:opacity-50 " +
+  "[@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200 disabled:opacity-50 " +
   FOCUS;
 
 const BTN_SOFT =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-5 text-[15px] font-semibold text-zinc-950 " +
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-5 text-[15px] font-semibold text-zinc-950 dark:text-white " +
   "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-[#e8e8ed] " +
+  "[@media(hover:hover)]:hover:bg-[#e8e8ed]  dark:[@media(hover:hover)]:hover:bg-zinc-800 " +
   FOCUS;
 
 const BTN_PRIMARY =
@@ -126,9 +126,9 @@ const BTN_PRIMARY =
   FOCUS;
 
 const ICON_BTN =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-zinc-800 backdrop-blur-md " +
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-zinc-800 backdrop-blur-md  dark:bg-zinc-900/85 dark:text-zinc-200 " +
   "transition-[transform,background-color] duration-150 active:scale-[0.92] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-white " +
+  "[@media(hover:hover)]:hover:bg-white  dark:[@media(hover:hover)]:hover:bg-zinc-800 " +
   FOCUS;
 
 /* ─── Small building blocks ────────────────────────────────────────────── */
@@ -150,15 +150,15 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`scroll-mt-28 ${first ? "" : "border-t border-zinc-200 pt-12"}`}
+      className={`scroll-mt-28 ${first ? "" : "border-t border-zinc-200 dark:border-white/10 dark:border-white/[0.08] pt-12"}`}
     >
       <h2
         id={`${id}-title`}
-        className="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950"
+        className="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white"
       >
         {title}
       </h2>
-      <p className="mt-2 max-w-xl text-[17px] leading-[1.5] text-zinc-600">{description}</p>
+      <p className="mt-2 max-w-xl text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{description}</p>
       <div className="mt-8 space-y-8">{children}</div>
     </section>
   );
@@ -181,18 +181,18 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-2 block text-[14px] font-semibold text-zinc-950">
+      <label htmlFor={htmlFor} className="mb-2 block text-[14px] font-semibold text-zinc-950 dark:text-white">
         {label}
         {required && (
-          <span className="ml-0.5 text-red-600" aria-hidden="true">
+          <span className="ml-0.5 text-red-600 dark:text-red-300 " aria-hidden="true">
             *
           </span>
         )}
       </label>
       {children}
-      {hint && !error && <p className="mt-2 text-[13px] leading-[1.45] text-zinc-500">{hint}</p>}
+      {hint && !error && <p className="mt-2 text-[13px] leading-[1.45] text-zinc-500 dark:text-zinc-400">{hint}</p>}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600">
+        <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600 dark:text-red-300 ">
           {error}
         </p>
       )}
@@ -215,7 +215,7 @@ function PillGroup<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[14px] font-semibold text-zinc-950" id={`${label}-label`}>
+      <p className="mb-2 text-[14px] font-semibold text-zinc-950 dark:text-white" id={`${label}-label`}>
         {label}
       </p>
       <div role="group" aria-labelledby={`${label}-label`} className="flex flex-wrap gap-2">
@@ -230,7 +230,7 @@ function PillGroup<T extends string>({
               className={[
                 "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold",
                 "transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] active:duration-75",
-                active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]",
+                active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:text-zinc-200  dark:[@media(hover:hover)]:hover:bg-zinc-800 ",
                 FOCUS,
               ].join(" ")}
             >
@@ -294,14 +294,14 @@ function ChipListInput({
           {values.map((value, index) => (
             <li
               key={`${value}-${index}`}
-              className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] py-1 pl-3.5 pr-1 text-[14px] font-medium text-zinc-900"
+              className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] py-1 pl-3.5 pr-1 text-[14px] font-medium text-zinc-900 dark:text-zinc-100"
             >
               {value}
               <button
                 type="button"
                 onClick={() => onRemove(index)}
                 aria-label={`${locale === "en" ? "Remove" : "Șterge"} ${value}`}
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 dark:text-white ${FOCUS}`}
               >
                 <X size={14} strokeWidth={2.25} aria-hidden="true" />
               </button>
@@ -400,27 +400,27 @@ function ComponentLinksInput({
       </div>
 
       {error && (
-        <p role="alert" className="text-[13px] font-semibold text-red-600">
+        <p role="alert" className="text-[13px] font-semibold text-red-600 dark:text-red-300 ">
           {error}
         </p>
       )}
 
       {values.length > 0 && (
-        <ul className="divide-y divide-zinc-200 rounded-2xl bg-[#f5f5f7]">
+        <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08] rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b]">
           {values.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-zinc-950">{item.name}</p>
-                <p className="truncate text-[13px] text-zinc-500">
+                <p className="truncate text-[15px] font-semibold text-zinc-950 dark:text-white">{item.name}</p>
+                <p className="truncate text-[13px] text-zinc-500 dark:text-zinc-400">
                   {hostOf(item.url)}
-                  {item.price && <span className="font-medium text-zinc-700"> · {item.price}</span>}
+                  {item.price && <span className="font-medium text-zinc-700 dark:text-zinc-200"> · {item.price}</span>}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onRemove(item.id)}
                 aria-label={`${tr("Șterge", "Remove")} ${item.name}`}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 dark:text-white ${FOCUS}`}
               >
                 <X size={16} strokeWidth={2.25} aria-hidden="true" />
               </button>
@@ -878,7 +878,7 @@ export default function NewProjectForm({
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
-                className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-[#f5f5f7] ${FOCUS}`}
+                className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-[#f5f5f7] dark:bg-[#18181b]  dark:text-zinc-200  dark:[@media(hover:hover)]:hover:bg-zinc-800 ${FOCUS}`}
               >
                 <span>{item.label}</span>
                 {item.required ? (
@@ -899,9 +899,9 @@ export default function NewProjectForm({
         </ol>
       </nav>
 
-      <div className="min-w-0 rounded-[32px] border border-zinc-200 bg-white/85 p-4 shadow-[0_18px_42px_rgba(24,24,27,0.04)] backdrop-blur-sm sm:p-6 lg:p-8">
+      <div className="min-w-0 rounded-[32px] border border-zinc-200 dark:border-white/10 bg-white/85 dark:bg-[#121215]/90 p-4 shadow-[0_18px_42px_rgba(24,24,27,0.04)] backdrop-blur-sm sm:p-6 lg:p-8">
         {/* Import + draft note */}
-        <div className="mb-8 rounded-2xl border border-zinc-200 bg-[#f7f7f5] p-4 sm:p-5">
+        <div className="mb-8 rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#f7f7f5] p-4 sm:p-5 dark:bg-zinc-900">
           <GithubProjectImport
             disabled={isSubmitting}
             onImport={(imported) => {
@@ -911,7 +911,7 @@ export default function NewProjectForm({
               setLinkDocs((value) => (value.trim() ? value : imported.docs));
             }}
           />
-          <p role="status" className="mt-4 text-[13px] leading-[1.5] text-zinc-500">
+          <p role="status" className="mt-4 text-[13px] leading-[1.5] text-zinc-500 dark:text-zinc-400">
             {draft.storageError
               ? tr(
                   "Browserul nu permite salvarea ciornei. Păstrează pagina deschisă până publici.",
@@ -959,18 +959,18 @@ export default function NewProjectForm({
                   "flex w-full flex-col items-center justify-center rounded-[24px] border-2 border-dashed px-6 py-10 text-center",
                   "transition-[background-color,border-color] duration-150",
                   isDraggingOver
-                    ? "border-zinc-950 bg-white"
+                    ? "border-zinc-950 bg-white dark:bg-zinc-900 "
                     : errors.images
-                      ? "border-red-400 bg-red-50/40"
-                      : "border-zinc-300 bg-[#f5f5f7] [@media(hover:hover)]:hover:border-zinc-500",
+                      ? "border-red-400 bg-red-50/40 dark:bg-red-950/30 "
+                      : "border-zinc-300 bg-[#f5f5f7] dark:bg-[#18181b] [@media(hover:hover)]:hover:border-zinc-500 dark:border-white/10 ",
                   FOCUS,
                 ].join(" ")}
               >
-                <ImagePlus size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
-                <span className="mt-3 text-[16px] font-semibold text-zinc-950">
+                <ImagePlus size={28} strokeWidth={1.75} className="text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
+                <span className="mt-3 text-[16px] font-semibold text-zinc-950 dark:text-white">
                   {tr("Alege fotografii sau trage-le aici", "Choose photos or drag them here")}
                 </span>
-                <span className="mt-1 text-[13px] text-zinc-500">
+                <span className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">
                   PNG, JPG, WEBP · {tr(`maxim ${MAX_IMAGE_SIZE_MB}MB per imagine`, `max. ${MAX_IMAGE_SIZE_MB} MB per image`)}
                 </span>
               </button>
@@ -989,11 +989,11 @@ export default function NewProjectForm({
               {images.length > 0 && (
                 <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {images.map((img, i) => (
-                    <li key={img.id} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-200">
+                    <li key={img.id} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img.url} alt={img.name} className="h-full w-full object-cover" />
                       {i === 0 && (
-                        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/80 px-2.5 py-1 text-[12px] font-semibold text-zinc-950 backdrop-blur-md">
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/80 px-2.5 py-1 text-[12px] font-semibold text-zinc-950 dark:text-white backdrop-blur-md dark:bg-zinc-900/80">
                           {tr("Copertă", "Cover")}
                         </span>
                       )}
@@ -1031,18 +1031,18 @@ export default function NewProjectForm({
               hint={tr("Opțional. O imagine cu schema de conexiuni.", "Optional. An image of the wiring schematic.")}
             >
               {diagram ? (
-                <div className="flex items-center gap-4 rounded-2xl bg-[#f5f5f7] p-3">
+                <div className="flex items-center gap-4 rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b] p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={diagram.url} alt="" className="h-16 w-24 shrink-0 rounded-xl bg-white object-contain" />
+                  <img src={diagram.url} alt="" className="h-16 w-24 shrink-0 rounded-xl bg-white object-contain dark:bg-zinc-900" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold text-zinc-950">{diagram.name}</p>
-                    <p className="text-[13px] text-zinc-500">{formatBytes(diagram.file.size)}</p>
+                    <p className="truncate text-[15px] font-semibold text-zinc-950 dark:text-white">{diagram.name}</p>
+                    <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{formatBytes(diagram.file.size)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={removeDiagram}
                     aria-label={tr("Șterge schema", "Remove the schematic")}
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 dark:text-white ${FOCUS}`}
                   >
                     <X size={16} strokeWidth={2.25} aria-hidden="true" />
                   </button>
@@ -1210,12 +1210,12 @@ export default function NewProjectForm({
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl bg-[#f5f5f7]">
+              <div className="overflow-x-auto rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b]">
                 <table className="w-full min-w-[320px] text-left">
                   <thead>
                     <tr>
                       {tableColumns.map((col) => (
-                        <th key={col} scope="col" className="min-w-[140px] px-3 pb-2 pt-3 text-[13px] font-semibold text-zinc-700">
+                        <th key={col} scope="col" className="min-w-[140px] px-3 pb-2 pt-3 text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                           <span className="flex items-center justify-between gap-1">
                             <span className="truncate">{col}</span>
                             <button
@@ -1243,7 +1243,7 @@ export default function NewProjectForm({
                               onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
                               aria-label={`${col}, ${tr("rândul", "row")} ${rowIndex + 1}`}
                               placeholder="…"
-                              className="h-10 w-full rounded-xl bg-white px-3 text-[15px] font-medium text-zinc-950 outline-none transition-shadow focus:ring-2 focus:ring-zinc-950"
+                              className="h-10 w-full rounded-xl bg-white px-3 text-[15px] font-medium text-zinc-950 dark:text-white outline-none transition-shadow focus:ring-2 focus:ring-zinc-950 dark:bg-zinc-900"
                             />
                           </td>
                         ))}
@@ -1265,7 +1265,7 @@ export default function NewProjectForm({
                   <button
                     type="button"
                     onClick={addRow}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-zinc-950 transition-colors [@media(hover:hover)]:hover:bg-white ${FOCUS}`}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-zinc-950 dark:text-white transition-colors [@media(hover:hover)]:hover:bg-white ${FOCUS}`}
                   >
                     <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
                     {tr("Adaugă rând", "Add row")}
@@ -1282,7 +1282,7 @@ export default function NewProjectForm({
                 rows={8}
                 spellCheck={false}
                 placeholder={tr("// Lipește secvența principală de cod...", "// Paste the main code snippet here...")}
-                className="w-full resize-y rounded-2xl bg-zinc-950 p-4 font-mono text-[13px] leading-[1.6] text-zinc-100 outline-none placeholder:text-zinc-500 focus:ring-2 focus:ring-zinc-950 focus:ring-offset-2"
+                className="w-full resize-y rounded-2xl bg-zinc-950 p-4 font-mono text-[13px] leading-[1.6] text-zinc-100 outline-none placeholder:text-zinc-500 focus:ring-2 focus:ring-zinc-950 focus:ring-offset-2 dark:placeholder:text-zinc-400"
               />
             </Field>
 
@@ -1298,18 +1298,18 @@ export default function NewProjectForm({
               <input ref={attachmentInputRef} type="file" multiple className="hidden" onChange={handleAttachmentsChange} />
 
               {attachments.length > 0 && (
-                <ul className="mt-3 divide-y divide-zinc-200 rounded-2xl bg-[#f5f5f7]">
+                <ul className="mt-3 divide-y divide-zinc-200 dark:divide-white/[0.08] rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b]">
                   {attachments.map((att) => (
                     <li key={att.id} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0">
-                        <p className="truncate text-[15px] font-semibold text-zinc-950">{att.name}</p>
-                        <p className="text-[13px] text-zinc-500">{formatBytes(att.file.size)}</p>
+                        <p className="truncate text-[15px] font-semibold text-zinc-950 dark:text-white">{att.name}</p>
+                        <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{formatBytes(att.file.size)}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== att.id))}
                         aria-label={tr(`Șterge ${att.name}`, `Remove ${att.name}`)}
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors [@media(hover:hover)]:hover:bg-zinc-200 [@media(hover:hover)]:hover:text-zinc-950 dark:text-white ${FOCUS}`}
                       >
                         <X size={16} strokeWidth={2.25} aria-hidden="true" />
                       </button>
@@ -1348,8 +1348,8 @@ export default function NewProjectForm({
 
         {/* Action bar: floats above the content, stays reachable on long forms */}
         <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mt-14">
-          <div className="flex flex-col gap-3 rounded-[24px] bg-white/80 px-4 py-3 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white sm:flex-row sm:items-center sm:justify-between sm:pl-5">
-            <p aria-live="polite" className={`min-w-0 text-[14px] leading-snug ${submitError ? "font-semibold text-red-600" : "text-zinc-600"}`}>
+          <div className="flex flex-col gap-3 rounded-[24px] bg-white/80 dark:bg-[#121215]/90 px-4 py-3 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-[#121215] sm:flex-row sm:items-center sm:justify-between sm:pl-5">
+            <p aria-live="polite" className={`min-w-0 text-[14px] leading-snug ${submitError ? "font-semibold text-red-600 dark:text-red-300 " : "text-zinc-600 dark:text-zinc-400 "}`}>
               {submitError ||
                 status ||
                 tr("Titlul, descrierea și o imagine sunt obligatorii.", "A title, a description and one image are required.")}

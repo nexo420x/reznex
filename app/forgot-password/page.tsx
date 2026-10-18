@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -48,30 +47,7 @@ const badgePopAnim: Variants = {
 
 // ─── BACKGROUND SUBTIL REZNEX ──────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '28px 28px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
-        transition={{
-          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
-          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
-    </div>
-  );
-}
+
 
 // ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
 
@@ -92,7 +68,7 @@ function ScatteredGlassBadge({
     lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
     pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
     dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
-    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white dark:bg-zinc-900/85 dark:text-zinc-100 ",
   };
 
   return (
@@ -163,8 +139,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-32 pb-16 px-4 sm:px-6 flex-1 flex items-center justify-center">
@@ -177,18 +153,18 @@ export default function ForgotPasswordPage() {
             variants={fadeInUp}
             className="text-center space-y-3 mb-8"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 bg-white/80 shadow-sm backdrop-blur-md">
-              <KeyRound className="h-4 w-4 text-zinc-900" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 shadow-sm backdrop-blur-md">
+              <KeyRound className="h-4 w-4 text-zinc-900 dark:text-white" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
                 {t("forgot.badge", "recuperare cont")}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white">
               {t("forgot.title", "ai uitat parola?")}
             </h1>
 
-            <p className="text-xs sm:text-sm font-semibold text-zinc-500 leading-relaxed max-w-xs mx-auto">
+            <p className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
               {t("forgot.subtitle", "introdu adresa de email asociată contului și îți vom trimite instrucțiunile de resetare.")}
             </p>
           </motion.div>
@@ -204,7 +180,7 @@ export default function ForgotPasswordPage() {
               <Sparkles size={14} /> Forgot Password
             </ScatteredGlassBadge>
 
-            <div className="rounded-3xl p-6 sm:p-8 bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] space-y-5">
+            <div className="rounded-3xl p-6 sm:p-8 bg-white/85 dark:bg-[#121215]/90 backdrop-blur-2xl border border-white dark:border-white/[0.08] shadow-[0_15px_45px_rgba(0,0,0,0.03)] dark:shadow-none space-y-5">
               
               <form onSubmit={handleReset} className="space-y-4">
                 
@@ -222,14 +198,14 @@ export default function ForgotPasswordPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
-                      className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs disabled:opacity-60"
+                      className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 dark:text-white placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs disabled:opacity-60 dark:border-white/10 dark:bg-zinc-900/80 dark:placeholder:text-zinc-400"
                     />
                   </div>
                 </div>
 
                 {/* Eroare */}
                 {error && (
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-bold text-rose-600 animate-in fade-in">
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-bold text-rose-600 animate-in fade-in dark:border-rose-400/25 dark:bg-rose-950/30 dark:text-rose-300 ">
                     <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                     <span>{error}</span>
                   </div>
@@ -237,8 +213,8 @@ export default function ForgotPasswordPage() {
 
                 {/* Mesaj Succes */}
                 {message && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs font-bold text-emerald-700 animate-in fade-in">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+                  <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs font-bold text-emerald-700 animate-in fade-in dark:border-emerald-400/25 dark:bg-emerald-950/30 dark:text-emerald-300 ">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5 dark:text-emerald-300 " />
                     <span className="leading-relaxed">{message}</span>
                   </div>
                 )}
@@ -264,10 +240,10 @@ export default function ForgotPasswordPage() {
               </form>
 
               {/* Înapoi la login */}
-              <div className="pt-4 border-t border-zinc-200/60 text-center">
+              <div className="pt-4 border-t border-zinc-200/60 dark:border-white/[0.08] text-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 text-xs font-black text-zinc-600 hover:text-zinc-950 transition-colors group"
+                  className="inline-flex items-center gap-2 text-xs font-black text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors group"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
                   <span>{t("forgot.backToLogin", "Înapoi la Autentificare")}</span>

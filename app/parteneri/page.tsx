@@ -141,9 +141,9 @@ function PartnerLink({ item, newTab }: { item: LinkItem; newTab: string }) {
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-medium text-zinc-950 ring-1 ring-zinc-950/[0.08] [@media(hover:hover)]:hover:bg-zinc-50 ${PRESS} ${FOCUS}`}
+      className={`inline-flex h-10 items-center gap-2 rounded-full bg-white dark:bg-[#121215] px-4 text-[14px] font-medium text-zinc-950 dark:text-white ring-1 ring-zinc-950/[0.08] [@media(hover:hover)]:hover:bg-zinc-50  dark:[@media(hover:hover)]:hover:bg-zinc-800 ${PRESS} ${FOCUS}`}
     >
-      <Icon className="h-4 w-4 text-zinc-600" />
+      <Icon className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
       {label}
       {external && <ArrowUpRight size={14} strokeWidth={2} className="text-zinc-400" aria-hidden="true" />}
       {external && <span className="sr-only">{newTab}</span>}
@@ -153,7 +153,7 @@ function PartnerLink({ item, newTab }: { item: LinkItem; newTab: string }) {
 
 function PartnerLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-500">
+    <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">
       <Check size={14} strokeWidth={2.5} aria-hidden="true" />
       {children}
     </p>
@@ -185,7 +185,7 @@ export default function PartnersPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black dark:bg-zinc-900 `}
         style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
       >
         <Navbar />
@@ -193,13 +193,13 @@ export default function PartnersPage() {
         <main className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
           {/* Hero */}
           <motion.section variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase">
+            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase dark:text-zinc-400">
               {t("partners.badge", "Colaborări Reznex")}
             </motion.p>
             <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance] first-letter:uppercase">
               {t("partners.title", "Parteneri oficiali.")}
             </motion.h1>
-            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] first-letter:uppercase">
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty] first-letter:uppercase">
               {t("partners.subtitle", "Lucrăm îndeaproape cu experți și business-uri de încredere pentru a aduce soluții de calitate comunității noastre.")}
             </motion.p>
           </motion.section>
@@ -211,22 +211,22 @@ export default function PartnersPage() {
               whileInView="visible"
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               aria-labelledby="zenith-title"
-              className="relative overflow-hidden rounded-[32px] bg-[#eef3fc] shadow-[0_24px_70px_-40px_rgba(22,62,145,0.35)] ring-1 ring-[#163e91]/10 sm:rounded-[40px]"
+              className="relative overflow-hidden rounded-[32px] bg-[#eef3fc] dark:bg-[#101a2b] dark:ring-blue-400/15 shadow-[0_24px_70px_-40px_rgba(22,62,145,0.35)] ring-1 ring-[#163e91]/10 sm:rounded-[40px]"
             >
               <div aria-hidden="true" className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#285bd4]/40 to-transparent" />
               <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_260px] lg:gap-12 lg:p-12">
                 <div className="min-w-0">
-                  <p className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em] text-[#1948a5]">
+                  <p className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em] text-[#1948a5] dark:text-blue-300">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2459cc]" />
                     {t("partners.zenith.badge", "Partener principal")}
                   </p>
-                  <h2 id="zenith-title" className="mt-4 text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-[#10234b]">
+                  <h2 id="zenith-title" className="mt-4 text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-[#10234b] dark:text-zinc-100">
                     Zenith<span className="block">Advertising</span>
                   </h2>
-                  <p className="mt-5 text-[clamp(1.125rem,2vw,1.375rem)] font-medium leading-snug tracking-[-0.025em] text-[#1948a5] [text-wrap:balance]">
+                  <p className="mt-5 text-[clamp(1.125rem,2vw,1.375rem)] font-medium leading-snug tracking-[-0.025em] text-[#1948a5] dark:text-blue-200 [text-wrap:balance]">
                     {t("partners.zenith.headline", "Ideile noastre. Pe marele ecran.")}
                   </p>
-                  <p className="mt-3 max-w-lg text-[16px] leading-[1.65] text-[#4b5c77] [text-wrap:pretty]">
+                  <p className="mt-3 max-w-lg text-[16px] leading-[1.65] text-[#4b5c77] dark:text-zinc-300 [text-wrap:pretty]">
                     {t("partners.zenith.description", "Zenith Advertising aduce Reznex în oraș prin spoturi difuzate pe un ecran LED de mari dimensiuni. Un sprijin esențial care oferă vizibilitate proiectului nostru și îl aduce mai aproape de oameni.")}
                   </p>
                   <a
@@ -244,14 +244,14 @@ export default function PartnersPage() {
                   <Image src={zenithLogo} alt="Zenith Advertising" sizes="204px" className="h-auto w-full" />
                 </div>
               </div>
-              <div className="flex flex-col gap-3 border-t border-[#163e91]/10 bg-white/40 px-6 py-5 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-                <p className="text-[12px] font-medium text-[#4b5c77]">{t("partners.zenith.contact", "În legătură directă cu Zenith")}</p>
+              <div className="flex flex-col gap-3 border-t border-[#163e91]/10 bg-white dark:bg-[#121215] px-6 py-5 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+                <p className="text-[12px] font-medium text-[#4b5c77] dark:text-zinc-400">{t("partners.zenith.contact", "În legătură directă cu Zenith")}</p>
                 <div className="flex min-w-0 flex-col gap-x-6 gap-y-1 sm:flex-row sm:flex-wrap">
-                  <a href="mailto:zenithadvertising26@gmail.com" className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg text-[13px] font-medium text-[#1948a5] hover:underline ${FOCUS}`}>
+                  <a href="mailto:zenithadvertising26@gmail.com" className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg text-[13px] font-medium text-[#1948a5] dark:text-blue-300 hover:underline ${FOCUS}`}>
                     <Mail size={16} className="shrink-0" aria-hidden="true" />
                     <span className="break-all">zenithadvertising26@gmail.com</span>
                   </a>
-                  <a href="tel:+40727017116" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-[13px] font-medium tabular-nums text-[#1948a5] hover:underline ${FOCUS}`}>
+                  <a href="tel:+40727017116" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-[13px] font-medium tabular-nums text-[#1948a5] dark:text-blue-300 hover:underline ${FOCUS}`}>
                     <Phone size={16} className="shrink-0" aria-hidden="true" />
                     0727 017 116
                   </a>
@@ -266,7 +266,7 @@ export default function PartnersPage() {
               whileInView="visible"
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               aria-labelledby="instapress-title"
-              className="rounded-[32px] bg-white p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] sm:rounded-[40px] sm:p-9"
+              className="rounded-[32px] bg-white dark:bg-[#121215] p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] dark:ring-white/10 sm:rounded-[40px] sm:p-9"
             >
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-9">
                 <div className="relative h-24 w-full max-w-60 shrink-0 overflow-hidden rounded-[20px] bg-white ring-1 ring-black/[0.08] sm:w-56">
@@ -276,7 +276,7 @@ export default function PartnersPage() {
                 <div className="min-w-0 flex-1">
                   <PartnerLabel>{t("partners.instapress.badge", "Partener media")}</PartnerLabel>
                   <h2 id="instapress-title" className="mt-2 text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.03em]">InstaPress</h2>
-                  <p className="mt-3 text-[16px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+                  <p className="mt-3 text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
                     {t("partners.instapress.description", "InstaPress este o platformă românească de publicare a advertorialelor și articolelor de presă. Sprijină Reznex prin accesul la un mediu în care publicăm articole pe diverse site-uri mass-media, aducând proiectele și comunitatea noastră mai aproape de public.")}
                   </p>
 
@@ -292,7 +292,7 @@ export default function PartnersPage() {
                       <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                     </a>
                     {/* Transparență: linkul conține un cod de afiliere */}
-                    <span className="text-[12px] text-zinc-500">{tr("Link de afiliere", "Affiliate link")}</span>
+                    <span className="text-[12px] text-zinc-500 dark:text-zinc-400">{tr("Link de afiliere", "Affiliate link")}</span>
                   </div>
                 </div>
               </div>
@@ -305,7 +305,7 @@ export default function PartnersPage() {
               whileInView="visible"
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               aria-labelledby="qx-title"
-              className="rounded-[32px] bg-[#f5f5f7] p-6 sm:rounded-[40px] sm:p-10"
+              className="rounded-[32px] bg-[#f5f5f7] dark:bg-[#18181b] p-6 sm:rounded-[40px] sm:p-10"
             >
               <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-9">
                 <LogoTile src={FEATURED_PARTNER.logoPath} name={FEATURED_PARTNER.name} className="h-28 w-28 md:h-32 md:w-32" />
@@ -313,7 +313,7 @@ export default function PartnersPage() {
                 <div className="min-w-0 flex-1">
                   {FEATURED_PARTNER.badge && <PartnerLabel>{en ? FEATURED_PARTNER.badgeEn : FEATURED_PARTNER.badge}</PartnerLabel>}
                   <h2 id="qx-title" className="mt-2 text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{FEATURED_PARTNER.name}</h2>
-                  <p className="mt-4 max-w-2xl text-[17px] leading-[1.55] text-zinc-600 [text-wrap:pretty]">
+                  <p className="mt-4 max-w-2xl text-[17px] leading-[1.55] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
                     {en ? FEATURED_PARTNER.descriptionEn : FEATURED_PARTNER.description}
                   </p>
 
@@ -337,7 +337,7 @@ export default function PartnersPage() {
                   viewport={{ once: true, margin: "0px 0px -8% 0px" }}
                   transition={{ delay: i * 0.08 }}
                   aria-labelledby={`${partner.id}-title`}
-                  className="flex flex-col justify-between rounded-[32px] bg-white p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] sm:p-8"
+                  className="flex flex-col justify-between rounded-[32px] bg-white dark:bg-[#121215] p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] dark:ring-white/10 sm:p-8"
                 >
                   <div>
                     <div className="flex items-center gap-4">
@@ -345,7 +345,7 @@ export default function PartnersPage() {
                       <div className="min-w-0">
                         <h3 id={`${partner.id}-title`} className="text-[1.375rem] font-semibold leading-tight tracking-[-0.025em]">{partner.name}</h3>
                         {partner.isAmbassador && (
-                          <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-700">
+                          <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-700 dark:text-zinc-200">
                             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
                             {t("partners.ambassador", "Ambasador")}
                           </p>
@@ -353,11 +353,11 @@ export default function PartnersPage() {
                       </div>
                     </div>
 
-                    {partner.badge && <p className="mt-5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-500">{en ? partner.badgeEn : partner.badge}</p>}
-                    <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">{en ? partner.descriptionEn : partner.description}</p>
+                    {partner.badge && <p className="mt-5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{en ? partner.badgeEn : partner.badge}</p>}
+                    <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">{en ? partner.descriptionEn : partner.description}</p>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap gap-2 border-t border-zinc-200/80 pt-5">
+                  <div className="mt-6 flex flex-wrap gap-2 border-t border-zinc-200 dark:border-white/[0.08] pt-5">
                     {linksFor(partner).map((item) => (
                       <PartnerLink key={item.key} item={item} newTab={newTab} />
                     ))}
@@ -373,10 +373,10 @@ export default function PartnersPage() {
               whileInView="visible"
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               aria-labelledby="join-title"
-              className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-[#f5f5f7] p-7 sm:flex-row sm:items-center sm:rounded-[40px] sm:p-10"
+              className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-[#f5f5f7] dark:bg-[#18181b] p-7 sm:flex-row sm:items-center sm:rounded-[40px] sm:p-10"
             >
               <div>
-                <p className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500">{tr("Vrei să colaborăm?", "Want to work together?")}</p>
+                <p className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{tr("Vrei să colaborăm?", "Want to work together?")}</p>
                 <h2 id="join-title" className="mt-2 max-w-md text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.15] tracking-[-0.03em] [text-wrap:balance]">
                   {tr("Hai să construim ceva împreună.", "Let's build something together.")}
                 </h2>

@@ -171,7 +171,7 @@ export default function AntennaCalculatorPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f5f8] text-zinc-900 font-sans selection:bg-[#2F5FE0] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#f4f5f8] dark:bg-[#09090b] text-zinc-900 dark:text-white dark:text-zinc-100 font-sans selection:bg-[#2F5FE0] selection:text-white">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -180,11 +180,11 @@ export default function AntennaCalculatorPage() {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-blue-200/30 via-indigo-100/20 to-amber-100/30 blur-[140px] pointer-events-none -z-10 rounded-full" />
 
         {/* HERO HEADER ROTUNJIT PREMIUM */}
-        <div className="relative rounded-[2.5rem] border border-white bg-white/80 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="relative rounded-[2.5rem] border border-white dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.03)] overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F5FE0]/10 border border-[#2F5FE0]/20 text-[#2F5FE0] text-[11px] font-mono font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F5FE0]/10 border border-[#2F5FE0]/20 text-[#2F5FE0] dark:text-blue-300 text-[11px] font-mono font-bold uppercase tracking-wider">
                   <Radio size={13} />
                   <span>RF TOOLBOX • REZNEX LAB</span>
                 </div>
@@ -198,10 +198,10 @@ export default function AntennaCalculatorPage() {
                   }}
                 />
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-black text-zinc-900 dark:text-white tracking-tight">
                 {tr("Calculator DIY pentru antene", "DIY antenna calculator")}
               </h1>
-              <p className="text-xs sm:text-sm text-zinc-600 font-medium max-w-xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-medium max-w-xl leading-relaxed">
                 {tr("Dimensiuni de tăiere estimate, schițe la scară și ajustarea factorului de viteză în funcție de material.", "Estimated cut lengths, scaled diagrams, and a velocity-factor adjustment based on material.")}
               </p>
             </div>
@@ -209,7 +209,7 @@ export default function AntennaCalculatorPage() {
             {/* CARD METRIC LUMINOS ROTUNJIT */}
             <div className="flex items-center gap-4 bg-zinc-900 text-white p-4 rounded-[2rem] shadow-xl shadow-zinc-900/10 shrink-0">
               <div className="space-y-0.5">
-                <span className="text-[10px] text-zinc-400 font-mono uppercase block">{tr("Frecvență selectată", "Selected frequency")}</span>
+                <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-mono uppercase block">{tr("Frecvență selectată", "Selected frequency")}</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-mono font-black text-white">{frequency.toFixed(3)}</span>
                   <span className="text-xs font-bold text-amber-400">MHz</span>
@@ -217,7 +217,7 @@ export default function AntennaCalculatorPage() {
               </div>
               <div className="h-9 w-px bg-zinc-800" />
               <div className="space-y-0.5 pr-1">
-                <span className="text-[10px] text-zinc-400 font-mono uppercase block">{tr("Lungime de undă", "Wavelength")}</span>
+                <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-mono uppercase block">{tr("Lungime de undă", "Wavelength")}</span>
                 <span className="text-sm font-mono font-bold text-zinc-200">{calc.lambda} m</span>
               </div>
             </div>
@@ -226,7 +226,7 @@ export default function AntennaCalculatorPage() {
 
         {/* SELECTOR GEOMETRIE ANTENĂ - CARDURI ROTUNJITE CU SILUETE */}
         <div className="space-y-3">
-          <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-widest block px-2">
+          <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest block px-2">
             {tr("1. Tipul antenei", "1. Antenna type")}
           </span>
 
@@ -244,15 +244,15 @@ export default function AntennaCalculatorPage() {
                   onClick={() => setAntennaType(item.id as AntennaType)}
                   className={`p-4 rounded-[2rem] border text-left transition-all duration-300 relative flex flex-col justify-between h-32 ${
                     active
-                      ? "bg-white border-[#2F5FE0] shadow-[0_8px_25px_rgba(47,95,224,0.15)] scale-[1.02] ring-2 ring-[#2F5FE0]/20"
-                      : "bg-white/60 hover:bg-white border-white text-zinc-700 shadow-xs"
+                      ? "bg-white border-[#2F5FE0] shadow-[0_8px_25px_rgba(47,95,224,0.15)] scale-[1.02] ring-2 ring-[#2F5FE0]/20 dark:bg-zinc-900 "
+                      : "bg-white/60 hover:bg-white border-white text-zinc-700 dark:text-zinc-300 shadow-xs dark:bg-zinc-900/60 dark:hover:bg-zinc-900 "
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-zinc-900">{item.label}</span>
+                    <span className="text-xs font-extrabold text-zinc-900 dark:text-white">{item.label}</span>
                     <span
                       className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                        active ? "bg-[#2F5FE0]" : "bg-zinc-200"
+                        active ? "bg-[#2F5FE0]" : "bg-zinc-200 dark:bg-zinc-800 "
                       }`}
                     />
                   </div>
@@ -288,14 +288,14 @@ export default function AntennaCalculatorPage() {
                     )}
                   </div>
 
-                  <span className="text-[10px] font-mono text-zinc-400">{item.desc}</span>
+                  <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">{item.desc}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <p className="px-2 text-xs text-zinc-500 leading-relaxed">
+        <p className="px-2 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
           {tr("Rezultatele sunt estimări inițiale, nu dimensiuni garantate. Lungimea finală depinde de montaj, mediul din jur, diametru și sistemul de alimentare; măsoară și ajustează antena cu instrumente adecvate. Respectă regulile locale privind frecvențele și emisia radio.", "These are starting estimates, not guaranteed dimensions. Final lengths depend on the installation, nearby surroundings, conductor diameter, and feed system; measure and tune the antenna with suitable equipment. Follow local rules on radio frequencies and transmission.")}
         </p>
 
@@ -304,24 +304,24 @@ export default function AntennaCalculatorPage() {
           
           {/* CONTROALE PARAMS (LG: COL 5) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white/80 border border-white rounded-[2rem] p-5 sm:p-6 shadow-xs backdrop-blur-xl space-y-5">
-              <div className="flex items-center gap-2 pb-3 border-b border-zinc-100 text-zinc-900 font-bold text-xs uppercase tracking-wider font-mono">
-                <Sliders size={15} className="text-[#2F5FE0]" />
+            <div className="bg-white/80 border border-white rounded-[2rem] p-5 sm:p-6 shadow-xs backdrop-blur-xl space-y-5 dark:bg-zinc-900/80">
+              <div className="flex items-center gap-2 pb-3 border-b border-zinc-100 dark:border-white/[0.06] text-zinc-900 dark:text-white font-bold text-xs uppercase tracking-wider font-mono">
+                <Sliders size={15} className="text-[#2F5FE0] dark:text-blue-300" />
                 <span>{tr("Parametri de intrare", "Input parameters")}</span>
               </div>
 
               {/* Input Frecvență */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-700 flex justify-between font-mono">
+                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex justify-between font-mono">
                   <span>{tr("Frecvență (MHz)", "Frequency (MHz)")}</span>
-                  <span className="text-[#2F5FE0] font-black">{frequency}</span>
+                  <span className="text-[#2F5FE0] dark:text-blue-300 font-black">{frequency}</span>
                 </label>
                 <input
                   type="number"
                   step="0.025"
                   value={frequency}
                   onChange={(e) => setFrequency(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-sm font-mono font-bold text-zinc-900 focus:outline-none focus:border-[#2F5FE0] transition"
+                  className="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-white/[0.08] text-sm font-mono font-bold text-zinc-900 dark:text-white focus:outline-none focus:border-[#2F5FE0] transition"
                 />
 
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -329,7 +329,7 @@ export default function AntennaCalculatorPage() {
                     <button
                       key={idx}
                       onClick={() => setFrequency(p.freq)}
-                      className="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono font-bold text-zinc-700 transition"
+                      className="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 transition dark:bg-zinc-800 dark:hover:bg-zinc-800"
                     >
                       {p.label}
                     </button>
@@ -339,11 +339,11 @@ export default function AntennaCalculatorPage() {
 
               {/* Select Material */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-700 font-mono block">{tr("Materialul conductorului", "Conductor material")}</label>
+                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 font-mono block">{tr("Materialul conductorului", "Conductor material")}</label>
                 <select
                   value={material}
                   onChange={(e) => setMaterial(e.target.value as MaterialType)}
-                  className="w-full px-4 py-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs font-mono font-bold text-zinc-800 focus:outline-none focus:border-[#2F5FE0] transition"
+                  className="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-white/[0.08] text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-[#2F5FE0] transition"
                 >
                   {MATERIALS.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -355,9 +355,9 @@ export default function AntennaCalculatorPage() {
 
               {/* Slider Diametru */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-700 flex justify-between font-mono">
+                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex justify-between font-mono">
                   <span>{tr("Diametrul conductorului", "Conductor diameter")}</span>
-                  <span className="text-[#B0632E] font-bold">{diameter} mm</span>
+                  <span className="text-[#B0632E] dark:text-orange-300 font-bold">{diameter} mm</span>
                 </label>
                 <input
                   type="range"
@@ -367,21 +367,21 @@ export default function AntennaCalculatorPage() {
                   onChange={(e) => setDiameter(parseInt(e.target.value))}
                   className="w-full accent-[#B0632E]"
                 />
-                <div className="flex justify-between text-[9px] font-mono text-zinc-400">
+                <div className="flex justify-between text-[9px] font-mono text-zinc-600 dark:text-zinc-400">
                   <span>{tr("Ø 1 mm (sârmă)", "Ø 1 mm (wire)")}</span>
                   <span>{tr("Ø 25 mm (țeavă)", "Ø 25 mm (tube)")}</span>
                 </div>
               </div>
 
               {/* Card sumar parametri */}
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 text-xs font-mono space-y-1.5 text-zinc-600">
+              <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-white/[0.08] text-xs font-mono space-y-1.5 text-zinc-600 dark:text-zinc-400">
                 <div className="flex justify-between">
                   <span>{tr("Factor k estimat:", "Estimated k factor:")}</span>
-                  <span className="font-bold text-zinc-900">{calc.kFactor}</span>
+                  <span className="font-bold text-zinc-900 dark:text-white">{calc.kFactor}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>{tr("Impedanță estimată:", "Estimated impedance:")}</span>
-                  <span className="font-bold text-zinc-900">{calc.impedance}</span>
+                  <span className="font-bold text-zinc-900 dark:text-white">{calc.impedance}</span>
                 </div>
               </div>
             </div>
@@ -391,20 +391,20 @@ export default function AntennaCalculatorPage() {
           <div className="lg:col-span-7 space-y-4">
             
             {/* PLANȘETĂ DE DESEN LIVE */}
-            <div className="bg-white/90 border border-white rounded-[2.5rem] p-5 sm:p-6 shadow-xs backdrop-blur-2xl relative overflow-hidden space-y-4">
+            <div className="bg-white/90 border border-white rounded-[2.5rem] p-5 sm:p-6 shadow-xs backdrop-blur-2xl relative overflow-hidden space-y-4 dark:bg-zinc-900/90">
               
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-white/[0.06]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#2F5FE0]" />
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-800">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
                     {tr("Schiță tehnică la scară", "Scaled technical diagram")}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-zinc-400">{tr("DIMENSIUNI ESTIMATE ÎN MM", "ESTIMATED DIMENSIONS IN MM")}</span>
+                <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">{tr("DIMENSIUNI ESTIMATE ÎN MM", "ESTIMATED DIMENSIONS IN MM")}</span>
               </div>
 
               {/* SCHEMĂ SVG DINAMICĂ */}
-              <div className="w-full h-64 sm:h-72 flex items-center justify-center bg-zinc-50/80 rounded-[1.8rem] border border-zinc-100 p-2 overflow-hidden">
+              <div className="w-full h-64 sm:h-72 flex items-center justify-center bg-zinc-50 dark:bg-[#18181b]/80 rounded-[1.8rem] border border-zinc-100 dark:border-white/[0.06] p-2 overflow-hidden">
                 
                 {/* 1. DIPOL SCHEMATIC */}
                 {antennaType === "dipole" && (
@@ -529,30 +529,30 @@ export default function AntennaCalculatorPage() {
             </div>
 
             {/* FIȘĂ TEHNICĂ COTE DE TĂIERE */}
-            <div className="bg-white/90 border border-white rounded-[2.5rem] p-5 sm:p-6 shadow-xs backdrop-blur-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                <span className="text-xs font-mono font-bold text-zinc-800 uppercase tracking-wider">
+            <div className="bg-white/90 border border-white rounded-[2.5rem] p-5 sm:p-6 shadow-xs backdrop-blur-2xl space-y-4 dark:bg-zinc-900/90">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-3">
+                <span className="text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
                   {tr("Dimensiuni de tăiere", "Cut lengths")}
                 </span>
                 <button
                   onClick={copyResults}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-bold text-zinc-700 transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 transition active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-800"
                 >
-                  {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                  {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-300 " /> : <Copy size={13} />}
                   <span>{copied ? tr("Copiat!", "Copied!") : tr("Copiază datele", "Copy details")}</span>
                 </button>
               </div>
 
-              <div className="divide-y divide-zinc-100 font-mono text-xs">
+              <div className="divide-y divide-zinc-100 font-mono text-xs dark:divide-white/10">
                 {calc.elements.map((el, idx) => (
                   <div key={idx} className="py-3 flex items-center justify-between">
                     <div>
-                      <span className="font-bold text-zinc-900 block">{el.name}</span>
-                      <span className="text-[10px] text-zinc-400">{el.note}</span>
+                      <span className="font-bold text-zinc-900 dark:text-white block">{el.name}</span>
+                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400">{el.note}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-black text-[#2F5FE0]">{el.value}</span>
-                      <span className="text-[10px] text-zinc-400 ml-1">mm</span>
+                      <span className="text-base font-black text-[#2F5FE0] dark:text-blue-300">{el.value}</span>
+                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400 ml-1">mm</span>
                     </div>
                   </div>
                 ))}

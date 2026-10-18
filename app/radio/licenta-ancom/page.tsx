@@ -64,22 +64,22 @@ export default function ExamPreparationPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#18181b] dark:bg-[#09090b] text-slate-800 dark:text-zinc-100 dark:text-zinc-100 font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
         
         {/* HERO SECTION */}
-        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
+        <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <span className="inline-block text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
+              <span className="inline-block text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200 dark:text-purple-300 dark:bg-purple-950/30 dark:border-purple-400/25 ">
                 {tr("Pregătire Examen ANCOM • Clasa III & IV", "ANCOM Exam Prep • Classes III & IV")}
               </span>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {tr("Ghidul Tău pentru Licența de Radioamator", "Your Guide to an Amateur Radio Licence")}
               </h1>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base leading-relaxed">
                 {tr("Parcurge modulele teoretice sau testează-ți cunoștințele prin simulări de chestionare optimizate conform normelor ANCOM.", "Study the theory modules or test your knowledge with practice exams aligned with ANCOM requirements.")}
               </p>
             </div>
@@ -96,7 +96,7 @@ export default function ExamPreparationPage() {
         </section>
 
         {/* BARA DE NAVIGARE RAPIDĂ */}
-        <nav className="flex overflow-x-auto p-1.5 bg-slate-200/70 rounded-2xl text-xs font-semibold gap-1 no-scrollbar">
+        <nav className="flex overflow-x-auto p-1.5 bg-slate-200/70 dark:bg-white/[0.06] rounded-2xl text-xs font-semibold gap-1 no-scrollbar">
           {[
             { id: "overview", label: tr("Prezentare Generală", "Overview"), icon: BookOpen },
             { id: "quiz", label: tr("Chestionare Grilă", "Practice questions"), icon: HelpCircle },
@@ -109,8 +109,8 @@ export default function ExamPreparationPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap transition ${
                   activeTab === tab.id
-                    ? "bg-white text-purple-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white dark:bg-[#18181b] text-purple-900 dark:text-purple-300 shadow-sm"
+                    : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 <Icon size={16} />
@@ -124,8 +124,8 @@ export default function ExamPreparationPage() {
         {activeTab === "overview" && (
           <section className="space-y-4">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-lg font-bold text-slate-900">{tr("Module de Studiu", "Study modules")}</h2>
-              <span className="text-xs text-slate-500">{tr("Alege un modul pentru a începe", "Choose a module to get started")}</span>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tr("Module de Studiu", "Study modules")}</h2>
+              <span className="text-xs text-slate-500 dark:text-zinc-400">{tr("Alege un modul pentru a începe", "Choose a module to get started")}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -135,30 +135,30 @@ export default function ExamPreparationPage() {
                 return (
                   <div 
                     key={mod.id} 
-                    className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-purple-300 hover:shadow-md transition flex flex-col justify-between space-y-4 group"
+                    className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 shadow-sm hover:border-purple-300 hover:shadow-md transition flex flex-col justify-between space-y-4 group dark:hover:border-purple-400/25 "
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center dark:bg-purple-950/30 dark:text-purple-300 ">
                           <Icon size={20} />
                         </div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">
+                        <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:text-zinc-400 px-2.5 py-1 rounded-md dark:bg-zinc-800">
                           {copy.badge}
                         </span>
                       </div>
                       
-                      <h3 className="text-base font-bold text-slate-900 group-hover:text-purple-700 transition">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-purple-700 transition">
                         {copy.title}
                       </h3>
                       
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                         {copy.desc}
                       </p>
                     </div>
 
                     <Link 
                       href={mod.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:text-purple-900 pt-2 border-t border-slate-100"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:text-purple-900 pt-2 border-t border-slate-100 dark:border-white/[0.06] dark:text-purple-300 dark:hover:text-purple-300 "
                     >
                       {tr("Aprofundează materia", "Explore this topic")} <ArrowRight size={14} />
                     </Link>
@@ -171,9 +171,9 @@ export default function ExamPreparationPage() {
 
         {/* TAB SIMULATOR / CHESTIONARE */}
         {activeTab === "quiz" && (
-          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">{tr("Teste și Simulări de Examen", "Practice Tests & Exams")}</h2>
-            <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+          <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tr("Teste și Simulări de Examen", "Practice Tests & Exams")}</h2>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-xl">
               {tr("Banca de întrebări conține grile oficiale ANCOM. Poți alege să parcurgi grilele pe domenii de studiu sau să faci o simulare cronometrată în condiții identice cu examenul real.", "The question bank includes official ANCOM questions. Work through questions by topic or take a timed practice exam that mirrors the real test.")}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -185,7 +185,7 @@ export default function ExamPreparationPage() {
               </Link>
               <Link 
                 href="/pregatire/grile-pe-capitole" 
-                className="bg-slate-100 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-slate-200 transition"
+                className="bg-slate-100 text-slate-700 dark:text-zinc-300 font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-slate-200 transition dark:bg-zinc-800 dark:hover:bg-zinc-800"
               >
                 {tr("Exersează pe Capitole", "Practice by topic")}
               </Link>
@@ -195,9 +195,9 @@ export default function ExamPreparationPage() {
 
         {/* TAB GHID ÎNSCRIERE ANCOM */}
         {activeTab === "guide" && (
-          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">{tr("Cum te înscrii la examenul ANCOM?", "How do you register for the ANCOM exam?")}</h2>
-            <ol className="list-decimal list-inside text-xs text-slate-600 space-y-2 leading-relaxed">
+          <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tr("Cum te înscrii la examenul ANCOM?", "How do you register for the ANCOM exam?")}</h2>
+            <ol className="list-decimal list-inside text-xs text-slate-600 dark:text-zinc-400 space-y-2 leading-relaxed">
               <li>{tr("Verifică sesiunile de examen disponibile pe site-ul oficial ANCOM.", "Check the official ANCOM website for upcoming exam sessions.")}</li>
               <li>{tr("Depune cererea de înscriere online sau la sediul direcției regionale ANCOM.", "Submit your application online or at your regional ANCOM office.")}</li>
               <li>{tr("Așează-te pe învățat parcurgând modulele noastre dedicate.", "Get ready by working through our study modules.")}</li>
@@ -205,7 +205,7 @@ export default function ExamPreparationPage() {
             <div className="pt-2">
               <Link 
                 href="/pregatire/ghid-ancom" 
-                className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 hover:underline dark:text-purple-300 "
               >
                 {tr("Vezi ghidul detaliat de înscriere", "Read the full application guide")} <ArrowRight size={14} />
               </Link>

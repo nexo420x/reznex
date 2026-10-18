@@ -51,7 +51,7 @@ export default function VaultLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-slate-50/70 text-zinc-900 font-sans antialiased">
+    <div className="min-h-screen bg-slate-50/70 text-zinc-900 font-sans antialiased dark:bg-zinc-900/70 dark:text-zinc-100">
       {children}
     </div>
   );

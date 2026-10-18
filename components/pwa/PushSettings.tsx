@@ -106,18 +106,18 @@ export default function PushSettings() {
 
   return <section className="workshop-card">
     <h2 className="flex items-center gap-2 font-black"><Bell size={18}/>{tr("Noutăți care contează", "Updates that matter")}</h2>
-    <p className="mt-2 text-xs leading-5 text-zinc-500">{tr("Primești comentarii și aprecieri la proiectele tale, plus proiecte noi de la makerii urmăriți. Sugestiile Reznex sunt rare și dezactivate până le activezi.", "Get comments and likes on your projects, plus new projects from makers you follow. Reznex suggestions are occasional and off until you enable them.")}</p>
+    <p className="mt-2 text-xs leading-5 text-zinc-500 dark:text-zinc-400">{tr("Primești comentarii și aprecieri la proiectele tale, plus proiecte noi de la makerii urmăriți. Sugestiile Reznex sunt rare și dezactivate până le activezi.", "Get comments and likes on your projects, plus new projects from makers you follow. Reznex suggestions are occasional and off until you enable them.")}</p>
     <button disabled={busy || !online} onClick={toggle} className="workshop-button my-4">
       {busy ? tr("Se actualizează…", "Updating…") : enabled ? tr("Dezactivează pe dispozitiv", "Turn off on this device") : tr("Activează notificările", "Turn on notifications")}
     </button>
     {user && <div className="space-y-3">{preferenceLabels.map(([key, label]) => <label key={key} className="flex items-center gap-3 text-xs">
       <input className="h-4 w-4 accent-[#e58200]" type="checkbox" checked={preferences[key]} disabled={busy || !online} onChange={event => void preference(key, event.target.checked)}/>{locale === "en" ? ({ replies: "Comments on my projects", likes: "Likes on my projects", projects: "Projects from makers I follow", engagement: "Occasional Reznex suggestions (up to one a month)" }[key]) : label}
     </label>)}</div>}
-    <p role="status" className="mt-3 text-xs leading-5 text-zinc-500">{status}</p>
+    <p role="status" className="mt-3 text-xs leading-5 text-zinc-500 dark:text-zinc-400">{status}</p>
     <div className="mt-5 space-y-2">{notices.map(notice => <a key={notice.id} href={noticeHref(notice.url)} onClick={() => {
       void supabase.from("workshop_notifications").update({ read_at: new Date().toISOString() }).eq("id", notice.id);
-    }} className={`block rounded-xl p-3 text-xs ${notice.read_at ? "bg-zinc-50" : "bg-[#ffb800]/20"}`}>
-      <strong>{notice.title}</strong><span className="mt-1 block text-zinc-500">{notice.body}</span>
+    }} className={`block rounded-xl p-3 text-xs ${notice.read_at ? "bg-zinc-50 dark:bg-zinc-900 " : "bg-[#ffb800]/20"}`}>
+      <strong>{notice.title}</strong><span className="mt-1 block text-zinc-500 dark:text-zinc-400">{notice.body}</span>
     </a>)}</div>
   </section>;
 }

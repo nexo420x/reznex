@@ -59,18 +59,18 @@ const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
 const FIELD =
-  "w-full rounded-2xl bg-[#f5f5f7] px-4 text-base font-medium text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950";
+  "w-full rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-4 text-base font-medium text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20";
 
 const BTN_WHITE =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-zinc-900 ring-1 ring-inset ring-zinc-200 " +
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white dark:bg-[#18181b] px-4 text-[14px] font-semibold text-zinc-900 dark:text-white ring-1 ring-inset ring-zinc-200 dark:ring-white/[0.1] " +
   "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-zinc-50 " +
+  "[@media(hover:hover)]:hover:bg-zinc-50 dark:[@media(hover:hover)]:hover:bg-[#222227] " +
   FOCUS;
 
 const BTN_DARK =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-[15px] font-semibold text-white " +
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 dark:bg-white px-5 text-[15px] font-semibold text-white dark:text-zinc-950 " +
   "transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 " +
+  "[@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50 " +
   FOCUS;
 
 const BTN_PRIMARY =
@@ -138,7 +138,7 @@ function ImageWithFallback({
 
   if (!src || broken) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-zinc-200 text-zinc-400">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-zinc-200 text-zinc-400 dark:bg-zinc-800">
         <ImageOff size={compact ? 18 : 30} strokeWidth={1.5} aria-hidden="true" />
         {!compact && <span className="text-[13px] font-medium">{locale === "en" ? "No image" : "Fără imagine"}</span>}
       </div>
@@ -164,7 +164,7 @@ function Avatar({ src, label, size = 36 }: { src?: string | null; label: string;
     <span
       aria-hidden="true"
       style={style}
-      className="flex shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-500"
+      className="flex shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
     >
       <User size={Math.round(size * 0.5)} strokeWidth={1.75} />
     </span>
@@ -173,8 +173,8 @@ function Avatar({ src, label, size = 36 }: { src?: string | null; label: string;
 
 function ContentSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0 scroll-mt-28 border-t border-zinc-200 pt-10 first:border-t-0 first:pt-0">
-      <h2 id={`${id}-title`} className="text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0 scroll-mt-28 border-t border-zinc-200 dark:border-white/[0.08] pt-10 first:border-t-0 first:pt-0">
+      <h2 id={`${id}-title`} className="text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 dark:text-white">
         {title}
       </h2>
       <div className="mt-6 min-w-0">{children}</div>
@@ -188,7 +188,7 @@ function Chips({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li
           key={`${item}-${i}`}
-          className="max-w-full break-words rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-[14px] font-medium text-zinc-800 [overflow-wrap:anywhere]"
+          className="max-w-full break-words rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-3.5 py-1.5 text-[14px] font-medium text-zinc-800 dark:text-zinc-200 [overflow-wrap:anywhere]"
         >
           {item}
         </li>
@@ -302,9 +302,7 @@ function ReactionButton({ projectId, currentUserId }: { projectId: string; curre
         className={[
           "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset",
           "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.94] active:duration-75",
-          hasReacted
-            ? "bg-rose-50 text-rose-600 ring-rose-200"
-            : "bg-white text-zinc-900 ring-zinc-200 [@media(hover:hover)]:hover:bg-zinc-50",
+          hasReacted ? "bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 ring-rose-200 dark:ring-rose-800/40" : "bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white ring-zinc-200 dark:ring-white/[0.1] [@media(hover:hover)]:hover:bg-zinc-50 dark:[@media(hover:hover)]:hover:bg-[#222227]",
           FOCUS,
         ].join(" ")}
       >
@@ -490,7 +488,7 @@ function FullScreenViewer({
             value={scale}
             onChange={(e) => setZoom(parseFloat(e.target.value))}
             aria-label={tr("Nivel de zoom", "Zoom level")}
-            className="hidden h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block"
+            className="hidden h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block dark:bg-zinc-900/25"
           />
           <button type="button" onClick={() => setZoom(scale + 0.5)} aria-label={tr("Mărește", "Zoom in")} className={`${ICON_BTN} ${lightBtn}`}>
             <Plus size={18} strokeWidth={2.25} aria-hidden="true" />
@@ -509,7 +507,7 @@ function FullScreenViewer({
           </button>
         </div>
 
-        <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} ${lightBtn} h-10 w-10 bg-white/15`}>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} ${lightBtn} h-10 w-10 bg-white/15 dark:bg-zinc-900/15 `}>
           <X size={20} strokeWidth={2.25} aria-hidden="true" />
         </button>
       </div>
@@ -665,26 +663,26 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-title"
-        className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:rounded-[28px] sm:p-8"
+        className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:rounded-[28px] sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="report-title" className="text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-zinc-950">
+          <h2 id="report-title" className="text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-zinc-950 dark:text-white">
             {tr("Raportează proiectul", "Report project")}
           </h2>
-          <button type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} -mr-2 -mt-1 text-zinc-500 [@media(hover:hover)]:hover:bg-zinc-100`}>
+          <button type="button" onClick={onClose} aria-label={tr("Închide", "Close")} className={`${ICON_BTN} -mr-2 -mt-1 text-zinc-500 dark:text-zinc-400 [@media(hover:hover)]:hover:bg-zinc-100 dark:[@media(hover:hover)]:hover:bg-white/10`}>
             <X size={18} strokeWidth={2.25} aria-hidden="true" />
           </button>
         </div>
 
         {sent ? (
           <div className="py-10 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-300 ">
               <Check size={24} strokeWidth={2.5} aria-hidden="true" />
             </span>
-            <p className="mt-5 text-[17px] font-semibold text-zinc-950">
+            <p className="mt-5 text-[17px] font-semibold text-zinc-950 dark:text-white">
               {tr("Raportul a fost trimis.", "Your report was sent.")}
             </p>
-            <p className="mt-2 text-[15px] text-zinc-600">{tr("Mulțumim că ne ajuți să păstrăm comunitatea sigură.", "Thanks for helping keep the community safe.")}</p>
+            <p className="mt-2 text-[15px] text-zinc-600 dark:text-zinc-400">{tr("Mulțumim că ne ajuți să păstrăm comunitatea sigură.", "Thanks for helping keep the community safe.")}</p>
             <button type="button" onClick={onClose} className={`${BTN_DARK} mt-8`}>
               {tr("Gata", "Done")}
             </button>
@@ -692,7 +690,7 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
         ) : (
           <form onSubmit={handleSend} className="mt-6 space-y-5">
             <div>
-              <label htmlFor="report-email" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+              <label htmlFor="report-email" className="mb-2 block text-[14px] font-semibold text-zinc-950 dark:text-zinc-200">
                 {tr("Email-ul tău", "Your email")}
               </label>
               <input
@@ -708,7 +706,7 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
             </div>
 
             <div>
-              <label htmlFor="report-reason" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+              <label htmlFor="report-reason" className="mb-2 block text-[14px] font-semibold text-zinc-950 dark:text-zinc-200">
                 {tr("Motiv", "Reason")}
               </label>
               <select id="report-reason" value={reason} onChange={(e) => setReason(e.target.value)} className={`${FIELD} h-12`}>
@@ -720,7 +718,7 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
             </div>
 
             <div>
-              <label htmlFor="report-details" className="mb-2 block text-[14px] font-semibold text-zinc-950">
+              <label htmlFor="report-details" className="mb-2 block text-[14px] font-semibold text-zinc-950 dark:text-zinc-200">
                 {tr("Detalii", "Details")}
               </label>
               <textarea
@@ -735,7 +733,7 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
             </div>
 
             {error && (
-              <p role="alert" className="text-[14px] font-semibold text-red-600">
+              <p role="alert" className="text-[14px] font-semibold text-red-600 dark:text-red-300 ">
                 {error}
               </p>
             )}
@@ -744,7 +742,7 @@ function ReportModal({ project, onClose }: { project: any; onClose: () => void }
               <button
                 type="button"
                 onClick={onClose}
-                className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100 ${FOCUS}`}
+                className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100  dark:text-zinc-200 ${FOCUS}`}
               >
                 {tr("Anulează", "Cancel")}
               </button>
@@ -985,7 +983,7 @@ export default function ProjectPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen w-full flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen w-full flex-col overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
@@ -995,7 +993,7 @@ export default function ProjectPage() {
         <main className="mx-auto w-full min-w-0 max-w-[1120px] flex-1 px-5 pb-24 pt-28 sm:px-8 sm:pb-32 sm:pt-32">
           <Link
             href="/projects"
-            className={`group -ml-2 inline-flex items-center rounded-full py-1 pl-1 pr-3 text-[15px] font-medium text-zinc-600 transition-colors [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+            className={`group -ml-2 inline-flex items-center rounded-full py-1 pl-1 pr-3 text-[15px] font-medium text-zinc-600 dark:text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-zinc-950 dark:[@media(hover:hover)]:hover:text-white ${FOCUS}`}
           >
             <ChevronLeft
               size={20}
@@ -1009,12 +1007,12 @@ export default function ProjectPage() {
           {/* Loading */}
           {isLoading && (
             <div aria-hidden="true" className="mt-6">
-              <div className="h-4 w-24 animate-pulse rounded-md bg-zinc-200 motion-reduce:animate-none" />
-              <div className="mt-4 h-12 w-3/4 animate-pulse rounded-xl bg-zinc-200 motion-reduce:animate-none" />
-              <div className="mt-6 h-8 w-48 animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none" />
+              <div className="h-4 w-24 animate-pulse rounded-md bg-zinc-200 motion-reduce:animate-none dark:bg-zinc-800" />
+              <div className="mt-4 h-12 w-3/4 animate-pulse rounded-xl bg-zinc-200 motion-reduce:animate-none dark:bg-zinc-800" />
+              <div className="mt-6 h-8 w-48 animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none dark:bg-zinc-800" />
               <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
-                <div className="aspect-[4/3] animate-pulse rounded-[28px] bg-[#f5f5f7] motion-reduce:animate-none sm:aspect-[16/10]" />
-                <div className="h-72 animate-pulse rounded-[28px] bg-[#f5f5f7] motion-reduce:animate-none" />
+                <div className="aspect-[4/3] animate-pulse rounded-[28px] bg-[#f5f5f7] dark:bg-zinc-800/60 motion-reduce:animate-none sm:aspect-[16/10]" />
+                <div className="h-72 animate-pulse rounded-[28px] bg-[#f5f5f7] dark:bg-zinc-800/60 motion-reduce:animate-none" />
               </div>
             </div>
           )}
@@ -1024,19 +1022,19 @@ export default function ProjectPage() {
               {/* Header */}
               <header className="mb-8 mt-6 sm:mb-12">
                 {hasContent(displayCategory) && (
-                  <p className="text-[15px] font-semibold text-zinc-500">{displayCategory}</p>
+                  <p className="text-[15px] font-semibold text-zinc-500 dark:text-zinc-400">{displayCategory}</p>
                 )}
-                <h1 className="mt-2 max-w-4xl [font-size:clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-950 [overflow-wrap:anywhere] [text-wrap:balance]">
+                <h1 className="mt-2 max-w-4xl [font-size:clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-950 dark:text-white [overflow-wrap:anywhere] [text-wrap:balance]">
                   {displayTitle}
                 </h1>
 
                 {creatorLabel && (
-                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-zinc-500">
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-zinc-500 dark:text-zinc-400">
                     {authorHref ? (
                       <Link
                         href={authorHref}
                         title={tr(`Vezi profilul lui ${creatorLabel}`, `View ${creatorLabel}'s profile`)}
-                        className={`group inline-flex min-w-0 items-center gap-2.5 rounded-full py-0.5 pr-2 font-semibold text-zinc-950 ${FOCUS}`}
+                        className={`group inline-flex min-w-0 items-center gap-2.5 rounded-full py-0.5 pr-2 font-semibold text-zinc-950 dark:text-white ${FOCUS}`}
                       >
                         <Avatar src={authorProfile?.avatar_url} label={creatorLabel} size={32} />
                         <span className="truncate underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-zinc-400">
@@ -1044,7 +1042,7 @@ export default function ProjectPage() {
                         </span>
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-2.5 font-semibold text-zinc-800">
+                      <span className="inline-flex items-center gap-2.5 font-semibold text-zinc-800 dark:text-zinc-200">
                         <Avatar label={creatorLabel} size={32} />
                         {creatorLabel}
                       </span>
@@ -1058,7 +1056,7 @@ export default function ProjectPage() {
                 {/* Gallery */}
                 <div className="min-w-0 lg:col-start-1 lg:row-start-1">
                   <div
-                    className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-[#f5f5f7] sm:aspect-[16/10] sm:rounded-[32px]"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-transparent dark:border-white/[0.08] sm:aspect-[16/10] sm:rounded-[32px]"
                     onTouchStart={(e) => {
                       touchX.current = e.touches[0]?.clientX ?? null;
                     }}
@@ -1088,7 +1086,7 @@ export default function ProjectPage() {
                           type="button"
                           onClick={() => stepImage(-1)}
                           aria-label={tr("Imaginea anterioară", "Previous image")}
-                          className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                          className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 dark:bg-black/75 text-zinc-900 dark:text-white backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-zinc-900"
                         >
                           <ChevronLeft size={20} strokeWidth={2.25} aria-hidden="true" />
                         </button>
@@ -1096,11 +1094,11 @@ export default function ProjectPage() {
                           type="button"
                           onClick={() => stepImage(1)}
                           aria-label={tr("Imaginea următoare", "Next image")}
-                          className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                          className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 dark:bg-black/75 text-zinc-900 dark:text-white backdrop-blur-md transition-opacity focus-visible:opacity-100 sm:flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-zinc-900"
                         >
                           <ChevronRight size={20} strokeWidth={2.25} aria-hidden="true" />
                         </button>
-                        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/75 px-3 py-1 text-[13px] font-semibold tabular-nums text-zinc-900 backdrop-blur-md [@media(prefers-reduced-transparency:reduce)]:bg-white">
+                        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/75 dark:bg-black/75 px-3 py-1 text-[13px] font-semibold tabular-nums text-zinc-900 dark:text-white backdrop-blur-md [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-zinc-900">
                           {safeActive + 1} / {allImages.length}
                         </span>
                       </>
@@ -1111,7 +1109,7 @@ export default function ProjectPage() {
                         type="button"
                         onClick={() => setViewer("gallery")}
                         aria-label={tr("Mărește", "Expand")}
-                        className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-zinc-900 backdrop-blur-md transition-transform active:scale-[0.92] [@media(prefers-reduced-transparency:reduce)]:bg-white"
+                        className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/75 dark:bg-black/75 text-zinc-900 dark:text-white backdrop-blur-md transition-transform active:scale-[0.92] [@media(prefers-reduced-transparency:reduce)]:bg-white dark:[@media(prefers-reduced-transparency:reduce)]:bg-zinc-900"
                       >
                         <Maximize2 size={17} strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -1128,8 +1126,7 @@ export default function ProjectPage() {
                             aria-label={`${tr("Imaginea", "Image")} ${i + 1}`}
                             aria-current={i === safeActive}
                             className={`block h-14 w-14 overflow-hidden rounded-xl transition-[opacity,box-shadow] duration-150 sm:h-16 sm:w-16 ${
-                              i === safeActive
-                                ? "opacity-100 ring-2 ring-zinc-950 ring-offset-2"
+                              i === safeActive ? "opacity-100 ring-2 ring-zinc-950 dark:ring-white ring-offset-2 dark:ring-offset-[#09090b]"
                                 : "opacity-60 [@media(hover:hover)]:hover:opacity-100"
                             } ${FOCUS}`}
                           >
@@ -1144,7 +1141,7 @@ export default function ProjectPage() {
                 {/* Sidebar: actions, facts, links */}
                 <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-28">
                   <BuildProjectButton projectId={project.id} slug={project.slug || String(params.slug)} />
-                  <div className="rounded-[28px] bg-[#f5f5f7] p-5 sm:p-6">
+                  <div className="rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] p-5 sm:p-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <ReactionButton projectId={project.id} currentUserId={currentUserId} />
                       <BookmarkButton
@@ -1162,11 +1159,11 @@ export default function ProjectPage() {
                     </div>
 
                     {facts.length > 0 && (
-                      <dl className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200">
+                      <dl className="mt-5 divide-y divide-zinc-200 dark:divide-white/[0.08] dark:divide-white/[0.08] border-y border-zinc-200 dark:border-white/[0.08]">
                         {facts.map((fact) => (
                           <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3">
-                            <dt className="text-[14px] text-zinc-500">{fact.label}</dt>
-                            <dd className="text-right text-[15px] font-semibold text-zinc-950">{fact.value}</dd>
+                            <dt className="text-[14px] text-zinc-500 dark:text-zinc-400">{fact.label}</dt>
+                            <dd className="text-right text-[15px] font-semibold text-zinc-950 dark:text-white dark:text-white">{fact.value}</dd>
                           </div>
                         ))}
                       </dl>
@@ -1194,7 +1191,7 @@ export default function ProjectPage() {
                       </div>
                     )}
 
-                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-5">
+                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-zinc-200 dark:border-white/[0.08] pt-5">
                       <DownloadSpecPDFButton
                         item={{
                           id: project.id,
@@ -1240,7 +1237,7 @@ export default function ProjectPage() {
                 <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
                   {hasContent(displayDescription) && (
                     <ContentSection id="about" title={tr("Despre proiect", "About this project")}>
-                      <p className="whitespace-pre-line break-words text-[17px] leading-[1.65] text-zinc-700 [overflow-wrap:anywhere]">
+                      <p className="whitespace-pre-line break-words text-[17px] leading-[1.65] text-zinc-700 dark:text-zinc-300 [overflow-wrap:anywhere]">
                         {displayDescription}
                       </p>
                     </ContentSection>
@@ -1248,10 +1245,10 @@ export default function ProjectPage() {
 
                   {specGroups.length > 0 && (
                     <ContentSection id="specs" title={tr("Specificații tehnice", "Technical specs")}>
-                      <dl className="divide-y divide-zinc-200 border-y border-zinc-200">
+                      <dl className="divide-y divide-zinc-200 dark:divide-white/[0.08] dark:divide-white/[0.08] border-y border-zinc-200 dark:border-white/[0.08]">
                         {specGroups.map((group) => (
                           <div key={group.label} className="grid gap-3 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
-                            <dt className="text-[14px] font-semibold text-zinc-500">{group.label}</dt>
+                            <dt className="text-[14px] font-semibold text-zinc-500 dark:text-zinc-400">{group.label}</dt>
                             <dd className="min-w-0">
                               <Chips items={group.items} />
                             </dd>
@@ -1263,22 +1260,22 @@ export default function ProjectPage() {
 
                   {componentLinks.length > 0 && (
                     <ContentSection id="buy" title={tr("Unde cumperi componentele", "Where to buy the components")}>
-                      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[24px] bg-[#f5f5f7]">
+                      <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08] overflow-hidden rounded-[24px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08]">
                         {componentLinks.map((item, i) => (
                           <li key={`${item.name}-${i}`}>
                             <a
                               href={item.safeUrl as string}
                               target="_blank"
                               rel="noopener noreferrer nofollow"
-                              className={`group flex items-center justify-between gap-4 px-5 py-4 transition-colors [@media(hover:hover)]:hover:bg-[#efeff2] ${FOCUS}`}
+                              className={`group flex items-center justify-between gap-4 px-5 py-4 transition-colors [@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#18181b] ${FOCUS}`}
                             >
                               <span className="min-w-0">
-                                <span className="block truncate text-[16px] font-semibold text-zinc-950">{item.name}</span>
-                                <span className="block truncate text-[13px] text-zinc-500">{hostOf(item.safeUrl as string)}</span>
+                                <span className="block truncate text-[16px] font-semibold text-zinc-950 dark:text-white">{item.name}</span>
+                                <span className="block truncate text-[13px] text-zinc-500 dark:text-zinc-400">{hostOf(item.safeUrl as string)}</span>
                               </span>
                               <span className="flex shrink-0 items-center gap-3">
-                                {item.price && <span className="text-[15px] font-semibold text-zinc-950">{item.price}</span>}
-                                <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950">
+                                {item.price && <span className="text-[15px] font-semibold text-zinc-950 dark:text-white">{item.price}</span>}
+                                <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950 dark:text-white">
                                   {tr("Cumpără", "Buy")}
                                   <ChevronRight
                                     size={18}
@@ -1297,9 +1294,9 @@ export default function ProjectPage() {
 
                   {hasContent(project.code) && (
                     <ContentSection id="code" title={tr("Cod sursă", "Source code")}>
-                      <div className="overflow-hidden rounded-[28px] bg-zinc-950">
+                      <div className="overflow-hidden rounded-[28px] bg-zinc-950 dark:bg-[#0c0c0e] border border-zinc-800 dark:border-white/[0.08]">
                         <div className="flex items-center justify-between gap-4 px-5 py-3">
-                          <span className="font-mono text-[12px] font-medium text-zinc-500">
+                          <span className="font-mono text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
                             {codeLines} {tr("linii", "lines")}
                           </span>
                           <button
@@ -1328,7 +1325,7 @@ export default function ProjectPage() {
                         type="button"
                         onClick={() => setViewer("diagram")}
                         aria-label={tr("Deschide schema pe tot ecranul", "Open the diagram full screen")}
-                        className={`block w-full cursor-zoom-in rounded-[28px] bg-[#f5f5f7] p-3 sm:p-6 ${FOCUS}`}
+                        className={`block w-full cursor-zoom-in rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] p-3 sm:p-6 ${FOCUS}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1356,9 +1353,9 @@ export default function ProjectPage() {
                           return (
                             <div key={tIdx} className="min-w-0">
                               {table.title && (
-                                <h3 className="mb-3 text-[15px] font-semibold text-zinc-700">{table.title}</h3>
+                                <h3 className="mb-3 text-[15px] font-semibold text-zinc-700 dark:text-zinc-200">{table.title}</h3>
                               )}
-                              <div className="max-w-full overflow-x-auto rounded-[20px] bg-[#f5f5f7]">
+                              <div className="max-w-full overflow-x-auto rounded-[20px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08]">
                                 <table className="w-full border-collapse text-left">
                                   <thead>
                                     <tr>
@@ -1366,14 +1363,14 @@ export default function ProjectPage() {
                                         <th
                                           key={hIdx}
                                           scope="col"
-                                          className="whitespace-nowrap px-4 pb-2 pt-4 text-[13px] font-semibold text-zinc-500"
+                                          className="whitespace-nowrap px-4 pb-2 pt-4 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400"
                                         >
                                           {header}
                                         </th>
                                       ))}
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-zinc-200/70">
+                                  <tbody className="divide-y divide-zinc-200 dark:divide-white/[0.08]/70 dark:divide-white/[0.08]">
                                     {rows.map((row: any, rIdx: number) => {
                                       const isArrayRow = Array.isArray(row);
                                       return (
@@ -1384,7 +1381,7 @@ export default function ProjectPage() {
                                             return (
                                               <td
                                                 key={cIdx}
-                                                className="min-w-[100px] max-w-xs break-words px-4 py-3 text-[15px] leading-snug text-zinc-800"
+                                                className="min-w-[100px] max-w-xs break-words px-4 py-3 text-[15px] leading-snug text-zinc-800 dark:text-zinc-200"
                                               >
                                                 {empty ? (
                                                   <span className="text-zinc-400">—</span>
@@ -1411,19 +1408,19 @@ export default function ProjectPage() {
 
                   {attachments.length > 0 && (
                     <ContentSection id="files" title={tr("Resurse descărcabile", "Downloadable resources")}>
-                      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[24px] bg-[#f5f5f7]">
+                      <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08] overflow-hidden rounded-[24px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08]">
                         {attachments.map((file: any, index: number) => {
                           const url = safeHttpUrl(file?.url);
                           if (!url) return null;
                           return (
                             <li key={index} className="flex items-center justify-between gap-4 px-5 py-4">
                               <div className="flex min-w-0 items-center gap-3">
-                                <FileArchive size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900" aria-hidden="true" />
+                                <FileArchive size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900 dark:text-zinc-200" aria-hidden="true" />
                                 <div className="min-w-0">
-                                  <p className="truncate text-[16px] font-semibold text-zinc-950" title={file.name}>
+                                  <p className="truncate text-[16px] font-semibold text-zinc-950 dark:text-white" title={file.name}>
                                     {file.name}
                                   </p>
-                                  <p className="text-[13px] text-zinc-500">{file.size || tr("Arhivă", "Archive")}</p>
+                                  <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{file.size || tr("Arhivă", "Archive")}</p>
                                 </div>
                               </div>
                               <a
@@ -1448,11 +1445,11 @@ export default function ProjectPage() {
                 </div>
               </div>
 
-              <div className="mt-16 flex justify-center border-t border-zinc-200 pt-8">
+              <div className="mt-16 flex justify-center border-t border-zinc-200 dark:border-white/[0.08] pt-8">
                 <button
                   type="button"
                   onClick={() => setShowReportModal(true)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-rose-600 ${FOCUS}`}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-rose-600  dark:text-zinc-400 ${FOCUS}`}
                 >
                   <AlertTriangle size={15} strokeWidth={2} aria-hidden="true" />
                   {tr("Raportează o problemă cu acest proiect", "Report an issue with this project")}
@@ -1708,11 +1705,11 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
     fetchComments();
   };
 
-  const textLink = `rounded-md text-[13px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`;
+  const textLink = `rounded-md text-[13px] font-medium text-zinc-500 transition-colors [@media(hover:hover)]:hover:text-zinc-950 dark:[@media(hover:hover)]:hover:text-white ${FOCUS}`;
 
   return (
-    <section id="comments" aria-labelledby="comments-title" className="min-w-0 scroll-mt-28 border-t border-zinc-200 pt-10">
-      <h2 id="comments-title" className="flex items-center gap-2 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+    <section id="comments" aria-labelledby="comments-title" className="min-w-0 scroll-mt-28 border-t border-zinc-200 dark:border-white/[0.08] pt-10">
+      <h2 id="comments-title" className="flex items-center gap-2 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 dark:text-white">
         <MessageSquare size={22} strokeWidth={1.75} aria-hidden="true" />
         {tr("Comunitate", "Community")}
         <span className="text-zinc-400">{comments.length}</span>
@@ -1750,11 +1747,11 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
 
       <div className="mt-8">
         {comments.length === 0 ? (
-          <p className="py-6 text-center text-[15px] text-zinc-500">
+          <p className="py-6 text-center text-[15px] text-zinc-500 dark:text-zinc-400">
             {tr("Niciun comentariu adăugat încă.", "No comments yet.")}
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-200">
+          <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08]">
             {comments.map((comment) => {
               const isCommentOwner = currentUserId === comment.user_id;
               const profileHref = `/profile/${comment.profiles?.username || comment.user_id}`;
@@ -1768,7 +1765,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <div className="flex min-w-0 items-baseline gap-2">
-                        <Link href={profileHref} className={`truncate rounded-md text-[15px] font-semibold text-zinc-950 ${FOCUS}`}>
+                        <Link href={profileHref} className={`truncate rounded-md text-[15px] font-semibold text-zinc-950 dark:text-white dark:text-white ${FOCUS}`}>
                           {comment.profiles?.username || "Maker"}
                         </Link>
                         <span className="shrink-0 text-[13px] text-zinc-400">
@@ -1820,7 +1817,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                           <button
                             type="button"
                             onClick={() => setEditingCommentId(null)}
-                            className={`inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100 ${FOCUS}`}
+                            className={`inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold text-zinc-700 transition-colors [@media(hover:hover)]:hover:bg-zinc-100  dark:text-zinc-200 ${FOCUS}`}
                           >
                             {tr("Anulează", "Cancel")}
                           </button>
@@ -1831,7 +1828,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                       </div>
                     ) : (
                       <>
-                        <p className="mt-1.5 whitespace-pre-line break-words text-[16px] leading-[1.55] text-zinc-700 [overflow-wrap:anywhere]">
+                        <p className="mt-1.5 whitespace-pre-line break-words text-[16px] leading-[1.55] text-zinc-700 [overflow-wrap:anywhere] dark:text-zinc-200">
                           {locale === "en"
                             ? commentTranslations[`comment:${comment.id}`]?.comment_content || comment.content
                             : comment.content}
@@ -1846,7 +1843,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                             className={`inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.94] active:duration-75 ${
                               comment.user_vote === "up"
                                 ? "bg-zinc-950 text-white"
-                                : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
+                                : "bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/[0.08] [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-[#222227]"
                             } ${FOCUS}`}
                           >
                             <ChevronUp size={16} strokeWidth={2.5} aria-hidden="true" />
@@ -1860,7 +1857,7 @@ function ProjectCommentsSection({ projectId, currentUserId }: { projectId: strin
                             className={`inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.94] active:duration-75 ${
                               comment.user_vote === "down"
                                 ? "bg-zinc-950 text-white"
-                                : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
+                                : "bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/[0.08] [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-[#222227]"
                             } ${FOCUS}`}
                           >
                             <ChevronDown size={16} strokeWidth={2.5} aria-hidden="true" />

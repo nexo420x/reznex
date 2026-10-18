@@ -6,7 +6,6 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Link from "next/link";
-import Image from "next/image";
 import { 
   Zap, 
   Layers, 
@@ -91,39 +90,7 @@ const badgePopAnim: Variants = {
 
 // ─── Componente Vizuale ──────────────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.4]" 
-        style={{
-          backgroundImage: `radial-gradient(#e4e4e7 1.2px, transparent 1.2px)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
-      <motion.div
-        animate={{
-          rotate: [0, 360],
-          scale: [1, 1.03, 1],
-        }}
-        transition={{
-          rotate: { duration: 150, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.035] grayscale"
-      >
-        <Image
-          src="/vercel.svg"
-          alt="Reznex Logo Background"
-          fill
-          priority
-          className="object-contain"
-        />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/15 blur-[150px] rounded-full" />
-    </div>
-  );
-}
+
 
 function ScatteredGlassBadge({
   children,
@@ -143,7 +110,7 @@ function ScatteredGlassBadge({
   const bgStyles = {
     yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_25px_rgba(250,204,21,0.35)] border border-[#fde047]",
     black: "bg-zinc-950 text-white font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.2)] border border-zinc-800",
-    white: "bg-white/90 backdrop-blur-xl text-zinc-900 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-zinc-200/80",
+    white: "bg-white/90 backdrop-blur-xl text-zinc-900 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-zinc-200/80 dark:bg-zinc-900/90 dark:text-zinc-100 dark:border-white/10 ",
   };
 
   return (
@@ -187,9 +154,9 @@ const CULORI_BENZI = [
   { nume: "Negru", en: "Black", clasa: "bg-black text-white", valoare: 0, multiplicator: 1, toleranta: null },
   { nume: "Maro", en: "Brown", clasa: "bg-amber-900 text-white", valoare: 1, multiplicator: 10, toleranta: 1 },
   { nume: "Roșu", en: "Red", clasa: "bg-red-600 text-white", valoare: 2, multiplicator: 100, toleranta: 2 },
-  { nume: "Portocaliu", en: "Orange", clasa: "bg-orange-500 text-white", valoare: 3, multiplicator: 1000, toleranta: null },
+  { nume: "Portocaliu", en: "Orange", clasa: "bg-orange-500 text-zinc-950", valoare: 3, multiplicator: 1000, toleranta: null },
   { nume: "Galben", en: "Yellow", clasa: "bg-yellow-400 text-black", valoare: 4, multiplicator: 10000, toleranta: null },
-  { nume: "Verde", en: "Green", clasa: "bg-emerald-600 text-white", valoare: 5, multiplicator: 100000, toleranta: 0.5 },
+  { nume: "Verde", en: "Green", clasa: "bg-emerald-600 text-zinc-950", valoare: 5, multiplicator: 100000, toleranta: 0.5 },
   { nume: "Albastru", en: "Blue", clasa: "bg-blue-600 text-white", valoare: 6, multiplicator: 1000000, toleranta: 0.25 },
   { nume: "Violet", en: "Violet", clasa: "bg-purple-600 text-white", valoare: 7, multiplicator: 10000000, toleranta: 0.1 },
   { nume: "Gri", en: "Gray", clasa: "bg-zinc-500 text-white", valoare: 8, multiplicator: null, toleranta: 0.05 },
@@ -392,8 +359,8 @@ export default function ResourcesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 selection:bg-zinc-900 selection:text-white flex flex-col justify-between relative overflow-hidden font-sans">
-      <ReznexBackgroundLogo />
+    <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white flex flex-col justify-between relative overflow-hidden font-sans">
+
 
       <div>
         <Navbar />
@@ -418,7 +385,7 @@ export default function ResourcesPage() {
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="white" className="-bottom-6 left-4 sm:left-8 hidden sm:flex" rotateDeg={-4} delay={0.4} floatDuration={4.5}>
-              <Battery size={15} className="text-zinc-900" /> {tr("Autonomie & Filtre", "Battery Life & Filters")}
+              <Battery size={15} className="text-zinc-900 dark:text-zinc-100" /> {tr("Autonomie & Filtre", "Battery Life & Filters")}
             </ScatteredGlassBadge>
 
             <ScatteredGlassBadge variant="yellow" className="-bottom-6 right-4 sm:right-8 hidden sm:flex" rotateDeg={4} delay={0.5} floatDuration={5}>
@@ -426,14 +393,14 @@ export default function ResourcesPage() {
             </ScatteredGlassBadge>
 
             {/* HERO CONTENT */}
-            <div className="relative rounded-3xl border border-zinc-200/80 bg-white/80 p-8 sm:p-14 text-center shadow-xl shadow-zinc-200/50 backdrop-blur-xl overflow-hidden">
+            <div className="relative rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 p-8 sm:p-14 text-center shadow-xl shadow-zinc-200/50 dark:shadow-none backdrop-blur-xl overflow-hidden">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-[#facc15]/20 blur-[120px] rounded-full pointer-events-none" />
 
               <span className="text-xs font-black uppercase tracking-widest text-white bg-zinc-950 px-4 py-2 rounded-full mb-6 inline-flex items-center gap-2 shadow-sm">
                 <Sparkles size={13} className="text-[#facc15]" /> REZNEX KNOWLEDGE BASE
               </span>
 
-              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 mb-6 leading-tight">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 dark:text-white mb-6 leading-tight">
                 {t("resurse.title", "Calculatoare & Convertoare Tehnice.")}
               </h1>
 
@@ -441,7 +408,7 @@ export default function ResourcesPage() {
                 {t("resurse.description", "Explicate pe românește.")}
               </div>
 
-              <p className="max-w-xl mx-auto text-xs sm:text-sm text-zinc-600 font-semibold leading-relaxed tracking-tight">
+              <p className="max-w-xl mx-auto text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed tracking-tight">
                 {tr("Elimină matematica repetitivă din proiectele tale de electronică și hardware. Rezultate instant direct pe bancul de lucru.", "Skip repetitive calculations in your electronics and hardware projects. Get instant results right at your workbench.")}
               </p>
             </div>
@@ -455,7 +422,7 @@ export default function ResourcesPage() {
             variants={premiumScrollReveal}
             className="relative max-w-6xl mx-auto mt-10 mb-14"
           >
-            <div className="relative rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-400/20 via-orange-400/10 to-amber-300/20 p-8 sm:p-10 backdrop-blur-2xl shadow-[0_15px_40px_rgba(250,204,21,0.15)] overflow-hidden">
+            <div className="relative rounded-3xl border-2 border-amber-300/80 dark:border-amber-400/30 bg-gradient-to-r from-amber-400/20 via-orange-400/10 to-amber-300/20 dark:from-amber-400/10 dark:via-[#121215]/80 dark:to-orange-400/10 p-8 sm:p-10 backdrop-blur-2xl shadow-[0_15px_40px_rgba(250,204,21,0.15)] dark:shadow-[0_15px_40px_rgba(0,0,0,0.5)] overflow-hidden">
               {/* Ambient Glow Effects */}
               <div className="absolute -top-10 -right-10 w-72 h-72 bg-amber-400/30 blur-[100px] rounded-full pointer-events-none" />
               <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-orange-400/20 blur-[100px] rounded-full pointer-events-none" />
@@ -468,33 +435,33 @@ export default function ResourcesPage() {
                       <Sparkles size={13} className="text-[#facc15]" />
                       <span>{tr("NOU ÎN REZNEX", "NEW ON REZNEX")}</span>
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-amber-400/30 border border-amber-400/60 text-amber-950 text-[11px] font-extrabold uppercase tracking-wider">
+                    <span className="px-3 py-1 rounded-full bg-amber-400/30 border border-amber-400/60 text-amber-950 dark:text-amber-200 text-[11px] font-extrabold uppercase tracking-wider">
                       {tr("23 RESURSE GATA FĂCUTE", "23 READY-TO-USE RESOURCES")}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-white/90 border border-zinc-200/90 text-zinc-900 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                    <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-white/[0.08] border border-zinc-200/90 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-200 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
                       Modele 3D &amp; Cod ESP32
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 leading-tight">
+                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
                     Reznex Vault —{" "}
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
                       {tr("Resurse Hardware Gata Făcute", "Ready-to-Use Hardware Resources")}
                     </span>
                   </h2>
 
-                  <p className="text-xs sm:text-sm text-zinc-700 font-semibold leading-relaxed">
+                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-semibold leading-relaxed">
                     {tr("Ai nevoie de cod C++ testat pentru ESP32/Arduino, configurații ESPHome YAML sau carcase 3D imprimabile (`.STL` & OpenSCAD) pentru proiectele tale? Descarcă totul gratuit cu 1-click.", "Need tested C++ code for ESP32/Arduino, ESPHome YAML configs or 3D-printable enclosures (.STL and OpenSCAD) for your projects? Download everything free in one click.")}
                   </p>
 
                   {/* Listă Puncte Cheie */}
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-xs font-black text-zinc-900 pt-1">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-xs font-black text-zinc-900 dark:text-zinc-200 pt-1">
                     <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-amber-600 stroke-[3]" />
+                      <Check size={14} className="text-amber-600 stroke-[3] dark:text-amber-300 " />
                       <span>{tr("15 Schițe Cod (C++, Python, YAML)", "15 Code Examples (C++, Python, YAML)")}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-amber-600 stroke-[3]" />
+                      <Check size={14} className="text-amber-600 stroke-[3] dark:text-amber-300 " />
                       <span>{tr("8 Modele 3D Carcase Vizualizabile 3D", "8 3D-Previewable Enclosure Models")}</span>
                     </span>
                   </div>
@@ -525,16 +492,16 @@ export default function ResourcesPage() {
           >
             
             {/* 1. LEGEA LUI OHM */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <Zap className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">Legea lui Ohm</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">Legea lui Ohm</h2>
                 </div>
 
-                <div className="flex rounded-2xl bg-zinc-100 p-1 mb-5 border border-zinc-200">
+                <div className="flex rounded-2xl bg-zinc-100 dark:bg-[#18181b] p-1 mb-5 border border-zinc-200 dark:border-white/[0.08]">
                   {(["V", "I", "R"] as const).map((t) => (
                     <button
                       key={t}
@@ -546,9 +513,7 @@ export default function ResourcesPage() {
                         setVal2("");
                       }}
                       className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
-                        ohmTarget === t 
-                          ? "bg-zinc-950 text-white shadow-md" 
-                          : "text-zinc-600 hover:text-zinc-950"
+                        ohmTarget === t ? "bg-zinc-950 dark:bg-white text-white dark:text-black shadow-md" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
                       }`}
                     >
                       {tr("Află", "Find")} {t}
@@ -559,7 +524,7 @@ export default function ResourcesPage() {
                 <form onSubmit={calculateOhm} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">
                         {ohmTarget === "V" ? "Curent (I) - A" : "Tensiune (V) - V"}
                       </label>
                       <input
@@ -569,11 +534,11 @@ export default function ResourcesPage() {
                         value={val1}
                         onChange={(e) => setVal1(e.target.value)}
                         placeholder="Ex: 0.02"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">
                         {ohmTarget === "R" ? "Curent (I) - A" : "Rezistență (R) - Ω"}
                       </label>
                       <input
@@ -583,38 +548,38 @@ export default function ResourcesPage() {
                         value={val2}
                         onChange={(e) => setVal2(e.target.value)}
                         placeholder="Ex: 220"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                   </div>
-                  <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
+                  <button type="submit" className="w-full rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 py-3 text-xs font-black text-white dark:text-zinc-950 transition-all shadow-md active:scale-98">
                     {tr("Calculează", "Calculate")}
                   </button>
                 </form>
               </div>
 
               {ohmResult && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">{tr("Rezultat:", "Result:")}</span>
-                  <span className="text-base font-black text-zinc-950">{ohmResult}</span>
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold">{tr("Rezultat:", "Result:")}</span>
+                  <span className="text-base font-black text-zinc-950 dark:text-white">{ohmResult}</span>
                 </div>
               )}
             </motion.div>
 
             {/* 2. DIVIZOR DE TENSIUNE */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <GitCommit className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Divizor de Tensiune", "Voltage Divider")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Divizor de Tensiune", "Voltage Divider")}</h2>
                 </div>
 
                 <form onSubmit={calculateVoltageDivider} className="space-y-4">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">V In (V)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">V In (V)</label>
                       <input
                         type="number"
                         step="any"
@@ -622,11 +587,11 @@ export default function ResourcesPage() {
                         value={vIn}
                         onChange={(e) => setVIn(e.target.value)}
                         placeholder="5"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">R1 (Ω)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">R1 (Ω)</label>
                       <input
                         type="number"
                         step="any"
@@ -634,11 +599,11 @@ export default function ResourcesPage() {
                         value={r1}
                         onChange={(e) => setR1(e.target.value)}
                         placeholder="1000"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">R2 (Ω)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">R2 (Ω)</label>
                       <input
                         type="number"
                         step="any"
@@ -646,38 +611,38 @@ export default function ResourcesPage() {
                         value={r2}
                         onChange={(e) => setR2(e.target.value)}
                         placeholder="2000"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                   </div>
-                  <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
+                  <button type="submit" className="w-full rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 py-3 text-xs font-black text-white dark:text-zinc-950 transition-all shadow-md active:scale-98">
                     {tr("Calculează Vout", "Calculate Vout")}
                   </button>
                 </form>
               </div>
 
               {vOutResult && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">{tr("Tensiune ieșire (Vout):", "Output voltage (Vout):")}</span>
-                  <span className="text-base font-black text-zinc-950">{vOutResult}</span>
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold">{tr("Tensiune ieșire (Vout):", "Output voltage (Vout):")}</span>
+                  <span className="text-base font-black text-zinc-950 dark:text-white">{vOutResult}</span>
                 </div>
               )}
             </motion.div>
 
             {/* 3. REZISTENȚĂ LED */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <Lightbulb className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Rezistență Serie LED", "LED Series Resistor")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Rezistență Serie LED", "LED Series Resistor")}</h2>
                 </div>
 
                 <form onSubmit={calculateLedResistor} className="space-y-4">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("V Sursă (V)", "Supply Voltage (V)")}</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("V Sursă (V)", "Supply Voltage (V)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -685,11 +650,11 @@ export default function ResourcesPage() {
                         value={vLedIn}
                         onChange={(e) => setVLedIn(e.target.value)}
                         placeholder="5"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">V LED (V)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">V LED (V)</label>
                       <input
                         type="number"
                         step="any"
@@ -697,11 +662,11 @@ export default function ResourcesPage() {
                         value={vLedFwd}
                         onChange={(e) => setVLedFwd(e.target.value)}
                         placeholder="2"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">I LED (mA)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">I LED (mA)</label>
                       <input
                         type="number"
                         step="any"
@@ -709,44 +674,44 @@ export default function ResourcesPage() {
                         value={iLed}
                         onChange={(e) => setILed(e.target.value)}
                         placeholder="20"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                   </div>
-                  <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
+                  <button type="submit" className="w-full rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 py-3 text-xs font-black text-white dark:text-zinc-950 transition-all shadow-md active:scale-98">
                     {tr("Calculează Rezistență", "Calculate Resistance")}
                   </button>
                 </form>
               </div>
 
               {ledResult && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Rezistență:", "Resistance:")}</span>
-                    <span className="text-base font-black text-zinc-950">{ledResult.r}</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">{tr("Rezistență:", "Resistance:")}</span>
+                    <span className="text-base font-black text-zinc-950 dark:text-white">{ledResult.r}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Putere disipată:", "Power dissipated:")}</span>
-                    <span className="text-xs font-bold text-zinc-700">{ledResult.p}</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">{tr("Putere disipată:", "Power dissipated:")}</span>
+                    <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">{ledResult.p}</span>
                   </div>
                 </div>
               )}
             </motion.div>
 
             {/* 4. FILTRU RC PASIV */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <Filter className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Filtru RC Pasiv (Cutoff)", "Passive RC Filter (Cutoff)")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Filtru RC Pasiv (Cutoff)", "Passive RC Filter (Cutoff)")}</h2>
                 </div>
 
                 <form onSubmit={calculateRCFilter} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Rezistență (Ω)", "Resistance (Ω)")}</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("Rezistență (Ω)", "Resistance (Ω)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -754,20 +719,20 @@ export default function ResourcesPage() {
                         value={rFilter}
                         onChange={(e) => setRFilter(e.target.value)}
                         placeholder="10000"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-1.5">
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider font-bold">{tr("Capacitate", "Capacitance")}</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-bold">{tr("Capacitate", "Capacitance")}</label>
                         <select
                           value={cFilterUnit}
                           onChange={(e) => setCFilterUnit(e.target.value as any)}
-                          className="text-[10px] bg-transparent font-black text-zinc-950 outline-none cursor-pointer"
+                          className="text-[10px] bg-transparent font-black text-zinc-950 dark:text-white outline-none cursor-pointer"
                         >
-                          <option value="uF" className="bg-white text-zinc-900">µF</option>
-                          <option value="nF" className="bg-white text-zinc-900">nF</option>
-                          <option value="pF" className="bg-white text-zinc-900">pF</option>
+                          <option value="uF" className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">µF</option>
+                          <option value="nF" className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">nF</option>
+                          <option value="pF" className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">pF</option>
                         </select>
                       </div>
                       <input
@@ -777,38 +742,38 @@ export default function ResourcesPage() {
                         value={cFilter}
                         onChange={(e) => setCFilter(e.target.value)}
                         placeholder="100"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                   </div>
-                  <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
+                  <button type="submit" className="w-full rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 py-3 text-xs font-black text-white dark:text-zinc-950 transition-all shadow-md active:scale-98">
                     {tr("Calculează Cutoff", "Calculate Cutoff")}
                   </button>
                 </form>
               </div>
 
               {filterResult && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">{tr("Frecvență tăiere (fc):", "Cutoff frequency (fc):")}</span>
-                  <span className="text-base font-black text-zinc-950">{filterResult}</span>
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold">{tr("Frecvență tăiere (fc):", "Cutoff frequency (fc):")}</span>
+                  <span className="text-base font-black text-zinc-950 dark:text-white">{filterResult}</span>
                 </div>
               )}
             </motion.div>
 
             {/* 5. AUTONOMIE BATERIE */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <Battery className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Autonomie Baterie", "Battery Life")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Autonomie Baterie", "Battery Life")}</h2>
                 </div>
 
                 <form onSubmit={calculateBatteryLife} className="space-y-4">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Cap. (mAh)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Cap. (mAh)</label>
                       <input
                         type="number"
                         step="any"
@@ -816,11 +781,11 @@ export default function ResourcesPage() {
                         value={batCapacity}
                         onChange={(e) => setBatCapacity(e.target.value)}
                         placeholder="2500"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Consum (mA)</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Consum (mA)</label>
                       <input
                         type="number"
                         step="any"
@@ -828,11 +793,11 @@ export default function ResourcesPage() {
                         value={batCurrent}
                         onChange={(e) => setBatCurrent(e.target.value)}
                         placeholder="150"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Eficiență (%)", "Efficiency (%)")}</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("Eficiență (%)", "Efficiency (%)")}</label>
                       <input
                         type="number"
                         step="any"
@@ -840,53 +805,53 @@ export default function ResourcesPage() {
                         value={batEfficiency}
                         onChange={(e) => setBatEfficiency(e.target.value)}
                         placeholder="80"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                   </div>
-                  <button type="submit" className="w-full rounded-xl bg-zinc-950 hover:bg-zinc-800 py-3 text-xs font-black text-white transition-all shadow-md active:scale-98">
+                  <button type="submit" className="w-full rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 py-3 text-xs font-black text-white dark:text-zinc-950 transition-all shadow-md active:scale-98">
                     {tr("Estimează Timp", "Estimate Runtime")}
                   </button>
                 </form>
               </div>
 
               {batteryResult && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">Autonomie:</span>
-                  <span className="text-base font-black text-zinc-950">{batteryResult}</span>
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Autonomie:</span>
+                  <span className="text-base font-black text-zinc-950 dark:text-white">{batteryResult}</span>
                 </div>
               )}
             </motion.div>
 
             {/* 6. CONVERTOR CAPACITATE CONDENSATOARE */}
-            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <ArrowRightLeft className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Convertor Capacitate Condensatoare", "Capacitor Value Converter")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Convertor Capacitate Condensatoare", "Capacitor Value Converter")}</h2>
                 </div>
 
                 <div className="space-y-4">
                   <div className="flex gap-2.5">
                     <div className="flex-1">
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Valoare introdusă", "Entered value")}</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("Valoare introdusă", "Entered value")}</label>
                       <input
                         type="number"
                         step="any"
                         value={capVal}
                         onChange={(e) => handleCapConvert(e.target.value, capUnit)}
                         placeholder="Ex: 100"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                       />
                     </div>
                     <div className="w-28">
-                      <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Unitate</label>
+                      <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Unitate</label>
                       <select
                         value={capUnit}
                         onChange={(e) => handleCapConvert(capVal, e.target.value as any)}
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 h-[39px] cursor-pointer font-bold"
+                        className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#18181b] px-3 py-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white/30 h-[39px] cursor-pointer font-bold"
                       >
                         <option value="nF">nF</option>
                         <option value="uF">µF</option>
@@ -898,35 +863,35 @@ export default function ResourcesPage() {
               </div>
 
               {capConv && (
-                <div className="mt-5 rounded-2xl bg-zinc-50 p-3.5 border border-zinc-200 grid grid-cols-3 gap-2 text-center font-mono">
+                <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-3.5 border border-zinc-200 dark:border-white/[0.08] grid grid-cols-3 gap-2 text-center font-mono">
                   <div>
-                    <span className="text-[10px] text-zinc-500 font-semibold block">picoFarazi</span>
-                    <span className="text-xs font-black text-zinc-950">{capConv.pF}</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">picoFarazi</span>
+                    <span className="text-xs font-black text-zinc-950 dark:text-white">{capConv.pF}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 font-semibold block">nanoFarazi</span>
-                    <span className="text-xs font-black text-zinc-950">{capConv.nF}</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">nanoFarazi</span>
+                    <span className="text-xs font-black text-zinc-950 dark:text-white">{capConv.nF}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 font-semibold block">microFarazi</span>
-                    <span className="text-xs font-black text-zinc-950">{capConv.uF}</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">microFarazi</span>
+                    <span className="text-xs font-black text-zinc-950 dark:text-white">{capConv.uF}</span>
                   </div>
                 </div>
               )}
             </motion.div>
 
             {/* 7. CODUL CULORILOR REZISTOARE (FULL WIDTH) */}
-            <motion.div variants={cardPopAnim} className="md:col-span-2 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="md:col-span-2 rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div className="flex items-center gap-3 mb-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                   <Layers className="h-5 w-5" />
                 </div>
-                <h2 className="text-lg font-black text-zinc-950">{tr("Codul Culorilor Rezistoare (4 Benzi)", "4-Band Resistor Color Code")}</h2>
+                <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Codul Culorilor Rezistoare (4 Benzi)", "4-Band Resistor Color Code")}</h2>
               </div>
 
               {/* REZISTOR VIZUAL LIGHT */}
-              <div className="mb-6 flex h-16 w-full items-center justify-center rounded-2xl bg-zinc-100 border border-zinc-200 relative shadow-inner">
-                <div className="h-2.5 w-full bg-zinc-300 rounded-full max-w-[320px] flex justify-between px-10 relative items-center">
+              <div className="mb-6 flex h-16 w-full items-center justify-center rounded-2xl bg-zinc-100 dark:bg-[#18181b] border border-zinc-200 dark:border-white/[0.08] relative shadow-inner">
+                <div className="h-2.5 w-full bg-zinc-300 dark:bg-zinc-700 rounded-full max-w-[320px] flex justify-between px-10 relative items-center">
                   <div className={`h-8 w-3.5 rounded-sm shadow-md transition-colors ${CULORI_BENZI[banda1]?.clasa}`} />
                   <div className={`h-8 w-3.5 rounded-sm shadow-md transition-colors ${CULORI_BENZI[banda2]?.clasa}`} />
                   <div className={`h-8 w-3.5 rounded-sm shadow-md transition-colors ${CULORI_BENZI[multiplicator]?.clasa}`} />
@@ -936,94 +901,94 @@ export default function ResourcesPage() {
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Banda 1</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Banda 1</label>
                   <select
                     value={banda1}
                     onChange={(e) => setBanda1(Number(e.target.value))}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#18181b] p-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white/30 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.valoare !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{locale === "en" ? c.en : c.nume}</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">{locale === "en" ? c.en : c.nume}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Banda 2</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Banda 2</label>
                   <select
                     value={banda2}
                     onChange={(e) => setBanda2(Number(e.target.value))}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#18181b] p-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white/30 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.valoare !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">{locale === "en" ? c.en : c.nume}</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">{locale === "en" ? c.en : c.nume}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">Multiplicator</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Multiplicator</label>
                   <select
                     value={multiplicator}
                     onChange={(e) => setMultiplicator(Number(e.target.value))}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#18181b] p-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white/30 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.multiplicator !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">x {c.multiplicator}</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">x {c.multiplicator}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Toleranță", "Tolerance")}</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("Toleranță", "Tolerance")}</label>
                   <select
                     value={toleranta}
                     onChange={(e) => setToleranta(Number(e.target.value))}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-950 cursor-pointer font-bold"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#18181b] p-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white/30 cursor-pointer font-bold"
                   >
                     {CULORI_BENZI.filter(c => c.toleranta !== null).map((c) => (
-                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white text-zinc-900">±{c.toleranta}%</option>
+                      <option key={c.nume} value={CULORI_BENZI.indexOf(c)} className="bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white">±{c.toleranta}%</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between rounded-2xl bg-zinc-50 p-4 border border-zinc-200 font-mono">
+              <div className="mt-6 flex items-center justify-between rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] font-mono">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-semibold block">{tr("Valoare calculată:", "Calculated value:")}</span>
-                  <span className="text-xl font-black text-zinc-950">{textAfisajRezistenta}</span>
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">{tr("Valoare calculată:", "Calculated value:")}</span>
+                  <span className="text-xl font-black text-zinc-950 dark:text-white">{textAfisajRezistenta}</span>
                 </div>
-                <div className="text-xs font-bold text-zinc-800 bg-zinc-200/60 px-3.5 py-1.5 rounded-xl border border-zinc-300">
+                <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-800 px-3.5 py-1.5 rounded-xl border border-zinc-300 dark:border-white/[0.08]">
                   {tr("Toleranță:", "Tolerance:")} ±{tolVal}%
                 </div>
               </div>
             </motion.div>
 
             {/* 8. FRECVENȚĂ ÎN PERIOADĂ (FULL WIDTH) */}
-            <motion.div variants={cardPopAnim} className="md:col-span-2 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 flex flex-col justify-between hover:border-zinc-300 transition-all relative overflow-hidden group">
+            <motion.div variants={cardPopAnim} className="md:col-span-2 rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 backdrop-blur-xl shadow-xl shadow-zinc-200/60 dark:shadow-none flex flex-col justify-between hover:border-zinc-300 dark:hover:border-white/[0.16] transition-all relative overflow-hidden group">
               <div>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-[#facc15]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 dark:bg-white text-[#facc15] dark:text-zinc-950">
                     <Activity className="h-5 w-5" />
                   </div>
-                  <h2 className="text-lg font-black text-zinc-950">{tr("Conversie Frecvență în Perioadă (PWM / Semnal)", "Frequency-to-Period Conversion (PWM / Signal)")}</h2>
+                  <h2 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Conversie Frecvență în Perioadă (PWM / Semnal)", "Frequency-to-Period Conversion (PWM / Signal)")}</h2>
                 </div>
-                <p className="text-xs text-zinc-600 mb-6 font-semibold">{tr("Introduceți frecvența în Hz pentru a obține durata exactă a unui ciclu complet de ceas.", "Enter a frequency in Hz to calculate the exact duration of one complete cycle.")}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-6 font-semibold">{tr("Introduceți frecvența în Hz pentru a obține durata exactă a unui ciclu complet de ceas.", "Enter a frequency in Hz to calculate the exact duration of one complete cycle.")}</p>
 
                 <div className="max-w-md">
-                  <label className="block text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1.5 font-bold">{tr("Frecvență (Hz)", "Frequency (Hz)")}</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">{tr("Frecvență (Hz)", "Frequency (Hz)")}</label>
                   <input
                     type="number"
                     step="any"
                     value={freqVal}
                     onChange={(e) => calculateFrequency(e.target.value)}
                     placeholder="Ex: 1000 (pentru 1kHz)"
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-950 focus:bg-white transition-all font-medium"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/80 dark:bg-[#18181b] px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white/30 focus:bg-white dark:focus:bg-[#1f1f23] transition-all font-medium"
                   />
                 </div>
               </div>
 
               {periodResult && (
-                <div className="mt-6 rounded-2xl bg-zinc-50 p-4 border border-zinc-200 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 font-semibold">{tr("Durata perioadei (T):", "Period duration (T):")}</span>
-                  <span className="text-base font-black text-zinc-950">{periodResult}</span>
+                <div className="mt-6 rounded-2xl bg-zinc-50 dark:bg-[#18181b]/70 p-4 border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold">{tr("Durata perioadei (T):", "Period duration (T):")}</span>
+                  <span className="text-base font-black text-zinc-950 dark:text-white">{periodResult}</span>
                 </div>
               )}
             </motion.div>

@@ -70,7 +70,7 @@ export default function MaintenanceLoginPage() {
             priority 
           />
         </div>
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-zinc-400 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-zinc-400 backdrop-blur-md dark:bg-zinc-900/5">
           <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
           {tr("Mentenanță În Curs", "Maintenance in progress")}
         </div>
@@ -116,7 +116,7 @@ export default function MaintenanceLoginPage() {
               <button
                 onClick={() => setShowAdminInput(true)}
                 type="button"
-                className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-[#c8f044] transition-colors duration-200 cursor-pointer group"
+                className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-[#c8f044] transition-colors duration-200 cursor-pointer group dark:text-zinc-400 "
               >
                 <KeyRound className="h-3.5 w-3.5 group-hover:rotate-45 transition-transform duration-300" />
                 <span>{tr("Ești administrator? Introdu cheia de acces", "Administrator? Enter your access key")}</span>
@@ -137,7 +137,7 @@ export default function MaintenanceLoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowAdminInput(false)}
-                      className="text-[10px] font-bold text-zinc-500 hover:text-white transition-colors"
+                      className="text-[10px] font-bold text-zinc-500 hover:text-white transition-colors dark:text-zinc-400"
                     >
                       {tr("Închide", "Close")}
                     </button>
@@ -149,7 +149,7 @@ export default function MaintenanceLoginPage() {
                       placeholder={tr("Introdu cheia de acces...", "Enter your access key...")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-2xl border border-white/10 bg-black/60 py-3.5 px-4 text-xs font-bold text-white placeholder:text-zinc-600 outline-none transition-all focus:border-[#c8f044] focus:ring-1 focus:ring-[#c8f044]"
+                      className="w-full rounded-2xl border border-white/10 bg-black/60 py-3.5 px-4 text-xs font-bold text-white placeholder:text-zinc-600 outline-none transition-all focus:border-[#c8f044] focus:ring-1 focus:ring-[#c8f044] dark:placeholder:text-zinc-400"
                       autoFocus
                     />
                   </div>
@@ -184,7 +184,7 @@ export default function MaintenanceLoginPage() {
       </main>
 
       {/* FOOTER */}
-      <footer className="relative z-10 py-6 text-center text-[11px] font-semibold text-zinc-600">
+      <footer className="relative z-10 py-6 text-center text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 ">
         &copy; {new Date().getFullYear()} Reznex. {tr("Toate drepturile rezervate.", "All rights reserved.")}
       </footer>
 

@@ -46,7 +46,7 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-[13px] font-medium text-zinc-500"
+        className="mb-2 block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
       >
         {label}
       </label>
@@ -59,7 +59,7 @@ function Field({
         autoComplete={autoComplete}
         required
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 text-[15px] text-zinc-950 placeholder:text-zinc-400 outline-none transition-[border-color,box-shadow] duration-200 hover:border-zinc-300 focus:border-zinc-950 focus:ring-4 focus:ring-zinc-950/5 disabled:opacity-60"
+        className="h-12 w-full rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#18181b] px-4 text-[15px] text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-[border-color,box-shadow] duration-200 hover:border-zinc-300 dark:hover:border-white/20 focus:border-zinc-950 dark:focus:border-white/20 focus:ring-4 focus:ring-zinc-950/5 disabled:opacity-60"
       />
     </div>
   );
@@ -125,7 +125,7 @@ export default function InviteClientPage({
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#fafafa] text-zinc-950 antialiased selection:bg-[#c8f044] selection:text-black [font-family:system-ui,-apple-system,'SF_Pro_Text','Segoe_UI',sans-serif]">
+    <div className="relative flex min-h-screen flex-col bg-[#fafafa] text-zinc-950 antialiased selection:bg-[#c8f044] selection:text-black [font-family:system-ui,-apple-system,'SF_Pro_Text','Segoe_UI',sans-serif] dark:bg-zinc-900 dark:text-zinc-100 ">
       {/* Un singur strat de lumină, static: adâncime fără distragere */}
       <div
         aria-hidden
@@ -141,11 +141,11 @@ export default function InviteClientPage({
           variants={reduceMotion ? riseReduced : rise}
           className="w-full max-w-[460px]"
         >
-          <div className="rounded-[28px] border border-zinc-200/70 bg-white/80 p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_48px_-12px_rgba(0,0,0,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none sm:p-10">
+          <div className="rounded-[28px] border border-zinc-200/70 dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_48px_-12px_rgba(0,0,0,0.08)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none sm:p-10">
             {!isLoggedIn ? (
               /* ── Neautentificat ─────────────────────────────────────── */
               <div className="text-center">
-                <p className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-zinc-500">
+                <p className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#c8f044]" />
                   {t("invite.membersOnly", "Doar pentru Membri")}
                 </p>
@@ -154,7 +154,7 @@ export default function InviteClientPage({
                   {t("invite.needAccount", "Ai nevoie de un cont Reznex")}
                 </h1>
 
-                <p className="mx-auto mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500">
+                <p className="mx-auto mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                   {t(
                     "invite.needAccountText",
                     "Pentru a trimite o invitație unui prieten și a o asocia cu numele tău de membru, trebuie mai întâi să fii autentificat în platformă."
@@ -170,7 +170,7 @@ export default function InviteClientPage({
 
                   <Link
                     href="/register"
-                    className="group inline-flex h-11 items-center justify-center gap-1.5 text-[15px] font-medium text-zinc-500 transition-colors duration-200 hover:text-zinc-950 focus-visible:outline-none focus-visible:text-zinc-950"
+                    className="group inline-flex h-11 items-center justify-center gap-1.5 text-[15px] font-medium text-zinc-500 transition-colors duration-200 hover:text-zinc-950 focus-visible:outline-none focus-visible:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:text-zinc-100"
                   >
                     {t("invite.register", "Creează un cont nou")}
                     <ArrowRight
@@ -185,7 +185,7 @@ export default function InviteClientPage({
               /* ── Autentificat: formular ─────────────────────────────── */
               <>
                 <div className="mb-9 text-center">
-                  <p className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-zinc-500">
+                  <p className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#c8f044]" />
                     {t("nav.community", "Comunitatea Reznex")}
                   </p>
@@ -194,7 +194,7 @@ export default function InviteClientPage({
                     {t("invite.inviteFriend", "Invită un prieten")}
                   </h1>
 
-                  <p className="mx-auto mt-4 max-w-[36ch] text-[15px] leading-relaxed text-zinc-500">
+                  <p className="mx-auto mt-4 max-w-[36ch] text-[15px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {t(
                       "invite.senderText",
                       "Invitația va fi trimisă personalizat din partea ta: {senderName}"
@@ -234,8 +234,8 @@ export default function InviteClientPage({
                         transition={reduceMotion ? { duration: 0.15 } : SPRING}
                         className={`flex items-start gap-2.5 text-[14px] leading-snug ${
                           status.type === "success"
-                            ? "text-emerald-700"
-                            : "text-rose-600"
+                            ? "text-emerald-700 dark:text-emerald-300 "
+                            : "text-rose-600 dark:text-rose-300 "
                         }`}
                       >
                         {status.type === "success" ? (

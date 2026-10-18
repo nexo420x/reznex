@@ -215,7 +215,7 @@ export default function GrilePeCapitolePage() {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+    <div className="bg-slate-50 dark:bg-[#09090b] min-h-screen flex flex-col font-sans text-slate-800 dark:text-zinc-100 dark:text-zinc-100">
       <Navbar />
 
       <main className="max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6 flex-grow">
@@ -223,7 +223,7 @@ export default function GrilePeCapitolePage() {
         <div>
           <Link
             href="/radio/licenta-ancom"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-emerald-600 transition-colors dark:hover:text-emerald-300 "
           >
             <ArrowLeft className="w-4 h-4" />
             {tr("Înapoi la centrul de pregătire", "Back to the exam prep centre")}
@@ -231,15 +231,15 @@ export default function GrilePeCapitolePage() {
         </div>
 
         {/* Titlu & Descriere */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
+        <div className="bg-white dark:bg-[#121215] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
             <Filter className="w-3.5 h-3.5" />
             {tr("Învățare pe capitole", "Topic-based practice")}
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {tr("Întrebări de examen pe capitole", "Exam questions by topic")}
           </h1>
-          <p className="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
+          <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base max-w-3xl leading-relaxed">
             {tr("Exersează întrebări organizate pe domenii de studiu. Alege un capitol pentru a recapitula materia pas cu pas și consultă explicațiile după fiecare răspuns.", "Practise questions grouped by subject. Choose a chapter to review each topic step by step, with an explanation after every answer.")}
           </p>
         </div>
@@ -255,18 +255,18 @@ export default function GrilePeCapitolePage() {
                 onClick={() => handleSelectChapter(ch.id)}
                 className={`p-4 rounded-2xl border text-left flex flex-col justify-between transition-all ${
                   isActive
-                    ? "border-emerald-500 bg-emerald-50/80 ring-2 ring-emerald-500/20 shadow-sm"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-emerald-500 bg-emerald-50/80 ring-2 ring-emerald-500/20 shadow-sm dark:bg-emerald-950/30 "
+                    : "border-slate-200 dark:border-white/[0.08] bg-white hover:border-slate-300 hover:bg-slate-50 dark:bg-zinc-900 dark:hover:border-white/10 dark:hover:bg-zinc-900 "
                 }`}
               >
                 <Icon
                   className={`w-6 h-6 mb-3 ${
-                    isActive ? "text-emerald-600" : "text-slate-400"
+                    isActive ? "text-emerald-600 dark:text-emerald-300 " : "text-slate-400"
                   }`}
                 />
                 <span
                   className={`text-xs sm:text-sm font-bold leading-tight ${
-                    isActive ? "text-emerald-950" : "text-slate-700"
+                    isActive ? "text-emerald-950 dark:text-emerald-300 " : "text-slate-700 dark:text-zinc-300"
                   }`}
                 >
                   {locale === "en" ? ({ toate: "All topics", legislatie: "1. Regulations & licensing", operare: "2. Operating procedures", electronica: "3. Electronics & radio", antene: "4. Antennas & propagation" } as Record<string, string>)[ch.id] : ch.name}
@@ -280,12 +280,12 @@ export default function GrilePeCapitolePage() {
         {filteredQuestions.length > 0 ? (
           <div className="space-y-6">
             {/* Header Progres & Navigare */}
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-white dark:bg-[#121215] rounded-2xl p-4 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-xl">
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-xl dark:text-emerald-300 dark:bg-emerald-950/30 ">
                   {currentQ.chapterTitle}
                 </span>
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
                   {tr(`Întrebarea ${currentIdx + 1} din ${filteredQuestions.length}`, `Question ${currentIdx + 1} of ${filteredQuestions.length}`)}
                 </span>
               </div>
@@ -293,7 +293,7 @@ export default function GrilePeCapitolePage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={resetChapterProgress}
-                  className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+                  className="px-3 py-1.5 border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 text-slate-600 dark:text-zinc-400 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all dark:hover:bg-zinc-800"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   {tr("Resetează", "Reset progress")}
@@ -302,8 +302,8 @@ export default function GrilePeCapitolePage() {
             </div>
 
             {/* Cardul Întrebării Curente */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+            <div className="bg-white dark:bg-[#121215] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-6">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
                 {currentQ.question}
               </h2>
 
@@ -315,18 +315,18 @@ export default function GrilePeCapitolePage() {
                   const isSelected = userChoice === optIdx;
                   const isCorrect = currentQ.correctIndex === optIdx;
 
-                  let cardStyle = "border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-100/80 hover:border-slate-300";
-                  let badgeStyle = "bg-slate-200 text-slate-600";
+                  let cardStyle = "border-slate-200 dark:border-white/[0.08] bg-slate-50/50 text-slate-700 dark:text-zinc-300 hover:bg-slate-100/80 hover:border-slate-300 dark:bg-zinc-900/50 dark:hover:bg-zinc-800/80 dark:hover:border-white/10 ";
+                  let badgeStyle = "bg-slate-200 text-slate-600 dark:text-zinc-400 dark:bg-zinc-800 ";
 
                   if (hasAnswered) {
                     if (isCorrect) {
-                      cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium";
-                      badgeStyle = "bg-emerald-600 text-white";
+                      cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-400/10 dark:text-emerald-200 dark:border-emerald-400/40 font-medium";
+                      badgeStyle = "bg-emerald-700 text-white";
                     } else if (isSelected) {
-                      cardStyle = "border-rose-400 bg-rose-50 text-rose-950 font-medium";
+                      cardStyle = "border-rose-400 bg-rose-50 text-rose-950 dark:bg-rose-400/10 dark:text-rose-200 dark:border-rose-400/40 font-medium";
                       badgeStyle = "bg-rose-600 text-white";
                     } else {
-                      cardStyle = "border-slate-200 bg-slate-50 text-slate-400 opacity-60";
+                      cardStyle = "border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-zinc-900 text-slate-400 opacity-60";
                     }
                   }
 
@@ -344,10 +344,10 @@ export default function GrilePeCapitolePage() {
                       </span>
                       <span className="leading-relaxed flex-grow">{option}</span>
                       {hasAnswered && isCorrect && (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 dark:text-emerald-300 " />
                       )}
                       {hasAnswered && isSelected && !isCorrect && (
-                        <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                        <XCircle className="w-5 h-5 text-rose-600 shrink-0 dark:text-rose-300 " />
                       )}
                     </button>
                   );
@@ -356,23 +356,23 @@ export default function GrilePeCapitolePage() {
 
               {/* Explicația detaliată (afișată după selecție sau la cerere) */}
               {showExplanations[currentQ.id] && (
-                <div className="p-4 sm:p-5 bg-amber-50/60 border border-amber-200 rounded-2xl text-xs sm:text-sm space-y-2 animate-in fade-in duration-200">
-                  <div className="flex items-center gap-2 font-bold text-amber-900">
-                    <HelpCircle className="w-4 h-4 text-amber-600" />
+                <div className="p-4 sm:p-5 bg-amber-50/60 border border-amber-200 rounded-2xl text-xs sm:text-sm space-y-2 animate-in fade-in duration-200 dark:bg-amber-950/30 dark:border-amber-400/25 ">
+                  <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-300">
+                    <HelpCircle className="w-4 h-4 text-amber-600 dark:text-amber-300 " />
                     {tr("Explicație și context:", "Explanation & context:")}
                   </div>
-                  <p className="text-amber-950 leading-relaxed">
+                  <p className="text-amber-950 dark:text-amber-200 leading-relaxed">
                     {currentQ.explanation}
                   </p>
                 </div>
               )}
 
               {/* Navigare Înapoi / Înainte */}
-              <div className="flex items-center justify-between border-t border-slate-100 pt-6">
+              <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.06] pt-6">
                 <button
                   onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
                   disabled={currentIdx === 0}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1 transition-all"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white text-slate-700 dark:text-zinc-300 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1 transition-all dark:bg-zinc-900 dark:hover:bg-zinc-900"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   {tr("Întrebarea anterioară", "Previous question")}
@@ -381,7 +381,7 @@ export default function GrilePeCapitolePage() {
                 <button
                   onClick={() => setCurrentIdx((prev) => Math.min(filteredQuestions.length - 1, prev + 1))}
                   disabled={currentIdx === filteredQuestions.length - 1}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm transition-all"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm transition-all"
                 >
                   {tr("Întrebarea următoare", "Next question")}
                   <ChevronRight className="w-4 h-4" />
@@ -390,8 +390,8 @@ export default function GrilePeCapitolePage() {
             </div>
 
             {/* Selector de Întrebări (Harta Capitolului) */}
-            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-bold text-slate-700 block uppercase tracking-wider">
+            <div className="bg-white dark:bg-[#121215] rounded-3xl p-5 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+              <span className="text-xs font-bold text-slate-700 dark:text-zinc-300 block uppercase tracking-wider">
                 {tr(`Indexul întrebărilor (${filteredQuestions.length})`, `Question index (${filteredQuestions.length})`)}
               </span>
 
@@ -402,11 +402,11 @@ export default function GrilePeCapitolePage() {
                   const isAnswered = userAns !== undefined;
                   const isCorrect = userAns === q.correctIndex;
 
-                  let btnColor = "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                  let btnColor = "bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-800 ";
                   if (isAnswered) {
                     btnColor = isCorrect
-                      ? "bg-emerald-500 text-white"
-                      : "bg-rose-500 text-white";
+                      ? "bg-emerald-700 text-white"
+                      : "bg-rose-700 text-white";
                   }
 
                   return (
@@ -425,8 +425,8 @@ export default function GrilePeCapitolePage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-3">
-            <p className="text-slate-500 font-medium">
+          <div className="bg-white dark:bg-[#121215] rounded-3xl p-12 text-center border border-slate-200 dark:border-white/[0.08] space-y-3">
+            <p className="text-slate-500 dark:text-zinc-400 font-medium">
               {tr("Nu există întrebări disponibile pentru acest capitol.", "There are no questions available for this topic right now.")}
             </p>
           </div>

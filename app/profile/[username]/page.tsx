@@ -58,22 +58,14 @@ const PRIMARY_BTN =
   "[@media(hover:hover)]:hover:bg-[#eab308] " +
   FOCUS;
 
-const SECONDARY_BTN =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-6 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 " +
-  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-[#e8e8ed] " +
-  FOCUS;
+const SECONDARY_BTN = "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] dark:border dark:border-white/10 px-6 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white dark:text-white transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-[#27272a] " + FOCUS;
 
-const DARK_BTN =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 text-[15px] font-semibold text-white " +
-  "transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-zinc-800 " +
-  FOCUS;
+const DARK_BTN = "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 dark:bg-white px-6 text-[15px] font-semibold text-white dark:text-zinc-950 transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] active:duration-75 [@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200 " + FOCUS;
 
 const H2 =
-  "[font-size:clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+  "[font-size:clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]";
 
-const LABEL = "flex items-center gap-2 text-[13px] font-semibold text-zinc-500";
+const LABEL = "flex items-center gap-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400 ";
 
 const heroContainer: Variants = {
   hidden: {},
@@ -149,7 +141,7 @@ function Shell({ children, footer = true }: { children: React.ReactNode; footer?
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white dark:text-zinc-100 antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
@@ -171,7 +163,7 @@ function StatusCard({ children }: { children: React.ReactNode }) {
         initial="hidden"
         animate="visible"
         variants={reveal}
-        className="mx-auto flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7]/90 px-6 py-14 text-center backdrop-blur-xl sm:px-12 sm:py-16"
+        className="mx-auto flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7]/90 dark:bg-[#121215]/90 dark:border dark:border-white/[0.08] px-6 py-14 text-center backdrop-blur-xl sm:px-12 sm:py-16"
       >
         {children}
       </motion.div>
@@ -181,14 +173,9 @@ function StatusCard({ children }: { children: React.ReactNode }) {
 
 /* ─── Carduri pentru proiecte și antene ────────────────────────────────── */
 
-const CARD =
-  "group flex flex-col rounded-[28px] bg-[#f5f5f7] p-3 " +
-  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75 " +
-  "[@media(hover:hover)]:hover:bg-[#efeff2] " +
-  FOCUS;
+const CARD = "group flex flex-col rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] p-3 transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75 [@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#18181b] " + FOCUS;
 
-const CHIP =
-  "rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 backdrop-blur-md";
+const CHIP = "rounded-full bg-white/75 dark:bg-[#18181b]/80 dark:border dark:border-white/10 dark:text-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 backdrop-blur-md";
 
 function ProfileProjectCard({ project, label }: { project: ProjectData; label: string }) {
   const targetSlug = project.slug || project.id;
@@ -213,14 +200,14 @@ function ProfileProjectCard({ project, label }: { project: ProjectData; label: s
       </div>
 
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        {project.category && <span className="text-[13px] font-medium text-zinc-500">{project.category}</span>}
-        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950">
+        {project.category && <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{project.category}</span>}
+        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950 dark:text-white">
           {project.title}
         </h3>
         {project.description && (
-          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600">{project.description}</p>
+          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">{project.description}</p>
         )}
-        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950">
+        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950 dark:text-white">
           {label}
           <ChevronRight
             size={18}
@@ -249,7 +236,7 @@ function ProfileAntennaCard({ antenna, label }: { antenna: any; label: string })
             className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-zinc-500">
+          <div className="flex h-full w-full items-center justify-center text-zinc-500 dark:text-zinc-400">
             <AntennaTowerIcon className="h-10 w-10" />
           </div>
         )}
@@ -261,18 +248,18 @@ function ProfileAntennaCard({ antenna, label }: { antenna: any; label: string })
 
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
         {antenna.location && (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
             <MapPin size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             <span className="truncate">{antenna.location}</span>
           </span>
         )}
-        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950">
+        <h3 className="mt-1 line-clamp-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-zinc-950 dark:text-white">
           {antenna.title}
         </h3>
         {antenna.description && (
-          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600">{antenna.description}</p>
+          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">{antenna.description}</p>
         )}
-        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950">
+        <span className="mt-auto inline-flex items-center pt-5 text-[15px] font-medium text-zinc-950 dark:text-white">
           {label}
           <ChevronRight
             size={18}
@@ -288,10 +275,10 @@ function ProfileAntennaCard({ antenna, label }: { antenna: any; label: string })
 
 function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="flex flex-col items-center rounded-[28px] bg-[#f5f5f7] px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-[28px] bg-[#f5f5f7] px-6 py-14 text-center dark:bg-zinc-900">
       <span className="text-zinc-400">{icon}</span>
-      <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.01em] text-zinc-900">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-[15px] leading-[1.45] text-zinc-500">{description}</p>
+      <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-100">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">{description}</p>
     </div>
   );
 }
@@ -412,10 +399,10 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             <Loader2
               size={28}
               strokeWidth={1.75}
-              className="animate-spin text-zinc-900 motion-reduce:animate-none"
+              className="animate-spin text-zinc-900 motion-reduce:animate-none dark:text-zinc-100"
               aria-hidden="true"
             />
-            <p className="text-[15px] text-zinc-500">{t("profile.loading", "Se încarcă profilul Reznex...")}</p>
+            <p className="text-[15px] text-zinc-500 dark:text-zinc-400">{t("profile.loading", "Se încarcă profilul Reznex...")}</p>
           </div>
         </div>
       </Shell>
@@ -427,11 +414,11 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
     return (
       <Shell>
         <StatusCard>
-          <User size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
-          <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950">
+          <User size={28} strokeWidth={1.75} className="text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
+          <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white">
             {t("profile.notFound", "Profil Negăsit")}
           </h1>
-          <p className="mt-3 max-w-sm text-[17px] leading-[1.5] text-zinc-600">
+          <p className="mt-3 max-w-sm text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
             {t("profile.userNotFound", "Utilizatorul {handle} nu există sau nu și-a configurat un profil public.").replace(
               "{handle}",
               `@${rawIdentifier}`
@@ -463,7 +450,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
       <Shell>
         <StatusCard>
           <div className="relative">
-            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white">
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white dark:bg-zinc-900">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
               ) : (
@@ -475,17 +462,17 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             </span>
           </div>
 
-          <h1 className="mt-6 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950">
+          <h1 className="mt-6 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white">
             {displayName}
           </h1>
-          <p className="mt-1.5 font-mono text-[15px] text-zinc-500">{displayHandle}</p>
+          <p className="mt-1.5 font-mono text-[15px] text-zinc-500 dark:text-zinc-400">{displayHandle}</p>
 
-          <span className="mt-5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900">
+          <span className="mt-5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
             <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
             {t("profile.private", "Cont Privat")}
           </span>
 
-          <p className="mt-5 max-w-md text-[17px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+          <p className="mt-5 max-w-md text-[17px] leading-[1.5] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400">
             {t(
               "profile.privateDescription",
               "Reznex respectă intimitatea utilizatorilor. Profilul lui {name} este setat pe privat. Informațiile personale, biografia, rețelele sociale și proiectele sunt protejate."
@@ -522,7 +509,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
           <div className="mb-8 flex items-center justify-between gap-3 sm:mb-10">
             <Link
               href="/projects"
-              className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+              className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-white ${FOCUS}`}
             >
               <ArrowLeft
                 size={18}
@@ -544,11 +531,11 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {isPrivateAccount && isOwner && (
               <motion.div
                 variants={heroItem}
-                className="mb-10 flex w-full flex-col items-center justify-between gap-4 rounded-[24px] bg-[#f5f5f7]/90 p-5 text-left backdrop-blur-xl sm:flex-row"
+                className="mb-10 flex w-full flex-col items-center justify-between gap-4 rounded-[24px] bg-[#f5f5f7]/90 dark:bg-[#121215]/90 dark:border dark:border-white/[0.08] p-5 text-left backdrop-blur-xl sm:flex-row"
               >
                 <div className="flex items-start gap-3">
-                  <Lock size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900" aria-hidden="true" />
-                  <p className="text-[15px] leading-[1.45] text-zinc-600">
+                  <Lock size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
+                  <p className="text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">
                     {t(
                       "profile.privateBanner",
                       "Your profile is currently {status}. Only you can see this information. You can change it to Public anytime from Account Settings."
@@ -563,7 +550,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
 
             {/* Avatar + "solder pad" */}
             <motion.div variants={heroItem} className="relative">
-              <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7] shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white sm:h-32 sm:w-32">
+              <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7] dark:bg-[#18181b] shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white dark:ring-white/10 sm:h-32 sm:w-32">
                 {profile.avatar_url ? (
                   <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
                 ) : (
@@ -572,18 +559,18 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               </div>
               <span
                 aria-hidden="true"
-                className="absolute bottom-1.5 right-1.5 h-4 w-4 rounded-full bg-[#facc15] ring-4 ring-[#fbfbfd]"
+                className="absolute bottom-1.5 right-1.5 h-4 w-4 rounded-full bg-[#facc15] ring-4 ring-[#fbfbfd] dark:ring-[#09090b]"
               />
             </motion.div>
 
             <motion.h1
               variants={heroItem}
-              className="mt-7 [font-size:clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+              className="mt-7 [font-size:clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
             >
               {displayName}
             </motion.h1>
 
-            <motion.p variants={heroItem} className="mt-2 font-mono text-[15px] text-zinc-500">
+            <motion.p variants={heroItem} className="mt-2 font-mono text-[15px] text-zinc-500 dark:text-zinc-400">
               {displayHandle}
             </motion.p>
 
@@ -594,7 +581,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                 {profile.community_role || profile.role || "Maker"}
               </span>
               {profile.callsign && (
-                <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 font-mono text-[13px] font-semibold uppercase text-zinc-900">
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 font-mono text-[13px] font-semibold uppercase text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
                   <Radio size={14} strokeWidth={2} aria-hidden="true" />
                   {profile.callsign}
                 </span>
@@ -605,7 +592,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {(profile.location || profile.github_url || profile.website_url) && (
               <motion.div
                 variants={heroItem}
-                className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[15px] text-zinc-600"
+                className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[15px] text-zinc-600 dark:text-zinc-400"
               >
                 {profile.location && (
                   <span className="inline-flex items-center gap-1.5">
@@ -618,7 +605,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                     href={toHref(profile.github_url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
+                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 dark:text-white transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
                   >
                     <GithubIcon className="h-4 w-4 shrink-0" />
                     GitHub
@@ -630,7 +617,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                     href={toHref(profile.website_url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
+                    className={`group inline-flex items-center gap-1.5 rounded-sm font-medium text-zinc-950 dark:text-white transition-colors [@media(hover:hover)]:hover:text-zinc-600 ${FOCUS}`}
                   >
                     <Globe size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                     Website Personal
@@ -646,7 +633,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
               <button type="button" onClick={handleCopyLink} className={SECONDARY_BTN}>
                 {copiedLink ? (
                   <>
-                    <Check size={18} strokeWidth={2} className="text-emerald-600" aria-hidden="true" />
+                    <Check size={18} strokeWidth={2} className="text-emerald-600 dark:text-emerald-300 " aria-hidden="true" />
                     {t("profile.linkCopied", "Link Copiat!")}
                   </>
                 ) : (
@@ -664,12 +651,12 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {/* Statistici */}
             <motion.dl
               variants={heroItem}
-              className="mt-12 grid w-full max-w-md grid-cols-3 divide-x divide-zinc-200"
+              className="mt-12 grid w-full max-w-md grid-cols-3 divide-x divide-zinc-200 dark:divide-white/10"
             >
               {stats.map((stat) => (
                 <div key={stat.label} className="px-3">
-                  <dt className="order-2 mt-1 text-[13px] text-zinc-500">{stat.label}</dt>
-                  <dd className="text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950 tabular-nums">
+                  <dt className="order-2 mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">{stat.label}</dt>
+                  <dd className="text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-zinc-950 dark:text-white tabular-nums">
                     {stat.value}
                   </dd>
                 </div>
@@ -687,7 +674,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-80px" }}
-            className="mx-auto w-full max-w-3xl divide-y divide-zinc-200 rounded-[32px] bg-[#f5f5f7] px-7 sm:px-10"
+            className="mx-auto w-full max-w-3xl divide-y divide-zinc-200 rounded-[32px] bg-[#f5f5f7] px-7 sm:px-10 dark:divide-white/10 dark:bg-zinc-900"
           >
             {profile.bio && (
               <div className="space-y-3 py-8 sm:py-10">
@@ -695,7 +682,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                   {t("profile.aboutUser", "Despre {name}").replace("{name}", firstName)}
                 </h2>
-                <p className="whitespace-pre-line text-[17px] leading-[1.55] text-zinc-800 [text-wrap:pretty]">
+                <p className="whitespace-pre-line text-[17px] leading-[1.55] text-zinc-800 [text-wrap:pretty] dark:text-zinc-200">
                   {profile.bio}
                 </p>
               </div>
@@ -711,7 +698,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
                   {skillsArray.map((skill, index) => (
                     <li
                       key={`${skill}-${index}`}
-                      className="rounded-full bg-white px-4 py-2 text-[14px] font-medium text-zinc-900"
+                      className="rounded-full bg-white px-4 py-2 text-[14px] font-medium text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
                     >
                       {skill}
                     </li>
@@ -786,7 +773,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userna
             {antennas.length > 0 && (
               <Link
                 href="/antene"
-                className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+                className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-white ${FOCUS}`}
               >
                 {t("profile.viewAllSystems", "Vezi toate sistemele")}
                 <ChevronRight

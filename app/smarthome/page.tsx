@@ -44,7 +44,7 @@ const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
 const H2 =
-  "[font-size:clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+  "[font-size:clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]";
 
 /* ─── Hero motion ──────────────────────────────────────────────────────── */
 
@@ -266,9 +266,9 @@ function LessonCard({
     <Link
       href={`/smarthome/${lesson.slug}`}
       className={[
-        "group flex h-full flex-col justify-between rounded-[28px] bg-[#f5f5f7] p-7 sm:p-8",
+        "group flex h-full flex-col justify-between rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/60 dark:border-white/[0.08] p-7 sm:p-8",
         "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75",
-        "[@media(hover:hover)]:hover:bg-[#efeff2]",
+        "[@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#18181b]",
         featured ? "lg:col-span-3 lg:rounded-[32px] lg:p-12" : "",
         FOCUS,
       ].join(" ")}
@@ -276,20 +276,20 @@ function LessonCard({
       <div className={featured ? "grid gap-10 lg:grid-cols-2 lg:gap-16" : ""}>
         <div>
           <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-2.5 text-[13px] font-semibold text-zinc-500">
-              <Icon size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900" aria-hidden="true" />
+            <span className="flex items-center gap-2.5 text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">
+              <Icon size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900 dark:text-white" aria-hidden="true" />
               {lesson.categoryLabel}
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-500">
+            <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
               <Clock size={14} strokeWidth={2} aria-hidden="true" />
               {lesson.durationMinutes} min
             </span>
           </div>
 
-          {featured && <p className="mt-10 text-[13px] font-semibold text-zinc-950">{labels.start}</p>}
+          {featured && <p className="mt-10 text-[13px] font-semibold text-zinc-950 dark:text-white dark:text-white">{labels.start}</p>}
 
           <h3
-            className={`font-bold text-zinc-950 [text-wrap:balance] ${
+            className={`font-bold text-zinc-950 dark:text-white [text-wrap:balance] ${
               featured
                 ? "mt-2 [font-size:clamp(1.75rem,3.2vw,2.5rem)] leading-[1.08] tracking-[-0.03em]"
                 : "mt-8 text-[1.375rem] leading-[1.2] tracking-[-0.02em]"
@@ -297,24 +297,24 @@ function LessonCard({
           >
             {lesson.title}
           </h3>
-          <p className={`mt-3 font-medium leading-[1.5] text-zinc-600 [text-wrap:pretty] ${featured ? "max-w-lg text-[17px]" : "text-[15px]"}`}>
+          <p className={`mt-3 font-medium leading-[1.5] text-zinc-600 dark:text-zinc-300 dark:text-zinc-400 [text-wrap:pretty] ${featured ? "max-w-lg text-[17px]" : "text-[15px]"}`}>
             {lesson.analogy}
           </p>
         </div>
 
-        <div className={featured ? "lg:self-end" : "mt-6 border-t border-zinc-200 pt-5"}>
-          <p className="text-[13px] font-semibold text-zinc-950">{labels.learn}</p>
-          <p className={`mt-1.5 font-medium leading-[1.5] text-zinc-600 ${featured ? "text-[17px]" : "text-[15px]"}`}>
+        <div className={featured ? "lg:self-end" : "mt-6 border-t border-zinc-200 dark:border-white/[0.08] pt-5"}>
+          <p className="text-[13px] font-semibold text-zinc-950 dark:text-white dark:text-white">{labels.learn}</p>
+          <p className={`mt-1.5 font-medium leading-[1.5] text-zinc-600 dark:text-zinc-300 ${featured ? "text-[17px]" : "text-[15px]"}`}>
             {lesson.unlockedSkill}
           </p>
         </div>
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-4">
-        <span className="text-[13px] font-medium text-zinc-500">
-          {labels.level}: <span className="font-semibold text-zinc-950">{lesson.difficulty}</span>
+        <span className="text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
+          {labels.level}: <span className="font-semibold text-zinc-950 dark:text-white">{lesson.difficulty}</span>
         </span>
-        <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950">
+        <span className="inline-flex items-center text-[15px] font-semibold text-zinc-950 dark:text-white">
           {labels.read}
           <ChevronRight
             size={18}
@@ -417,7 +417,7 @@ export default function SmartHomePages() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
           fontFamily:
             "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
@@ -438,17 +438,17 @@ export default function SmartHomePages() {
             >
               <motion.h1
                 variants={heroItem}
-                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+                className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
               >
                 {t("smart.title", "Automatizări casnice.")}
-                <span className="block text-zinc-400">
+                <span className="block text-zinc-400 dark:text-zinc-400">
                   {tr("Explicate", "Made simple")} {t("smart.titleAccent", "pe înțelesul oricui.")}
                 </span>
               </motion.h1>
 
               <motion.p
                 variants={heroItem}
-                className="mt-6 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] font-medium leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+                className="mt-6 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] font-medium leading-[1.5] text-zinc-600 dark:text-zinc-300 dark:text-zinc-400 [text-wrap:pretty]"
               >
                 {t(
                   "smart.description",
@@ -472,7 +472,7 @@ export default function SmartHomePages() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("smart.search", "Caută: Zigbee, senzori, becuri, termostat")}
-                  className="h-12 w-full rounded-full bg-[#f5f5f7] pl-12 pr-5 text-base font-medium text-zinc-950 placeholder:text-zinc-400 transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  className="h-12 w-full rounded-full bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] pl-12 pr-5 text-base font-medium text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20"
                 />
               </motion.div>
             </motion.div>
@@ -482,25 +482,25 @@ export default function SmartHomePages() {
             {/* Safety notice: calm, but impossible to miss */}
             <aside
               aria-labelledby="safety-title"
-              className="mx-auto mb-14 max-w-3xl rounded-[24px] bg-amber-50 p-6 ring-1 ring-inset ring-amber-900/10 sm:p-7"
+              className="mx-auto mb-14 max-w-3xl rounded-[24px] bg-amber-50 dark:bg-amber-950/20 p-6 ring-1 ring-inset ring-amber-900/10 dark:ring-amber-500/20 sm:p-7"
             >
               <div className="flex items-start gap-4">
-                <AlertTriangle size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+                <AlertTriangle size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 <div>
-                  <h2 id="safety-title" className="text-[17px] font-semibold tracking-[-0.01em] text-amber-950">
+                  <h2 id="safety-title" className="text-[17px] font-semibold tracking-[-0.01em] text-amber-950 dark:text-amber-200">
                     {t("smart.safetyTitle", "Avertisment de siguranță și mod de lucru")}
                   </h2>
-                  <p className="mt-2 text-[15px] font-medium leading-[1.55] text-amber-950/80">
+                  <p className="mt-2 text-[15px] font-medium leading-[1.55] text-amber-950 dark:text-amber-200/80">
                     {tr("Toate tutorialele, ghidurile și recomandările hardware oferite pe platforma ", "All tutorials, guides, and hardware recommendations on ")}
-                    <strong className="font-semibold text-amber-950">Reznex</strong>
+                    <strong className="font-semibold text-amber-950 dark:text-amber-200">Reznex</strong>
                     {tr(" au un caracter ", " are for ")}
-                    <strong className="font-semibold text-amber-950">{tr("pur informativ și educațional", "informational and educational purposes only")}</strong>
+                    <strong className="font-semibold text-amber-950 dark:text-amber-200">{tr("pur informativ și educațional", "informational and educational purposes only")}</strong>
                     {tr(
                       ". Lucrul cu tensiunea electrică (230V) sau modificarea instalațiilor de gaz și apă implică riscuri. Reznex nu își asumă răspunderea pentru eventuale daune materiale, defecțiuni ale echipamentelor sau accidente cauzate de montarea incorectă a dispozitivelor. Opriți întotdeauna alimentarea de la tabloul electric și consultați un specialist autorizat pentru intervenții pe rețeaua electrică.",
                       ". Working with mains voltage (230 V) or modifying gas or water systems can be dangerous. Reznex isn’t responsible for property damage, equipment failures, or accidents caused by incorrect installation. Always switch off power at the breaker and hire a qualified professional for work on your electrical system."
                     )}
                   </p>
-                  <p className="mt-3 text-[15px] font-medium text-amber-950">
+                  <p className="mt-3 text-[15px] font-medium text-amber-950 dark:text-amber-200">
                     {tr("Prin utilizarea acestor resurse, ești de acord cu ", "By using these resources, you agree to the ")}
                     <Link
                       href="/terms"
@@ -532,9 +532,7 @@ export default function SmartHomePages() {
                       className={[
                         "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold",
                         "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.96] active:duration-75",
-                        isActive
-                          ? "bg-zinc-950 text-white"
-                          : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]",
+                        isActive ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-sm" : "bg-[#f5f5f7] dark:bg-[#121215] text-zinc-700 dark:text-zinc-300 border border-transparent dark:border-white/[0.06] [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-[#18181b]",
                         FOCUS,
                       ].join(" ")}
                     >
@@ -560,7 +558,7 @@ export default function SmartHomePages() {
                 </div>
               ) : (
                 <div className="py-16 text-center" role="status">
-                  <p className="text-[17px] font-medium text-zinc-600">
+                  <p className="text-[17px] font-medium text-zinc-600 dark:text-zinc-400">
                     {tr("Nu am găsit niciun ghid pentru căutarea ta.", "No guides match your search.")}
                   </p>
                   <button
@@ -569,7 +567,7 @@ export default function SmartHomePages() {
                       setActiveTab("all");
                       setSearchQuery("");
                     }}
-                    className={`mt-4 inline-flex h-11 items-center rounded-full bg-zinc-950 px-6 text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] active:duration-75 ${FOCUS}`}
+                    className={`mt-4 inline-flex h-11 items-center rounded-full bg-zinc-950 dark:bg-white px-6 text-[15px] font-semibold text-white dark:text-black transition-transform duration-150 active:scale-[0.97] active:duration-75 ${FOCUS}`}
                   >
                     {tr("Resetează filtrele", "Reset filters")}
                   </button>
@@ -579,7 +577,7 @@ export default function SmartHomePages() {
 
             {/* Installation rules: the one dark moment */}
             <section aria-labelledby="rules-title" className="pb-24 sm:pb-32">
-              <div className="rounded-[32px] bg-zinc-950 px-7 py-12 sm:px-14 sm:py-16">
+              <div className="rounded-[32px] bg-zinc-950 dark:bg-[#121215] border border-zinc-800 dark:border-white/[0.08] px-7 py-12 sm:px-14 sm:py-16">
                 <h2 id="rules-title" className={`${H2} max-w-[22ch] !text-white`}>
                   {tr("Reguli de aur la montarea dispozitivelor smart", "Smart device installation: essential safety tips")}
                 </h2>

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -37,30 +36,7 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/8 blur-[160px] rounded-full" />
-    </div>
-  );
-}
+
 
 export default function LessonPhishingPage() {
   const { locale } = useLocale();
@@ -70,8 +46,8 @@ export default function LessonPhishingPage() {
   const [selectedScenario, setSelectedScenario] = useState<"bank" | "package" | "legit">("bank");
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 max-w-4xl mx-auto w-full flex-1 space-y-10">
@@ -79,36 +55,36 @@ export default function LessonPhishingPage() {
         {/* TOP BAR */}
         <Link 
           href="/cybersecurity" 
-          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
-        <div className="space-y-4 border-b border-zinc-200/80 pb-8">
+        <div className="space-y-4 border-b border-zinc-200/80 dark:border-white/[0.08] pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">
               {tr("Lecția 4 • ÎNȘELĂTORII ȘI INGINERIE SOCIALĂ", "Lesson 4 • SCAMS & SOCIAL ENGINEERING")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>{tr("9 minute • studiu de caz", "9-minute case study")}</span>
             </div>
-            <span className="text-[10px] font-extrabold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200/80">
+            <span className="text-[10px] font-extrabold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-white/[0.06] px-2.5 py-0.5 rounded-full border border-zinc-200/80 dark:border-white/[0.08]">
               {tr("O capcană veche și periculoasă", "An old and dangerous trap")}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
+          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 dark:text-white tracking-tight leading-[1.1]">
             {tr("Phishing: manipulare psihologică și cum să recunoști capcanele", "Phishing: how social engineering works and how to spot it")}
           </h1>
 
           {/* CONCEPTUL CENTRAL */}
-          <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs">
-            <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5" />
+          <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs dark:text-zinc-100">
+            <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5 dark:text-zinc-100" />
             <div>
-              <strong className="font-black text-zinc-950 block mb-0.5">{tr("Ce este phishing-ul?", "What is phishing?")}</strong>
+              <strong className="font-black text-zinc-950 block mb-0.5 dark:text-zinc-100">{tr("Ce este phishing-ul?", "What is phishing?")}</strong>
               {tr("Phishing-ul este o formă de inginerie socială: un mesaj sau apel se dă drept o persoană ori organizație de încredere și încearcă să te convingă să divulgi date, să trimiți bani sau să deschizi un fișier ori link periculos.", "Phishing is a form of social engineering: a message or call pretends to come from someone you trust and tries to get you to share information, send money, or open a harmful file or link.")}
             </div>
           </div>
@@ -117,8 +93,8 @@ export default function LessonPhishingPage() {
         {/* MOC 1: SIMULATOR INTERACTIV DE DISSECTIE EMAIL PHISHING */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-              <Search className="h-5 w-5 text-zinc-900" />
+            <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+              <Search className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
               <h2>{tr("1. Analizator interactiv de e-mailuri suspecte", "1. Interactive suspicious-email inspector")}</h2>
             </div>
             <span className="text-xs font-bold text-zinc-400">{tr("Analizează indiciile", "Review the clues")}</span>
@@ -163,7 +139,7 @@ export default function LessonPhishingPage() {
               <button
                 onClick={() => setInspectorActive(!inspectorActive)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-black transition-all ${
-                  inspectorActive ? "bg-red-500 text-white" : "bg-zinc-800 text-zinc-300"
+                  inspectorActive ? "bg-red-600 text-white" : "bg-zinc-800 text-zinc-300"
                 }`}
               >
                 {inspectorActive ? tr("Analiză: ACTIVATĂ", "Inspector: ON") : tr("Analiză: DEZACTIVATĂ", "Inspector: OFF")}
@@ -175,7 +151,7 @@ export default function LessonPhishingPage() {
               {/* HEADER EMAIL */}
               <div className="space-y-2 border-b border-zinc-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-zinc-500 font-bold w-16">{tr("De la:", "From:")}</span>
+                  <span className="text-zinc-500 font-bold w-16 dark:text-zinc-400">{tr("De la:", "From:")}</span>
                   {selectedScenario === "bank" && (
                     <span className={`font-mono ${inspectorActive ? "bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded border border-red-500/40" : "text-zinc-200"}`}>
                       {tr("Securitatea Băncii ", "Bank Security ")}<code className="text-zinc-400">&lt;suport-actualizare@banca-securitate-ro.com&gt;</code>
@@ -194,7 +170,7 @@ export default function LessonPhishingPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-zinc-500 font-bold w-16">{tr("Subiect:", "Subject:")}</span>
+                  <span className="text-zinc-500 font-bold w-16 dark:text-zinc-400">{tr("Subiect:", "Subject:")}</span>
                   {selectedScenario === "bank" && (
                     <span className={`font-bold ${inspectorActive ? "text-red-400" : "text-zinc-100"}`}>
                       {tr("URGENT: Contul va fi blocat în 24 de ore!", "URGENT: Your account will be locked in 24 hours!")}
@@ -226,7 +202,7 @@ export default function LessonPhishingPage() {
                         {inspectorActive ? tr("LINK FALS ➔ http://banca-securitate-ro.com/login", "FAKE LINK ➔ http://banca-securitate-ro.com/login") : tr("Verifică contul acum", "Verify your account")}
                       </span>
                     </div>
-                    <p className="text-zinc-500 text-[11px]">{tr("Dacă nu acționați în 24 de ore, cardul va fi anulat.", "If you don’t act within 24 hours, your card will be cancelled.")}</p>
+                    <p className="text-zinc-500 text-[11px] dark:text-zinc-400">{tr("Dacă nu acționați în 24 de ore, cardul va fi anulat.", "If you don’t act within 24 hours, your card will be cancelled.")}</p>
                   </>
                 )}
 
@@ -278,64 +254,64 @@ export default function LessonPhishingPage() {
 
         {/* MOC 2: TIPURILE PRINCIPALE DE PHISHING (DICȚIONAR COMPREHENSIV) */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <HelpCircle className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <HelpCircle className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("2. Forme de phishing: de la SMS la apeluri", "2. Phishing formats: from texts to phone calls")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("Phishing-ul poate veni prin e-mail, SMS, apel sau mesaje directe. Scopul este adesea să obțină informații, acces ori bani.", "Phishing can arrive by email, text, phone call, or direct message. The goal is often to steal information, gain access, or get money.")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-zinc-900" />
-                  <span className="text-xs font-black text-zinc-950">Spear Phishing</span>
+                  <Mail className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                  <span className="text-xs font-black text-zinc-950 dark:text-white">Spear Phishing</span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Atac țintit", "Targeted attack")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Mesajul este personalizat pentru o persoană sau organizație, folosind detalii publice ori obținute anterior pentru a părea credibil.", "The message is tailored to a person or organization, using public or previously obtained details to appear credible.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
                 <div className="flex items-center gap-2">
-                  <Smartphone className="h-4 w-4 text-zinc-900" />
-                  <span className="text-xs font-black text-zinc-950">Smishing (SMS Phishing)</span>
+                  <Smartphone className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                  <span className="text-xs font-black text-zinc-950 dark:text-white">Smishing (SMS Phishing)</span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("SMS și mesaje text", "Text messages")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Mesaje care pretind că ai un colet blocat, o plată restantă sau un cont suspendat și te îndeamnă să urmezi un link. Linkurile și afirmațiile trebuie verificate separat.", "Texts claiming you have a held parcel, an overdue payment, or a suspended account and urging you to follow a link. Verify both the claims and links independently.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
                 <div className="flex items-center gap-2">
-                  <PhoneCall className="h-4 w-4 text-zinc-900" />
-                  <span className="text-xs font-black text-zinc-950">Vishing (Voice Phishing)</span>
+                  <PhoneCall className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                  <span className="text-xs font-black text-zinc-950 dark:text-white">Vishing (Voice Phishing)</span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Apeluri telefonice", "Phone calls")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Apelantul pretinde că reprezintă o bancă, o autoritate sau o companie și încearcă să obțină coduri de verificare ori acces la cont. Închide și contactează organizația folosind un număr verificat independent.", "The caller claims to represent a bank, authority, or company and tries to obtain verification codes or account access. Hang up and contact the organization using a number you verify independently.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
                 <div className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4 text-zinc-900" />
-                  <span className="text-xs font-black text-zinc-950">Whaling</span>
+                  <MessageSquare className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                  <span className="text-xs font-black text-zinc-950 dark:text-white">Whaling</span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Atacuri asupra conducerii", "Executive targeting")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("O formă de phishing țintit care încearcă să convingă persoane cu autoritate financiară să aprobe transferuri sau să divulge date sensibile.", "A form of targeted phishing that tries to persuade people with financial authority to approve transfers or disclose sensitive information.")}
               </p>
             </div>
@@ -344,48 +320,48 @@ export default function LessonPhishingPage() {
 
         {/* MOC 3: SITUAȚIE REALĂ DIN ROMÂNIA (STUDIU DE CAZ) */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <FileWarning className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <FileWarning className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("3. Studiu de caz: înșelătorii de tip marketplace", "3. Case study: marketplace scams")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("Iată un scenariu frecvent de înșelătorie la vânzările online. Verifică întotdeauna fluxul actual direct în aplicația oficială a platformei.", "Here’s a common online marketplace scam pattern. Always check the current process directly in the platform’s official app.")}
           </p>
 
-          <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-5 shadow-2xs space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center text-xs font-bold">
-              <div className="bg-zinc-50 border border-zinc-200/80 p-3 rounded-xl space-y-1">
+              <div className="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] p-3 rounded-xl space-y-1">
                 <span className="text-[10px] font-black text-zinc-400 block">{tr("PASUL 1", "STEP 1")}</span>
-                <span className="block text-zinc-950">{tr("Mesaj de la cumpărător", "Buyer message")}</span>
-                <p className="text-[10px] text-zinc-500 font-medium">{tr("După publicarea anunțului, cineva te contactează în afara platformei și pretinde că este interesat.", "After you post a listing, someone contacts you outside the platform and claims to be interested.")}</p>
+                <span className="block text-zinc-950 dark:text-white">{tr("Mesaj de la cumpărător", "Buyer message")}</span>
+                <p className="text-[10px] text-zinc-500 font-medium dark:text-zinc-400">{tr("După publicarea anunțului, cineva te contactează în afara platformei și pretinde că este interesat.", "After you post a listing, someone contacts you outside the platform and claims to be interested.")}</p>
               </div>
 
-              <div className="bg-zinc-50 border border-zinc-200/80 p-3 rounded-xl space-y-1">
-  <span className="text-[10px] font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full block w-max mx-auto">
+              <div className="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] p-3 rounded-xl space-y-1">
+  <span className="text-[10px] font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full block w-max mx-auto dark:text-amber-300 dark:bg-amber-950/30 ">
     {tr("PASUL 2", "STEP 2")}
   </span>
-  <span className="block text-zinc-950 font-bold">{tr("Un link către o pagină falsă", "A link to a fake page")}</span>
-  <p className="text-[10px] text-zinc-500 font-medium">
+  <span className="block text-zinc-950 font-bold dark:text-zinc-100">{tr("Un link către o pagină falsă", "A link to a fake page")}</span>
+  <p className="text-[10px] text-zinc-500 font-medium dark:text-zinc-400">
     {tr("Persoana susține că a plătit și îți trimite un link pentru a „încasa” banii sau a confirma livrarea.", "They claim to have paid and send a link to “receive” the money or confirm delivery.")}
   </p>
 </div>
 
-              <div className="bg-zinc-50 border border-zinc-200/80 p-3 rounded-xl space-y-1">
+              <div className="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] p-3 rounded-xl space-y-1">
                 <span className="text-[10px] font-black text-red-500 block">{tr("PASUL 3", "STEP 3")}</span>
-                <span className="block text-zinc-950">{tr("Formular de plată fals", "Fake payment form")}</span>
-                <p className="text-[10px] text-zinc-500 font-medium">{tr("Pagina imită un serviciu cunoscut și cere datele cardului sau coduri de verificare.", "The page imitates a known service and asks for card details or verification codes.")}</p>
+                <span className="block text-zinc-950 dark:text-white">{tr("Formular de plată fals", "Fake payment form")}</span>
+                <p className="text-[10px] text-zinc-500 font-medium dark:text-zinc-400">{tr("Pagina imită un serviciu cunoscut și cere datele cardului sau coduri de verificare.", "The page imitates a known service and asks for card details or verification codes.")}</p>
               </div>
 
-              <div className="bg-zinc-50 border border-zinc-200/80 p-3 rounded-xl space-y-1">
-                <span className="text-[10px] font-black text-red-600 block">{tr("PASUL 4", "STEP 4")}</span>
-                <span className="block text-zinc-950">{tr("Folosirea abuzivă a datelor", "Misuse of your details")}</span>
-                <p className="text-[10px] text-zinc-500 font-medium">{tr("Datele trimise pot fi folosite pentru tentative de plată sau preluarea contului.", "The information you submit may be used in payment attempts or account takeover.")}</p>
+              <div className="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] p-3 rounded-xl space-y-1">
+                <span className="text-[10px] font-black text-red-600 block dark:text-red-300 ">{tr("PASUL 4", "STEP 4")}</span>
+                <span className="block text-zinc-950 dark:text-white">{tr("Folosirea abuzivă a datelor", "Misuse of your details")}</span>
+                <p className="text-[10px] text-zinc-500 font-medium dark:text-zinc-400">{tr("Datele trimise pot fi folosite pentru tentative de plată sau preluarea contului.", "The information you submit may be used in payment attempts or account takeover.")}</p>
               </div>
             </div>
 
-            <div className="bg-red-50 border border-red-200/80 text-red-950 p-4 rounded-xl text-xs font-semibold flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+            <div className="bg-red-50 dark:bg-red-950/20 border border-red-200/80 dark:border-red-500/20 text-red-950 dark:text-red-200 p-4 rounded-xl text-xs font-semibold flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5 dark:text-red-300 " />
               <div>
                 <strong>{tr("Regulă de bază:", "A key rule:")}</strong> {tr("Nu introduce datele cardului sau coduri de verificare într-un link primit de la un cumpărător pentru a „primi” bani. Verifică plățile în aplicația oficială și contactează banca imediat dacă ai divulgat date.", "Don’t enter card details or verification codes in a buyer’s link to “receive” money. Check payments in the official app and contact your bank immediately if you shared sensitive details.")}
               </div>
@@ -395,12 +371,12 @@ export default function LessonPhishingPage() {
 
         {/* MOC 4: CE SĂ FACI DACĂ AI CĂZUT ÎN CAPCANĂ */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <ShieldCheck className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <ShieldCheck className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("4. Ce faci dacă ai divulgat datele?", "4. What to do if you shared your details")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("Dacă ai introdus date pe o pagină suspectă, acționează rapid:", "If you entered information on a suspicious page, act quickly:")}
           </p>
 
@@ -435,10 +411,10 @@ export default function LessonPhishingPage() {
         </div>
 
         {/* BARA DE NAVIGARE LECȚIE URMĂTOARE */}
-        <div className="pt-6 border-t border-zinc-200/80 flex items-center justify-between">
+        <div className="pt-6 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-between">
           <Link
             href="/cybersecurity/mitm"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{tr("Lecția 3: Atacurile MITM", "Lesson 3: Man-in-the-middle attacks")}</span>
@@ -446,7 +422,7 @@ export default function LessonPhishingPage() {
           
           <Link
             href="/cybersecurity/ddos"
-            className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
+            className="inline-flex items-center gap-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-105"
           >
             <span>{tr("Lecția următoare: atacurile DDoS", "Next lesson: DDoS attacks")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />

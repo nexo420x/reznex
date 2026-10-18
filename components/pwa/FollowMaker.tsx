@@ -35,5 +35,5 @@ export default function FollowMaker({ makerId }: { makerId: string }) {
         : en ? "You’re following this maker! Updates will appear in Workshop → Profile." : "Îl urmărești! Noutățile apar în Atelier → Profil.");
     }
     setBusy(false);
-  }}>{busy ? en ? "Saving…" : "Se salvează…" : following ? en ? "Following · Unfollow" : "Urmărești · Renunță" : en ? "+ Follow maker" : "+ Urmărește makerul"}</button><p role="status" className="mt-2 text-xs text-zinc-500">{message}</p></div>;
+  }}>{busy ? en ? "Saving…" : "Se salvează…" : following ? en ? "Following · Unfollow" : "Urmărești · Renunță" : en ? "+ Follow maker" : "+ Urmărește makerul"}</button><p role="status" className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{message}</p></div>;
 }

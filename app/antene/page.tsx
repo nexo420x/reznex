@@ -82,19 +82,19 @@ function LegalTermsShieldIcon({ className = "w-6 h-6" }: { className?: string })
 function StrategicDisclaimerSection({ isEnglish }: { isEnglish: boolean }) {
   return (
     <section aria-labelledby="antenna-legal-title"
-      className="mt-16 rounded-[28px] bg-[#f5f5f7] p-5 text-zinc-700 sm:mt-24 sm:p-8"
+      className="mt-16 rounded-[28px] bg-[#f5f5f7] dark:bg-[#18181b] p-5 text-zinc-700 sm:mt-24 sm:p-8 dark:text-zinc-200"
     >
       {/* HEADER DISCLAIMER */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200/80">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-white/[0.08]">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-800 shrink-0 shadow-inner">
+          <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-800 shrink-0 shadow-inner dark:text-amber-300 ">
             <StrategicDefenseProhibitedIcon className="w-6 h-6" />
           </div>
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-800 text-[10px] font-semibold uppercase tracking-widest mb-1">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-800 text-[10px] font-semibold uppercase tracking-widest mb-1 dark:text-amber-300 ">
               <span>{isEnglish ? "Legal Notice & National Security" : "Notă Legală & Siguranță Națională"}</span>
             </div>
-            <h2 id="antenna-legal-title" className="text-lg sm:text-xl font-semibold text-zinc-950 tracking-tight">
+            <h2 id="antenna-legal-title" className="text-lg sm:text-xl font-semibold text-zinc-950 dark:text-white tracking-tight">
               {isEnglish ? "Strictly Prohibited: Photographing or Publishing Strategic Sites" : "Strict Interzisă Fotografierea & Publicarea Obiectivelor Strategice"}
             </h2>
           </div>
@@ -105,38 +105,38 @@ function StrategicDisclaimerSection({ isEnglish }: { isEnglish: boolean }) {
           onClick={() => triggerHaptic("click")}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#facc15] hover:bg-[#ebd024] text-zinc-950 font-semibold text-xs transition-all shadow-md shrink-0"
         >
-          <LegalTermsShieldIcon className="w-4 h-4 text-zinc-950" />
+          <LegalTermsShieldIcon className="w-4 h-4 text-zinc-950 dark:text-white" />
           <span>{isEnglish ? "Terms & Conditions" : "Termeni & Condiții"}</span>
         </Link>
       </div>
 
       {/* GRID INFORMAȚII EXPLICATIVE */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6 text-sm text-zinc-600 leading-relaxed font-medium">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
         {/* BLOC 1: STRICT INTERZIS */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/80 border border-white flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
-            <StrategicDefenseProhibitedIcon className="w-5 h-5 text-zinc-800" />
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121215]/80 border border-white flex items-start gap-3.5">
+          <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-zinc-800 flex items-center justify-center shrink-0 mt-0.5 dark:text-zinc-200">
+            <StrategicDefenseProhibitedIcon className="w-5 h-5 text-zinc-800 dark:text-zinc-200" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-zinc-900">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {isEnglish ? "Strictly Prohibited: Military Bases & Protected Sites" : "Strict Interzis: Baze Militare & Obiective Protejate"}
             </h3>
-            <p className="text-zinc-500">
+            <p className="text-zinc-500 dark:text-zinc-400">
               {isEnglish ? <>Photographing, filming, or publishing antennas, RF masts, radio navigation stations, or equipment at <strong>military units, defense bases, classified infrastructure, or the state’s strategic sites</strong> is strictly prohibited. Reznex does not encourage capturing or sharing this material in any way.</> : <>Este strict interzisă fotografierea, filmarea sau publicarea antenelor, pilonilor RF, stațiilor de radionavigație sau echipamentelor din cadrul <strong>unităților militare, bazelor de apărare, infrastructurilor clasificate sau obiectivelor strategice ale statului</strong>. Reznex nu încurajează sub nicio formă capturarea sau distribuirea acestor materiale.</>}
             </p>
           </div>
         </div>
 
         {/* BLOC 2: SCOP STRICT CIVIL & PUBLIC */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/80 border border-white flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
-            <CivilianRadioAllowedIcon className="w-5 h-5 text-zinc-800" />
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121215]/80 border border-white flex items-start gap-3.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-zinc-800 flex items-center justify-center shrink-0 mt-0.5 dark:text-zinc-200">
+            <CivilianRadioAllowedIcon className="w-5 h-5 text-zinc-800 dark:text-zinc-200" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-zinc-900">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {isEnglish ? "Permitted: civilian sites and public amateur radio" : "Scop permis: obiective civile și radioamatorism public"}
             </h3>
-            <p className="text-zinc-500">
+            <p className="text-zinc-500 dark:text-zinc-400">
               {isEnglish ? <>This section is <strong>only for antennas and radio stations in public spaces, or personal amateur radio projects</strong> (portable SOTA/POTA stations, home-built Yagi/dipole antennas, QO-100 equipment, or civilian masts open to the public without legal restrictions).</> : <>Secțiunea este destinată <strong>exclusiv antenelor și stațiilor radio din spațiul public sau proiectelor personale de radioamatorism</strong> (stații portabile SOTA/POTA, antene Yagi/Dipol de casă, echipamente QO-100 sau piloni civili accesibili publicului larg fără restricții legale).</>}
             </p>
           </div>
@@ -144,9 +144,9 @@ function StrategicDisclaimerSection({ isEnglish }: { isEnglish: boolean }) {
       </div>
 
       {/* FOOTER DISCLAIMER */}
-      <div className="pt-4 border-t border-zinc-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs leading-relaxed text-zinc-500">
+      <div className="pt-4 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2">
-          <LegalTermsShieldIcon className="w-4 h-4 text-amber-800 shrink-0" />
+          <LegalTermsShieldIcon className="w-4 h-4 text-amber-800 shrink-0 dark:text-amber-300 " />
           <span>
             {isEnglish ? <>By accessing, browsing, or publishing an antenna in the Reznex community, you <strong>confirm that you accept the Terms of Use in full</strong> and are legally responsible for the content you post.</> : <>Prin accesarea, navigarea sau publicarea unei antene în comunitatea Reznex, <strong>confirmi că accepți integral Termenii și Condițiile de Utilizare</strong> și că ești direct responsabil legal pentru conținutul postat.</>}
           </span>
@@ -154,7 +154,7 @@ function StrategicDisclaimerSection({ isEnglish }: { isEnglish: boolean }) {
 
         <Link
           href="/terms"
-          className="text-amber-800 font-semibold hover:underline underline-offset-4 shrink-0 flex items-center gap-1"
+          className="text-amber-800 font-semibold hover:underline underline-offset-4 shrink-0 flex items-center gap-1 dark:text-amber-300 "
         >
           <span>{isEnglish ? "Full Terms" : "Termeni Integrali"}</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -453,24 +453,24 @@ export default function AntennasPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={`${inter.variable} min-h-screen bg-[#fbfbfd] text-zinc-950 font-sans antialiased selection:bg-[#facc15] selection:text-black flex flex-col overflow-x-clip`}>
+    <div className={`${inter.variable} min-h-screen bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white dark:text-white font-sans antialiased selection:bg-[#facc15] selection:text-black flex flex-col overflow-x-clip`}>
       <Navbar />
       <main className="flex-1 pb-20">
         <section className="relative isolate overflow-hidden px-5 pb-10 pt-16 text-center sm:px-8 sm:pb-16 sm:pt-24">
           <HeroTraces />
           <div className="mx-auto flex max-w-4xl flex-col items-center">
-            <p className="mb-5 flex items-center gap-2 text-xs font-medium tracking-[.12em] text-zinc-500 uppercase"><Radio className="h-4 w-4" aria-hidden="true" />Reznex Radio Network</p>
+            <p className="mb-5 flex items-center gap-2 text-xs font-medium tracking-[.12em] text-zinc-500 uppercase dark:text-zinc-400"><Radio className="h-4 w-4" aria-hidden="true" />Reznex Radio Network</p>
             <h1 className="text-[clamp(2.25rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-.035em] text-balance">
               {t("antennas.heroTitle", "Antene. Stații. Conexiuni.")}
             </h1>
-            <p className="mt-5 max-w-[38rem] text-base leading-relaxed text-zinc-600 sm:mt-6 sm:text-xl">
+            <p className="mt-5 max-w-[38rem] text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:mt-6 sm:text-xl">
               {t("antennas.heroIntro", "Din atelier până în teren. Descoperă antene și configurații radio, vezi cum sunt construite și împărtășește propriul sistem cu comunitatea.")}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
               <button onClick={handleOpenAddModal} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 active:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900">
                 <Plus className="h-4 w-4 text-[#facc15]" aria-hidden="true" />{t("antennas.shareSetup", "Publică o antenă")}
               </button>
-              <Link href="/radio/repetoare" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900">
+              <Link href="/radio/repetoare" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] px-6 py-3 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 {tr("Repetoare radio", "Radio repeaters")}<ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -485,7 +485,7 @@ export default function AntennasPage() {
                 <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label={t("antennas.search", "Caută antene")}
                   placeholder={tr("Caută antene, frecvențe, locații…", "Search antennas, frequencies, locations…")}
-                  className="h-12 w-full rounded-full border border-transparent bg-[#f5f5f7] pl-12 pr-5 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900" />
+                  className="h-12 w-full rounded-full border border-transparent bg-[#f5f5f7] dark:bg-[#18181b] pl-12 pr-5 text-base text-zinc-900 dark:text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:placeholder:text-zinc-400" />
               </div>
               <div role="group" aria-label={t("antennas.filterBands", "Filtrează după bandă")} className="flex gap-2 overflow-x-auto pb-1 sm:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {[
@@ -493,23 +493,23 @@ export default function AntennasPage() {
                   { id: "vhf_uhf", label: "VHF / UHF" },
                   { id: "hf", label: "HF" },
                   { id: "satelit", label: tr("Satelit", "Satellite") },
-                ].map((tab) => <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => { triggerHaptic("click"); setActiveTab(tab.id); }} className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${activeTab === tab.id ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-600 hover:bg-zinc-200"}`}>{tab.label}</button>)}
+                ].map((tab) => <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => { triggerHaptic("click"); setActiveTab(tab.id); }} className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${activeTab === tab.id ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 "}`}>{tab.label}</button>)}
               </div>
-              <p role="status" className="text-center text-xs text-zinc-500">{isLoading ? tr("Se încarcă antenele…", "Loading antennas…") : `${filteredAntennas.length} ${t("antennas.results", "antene și stații radio")}`}</p>
+              <p role="status" className="text-center text-xs text-zinc-500 dark:text-zinc-400">{isLoading ? tr("Se încarcă antenele…", "Loading antennas…") : `${filteredAntennas.length} ${t("antennas.results", "antene și stații radio")}`}</p>
             </div>
             {isLoading ? (
               <div aria-hidden="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[0, 1, 2].map((index) => <div key={index} className="h-36 animate-pulse rounded-[28px] bg-[#f5f5f7] motion-reduce:animate-none sm:h-96" />)}
+                {[0, 1, 2].map((index) => <div key={index} className="h-36 animate-pulse rounded-[28px] bg-[#f5f5f7] dark:bg-[#18181b] motion-reduce:animate-none sm:h-96" />)}
               </div>
             ) : filteredAntennas.length > 0 ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {filteredAntennas.map((item) => <AntennaCard key={item.id} item={item} />)}
               </div>
             ) : (
-              <div className="rounded-[28px] bg-[#f5f5f7] px-6 py-14 text-center">
+              <div className="rounded-[28px] bg-[#f5f5f7] dark:bg-[#18181b] px-6 py-14 text-center">
                 <Radio className="mx-auto mb-4 h-8 w-8 text-zinc-400" aria-hidden="true" />
                 <h2 className="text-xl font-semibold tracking-tight">{searchQuery || activeTab !== "all" ? tr("Nicio antenă găsită", "No antennas found") : tr("Prima antenă poate fi a ta.", "The first antenna could be yours.")}</h2>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-500">{searchQuery || activeTab !== "all" ? tr("Încearcă altă căutare sau alege o altă bandă.", "Try another search or choose a different band.") : tr("Adaugă fotografii, specificații și povestea configurației tale radio.", "Share photos, specifications, and the story behind your radio setup.")}</p>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{searchQuery || activeTab !== "all" ? tr("Încearcă altă căutare sau alege o altă bandă.", "Try another search or choose a different band.") : tr("Adaugă fotografii, specificații și povestea configurației tale radio.", "Share photos, specifications, and the story behind your radio setup.")}</p>
                 <button onClick={searchQuery || activeTab !== "all" ? () => { setSearchQuery(""); setActiveTab("all"); } : handleOpenAddModal} className="mt-6 min-h-11 rounded-full bg-zinc-950 px-6 py-3 text-sm font-medium text-white hover:bg-zinc-800">{searchQuery || activeTab !== "all" ? tr("Resetează filtrele", "Reset filters") : t("antennas.shareSetup", "Publică o antenă")}</button>
               </div>
             )}
@@ -534,24 +534,24 @@ export default function AntennasPage() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md rounded-3xl border border-zinc-200 bg-white text-zinc-900 p-6 sm:p-8 shadow-2xl z-10 text-center space-y-5 my-auto"
+              className="relative w-full max-w-md rounded-3xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 text-center space-y-5 my-auto"
             >
               <button
                 onClick={() => setShowAuthModal(false)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 transition-colors"
+                className="absolute top-4 right-4 p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 dark:text-white transition-colors dark:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <X size={18} />
               </button>
 
-              <div className="w-14 h-14 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/40 text-black flex items-center justify-center mx-auto shadow-sm">
-                <Lock size={26} className="text-amber-600 stroke-[2.2]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/40 text-black dark:text-amber-300 flex items-center justify-center mx-auto shadow-sm">
+                <Lock size={26} className="text-amber-600 stroke-[2.2] dark:text-amber-300 " />
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-zinc-950">
+                <h3 className="text-xl font-semibold text-zinc-950 dark:text-white">
                   {tr("Autentificare Necesară", "Sign-in required")}
                 </h3>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                   {tr("Pentru a publica o antenă sau un sistem radio în comunitatea Reznex, trebuie să fii autentificat în contul tău.", "Sign in to your Reznex account to publish an antenna or radio setup in the community.")}
                 </p>
               </div>
@@ -596,22 +596,22 @@ export default function AntennasPage() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-2xl rounded-3xl border border-zinc-200 bg-white text-zinc-900 p-6 sm:p-8 shadow-2xl z-10 space-y-6 my-auto max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-2xl rounded-3xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 space-y-6 my-auto max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+              <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-white/10">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#facc15]/20 border border-[#facc15]/40 text-black flex items-center justify-center shadow-xs">
-                    <AntennaTowerIcon className="w-5 h-5 text-amber-700" />
+                  <div className="w-10 h-10 rounded-xl bg-[#facc15]/20 border border-[#facc15]/40 text-black dark:text-amber-300 flex items-center justify-center shadow-xs">
+                    <AntennaTowerIcon className="w-5 h-5 text-amber-700 dark:text-amber-300 " />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-zinc-950">{tr("Adaugă o Antenă / Stație Radio", "Add an Antenna / Radio Station")}</h3>
-                    <p className="text-[11px] font-semibold text-zinc-500">{tr("Publică specificațiile în comunitatea Reznex", "Share its specs with the Reznex community")}</p>
+                    <h3 className="text-lg font-semibold text-zinc-950 dark:text-white">{tr("Adaugă o Antenă / Stație Radio", "Add an Antenna / Radio Station")}</h3>
+                    <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{tr("Publică specificațiile în comunitatea Reznex", "Share its specs with the Reznex community")}</p>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setShowAddModal(false)}
-                  className="p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 transition-colors"
+                  className="p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 dark:text-white transition-colors dark:bg-zinc-800 dark:hover:text-zinc-100"
                 >
                   <X size={18} />
                 </button>
@@ -619,18 +619,18 @@ export default function AntennasPage() {
 
               <form onSubmit={handleSubmitAntenna} className="space-y-4">
                 {/* BANNER AVERTISMENT DE SECURITATE */}
-                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300/80 text-amber-950 text-xs flex items-start gap-3">
-                  <StrategicDefenseProhibitedIcon className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300/80 text-amber-950 text-xs flex items-start gap-3 dark:bg-amber-950/30 dark:border-amber-400/25 dark:text-amber-300 ">
+                  <StrategicDefenseProhibitedIcon className="w-5 h-5 text-amber-700 shrink-0 mt-0.5 dark:text-amber-300 " />
                   <div className="space-y-0.5">
-                    <p className="font-semibold text-amber-950">{tr("Atenție: Strict Interzisă Postarea Obiectivelor Militare / Strategice!", "Warning: Posting Military or Strategic Sites Is Strictly Prohibited!")}</p>
-                    <p className="text-[11px] text-amber-800 font-semibold leading-relaxed">
+                    <p className="font-semibold text-amber-950 dark:text-amber-300 ">{tr("Atenție: Strict Interzisă Postarea Obiectivelor Militare / Strategice!", "Warning: Posting Military or Strategic Sites Is Strictly Prohibited!")}</p>
+                    <p className="text-[11px] text-amber-800 font-semibold leading-relaxed dark:text-amber-300 ">
                       {tr("Postează doar antene civile și proiecte de radioamatorism din spațiul public. Fotografierea sau publicarea echipamentelor din cadrul unităților militare, bazelor de apărare sau obiectivelor strategice ale statului este strict interzisă.", "Only post civilian antennas and amateur radio projects from public spaces. Photographing or sharing equipment at military units, defense bases, or strategic state sites is strictly prohibited.")}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
-                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
+                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
                   <input
                     type="text"
@@ -638,13 +638,13 @@ export default function AntennasPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder={tr("ex: Antenă Yagi 5 Elemente 2m pe Vârful Caraiman", "e.g. 5-element 2 m Yagi antenna on Mount Caraiman")}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
-                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
+                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
                   <textarea
                     required
@@ -652,26 +652,26 @@ export default function AntennasPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={tr("Descrie tipul antenei, câștigul dBi, modul de operare, înălțimea pilonului sau experiența din teren...", "Describe the antenna type, gain in dBi, operating mode, mast height, or how it performs in the field...")}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-zinc-900">
-                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200">
+                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
 
                   <label
                     htmlFor="antenna-photo-upload"
-                    className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-3xl bg-amber-50/40 hover:bg-amber-50/80 cursor-pointer transition-all text-center group shadow-xs"
+                    className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-3xl bg-amber-50/40 hover:bg-amber-50/80 cursor-pointer transition-all text-center group shadow-xs dark:border-amber-400/25 dark:bg-amber-950/30 dark:hover:bg-amber-950/30 "
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/50 flex items-center justify-center text-amber-700 mb-2 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/50 flex items-center justify-center text-amber-700 mb-2 group-hover:scale-110 transition-transform dark:text-amber-300 ">
                       <Upload className="w-6 h-6 stroke-[2.2]" />
                     </div>
-                    <p className="text-xs font-semibold text-zinc-900 mb-0.5">
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-200 mb-0.5">
                       {isUploading ? tr("Se încarcă pozele...", "Uploading photos...") : tr("Apasă aici pentru a încarca poze din galerie sau cameră", "Tap to choose photos from your gallery or camera")}
                     </p>
-                    <p className="text-[11px] font-semibold text-zinc-500">
+                    <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
                       {tr("Poți selecta una sau mai multe imagini direct de pe telefon sau PC", "Choose one or more images from your phone or computer")}
                     </p>
                     <input
@@ -687,13 +687,13 @@ export default function AntennasPage() {
                   {imagesList.length > 0 && (
                     <div className="space-y-1.5 pt-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
                           {tr("Poze selectate", "Selected photos")} ({imagesList.length}):
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {imagesList.map((img, idx) => (
-                          <div key={idx} className="relative w-20 h-20 rounded-2xl overflow-hidden border border-zinc-200 shadow-xs bg-zinc-900 group">
+                          <div key={idx} className="relative w-20 h-20 rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/[0.08] shadow-xs bg-zinc-900 group">
                             <img src={img} alt={`${tr("Fotografie", "Photo")} ${idx + 1}`} className="w-full h-full object-cover" />
                             <button
                               type="button"
@@ -710,7 +710,7 @@ export default function AntennasPage() {
                   )}
 
                   <details className="mt-2 group">
-                    <summary className="text-[11px] font-bold text-zinc-400 hover:text-zinc-700 cursor-pointer list-none flex items-center gap-1">
+                    <summary className="text-[11px] font-bold text-zinc-400 hover:text-zinc-700 cursor-pointer list-none flex items-center gap-1 dark:hover:text-zinc-200">
                       <span>{tr("+ Sau adaugă prin link URL extern", "+ Or add an external image URL")}</span>
                     </summary>
                     <div className="flex gap-2 mt-2">
@@ -719,7 +719,7 @@ export default function AntennasPage() {
                         value={imageUrlInput}
                         onChange={(e) => setImageUrlInput(e.target.value)}
                         placeholder={tr("https://... link extern poza", "https://... external image URL")}
-                        className="flex-1 bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                        className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                       />
                       <button
                         type="button"
@@ -734,7 +734,7 @@ export default function AntennasPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Amplasare / Locație (Opțională)", "Location (Optional)")}
                     </label>
                     <input
@@ -742,12 +742,12 @@ export default function AntennasPage() {
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder={tr("ex: Vârful Caraiman / Cluj-Napoca", "e.g. Mount Caraiman / Cluj-Napoca")}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Frecvență de Operare (Opțională)", "Operating Frequency (Optional)")}
                     </label>
                     <input
@@ -755,12 +755,12 @@ export default function AntennasPage() {
                       value={frequency}
                       onChange={(e) => setFrequency(e.target.value)}
                       placeholder={tr("ex: 144 - 146 MHz", "e.g. 144–146 MHz")}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Banda de Operare (Opțională)", "Operating Band (Optional)")}
                     </label>
                     <input
@@ -768,18 +768,18 @@ export default function AntennasPage() {
                       value={band}
                       onChange={(e) => setBand(e.target.value)}
                       placeholder={tr("ex: 2m (VHF) / 70cm (UHF) / HF", "e.g. 2 m (VHF) / 70 cm (UHF) / HF")}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Tip Antenă (Opțională)", "Antenna Type (Optional)")}
                     </label>
                     <select
                       value={antennaType}
                       onChange={(e) => setAntennaType(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     >
                       <option value="Yagi Directivă">{tr("Yagi Directivă", "Directional Yagi")}</option>
                       <option value="Dipol Filar">{tr("Dipol Filar", "Wire Dipole")}</option>
@@ -791,11 +791,11 @@ export default function AntennasPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-zinc-100 flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-zinc-100 flex items-center justify-end gap-3 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-5 py-2.5 rounded-full text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors"
+                    className="px-5 py-2.5 rounded-full text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 transition-colors dark:hover:bg-zinc-800"
                   >
                     {tr("Renunță", "Cancel")}
                   </button>

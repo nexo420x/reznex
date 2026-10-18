@@ -267,22 +267,22 @@ export default function AdminProjectsPage() {
   };
 
   return (
-    <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
+    <div className="space-y-6 md:space-y-8 bg-slate-50 dark:bg-[#18181b]/50 dark:bg-[#09090b] p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900 dark:text-white dark:text-zinc-100">
       
       {/* HEADER PAGE */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm">
         
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
                 {en ? 'Project management' : 'Management proiecte'}
               </h1>
-              <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+              <span className="rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:text-zinc-400">
                 Admin Mode
               </span>
             </div>
-            <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
+            <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500 dark:text-zinc-400">
               {en ? 'Moderate Reznex community projects or generate secure official reports.' : 'Moderează proiectele comunității Reznex sau generează rapoarte oficiale securizate.'}
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function AdminProjectsPage() {
             <button
               onClick={exportToPDF}
               disabled={loading || projects.length === 0}
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#facc15] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white px-4 py-2.5 text-xs font-bold text-[#facc15] dark:text-zinc-950 hover:bg-slate-800 dark:hover:bg-zinc-200 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <FileText size={15} />
               <span>{en ? 'Export secure PDF' : 'Export PDF (securizat)'}</span>
@@ -306,8 +306,8 @@ export default function AdminProjectsPage() {
               <span>Export Excel</span>
             </button>
 
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700">
-              <FolderKanban size={14} className="text-[#806400]" />
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.06] dark:bg-white/[0.06] px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700 dark:text-zinc-300">
+              <FolderKanban size={14} className="text-[#806400] dark:text-amber-300" />
               <span>{projects.length} {en ? 'total' : 'în total'}</span>
             </div>
           </div>
@@ -315,16 +315,16 @@ export default function AdminProjectsPage() {
       </div>
 
       {/* TABEL PROIECTE */}
-      <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="overflow-hidden rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm">
+        <div className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 tracking-tight">{en ? 'All projects' : 'Toate proiectele'}</h2>
-            <p className="mt-0.5 text-xs font-semibold text-slate-500">{en ? 'Live, up-to-date project directory' : 'Registru complet actualizat în timp real'}</p>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">{en ? 'All projects' : 'Toate proiectele'}</h2>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-zinc-400">{en ? 'Live, up-to-date project directory' : 'Registru complet actualizat în timp real'}</p>
           </div>
 
           <div className="text-right">
             <span className="text-[11px] font-bold text-slate-400 block">
-              {en ? 'Active session:' : 'Sesiune activă:'} <strong className="text-slate-700">Petru Hârjabă</strong>
+              {en ? 'Active session:' : 'Sesiune activă:'} <strong className="text-slate-700 dark:text-zinc-300">Petru Hârjabă</strong>
             </span>
           </div>
         </div>
@@ -341,29 +341,29 @@ export default function AdminProjectsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
+                <tr className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] bg-slate-50 dark:bg-[#18181b]/80 dark:bg-white/[0.04] text-[10px] font-semibold tracking-wide text-slate-400">
                   <th className="py-4 px-6">{en ? 'Project details' : 'Detalii proiect'}</th>
                   <th className="py-4 px-6">Creator (Maker)</th>
                   <th className="py-4 px-6">{en ? 'Published' : 'Data publicării'}</th>
                   <th className="py-4 px-6 text-right">{en ? 'Actions' : 'Acțiuni'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-bold text-slate-700 dark:text-zinc-300">
                 {projects.map((project) => (
-                  <tr key={project.id} className="transition-colors hover:bg-slate-50/50">
+                  <tr key={project.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.04] dark:bg-[#18181b]/50">
                     <td className="py-4 px-6 min-w-[240px] max-w-[340px]">
-                      <div className="font-semibold text-slate-900 break-words line-clamp-1">{project.title}</div>
+                      <div className="font-semibold text-slate-900 dark:text-white break-words line-clamp-1">{project.title}</div>
                       <div className="text-[11px] font-medium text-slate-400 break-words line-clamp-2 mt-0.5">
                         {project.description || (en ? 'No description.' : 'Fără descriere.')}
                       </div>
                     </td>
 
                     <td className="py-4 px-6 whitespace-nowrap">
-                      <div className="font-bold text-slate-800">{project.profiles?.username || 'Maker Anonim'}</div>
+                      <div className="font-bold text-slate-800 dark:text-zinc-100">{project.profiles?.username || 'Maker Anonim'}</div>
                       <div className="text-[11px] font-medium text-slate-400">{project.profiles?.email || '-'}</div>
                     </td>
 
-                    <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
+                    <td className="py-4 px-6 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                       <div className="flex items-center gap-1.5 text-xs font-semibold">
                         <Calendar size={13} className="text-slate-400" />
                         <span>
@@ -382,7 +382,7 @@ export default function AdminProjectsPage() {
                           href={`/projects/${project.slug || project.id}`} 
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 font-bold hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold hover:bg-slate-200 hover:text-slate-900 dark:text-white transition-all cursor-pointer dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                         >
                           <Eye size={14} />
                           <span>{en ? 'View' : 'Vezi'}</span>
@@ -390,7 +390,7 @@ export default function AdminProjectsPage() {
 
                         <button 
                           onClick={() => handleDelete(project.id, project.title)}
-                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold hover:bg-rose-100 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 font-bold hover:bg-rose-100 transition-all cursor-pointer dark:bg-rose-950/30 dark:border-rose-400/25 dark:text-rose-300 dark:hover:bg-rose-950/30 "
                         >
                           <Trash2 size={14} />
                           <span>{en ? 'Delete' : 'Șterge'}</span>

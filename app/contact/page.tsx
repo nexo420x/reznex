@@ -17,10 +17,10 @@ const APPLE_EASE: [number, number, number, number] = [0.28, 0.11, 0.32, 1];
 const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 const PRESS = `transition-[transform,background-color,box-shadow,color] duration-200 ${EASE} active:scale-[0.97] active:duration-75`;
-const CARD = "rounded-[32px] bg-white shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] sm:rounded-[40px]";
-const LABEL = "mb-2 block text-[13px] font-semibold tracking-[-0.01em] text-zinc-900";
+const CARD = "rounded-[32px] bg-white dark:bg-[#121215] shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] dark:shadow-none ring-1 ring-black/[0.06] dark:ring-white/[0.08] sm:rounded-[40px]";
+const LABEL = "mb-2 block text-[13px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-200";
 const FIELD =
-  "w-full rounded-2xl bg-[#f5f5f7] px-4 text-[16px] text-zinc-950 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950 disabled:opacity-60";
+  "w-full rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-4 text-[16px] text-zinc-950 dark:text-white outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 dark:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#1f1f23] focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20 disabled:opacity-60";
 
 const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
 const heroItem: Variants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: APPLE_EASE } } };
@@ -117,7 +117,7 @@ export default function ContactPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black`}
         style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
       >
         <Navbar />
@@ -125,13 +125,13 @@ export default function ContactPage() {
         <main className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
           {/* Hero */}
           <motion.section variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase">
+            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase dark:text-zinc-400">
               {t("contact.badge", "Suport și colaborare")}
             </motion.p>
             <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance] first-letter:uppercase">
               {t("contact.title", "Hai să discutăm.")}
             </motion.h1>
-            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] first-letter:uppercase">
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 [text-wrap:pretty] first-letter:uppercase">
               {t("contact.subtitle", "Ai o sugestie, o propunere sau vrei să raportezi ceva? Lasă-ne un mesaj mai jos și îți vom răspunde în cel mai scurt timp.")}
             </motion.p>
           </motion.section>
@@ -140,17 +140,17 @@ export default function ContactPage() {
             {/* Contact direct */}
             <motion.aside variants={cardIn} custom={0} initial="hidden" animate="visible" className="space-y-5 lg:col-span-5">
               <section aria-labelledby="direct-title" className={`${CARD} p-6 sm:p-8`}>
-                <h2 id="direct-title" className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase">
+                <h2 id="direct-title" className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 first-letter:uppercase dark:text-zinc-400">
                   {t("contact.direct", "Contact direct")}
                 </h2>
 
                 <div className="mt-5 flex items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#f5f5f7] text-zinc-900">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#f5f5f7] text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
                     <Mail size={22} strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] text-zinc-500">{t("contact.emailPrimary", "Email principal")}</p>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className={`mt-0.5 block truncate rounded-sm text-[17px] font-medium tracking-[-0.01em] text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-950 ${FOCUS}`}>
+                    <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{t("contact.emailPrimary", "Email principal")}</p>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className={`mt-0.5 block truncate rounded-sm text-[17px] font-medium tracking-[-0.01em] text-zinc-950 dark:text-white underline decoration-zinc-300 dark:decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:hover:decoration-white ${FOCUS}`}>
                       {CONTACT_EMAIL}
                     </a>
                   </div>
@@ -159,23 +159,23 @@ export default function ContactPage() {
                     onClick={copyEmail}
                     aria-label="Copy email"
                     title="Copy email"
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-zinc-700 dark:text-zinc-300 dark:border dark:border-white/[0.08] [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-white/20 ${PRESS} ${FOCUS}`}
                   >
-                    {copied ? <Check size={16} className="text-emerald-600" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                    {copied ? <Check size={16} className="text-emerald-600 dark:text-emerald-300 " aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                   </button>
                   <span role="status" className="sr-only">{copied ? "Copied" : ""}</span>
                 </div>
 
-                <div className="mt-6 flex items-center gap-3 border-t border-zinc-200/80 pt-5 text-[15px] text-zinc-600">
-                  <Clock size={18} strokeWidth={1.75} className="shrink-0 text-zinc-500" aria-hidden="true" />
+                <div className="mt-6 flex items-center gap-3 border-t border-zinc-200/80 pt-5 text-[15px] text-zinc-600 dark:text-zinc-400 dark:border-white/10">
+                  <Clock size={18} strokeWidth={1.75} className="shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                   <span>
                     {t("contact.responseTime", "Timp de răspuns")}:{" "}
-                    <strong className="font-semibold text-zinc-950">{t("contact.responseTimeValue", "24 - 48 ore")}</strong>
+                    <strong className="font-semibold text-zinc-950 dark:text-white">{t("contact.responseTimeValue", "24 - 48 ore")}</strong>
                   </span>
                 </div>
               </section>
 
-              <Link href="/" className={`group inline-flex items-center gap-2 rounded-md px-2 text-[15px] font-medium text-zinc-600 transition-colors hover:text-zinc-950 ${FOCUS}`}>
+              <Link href="/" className={`group inline-flex items-center gap-2 rounded-md px-2 text-[15px] font-medium text-zinc-600 dark:text-zinc-400 transition-colors hover:text-zinc-950 dark:hover:text-white ${FOCUS}`}>
                 <ArrowLeft size={16} strokeWidth={2} className={`transition-transform duration-200 ${EASE} group-hover:-translate-x-0.5`} aria-hidden="true" />
                 {t("contact.backHome", "Înapoi pe prima pagină")}
               </Link>
@@ -206,13 +206,13 @@ export default function ContactPage() {
                       <h2 className="mt-6 text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] [text-wrap:balance]">
                         {t("contact.successTitle", "Mesaj trimis cu succes!")}
                       </h2>
-                      <p className="mx-auto mt-3 max-w-sm text-[16px] leading-[1.5] text-zinc-600 [text-wrap:pretty] first-letter:uppercase">
+                      <p className="mx-auto mt-3 max-w-sm text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 [text-wrap:pretty] first-letter:uppercase">
                         {t("contact.successText", "Îți mulțumim pentru mesaj. L-am recepționat și vom reveni cu un răspuns în 24-48 de ore.")}
                       </p>
                       <button
                         type="button"
                         onClick={() => setIsSuccess(false)}
-                        className={`mt-8 inline-flex h-12 items-center justify-center rounded-full bg-[#f5f5f7] px-7 text-[15px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`}
+                        className={`mt-8 inline-flex h-12 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 dark:border dark:border-white/[0.08] px-7 text-[15px] font-medium text-zinc-950 dark:text-white [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-white/20 ${PRESS} ${FOCUS}`}
                       >
                         {t("contact.sendAnother", "Trimite un alt mesaj")}
                       </button>
@@ -232,7 +232,7 @@ export default function ContactPage() {
                           role="alert"
                           initial={{ opacity: 0, y: -8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="flex items-start gap-3 rounded-2xl bg-rose-50 p-4 text-[14px] leading-[1.45] text-rose-800"
+                          className="flex items-start gap-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-transparent dark:border-rose-900/50 p-4 text-[14px] leading-[1.45] text-rose-800 dark:text-rose-300"
                         >
                           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
                           <p>{errorMessage}</p>
@@ -287,7 +287,7 @@ export default function ContactPage() {
                                   role="radio"
                                   aria-checked={isSelected}
                                   onClick={() => setSelectedSubject(s.id)}
-                                  className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${isSelected ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                                  className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${isSelected ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef] dark:bg-zinc-900 dark:text-zinc-200  dark:[@media(hover:hover)]:hover:bg-zinc-800 "}`}
                                 >
                                   {isSelected && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
                                   {t(s.key, s.fb)}

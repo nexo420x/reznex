@@ -56,8 +56,8 @@ const reveal: Variants = {
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950";
 const PRESS = `transition-[transform,background-color,box-shadow] duration-200 ${EASE} active:scale-[0.98] active:duration-75`;
-const LABEL = "text-[13px] font-semibold tracking-[-0.01em] text-zinc-500";
-const H2 = "text-[clamp(1.5rem,2.6vw,1.875rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-zinc-950";
+const LABEL = "text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400";
+const H2 = "text-[clamp(1.5rem,2.6vw,1.875rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-zinc-950 dark:text-white";
 
 const PLATFORM_GROUPS = [
   { key: "build", links: [
@@ -108,7 +108,7 @@ function getRecommendation(interest: InterestMatch | null, t: TFn) {
 /* Placeholder pentru proiecte fără imagine: aceeași limbă vizuală ca traseele PCB din restul site-ului. */
 function TracePlaceholder() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" className="h-full w-full text-zinc-900/[0.14]">
+    <svg aria-hidden="true" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" className="h-full w-full text-zinc-900/[0.14] dark:text-zinc-100/[0.14]">
       <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
         <path d="M-10 190H120L160 150H270L310 110H410" />
         <path d="M-10 110H80L110 80H190" />
@@ -263,19 +263,19 @@ export default function PersonalHomeDashboard() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate min-h-[calc(100vh-5rem)] overflow-hidden bg-[#fbfbfd] px-5 pb-24 pt-28 text-zinc-950 sm:px-8 sm:pt-36">
+      <div className="relative isolate min-h-[calc(100vh-5rem)] overflow-hidden bg-[#fbfbfd] px-5 pb-24 pt-28 text-zinc-950 dark:bg-[#09090b] dark:text-zinc-100 sm:px-8 sm:pt-36">
         <div className="mx-auto w-full max-w-[1280px]">
           {/* Salut */}
-          <motion.header initial="hidden" animate="visible" variants={reveal} custom={0} className="relative isolate overflow-hidden rounded-[36px] bg-white px-7 py-12 shadow-[0_1px_0_rgba(0,0,0,0.03),0_30px_80px_-40px_rgba(24,24,27,0.18)] ring-1 ring-black/[0.05] sm:rounded-[44px] sm:px-14 sm:py-16">
+          <motion.header initial="hidden" animate="visible" variants={reveal} custom={0} className="relative isolate overflow-hidden rounded-[36px] bg-white px-7 py-12 shadow-[0_1px_0_rgba(0,0,0,0.03),0_30px_80px_-40px_rgba(24,24,27,0.18)] ring-1 ring-black/[0.05] dark:bg-[#121215] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] dark:ring-white/[0.08] sm:rounded-[44px] sm:px-14 sm:py-16">
             <HeroTraces />
             <div className="relative max-w-3xl">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="min-h-[1.5rem] text-[17px] text-zinc-500 first-letter:uppercase">
+                <p className="min-h-[1.5rem] text-[17px] text-zinc-500 dark:text-zinc-400 first-letter:uppercase">
                   {now ? now.toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" }) : "\u00A0"}
                 </p>
                 <Link
                   href="/account#account-addressing"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-1 text-[12px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all duration-200 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-1 text-[12px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all duration-200 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-white/[0.12] dark:hover:text-white dark:hover:border-white/10"
                   title={locale === "en" ? "Customize your greeting style in Account" : "Personalizează stilul de adresare în Cont"}
                 >
                   <Sparkles size={13} className="text-[#eab308]" aria-hidden="true" />
@@ -283,9 +283,9 @@ export default function PersonalHomeDashboard() {
                 </Link>
               </div>
               <h1 className="mt-2 text-[clamp(2.25rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
-                {greeting},{" "}<span className="text-zinc-400">{displayName}.</span>
+                {greeting},{" "}<span className="text-zinc-400 dark:text-zinc-400">{displayName}.</span>
               </h1>
-              <p className="mt-5 max-w-xl text-[17px] leading-[1.5] text-zinc-600 sm:text-[19px] [text-wrap:pretty]">
+              <p className="mt-5 max-w-xl text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 sm:text-[19px] [text-wrap:pretty]">
                 {t("home.dashboard.intro", "Proiectele, resursele și ideile tale tehnice, într-un singur loc.")}
               </p>
               <div className="mt-8 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:items-center">
@@ -293,7 +293,7 @@ export default function PersonalHomeDashboard() {
                   <FolderPlus size={17} aria-hidden="true" />
                   {t("home.dashboard.publishProject", "Publică un proiect")}
                 </Link>
-                <Link href="/biblioteca" className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}>
+                <Link href="/biblioteca" className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}>
                   {t("home.dashboard.openLibrary", "Explorează biblioteca")}
                   <ArrowRight size={16} className={`ml-1 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
                 </Link>
@@ -304,16 +304,16 @@ export default function PersonalHomeDashboard() {
           {/* Bento */}
           <div className="mt-5 grid gap-5 lg:grid-cols-12">
             {/* Continuă */}
-            <motion.section initial="hidden" animate="visible" variants={reveal} custom={1} aria-labelledby="dashboard-projects-title" className="flex flex-col rounded-[32px] bg-[#f5f5f7] p-3 sm:rounded-[36px] lg:col-span-7 lg:row-span-2">
+            <motion.section initial="hidden" animate="visible" variants={reveal} custom={1} aria-labelledby="dashboard-projects-title" className="flex flex-col rounded-[32px] bg-[#f5f5f7] p-3 dark:bg-[#121215] dark:border dark:border-white/[0.08] sm:rounded-[36px] lg:col-span-7 lg:row-span-2">
               {loading ? (
                 <div role="status" aria-label={t("home.dashboard.loading", "Se încarcă dashboard-ul")} className="space-y-3">
-                  <div className="aspect-[16/10] animate-pulse rounded-[26px] bg-white/70 motion-reduce:animate-none" />
-                  <div className="mx-4 h-6 w-2/3 animate-pulse rounded-full bg-white/70 motion-reduce:animate-none" />
+                  <div className="aspect-[16/10] animate-pulse rounded-[26px] bg-white/70 dark:bg-white/10 motion-reduce:animate-none" />
+                  <div className="mx-4 h-6 w-2/3 animate-pulse rounded-full bg-white/70 dark:bg-white/10 motion-reduce:animate-none" />
                 </div>
               ) : featured ? (
                 <>
                   <Link href={`/projects/${featured.slug}`} className={`group block rounded-[26px] ${PRESS} ${FOCUS}`}>
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-[26px] bg-white">
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-[26px] bg-white dark:bg-[#18181b]">
                       {featured.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={featured.image_url} alt="" loading="lazy" className={`h-full w-full object-cover transition-transform duration-700 ${EASE} [@media(hover:hover)]:group-hover:scale-[1.025]`} />
@@ -321,9 +321,9 @@ export default function PersonalHomeDashboard() {
                     </div>
                     <div className="px-4 pb-3 pt-6 sm:px-6">
                       <p className={LABEL}>{t("home.dashboard.continue", "Continuă de unde ai rămas")}</p>
-                      <h2 id="dashboard-projects-title" className="mt-2 line-clamp-2 text-[clamp(1.5rem,2.8vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]">{titleOf(featured)}</h2>
-                      <p className="mt-2 text-[15px] text-zinc-500">{metaOf(featured)}</p>
-                      <span className="mt-4 inline-flex items-center text-[15px] font-medium text-zinc-950">
+                      <h2 id="dashboard-projects-title" className="mt-2 line-clamp-2 text-[clamp(1.5rem,2.8vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]">{titleOf(featured)}</h2>
+                      <p className="mt-2 text-[15px] text-zinc-500 dark:text-zinc-400">{metaOf(featured)}</p>
+                      <span className="mt-4 inline-flex items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100">
                         {t("home.dashboard.openProject", "Deschide proiectul")}
                         <ArrowRight size={16} className={`ml-1 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
                       </span>
@@ -331,39 +331,39 @@ export default function PersonalHomeDashboard() {
                   </Link>
 
                   {others.length > 0 && (
-                    <ul className="mx-1 mt-2 divide-y divide-zinc-200/80 border-t border-zinc-200/80">
+                    <ul className="mx-1 mt-2 divide-y divide-zinc-200/80 dark:divide-white/[0.06] border-t border-zinc-200/80 dark:border-white/[0.06]">
                       {others.map((project) => (
                         <li key={project.id}>
-                          <Link href={`/projects/${project.slug}`} className={`group flex items-center gap-4 rounded-2xl px-3 py-3 [@media(hover:hover)]:hover:bg-white ${PRESS} ${FOCUS}`}>
-                            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white">
+                          <Link href={`/projects/${project.slug}`} className={`group flex items-center gap-4 rounded-2xl px-3 py-3 [@media(hover:hover)]:hover:bg-white dark:[@media(hover:hover)]:hover:bg-white/[0.06] ${PRESS} ${FOCUS}`}>
+                            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.06]">
                               {project.image_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={project.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
                               ) : <CircuitBoard size={22} strokeWidth={1.5} className="text-zinc-400" aria-hidden="true" />}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="line-clamp-1 block text-[15px] font-medium tracking-[-0.01em] text-zinc-950">{titleOf(project)}</span>
-                              <span className="mt-0.5 block text-[13px] text-zinc-500">{metaOf(project)}</span>
+                              <span className="line-clamp-1 block text-[15px] font-medium tracking-[-0.01em] text-zinc-950 dark:text-white">{titleOf(project)}</span>
+                              <span className="mt-0.5 block text-[13px] text-zinc-500 dark:text-zinc-400">{metaOf(project)}</span>
                             </span>
-                            <ArrowRight size={16} className="shrink-0 text-zinc-300 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                            <ArrowRight size={16} className="shrink-0 text-zinc-300 dark:text-zinc-600 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                           </Link>
                         </li>
                       ))}
                     </ul>
                   )}
-                  <Link href="/projects" className={`mt-auto inline-flex items-center gap-1 self-start rounded-md px-4 pb-3 pt-4 text-[14px] font-medium text-zinc-700 hover:text-zinc-950 sm:px-6 ${FOCUS}`}>
+                  <Link href="/projects" className={`mt-auto inline-flex items-center gap-1 self-start rounded-md px-4 pb-3 pt-4 text-[14px] font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white sm:px-6 ${FOCUS}`}>
                     {t("home.dashboard.viewAll", "Vezi toate")}
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </>
               ) : (
-                <div className="flex min-h-[26rem] flex-1 flex-col justify-between overflow-hidden rounded-[26px] bg-white p-7 sm:p-10">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f5f5f7] text-zinc-900"><FolderPlus size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+                <div className="flex min-h-[26rem] flex-1 flex-col justify-between overflow-hidden rounded-[26px] bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-7 sm:p-10">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.08] text-zinc-900 dark:text-zinc-100"><FolderPlus size={22} strokeWidth={1.75} aria-hidden="true" /></span>
                   <div>
-                    <h2 id="dashboard-projects-title" className="text-[clamp(1.5rem,2.8vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em]">
+                    <h2 id="dashboard-projects-title" className="text-[clamp(1.5rem,2.8vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 dark:text-white">
                       {projectLoadFailed ? t("home.dashboard.projectsUnavailable", "Proiectele nu sunt disponibile acum") : t("home.dashboard.noProjects", "Încă nu ai publicat un proiect")}
                     </h2>
-                    <p className="mt-3 max-w-md text-[17px] leading-[1.5] text-zinc-600">
+                    <p className="mt-3 max-w-md text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                       {projectLoadFailed ? t("home.dashboard.projectsRetry", "Poți încerca din nou sau poți explora proiectele comunității.") : t("home.dashboard.firstProjectHint", "Începe cu ce construiești acum. Îl poți completa și publica în ritmul tău.")}
                     </p>
                     <Link href={projectLoadFailed ? "/projects" : "/projects/new"} className={`mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#facc15] px-7 text-[15px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] ${PRESS} ${FOCUS}`}>
@@ -375,32 +375,32 @@ export default function PersonalHomeDashboard() {
             </motion.section>
 
             {/* Următorul pas */}
-            <motion.section initial="hidden" animate="visible" variants={reveal} custom={2} aria-labelledby="dashboard-next-title" className="rounded-[32px] bg-white p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.2)] ring-1 ring-black/[0.05] sm:rounded-[36px] sm:p-8 lg:col-span-5">
+            <motion.section initial="hidden" animate="visible" variants={reveal} custom={2} aria-labelledby="dashboard-next-title" className="rounded-[32px] bg-white dark:bg-[#121215] dark:border dark:border-white/[0.08] p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.2)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] ring-1 ring-black/[0.05] dark:ring-white/[0.08] sm:rounded-[36px] sm:p-8 lg:col-span-5">
               <p className={`${LABEL} flex items-center gap-1.5`}><Sparkles size={15} aria-hidden="true" />{t("home.dashboard.nextForYou", "Următorul pas")}</p>
               <h2 id="dashboard-next-title" className={`${H2} mt-3`}>{recommendation.title}</h2>
-              <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600">{recommendation.detail}</p>
-              <p className="mt-4 rounded-2xl bg-[#f5f5f7] px-4 py-3 text-[13px] leading-relaxed text-zinc-600">{reasonText}</p>
+              <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{recommendation.detail}</p>
+              <p className="mt-4 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-4 py-3 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300">{reasonText}</p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href={recommendation.href} className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}>
+                <Link href={recommendation.href} className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}>
                   {t("home.dashboard.explore", "Explorează")}
                   <ArrowRight size={16} className={`ml-1 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
                 </Link>
-                <button type="button" aria-expanded={editingInterests} onClick={() => { setEditingInterests((value) => !value); setInterestMessage(null); }} className={`rounded-md text-[14px] font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 ${FOCUS}`}>
+                <button type="button" aria-expanded={editingInterests} onClick={() => { setEditingInterests((value) => !value); setInterestMessage(null); }} className={`rounded-md text-[14px] font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white ${FOCUS}`}>
                   {editingInterests ? t("home.dashboard.closeInterestEditor", "Închide editarea") : t("home.dashboard.editInterests", "Editează interesele")}
                 </button>
               </div>
 
               {editingInterests && (
-                <div className="mt-5 rounded-[24px] bg-[#f5f5f7] p-5" aria-label={t("home.dashboard.editInterests", "Editează interesele")}>
-                  <label htmlFor="dashboard-interests" className="block text-[14px] font-semibold text-zinc-900">{t("home.dashboard.interestsLabel", "Specializări și interese")}</label>
-                  <p className="mt-1 text-[13px] leading-relaxed text-zinc-500">{t("home.dashboard.interestsHint", "Separă valorile prin virgulă. Le folosim pentru recomandări personalizate.")}</p>
-                  <textarea id="dashboard-interests" value={interestDraft} onChange={(event) => { setInterestDraft(event.target.value); setInterestMessage(null); }} rows={2} maxLength={500} placeholder={t("home.dashboard.interestsPlaceholder", "De ex. ESP32, RFID, Smart Home")} className="mt-3 min-h-20 w-full resize-y rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-[15px] text-zinc-900 outline-none transition-shadow focus:border-zinc-950 focus:ring-4 focus:ring-[#facc15]/40" />
+                <div className="mt-5 rounded-[24px] bg-[#f5f5f7] dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-5" aria-label={t("home.dashboard.editInterests", "Editează interesele")}>
+                  <label htmlFor="dashboard-interests" className="block text-[14px] font-semibold text-zinc-900 dark:text-white">{t("home.dashboard.interestsLabel", "Specializări și interese")}</label>
+                  <p className="mt-1 text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">{t("home.dashboard.interestsHint", "Separă valorile prin virgulă. Le folosim pentru recomandări personalizate.")}</p>
+                  <textarea id="dashboard-interests" value={interestDraft} onChange={(event) => { setInterestDraft(event.target.value); setInterestMessage(null); }} rows={2} maxLength={500} placeholder={t("home.dashboard.interestsPlaceholder", "De ex. ESP32, RFID, Smart Home")} className="mt-3 min-h-20 w-full resize-y rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-[15px] text-zinc-900 outline-none transition-shadow focus:border-zinc-950 focus:ring-4 focus:ring-[#facc15]/40 dark:border-white/10 dark:bg-[#121215] dark:text-white" />
                   <div className="mt-3 flex flex-wrap gap-2">
                     {INTEREST_OPTIONS.map((option) => {
                       const selected = interestDraft.split(",").some((value) => value.trim().toLocaleLowerCase() === option.toLocaleLowerCase());
                       return (
-                        <button key={option} type="button" onClick={() => toggleInterest(option)} aria-pressed={selected} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium ${PRESS} ${selected ? "bg-zinc-950 text-white" : "bg-white text-zinc-700 ring-1 ring-zinc-200 [@media(hover:hover)]:hover:ring-zinc-400"}`}>
+                        <button key={option} type="button" onClick={() => toggleInterest(option)} aria-pressed={selected} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium ${PRESS} ${selected ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950" : "bg-white text-zinc-700 ring-1 ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-200 dark:ring-white/10 [@media(hover:hover)]:hover:ring-zinc-400"}`}>
                           {selected && <Check size={13} aria-hidden="true" />}{option}
                         </button>
                       );
@@ -410,21 +410,21 @@ export default function PersonalHomeDashboard() {
                     <button type="button" disabled={savingInterests} onClick={() => void saveInterests()} className={`inline-flex h-10 items-center justify-center rounded-full bg-[#facc15] px-5 text-[14px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] disabled:cursor-wait disabled:opacity-60 ${PRESS}`}>
                       {savingInterests ? t("home.dashboard.savingInterests", "Se salvează…") : t("home.dashboard.saveInterests", "Salvează interesele")}
                     </button>
-                    <button type="button" onClick={() => { setInterestDraft(Array.isArray(profile?.skills) ? profile.skills.join(", ") : profile?.skills || ""); setEditingInterests(false); setInterestMessage(null); }} className="h-10 rounded-md px-2 text-[14px] font-medium text-zinc-600 hover:text-zinc-950">{t("home.dashboard.cancel", "Anulează")}</button>
+                    <button type="button" onClick={() => { setInterestDraft(Array.isArray(profile?.skills) ? profile.skills.join(", ") : profile?.skills || ""); setEditingInterests(false); setInterestMessage(null); }} className="h-10 rounded-md px-2 text-[14px] font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">{t("home.dashboard.cancel", "Anulează")}</button>
                   </div>
-                  {interestMessage && <p role="status" className={`mt-3 text-[13px] ${interestMessage.error ? "text-rose-700" : "text-emerald-700"}`}>{interestMessage.text}</p>}
+                  {interestMessage && <p role="status" className={`mt-3 text-[13px] ${interestMessage.error ? "text-rose-700 dark:text-rose-300 " : "text-emerald-700 dark:text-emerald-300 "}`}>{interestMessage.text}</p>}
                 </div>
               )}
             </motion.section>
 
             {/* Salvate */}
-            <motion.section initial="hidden" animate="visible" variants={reveal} custom={3} aria-labelledby="dashboard-saved-title" className="relative flex items-end justify-between gap-4 rounded-[32px] bg-[#f5f5f7] p-6 sm:rounded-[36px] sm:p-8 lg:col-span-5">
+            <motion.section initial="hidden" animate="visible" variants={reveal} custom={3} aria-labelledby="dashboard-saved-title" className="relative flex items-end justify-between gap-4 rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] p-6 sm:rounded-[36px] sm:p-8 lg:col-span-5">
               <div className="min-w-0">
                 <p className={`${LABEL} flex items-center gap-1.5`}><Bookmark size={15} aria-hidden="true" />{t("home.dashboard.saved", "Resurse salvate")}</p>
-                <h2 id="dashboard-saved-title" className="mt-3 text-[clamp(3rem,5vw,4rem)] font-semibold leading-none tracking-[-0.045em] tabular-nums">{favoritesLoading ? "—" : favorites.length}</h2>
-                <p className="mt-3 max-w-[16rem] text-[15px] leading-[1.45] text-zinc-600">{t("home.dashboard.savedDescription", "Ghiduri și instrumente păstrate pentru mai târziu.")}</p>
+                <h2 id="dashboard-saved-title" className="mt-3 text-[clamp(3rem,5vw,4rem)] font-semibold leading-none tracking-[-0.045em] tabular-nums text-zinc-950 dark:text-white">{favoritesLoading ? "—" : favorites.length}</h2>
+                <p className="mt-3 max-w-[16rem] text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">{t("home.dashboard.savedDescription", "Ghiduri și instrumente păstrate pentru mai târziu.")}</p>
               </div>
-              <Link href="/account#account-saved" aria-label={t("home.dashboard.openSaved", "Deschide resursele salvate")} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${PRESS} ${FOCUS}`}>
+              <Link href="/account#account-saved" aria-label={t("home.dashboard.openSaved", "Deschide resursele salvate")} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#18181b] dark:text-white dark:border dark:border-white/[0.08] text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${PRESS} ${FOCUS}`}>
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </motion.section>
@@ -435,16 +435,16 @@ export default function PersonalHomeDashboard() {
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className={LABEL}>{t("home.dashboard.ecosystemEyebrow", "Ecosistemul Reznex")}</p>
-                <h2 id="dashboard-ecosystem-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{t("home.dashboard.explorePlatform", "Explorează toate zonele Reznex")}</h2>
+                <h2 id="dashboard-ecosystem-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]">{t("home.dashboard.explorePlatform", "Explorează toate zonele Reznex")}</h2>
               </div>
-              <p className="max-w-md text-[15px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">{t("home.dashboard.exploreDescription", "Zonele apropiate intereselor tale sunt evidențiate. Restul platformei este la un singur pas.")}</p>
+              <p className="max-w-md text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">{t("home.dashboard.exploreDescription", "Zonele apropiate intereselor tale sunt evidențiate. Restul platformei este la un singur pas.")}</p>
             </div>
 
             <div className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
               {PLATFORM_GROUPS.map((group) => {
                 const groupTitle = group.key === "build" ? t("home.dashboard.groupBuild", "Construiește și învață") : group.key === "securityRadio" ? t("home.dashboard.groupSecurityRadio", "Securitate și radio") : t("home.dashboard.groupTools", "Unelte și referințe");
                 return (
-                  <section key={group.key} aria-label={groupTitle} className="rounded-[30px] bg-[#f5f5f7] p-4 sm:rounded-[34px] sm:p-5">
+                  <section key={group.key} aria-label={groupTitle} className="rounded-[30px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] p-4 sm:rounded-[34px] sm:p-5">
                     <h3 className={`${LABEL} mb-2 px-3 pt-2`}>{groupTitle}</h3>
                     <ul>
                       {group.links.map(({ href, key, Icon }) => {
@@ -452,13 +452,13 @@ export default function PersonalHomeDashboard() {
                         const titleKey = `home.dashboard.link${key[0].toUpperCase()}${key.slice(1)}`;
                         return (
                           <li key={key}>
-                            <Link href={href} className={`group flex min-h-14 items-center gap-3.5 rounded-2xl px-3 py-2 [@media(hover:hover)]:hover:bg-white ${PRESS} ${FOCUS}`}>
-                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] ${isRecommended ? "bg-[#facc15] text-zinc-950" : "bg-white text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"}`}>
+                            <Link href={href} className={`group flex min-h-14 items-center gap-3.5 rounded-2xl px-3 py-2 [@media(hover:hover)]:hover:bg-white dark:[@media(hover:hover)]:hover:bg-white/[0.06] ${PRESS} ${FOCUS}`}>
+                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] ${isRecommended ? "bg-[#facc15] text-zinc-950" : "bg-white text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"}`}>
                                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                               </span>
-                              <span className="min-w-0 flex-1 text-[15px] font-medium tracking-[-0.01em] text-zinc-900">{t(titleKey, PLATFORM_LINK_TITLES[key])}</span>
-                              {isRecommended && <span className="shrink-0 rounded-full bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-white">{t("home.dashboard.forYou", "Pentru tine")}</span>}
-                              <ArrowRight size={15} className={`shrink-0 text-zinc-300 transition-[transform,color] duration-200 ${EASE} group-hover:translate-x-0.5 group-hover:text-zinc-500`} aria-hidden="true" />
+                              <span className="min-w-0 flex-1 text-[15px] font-medium tracking-[-0.01em] text-zinc-900 dark:text-zinc-100">{t(titleKey, PLATFORM_LINK_TITLES[key])}</span>
+                              {isRecommended && <span className="shrink-0 rounded-full bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-white dark:text-zinc-950">{t("home.dashboard.forYou", "Pentru tine")}</span>}
+                              <ArrowRight size={15} className={`shrink-0 text-zinc-300 dark:text-zinc-600 transition-[transform,color] duration-200 ${EASE} group-hover:translate-x-0.5 group-hover:text-zinc-500 dark:group-hover:text-zinc-400`} aria-hidden="true" />
                             </Link>
                           </li>
                         );

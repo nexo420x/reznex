@@ -36,10 +36,10 @@ const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 const PRESS = `transition-[transform,background-color,box-shadow,color] duration-200 ${EASE} active:scale-[0.97] active:duration-75`;
 const PRIMARY_BTN = `inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#facc15] px-7 text-[15px] font-medium tracking-[-0.01em] text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] disabled:cursor-wait disabled:opacity-60 ${PRESS} ${FOCUS}`;
-const SECONDARY_BTN = `inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-7 text-[15px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`;
-const CARD = "rounded-[32px] bg-white p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] ring-1 ring-black/[0.06] sm:rounded-[40px] sm:p-10";
-const LABEL = "mb-2 block text-[13px] font-semibold tracking-[-0.01em] text-zinc-900";
-const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+const SECONDARY_BTN = `inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-7 text-[15px] font-medium text-zinc-950 dark:text-white dark:text-white [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-[#222227] ${PRESS} ${FOCUS}`;
+const CARD = "rounded-[32px] bg-white dark:bg-[#121215] p-6 shadow-[0_30px_80px_-50px_rgba(24,24,27,0.25)] dark:shadow-none ring-1 ring-black/[0.06] dark:ring-white/[0.08] sm:rounded-[40px] sm:p-10";
+const LABEL = "mb-2 block text-[13px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-200";
+const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]";
 const SECTION = "mt-20 sm:mt-28";
 
 const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
@@ -376,7 +376,7 @@ export default function ApiKeyPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} relative min-h-screen overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black`}
         style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
       >
         <Navbar />
@@ -384,28 +384,28 @@ export default function ApiKeyPage() {
         <main className="mx-auto w-full max-w-[980px] px-5 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-44">
           {/* Hero */}
           <motion.div variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">
+            <motion.p variants={heroItem} className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">
               {tr("Sincronizare automată Reznex", "Automatic Reznex sync")}
             </motion.p>
             <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">
               {t("apiKey.title", "Conectează-ți proiectele Reznex cu")}
-              <span className="block text-zinc-400">{tr("site-ul tău.", "your website.")}</span>
+              <span className="block text-zinc-400 dark:text-zinc-400">{tr("site-ul tău.", "your website.")}</span>
             </motion.h1>
-            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
               {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio—without entering everything twice.")}
             </motion.p>
           </motion.div>
 
           {/* Explicație */}
-          <section aria-labelledby="what-title" className="mt-14 rounded-[32px] bg-[#f5f5f7] p-6 sm:mt-20 sm:rounded-[40px] sm:p-10">
+          <section aria-labelledby="what-title" className="mt-14 rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] p-6 sm:mt-20 sm:rounded-[40px] sm:p-10">
             <h2 id="what-title" className={H2}>{tr("Ce este un API Key și cu ce te ajută?", "What is an API key, and what can you do with it?")}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600 sm:text-[17px] [text-wrap:pretty]">
-              {tr("Un ", "An ")}<strong className="font-semibold text-zinc-900">API key</strong>{tr(" este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.", " securely connects your Reznex account to an external website or portfolio. Whenever you publish a project or antenna on Reznex, it can appear on your site automatically through our public API, keeping your portfolio up to date.")}
+            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600 dark:text-zinc-400 sm:text-[17px] [text-wrap:pretty]">
+              {tr("Un ", "An ")}<strong className="font-semibold text-zinc-900 dark:text-white">API key</strong>{tr(" este o cheie secretă care face legătura sigură între contul tău Reznex și site-ul sau portofoliul tău extern. De fiecare dată când publici un proiect nou sau o antenă pe Reznex, acestea se vor actualiza automat și pe site-ul tău prin intermediul API-ului nostru public, oferindu-ți un portofoliu viu și dinamic.", " securely connects your Reznex account to an external website or portfolio. Whenever you publish a project or antenna on Reznex, it can appear on your site automatically through our public API, keeping your portfolio up to date.")}
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {[tr("CORS activ", "CORS enabled"), tr("Citire read-only", "Read-only access"), tr("Criptare SHA-256", "SHA-256 encryption")].map((label) => (
-                <li key={label} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" strokeWidth={1.75} aria-hidden="true" />
+                <li key={label} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white dark:bg-[#18181b] border border-zinc-200/60 dark:border-white/[0.08] px-3.5 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300 " strokeWidth={1.75} aria-hidden="true" />
                   {label}
                 </li>
               ))}
@@ -415,13 +415,13 @@ export default function ApiKeyPage() {
           {/* Neautentificat */}
           {!authLoading && !user && (
             <section className={`${CARD} mx-auto mt-14 max-w-2xl text-center sm:mt-20`}>
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#f5f5f7] text-zinc-900">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-900 dark:text-white">
                 <Key className="h-7 w-7" strokeWidth={1.5} aria-hidden="true" />
               </span>
               <h2 className="mt-6 text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] [text-wrap:balance]">
                 {tr("Trebuie să fii autentificat pentru a genera o cheie API", "Sign in to generate an API key")}
               </h2>
-              <p className="mx-auto mt-3 max-w-md text-[16px] leading-[1.5] text-zinc-600">
+              <p className="mx-auto mt-3 max-w-md text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                 {tr("Conectează-te la contul tău Reznex pentru a accesa panoul de configurare a cheilor și a-ți conecta portofoliul extern.", "Sign in to Reznex to manage your API keys and connect your external portfolio.")}
               </p>
               <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
@@ -442,7 +442,7 @@ export default function ApiKeyPage() {
             <div className="mt-14 space-y-5 sm:mt-20">
               <section aria-labelledby="generate-title" className={CARD}>
                 <h2 id="generate-title" className={H2}>{tr("Generează o cheie API nouă", "Generate a new API key")}</h2>
-                <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600">{tr("Alege numele și datele pe care le expune această cheie.", "Choose a name and the data this key can access.")}</p>
+                <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{tr("Alege numele și datele pe care le expune această cheie.", "Choose a name and the data this key can access.")}</p>
 
                 <form onSubmit={handleGenerateKey} className="mt-8 space-y-7">
                   <div>
@@ -455,7 +455,7 @@ export default function ApiKeyPage() {
                       placeholder="Ex: Portofoliul meu Next.js"
                       maxLength={50}
                       autoComplete="off"
-                      className="h-12 w-full rounded-2xl bg-[#f5f5f7] px-4 text-[16px] text-zinc-950 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950"
+                      className="h-12 w-full rounded-2xl bg-[#f5f5f7] dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] px-4 text-[16px] text-zinc-950 dark:text-white outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#1f1f23] focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20"
                     />
                   </div>
 
@@ -471,18 +471,18 @@ export default function ApiKeyPage() {
                             role="checkbox"
                             aria-checked={on}
                             onClick={() => toggleScope(id)}
-                            className={`flex flex-col rounded-[22px] p-4 text-left ${PRESS} ${FOCUS} ${on ? "bg-white ring-2 ring-zinc-950" : "bg-[#f5f5f7] [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                            className={`flex flex-col rounded-[22px] p-4 text-left ${PRESS} ${FOCUS} ${on ? "bg-white dark:bg-[#18181b] ring-2 ring-zinc-950 dark:ring-[#facc15]" : "bg-[#f5f5f7] dark:bg-[#18181b]/50 border border-transparent dark:border-white/[0.06] [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-[#18181b]"}`}
                           >
                             <span className="flex items-center justify-between">
-                              <span className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${on ? "bg-[#f5f5f7]" : "bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]"} text-zinc-900`}>
+                              <span className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${on ? "bg-[#f5f5f7] dark:bg-[#27272a]" : "bg-white dark:bg-[#27272a] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"} text-zinc-900 dark:text-white`}>
                                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                               </span>
-                              <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-zinc-950 text-white" : "ring-1 ring-inset ring-zinc-300"}`}>
+                              <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950" : "ring-1 ring-inset ring-zinc-300 dark:ring-white/20"}`}>
                                 {on && <Check size={14} strokeWidth={3} aria-hidden="true" />}
                               </span>
                             </span>
-                            <span className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">{title}</span>
-                            <span className="mt-1 text-[13px] leading-[1.45] text-zinc-600">{desc}</span>
+                            <span className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-amber-200 dark:text-white">{title}</span>
+                            <span className="mt-1 text-[13px] leading-[1.45] text-zinc-600 dark:text-zinc-400">{desc}</span>
                           </button>
                         );
                       })}
@@ -504,23 +504,23 @@ export default function ApiKeyPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.5, ease: APPLE_EASE }}
-                      className="mt-8 rounded-[28px] bg-[#fff8db] p-5 ring-1 ring-[#facc15]/60 sm:p-7"
+                      className="mt-8 rounded-[28px] bg-[#fff8db] dark:bg-[#1c1911] p-5 ring-1 ring-[#facc15]/60 dark:ring-[#facc15]/30 sm:p-7"
                     >
                       <div className="flex items-start justify-between gap-4">
-                        <p className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                        <p className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-amber-200">
                           <AlertTriangle className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           {tr("Cheie nouă: salveaz-o acum", "New key: save it now")}
                         </p>
-                        <button type="button" onClick={() => setNewlyCreatedKey(null)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium text-zinc-700 [@media(hover:hover)]:hover:bg-black/5 ${PRESS} ${FOCUS}`}>
+                        <button type="button" onClick={() => setNewlyCreatedKey(null)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium text-zinc-700 [@media(hover:hover)]:hover:bg-black/5  dark:text-zinc-200 ${PRESS} ${FOCUS}`}>
                           {tr("Am salvat-o", "I’ve saved it")}
                         </button>
                       </div>
 
-                      <p className="mt-2 text-[14px] leading-[1.5] text-zinc-700">
+                      <p className="mt-2 text-[14px] leading-[1.5] text-zinc-700 dark:text-zinc-300">
                         {tr("Această cheie este afișată ", "This key is shown ")}<strong className="font-semibold">{tr("o singură dată", "only once")}</strong>{tr(". Din motive de securitate, nu o vei mai putea vedea ulterior în clar în platformă. Copiaz-o și adaug-o în fișierul ", ". For security, you won’t be able to view it again in Reznex. Copy it and add it to your website’s ")}<code className="rounded bg-black/[0.06] px-1.5 py-0.5 font-mono text-[13px]">.env.local</code>{tr(" al site-ului tău.", " file.")}
                       </p>
 
-                      <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-zinc-950 p-3 sm:flex-row sm:items-center sm:pl-5">
+                      <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-zinc-950 dark:bg-[#0c0c0e] border border-zinc-800 dark:border-white/[0.08] p-3 sm:flex-row sm:items-center sm:pl-5">
                         <code className="min-w-0 flex-1 select-all overflow-x-auto whitespace-nowrap px-2 py-1 font-mono text-[13px] text-emerald-400 sm:px-0 sm:text-[14px]">{newlyCreatedKey}</code>
                         <button type="button" onClick={() => copyToClipboard(newlyCreatedKey, tr("Cheia secretă API", "Secret API key"), "secret")} className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#facc15] px-5 text-[14px] font-medium text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308] ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}>
                           {copiedId === "secret" ? (<><Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />{tr("Copiat", "Copied")}</>) : (<><Copy className="h-4 w-4" aria-hidden="true" />{tr("Copiază cheia", "Copy key")}</>)}
@@ -536,58 +536,58 @@ export default function ApiKeyPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h2 id="keys-title" className={H2}>{tr("Cheile tale active", "Your active API keys")} <span className="text-zinc-400 tabular-nums">{keys.length}</span></h2>
-                    <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600">{tr("Gestionează și revocă cheile care au acces la datele tale.", "Manage and revoke keys that can access your data.")}</p>
+                    <p className="mt-2 text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{tr("Gestionează și revocă cheile care au acces la datele tale.", "Manage and revoke keys that can access your data.")}</p>
                   </div>
-                  <button type="button" onClick={fetchKeys} aria-label={tr("Reîncarcă cheile", "Refresh keys")} title={tr("Reîncarcă cheile", "Refresh keys")} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef] ${PRESS} ${FOCUS}`}>
+                  <button type="button" onClick={fetchKeys} aria-label={tr("Reîncarcă cheile", "Refresh keys")} title={tr("Reîncarcă cheile", "Refresh keys")} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-white/[0.08] [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-[#202024] ${PRESS} ${FOCUS}`}>
                     <RefreshCw className={`h-4 w-4 ${loadingKeys ? "animate-spin" : ""}`} aria-hidden="true" />
                   </button>
                 </div>
 
                 {loadingKeys && keys.length === 0 ? (
                   <div role="status" aria-label={tr("Se încarcă cheile API...", "Loading API keys...")} className="mt-8 space-y-3">
-                    {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-[22px] bg-[#f5f5f7] motion-reduce:animate-none" />)}
+                    {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-[22px] bg-[#f5f5f7] motion-reduce:animate-none dark:bg-zinc-900" />)}
                   </div>
                 ) : keys.length === 0 ? (
-                  <div className="mt-8 rounded-[24px] bg-[#f5f5f7] px-6 py-12 text-center">
+                  <div className="mt-8 rounded-[24px] bg-[#f5f5f7] dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/[0.08] px-6 py-12 text-center">
                     <Key className="mx-auto h-8 w-8 text-zinc-400" strokeWidth={1.5} aria-hidden="true" />
                     <p className="mt-4 text-[17px] font-semibold tracking-[-0.015em]">{tr("Nu ai generat încă nicio cheie API.", "You haven’t created any API keys yet.")}</p>
-                    <p className="mt-1 text-[15px] text-zinc-600">{tr("Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.", "Use the form above to create your first sync key.")}</p>
+                    <p className="mt-1 text-[15px] text-zinc-600 dark:text-zinc-400">{tr("Completează formularul de mai sus pentru a crea prima ta cheie de sincronizare.", "Use the form above to create your first sync key.")}</p>
                   </div>
                 ) : (
-                  <ul className="mt-8 divide-y divide-zinc-200/80">
+                  <ul className="mt-8 divide-y divide-zinc-200/80 dark:divide-white/[0.08]">
                     {keys.map((k) => (
                       <li key={k.id} className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 md:flex-row md:items-center md:gap-8">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[17px] font-semibold tracking-[-0.015em]">{k.name}</p>
-                          <p className="mt-1 flex items-center gap-2 font-mono text-[13px] text-zinc-500">
+                          <p className="mt-1 flex items-center gap-2 font-mono text-[13px] text-zinc-500 dark:text-zinc-400">
                             <span className="truncate">{k.key_prefix}</span>
-                            <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[12px] font-medium text-emerald-700">
+                            <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[12px] font-medium text-emerald-700 dark:text-emerald-300 ">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                               {tr("Activă", "Active")}
                             </span>
                           </p>
                           <ul className="mt-3 flex flex-wrap gap-1.5">
                             {k.scopes.map((s) => (
-                              <li key={s} className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[12px] font-medium text-zinc-700">{s}</li>
+                              <li key={s} className="rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-2.5 py-1 text-[12px] font-medium text-zinc-700 dark:text-zinc-300">{s}</li>
                             ))}
                           </ul>
                         </div>
 
                         <dl className="grid grid-cols-2 gap-4 text-[13px] md:block md:w-52 md:space-y-2">
                           <div>
-                            <dt className="text-zinc-500">{tr("Creată la", "Created")}</dt>
-                            <dd className="mt-0.5 font-medium text-zinc-900">{formatDate(k.created_at)}</dd>
+                            <dt className="text-zinc-500 dark:text-zinc-400">{tr("Creată la", "Created")}</dt>
+                            <dd className="mt-0.5 font-medium text-zinc-900 dark:text-white">{formatDate(k.created_at)}</dd>
                           </div>
                           <div>
-                            <dt className="text-zinc-500">{tr("Ultima utilizare", "Last used")}</dt>
-                            <dd className={`mt-0.5 font-medium ${k.last_used_at ? "text-zinc-900" : "text-zinc-400"}`}>{k.last_used_at ? formatDate(k.last_used_at) : tr("Neutilizată încă", "Not used yet")}</dd>
+                            <dt className="text-zinc-500 dark:text-zinc-400">{tr("Ultima utilizare", "Last used")}</dt>
+                            <dd className={`mt-0.5 font-medium ${k.last_used_at ? "text-zinc-900 dark:text-zinc-100 " : "text-zinc-400"}`}>{k.last_used_at ? formatDate(k.last_used_at) : tr("Neutilizată încă", "Not used yet")}</dd>
                           </div>
                         </dl>
 
                         <button
                           type="button"
                           onClick={() => { triggerHaptic("click"); setKeyToDelete(k); }}
-                          className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-rose-50 px-5 text-[14px] font-medium text-rose-700 [@media(hover:hover)]:hover:bg-rose-100 md:shrink-0 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600`}
+                          className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-rose-50 px-5 text-[14px] font-medium text-rose-700 [@media(hover:hover)]:hover:bg-rose-100 md:shrink-0  dark:bg-rose-950/30 dark:text-rose-300 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600`}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                           {tr("Revocare", "Revoke")}
@@ -602,16 +602,16 @@ export default function ApiKeyPage() {
 
           {/* Documentație */}
           <section aria-labelledby="docs-title" className={SECTION}>
-            <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{tr("Documentație și exemple de cod", "Documentation & code examples")}</p>
+            <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{tr("Documentație și exemple de cod", "Documentation & code examples")}</p>
             <h2 id="docs-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
               {tr("Cum integrezi API-ul pe site-ul tău", "How to add the API to your website")}
             </h2>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f5f7] pl-4 pr-1.5 font-mono text-[13px] text-zinc-800">
+              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-zinc-200/60 dark:border-white/[0.08] pl-4 pr-1.5 font-mono text-[13px] text-zinc-800 dark:text-zinc-200">
                 GET /api/v1/activity
-                <button type="button" onClick={() => copyToClipboard("https://www.reznex.ro/api/v1/activity", tr("Endpoint-ul API", "API endpoint"), "endpoint")} aria-label={tr("Copiază endpoint-ul", "Copy endpoint")} className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 [@media(hover:hover)]:hover:bg-black/5 [@media(hover:hover)]:hover:text-zinc-950 ${PRESS} ${FOCUS}`}>
-                  {copiedId === "endpoint" ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                <button type="button" onClick={() => copyToClipboard("https://www.reznex.ro/api/v1/activity", tr("Endpoint-ul API", "API endpoint"), "endpoint")} aria-label={tr("Copiază endpoint-ul", "Copy endpoint")} className={`flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 [@media(hover:hover)]:hover:bg-black/5 [@media(hover:hover)]:hover:text-zinc-950  dark:text-zinc-400 ${PRESS} ${FOCUS}`}>
+                  {copiedId === "endpoint" ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300 " aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 </button>
               </span>
             </div>
@@ -628,7 +628,7 @@ export default function ApiKeyPage() {
                     aria-selected={active}
                     aria-controls="code-panel"
                     onClick={() => { triggerHaptic("toggle"); setActiveCodeTab(id); }}
-                    className={`h-9 shrink-0 rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                    className={`h-9 shrink-0 rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-sm" : "bg-[#f5f5f7] dark:bg-[#18181b] text-zinc-700 dark:text-zinc-300 border border-transparent dark:border-white/[0.06] [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-[#202024]"}`}
                   >
                     {label}
                   </button>
@@ -636,8 +636,8 @@ export default function ApiKeyPage() {
               })}
             </div>
 
-            <div id="code-panel" role="tabpanel" aria-labelledby={`tab-${activeCodeTab}`} className="relative mt-4 overflow-hidden rounded-[24px] bg-zinc-950 sm:rounded-[28px]">
-              <button type="button" onClick={() => copyToClipboard(CODE[activeCodeTab], tr("Exemplul de cod", "Code example"), "snippet")} className={`absolute right-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-[13px] font-medium text-zinc-100 [@media(hover:hover)]:hover:bg-white/20 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}>
+            <div id="code-panel" role="tabpanel" aria-labelledby={`tab-${activeCodeTab}`} className="relative mt-4 overflow-hidden rounded-[24px] bg-zinc-950 dark:bg-[#0c0c0e] border border-zinc-800 dark:border-white/[0.08] sm:rounded-[28px]">
+              <button type="button" onClick={() => copyToClipboard(CODE[activeCodeTab], tr("Exemplul de cod", "Code example"), "snippet")} className={`absolute right-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-[13px] font-medium text-zinc-100 [@media(hover:hover)]:hover:bg-white/20  dark:bg-zinc-900/10  dark:[@media(hover:hover)]:hover:bg-zinc-800 ${PRESS} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}>
                 {copiedId === "snippet" ? (<><Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />{tr("Copiat", "Copied")}</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" />{tr("Copiază", "Copy")}</>)}
               </button>
               <pre tabIndex={0} className="max-h-[32rem] overflow-auto p-5 pt-14 font-mono text-[12.5px] leading-[1.65] text-zinc-200 focus-visible:outline-none sm:p-7 sm:pt-14 sm:text-[13px]">{CODE[activeCodeTab]}</pre>
@@ -647,7 +647,7 @@ export default function ApiKeyPage() {
           {/* Pași */}
           <section aria-labelledby="steps-title" className={SECTION}>
             <div className="mx-auto max-w-xl text-center">
-              <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{tr("Ghid de integrare", "Integration guide")}</p>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{tr("Ghid de integrare", "Integration guide")}</p>
               <h2 id="steps-title" className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 {tr("Cum funcționează, în 3 pași", "How it works, in 3 steps")}
               </h2>
@@ -655,31 +655,31 @@ export default function ApiKeyPage() {
 
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
               {steps.map((s) => (
-                <li key={s.n} className="flex flex-col justify-between rounded-[28px] bg-[#f5f5f7] p-6 sm:p-7">
+                <li key={s.n} className="flex flex-col justify-between rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] p-6 sm:p-7">
                   <div>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-white text-[17px] font-semibold tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.06)]">{s.n}</span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-white dark:bg-[#18181b] text-zinc-900 dark:text-white border border-transparent dark:border-white/[0.08] text-[17px] font-semibold tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.06)]">{s.n}</span>
                     <h3 className="mt-5 text-[19px] font-semibold leading-tight tracking-[-0.02em]">{s.title}</h3>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600">{s.text}</p>
+                    <p className="mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400 dark:text-zinc-400">{s.text}</p>
                   </div>
-                  <p className="mt-6 overflow-x-auto whitespace-nowrap border-t border-zinc-200 pt-4 text-[12px] font-medium text-zinc-500">{s.foot}</p>
+                  <p className="mt-6 overflow-x-auto whitespace-nowrap border-t border-zinc-200 dark:border-white/[0.08] pt-4 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">{s.foot}</p>
                 </li>
               ))}
             </ol>
 
             {/* Mulțumiri partener */}
-            <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[28px] bg-white p-5 ring-1 ring-black/[0.06] sm:flex-row sm:items-center sm:p-6">
+            <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[28px] bg-white dark:bg-[#121215] p-5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] sm:flex-row sm:items-center sm:p-6">
               <div className="flex items-center gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-zinc-950 p-2">
                   <Image src="/quixilir.png" alt="QX Robotics" width={44} height={44} className="h-full w-full object-contain" />
                 </span>
                 <div>
-                  <p className="text-[13px] font-semibold text-zinc-500">{tr("Mulțumiri speciale", "Special thanks")}</p>
-                  <p className="mt-0.5 text-[15px] leading-[1.45] text-zinc-700">
-                    {tr("Mulțumim partenerului nostru ", "Thanks to our partner ")}<strong className="font-semibold text-zinc-950">QX Robotics</strong>{tr(" pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.", " for the idea and vision behind this API sync integration.")}
+                  <p className="text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">{tr("Mulțumiri speciale", "Special thanks")}</p>
+                  <p className="mt-0.5 text-[15px] leading-[1.45] text-zinc-700 dark:text-zinc-300">
+                    {tr("Mulțumim partenerului nostru ", "Thanks to our partner ")}<strong className="font-semibold text-zinc-950 dark:text-white">QX Robotics</strong>{tr(" pentru ideea și viziunea din spatele integrării acestui sistem de sincronizare API.", " for the idea and vision behind this API sync integration.")}
                   </p>
                 </div>
               </div>
-              <Link href="/parteneri" onClick={() => triggerHaptic("click")} className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}>
+              <Link href="/parteneri" onClick={() => triggerHaptic("click")} className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-white ${FOCUS}`}>
                 {tr("Partener Reznex", "Reznex partner")}
                 <ChevronRight size={18} strokeWidth={2} className={`ml-0.5 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
               </Link>
@@ -709,15 +709,15 @@ export default function ApiKeyPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 48 }}
                 transition={{ duration: 0.5, ease: APPLE_EASE }}
-                className="relative w-full max-w-md rounded-t-[32px] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.35)] sm:rounded-[32px] sm:p-8"
+                className="relative w-full max-w-md rounded-t-[32px] bg-white dark:bg-[#121215] border border-transparent dark:border-white/[0.08] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.35)] sm:rounded-[32px] sm:p-8"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-300 ">
                   <AlertTriangle className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <h2 id="revoke-title" className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.03em]">
                   {tr("Revoci cheia „", "Revoke key “")}{keyToDelete.name}{"”?"}
                 </h2>
-                <p id="revoke-desc" className="mt-2 text-[15px] leading-[1.5] text-zinc-600">
+                <p id="revoke-desc" className="mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                   {tr("Site-urile sau aplicațiile care folosesc această cheie (", "Websites and apps using this key (")}<span className="font-mono text-[13px]">{keyToDelete.key_prefix}</span>{tr(") nu vor mai putea sincroniza datele de pe Reznex. Această acțiune este ireversibilă.", ") will no longer sync data from Reznex. This action can’t be undone.")}
                 </p>
                 <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

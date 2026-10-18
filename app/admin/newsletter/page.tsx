@@ -359,22 +359,22 @@ export default function AdminNewsletterPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16">
       {/* HEADER PAGINĂ ADMIN */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm dark:bg-zinc-900">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-[10px] font-semibold tracking-wide">
-            <Sparkles size={12} className="text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-[10px] font-semibold tracking-wide dark:bg-amber-950/30 dark:border-amber-400/25 dark:text-amber-300 ">
+            <Sparkles size={12} className="text-amber-600 dark:text-amber-300 " />
             <span>REZNEX NEWSLETTER CONTROL</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">
             Gestionare Newsletter &amp; Campanii E-mail
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-slate-500">
+          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400">
             Compune e-mailuri premium, folosește design custom HTML și vezi preview-ul live 1:1.
           </p>
         </div>
 
         {/* CONTROALE TAB-URI PRINCIPALE */}
-        <div className="flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 self-start sm:self-auto">
+        <div className="flex items-center bg-slate-100 dark:bg-white/[0.06] p-1.5 rounded-2xl border border-slate-200 dark:border-white/[0.08] self-start sm:self-auto">
           <button
             onClick={() => {
               triggerHaptic("click");
@@ -382,8 +382,8 @@ export default function AdminNewsletterPage() {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "compose"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-slate-900 dark:text-white shadow-sm dark:bg-zinc-900 "
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-zinc-100 "
             }`}
           >
             <Send size={14} />
@@ -397,8 +397,8 @@ export default function AdminNewsletterPage() {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "schedule"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-slate-900 dark:text-white shadow-sm dark:bg-zinc-900 "
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-zinc-100 "
             }`}
           >
             <Calendar size={14} />
@@ -411,8 +411,8 @@ export default function AdminNewsletterPage() {
       <div
         className={`p-6 rounded-3xl border transition-all shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${
           isPaused
-            ? "bg-rose-50 border-rose-200 text-rose-950"
-            : "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+            ? "bg-rose-50 border-rose-200 text-rose-950 dark:bg-rose-950/30 dark:border-rose-400/25 dark:text-rose-300 "
+            : "bg-emerald-50/70 border-emerald-200 text-emerald-950 dark:bg-emerald-950/30 dark:border-emerald-400/25 dark:text-emerald-300 "
         }`}
       >
         <div className="flex items-start gap-4">
@@ -433,18 +433,18 @@ export default function AdminNewsletterPage() {
                   isPaused ? "bg-rose-600 animate-ping" : "bg-emerald-500 motion-reduce:animate-none"
                 }`}
               />
-              <span className="text-[11px] font-semibold tracking-wide text-slate-700">
+              <span className="text-[11px] font-semibold tracking-wide text-slate-700 dark:text-zinc-300">
                 {isPaused ? "STATUS: SISTEM SUSPENDAT / OPRIT ⛔" : "STATUS: SISTEM ACTIV & OPERAȚIONAL 🟢"}
               </span>
             </div>
 
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
               {isPaused
                 ? "Newsletter-ul este OPRIT complet! Niciun e-mail nu va fi expediat."
                 : "Newsletter-ul funcționează normal. Expedierea e-mailurilor este activă."}
             </h2>
 
-            <p className="text-xs font-medium text-slate-600 leading-relaxed max-w-2xl">
+            <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
               {isPaused
                 ? "Butonul de pauză este ACTIVAT. Toate expedierile manuale, abonările noi și trimiterile automate sunt BLOCATE la nivel de server API până când apeși pe Butonul de Reactivare."
                 : "Apasă pe butonul roșu de mai jos dacă dorești să oprești temporar sau definitiv trimiterea e-mailurilor către abonați."}
@@ -480,15 +480,15 @@ export default function AdminNewsletterPage() {
 
       {/* MESAJE NOTIFICARE */}
       {successMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3 text-xs font-bold shadow-sm">
-          <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3 text-xs font-bold shadow-sm dark:bg-emerald-950/30 dark:border-emerald-400/25 dark:text-emerald-300 ">
+          <CheckCircle2 size={18} className="text-emerald-600 shrink-0 dark:text-emerald-300 " />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center gap-3 text-xs font-bold shadow-sm">
-          <AlertCircle size={18} className="text-rose-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center gap-3 text-xs font-bold shadow-sm dark:bg-rose-950/30 dark:border-rose-400/25 dark:text-rose-300 ">
+          <AlertCircle size={18} className="text-rose-600 shrink-0 dark:text-rose-300 " />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -498,15 +498,15 @@ export default function AdminNewsletterPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* FORMULAR DE COMPUNERE (STANGA) */}
-          <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+          <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-6 dark:bg-zinc-900">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] pb-4">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Zap size={18} className="text-amber-500" />
                 <span>Editează Conținutul E-mailului</span>
               </h2>
 
               {/* SELECTOR MOD: TEXT CURAT vs CUSTOM HTML */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <div className="flex items-center bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl border border-slate-200 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => {
@@ -514,7 +514,7 @@ export default function AdminNewsletterPage() {
                     setUseCustomHtml(false);
                   }}
                   className={`px-3 py-1 rounded-lg text-[10px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    !useCustomHtml ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                    !useCustomHtml ? "bg-white text-slate-900 dark:text-white shadow-sm dark:bg-zinc-900 " : "text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   <FileText size={12} />
@@ -527,10 +527,10 @@ export default function AdminNewsletterPage() {
                     setUseCustomHtml(true);
                   }}
                   className={`px-3 py-1 rounded-lg text-[10px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    useCustomHtml ? "bg-white text-amber-900 shadow-sm" : "text-slate-500"
+                    useCustomHtml ? "bg-white text-amber-900 shadow-sm dark:bg-zinc-900  dark:text-amber-300 " : "text-slate-500 dark:text-zinc-400"
                   }`}
                 >
-                  <Code size={12} className="text-amber-600" />
+                  <Code size={12} className="text-amber-600 dark:text-amber-300 " />
                   <span>Cod HTML Custom</span>
                 </button>
               </div>
@@ -539,7 +539,7 @@ export default function AdminNewsletterPage() {
             <form onSubmit={handleSendNow} className="space-y-4">
               {/* SUBIECT E-MAIL */}
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold tracking-wide text-slate-600">
+                <label className="block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                   Subiect E-mail (Subject Line)
                 </label>
                 <input
@@ -548,7 +548,7 @@ export default function AdminNewsletterPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="ex: Reznex Newsletter — Ediție Specială"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                  className="w-full bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                 />
               </div>
 
@@ -556,7 +556,7 @@ export default function AdminNewsletterPage() {
                 <>
                   {/* TITLU HEADER INTERN */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold tracking-wide text-slate-600">
+                    <label className="block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                       Titlu Mare Ediție (H1 Header)
                     </label>
                     <input
@@ -565,13 +565,13 @@ export default function AdminNewsletterPage() {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="ex: Ghiduri Noi de Antene & Microcontrollere"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
+                      className="w-full bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
                     />
                   </div>
 
                   {/* MESAJ CORP STANDARD */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold tracking-wide text-slate-600">
+                    <label className="block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                       Mesaj Principal (Format Text)
                     </label>
                     <textarea
@@ -580,14 +580,14 @@ export default function AdminNewsletterPage() {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Scrie mesajul tău aici..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
+                      className="w-full bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all leading-relaxed"
                     />
                   </div>
 
                   {/* RECOMANDARE OPȚIONALĂ (FEATURED ITEM) */}
-                  <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-3">
-                    <p className="text-[11px] font-semibold tracking-wide text-amber-900 flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-amber-600" />
+                  <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-3 dark:bg-amber-950/30 dark:border-amber-400/25 ">
+                    <p className="text-[11px] font-semibold tracking-wide text-amber-900 flex items-center gap-1.5 dark:text-amber-300 ">
+                      <Sparkles size={13} className="text-amber-600 dark:text-amber-300 " />
                       <span>Recomandarea Ediției (Opțional)</span>
                     </p>
 
@@ -597,7 +597,7 @@ export default function AdminNewsletterPage() {
                         value={featuredTitle}
                         onChange={(e) => setFeaturedTitle(e.target.value)}
                         placeholder="Titlu resursă recomandată (ex: Calculator Antene)"
-                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] dark:bg-zinc-900 dark:border-amber-400/25 "
                       />
 
                       <input
@@ -605,7 +605,7 @@ export default function AdminNewsletterPage() {
                         value={featuredUrl}
                         onChange={(e) => setFeaturedUrl(e.target.value)}
                         placeholder="URL resursă (ex: https://www.reznex.ro/...)"
-                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                        className="w-full bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] dark:bg-zinc-900 dark:border-amber-400/25 "
                       />
                     </div>
                   </div>
@@ -614,12 +614,12 @@ export default function AdminNewsletterPage() {
                 /* MOD EDITOR HTML CUSTOM */
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="block text-[11px] font-semibold tracking-wide text-amber-900 flex items-center gap-1.5">
-                      <Code size={14} className="text-amber-600" />
+                    <label className="block text-[11px] font-semibold tracking-wide text-amber-900 flex items-center gap-1.5 dark:text-amber-300 ">
+                      <Code size={14} className="text-amber-600 dark:text-amber-300 " />
                       <span>Cod HTML Custom (Design Complet Personalizat)</span>
                     </label>
-                    <span className="text-[10px] font-bold text-slate-600">
-                      Variabilă link dezabonare: <code className="bg-slate-100 text-slate-800 px-1 py-0.5 rounded font-mono">{"{{UNSUBSCRIBE_URL}}"}</code>
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-zinc-400">
+                      Variabilă link dezabonare: <code className="bg-slate-100 dark:bg-white/[0.06] text-slate-800 dark:text-zinc-100 px-1 py-0.5 rounded font-mono">{"{{UNSUBSCRIBE_URL}}"}</code>
                     </span>
                   </div>
 
@@ -631,8 +631,8 @@ export default function AdminNewsletterPage() {
                     className="w-full bg-slate-950 text-amber-300 font-mono text-xs rounded-2xl p-4 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-[#facc15] leading-relaxed shadow-inner"
                   />
 
-                  <p className="text-[11px] font-medium text-slate-600">
-                    💡 <span className="font-bold text-slate-700">Notă Anti-Spam:</span> Dacă nu adaugi un link de dezabonare în HTML-ul tău, sistemul va anexa automat la final un subsol minimalist cu link-ul de Dezabonare 1-Click pentru conformitate.
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                    💡 <span className="font-bold text-slate-700 dark:text-zinc-300">Notă Anti-Spam:</span> Dacă nu adaugi un link de dezabonare în HTML-ul tău, sistemul va anexa automat la final un subsol minimalist cu link-ul de Dezabonare 1-Click pentru conformitate.
                   </p>
                 </div>
               )}
@@ -644,8 +644,8 @@ export default function AdminNewsletterPage() {
                   disabled={isSubmitting || isPaused}
                   className={`flex-1 py-3.5 rounded-2xl font-semibold text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${
                     isPaused
-                      ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300"
-                      : "bg-slate-900 hover:bg-black text-[#facc15]"
+                      ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300 dark:bg-zinc-800 dark:border-white/10 "
+                      : "bg-slate-900 dark:bg-white hover:bg-black dark:hover:bg-zinc-200 text-[#facc15] dark:text-zinc-950"
                   }`}
                 >
                   {isSubmitting ? (
@@ -667,23 +667,23 @@ export default function AdminNewsletterPage() {
 
           {/* PREVIEW 1:1 LIVE REAL (DREAPTA) */}
           <div className="lg:col-span-6 space-y-4 sticky top-6">
-            <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm dark:bg-zinc-900">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-amber-500" />
-                <span className="text-xs font-semibold tracking-wide text-slate-900">
+                <span className="text-xs font-semibold tracking-wide text-slate-900 dark:text-white">
                   Preview Live 1:1 (Redat exact ca în Email Client)
                 </span>
               </div>
 
               {/* COMMUTATOR DESKTOP / MOBILE */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <div className="flex items-center bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl border border-slate-200 dark:border-white/[0.08]">
                 <button
                   onClick={() => {
                     triggerHaptic("click");
                     setPreviewTab("desktop");
                   }}
                   className={`px-3 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
-                    previewTab === "desktop" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                    previewTab === "desktop" ? "bg-white text-slate-900 dark:text-white shadow-sm dark:bg-zinc-900 " : "text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   Desktop
@@ -694,7 +694,7 @@ export default function AdminNewsletterPage() {
                     setPreviewTab("mobile");
                   }}
                   className={`px-3 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
-                    previewTab === "mobile" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                    previewTab === "mobile" ? "bg-white text-slate-900 dark:text-white shadow-sm dark:bg-zinc-900 " : "text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   Mobil
@@ -704,27 +704,27 @@ export default function AdminNewsletterPage() {
 
             {/* CONTAINER FRAME PREVIEW */}
             <div
-              className={`mx-auto transition-all duration-300 rounded-3xl overflow-hidden border border-slate-300 shadow-xl bg-slate-100 ${
+              className={`mx-auto transition-all duration-300 rounded-3xl overflow-hidden border border-slate-300 shadow-xl bg-slate-100 dark:bg-white/[0.06]  dark:border-white/10 ${
                 previewTab === "mobile" ? "max-w-sm" : "w-full"
               }`}
             >
               {/* BARA BROWSER/MAIL MOCKUP */}
-              <div className="bg-slate-200 px-4 py-2.5 border-b border-slate-300 flex items-center justify-between text-[11px] font-bold text-slate-600">
+              <div className="bg-slate-200 px-4 py-2.5 border-b border-slate-300 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-zinc-400 dark:bg-zinc-800 dark:border-white/10">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  <span className="ml-2 font-mono text-[10px] text-slate-500 truncate max-w-[200px]">
+                  <span className="ml-2 font-mono text-[10px] text-slate-500 dark:text-zinc-400 truncate max-w-[200px]">
                     Reznex &lt;contact@reznex.ro&gt;
                   </span>
                 </div>
-                <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-500">
+                <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-500 dark:text-zinc-400">
                   {previewTab === "mobile" ? "Mobil 375px" : "Desktop 600px"}
                 </span>
               </div>
 
               {/* IFRAME SUBCONTINUT HTML REAL */}
-              <div className="bg-white min-h-[500px]">
+              <div className="bg-white min-h-[500px] dark:bg-zinc-900">
                 <iframe
                   title="Reznex Email Preview"
                   srcDoc={getExactHtmlPreview()}
@@ -759,7 +759,7 @@ export default function AdminNewsletterPage() {
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center shrink-0 w-full sm:w-auto">
+              <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center shrink-0 w-full sm:w-auto dark:bg-zinc-900/10">
                 <span className="text-[10px] font-semibold tracking-wide text-amber-300 block">
                   Următoarea Trimitere Automată
                 </span>
@@ -775,56 +775,56 @@ export default function AdminNewsletterPage() {
 
           {/* STATISTICI CHEIE */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-              <span className="text-[10px] font-semibold tracking-wide text-slate-600">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-2">
+              <span className="text-[10px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                 Abonați Activi Confirmați
               </span>
-              <p className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+              <p className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Users className="text-amber-500 shrink-0" size={20} />
                 <span>Bază de Date Supabase</span>
               </p>
-              <p className="text-xs font-semibold text-emerald-600 font-bold">
+              <p className="text-xs font-semibold text-emerald-600 font-bold dark:text-emerald-300 ">
                 100% Double Opt-In Activi
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-              <span className="text-[10px] font-semibold tracking-wide text-slate-600">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-2">
+              <span className="text-[10px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                 Livrabilitate E-mail
               </span>
-              <p className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+              <p className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <ShieldCheck className="text-emerald-500 shrink-0" size={20} />
                 <span>99.8% Inbox Score</span>
               </p>
-              <p className="text-xs font-semibold text-slate-500">
+              <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                 Expeditor: Reznex &lt;contact@reznex.ro&gt;
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-              <span className="text-[10px] font-semibold tracking-wide text-slate-600">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-2">
+              <span className="text-[10px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                 Credite Subsol (Footer)
               </span>
-              <p className="text-base font-semibold text-slate-900 flex items-center gap-2">
+              <p className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Globe className="text-blue-500 shrink-0" size={18} />
                 <span>REZNEX ENGINEERING</span>
               </p>
-              <p className="text-xs font-semibold text-slate-500">
+              <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                 Standard Anti-Spam &amp; Unsubscribe 1-Click
               </p>
             </div>
           </div>
 
           {/* FORMULAR PROGRAMARE E-MAIL NOU */}
-          <div className="rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm space-y-4">
-            <h2 className="text-sm font-semibold tracking-wide text-slate-900 flex items-center gap-2">
+          <div className="rounded-3xl p-6 sm:p-8 bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-4">
+            <h2 className="text-sm font-semibold tracking-wide text-slate-900 dark:text-white flex items-center gap-2">
               <Calendar size={16} className="text-amber-500" />
               <span>Programează o Trimitere la o Dată Specifică</span>
             </h2>
 
             <form onSubmit={handleScheduleEmail} className="flex flex-col sm:flex-row gap-3 items-end">
               <div className="flex-1 space-y-1">
-                <label className="block text-[11px] font-semibold tracking-wide text-slate-600">
+                <label className="block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-zinc-400">
                   Selectează Data &amp; Ora Trimiterii
                 </label>
                 <input
@@ -832,7 +832,7 @@ export default function AdminNewsletterPage() {
                   required
                   value={scheduleDate}
                   onChange={(e) => setScheduleDate(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                  className="w-full bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                 />
               </div>
 
@@ -841,8 +841,8 @@ export default function AdminNewsletterPage() {
                 disabled={isPaused}
                 className={`px-6 py-2.5 rounded-2xl font-semibold text-xs transition-all shadow-sm flex items-center gap-2 cursor-pointer ${
                   isPaused
-                    ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300"
-                    : "bg-slate-900 hover:bg-black text-[#facc15]"
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300 dark:bg-zinc-800 dark:border-white/10 "
+                    : "bg-slate-900 dark:bg-white hover:bg-black dark:hover:bg-zinc-200 text-[#facc15] dark:text-zinc-950"
                 }`}
               >
                 <Clock size={14} />
@@ -852,18 +852,18 @@ export default function AdminNewsletterPage() {
           </div>
 
           {/* TABEL CU TOATE E-MAILURILE PROGRAMATE & ISTORIC CONTROL */}
-          <div className="rounded-3xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold tracking-wide text-slate-900">
+                <h2 className="text-sm font-semibold tracking-wide text-slate-900 dark:text-white">
                   E-mailuri Programate &amp; Control Coadă (Queue)
                 </h2>
-                <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400 mt-0.5">
                   Poți anula oricând un e-mail programat înainte ca acesta să fie expediat.
                 </p>
               </div>
 
-              <span className="text-xs font-bold bg-slate-100 px-3 py-1 rounded-full text-slate-700">
+              <span className="text-xs font-bold bg-slate-100 dark:bg-white/[0.06] px-3 py-1 rounded-full text-slate-700 dark:text-zinc-300">
                 {scheduledList.length} E-mailuri în listă
               </span>
             </div>
@@ -871,7 +871,7 @@ export default function AdminNewsletterPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
+                  <tr className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] bg-slate-50 dark:bg-[#18181b]/80 dark:bg-white/[0.04] text-[10px] font-semibold tracking-wide text-slate-400">
                     <th className="py-4 px-6">Ediție / Subiect</th>
                     <th className="py-4 px-6">Dată &amp; Oră Programată</th>
                     <th className="py-4 px-6">Destinatari</th>
@@ -879,35 +879,35 @@ export default function AdminNewsletterPage() {
                     <th className="py-4 px-6 text-right">Acțiuni Control</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-bold text-slate-700 dark:text-zinc-300">
                   {scheduledList.map((item) => (
-                    <tr key={item.id} className="transition-colors hover:bg-slate-50/50">
+                    <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.04] dark:bg-[#18181b]/50">
                       <td className="py-4 px-6 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">{item.title}</div>
+                        <div className="font-semibold text-slate-900 dark:text-white">{item.title}</div>
                         <div className="text-[11px] font-medium text-slate-400 truncate max-w-xs">{item.subject}</div>
                       </td>
-                      <td className="py-4 px-6 text-slate-600 whitespace-nowrap">
+                      <td className="py-4 px-6 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Clock size={13} className="text-amber-500" />
                           <span>{item.scheduledFor}</span>
                         </div>
                       </td>
-                      <td className="py-4 px-6 whitespace-nowrap text-slate-900 font-mono">
+                      <td className="py-4 px-6 whitespace-nowrap text-slate-900 dark:text-white font-mono">
                         {item.recipientCount} abonați
                       </td>
                       <td className="py-4 px-6 whitespace-nowrap">
                         {item.status === "scheduled" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold border border-amber-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold border border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-400/25 ">
                             <Clock size={11} /> Programat
                           </span>
                         )}
                         {item.status === "sent" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-semibold border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-semibold border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-400/25 ">
                             <Check size={11} /> Trimis
                           </span>
                         )}
                         {item.status === "cancelled" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-semibold border border-rose-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-semibold border border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-400/25 ">
                             <XCircle size={11} /> Anulat
                           </span>
                         )}
@@ -916,7 +916,7 @@ export default function AdminNewsletterPage() {
                         {item.status === "scheduled" ? (
                           <button
                             onClick={() => handleCancelScheduled(item.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition-colors border border-rose-200 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition-colors border border-rose-200 cursor-pointer dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/30 dark:border-rose-400/25 "
                           >
                             <Trash2 size={13} />
                             <span>Anulează Programarea</span>

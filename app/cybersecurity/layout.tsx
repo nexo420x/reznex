@@ -45,7 +45,7 @@ export default function CybersecurityLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans antialiased">
+    <div className="min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans antialiased dark:bg-zinc-900 dark:text-zinc-100">
       {children}
     </div>
   );

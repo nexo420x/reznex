@@ -33,27 +33,27 @@ function getActionBadge(action: string) {
     case 'audit_export_pdf':
       return { bg: 'bg-slate-900 text-[#facc15] border-slate-800', label: 'Export Raport PDF', icon: FileText };
     case 'audit_export_excel':
-      return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', label: 'Export Tabel Excel', icon: FileSpreadsheet };
+      return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/25', label: 'Export Tabel Excel', icon: FileSpreadsheet };
 
     // ALTE EVENIMENTE SISTEM
     case 'maintenance_on':
-      return { bg: 'bg-rose-50 text-rose-700 border-rose-100', label: 'Mentenanță ACTIVATĂ', icon: ShieldAlert };
+      return { bg: 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-400/10 dark:text-rose-300 dark:border-rose-400/25', label: 'Mentenanță ACTIVATĂ', icon: ShieldAlert };
     case 'maintenance_off':
-      return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', label: 'Mentenanță DEZACTIVATĂ', icon: Server };
+      return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/25', label: 'Mentenanță DEZACTIVATĂ', icon: Server };
     case 'user_role_change':
-      return { bg: 'bg-amber-50 text-amber-700 border-amber-100', label: 'Schimbare Rol Utilizator', icon: Key };
+      return { bg: 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/25', label: 'Schimbare Rol Utilizator', icon: Key };
     case 'user_delete':
-      return { bg: 'bg-rose-50 text-rose-800 border-rose-200', label: 'Utilizator Șters', icon: ShieldAlert };
+      return { bg: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-400/10 dark:text-rose-300 dark:border-rose-400/25', label: 'Utilizator Șters', icon: ShieldAlert };
     case 'auth_login':
-      return { bg: 'bg-violet-50 text-violet-700 border-violet-100', label: 'Utilizator Logat', icon: User };
+      return { bg: 'bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-400/10 dark:text-violet-300 dark:border-violet-400/25', label: 'Utilizator Logat', icon: User };
     case 'auth_signup':
-      return { bg: 'bg-teal-50 text-teal-700 border-teal-100', label: 'Cont Nou Creat', icon: User };
+      return { bg: 'bg-teal-50 text-teal-700 border-teal-100 dark:bg-teal-400/10 dark:text-teal-300 dark:border-teal-400/25', label: 'Cont Nou Creat', icon: User };
     case 'auth_password_reset':
-      return { bg: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100', label: 'Parolă Schimbată', icon: Key };
+      return { bg: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100 dark:bg-fuchsia-400/10 dark:text-fuchsia-300 dark:border-fuchsia-400/25', label: 'Parolă Schimbată', icon: Key };
     case 'auth_logout':
-      return { bg: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Utilizator Deconectat', icon: User };
+      return { bg: 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.08]', label: 'Utilizator Deconectat', icon: User };
     default:
-      return { bg: 'bg-slate-50 text-slate-700 border-slate-100', label: action, icon: Radio };
+      return { bg: 'bg-slate-50 dark:bg-[#18181b] text-slate-700 dark:text-zinc-300 border-slate-100 dark:border-white/[0.06]', label: action, icon: Radio };
   }
 }
 
@@ -242,22 +242,22 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
   };
 
   return (
-    <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
+    <div className="space-y-6 md:space-y-8 bg-slate-50 dark:bg-[#18181b]/50 dark:bg-[#09090b] p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900 dark:text-white dark:text-zinc-100">
       
       {/* HEADER LIGHT CU ACCENT LIME & BUTOANE EXPORT */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm">
         
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
                 Audit Logs & Securitate
               </h1>
-              <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+              <span className="rounded-full bg-slate-100 border border-slate-200 dark:border-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:text-zinc-400 dark:bg-zinc-800">
                 Admin Mode
               </span>
             </div>
-            <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500">
+            <p className="max-w-xl text-xs sm:text-sm font-semibold text-slate-500 dark:text-zinc-400">
               Istoricul modificărilor sensibile de sistem pe Reznex. Toate acțiunile sunt stocate securizat conform normativelor GDPR.
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
             <button
               onClick={exportToPDF}
               disabled={!logs || logs.length === 0}
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-[#facc15] hover:bg-slate-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white px-4 py-2.5 text-xs font-bold text-[#facc15] dark:text-zinc-950 hover:bg-slate-800 dark:hover:bg-zinc-200 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <FileText size={15} />
               <span>Export PDF (Securizat)</span>
@@ -281,7 +281,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
               <span>Export Excel</span>
             </button>
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-600">
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#18181b] px-3.5 py-2.5 text-xs font-semibold text-slate-600 dark:text-zinc-400">
               <Radio size={12} className="motion-reduce:animate-none text-emerald-500" />
               <span>Live Monitor</span>
             </div>
@@ -290,16 +290,16 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
       </div>
 
       {/* TABEL REGISTRU LOGS */}
-      <div className="overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="overflow-hidden rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm">
+        <div className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 tracking-tight">Registre Audit</h2>
-            <p className="mt-0.5 text-xs font-semibold text-slate-500">Vizualizezi istoricul acțiunilor recente de infrastructură</p>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">Registre Audit</h2>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-zinc-400">Vizualizezi istoricul acțiunilor recente de infrastructură</p>
           </div>
 
           <div className="text-right">
             <span className="text-[11px] font-bold text-slate-400 block">
-              Sesiune activă: <strong className="text-slate-700">Petru Hârjabă</strong>
+              Sesiune activă: <strong className="text-slate-700 dark:text-zinc-300">Petru Hârjabă</strong>
             </span>
           </div>
         </div>
@@ -312,7 +312,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold tracking-wide text-slate-400">
+                <tr className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] bg-slate-50 dark:bg-[#18181b]/80 dark:bg-white/[0.04] text-[10px] font-semibold tracking-wide text-slate-400">
                   <th className="py-4 px-6">Dată & Oră</th>
                   <th className="py-4 px-6">Autor (Actor)</th>
                   <th className="py-4 px-6">Tip Eveniment</th>
@@ -320,14 +320,14 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
                   <th className="py-4 px-6">IP Securizat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-bold text-slate-700 dark:text-zinc-300">
                 {logs.map((log: any) => {
                   const badge = getActionBadge(log.action);
                   const Icon = badge.icon;
                   
                   return (
-                    <tr key={log.id} className="transition-colors hover:bg-slate-50/50">
-                      <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
+                    <tr key={log.id} className="transition-colors hover:bg-slate-50 dark:bg-[#18181b]/50 dark:hover:bg-white/[0.04]">
+                      <td className="py-4 px-6 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-xs font-semibold">
                           <Calendar size={13} className="text-slate-400" />
                           <span>
@@ -343,7 +343,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
                         </div>
                       </td>
 
-                      <td className="py-4 px-6 font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="py-4 px-6 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         {log.actor_name || 'petru'}
                       </td>
 
@@ -354,7 +354,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
                         </span>
                       </td>
 
-                      <td className="py-4 px-6 text-slate-600 min-w-[280px] max-w-[400px] break-words whitespace-normal font-medium">
+                      <td className="py-4 px-6 text-slate-600 dark:text-zinc-400 min-w-[280px] max-w-[400px] break-words whitespace-normal font-medium">
                         {log.description}
                       </td>
 

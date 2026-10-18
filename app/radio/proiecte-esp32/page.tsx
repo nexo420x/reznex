@@ -33,7 +33,7 @@ export default function RadioMicrocontrollersPage() {
   const [activeTab, setActiveTab] = useState<"why" | "hardware" | "pinout" | "code" | "pitfalls">("why");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 font-sans selection:bg-purple-100 selection:text-purple-900">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#09090b] text-slate-800 dark:text-zinc-100 dark:text-zinc-100 font-sans selection:bg-purple-100 selection:text-purple-900">
       <Navbar />
 
       {/* AMBIENT LIGHTING GLOWS - DESIGN LUMINOS */}
@@ -42,17 +42,17 @@ export default function RadioMicrocontrollersPage() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         
         {/* 1. HERO SECTION - CLAR ȘI DIRECT PE SUBIECT */}
-        <header className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-semibold">
-            <Cpu size={14} className="text-purple-600" />
+        <header className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-semibold dark:bg-purple-950/30 dark:border-purple-400/25 dark:text-purple-300 ">
+            <Cpu size={14} className="text-purple-600 dark:text-purple-300 " />
             <span>{tr("Proiecte radio DIY • ESP32 și Arduino", "DIY radio projects • ESP32 & Arduino")}</span>
           </div>
 
           <div className="space-y-4 max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
               {tr("Când radioul întâlnește programarea", "Where radio meets code")}
             </h1>
-            <p className="text-base text-slate-600 leading-relaxed font-normal">
+            <p className="text-base text-slate-600 dark:text-zinc-400 leading-relaxed font-normal">
               {tr("Explorează proiecte educaționale cu microcontrolere ESP32 și Arduino: telemetrie radio, generare de semnal pentru laborator și decodarea codului Morse. Vei găsi mai jos explicații, componente și scheme orientative.", "Explore educational ESP32 and Arduino projects: radio telemetry, lab signal generation, and Morse code decoding. Find project overviews, parts, and reference wiring below.")}
             </p>
           </div>
@@ -63,9 +63,9 @@ export default function RadioMicrocontrollersPage() {
               href="https://www.printables.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 font-medium text-xs hover:bg-purple-100 transition shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 font-medium text-xs hover:bg-purple-100 transition shadow-sm dark:bg-purple-950/30 dark:border-purple-400/25 dark:text-purple-300 dark:hover:bg-purple-950/30 "
             >
-              <Box size={16} className="text-purple-600" />
+              <Box size={16} className="text-purple-600 dark:text-purple-300 " />
               <span>{tr("Descarcă modele 3D pentru carcase (.STL)", "Download 3D enclosure models (.STL)")}</span>
               <ExternalLink size={12} className="text-purple-500" />
             </a>
@@ -75,9 +75,9 @@ export default function RadioMicrocontrollersPage() {
         {/* 2. SELECȚIE PROIECTE RADIO */}
         <section className="space-y-4">
           <div>
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Alege un proiect", "Choose a project")}</span>
-            <h2 className="text-2xl font-bold text-slate-900">{tr("Ce vrei să construiești?", "What would you like to build?")}</h2>
-            <p className="text-xs text-slate-500 mt-1">{tr("Selectează un proiect pentru a vedea componentele, conexiunile și explicațiile:", "Select a project to explore its parts, connections, and explanations:")}</p>
+            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block dark:text-purple-300 ">{tr("Alege un proiect", "Choose a project")}</span>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{tr("Ce vrei să construiești?", "What would you like to build?")}</h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{tr("Selectează un proiect pentru a vedea componentele, conexiunile și explicațiile:", "Select a project to explore its parts, connections, and explanations:")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -89,21 +89,21 @@ export default function RadioMicrocontrollersPage() {
               }}
               className={`p-5 rounded-2xl border text-left transition-all space-y-3 ${
                 activeProject === "lora"
-                  ? "bg-purple-50/70 border-purple-300 ring-2 ring-purple-400/20 shadow-sm"
-                  : "bg-white border-slate-200/80 hover:bg-slate-50"
+                  ? "bg-purple-50/70 border-purple-300 ring-2 ring-purple-400/20 shadow-sm dark:bg-purple-950/30 dark:border-purple-400/25 "
+                  : "bg-white border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] hover:bg-slate-50 dark:bg-[#18181b] dark:hover:bg-zinc-900 "
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="p-2.5 rounded-xl bg-purple-100 text-purple-700">
+                <div className="p-2.5 rounded-xl bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-300 ">
                   <MapPin size={20} />
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950/30 dark:text-purple-300 ">
                   {tr("Poziție și telemetrie", "Position & telemetry")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">{tr("1. Nod de telemetrie LoRa", "1. LoRa telemetry node")}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-white">{tr("1. Nod de telemetrie LoRa", "1. LoRa telemetry node")}</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mt-1">
                   {tr("Transmite telemetrie de poziție prin radio, fără conexiune la internet. Recepția la distanță depinde de echipamente, teren și reglementări.", "Send position telemetry over radio without an internet connection. Range depends on equipment, terrain, and local regulations.")}
                 </p>
               </div>
@@ -117,21 +117,21 @@ export default function RadioMicrocontrollersPage() {
               }}
               className={`p-5 rounded-2xl border text-left transition-all space-y-3 ${
                 activeProject === "vfo"
-                  ? "bg-sky-50/70 border-sky-300 ring-2 ring-sky-400/20 shadow-sm"
-                  : "bg-white border-slate-200/80 hover:bg-slate-50"
+                  ? "bg-sky-50/70 border-sky-300 ring-2 ring-sky-400/20 shadow-sm dark:bg-sky-400/10 dark:border-sky-400/40"
+                  : "bg-white border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] hover:bg-slate-50 dark:bg-[#18181b] dark:hover:bg-zinc-900 "
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="p-2.5 rounded-xl bg-sky-100 text-sky-700">
+                <div className="p-2.5 rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
                   <Radio size={20} />
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-400/10 dark:text-sky-300">
                   {tr("Generare de semnal", "Signal generation")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">{tr("2. Generator de semnal VFO", "2. VFO signal generator")}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-white">{tr("2. Generator de semnal VFO", "2. VFO signal generator")}</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mt-1">
                   {tr("Un proiect de laborator pentru generarea unui semnal cu Si5351. Gama efectivă și stabilitatea depind de circuit și configurație.", "A lab project for generating signals with the Si5351. Usable range and stability depend on the circuit and setup.")}
                 </p>
               </div>
@@ -145,21 +145,21 @@ export default function RadioMicrocontrollersPage() {
               }}
               className={`p-5 rounded-2xl border text-left transition-all space-y-3 ${
                 activeProject === "cw"
-                  ? "bg-amber-50/70 border-amber-300 ring-2 ring-amber-400/20 shadow-sm"
-                  : "bg-white border-slate-200/80 hover:bg-slate-50"
+                  ? "bg-amber-50/70 border-amber-300 ring-2 ring-amber-400/20 shadow-sm dark:bg-amber-950/30 dark:border-amber-400/25 "
+                  : "bg-white border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] hover:bg-slate-50 dark:bg-[#18181b] dark:hover:bg-zinc-900 "
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="p-2.5 rounded-xl bg-amber-100 text-amber-700">
+                <div className="p-2.5 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300 ">
                   <Code2 size={20} />
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300 ">
                   {tr("Decodare audio", "Audio decoding")}
                 </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">{tr("3. Decodor Morse (CW)", "3. Morse decoder (CW)")}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-white">{tr("3. Decodor Morse (CW)", "3. Morse decoder (CW)")}</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mt-1">
                   {tr("Detectează tonuri Morse dintr-o sursă audio și afișează caracterele decodate pe ecran.", "Detect Morse tones from an audio source and display the decoded characters.")}
                 </p>
               </div>
@@ -168,11 +168,11 @@ export default function RadioMicrocontrollersPage() {
         </section>
 
         {/* 3. STRUCTURA EXPLICATIVĂ A PROIECTULUI SELECTAT */}
-        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-white/[0.06] pb-4">
             <div>
-              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Ghid detaliat", "Project guide")}</span>
-              <h2 className="text-xl font-bold text-slate-900">
+              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block dark:text-purple-300 ">{tr("Ghid detaliat", "Project guide")}</span>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 {activeProject === "lora" && tr("Nod de telemetrie LoRa (ESP32 + GPS)", "LoRa telemetry node (ESP32 + GPS)")}
                 {activeProject === "vfo" && tr("Generator de semnal VFO (Si5351 + Arduino)", "VFO signal generator (Si5351 + Arduino)")}
                 {activeProject === "cw" && tr("Decodor Morse (Arduino + ecran LCD)", "Morse decoder (Arduino + LCD)")}
@@ -180,11 +180,11 @@ export default function RadioMicrocontrollersPage() {
             </div>
 
             {/* MENIU TAB-URI */}
-            <div className="flex flex-wrap bg-slate-100 p-1 rounded-xl text-xs font-bold gap-1 self-start sm:self-auto">
+            <div className="flex flex-wrap bg-slate-100 p-1 rounded-xl text-xs font-bold gap-1 self-start sm:self-auto dark:bg-zinc-800">
               <button
                 onClick={() => setActiveTab("why")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "why" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  activeTab === "why" ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900  dark:text-purple-300 " : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 {tr("Cum funcționează?", "How does it work?")}
@@ -192,7 +192,7 @@ export default function RadioMicrocontrollersPage() {
               <button
                 onClick={() => setActiveTab("hardware")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "hardware" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  activeTab === "hardware" ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900  dark:text-purple-300 " : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 {tr("Componente", "Parts")}
@@ -200,7 +200,7 @@ export default function RadioMicrocontrollersPage() {
               <button
                 onClick={() => setActiveTab("pinout")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "pinout" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  activeTab === "pinout" ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900  dark:text-purple-300 " : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 {tr("Conexiuni", "Wiring")}
@@ -208,7 +208,7 @@ export default function RadioMicrocontrollersPage() {
               <button
                 onClick={() => setActiveTab("code")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "code" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  activeTab === "code" ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900  dark:text-purple-300 " : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 {tr("Exemplu de cod", "Code example")}
@@ -216,7 +216,7 @@ export default function RadioMicrocontrollersPage() {
               <button
                 onClick={() => setActiveTab("pitfalls")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "pitfalls" ? "bg-white text-purple-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  activeTab === "pitfalls" ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900  dark:text-purple-300 " : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 {tr("Siguranță și depanare", "Safety & troubleshooting")}
@@ -226,7 +226,7 @@ export default function RadioMicrocontrollersPage() {
 
           {/* TAB 1: LA CE TE AJUTĂ (EXPLICAT PE ÎNȚELES) */}
           {activeTab === "why" && (
-            <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
               {activeProject === "lora" && (
                 <>
                   <p>
@@ -266,68 +266,68 @@ export default function RadioMicrocontrollersPage() {
           {activeTab === "hardware" && (
             <div className="space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <ShoppingBag size={14} className="text-purple-600" /> {tr("Componente necesare", "Parts you'll need")}
+                <ShoppingBag size={14} className="text-purple-600 dark:text-purple-300 " /> {tr("Componente necesare", "Parts you'll need")}
               </h3>
 
               {activeProject === "lora" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. {tr("Modul ESP32 + LoRa (SX1278)", "ESP32 + LoRa module (SX1278)")}</span>
-                    <p className="text-slate-500">{tr("Procesează datele și comunică prin radio; verifică banda, puterea și antena permise local.", "Processes data and communicates over radio; check locally permitted bands, power, and antenna requirements.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">1. {tr("Modul ESP32 + LoRa (SX1278)", "ESP32 + LoRa module (SX1278)")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Procesează datele și comunică prin radio; verifică banda, puterea și antena permise local.", "Processes data and communicates over radio; check locally permitted bands, power, and antenna requirements.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. {tr("Modul GPS (u-blox NEO-6M)", "GPS module (u-blox NEO-6M)")}</span>
-                    <p className="text-slate-500">{tr("Furnizează poziția estimată prin sateliți GNSS; precizia variază în funcție de recepție și mediu.", "Provides a GNSS-based position estimate; accuracy varies with reception and surroundings.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">2. {tr("Modul GPS (u-blox NEO-6M)", "GPS module (u-blox NEO-6M)")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Furnizează poziția estimată prin sateliți GNSS; precizia variază în funcție de recepție și mediu.", "Provides a GNSS-based position estimate; accuracy varies with reception and surroundings.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. {tr("Antenă potrivită pentru banda autorizată", "Antenna suited to the permitted band")}</span>
-                    <p className="text-slate-500">{tr("Folosește o antenă acordată pentru banda și modulul tău radio.", "Use an antenna tuned for your radio module and operating band.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">3. {tr("Antenă potrivită pentru banda autorizată", "Antenna suited to the permitted band")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Folosește o antenă acordată pentru banda și modulul tău radio.", "Use an antenna tuned for your radio module and operating band.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. {tr("Acumulator 18650 și circuit de protecție", "18650 cell and protection circuit")}</span>
-                    <p className="text-slate-500">{tr("Alege un acumulator compatibil și un încărcător adecvat. Respectă instrucțiunile de siguranță pentru celulele Li-ion.", "Choose a compatible cell and suitable charger. Follow Li-ion battery safety instructions.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">4. {tr("Acumulator 18650 și circuit de protecție", "18650 cell and protection circuit")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Alege un acumulator compatibil și un încărcător adecvat. Respectă instrucțiunile de siguranță pentru celulele Li-ion.", "Choose a compatible cell and suitable charger. Follow Li-ion battery safety instructions.")}</p>
                   </div>
                 </div>
               )}
 
               {activeProject === "vfo" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. {tr("Modul Si5351", "Si5351 module")}</span>
-                    <p className="text-slate-500">{tr("Sintetizatorul de ceas programabil folosit în proiect.", "The programmable clock generator used in this project.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">1. {tr("Modul Si5351", "Si5351 module")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Sintetizatorul de ceas programabil folosit în proiect.", "The programmable clock generator used in this project.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. {tr("Placă Arduino Nano / Uno", "Arduino Nano / Uno board")}</span>
-                    <p className="text-slate-500">{tr("Controlează sintetizatorul prin magistrala I²C.", "Controls the synthesizer over the I²C bus.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">2. {tr("Placă Arduino Nano / Uno", "Arduino Nano / Uno board")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Controlează sintetizatorul prin magistrala I²C.", "Controls the synthesizer over the I²C bus.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. {tr("Encoder rotativ", "Rotary encoder")}</span>
-                    <p className="text-slate-500">{tr("Permite ajustarea frecvenței din interfața proiectului.", "Lets you adjust the frequency from the project interface.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">3. {tr("Encoder rotativ", "Rotary encoder")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Permite ajustarea frecvenței din interfața proiectului.", "Lets you adjust the frequency from the project interface.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. {tr("Ecran OLED I²C (0,96 inchi)", "I²C OLED display (0.96 inch)")}</span>
-                    <p className="text-slate-500">{tr("Afișează setarea selectată; precizia depinde de calibrarea hardware.", "Shows the selected setting; accuracy depends on hardware calibration.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">4. {tr("Ecran OLED I²C (0,96 inchi)", "I²C OLED display (0.96 inch)")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Afișează setarea selectată; precizia depinde de calibrarea hardware.", "Shows the selected setting; accuracy depends on hardware calibration.")}</p>
                   </div>
                 </div>
               )}
 
               {activeProject === "cw" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">1. {tr("Placă Arduino Uno sau Nano", "Arduino Uno or Nano board")}</span>
-                    <p className="text-slate-500">{tr("Analizează semnalul audio și estimează temporizarea tonurilor.", "Analyzes the audio signal and estimates tone timing.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">1. {tr("Placă Arduino Uno sau Nano", "Arduino Uno or Nano board")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Analizează semnalul audio și estimează temporizarea tonurilor.", "Analyzes the audio signal and estimates tone timing.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">2. {tr("Ecran LCD 16×2 cu adaptor I²C", "16×2 LCD with I²C adapter")}</span>
-                    <p className="text-slate-500">{tr("Afișează caracterele decodate pe două rânduri.", "Displays decoded characters on two lines.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">2. {tr("Ecran LCD 16×2 cu adaptor I²C", "16×2 LCD with I²C adapter")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Afișează caracterele decodate pe două rânduri.", "Displays decoded characters on two lines.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">3. {tr("Etaj de condiționare audio / filtru", "Audio conditioning stage / filter")}</span>
-                    <p className="text-slate-500">{tr("Adaptează nivelul audio și poate reduce zgomotul; proiectează intrarea pentru a proteja pinul microcontrolerului.", "Conditions the audio level and may reduce noise; design the input to protect the microcontroller pin.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">3. {tr("Etaj de condiționare audio / filtru", "Audio conditioning stage / filter")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Adaptează nivelul audio și poate reduce zgomotul; proiectează intrarea pentru a proteja pinul microcontrolerului.", "Conditions the audio level and may reduce noise; design the input to protect the microcontroller pin.")}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="font-bold text-slate-900 block">4. {tr("Cablu audio și cuplaj adecvat", "Audio cable and suitable coupling")}</span>
-                    <p className="text-slate-500">{tr("Conectează ieșirea audio printr-un circuit de intrare sigur, potrivit nivelurilor plăcii.", "Connect the audio output through a safe input circuit matched to the board's voltage levels.")}</p>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] space-y-1">
+                    <span className="font-bold text-slate-900 dark:text-white block">4. {tr("Cablu audio și cuplaj adecvat", "Audio cable and suitable coupling")}</span>
+                    <p className="text-slate-500 dark:text-zinc-400">{tr("Conectează ieșirea audio printr-un circuit de intrare sigur, potrivit nivelurilor plăcii.", "Connect the audio output through a safe input circuit matched to the board's voltage levels.")}</p>
                   </div>
                 </div>
               )}
@@ -337,9 +337,9 @@ export default function RadioMicrocontrollersPage() {
           {/* TAB 3: DIAGRAMĂ CONEXIUNI (PINOUT CLAR) */}
           {activeTab === "pinout" && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
                 <span className="flex items-center gap-1.5">
-                  <Wrench size={16} className="text-purple-600" /> {tr("Conexiuni orientative între componente:", "Reference connections between components:")}
+                  <Wrench size={16} className="text-purple-600 dark:text-purple-300 " /> {tr("Conexiuni orientative între componente:", "Reference connections between components:")}
                 </span>
               </div>
 
@@ -391,7 +391,7 @@ export default function RadioMicrocontrollersPage() {
                   </div>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 italic">
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 italic">
                 {tr("Notă: verifică schema exactă pentru placa și modulele tale înainte de conectare. Tensiunile logice și atribuirea pinilor diferă între modele; întrerupe alimentarea înainte de recablare.", "Note: check the exact pinout for your board and modules before wiring. Logic levels and pin assignments vary by model; disconnect power before rewiring.")}
               </p>
             </div>
@@ -400,37 +400,37 @@ export default function RadioMicrocontrollersPage() {
           {/* TAB 4: CUM FUNCȚIONEAZĂ CODUL */}
           {activeTab === "code" && (
             <div className="space-y-3 font-mono text-xs">
-              <span className="text-slate-600 font-sans font-bold text-xs block">
+              <span className="text-slate-600 dark:text-zinc-400 font-sans font-bold text-xs block">
                 {tr("Exemplu conceptual de procesare:", "Conceptual processing example:")}
               </span>
               <div className="p-4 rounded-2xl bg-slate-900 text-slate-200 overflow-x-auto leading-relaxed text-[11px]">
                 {activeProject === "lora" && (
                   <code>
-                    <span className="text-slate-500">// {tr("1. Citește coordonatele GPS", "1. Read GPS coordinates")}</span><br />
+                    <span className="text-slate-500 dark:text-zinc-400">// {tr("1. Citește coordonatele GPS", "1. Read GPS coordinates")}</span><br />
                     String gpsData = <span className="text-amber-300">getGPSLocation</span>();<br />
                     <br />
-                    <span className="text-slate-500">// {tr("2. Pregătește mesajul pentru protocolul ales", "2. Prepare a message for your chosen protocol")}</span><br />
+                    <span className="text-slate-500 dark:text-zinc-400">// {tr("2. Pregătește mesajul pentru protocolul ales", "2. Prepare a message for your chosen protocol")}</span><br />
                     LoRa.<span className="text-sky-300">beginPacket</span>();<br />
                     LoRa.<span className="text-amber-300">print</span>(<span className="text-emerald-300">"POSITION:"</span> + gpsData);<br />
-                    LoRa.<span className="text-sky-300">endPacket</span>(); <span className="text-slate-500">// {tr("Transmite numai pe o frecvență și cu parametri autorizați", "Transmit only on an authorized frequency and with permitted settings")}</span>
+                    LoRa.<span className="text-sky-300">endPacket</span>(); <span className="text-slate-500 dark:text-zinc-400">// {tr("Transmite numai pe o frecvență și cu parametri autorizați", "Transmit only on an authorized frequency and with permitted settings")}</span>
                   </code>
                 )}
 
                 {activeProject === "vfo" && (
                   <code>
-                    <span className="text-slate-500">// {tr("Actualizează setarea când rotești encoderul", "Update the setting when the encoder turns")}</span><br />
+                    <span className="text-slate-500 dark:text-zinc-400">// {tr("Actualizează setarea când rotești encoderul", "Update the setting when the encoder turns")}</span><br />
                     si5351.<span className="text-sky-300">set_freq</span>(frequency * 100ULL, SI5351_CLK0);<br />
-                    display.<span className="text-amber-300">print</span>(frequency / 1000000.0); <span className="text-slate-500">// {tr("Afișează MHz", "Display MHz")}</span>
+                    display.<span className="text-amber-300">print</span>(frequency / 1000000.0); <span className="text-slate-500 dark:text-zinc-400">// {tr("Afișează MHz", "Display MHz")}</span>
                   </code>
                 )}
 
                 {activeProject === "cw" && (
                   <code>
-                    <span className="text-slate-500">// {tr("Măsoară durata tonului audio", "Measure the audio tone duration")}</span><br />
+                    <span className="text-slate-500 dark:text-zinc-400">// {tr("Măsoară durata tonului audio", "Measure the audio tone duration")}</span><br />
                     <span className="text-purple-400">if</span> (audioSignal &gt; threshold) &#123;<br />
                     &nbsp;&nbsp;duration = <span className="text-sky-300">pulseIn</span>(audioPin, HIGH);<br />
-                    &nbsp;&nbsp;<span className="text-purple-400">if</span> (duration &lt; 200) <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"."</span>); <span className="text-slate-500">// {tr("Punct", "Dot")}</span><br />
-                    &nbsp;&nbsp;<span className="text-purple-400">else</span> <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"-"</span>); <span className="text-slate-500">// {tr("Linie", "Dash")}</span><br />
+                    &nbsp;&nbsp;<span className="text-purple-400">if</span> (duration &lt; 200) <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"."</span>); <span className="text-slate-500 dark:text-zinc-400">// {tr("Punct", "Dot")}</span><br />
+                    &nbsp;&nbsp;<span className="text-purple-400">else</span> <span className="text-amber-300">printToLCD</span>(<span className="text-emerald-300">"-"</span>); <span className="text-slate-500 dark:text-zinc-400">// {tr("Linie", "Dash")}</span><br />
                     &#125;
                   </code>
                 )}
@@ -441,8 +441,8 @@ export default function RadioMicrocontrollersPage() {
           {/* TAB 5: CE SĂ NU FACI (GREȘELI CRITICE RADIO) */}
           {activeTab === "pitfalls" && (
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
-                <div className="flex items-center gap-2 font-bold text-amber-800">
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2 dark:bg-amber-950/30 dark:border-amber-400/25 dark:text-amber-300 ">
+                <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300 ">
                   <AlertTriangle size={16} />
                   <span>{tr("Risc major: emisia fără sarcina sau antena potrivită", "Major risk: transmitting without a suitable load or antenna")}</span>
                 </div>
@@ -451,8 +451,8 @@ export default function RadioMicrocontrollersPage() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
-                <span className="font-bold text-slate-900 block">{tr("Cablarea și interferențele:", "Wiring and interference:")}</span>
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181b] dark:bg-[#18181b] border border-slate-100 dark:border-white/[0.06] dark:border-white/[0.08] text-xs text-slate-600 dark:text-zinc-400 space-y-1">
+                <span className="font-bold text-slate-900 dark:text-white block">{tr("Cablarea și interferențele:", "Wiring and interference:")}</span>
                 <p className="leading-relaxed">
                   {tr("Păstrează conexiunile RF și de semnal conform documentației modulului. Cablarea necorespunzătoare poate introduce zgomot sau pierderi; folosește decuplarea și împământarea recomandate pentru circuit.", "Route RF and signal connections according to the module documentation. Poor wiring can add noise or loss; use the decoupling and grounding recommended for the circuit.")}
                 </p>
@@ -462,11 +462,11 @@ export default function RadioMicrocontrollersPage() {
         </section>
 
         {/* 4. SECTIUNE MODEL 3D CARCASĂ */}
-        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+        <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">{tr("Carcase și protecție", "Enclosures & protection")}</span>
-            <h3 className="text-lg font-bold text-slate-900">{tr("Ai nevoie de o carcasă pentru utilizare în teren?", "Need an enclosure for field use?")}</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block dark:text-purple-300 ">{tr("Carcase și protecție", "Enclosures & protection")}</span>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{tr("Ai nevoie de o carcasă pentru utilizare în teren?", "Need an enclosure for field use?")}</h3>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
               {tr("Poți găsi modele de carcase printabile 3D pe Printables. Verifică dimensiunile și compatibilitatea cu placa, bateria și conectorii tăi.", "Find 3D-printable enclosure designs on Printables. Check their dimensions and fit against your board, battery, and connectors.")}
             </p>
           </div>
@@ -497,7 +497,7 @@ export default function RadioMicrocontrollersPage() {
 
           <Link
             href="/contact"
-            className="px-6 py-3 rounded-full bg-white text-purple-900 font-bold text-xs hover:bg-purple-50 transition shadow-sm shrink-0 flex items-center gap-2"
+            className="px-6 py-3 rounded-full bg-white text-purple-900 font-bold text-xs hover:bg-purple-50 transition shadow-sm shrink-0 flex items-center gap-2 dark:bg-zinc-900 dark:text-purple-300 dark:hover:bg-purple-950/30 "
           >
             <span>{tr("Trimite proiectul", "Submit your project")}</span>
             <ArrowRight size={14} />

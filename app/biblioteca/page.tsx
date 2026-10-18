@@ -197,9 +197,9 @@ function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
             <motion.div
               animate={{ y: [-3, 3, -3] }}
               transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-              className="flex items-center gap-3 rounded-full bg-white py-2.5 pl-5 pr-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
+              className="flex items-center gap-3 rounded-full bg-white py-2.5 pl-5 pr-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:bg-zinc-900"
             >
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">AICI! :)</span>
+              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-zinc-100">AICI! :)</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#facc15] text-zinc-950">
                 <ChevronDown size={20} strokeWidth={2.5} aria-hidden="true" />
               </span>
@@ -650,29 +650,29 @@ function FeatureCard({
       initial="hidden"
       animate="visible"
       aria-labelledby={`feature-${item.id}`}
-      className={`flex flex-col justify-between rounded-[28px] p-7 sm:rounded-[32px] sm:p-8 ${
-        dark ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-950"
+      className={`flex flex-col justify-between rounded-[28px] p-7 sm:rounded-[32px] sm:p-8 border ${
+        dark ? "bg-zinc-950 text-white border-zinc-800" : "bg-[#f5f5f7] dark:bg-[#121215] text-zinc-950 dark:text-white border-transparent dark:border-white/[0.08]"
       }`}
     >
       <div>
         <div className="flex items-start justify-between gap-3">
           <span
             className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-              dark ? "bg-white/10 text-white" : "bg-white text-zinc-900"
+              dark ? "bg-white/10 text-white dark:bg-zinc-900/10 " : "bg-white dark:bg-white/10 text-zinc-900 dark:text-white"
             }`}
           >
             <Icon className="h-6 w-6" />
           </span>
           <span
             className={`rounded-full px-3 py-1 text-[12px] font-medium ${
-              dark ? "bg-white/10 text-zinc-300" : "bg-white text-zinc-600"
+              dark ? "bg-white/10 text-zinc-300 dark:bg-zinc-900/10 " : "bg-white dark:bg-white/10 text-zinc-600 dark:text-zinc-300"
             }`}
           >
             {item.tag}
           </span>
         </div>
 
-        <p className={`mt-6 text-[13px] font-medium ${dark ? "text-zinc-400" : "text-zinc-500"}`}>
+        <p className={`mt-6 text-[13px] font-medium ${dark ? "text-zinc-400" : "text-zinc-600 dark:text-zinc-400"}`}>
           {item.categoryLabel}
         </p>
         <h3
@@ -681,12 +681,12 @@ function FeatureCard({
         >
           {item.title}
         </h3>
-        <p className={`mt-3 text-[15px] leading-[1.5] [text-wrap:pretty] ${dark ? "text-zinc-300" : "text-zinc-600"}`}>
+        <p className={`mt-3 text-[15px] leading-[1.5] [text-wrap:pretty] ${dark ? "text-zinc-300" : "text-zinc-600 dark:text-zinc-400"}`}>
           {item.description}
         </p>
 
-        <div className={`mt-6 border-t pt-5 ${dark ? "border-white/10" : "border-zinc-200"}`}>
-          <p className={`mb-3 text-[13px] font-semibold ${dark ? "text-zinc-400" : "text-zinc-500"}`}>
+        <div className={`mt-6 border-t pt-5 ${dark ? "border-white/10" : "border-zinc-200 dark:border-white/10"}`}>
+          <p className={`mb-3 text-[13px] font-semibold ${dark ? "text-zinc-400" : "text-zinc-600 dark:text-zinc-400"}`}>
             {tr("Ce include:", "What's included:")}
           </p>
           <ul className="space-y-2.5">
@@ -694,13 +694,13 @@ function FeatureCard({
               <li
                 key={idx}
                 className={`flex items-start gap-2.5 text-[14px] leading-[1.4] ${
-                  dark ? "text-zinc-200" : "text-zinc-700"
+                  dark ? "text-zinc-200" : "text-zinc-700 dark:text-zinc-300"
                 }`}
               >
                 <Check
                   size={16}
                   strokeWidth={2.5}
-                  className={`mt-0.5 shrink-0 ${dark ? "text-[#facc15]" : "text-zinc-900"}`}
+                  className={`mt-0.5 shrink-0 ${dark ? "text-[#facc15]" : "text-zinc-900 dark:text-[#facc15]"}`}
                   aria-hidden="true"
                 />
                 <span>{feat}</span>
@@ -724,8 +724,8 @@ function FeatureCard({
                 href={act.href}
                 className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-[14px] font-semibold tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                   act.primary
-                    ? "bg-zinc-950 text-white [@media(hover:hover)]:hover:bg-zinc-800"
-                    : "bg-white text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-100"
+                    ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200"
+                    : "bg-white dark:bg-white/10 text-zinc-950 dark:text-white border border-transparent dark:border-white/10 [@media(hover:hover)]:hover:bg-zinc-100 dark:[@media(hover:hover)]:hover:bg-white/20"
                 }`}
               >
                 {act.label}
@@ -736,13 +736,13 @@ function FeatureCard({
         ) : null}
 
         {!isAuthenticated && hasAccountLink && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3 pl-4">
-            <span className="text-[13px] leading-snug text-zinc-600">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] p-3 pl-4">
+            <span className="text-[13px] leading-snug text-zinc-600 dark:text-zinc-400">
               {tr("Necesită un cont Reznex pentru configurare.", "A Reznex account is required to set this up.")}
             </span>
             <Link
               href="/login"
-              className={`inline-flex h-9 shrink-0 items-center rounded-full bg-zinc-950 px-4 text-[13px] font-semibold text-white [@media(hover:hover)]:hover:bg-zinc-800 ${PRESS} ${FOCUS}`}
+              className={`inline-flex h-9 shrink-0 items-center rounded-full bg-zinc-950 dark:bg-white px-4 text-[13px] font-semibold text-white dark:text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200 ${PRESS} ${FOCUS}`}
             >
               {tr("Autentificare", "Sign in")}
             </Link>
@@ -809,7 +809,7 @@ export default function BibliotecaPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
@@ -831,7 +831,7 @@ export default function BibliotecaPage() {
             >
               <motion.span
                 variants={heroItem}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 text-[13px] font-medium text-zinc-700"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] px-3.5 text-[13px] font-medium text-zinc-700 dark:text-zinc-300"
               >
                 <Zap size={14} strokeWidth={2} aria-hidden="true" />
                 {tr("Ghidul Complet Al Platformei Reznex", "The complete guide to Reznex")}
@@ -839,14 +839,14 @@ export default function BibliotecaPage() {
 
               <motion.h1
                 variants={heroItem}
-                className="mt-6 [font-size:clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+                className="mt-6 [font-size:clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
               >
                 {t("biblioteca.title", "Biblioteca de Funcții & Resurse Reznex")}
               </motion.h1>
 
               <motion.p
                 variants={heroItem}
-                className="mt-6 max-w-[38rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+                className="mt-6 max-w-[38rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]"
               >
                 {t(
                   "biblioteca.description",
@@ -871,14 +871,14 @@ export default function BibliotecaPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("biblioteca.search", "Caută o funcție (ex: Antene, Newsletter, Passkey, Portofoliu)...")}
-                  className="h-12 w-full rounded-full bg-[#f5f5f7] pl-12 pr-12 text-base font-medium text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 [&::-webkit-search-cancel-button]:appearance-none"
+                  className="h-12 w-full rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] pl-12 pr-12 text-base font-medium text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/30 [&::-webkit-search-cancel-button]:appearance-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label={tr("Șterge", "Clear")}
-                    className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-500 [@media(hover:hover)]:hover:bg-black/[0.06] ${FOCUS}`}
+                    className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-500 [@media(hover:hover)]:hover:bg-black/[0.06]  dark:text-zinc-400 ${FOCUS}`}
                   >
                     <X size={16} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -907,8 +907,8 @@ export default function BibliotecaPage() {
                       onClick={() => setSelectedCategory(tab.id)}
                       className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold ${PRESS} active:scale-[0.96] ${FOCUS} ${
                         isSelected
-                          ? "bg-zinc-950 text-white"
-                          : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]"
+                          ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950"
+                          : "bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-zinc-800"
                       }`}
                     >
                       <TabIcon className="h-4 w-4" />
@@ -918,7 +918,7 @@ export default function BibliotecaPage() {
                 })}
               </div>
 
-              <p role="status" className="text-center text-sm text-zinc-500">
+              <p role="status" className="text-center text-sm text-zinc-600 dark:text-zinc-400">
                 {filteredFeatures.length} {countLabel}
               </p>
             </div>
@@ -927,13 +927,13 @@ export default function BibliotecaPage() {
             {filteredFeatures.length === 0 ? (
               <div
                 role="status"
-                className="mx-auto mb-24 flex max-w-2xl flex-col items-center rounded-[32px] bg-[#f5f5f7] px-6 py-16 text-center sm:mb-32"
+                className="mx-auto mb-24 flex max-w-2xl flex-col items-center rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] border border-transparent dark:border-white/[0.08] px-6 py-16 text-center sm:mb-32"
               >
-                <Search size={28} strokeWidth={1.75} className="text-zinc-900" aria-hidden="true" />
-                <h2 className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950">
+                <Search size={28} strokeWidth={1.75} className="text-zinc-900 dark:text-zinc-300" aria-hidden="true" />
+                <h2 className="mt-5 text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 dark:text-white">
                   {tr("Nu am găsit nicio funcție potrivită", "No matching features found")}
                 </h2>
-                <p className="mt-3 max-w-md text-[17px] leading-[1.5] text-zinc-600">
+                <p className="mt-3 max-w-md text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                   {tr(
                     "Încearcă să schimbi termenul de căutare sau resetează filtrele de categorii.",
                     "Try a different search or reset the category filters."

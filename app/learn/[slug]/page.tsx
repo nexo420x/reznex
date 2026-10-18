@@ -56,7 +56,7 @@ export default function LessonRouter({ params }: PageProps) {
   return (
     <div
       lang={locale}
-      className={`${inter.variable} min-h-screen flex flex-col bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
+      className={`${inter.variable} min-h-screen flex flex-col bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
     >
       {/* Background subtil de inginerie */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">

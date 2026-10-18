@@ -82,7 +82,6 @@ interface FooterLink {
   label: string;
   href: string;
   external?: boolean;
-  badge?: string;
 }
 
 const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = [
@@ -92,7 +91,7 @@ const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = 
     links: [
       { label: "Lecții & Ghiduri", href: "/learn" },
       { label: "Ghid Smart Home", href: "/smarthome" },
-      { label: "Ghid RFID & NFC", href: "/rfid", badge: "NOU" },
+      { label: "Ghid RFID & NFC", href: "/rfid" },
       { label: "Microcontrollere & PCB", href: "/learn/microcontroller" },
       { label: "Pinouts & Diagrame", href: "/pinouts" },
       { label: "Comparație Hardware", href: "/compare" },
@@ -104,7 +103,7 @@ const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = 
     titleKey: "footer.radioAncom",
     links: [
       { label: "Radio", href: "/radio" },
-      { label: "Antene & Sisteme RF", href: "/antene", badge: "NOU" },
+      { label: "Antene & Sisteme RF", href: "/antene" },
       { label: "Simulare Examen ANCOM", href: "/pregatire/simulare" },
       { label: "Hartă Repetoare Radio", href: "/radio/repetoare" },
       { label: "Calculator Antene", href: "/radio/calculator-antene" },
@@ -117,8 +116,8 @@ const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = 
     titleKey: "footer.communityHub",
     links: [
       { label: "Cybersecurity", href: "/cybersecurity" },
-      { label: "Reznex CLI Terminal", href: "/terminal", badge: "CLI" },
-      { label: "API Key & Sincronizare", href: "/api-key", badge: "NOU" },
+      { label: "Reznex CLI Terminal", href: "/terminal" },
+      { label: "API Key & Sincronizare", href: "/api-key" },
       { label: "Portofoliu Tehnic", href: "/portofoliu" },
       { label: "Verificare Portofoliu", href: "/verify" },
       { label: "Invită un prieten", href: "/invite" },
@@ -133,7 +132,7 @@ const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = 
     titleKey: "footer.companyLegal",
     links: [
       { label: "Despre Reznex", href: "/despre" },
-      { label: "Sugestii Platformă", href: "/sugestii", badge: "NOU" },
+      { label: "Sugestii Platformă", href: "/sugestii" },
       { label: "Parteneri", href: "/parteneri" },
       { label: "Media & Presă", href: "/media" },
       { label: "Contact & Suport", href: "/contact" },
@@ -146,7 +145,7 @@ const linkColumns: { title: string; titleKey: string; links: FooterLink[] }[] = 
 const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 const FOCUS = "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
-const LINK_CLS = `inline-flex items-center gap-1.5 py-1.5 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-600 transition-colors duration-200 ${EASE} [@media(hover:hover)]:hover:text-zinc-950 [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`;
+const LINK_CLS = `inline-flex items-center gap-1.5 py-1.5 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-600 transition-colors duration-200 ${EASE} [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`;
 
 interface FooterProps {
   logoWidth?: number;
@@ -173,19 +172,19 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
   ];
 
   return (
-    <footer data-site-chrome className="relative z-10 bg-[linear-gradient(to_bottom,transparent_0%,rgba(245,245,247,0.45)_55%,#f5f5f7_100%)] pb-10 pt-14 text-zinc-600 sm:pt-20">
+    <footer data-site-chrome className="relative z-10 bg-[linear-gradient(to_bottom,transparent_0%,rgba(245,245,247,0.45)_55%,#f5f5f7_100%)] dark:bg-[linear-gradient(to_bottom,transparent_0%,rgba(18,18,21,0.5)_40%,#09090b_100%)] pb-10 pt-14 text-zinc-600 dark:text-zinc-400 sm:pt-20">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <NewsletterWidget className="mb-14" />
 
-        <div className="grid grid-cols-1 gap-12 lg:gap-16 border-b border-zinc-300/70 pb-14 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-12 lg:gap-16 border-b border-zinc-300/70 dark:border-white/10 pb-14 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <Link href="/" className={`relative -ml-3 block max-w-full ${FOCUS}`} style={{ width: logoWidth, height: logoHeight }} aria-label="Reznex">
               <Image src="/logo.png" alt="Reznex Logo" fill sizes={`${logoWidth}px`} className="object-cover object-center mix-blend-multiply" priority />
             </Link>
-            <p className="mt-4 max-w-sm text-[14px] leading-[1.55] tracking-[-0.01em] text-zinc-500 [text-wrap:pretty]">
+            <p className="mt-4 max-w-sm text-[14px] leading-[1.55] tracking-[-0.01em] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400">
               {t(
                 "footer.description",
-                "Platformă completă dedicată electronicii, sistemelor embedded, IoT, cybersecurity și pregătirii pentru examenul de radioamator din România."
+                "Platformă românească pentru electronică, embedded, IoT, robotică, cybersecurity și radioamatorism, cu resurse gratuite, instrumente tehnice și proiecte ale comunității."
               )}
             </p>
             <div className={socialStyles.card}>
@@ -202,7 +201,7 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
           <nav aria-label={en ? "Footer" : "Subsol"} className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-9">
             {linkColumns.map((col) => (
               <div key={col.titleKey}>
-                <h3 className="mb-3 text-[13px] font-semibold leading-[1.4] tracking-[-0.01em] text-zinc-950">{t(col.titleKey, col.title)}</h3>
+                <h3 className="mb-3 text-[13px] font-semibold leading-[1.4] tracking-[-0.01em] text-zinc-950 dark:text-white">{t(col.titleKey, col.title)}</h3>
                 <ul>
                   {col.links.map((link, idx) => {
                     const label = en ? footerEnglishLabels[link.href] || link.label : link.label;
@@ -216,11 +215,6 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
                         ) : (
                           <Link href={link.href} className={LINK_CLS}>
                             <span>{label}</span>
-                            {link.badge && (
-                              <span className="rounded-full bg-[#facc15] px-1.5 py-px text-[10px] font-semibold leading-[1.4] text-zinc-950">
-                                {en && link.badge === "NOU" ? "NEW" : link.badge}
-                              </span>
-                            )}
                           </Link>
                         )}
                       </li>
@@ -232,26 +226,12 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
           </nav>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-5 pt-7 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-500 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-5 pt-7 text-[13px] leading-[1.4] tracking-[-0.01em] text-zinc-600 dark:text-zinc-400 sm:flex-row sm:items-center">
           <div className="flex flex-col items-start gap-5">
             <p>
               © {year} REZNEX ENGINEERING NETWORK. {en ? "All rights reserved." : "Toate drepturile rezervate."}
             </p>
-            <a
-              href="https://sellwithboost.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex shrink-0 items-center ${FOCUS}`}
-            >
-              {/* Preserve the provider's direct image URL for badge verification. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://sellwithboost.com/badge/listing.svg"
-                alt={t("footer.swbListing", "Listat pe Sell With boost")}
-                style={{ height: 40, width: "auto" }}
-                className="block"
-              />
-            </a>
+
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -278,21 +258,21 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("reznex:open-cookie-settings"))}
-              className={`rounded-sm text-zinc-500 transition-colors duration-200 [@media(hover:hover)]:hover:text-zinc-950 [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`}
+              className={`rounded-sm text-zinc-600 transition-colors duration-200 [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:underline-offset-2 ${FOCUS}`}
             >
               {en ? "Cookie settings" : "Setări cookie"}
             </button>
 
-            <label className="inline-flex h-8 items-center gap-2 rounded-full bg-white pl-3.5 pr-2 text-zinc-600 ring-1 ring-zinc-950/10 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-zinc-950">
+            <label className="inline-flex h-8 items-center gap-2 rounded-full bg-white dark:bg-[#18181b] pl-3.5 pr-2 text-zinc-600 dark:text-zinc-300 ring-1 ring-zinc-950/10 dark:ring-white/15 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-zinc-950 dark:focus-within:ring-white">
               <span>{en ? "Language" : "Limbă"}</span>
               <select
                 aria-label={en ? "Choose language" : "Alege limba"}
                 value={locale}
                 onChange={(event) => setLocale(event.target.value as "ro" | "en")}
-                className="cursor-pointer bg-transparent font-medium text-zinc-950 outline-none"
+                className="cursor-pointer bg-transparent font-medium text-zinc-950 dark:text-white outline-none"
               >
-                <option value="ro">{en ? "Romanian" : "Română"}</option>
-                <option value="en">English</option>
+                <option value="ro" className="dark:bg-zinc-900 dark:text-white">{en ? "Romanian" : "Română"}</option>
+                <option value="en" className="dark:bg-zinc-900 dark:text-white">English</option>
               </select>
             </label>
           </div>

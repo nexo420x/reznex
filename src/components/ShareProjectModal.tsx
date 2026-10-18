@@ -142,23 +142,23 @@ export default function ShareProjectModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 15 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="relative w-full max-w-xl rounded-3xl bg-white border border-zinc-200/90 p-6 sm:p-8 shadow-2xl z-10 space-y-6 overflow-hidden"
+          className="relative w-full max-w-xl rounded-3xl bg-white dark:bg-[#121215] border border-zinc-200/90 dark:border-white/10 p-6 sm:p-8 shadow-2xl z-10 space-y-6 overflow-hidden"
         >
           {/* HEADER MODAL */}
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.08] pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/20">
+              <div className="p-2 rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/20 dark:text-amber-300 ">
                 <Share2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-zinc-950">{t("share.title", "Distribuie Proiectul")}</h3>
+                <h3 className="text-base font-black text-zinc-950 dark:text-white">{t("share.title", "Distribuie Proiectul")}</h3>
                 <p className="text-xs font-semibold text-zinc-400">{t("share.description", "Generează legături rapide & coduri de embed pentru comunități")}</p>
               </div>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-2xl text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
+              className="p-2 rounded-2xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -175,7 +175,7 @@ export default function ShareProjectModal({
                 {project.image_url ? (
                   <img src={project.image_url} alt={project.title} className="h-full w-full object-cover" />
                 ) : (
-                  <Code2 className="h-8 w-8 text-zinc-600" />
+                  <Code2 className="h-8 w-8 text-zinc-600 dark:text-zinc-400" />
                 )}
               </div>
 
@@ -225,7 +225,7 @@ export default function ShareProjectModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <button
                 onClick={handleWhatsAppShare}
-                className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
                 <WhatsAppIcon />
                 <span>WhatsApp</span>
@@ -233,7 +233,7 @@ export default function ShareProjectModal({
 
               <button
                 onClick={handleTelegramShare}
-                className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white font-black text-xs shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
                 <TelegramIcon />
                 <span>Telegram</span>
@@ -258,7 +258,7 @@ export default function ShareProjectModal({
           </div>
 
           {/* GENERARE CODURI EMBED & FORMATE SPECIFICE */}
-          <div className="space-y-3 pt-2 border-t border-zinc-100">
+          <div className="space-y-3 pt-2 border-t border-zinc-100 dark:border-white/[0.08]">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
                 {t("share.embedFormats", "Formate Embed & Link-uri Forum")}
@@ -266,11 +266,11 @@ export default function ShareProjectModal({
             </div>
 
             {/* TAB-URI PENTRU EMBED */}
-            <div className="flex p-1 bg-zinc-100 rounded-2xl gap-1">
+            <div className="flex p-1 bg-zinc-100 dark:bg-white/5 rounded-2xl gap-1">
               <button
                 onClick={() => setActiveTab("link")}
                 className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
-                  activeTab === "link" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
+                  activeTab === "link" ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
                 {t("share.directLink", "Link Direct")}
@@ -278,7 +278,7 @@ export default function ShareProjectModal({
               <button
                 onClick={() => setActiveTab("bbcode")}
                 className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
-                  activeTab === "bbcode" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
+                  activeTab === "bbcode" ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
                 {t("share.bbcode", "BBCode (Forumuri)")}
@@ -286,7 +286,7 @@ export default function ShareProjectModal({
               <button
                 onClick={() => setActiveTab("markdown")}
                 className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
-                  activeTab === "markdown" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
+                  activeTab === "markdown" ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
                 Markdown (GitHub)
@@ -294,7 +294,7 @@ export default function ShareProjectModal({
               <button
                 onClick={() => setActiveTab("html")}
                 className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
-                  activeTab === "html" ? "bg-white text-zinc-950 shadow-xs" : "text-zinc-500 hover:text-zinc-900"
+                  activeTab === "html" ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
                 HTML Embed
@@ -315,7 +315,7 @@ export default function ShareProjectModal({
                     ? markdownSnippet
                     : htmlSnippet
                 }
-                className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-3.5 pr-28 text-xs font-mono font-bold text-zinc-800 outline-none resize-none"
+                className="w-full rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 p-3.5 pr-28 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 outline-none resize-none"
               />
 
               <button
@@ -330,7 +330,7 @@ export default function ShareProjectModal({
                       : htmlSnippet;
                   copyToClipboard(content, activeTab);
                 }}
-                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black shadow-sm transition-all cursor-pointer"
+                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-white text-xs font-black shadow-sm transition-all cursor-pointer"
               >
                 {copiedType === activeTab ? (
                   <>

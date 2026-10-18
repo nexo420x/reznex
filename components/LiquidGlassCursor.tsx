@@ -81,7 +81,7 @@ export default function LiquidGlassCursor() {
         className={`w-8 h-8 rounded-full border transition-all duration-300 flex items-center justify-center ${
           isHovered
             ? "bg-[#facc15]/20 backdrop-blur-md border-[#facc15] shadow-[0_0_25px_rgba(250,204,21,0.5)]"
-            : "bg-white/30 backdrop-blur-lg border-white/60 shadow-[0_8px_20px_rgba(0,0,0,0.12)]"
+            : "bg-white/30 backdrop-blur-lg border-white/60 shadow-[0_8px_20px_rgba(0,0,0,0.12)] dark:bg-zinc-900/30 "
         }`}
       >
         {/* Punctul central mic (Dot-ul de precizie) */}

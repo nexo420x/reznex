@@ -54,16 +54,16 @@ export default function EmbedWidgetModal({
         className="fixed inset-0 bg-zinc-950/60 backdrop-blur-sm transition-opacity"
       />
 
-      <div className="relative w-full max-w-xl rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-2xl z-10 space-y-5 my-auto">
+      <div className="relative w-full max-w-xl rounded-3xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#121215] p-6 sm:p-8 shadow-2xl z-10 space-y-5 my-auto">
         {/* Header Modal */}
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300 flex items-center justify-center text-amber-700 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300 dark:border-amber-400/40 flex items-center justify-center text-amber-700 dark:text-amber-400 shadow-xs">
               <Code2 size={20} className="stroke-[2.2]" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-zinc-950">{t("share.embedTitle", "Încorporează Widget / Insignă")}</h3>
-              <p className="text-xs font-semibold text-zinc-500">
+              <h3 className="text-lg font-black text-zinc-950 dark:text-white">{t("share.embedTitle", "Încorporează Widget / Insignă")}</h3>
+              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                 {t("share.embedDescription", `Afișează ${type === "antenna" ? "antena" : "proiectul"} pe blogul tău sau în GitHub README`).replace("{item}", type === "antenna" ? "antena" : "proiectul")}
               </p>
             </div>
@@ -71,21 +71,21 @@ export default function EmbedWidgetModal({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 transition-colors"
+            className="p-2 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Tab-uri selector */}
-        <div className="flex gap-2 p-1 bg-zinc-100 rounded-2xl">
+        <div className="flex gap-2 p-1 bg-zinc-100 dark:bg-white/5 rounded-2xl">
           <button
             type="button"
             onClick={() => { setActiveTab("iframe"); triggerHaptic("click"); }}
             className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
               activeTab === "iframe"
-                ? "bg-white text-zinc-950 shadow-xs"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
             }`}
           >
             {t("share.iframeTab", "Widget Iframe (Site Web / Blog)")}
@@ -95,8 +95,8 @@ export default function EmbedWidgetModal({
             onClick={() => { setActiveTab("markdown"); triggerHaptic("click"); }}
             className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
               activeTab === "markdown"
-                ? "bg-white text-zinc-950 shadow-xs"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "bg-white dark:bg-white/15 text-zinc-950 dark:text-white shadow-xs"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
             }`}
           >
             {t("share.githubTab", "Insignă GitHub (README.md)")}
@@ -109,22 +109,22 @@ export default function EmbedWidgetModal({
             {t("share.preview", "Apreciere Vizuală Preview:")}
           </span>
           {activeTab === "iframe" ? (
-            <div className="border border-zinc-200 rounded-2xl p-4 bg-zinc-50 flex items-center justify-between gap-3 shadow-xs">
+            <div className="border border-zinc-200 dark:border-white/10 rounded-2xl p-4 bg-zinc-50 dark:bg-zinc-900/60 flex items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-amber-400 text-zinc-950 font-black text-xs flex items-center justify-center">
                   RZX
                 </div>
                 <div>
-                  <p className="text-xs font-extrabold text-zinc-900 truncate max-w-[240px]">{title}</p>
-                  <p className="text-[10px] text-zinc-500">{t("share.projectCreated", "Proiect creat pe Reznex.ro")}</p>
+                  <p className="text-xs font-extrabold text-zinc-900 dark:text-white truncate max-w-[240px]">{title}</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{t("share.projectCreated", "Proiect creat pe Reznex.ro")}</p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-lg">
+              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-400/20 px-2 py-1 rounded-lg">
                 {t("share.liveWidget", "Widget Live")}
               </span>
             </div>
           ) : (
-            <div className="border border-zinc-200 rounded-2xl p-4 bg-zinc-900 text-white flex items-center gap-2">
+            <div className="border border-zinc-200 rounded-2xl p-4 bg-zinc-900 text-white flex items-center gap-2 dark:border-white/10">
               <span className="px-2.5 py-1 bg-amber-400 text-zinc-950 text-[11px] font-black rounded-md">
                 Reznex {type === "antenna" ? "Antenna" : "Project"}
               </span>
@@ -140,7 +140,7 @@ export default function EmbedWidgetModal({
               {t("share.sourceCode", "Cod Sursă de Copiat:")}
             </span>
             {copied && (
-              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 dark:text-emerald-300 ">
                 <Check size={14} /> {t("share.copiedClipboard", "Copiat în clipboard!")}
               </span>
             )}
@@ -151,7 +151,7 @@ export default function EmbedWidgetModal({
               readOnly
               rows={3}
               value={currentSnippet}
-              className="w-full rounded-2xl border border-zinc-200 bg-zinc-900 p-3.5 font-mono text-xs text-amber-400 focus:outline-none resize-none"
+              className="w-full rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-900 dark:bg-black/60 p-3.5 font-mono text-xs text-amber-400 focus:outline-none resize-none"
             />
             <button
               onClick={handleCopy}
@@ -164,8 +164,8 @@ export default function EmbedWidgetModal({
         </div>
 
         {/* Footer Modal */}
-        <div className="pt-2 text-center border-t border-zinc-100">
-          <p className="text-[11px] text-zinc-500 font-semibold">
+        <div className="pt-2 text-center border-t border-zinc-100 dark:border-white/[0.08]">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">
             {t("share.footer", "Atrage atenția utilizatorilor tăi direct pe site-ul tău cu widget-ul oficial Reznex.")}
           </p>
         </div>

@@ -99,8 +99,8 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
     <div
       className={`group relative rounded-3xl p-5 border transition-all duration-300 flex flex-col justify-between overflow-hidden ${
         isUnlocked
-          ? `bg-white/95 backdrop-blur-xl ${badge.colorClass.border} shadow-xs hover:shadow-lg hover:-translate-y-1`
-          : "bg-zinc-100/50 border-zinc-200/60 opacity-60 grayscale hover:grayscale-0 hover:opacity-90"
+          ? `bg-white/95 backdrop-blur-xl  dark:bg-zinc-900/95 ${badge.colorClass.border} shadow-xs hover:shadow-lg hover:-translate-y-1`
+          : "bg-zinc-100/50 border-zinc-200/60 opacity-60 grayscale hover:grayscale-0 hover:opacity-90 dark:bg-zinc-800/50 dark:border-white/10 "
       }`}
     >
       {/* DECORATIVE GLOW FOR UNLOCKED BADGES */}
@@ -116,7 +116,7 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
             className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-xs transition-transform group-hover:scale-110 ${
               isUnlocked
                 ? `${badge.colorClass.bg} ${badge.colorClass.border}`
-                : "bg-zinc-200 border-zinc-300 text-zinc-400"
+                : "bg-zinc-200 border-zinc-300 text-zinc-400 dark:bg-zinc-800 dark:border-white/10 "
             }`}
           >
             {renderIcon(
@@ -126,12 +126,12 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
 
           <div className="shrink-0">
             {isUnlocked ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-950 text-[10px] font-black uppercase tracking-wider">
-                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-950 text-[10px] font-black uppercase tracking-wider dark:text-emerald-300 ">
+                <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-300 " />
                 <span>{t("badges.unlocked", "Obținut")}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-200/80 text-zinc-600 text-[10px] font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-200/80 text-zinc-600 text-[10px] font-bold uppercase tracking-wider dark:bg-zinc-800/80 dark:text-zinc-400">
                 <Lock className="h-3 w-3 text-zinc-400" />
                 <span>{t("badges.locked", "Închis")}</span>
               </span>
@@ -141,26 +141,26 @@ export function BadgeCard({ item, compact = false }: BadgeCardProps) {
 
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-black text-zinc-950 tracking-tight">
+            <h4 className="text-sm font-black text-zinc-950 tracking-tight dark:text-zinc-100">
               {title}
             </h4>
           </div>
-          <p className="text-xs font-medium text-zinc-600 leading-relaxed">
+          <p className="text-xs font-medium text-zinc-600 leading-relaxed dark:text-zinc-400">
             {description}
           </p>
         </div>
       </div>
 
-      <div className="relative z-10 pt-4 mt-3 border-t border-zinc-100/80 text-[11px] font-semibold text-zinc-500">
+      <div className="relative z-10 pt-4 mt-3 border-t border-zinc-100/80 text-[11px] font-semibold text-zinc-500 dark:border-white/10 dark:text-zinc-400">
         {isUnlocked ? (
-          <span className="text-emerald-950 font-bold flex items-center gap-1">
+          <span className="text-emerald-950 font-bold flex items-center gap-1 dark:text-emerald-300 ">
             <Sparkles className="h-3 w-3 text-amber-500" />
             <span>{t("badges.unlockedOn", "Deblocat pe Reznex")}</span>
           </span>
         ) : (
-          <span className="text-zinc-600 flex items-center gap-1">
+          <span className="text-zinc-600 flex items-center gap-1 dark:text-zinc-400">
             <span>{t("badges.unlockHow", "Cum deblochezi:")}</span>
-            <strong className="text-zinc-900 font-bold">{unlockHint}</strong>
+            <strong className="text-zinc-900 font-bold dark:text-zinc-100">{unlockHint}</strong>
           </span>
         )}
       </div>

@@ -82,7 +82,7 @@ export default function BookmarkButton({
         className={`relative inline-flex items-center justify-center p-2.5 rounded-2xl border transition-all duration-200 cursor-pointer ${
           favorited
             ? "bg-[#c8f044] text-black border-[#b5e033] shadow-[0_4px_16px_rgba(200,240,68,0.4)]"
-            : "bg-white/80 backdrop-blur-md text-zinc-600 border-zinc-200/80 hover:bg-zinc-100 hover:text-zinc-900 shadow-xs"
+            : "bg-white/80 backdrop-blur-md text-zinc-600 border-zinc-200/80 hover:bg-zinc-100 hover:text-zinc-900 shadow-xs dark:bg-zinc-900/80 dark:text-zinc-400 dark:border-white/10 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 "
         } ${className}`}
         title={favorited ? t("bookmark.remove", "Elimină din favorite") : t("bookmark.save", "Salvează la favorite")}
       >
@@ -106,10 +106,10 @@ export default function BookmarkButton({
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer ${
           favorited
             ? "bg-[#c8f044] text-black border border-[#b5e033] shadow-xs"
-            : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 border border-zinc-200/60"
+            : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 border border-zinc-200/60 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:border-white/10 "
         } ${className}`}
       >
-        <Star className={`h-3.5 w-3.5 ${favorited ? "fill-black text-black" : "text-zinc-500"}`} />
+        <Star className={`h-3.5 w-3.5 ${favorited ? "fill-black text-black" : "text-zinc-500 dark:text-zinc-400 "}`} />
         <span>{favorited ? t("bookmark.saved", "Salvat") : t("bookmark.saveShort", "Salvează")}</span>
       </motion.button>
     );
@@ -124,7 +124,7 @@ export default function BookmarkButton({
       className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black transition-all duration-200 cursor-pointer ${
         favorited
           ? "bg-[#c8f044] text-black border border-[#b5e033] shadow-[0_8px_20px_rgba(200,240,68,0.35)]"
-          : "bg-white/90 backdrop-blur-xl text-zinc-800 border border-zinc-200/80 hover:border-zinc-300 hover:bg-white shadow-xs"
+          : "bg-white/90 backdrop-blur-xl text-zinc-800 border border-zinc-200/80 hover:border-zinc-300 hover:bg-white shadow-xs dark:bg-zinc-900/90 dark:text-zinc-200 dark:border-white/10 dark:hover:border-white/10 dark:hover:bg-zinc-900 "
       } ${className}`}
     >
       <motion.div

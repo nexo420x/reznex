@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -50,31 +49,7 @@ const premiumScrollReveal: Variants = {
 
 // ─── Background Logo Reznex ──────────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      {/* Glow Auriu Metalizat */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-amber-500/10 blur-[160px] rounded-full" />
-    </div>
-  );
-}
+
 
 // ─── Pagina Lecției 2 ────────────────────────────────────────────────────────
 
@@ -82,8 +57,8 @@ export default function Lesson2Page() {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full flex-1">
@@ -92,7 +67,7 @@ export default function Lesson2Page() {
         <div className="mb-6">
           <Link
             href="/rfid"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors bg-white/80 dark:bg-[#121215]/80 border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
             <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
@@ -107,23 +82,23 @@ export default function Lesson2Page() {
           className="space-y-4 mb-8"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs dark:text-zinc-950">
               {tr("Lecția 02", "Lesson 02")}
             </span>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 dark:text-zinc-300 px-3 py-1 rounded-full border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08]">
               {tr("Fundamente radio", "Radio fundamentals")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>{tr("6 minute de lectură", "6-minute read")}</span>
             </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
             {tr("Cum funcționează o cartelă fără baterie?", "How does a battery-free access card work?")}
           </h1>
 
-          <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
+          <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1 dark:text-zinc-400">
             {tr("\"O cartelă este un microsistem pasiv alimentat prin inducție magnetică: cititorul îi transmite energie prin aer.\"", "\"An access card is a passive micro-system powered by magnetic induction—the reader sends it energy through the air.\"")}
           </p>
         </motion.header>
@@ -133,7 +108,7 @@ export default function Lesson2Page() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-3xl bg-zinc-950 text-white p-6 mb-10 border border-zinc-800 shadow-xl space-y-3 relative overflow-hidden"
+          className="rounded-3xl bg-zinc-950 dark:bg-[#121215] text-white p-6 mb-10 border border-zinc-800 dark:border-white/[0.08] shadow-xl space-y-3 relative overflow-hidden"
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
@@ -161,7 +136,7 @@ export default function Lesson2Page() {
         </motion.div>
 
         {/* CONȚINUT TEXT LECȚIE */}
-        <article className="space-y-8 text-sm sm:text-base font-medium leading-relaxed text-zinc-800">
+        <article className="space-y-8 text-sm sm:text-base font-medium leading-relaxed text-zinc-800 dark:text-zinc-200">
           
           {/* HOOK INTRO */}
           <div className="space-y-3">
@@ -170,11 +145,11 @@ export default function Lesson2Page() {
             </p>
           </div>
 
-          <hr className="border-zinc-200/80" />
+          <hr className="border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08]" />
 
           {/* SECȚIUNEA 1 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <Zap className="h-5 w-5 text-amber-500" />
               <span>{tr("1. Energie transmisă prin aer: inducția electromagnetică", "1. Power through the air: electromagnetic induction")}</span>
             </h2>
@@ -192,8 +167,8 @@ export default function Lesson2Page() {
             </p>
 
             {/* CASATĂ TERMEN CHEIE */}
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-700">
+            <div className="rounded-2xl bg-amber-500/10 dark:bg-amber-950/20 border border-amber-500/30 dark:border-amber-500/20 p-4 space-y-1 text-amber-950 dark:text-amber-200">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 ">
                 <Key className="h-4 w-4" />
                 <span>{tr("Termen-cheie: tag pasiv", "Key term: passive tag")}</span>
               </div>
@@ -205,7 +180,7 @@ export default function Lesson2Page() {
 
           {/* SECȚIUNEA 2 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <Layers className="h-5 w-5 text-amber-500" />
               <span>{tr("2. Ce se află, de fapt, în interiorul cartelei?", "2. What’s actually inside the card?")}</span>
             </h2>
@@ -216,22 +191,22 @@ export default function Lesson2Page() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
-              <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
-                <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
+              <div className="p-5 rounded-3xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs space-y-2">
+                <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider dark:text-amber-300 ">
                   <Activity className="h-4 w-4" />
                   <span>{tr("1. Antena din cupru (bobina)", "1. Copper antenna (coil)")}</span>
                 </div>
-                <p className="text-xs font-medium text-zinc-600">
+                <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   {tr("O bobină din fir foarte subțire de cupru sau aluminiu, dispusă de-a lungul marginii cartelei. Antena captează energia câmpului radio și o transformă în curent electric.", "A coil of very thin copper or aluminium wire runs around the edge of the card. It couples with the reader’s radio field and converts its energy into electric current.")}
                 </p>
               </div>
 
-              <div className="p-5 rounded-3xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
-                <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider">
+              <div className="p-5 rounded-3xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs space-y-2">
+                <div className="flex items-center gap-2 text-amber-600 font-black text-xs uppercase tracking-wider dark:text-amber-300 ">
                   <Cpu className="h-4 w-4" />
                   <span>{tr("2. Microcipul din siliciu", "2. Silicon microchip")}</span>
                 </div>
-                <p className="text-xs font-medium text-zinc-600">
+                <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   {tr("Un cip minuscul, de obicei atașat la antenă. Acesta poate stoca identificatorul cartelei (UID) și executa operațiile prevăzute de tehnologia folosită.", "A tiny chip, usually connected to the antenna. Depending on the technology, it can store the card’s identifier (UID) and perform its supported operations.")}
                 </p>
               </div>
@@ -239,8 +214,8 @@ export default function Lesson2Page() {
             </div>
 
             {/* CASETA PRACTIC */}
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
+            <div className="rounded-2xl bg-amber-500/10 dark:bg-amber-950/20 border border-amber-500/30 dark:border-amber-500/20 p-4 space-y-1 text-amber-950 dark:text-amber-200">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 ">
                 <Lightbulb className="h-4 w-4" />
                 <span>{tr("Practic: de ce nu mai funcționează cartelele perforate?", "In practice: why can a punched card stop working?")}</span>
               </div>
@@ -252,7 +227,7 @@ export default function Lesson2Page() {
 
           {/* SECȚIUNEA 3 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <Repeat className="h-5 w-5 text-amber-500" />
               <span>{tr("3. Modulația de sarcină: cum răspunde cartela fără emițător radio?", "3. Load modulation: how does a card respond without a radio transmitter?")}</span>
             </h2>
@@ -276,35 +251,35 @@ export default function Lesson2Page() {
 
           {/* SECȚIUNEA 4 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-500" />
               <span>{tr("4. Cum are loc o citire (totul în câteva milisecunde)", "4. How a read works (in just a few milliseconds)")}</span>
             </h2>
 
             <ol className="space-y-3 bg-zinc-900 text-white p-5 rounded-3xl text-xs sm:text-sm font-medium border border-zinc-800">
               <li className="flex items-start gap-3">
-                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">01</span>
+                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0 dark:text-zinc-950">01</span>
                 <div>
                   <strong className="text-white block font-extrabold mb-0.5">{tr("Apropierea:", "Tap:")}</strong>
                   <span className="text-zinc-300">{tr("Apropie cartela la câțiva centimetri de cititor.", "Bring the card within a few centimetres of the reader.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">02</span>
+                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0 dark:text-zinc-950">02</span>
                 <div>
                   <strong className="text-white block font-extrabold mb-0.5">{tr("Alimentarea:", "Power-up:")}</strong>
                   <span className="text-zinc-300">{tr("Câmpul magnetic induce tensiune în bobină, iar cipul pornește.", "The magnetic field induces a voltage in the coil and powers up the chip.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">03</span>
+                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0 dark:text-zinc-950">03</span>
                 <div>
                   <strong className="text-white block font-extrabold mb-0.5">{tr("Răspunsul:", "Response:")}</strong>
                   <span className="text-zinc-300">{tr("Cipul urmează protocolul cartelei și transmite date prin variația sarcinii electrice.", "The chip follows its card protocol and sends data by varying its electrical load.")}</span>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0">04</span>
+                <span className="p-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black text-xs shrink-0 dark:text-zinc-950">04</span>
                 <div>
                   <strong className="text-white block font-extrabold mb-0.5">{tr("Validarea:", "Validation:")}</strong>
                   <span className="text-zinc-300">{tr("Sistemul verifică datele cartelei și, dacă accesul este permis, comandă deschiderea ușii.", "The system checks the card’s data and, if access is allowed, unlocks the door.")}</span>
@@ -314,13 +289,13 @@ export default function Lesson2Page() {
           </section>
 
           {/* RECAPITULARE RAPIDĂ */}
-          <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
-            <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
+          <div className="rounded-3xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] p-6 space-y-3 mt-10">
+            <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2 dark:text-zinc-100">
               <HelpCircle className="h-4 w-4 text-amber-500" />
               <span>{tr("Recapitulare rapidă (ce ai reținut):", "Quick recap (what you learned):")}</span>
             </h3>
 
-            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
+            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
                 <span>{tr("Cartelele pasive nu au baterie; primesc energie de la cititor prin inducție electromagnetică.", "Passive cards have no battery; they receive power from the reader through electromagnetic induction.")}</span>
@@ -343,17 +318,17 @@ export default function Lesson2Page() {
         </article>
 
         {/* BOTTOM NAVIGATION / CTA SPRE LECȚIA URMATOARE */}
-        <div className="mt-12 pt-8 border-t border-zinc-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
             href="/rfid/introducere-rfid-nfc"
-            className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors order-2 sm:order-1 flex items-center gap-1"
+            className="text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors order-2 sm:order-1 flex items-center gap-1"
           >
             {tr("← Înapoi la lecția 01", "← Back to lesson 01")}
           </Link>
 
           <Link
             href="/rfid/clonare-interfon-125khz"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-950 dark:bg-white hover:bg-black dark:hover:bg-zinc-200 text-white dark:text-zinc-950 px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all order-1 sm:order-2"
           >
             <span>{tr("Treci la lecția 03: Anatomia clonării (125 kHz)", "Go to lesson 03: How cloning works (125 kHz)")}</span>
             <ChevronRight size={16} className="text-amber-400" />

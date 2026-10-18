@@ -164,7 +164,7 @@ export default function RepeatersInteractiveMap({
               onClick={() => onSelectCounty("all")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                 selectedCounty === "all"
-                  ? "bg-purple-500 text-white border-purple-400"
+                  ? "bg-purple-600 text-white border-purple-400"
                   : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
               }`}
             >
@@ -181,7 +181,7 @@ export default function RepeatersInteractiveMap({
                   onClick={() => onSelectCounty(county)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                     isSelected
-                      ? "bg-purple-500 text-white border-purple-400 shadow-md"
+                      ? "bg-purple-600 text-white border-purple-400 shadow-md"
                       : "bg-zinc-900/90 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800"
                   }`}
                 >
@@ -200,47 +200,47 @@ export default function RepeatersInteractiveMap({
       {/* MODAL PROGRAMARE RAPIDĂ STAȚIE */}
       {activeRepeaterModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-white border border-zinc-200 p-6 space-y-5 shadow-2xl animate-in fade-in">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+          <div className="w-full max-w-md rounded-3xl bg-white border border-zinc-200 p-6 space-y-5 shadow-2xl animate-in fade-in dark:bg-zinc-900 dark:border-white/10">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <Radio className="h-5 w-5 text-purple-600" />
-                <h3 className="text-base font-black text-zinc-950">
+                <Radio className="h-5 w-5 text-purple-600 dark:text-purple-300 " />
+                <h3 className="text-base font-black text-zinc-950 dark:text-zinc-100">
                   Ghid Programare: {activeRepeaterModal.callsign}
                 </h3>
               </div>
               <button
                 onClick={() => setActiveRepeaterModal(null)}
-                className="p-1.5 rounded-xl text-zinc-400 hover:bg-zinc-100 text-xs font-bold"
+                className="p-1.5 rounded-xl text-zinc-400 hover:bg-zinc-100 text-xs font-bold dark:hover:bg-zinc-800"
               >
                 {t("common.close", "Închide")}
               </button>
             </div>
 
-            <div className="space-y-3 text-xs font-semibold text-zinc-700">
-              <p className="text-zinc-500">
+            <div className="space-y-3 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+              <p className="text-zinc-500 dark:text-zinc-400">
                 {t("repeaters.programmingDescription", "Setările exacte de introdus în meniul stației tale (Baofeng, Quansheng, Yaesu, Icom, Anytone):")}
               </p>
 
-              <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-2 font-mono text-xs">
+              <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-2 font-mono text-xs dark:bg-zinc-900 dark:border-white/10">
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">{t("repeaters.rxFrequency", "Frecvență RX (Recepție)") }:</span>
-                  <strong className="text-purple-700">{activeRepeaterModal.freq_rx} MHz</strong>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("repeaters.rxFrequency", "Frecvență RX (Recepție)") }:</span>
+                  <strong className="text-purple-700 dark:text-purple-300 ">{activeRepeaterModal.freq_rx} MHz</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">{t("repeaters.txFrequency", "Frecvență TX (Emisie)") }:</span>
-                  <strong className="text-zinc-900">{activeRepeaterModal.freq_tx || activeRepeaterModal.freq_rx} MHz</strong>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("repeaters.txFrequency", "Frecvență TX (Emisie)") }:</span>
+                  <strong className="text-zinc-900 dark:text-zinc-100">{activeRepeaterModal.freq_tx || activeRepeaterModal.freq_rx} MHz</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">{t("repeaters.ctcss", "Subton CTCSS (T-CTCS)") }:</span>
-                  <strong className="text-emerald-600">{activeRepeaterModal.ctcss || t("repeaters.noTone", "Fără subton")}</strong>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("repeaters.ctcss", "Subton CTCSS (T-CTCS)") }:</span>
+                  <strong className="text-emerald-600 dark:text-emerald-300 ">{activeRepeaterModal.ctcss || t("repeaters.noTone", "Fără subton")}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">{t("repeaters.networkMode", "Rețea / Mod")}:</span>
-                  <strong className="text-purple-900">{activeRepeaterModal.type}</strong>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("repeaters.networkMode", "Rețea / Mod")}:</span>
+                  <strong className="text-purple-900 dark:text-purple-300 ">{activeRepeaterModal.type}</strong>
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] space-y-1">
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] space-y-1 dark:bg-amber-950/30 dark:border-amber-400/25 dark:text-amber-300 ">
                 <strong>{t("repeaters.ancomNote", "Notă de Siguranță ANCOM")}:</strong>
                 <p>{t("repeaters.authorizationWarning", "Asigură-te că deții o autorizație de stație radioamator validă înainte de a emite pe acest repetor.")}</p>
               </div>

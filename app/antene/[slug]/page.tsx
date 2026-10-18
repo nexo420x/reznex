@@ -539,14 +539,14 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-sans">
+      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans">
         <Navbar />
         <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 w-full flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-[#facc15]/20 border border-[#facc15]/40 flex items-center justify-center animate-pulse">
-              <AntennaTowerIcon className="w-6 h-6 text-amber-600 animate-spin" />
+              <AntennaTowerIcon className="w-6 h-6 text-amber-600 animate-spin dark:text-amber-300 " />
             </div>
-            <p className="text-sm font-semibold text-zinc-500">{tr("Se încarcă detaliile antenei...", "Loading antenna details...")}</p>
+            <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">{tr("Se încarcă detaliile antenei...", "Loading antenna details...")}</p>
           </div>
         </main>
         <Footer />
@@ -556,16 +556,16 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
   if (!antenna) {
     return (
-      <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-sans">
+      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans">
         <Navbar />
         <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 w-full flex flex-col items-center justify-center text-center">
-          <div className="w-20 h-20 rounded-3xl bg-amber-50 border border-amber-200/80 flex items-center justify-center mb-6 shadow-xl shadow-amber-500/5">
+          <div className="w-20 h-20 rounded-3xl bg-amber-50 border border-amber-200/80 flex items-center justify-center mb-6 shadow-xl shadow-amber-500/5 dark:bg-amber-950/30 dark:border-amber-400/25 ">
             <AntennaTowerIcon className="w-10 h-10 text-amber-500" />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-3">
+          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-3 dark:text-zinc-100">
             {tr("Antena nu a fost găsită", "Antenna not found")}
           </h1>
-          <p className="text-zinc-600 max-w-md mb-8">
+          <p className="text-zinc-600 max-w-md mb-8 dark:text-zinc-400">
             {tr("Antena sau stația radio pe care o cauți nu există sau a fost eliminată din comunitate.", "The antenna or radio station you're looking for doesn't exist or has been removed from the community.")}
           </p>
           <Link
@@ -589,7 +589,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={`${inter.variable} min-h-screen bg-[#fbfbfd] text-zinc-950 flex flex-col font-sans antialiased selection:bg-[#facc15] selection:text-zinc-950`}>
+    <div className={`${inter.variable} min-h-screen bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 flex flex-col font-sans antialiased selection:bg-[#facc15] selection:text-zinc-950`}>
       <Navbar />
 
       {/* LIGHTBOX MODAL HIGH-PRECISION ULTRA PREMIUM */}
@@ -624,7 +624,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 <button
                   type="button"
                   onClick={() => setZoomScale((prev) => Math.min(prev + 0.5, 4))}
-                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
+                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors dark:hover:bg-zinc-900/10"
                   title={tr("Mărește (Zoom In)", "Zoom in")}
                 >
                   <ZoomIn size={18} />
@@ -638,7 +638,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                       return next;
                     })
                   }
-                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
+                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors dark:hover:bg-zinc-900/10"
                   title={tr("Micșorează (Zoom Out)", "Zoom out")}
                 >
                   <ZoomOut size={18} />
@@ -646,7 +646,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 <button
                   type="button"
                   onClick={() => setRotation((prev) => (prev + 90) % 360)}
-                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
+                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors dark:hover:bg-zinc-900/10"
                   title={tr("Rotește 90°", "Rotate 90°")}
                 >
                   <RotateCw size={18} />
@@ -654,12 +654,12 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 <button
                   type="button"
                   onClick={resetZoom}
-                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors"
+                  className="min-h-11 min-w-11 p-2 text-zinc-300 hover:text-amber-400 hover:bg-white/10 rounded-xl transition-colors dark:hover:bg-zinc-900/10"
                   title={tr("Resetează Zoom", "Reset zoom")}
                 >
                   <RefreshCw size={18} />
                 </button>
-                <div className="w-px h-5 bg-white/10 mx-1" />
+                <div className="w-px h-5 bg-white/10 mx-1 dark:bg-zinc-900/10" />
                 <span className="text-[11px] font-mono text-zinc-400 px-2">
                   {Math.round(zoomScale * 100)}%
                 </span>
@@ -740,7 +740,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   type="button"
                   onClick={handleNextImage}
                   aria-label={tr("Fotografia următoare", "Next photo")}
-                  className="absolute right-2 sm:right-6 z-30 w-12 h-12 rounded-2xl bg-zinc-900/70 hover:bg-amber-400 hover:text-zinc-950 text-white flex items-center justify-center backdrop-blur-xl border border-white/10 transition-all shadow-2xl"
+                  className="absolute right-2 sm:right-6 z-30 w-12 h-12 rounded-2xl bg-zinc-900/70 hover:bg-amber-400 hover:text-zinc-950 text-white flex items-center justify-center backdrop-blur-xl border border-white/10 transition-all shadow-2xl dark:hover:text-zinc-100 "
                 >
                   <ChevronRight size={24} />
                 </button>
@@ -800,22 +800,22 @@ export default function AntennaDetailPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-2xl rounded-3xl border border-zinc-200 bg-white text-zinc-900 p-6 sm:p-8 shadow-2xl z-10 space-y-6 my-auto max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-2xl rounded-3xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#121215] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 space-y-6 my-auto max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+              <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-white/10">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#facc15]/20 border border-[#facc15]/40 text-black flex items-center justify-center shadow-xs">
-                    <Pencil className="w-5 h-5 text-amber-700" />
+                  <div className="w-10 h-10 rounded-xl bg-[#facc15]/20 border border-[#facc15]/40 text-black dark:text-amber-300 flex items-center justify-center shadow-xs">
+                    <Pencil className="w-5 h-5 text-amber-700 dark:text-amber-300 " />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-zinc-950">{tr("Editează Antena / Stația", "Edit Antenna / Station")}</h3>
-                    <p className="text-[11px] font-semibold text-zinc-500">{tr("Modifică detaliile și pozele postării tale", "Update your post details and photos")}</p>
+                    <h3 className="text-lg font-semibold text-zinc-950 dark:text-white">{tr("Editează Antena / Stația", "Edit Antenna / Station")}</h3>
+                    <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{tr("Modifică detaliile și pozele postării tale", "Update your post details and photos")}</p>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setShowEditModal(false)}
-                  className="p-2 rounded-full bg-zinc-100 text-zinc-400 hover:text-zinc-950 transition-colors"
+                  className="p-2 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -823,43 +823,43 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
               <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
-                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
+                    {tr("Titlu Antenă / Stație", "Antenna / Station Title")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
-                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
+                    {tr("Descriere Detaliată", "Detailed Description")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
                   <textarea
                     required
                     rows={4}
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15] leading-relaxed"
+                    className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15] leading-relaxed"
                   />
                 </div>
 
                 {/* INCARCARE POZE EDITARE */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-zinc-900">
-                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600">*</span>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200">
+                    {tr("Poze Antenă / Stație", "Antenna / Station Photos")} <span className="text-amber-600 dark:text-amber-300 ">*</span>
                   </label>
 
                   <label
                     htmlFor="edit-photo-upload"
-                    className="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-3xl bg-amber-50/40 hover:bg-amber-50/80 cursor-pointer transition-all text-center group shadow-xs"
+                    className="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-3xl bg-amber-50/40 hover:bg-amber-50/80 cursor-pointer transition-all text-center group shadow-xs dark:border-amber-400/25 dark:bg-amber-950/30 dark:hover:bg-amber-950/30 "
                   >
-                    <Upload className="w-5 h-5 text-amber-700 mb-1 group-hover:scale-110 transition-transform" />
-                    <p className="text-xs font-semibold text-zinc-900">
+                    <Upload className="w-5 h-5 text-amber-700 mb-1 group-hover:scale-110 transition-transform dark:text-amber-300 " />
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-200">
                       {isUploadingEditPhoto ? tr("Se încarcă pozele...", "Uploading photos...") : tr("Adaugă poze noi din telefon sau PC", "Add photos from your phone or computer")}
                     </p>
                     <input
@@ -875,7 +875,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   {editImagesList.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-2">
                       {editImagesList.map((img, idx) => (
-                        <div key={idx} className="relative w-20 h-20 rounded-2xl overflow-hidden border border-zinc-200 shadow-xs bg-zinc-900">
+                        <div key={idx} className="relative w-20 h-20 rounded-2xl overflow-hidden border border-zinc-200 shadow-xs bg-zinc-900 dark:border-white/10">
                           <img src={img} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" />
                           <button
                             type="button"
@@ -893,49 +893,49 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 {/* GRID SPECIFICATII EDITARE */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Amplasare / Locație", "Location")}
                     </label>
                     <input
                       type="text"
                       value={editLocation}
                       onChange={(e) => setEditLocation(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Frecvență de Operare", "Operating Frequency")}
                     </label>
                     <input
                       type="text"
                       value={editFrequency}
                       onChange={(e) => setEditFrequency(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       Banda de Operare
                     </label>
                     <input
                       type="text"
                       value={editBand}
                       onChange={(e) => setEditBand(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-900 mb-1.5">
+                    <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-200 dark:text-zinc-200 mb-1.5">
                       {tr("Tip Antenă", "Antenna Type")}
                     </label>
                     <select
                       value={editAntennaType}
                       onChange={(e) => setEditAntennaType(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#facc15]"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#facc15]"
                     >
                       <option value="Yagi Directivă">{tr("Yagi Directivă", "Directional Yagi")}</option>
                       <option value="Dipol Filar">Dipol Filar</option>
@@ -950,11 +950,11 @@ export default function AntennaDetailPage({ params }: PageProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setShowEditModal(false)}
-                    className="px-5 py-2.5 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors"
+                    className="px-5 py-2.5 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors dark:border-white/10 dark:text-zinc-200 dark:hover:bg-zinc-800"
                   >
                     {tr("Anulează", "Cancel")}
                   </button>
@@ -990,15 +990,15 @@ export default function AntennaDetailPage({ params }: PageProps) {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md rounded-3xl border border-zinc-200 bg-white text-zinc-900 p-6 sm:p-8 shadow-2xl z-10 text-center space-y-5 my-auto"
+              className="relative w-full max-w-md rounded-3xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#121215] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 text-center space-y-5 my-auto"
             >
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-sm dark:bg-rose-950/30 dark:border-rose-400/25 dark:text-rose-300 ">
                 <AlertTriangle size={28} />
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-zinc-950">{tr("Ștergi această postare?", "Delete this post?")}</h3>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <h3 className="text-xl font-semibold text-zinc-950 dark:text-white">{tr("Ștergi această postare?", "Delete this post?")}</h3>
+                <p className="text-xs text-zinc-600 font-semibold leading-relaxed dark:text-zinc-400">
                   {tr("Sigur dorești să ștergi postarea cu antena", "Are you sure you want to delete the antenna post")} <strong>&quot;{antenna.title}&quot;</strong>{tr("? Această acțiune este ireversibilă și va elimina postarea de peste tot.", "? This action can't be undone, and the post will be permanently removed.")}
                 </p>
               </div>
@@ -1007,7 +1007,7 @@ export default function AntennaDetailPage({ params }: PageProps) {
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="py-3 px-4 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors"
+                  className="py-3 px-4 rounded-2xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-colors dark:border-white/10 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   {tr("Renunță", "Cancel")}
                 </button>
@@ -1029,27 +1029,27 @@ export default function AntennaDetailPage({ params }: PageProps) {
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 sm:mb-12">
-          <Link href="/antene" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-950">
+          <Link href="/antene" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />{tr("Toate antenele", "All antennas")}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             {isOwner && <>
-              <button onClick={handleOpenEditModal} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium hover:bg-zinc-200"><Pencil className="h-4 w-4" aria-hidden="true" />{tr("Editează", "Edit")}</button>
-              <button onClick={() => { triggerHaptic("click"); setShowDeleteModal(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" aria-hidden="true" />{tr("Șterge", "Delete")}</button>
+              <button onClick={handleOpenEditModal} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/10 px-4 text-sm font-medium hover:bg-zinc-200 dark:hover:bg-[#222227] text-zinc-900 dark:text-zinc-100"><Pencil className="h-4 w-4" aria-hidden="true" />{tr("Editează", "Edit")}</button>
+              <button onClick={() => { triggerHaptic("click"); setShowDeleteModal(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30 "><Trash2 className="h-4 w-4" aria-hidden="true" />{tr("Șterge", "Delete")}</button>
             </>}
             <BookmarkButton item={{ id: antenna.id, title: displayTitle, category: t("antennas.rfSystem", "Sistem RF"), url: "/antene/" + antenna.slug }} variant="badge" className="min-h-11 !px-4 !font-medium" />
           </div>
         </div>
 
         <header className="mb-8 max-w-4xl sm:mb-10">
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-600">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] px-3 py-1.5"><Radio className="h-3.5 w-3.5" aria-hidden="true" />{displayAntennaType || t("antennas.rfSystem", "Sistem RF")}</span>
-            {antenna.band && <span className="rounded-full bg-[#facc15]/15 px-3 py-1.5 text-amber-900">{antenna.band}</span>}
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/10 px-3 py-1.5 text-zinc-900 dark:text-zinc-100"><Radio className="h-3.5 w-3.5" aria-hidden="true" />{displayAntennaType || t("antennas.rfSystem", "Sistem RF")}</span>
+            {antenna.band && <span className="rounded-full bg-[#facc15]/15 px-3 py-1.5 text-amber-900 dark:text-amber-300 ">{antenna.band}</span>}
           </div>
-          <h1 className="break-words text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-.035em] text-zinc-950 text-balance">{displayTitle}</h1>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-500">
-            <Link href={"/profile/" + encodeURIComponent(antenna.author_name || antenna.user_id || "")} className="flex min-w-0 items-center gap-2.5 font-medium text-zinc-800 underline-offset-4 hover:underline">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7] text-xs">
+          <h1 className="break-words text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-.035em] text-zinc-950 dark:text-white text-balance">{displayTitle}</h1>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-500 dark:text-zinc-400">
+            <Link href={"/profile/" + encodeURIComponent(antenna.author_name || antenna.user_id || "")} className="flex min-w-0 items-center gap-2.5 font-medium text-zinc-800 underline-offset-4 hover:underline dark:text-zinc-200">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5f5f7] text-xs dark:bg-zinc-900">
                 {antenna.author_avatar ? <AntennaPhoto src={antenna.author_avatar} alt="" className="h-full w-full object-cover" /> : antenna.author_name.charAt(0).toUpperCase()}
               </span>
               <span className="break-all">{antenna.author_name === "Membru Reznex" ? t("antennas.member", "Membru Reznex") : antenna.author_name}</span>
@@ -1061,9 +1061,9 @@ export default function AntennaDetailPage({ params }: PageProps) {
         <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-8 lg:gap-y-10">
           <section aria-label={t("antennas.gallery", "Galerie foto")} className="min-w-0">
             <button type="button" disabled={!selectedImage} onClick={() => handleOpenLightbox(currentImgIndex)} aria-label={t("antennas.openPhoto", "Deschide fotografia pe tot ecranul")}
-              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[#f5f5f7] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 disabled:cursor-default sm:aspect-[16/10] sm:rounded-[32px]">
+              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[#f5f5f7] dark:bg-[#121215] border border-transparent dark:border-white/[0.08] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 disabled:cursor-default sm:aspect-[16/10] sm:rounded-[32px]">
               <AntennaPhoto src={selectedImage} alt={displayTitle} eager className="h-full w-full object-contain transition-transform duration-500 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.015] motion-reduce:!transform-none" />
-              {selectedImage && <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-medium text-zinc-800 shadow-sm"><Maximize2 className="h-4 w-4" aria-hidden="true" />{currentImgIndex + 1} / {antenna.images.length}</span>}
+              {selectedImage && <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-white/95 dark:bg-black/85 px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 shadow-sm"><Maximize2 className="h-4 w-4" aria-hidden="true" />{currentImgIndex + 1} / {antenna.images.length}</span>}
             </button>
             {antenna.images.length > 1 && <div className="mt-3 flex gap-2 overflow-x-auto p-1" role="group" aria-label={t("antennas.choosePhoto", "Alege fotografia")}>
               {antenna.images.map((src, index) => <button key={index} type="button" aria-pressed={selectedImage === src} aria-label={t("antennas.photo", "Fotografie") + " " + (index + 1)} onClick={() => { setSelectedImage(src); triggerHaptic("click"); }}
@@ -1073,48 +1073,48 @@ export default function AntennaDetailPage({ params }: PageProps) {
             </div>}
           </section>
 
-          <aside className="min-w-0 rounded-[28px] bg-[#f5f5f7] p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <aside className="min-w-0 rounded-[28px] bg-[#f5f5f7] dark:bg-[#121215] border border-transparent dark:border-white/[0.08] p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <h2 className="text-xl font-semibold tracking-[-.02em]">{t("antennas.specs", "Pe scurt. În detaliu.")}</h2>
-            <p className="mt-1 text-sm text-zinc-500">{tr("Specificațiile acestei configurații", "This setup’s specifications")}</p>
-            <dl className="mt-6 divide-y divide-zinc-200/80">
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{tr("Specificațiile acestei configurații", "This setup’s specifications")}</p>
+            <dl className="mt-6 divide-y divide-zinc-200/80 dark:divide-white/10">
               {[
                 { label: tr("Tip antenă", "Antenna type"), value: displayAntennaType, icon: Radio },
                 { label: tr("Bandă de operare", "Operating band"), value: antenna.band, icon: Zap },
                 { label: tr("Frecvență", "Frequency"), value: antenna.frequency, icon: Globe },
                 { label: tr("Locație", "Location"), value: displayLocation, icon: MapPin },
               ].map(({ label, value, icon: Icon }) => <div key={label} className="py-4 first:pt-0">
-                <dt className="mb-1.5 flex items-center gap-2 text-xs text-zinc-500"><Icon className="h-3.5 w-3.5" aria-hidden="true" />{label}</dt>
-                <dd className="break-words text-[15px] font-medium leading-relaxed text-zinc-900">{value || tr("Nespecificat", "Not specified")}</dd>
+                <dt className="mb-1.5 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"><Icon className="h-3.5 w-3.5" aria-hidden="true" />{label}</dt>
+                <dd className="break-words text-[15px] font-medium leading-relaxed text-zinc-900 dark:text-white">{value || tr("Nespecificat", "Not specified")}</dd>
               </div>)}
             </dl>
-            <div className="mt-4 border-t border-zinc-200/80 pt-5">
+            <div className="mt-4 border-t border-zinc-200/80 pt-5 dark:border-white/10">
               <DownloadSpecPDFButton item={{ id: antenna.id, slug: antenna.slug, title: displayTitle, type: "antenna", description: displayDescription, authorName: antenna.author_name, authorUsername: antenna.author_name, antennaType: displayAntennaType, frequency: antenna.frequency, band: antenna.band, location: displayLocation, imageUrl: selectedImage || antenna.images[0], imageUrls: antenna.images.slice(0, 4), createdAt: antenna.created_at }} />
             </div>
           </aside>
 
           <section aria-labelledby="antenna-story-title" className="min-w-0 px-1 lg:col-start-1">
             <h2 id="antenna-story-title" className="mb-5 text-2xl font-semibold tracking-[-.025em]">{t("antennas.story", "Configurația, explicată.")}</h2>
-            <p className="whitespace-pre-line break-words text-base leading-[1.8] text-zinc-600 [overflow-wrap:anywhere]">{displayDescription}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200/70 pt-6">
-              <button onClick={handleLike} disabled={likeBusy} aria-pressed={hasLiked} className={"inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors " + (hasLiked ? "bg-rose-50 text-rose-700" : "bg-[#f5f5f7] text-zinc-700 hover:bg-zinc-200")}>
+            <p className="whitespace-pre-line break-words text-base leading-[1.8] text-zinc-600 [overflow-wrap:anywhere] dark:text-zinc-400">{displayDescription}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200/70 pt-6 dark:border-white/10">
+              <button onClick={handleLike} disabled={likeBusy} aria-pressed={hasLiked} className={"inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors " + (hasLiked ? "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300 " : "bg-[#f5f5f7] dark:bg-[#18181b] border border-transparent dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-[#222227]")}>
                 <Heart className={"h-4 w-4 " + (hasLiked ? "fill-current" : "")} aria-hidden="true" />{hasLiked ? tr("Apreciat", "Liked") : tr("Apreciază", "Like")}<span className="text-xs tabular-nums">{likesCount}</span>
               </button>
-              <button onClick={handleShare} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200">
+              <button onClick={handleShare} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}{copied ? tr("Copiat", "Copied") : tr("Distribuie", "Share")}
               </button>
-              <button onClick={handleWhatsAppShare} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200"><MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp</button>
-              <button onClick={() => { triggerHaptic("click"); setShowEmbedModal(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200"><Code2 className="h-4 w-4" aria-hidden="true" />{tr("Încorporează", "Embed")}</button>
+              <button onClick={handleWhatsAppShare} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"><MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp</button>
+              <button onClick={() => { triggerHaptic("click"); setShowEmbedModal(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"><Code2 className="h-4 w-4" aria-hidden="true" />{tr("Încorporează", "Embed")}</button>
             </div>
           </section>
         </div>
 
-        {relatedAntennas.length > 0 && <section className="mt-16 border-t border-zinc-200/70 pt-10 sm:mt-24 sm:pt-12" aria-labelledby="related-antennas-title">
+        {relatedAntennas.length > 0 && <section className="mt-16 border-t border-zinc-200/70 pt-10 sm:mt-24 sm:pt-12 dark:border-white/10" aria-labelledby="related-antennas-title">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="related-antennas-title" className="text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("antennas.keepExploring", "Mai departe, în comunitate.")}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-500">{tr("Alte antene și stații radio, construite sau documentate de membri.", "More antennas and radio stations built or documented by members.")}</p>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{tr("Alte antene și stații radio, construite sau documentate de membri.", "More antennas and radio stations built or documented by members.")}</p>
             </div>
-            <Link href="/antene" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-zinc-800 underline-offset-4 hover:underline">{tr("Vezi toate antenele", "View all antennas")}<ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/antene" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-zinc-800 underline-offset-4 hover:underline dark:text-zinc-200">{tr("Vezi toate antenele", "View all antennas")}<ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {relatedAntennas.map((item) => {

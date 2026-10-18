@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import jsPDF from "jspdf";
@@ -47,30 +46,7 @@ const premiumScrollReveal: Variants = {
 
 // ─── Background Logo Reznex ──────────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-amber-500/10 blur-[160px] rounded-full" />
-    </div>
-  );
-}
+
 
 // ─── Pagina Lecției 9 ────────────────────────────────────────────────────────
 
@@ -214,8 +190,8 @@ export default function Lesson9Page() {
   };
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-amber-500 selection:text-white relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full flex-1">
@@ -224,7 +200,7 @@ export default function Lesson9Page() {
         <div className="mb-6">
           <Link
             href="/rfid"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors bg-white/80 dark:bg-[#121215]/80 border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-full shadow-xs"
           >
             <ChevronLeft size={14} />
             <span>{tr("Înapoi la toate lecțiile RFID", "Back to all RFID lessons")}</span>
@@ -239,23 +215,23 @@ export default function Lesson9Page() {
           className="space-y-4 mb-8"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-zinc-950 px-3 py-1 rounded-full shadow-xs dark:text-zinc-950">
               {tr("Lecția 09", "Lesson 09")}
             </span>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 dark:text-zinc-300 px-3 py-1 rounded-full border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08]">
               {tr("Protecție practică", "Practical protection")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-black text-zinc-400 ml-auto">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>{tr("5 minute de lectură", "5-minute read")}</span>
             </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
             {tr("Cum îți protejezi cardurile și accesul", "Protecting your cards and access")}
           </h1>
 
-          <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1">
+          <p className="text-sm sm:text-base font-semibold text-zinc-500 italic border-l-2 border-amber-500 pl-4 py-1 dark:text-zinc-400">
             {tr("\"Protejează datele și sistemele de acces prin măsuri fizice și tehnologii criptografice moderne.\"", "\"Protect your data and access systems with physical safeguards and modern cryptography.\"")}
           </p>
         </motion.header>
@@ -265,7 +241,7 @@ export default function Lesson9Page() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-3xl bg-zinc-950 text-white p-6 mb-10 border border-zinc-800 shadow-xl space-y-3 relative overflow-hidden"
+          className="rounded-3xl bg-zinc-950 dark:bg-[#121215] text-white p-6 mb-10 border border-zinc-800 dark:border-white/[0.08] shadow-xl space-y-3 relative overflow-hidden"
         >
           <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-400 tracking-wider">
             <Unlock className="h-4 w-4 stroke-[2.5]" />
@@ -297,7 +273,7 @@ export default function Lesson9Page() {
         </motion.div>
 
         {/* CONȚINUT TEXT LECȚIE */}
-        <article className="space-y-8 text-sm sm:text-base font-medium leading-relaxed text-zinc-800">
+        <article className="space-y-8 text-sm sm:text-base font-medium leading-relaxed text-zinc-800 dark:text-zinc-200">
           
           <div className="space-y-3">
             <p>
@@ -308,11 +284,11 @@ export default function Lesson9Page() {
             </p>
           </div>
 
-          <hr className="border-zinc-200/80" />
+          <hr className="border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08]" />
 
           {/* SECȚIUNEA 1 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <Wallet className="h-5 w-5 text-amber-500" />
               <span>{tr("1. Portofele și huse ecranate", "1. Shielded wallets and sleeves")}</span>
             </h2>
@@ -328,7 +304,7 @@ export default function Lesson9Page() {
 
           {/* SECȚIUNEA 2 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <EyeOff className="h-5 w-5 text-amber-500" />
               <span>{tr("2. Carduri active de blocare a semnalului", "2. Active signal-blocking cards")}</span>
             </h2>
@@ -341,8 +317,8 @@ export default function Lesson9Page() {
               {tr("Aceste dispozitive pot emite sau modula un semnal pentru a perturba comunicația, dar efectul depinde de implementare și de cititor. Unele pot interfera cu echipamente legitime și pot să nu protejeze toate cardurile din portofel.", "These devices may emit or modulate a signal to disrupt communication, but the effect depends on their design and the reader. They may interfere with legitimate equipment and may not protect every card in a wallet.")}
             </p>
 
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1 text-amber-950">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800">
+            <div className="rounded-2xl bg-amber-500/10 dark:bg-amber-950/20 border border-amber-500/30 dark:border-amber-500/20 p-4 space-y-1 text-amber-950 dark:text-amber-200">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 ">
                 <Lightbulb className="h-4 w-4" />
                 <span>{tr("Cât de eficiente sunt?", "How effective are they?")}</span>
               </div>
@@ -354,7 +330,7 @@ export default function Lesson9Page() {
 
           {/* SECȚIUNEA 3 */}
           <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-500" />
               <span>{tr("3. Recomandări pentru sistemele de acces din clădiri", "3. Recommendations for building access systems")}</span>
             </h2>
@@ -389,13 +365,13 @@ export default function Lesson9Page() {
           </section>
 
           {/* RECAPITULARE RAPIDĂ */}
-          <div className="rounded-3xl bg-zinc-100 border border-zinc-200/80 p-6 space-y-3 mt-10">
-            <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2">
+          <div className="rounded-3xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] p-6 space-y-3 mt-10">
+            <h3 className="text-sm font-black uppercase tracking-wider text-zinc-950 flex items-center gap-2 dark:text-zinc-100">
               <HelpCircle className="h-4 w-4 text-amber-500" />
               <span>{tr("Ghid rapid de securitate:", "Quick security guide:")}</span>
             </h3>
 
-            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700">
+            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               <li className="flex items-start gap-2">
                 <span className="text-amber-500 font-black">•</span>
                 <span>{tr("Plățile cu telefonul folosesc tokenizare; pentru cardurile fizice, o husă ecranată compatibilă poate reduce citirea fără contact.", "Phone payments use tokenization. For physical cards, a compatible shielded sleeve can reduce contactless reads.")}</span>
@@ -419,44 +395,44 @@ export default function Lesson9Page() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="rounded-3xl bg-white border border-zinc-200/90 shadow-xl p-6 sm:p-8 space-y-6 relative overflow-hidden"
+            className="rounded-3xl bg-white border border-zinc-200 dark:border-white/[0.08] shadow-xl p-6 sm:p-8 space-y-6 relative overflow-hidden dark:bg-zinc-900"
           >
             {/* DECORATIVE LIGHT ACCENT */}
             <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
 
             {/* HEADER COMPACT */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-5 dark:border-white/10">
               <div className="flex items-center gap-3.5">
                 <div className="p-3 rounded-2xl bg-amber-500 text-zinc-950 shrink-0 shadow-sm">
                   <Award className="h-6 w-6 stroke-[2.5]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-600">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-300 ">
                       Reznex Engineering Network
                     </span>
                     <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white tracking-tight">
                     {tr("Descarcă certificatul de absolvire", "Download your course certificate")}
                   </h3>
                 </div>
               </div>
 
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-xs font-bold text-zinc-600">
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 dark:border-white/[0.08] text-xs font-bold text-zinc-600 dark:text-zinc-400 dark:bg-zinc-800">
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300 " />
                 <span>{tr("PDF A4", "A4 PDF")}</span>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-zinc-600 font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed">
               {tr("Felicitări pentru parcurgerea celor 9 lecții! Introdu numele complet mai jos pentru a genera și descărca certificatul simbolic Reznex.", "Congratulations on completing all 9 lessons! Enter your full name below to generate and download your Reznex course certificate.")}
             </p>
 
             {/* FORMULAR COMPACT - CAMP NUME & BUTON */}
             <div className="space-y-4 pt-1">
               <div className="space-y-1.5">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-700 block">
+                <label className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300 block">
                   {tr("Numele tău pe certificat:", "Name on certificate:")}
                 </label>
                 <input
@@ -464,14 +440,14 @@ export default function Lesson9Page() {
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
                   placeholder={tr("Ex.: Alex Popescu", "e.g. Alex Smith")}
-                  className="w-full bg-zinc-50 border border-zinc-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-zinc-950 placeholder-zinc-400 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all"
+                  className="w-full bg-zinc-50 border border-zinc-200 dark:border-white/[0.08] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-zinc-950 placeholder-zinc-400 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all dark:bg-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
               <button
                 onClick={handleDownloadPDF}
                 disabled={isGenerating || !userName.trim()}
-                className="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:brightness-105 disabled:opacity-50 text-zinc-950 font-black px-6 py-4 rounded-2xl text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:brightness-105 disabled:opacity-50 text-zinc-950 font-black px-6 py-4 rounded-2xl text-sm shadow-md hover:shadow-lg transition-all cursor-pointer dark:text-zinc-950"
               >
                 <Download size={18} />
                 <span>
@@ -485,7 +461,7 @@ export default function Lesson9Page() {
             </div>
 
             {/* SUBTITLU INFORMATIV COMPACT */}
-            <div className="pt-2 flex flex-wrap items-center justify-between text-[11px] font-bold text-zinc-400 border-t border-zinc-100">
+            <div className="pt-2 flex flex-wrap items-center justify-between text-[11px] font-bold text-zinc-400 border-t border-zinc-100 dark:border-white/10">
               <span>{tr("Program RFID și securitate verificat", "Verified RFID & Security Curriculum")}</span>
               <span>{tr("Data eliberării se generează automat", "Issue date is generated automatically")}</span>
             </div>
@@ -493,17 +469,17 @@ export default function Lesson9Page() {
         </div>
 
         {/* BOTTOM NAVIGATION */}
-        <div className="mt-12 pt-8 border-t border-zinc-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
             href="/rfid/desfire-ultralight-securitate"
-            className="text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors flex items-center gap-1"
+            className="text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors flex items-center gap-1"
           >
             {tr("← Înapoi la lecția 08", "← Back to lesson 08")}
           </Link>
 
           <Link
             href="/rfid"
-            className="inline-flex items-center justify-center gap-2 bg-zinc-950 hover:bg-black text-white px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="inline-flex items-center justify-center gap-2 bg-zinc-950 dark:bg-white hover:bg-black dark:hover:bg-zinc-200 text-white dark:text-zinc-950 px-6 py-3.5 rounded-full text-xs font-black shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <span>{tr("Revino la indexul cursului RFID", "Back to the RFID course index")}</span>
           </Link>

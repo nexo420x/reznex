@@ -133,27 +133,27 @@ export default async function AdminChatsPage({
   const activeChat = chats.find((c) => c.id === activeChatId);
 
   return (
-    <div className="space-y-6 md:space-y-8 bg-slate-50/50 p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900">
+    <div className="space-y-6 md:space-y-8 bg-slate-50 dark:bg-[#18181b]/50 dark:bg-[#09090b] p-4 sm:p-6 md:p-8 rounded-3xl min-h-screen text-slate-900 dark:text-white dark:text-zinc-100">
       
       {/* HEADER LIGHT CU ACCENTE LIME */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm">
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4">
             <Link
               href="/admin"
-              className="rounded-2xl border border-slate-200 bg-slate-100 p-3 text-slate-700 hover:bg-slate-200 hover:text-slate-900 transition-all shadow-xs"
+              className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.06] p-3 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 hover:text-slate-900 dark:text-white transition-all shadow-xs dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <ArrowLeft size={18} />
             </Link>
 
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-[10px] font-bold tracking-wide text-slate-600">
-                <Lock size={12} className="text-[#806400]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.06] dark:bg-white/[0.06] px-3 py-1 text-[10px] font-bold tracking-wide text-slate-600 dark:text-zinc-400">
+                <Lock size={12} className="text-[#806400] dark:text-amber-300" />
                 <span>{en ? 'Live decryption (AES-256)' : 'Decriptare live (AES-256)'}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
-                {en ? 'Monitoring ' : 'Monitorizare '}<span className="text-[#806400]">RezAI Logs</span>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                {en ? 'Monitoring ' : 'Monitorizare '}<span className="text-[#806400] dark:text-amber-300">RezAI Logs</span>
               </h1>
             </div>
           </div>
@@ -165,8 +165,8 @@ export default async function AdminChatsPage({
               allMessagesDecrypted={allDecryptedMessages}
             />
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700">
-              <Bot size={15} className="text-[#806400]" />
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.06] dark:bg-white/[0.06] px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-700 dark:text-zinc-300">
+              <Bot size={15} className="text-[#806400] dark:text-amber-300" />
               <span>{chats.length} {en ? 'sessions' : 'sesiuni'}</span>
             </div>
           </div>
@@ -200,18 +200,18 @@ export default async function AdminChatsPage({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
         
         {/* LISTĂ SESIUNI (LEFT SIDEBAR) */}
-        <div className="lg:col-span-4 overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col max-h-[750px]">
-          <div className="border-b border-slate-100 p-5 bg-slate-50/50">
-            <h2 className="text-sm font-semibold text-slate-900 tracking-tight flex items-center gap-2">
-              <MessageSquare size={16} className="text-[#806400]" />
+        <div className="lg:col-span-4 overflow-hidden rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm flex flex-col max-h-[750px]">
+          <div className="border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] p-5 bg-slate-50 dark:bg-[#18181b]/50">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <MessageSquare size={16} className="text-[#806400] dark:text-amber-300" />
               <span>{en ? 'Recent conversations' : 'Conversații recente'}</span>
             </h2>
-            <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+            <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
               {en ? 'Select a session from the list' : 'Selectează o sesiune din listă'}
             </p>
           </div>
 
-          <div className="overflow-y-auto divide-y divide-slate-100 p-2 space-y-1">
+          <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06] p-2 space-y-1">
             {chats.length === 0 ? (
               <div className="p-8 text-center text-xs font-bold text-slate-400">
                 {en ? 'No conversations were found in the `chats` table.' : 'Nu s-a găsit nicio conversație în tabela `chats`.'}
@@ -227,13 +227,13 @@ export default async function AdminChatsPage({
                     className={`group block rounded-2xl p-3.5 transition-all text-left ${
                       isActive
                         ? "bg-slate-900 text-white shadow-md"
-                        : "hover:bg-slate-100/80 text-slate-800"
+                        : "hover:bg-slate-100 dark:hover:bg-white/[0.06] dark:bg-white/[0.06] dark:bg-white/[0.06] text-slate-800 dark:text-zinc-100"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p
                         className={`text-xs font-semibold line-clamp-1 ${
-                          isActive ? "text-white" : "text-slate-900"
+                          isActive ? "text-white" : "text-slate-900 dark:text-white"
                         }`}
                       >
                         {chat.title || (en ? 'New conversation' : 'Conversație nouă')}
@@ -246,7 +246,7 @@ export default async function AdminChatsPage({
                     <div className="mt-2 flex items-center justify-between text-[10px] font-bold">
                       <span
                         className={`flex items-center gap-1 ${
-                          isActive ? "text-[#facc15]" : "text-slate-500"
+                          isActive ? "text-[#facc15]" : "text-slate-500 dark:text-zinc-400"
                         }`}
                       >
                         <User size={11} />
@@ -271,14 +271,14 @@ export default async function AdminChatsPage({
         </div>
 
         {/* FEED MESAJE (RIGHT CONTENT) */}
-        <div className="lg:col-span-8 overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col min-h-[550px] max-h-[750px]">
+        <div className="lg:col-span-8 overflow-hidden rounded-3xl bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm flex flex-col min-h-[550px] max-h-[750px]">
           {activeChat ? (
             <>
               {/* HEADER CHAT ACTIV */}
-              <div className="flex items-center justify-between border-b border-slate-100 p-5 bg-slate-50/50">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.06] dark:border-white/[0.06] p-5 bg-slate-50 dark:bg-[#18181b]/50">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-semibold text-slate-900">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                       {activeChat.title}
                     </h2>
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-semibold text-black">
@@ -286,9 +286,9 @@ export default async function AdminChatsPage({
                       {en ? 'Decrypted' : 'Decriptat'}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-slate-500">
+                  <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
                     {en ? 'User:' : 'Utilizator:'}{" "}
-                    <strong className="text-slate-800">
+                    <strong className="text-slate-800 dark:text-zinc-100">
                       {activeChat.username || (en ? 'Anonymous' : 'Anonim')}
                     </strong>{" "}
                     {activeChat.email && <span>({activeChat.email})</span>}
@@ -301,7 +301,7 @@ export default async function AdminChatsPage({
               </div>
 
               {/* MESAJE */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/30">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50 dark:bg-[#18181b]/30">
                 {messages.length === 0 ? (
                   <div className="p-12 text-center text-xs font-bold text-slate-400">
                     {en ? 'This conversation has no messages saved in the `messages` table.' : 'Această conversație nu are mesaje salvate în tabela `messages`.'}
@@ -333,7 +333,7 @@ export default async function AdminChatsPage({
                             className={`rounded-2xl p-4 text-xs font-medium leading-relaxed shadow-xs ${
                               isUser
                                 ? "bg-slate-900 text-white rounded-tr-none"
-                                : "bg-white text-slate-800 border border-slate-200/80 rounded-tl-none"
+                                : "bg-white text-slate-800 dark:text-zinc-100 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-tl-none dark:bg-zinc-900 "
                             }`}
                           >
                             <div className="font-bold text-[10px] tracking-wide mb-1 opacity-60">
@@ -364,7 +364,7 @@ export default async function AdminChatsPage({
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-slate-400 space-y-3">
-              <div className="rounded-2xl p-4 bg-slate-100 text-slate-500">
+              <div className="rounded-2xl p-4 bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-400">
                 <Terminal size={32} />
               </div>
               <p className="text-xs font-bold">

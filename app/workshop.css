@@ -396,3 +396,164 @@
   .rezai-welcome { padding-block: 0; }
   .rezai-welcome-logo { width: 32px; height: 32px; margin-bottom: 6px; }
 }
+
+/* ─── Apple Dark Mode for Reznex Workshop & PWA ─── */
+.dark.reznex-app,
+.dark.reznex-app body {
+  background: #09090b !important;
+  color: #ededed !important;
+}
+
+.dark .workshop {
+  color: #ededed;
+}
+
+.dark .workshop-card {
+  background: #121215;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #ededed;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.dark .app-topbar {
+  background: rgba(18, 18, 21, 0.8) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.dark .app-bottom-nav {
+  background: rgba(18, 18, 21, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .app-bottom-nav::before {
+  background: radial-gradient(120% 155% at 50% -36%, rgba(255,255,255,0.08) 0%, transparent 74%),
+              linear-gradient(135deg, rgba(255,255,255,0.04), transparent) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+}
+
+.dark .app-bottom-nav::after {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent) !important;
+}
+
+.dark .app-tab {
+  color: #a1a1aa;
+}
+
+.dark .app-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.dark .app-tab.is-active,
+.dark .reznex-app .app-bottom-nav .app-tab.is-active {
+  background: rgba(250, 204, 21, 0.15) !important;
+  color: #facc15 !important;
+  border: 1px solid rgba(250, 204, 21, 0.3) !important;
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.15) !important;
+}
+
+.dark .workshop-shortcut,
+.dark .workshop-path {
+  background: #121215;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #ededed;
+}
+
+.dark .workshop-shortcut:hover,
+.dark .workshop-path:hover {
+  background: #18181b;
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.dark .workshop-recent-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark .workshop-secondary {
+  background: #18181b;
+  color: #ededed;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .workshop-secondary:hover {
+  background: #27272a;
+}
+
+.dark .workshop-input {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.dark .workshop-community {
+  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.2);
+}
+
+.dark .workshop-community div > p:last-child {
+  color: #d4d4d8;
+}
+
+.dark .app-launch-screen {
+  background: #09090b !important;
+  color: #ededed;
+}
+
+.dark .workshop-stats .workshop-card > svg {
+  background: rgba(250, 204, 21, 0.1);
+  color: #facc15;
+}
+
+.dark .workshop-example {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+}
+
+.dark .workshop-reference-tags span {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #d4d4d8;
+}
+
+.dark .workshop-library-hint {
+  background: rgba(250, 204, 21, 0.1);
+  color: #fde047;
+}
+
+.dark .workshop-offline {
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ededed;
+}
+
+.dark .workshop-reading pre {
+  background: #18181b;
+  color: #ededed;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .workshop-reading :is(td,th) {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .workshop-destination { background: var(--card-bg); border-color: var(--card-border); }
+.dark .workshop-destination:hover { background: var(--card-bg-alt); border-color: #a17c24; }
+.dark :is(.workshop-destination-copy strong, .workshop-maker-project-copy strong, .app-launch-overlay h2) { color: #f4f4f5; }
+.dark :is(.workshop-destination-copy > span, .workshop-explore-footer, .workshop-explore-footer a,
+  .workshop-maker-project-copy > span, .workshop-project-empty p, .app-guest-note,
+  .workshop-shortcut > span, .workshop-recent-item p, .workshop-path > p:last-child,
+  .workshop-small-label, .workshop-explore-intro > p:last-child) { color: #a1a1aa; }
+.dark .workshop-destination-number, .dark .app-launch-mark { background: #292314; color: #facc15; border-color: #51421f; }
+.dark.reznex-app .workshop-hero[data-daypart] { background: linear-gradient(118deg, #18181b, #211e17); color: #f4f4f5; }
+.dark .workshop-hero-actions .workshop-secondary { background: #27272a; border-color: #3f3f46; }
+.dark .app-launch-overlay { background: radial-gradient(ellipse at 50% 42%, #22221f, #09090b); }
+.dark .app-launch-overlay > p:not(.workshop-eyebrow) { color: #a1a1aa; }
+.dark .workshop-project-empty { border-color: var(--card-border); }
+.dark .workshop-project-empty > a:not(.workshop-button) { color: #facc15; }
+.dark.reznex-app .workshop-hero > p:not(.workshop-eyebrow) { color: #a1a1aa; }
+.dark :is(.app-settings-nav button, .app-website-link, .app-sidebar-extra p) { color: #a1a1aa; }
+.dark .app-settings-nav button[aria-current="page"] { color: #facc15; background: #292314; }
+.dark .app-appearance-preview { background: #211e17; border-color: #51421f; }

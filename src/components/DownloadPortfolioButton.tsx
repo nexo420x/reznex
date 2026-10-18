@@ -168,7 +168,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
 
   if (loadingProjects) {
     return (
-      <button disabled className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-200 text-zinc-500 text-xs font-black">
+      <button disabled className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-200 text-zinc-500 text-xs font-black dark:bg-zinc-800 dark:text-zinc-400">
         <Loader2 size={15} className="animate-spin" />
         <span>{t("pdf.loadingData", "Se încarcă datele...")}</span>
       </button>
@@ -185,7 +185,7 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
         >
           {t("pdf.retryProjects", "Reîncearcă încărcarea proiectelor")}
         </button>
-        <span role="alert" className="text-xs font-semibold text-rose-600">
+        <span role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-300 ">
           {t("pdf.projectsError", "Proiectele nu s-au încărcat. Verifică sesiunea și încearcă din nou.")}
         </span>
       </div>
@@ -212,14 +212,14 @@ export default function DownloadPortfolioButton({ user, projects: initialProject
           </>
         )}
       </button>
-      {pdfError && <span role="alert" className="text-xs font-semibold text-rose-600">{pdfError}</span>}
+      {pdfError && <span role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-300 ">{pdfError}</span>}
       {generatedPdfUrl && (
         <a
           href={generatedPdfUrl}
           download={`Portofoliu_Reznex_${(user?.full_name || "Utilizator").replace(/[^a-zA-Z0-9_-]+/g, "_")}.pdf`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs font-bold text-zinc-700 underline underline-offset-2"
+          className="text-xs font-bold text-zinc-700 underline underline-offset-2 dark:text-zinc-200"
         >
           {t("pdf.portfolioFallback", "Portofoliul e pregătit. Apasă aici dacă descărcarea nu a pornit.")}
         </a>

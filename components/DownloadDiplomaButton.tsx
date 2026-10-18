@@ -136,7 +136,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
             </div>
 
             <div className="text-right">
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 block">
+              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 block dark:text-zinc-400">
                 {tr("ID Certificat", "Certificate ID")}: RZN-SH-2026-10L
               </span>
               <span className="text-[10px] font-bold text-zinc-400 block">
@@ -169,7 +169,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
           {/* FOOTER */}
           <div className="relative z-10 pt-6 border-t border-zinc-800/80 flex items-end justify-between">
             <div className="space-y-1 max-w-md">
-              <p className="text-[9px] text-zinc-500 font-medium leading-tight">
+              <p className="text-[9px] text-zinc-500 font-medium leading-tight dark:text-zinc-400">
                 * {tr("NOTĂ: Acest certificat atestă parcurgerea celor 10 ghiduri educaționale pe platforma Reznex până la data de 03.09.2026 și nu reprezintă o diplomă acreditată de stat. Este un simbol de recunoaștere oferit comunității noastre.", "DISCLAIMER: This certificate recognizes completion of the 10 educational guides on Reznex as of September 3, 2026. It is not a state-accredited diploma; it is a token of recognition from our community.")}
               </p>
             </div>

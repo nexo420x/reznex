@@ -63,14 +63,14 @@ export default function MaintenanceControls() {
   return (
     <div className="space-y-4">
       {/* Comutator Mentenanță */}
-      <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-4">
+      <div className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-4">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-white p-2 text-slate-500 ring-1 ring-slate-100">
+          <div className="rounded-lg bg-white dark:bg-zinc-800 p-2 text-slate-500 dark:text-zinc-300 ring-1 ring-slate-100 dark:ring-white/10">
             <Power size={17} />
           </div>
           <div>
-            <p className="rz-font-body text-sm font-semibold text-slate-800">{tr("Mod de mentenanță", "Maintenance mode")}</p>
-            <p className="rz-font-body text-xs text-slate-500">
+            <p className="rz-font-body text-sm font-semibold text-slate-800 dark:text-white">{tr("Mod de mentenanță", "Maintenance mode")}</p>
+            <p className="rz-font-body text-xs text-slate-500 dark:text-zinc-400">
               {maintenanceMode ? tr("Accesul public este oprit", "Public access is disabled") : tr("Site-ul este disponibil publicului", "The site is live for everyone")}
             </p>
           </div>
@@ -79,10 +79,10 @@ export default function MaintenanceControls() {
           onClick={toggleMaintenance}
           disabled={loading}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-            maintenanceMode ? 'bg-indigo-600' : 'bg-slate-200'
+            maintenanceMode ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-zinc-800 '
           }`}
         >
-          <span className={`absolute top-[2px] h-5 w-5 rounded-full bg-white transition-transform ${
+          <span className={`absolute top-[2px] h-5 w-5 rounded-full bg-white transition-transform  dark:bg-zinc-900 ${
             maintenanceMode ? 'translate-x-5' : 'translate-x-[2px]'
           }`} />
         </button>
@@ -93,14 +93,14 @@ export default function MaintenanceControls() {
         <input
           type="password"
           placeholder={tr("Parolă nouă de ocolire...", "New bypass password...")}
-          className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-zinc-900 p-3 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
         />
         <button
           onClick={updatePassword}
           disabled={loading || !newPassword}
-          className="rounded-xl bg-slate-900 p-3 text-white hover:bg-slate-800 disabled:opacity-50 transition-all"
+          className="rounded-xl bg-slate-900 dark:bg-white p-3 text-white dark:text-zinc-950 hover:bg-slate-800 dark:hover:bg-zinc-200 disabled:opacity-50 transition-all"
           title={tr("Salvează parola", "Save password")}
         >
           <Save size={17} />

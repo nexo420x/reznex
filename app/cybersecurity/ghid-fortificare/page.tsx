@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -33,30 +32,7 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/8 blur-[160px] rounded-full" />
-    </div>
-  );
-}
+
 
 export default function LessonHomeFortificationPage() {
   const { locale } = useLocale();
@@ -80,8 +56,8 @@ export default function LessonHomeFortificationPage() {
   const currentScore = calculateScore();
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 max-w-4xl mx-auto w-full flex-1 space-y-10">
@@ -89,33 +65,33 @@ export default function LessonHomeFortificationPage() {
         {/* TOP BAR */}
         <Link 
           href="/cybersecurity" 
-          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
-        <div className="space-y-4 border-b border-zinc-200/80 pb-8">
+        <div className="space-y-4 border-b border-zinc-200/80 dark:border-white/[0.08] pb-8">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-600 text-white px-3 py-1 rounded-full">
+            <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-700 text-white px-3 py-1 rounded-full">
               {tr("Protecție practică", "Practical security")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>{tr("6 minute • ghid practic", "6-minute practical guide")}</span>
             </div>
-            <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-400/25 ">
               {tr("Nivel: Începător", "Level: Beginner")}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
+          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 dark:text-white tracking-tight leading-[1.1]">
             {tr("Ghid de securizare a rețelei de acasă", "A guide to securing your home network")}
           </h1>
 
           {/* QUOTE BANNER */}
-          <div className="pl-4 border-l-4 border-[#facc15] italic font-semibold text-zinc-700 text-sm sm:text-base">
+          <div className="pl-4 border-l-4 border-[#facc15] italic font-semibold text-zinc-700 dark:text-zinc-300 text-sm sm:text-base">
             {tr("Înlocuiește setările implicite și redu accesul neautorizat la rețeaua ta.", "Replace default settings and reduce unauthorized access to your network.")}
           </div>
 
@@ -134,8 +110,8 @@ export default function LessonHomeFortificationPage() {
         {/* MOC 1: SIMULATOR VIZUAL FORTIFICARE ROUTER */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-              <Sliders className="h-5 w-5 text-zinc-900" />
+            <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+              <Sliders className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
               <h2>{tr("1. Simulator interactiv de verificare a routerului", "1. Interactive router security check")}</h2>
             </div>
             <span className="text-xs font-bold text-zinc-400">{tr("Panou de control demonstrativ", "Demo control panel")}</span>
@@ -261,48 +237,48 @@ export default function LessonHomeFortificationPage() {
 
         {/* MOC 2: CEI 5 PAȘI EXPLICAȚI PE ÎNȚELESUL TUTUROR */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <ShieldCheck className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <ShieldCheck className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("2. Pași de bază pentru protejarea rețelei de acasă", "2. Basic steps to secure your home network")}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <Key className="h-4 w-4 text-zinc-900" />
-                <span className="text-xs font-black text-zinc-950">{tr("Pasul 1: schimbă datele de autentificare implicite", "Step 1: change default sign-in details")}</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <Key className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <span className="text-xs font-black text-zinc-950 dark:text-white">{tr("Pasul 1: schimbă datele de autentificare implicite", "Step 1: change default sign-in details")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Înlocuiește parola de administrator cu una unică și puternică. Dacă routerul permite, schimbă și numele de utilizator implicit și dezactivează conturile nefolosite.", "Replace the administrator password with a strong, unique one. If supported, change the default username and disable unused accounts too.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <Wifi className="h-4 w-4 text-zinc-900" />
-                <span className="text-xs font-black text-zinc-950">{tr("Pasul 2: folosește securitatea Wi-Fi actuală", "Step 2: use current Wi-Fi security")}</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <Wifi className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <span className="text-xs font-black text-zinc-950 dark:text-white">{tr("Pasul 2: folosește securitatea Wi-Fi actuală", "Step 2: use current Wi-Fi security")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Alege WPA3 dacă toate dispozitivele îl acceptă; altfel folosește WPA2-AES și o parolă Wi-Fi lungă, unică. Evită WEP și WPA-TKIP.", "Choose WPA3 if all your devices support it; otherwise use WPA2-AES and a long, unique Wi-Fi password. Avoid WEP and WPA-TKIP.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <ShieldAlert className="h-4 w-4 text-zinc-900" />
-                <span className="text-xs font-black text-zinc-950">{tr("Pasul 3: dezactivează WPS dacă nu este necesar", "Step 3: disable WPS if you don’t need it")}</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <ShieldAlert className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <span className="text-xs font-black text-zinc-950 dark:text-white">{tr("Pasul 3: dezactivează WPS dacă nu este necesar", "Step 3: disable WPS if you don’t need it")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Wi-Fi Protected Setup (WPS) oferă o metodă suplimentară de conectare. Dacă nu o folosești, dezactivarea ei poate reduce suprafața de atac; opțiunile diferă între routere.", "Wi-Fi Protected Setup (WPS) provides another way to connect. If you don’t use it, disabling it can reduce the attack surface; options vary by router.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <Server className="h-4 w-4 text-zinc-900" />
-                <span className="text-xs font-black text-zinc-950">{tr("Pasul 4: separă dispozitivele IoT, unde este posibil", "Step 4: segment IoT devices where possible")}</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <Server className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
+                <span className="text-xs font-black text-zinc-950 dark:text-white">{tr("Pasul 4: separă dispozitivele IoT, unde este posibil", "Step 4: segment IoT devices where possible")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Mută dispozitivele smart pe o rețea de oaspeți sau VLAN separat dacă routerul oferă izolarea adecvată. Verifică dacă dispozitivele încă pot comunica doar cu serviciile de care au nevoie.", "Move smart devices to a guest network or separate VLAN if your router provides proper isolation. Check that devices can still reach only the services they need.")}
               </p>
             </div>
@@ -311,8 +287,8 @@ export default function LessonHomeFortificationPage() {
 
         {/* MOC 3: DE CE ESTE PERICULOASĂ ADMINISTRAREA DE LA DISTANȚĂ */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <Lock className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <Lock className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("3. Revizuiește administrarea de la distanță", "3. Review remote administration")}</h2>
           </div>
 
@@ -328,10 +304,10 @@ export default function LessonHomeFortificationPage() {
         </div>
 
         {/* BARA DE NAVIGARE LECȚIE URMĂTOARE */}
-        <div className="pt-6 border-t border-zinc-200/80 flex items-center justify-between">
+        <div className="pt-6 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-between">
           <Link
             href="/cybersecurity/semnale-radio-garaje-si-porti-automate"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{tr("Lecția anterioară: semnale radio", "Previous lesson: radio signals")}</span>
@@ -339,7 +315,7 @@ export default function LessonHomeFortificationPage() {
 
           <Link
             href="/cybersecurity"
-            className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
+            className="inline-flex items-center gap-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-105"
           >
             <span>{tr("Toate lecțiile", "All lessons")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />

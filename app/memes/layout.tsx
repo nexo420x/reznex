@@ -38,7 +38,7 @@ export default function MemesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-zinc-50/50 text-zinc-900">
+    <div className="min-h-screen bg-zinc-50/50 text-zinc-900 dark:bg-zinc-900/50 dark:text-zinc-100">
       {children}
     </div>
   );

@@ -342,9 +342,9 @@ function TerminalWindow({
   className?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-[28px] bg-zinc-950 text-zinc-100 ${className}`}>
+    <div className={`overflow-hidden rounded-[28px] bg-zinc-950 dark:bg-[#0c0c0e] text-zinc-100 border border-zinc-800 dark:border-white/[0.08] shadow-2xl ${className}`}>
       <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-        <span className="font-mono text-[12px] font-medium text-zinc-500">reznex</span>
+        <span className="font-mono text-[12px] font-medium text-zinc-500 dark:text-zinc-400">reznex</span>
         <button
           type="button"
           onClick={onCopy}
@@ -444,7 +444,7 @@ export default function TerminalPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white antialiased selection:bg-[#facc15] selection:text-black`}
         style={{
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
@@ -464,15 +464,15 @@ export default function TerminalPage() {
             >
               <motion.h1
                 variants={heroItem}
-                className="[font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+                className="[font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
               >
                 {t("terminal.title", "Reznex direct în")}
-                <span className="block text-zinc-400">{isEnglish ? "Your terminal." : "Terminalul tău."}</span>
+                <span className="block text-zinc-500 dark:text-zinc-400">{isEnglish ? "Your terminal." : "Terminalul tău."}</span>
               </motion.h1>
 
               <motion.p
                 variants={heroItem}
-                className="mt-6 max-w-[38rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+                className="mt-6 max-w-[38rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]"
               >
                 {tr(
                   "Tot site-ul Reznex în consola ta: pinout-uri hardware, calculatoare RF și antene, simulator de examen ANCOM, repetoare radio, ghiduri de cybersecurity și smart home, plus sincronizarea profilului prin API key.",
@@ -495,7 +495,7 @@ export default function TerminalPage() {
                   href={guideHref}
                   download="REZNEX_TERMINAL_GUIDE.txt"
                   onClick={onGuideDownload}
-                  className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+                  className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-white ${FOCUS}`}
                 >
                   {tr("Descarcă ghidul .TXT", "Download the .TXT guide")}
                   <ChevronRight
@@ -515,11 +515,11 @@ export default function TerminalPage() {
               <div className="max-w-xl">
                 <h2
                   id="commands-title"
-                  className="[font-size:clamp(1.75rem,3.6vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]"
+                  className="[font-size:clamp(1.75rem,3.6vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]"
                 >
                   {tr("Toate comenzile Reznex CLI", "All Reznex CLI commands")}
                 </h2>
-                <p className="mt-3 text-[17px] leading-[1.5] text-zinc-600">
+                <p className="mt-3 text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                   {tr("Alege o comandă ca să vezi ce afișează.", "Pick a command to see what it prints.")}
                 </p>
               </div>
@@ -540,9 +540,7 @@ export default function TerminalPage() {
                       className={[
                         "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold",
                         "transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.96] active:duration-75",
-                        active
-                          ? "bg-zinc-950 text-white"
-                          : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#e8e8ed]",
+                        active ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-sm" : "bg-[#f5f5f7] dark:bg-[#121215] text-zinc-700 dark:text-zinc-300 border border-transparent dark:border-white/[0.06] [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-[#18181b]",
                         FOCUS,
                       ].join(" ")}
                     >
@@ -561,7 +559,7 @@ export default function TerminalPage() {
                       <li key={item.cmd}>
                         <div
                           className={`flex items-start gap-1 rounded-2xl pr-2 transition-colors duration-150 ${
-                            isSelected ? "bg-[#f5f5f7]" : "[@media(hover:hover)]:hover:bg-[#f5f5f7]/60"
+                            isSelected ? "bg-[#f5f5f7] dark:bg-[#121215] ring-1 ring-zinc-300 dark:ring-white/[0.12]" : "[@media(hover:hover)]:hover:bg-[#f5f5f7]/60 dark:[@media(hover:hover)]:hover:bg-[#121215]/60"
                           }`}
                         >
                           <button
@@ -570,12 +568,12 @@ export default function TerminalPage() {
                             aria-current={isSelected ? "true" : undefined}
                             className={`min-w-0 flex-1 rounded-2xl px-4 py-4 text-left ${FOCUS}`}
                           >
-                            <code className="block overflow-x-auto whitespace-nowrap font-mono text-[14px] font-medium text-zinc-950">
+                            <code className="block overflow-x-auto whitespace-nowrap font-mono text-[14px] font-medium text-zinc-950 dark:text-white">
                               {item.cmd}
                             </code>
-                            <span className="mt-1.5 block text-[15px] leading-[1.45] text-zinc-600">{describe(item)}</span>
+                            <span className="mt-1.5 block text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">{describe(item)}</span>
                             {activeTab === "all" && tab && (
-                              <span className="mt-2 block text-[13px] font-medium text-zinc-400">
+                              <span className="mt-2 block text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
                                 {isEnglish ? tab.en : tab.ro}
                               </span>
                             )}
@@ -585,10 +583,10 @@ export default function TerminalPage() {
                             type="button"
                             onClick={() => copyCommand(item.cmd)}
                             aria-label={`${tr("Copiază comanda", "Copy command")} ${item.cmd}`}
-                            className={`mt-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-[transform,background-color,color] duration-150 active:scale-[0.92] active:duration-75 [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-zinc-950 ${FOCUS}`}
+                            className={`mt-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-500 dark:text-zinc-400 transition-[transform,background-color,color] duration-150 active:scale-[0.92] active:duration-75 [@media(hover:hover)]:hover:bg-white dark:[@media(hover:hover)]:hover:bg-[#18181b] [@media(hover:hover)]:hover:text-zinc-950 dark:[@media(hover:hover)]:hover:text-white dark:text-white ${FOCUS}`}
                           >
                             {copiedCmd === item.cmd ? (
-                              <Check size={16} strokeWidth={2.5} className="text-emerald-600" aria-hidden="true" />
+                              <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-300 " aria-hidden="true" />
                             ) : (
                               <Copy size={16} strokeWidth={2} aria-hidden="true" />
                             )}
@@ -633,15 +631,15 @@ export default function TerminalPage() {
           {/* Offline guide */}
           <section aria-labelledby="guide-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
             <div className="mx-auto w-full max-w-[1120px]">
-              <div className="flex flex-col items-start justify-between gap-8 rounded-[32px] bg-[#f5f5f7] px-7 py-12 sm:px-14 sm:py-16 md:flex-row md:items-end">
+              <div className="flex flex-col items-start justify-between gap-8 rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] px-7 py-12 sm:px-14 sm:py-16 md:flex-row md:items-end">
                 <div>
                   <h2
                     id="guide-title"
-                    className="max-w-[22ch] [font-size:clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]"
+                    className="max-w-[22ch] [font-size:clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]"
                   >
                     {tr("Ghidul complet de comenzi, offline", "The complete command guide, offline")}
                   </h2>
-                  <p className="mt-4 max-w-md text-[17px] leading-[1.5] text-zinc-600">
+                  <p className="mt-4 max-w-md text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 dark:text-zinc-400">
                     {tr(
                       "Salvează manualul pe calculatorul tău ca să ai la îndemână comenzile, scurtăturile și instrucțiunile de configurare, chiar și fără internet.",
                       "Save the guide to your computer so you can use every command, shortcut, and setup instruction offline."
@@ -653,7 +651,7 @@ export default function TerminalPage() {
                   href={guideHref}
                   download="REZNEX_TERMINAL_GUIDE.txt"
                   onClick={onGuideDownload}
-                  className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-950 px-7 text-[15px] font-semibold text-white transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 [@media(hover:hover)]:hover:bg-zinc-800 ${FOCUS}`}
+                  className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-950 dark:bg-white px-7 text-[15px] font-semibold text-white dark:text-zinc-950 transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 [@media(hover:hover)]:hover:bg-zinc-800 dark:[@media(hover:hover)]:hover:bg-zinc-200 ${FOCUS}`}
                 >
                   <Download size={18} strokeWidth={2} aria-hidden="true" />
                   {tr("Descarcă ghidul .TXT", "Download the .TXT guide")}

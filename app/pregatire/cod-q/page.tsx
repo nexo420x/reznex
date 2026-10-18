@@ -93,7 +93,7 @@ export default function QCodeAndTrafficPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#09090b] text-slate-800 dark:text-zinc-100 dark:text-zinc-100 font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6">
@@ -102,23 +102,23 @@ export default function QCodeAndTrafficPage() {
         <div>
           <Link 
             href="/radio/licenta-ancom" 
-            className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition dark:text-purple-300 dark:hover:text-purple-300 dark:bg-purple-950/30 dark:hover:bg-purple-950/30 "
           >
             <ArrowLeft size={14} /> {t("pregatire.backToStudy", "Înapoi la Modulele de Studiu")}
           </Link>
         </div>
 
         {/* HEADER MODUL */}
-        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+        <section className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200 dark:text-purple-300 dark:bg-purple-950/30 dark:border-purple-400/25 ">
                 {t("pregatire.practical", "Modul Practic • ITU / IARU")}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                 {t("pregatire.qcodeTitle", "Codul Q & Proceduri de Trafic Radio")}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
                 {t("pregatire.qcodeDescription", "Ghid complet pentru comunicarea radio: codul Q, alfabetul fonetic internațional, raportul RST și normele de conduită pe bandă.")}
               </p>
             </div>
@@ -134,7 +134,7 @@ export default function QCodeAndTrafficPage() {
         </section>
 
         {/* NAVIGARE SUB-SECTIUNI */}
-        <nav className="flex overflow-x-auto p-1 bg-slate-200/70 rounded-2xl text-xs font-bold gap-1 no-scrollbar">
+        <nav className="flex overflow-x-auto p-1 bg-slate-200/70 dark:bg-white/[0.06] rounded-2xl text-xs font-bold gap-1 no-scrollbar">
           {[
             { id: "qcode", label: t("pregatire.qcodeTab", "Codul Q"), icon: Radio },
             { id: "phonetic", label: t("pregatire.phoneticTab", "Alfabet Fonetic"), icon: Volume2 },
@@ -149,8 +149,8 @@ export default function QCodeAndTrafficPage() {
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap transition ${
                   activeTab === tab.id
-                    ? "bg-white text-purple-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white dark:bg-[#18181b] text-purple-900 dark:text-purple-300 shadow-sm"
+                    : "text-slate-600 dark:text-zinc-400 dark:text-zinc-400 hover:text-slate-900 dark:text-white dark:hover:text-white"
                 }`}
               >
                 <Icon size={15} />
@@ -163,13 +163,13 @@ export default function QCodeAndTrafficPage() {
         {/* SUB-SECTIUNE 1: CODUL Q */}
         {activeTab === "qcode" && (
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-4 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <Radio className="text-purple-700" size={18} /> {tr("Codul Q Esențial", "Essential Q Codes")}
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Radio className="text-purple-700 dark:text-purple-300 " size={18} /> {tr("Codul Q Esențial", "Essential Q Codes")}
                   </h2>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                     {tr("Sensul codului devine", "A Q code is phrased as a question")} <strong>{tr("interogativ", "a question")}</strong> {tr("atunci când este urmat de semnul întrebării", "when followed by a question mark")} (<strong>?</strong>).
                   </p>
                 </div>
@@ -182,32 +182,32 @@ export default function QCodeAndTrafficPage() {
                     placeholder={tr("Caută cod Q sau sens...", "Search Q codes or meanings...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-purple-500 transition"
+                    className="w-full bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:border-purple-500 transition dark:placeholder:text-zinc-400"
                   />
                 </div>
               </div>
 
               {/* TABLE COD Q */}
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <div className="overflow-x-auto border border-slate-200 dark:border-white/[0.08] rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                    <tr className="bg-slate-100 border-b border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold dark:bg-zinc-800">
                       <th className="p-3 w-24">Cod Q</th>
                       <th className="p-3">{tr("Semnificație ca Întrebare (cu ?)", "Meaning as a Question (with ?)")}</th>
                       <th className="p-3">{tr("Semnificație ca Afirmație / Răspuns", "Meaning as a Statement / Answer")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                  <tbody className="divide-y divide-slate-200 text-slate-700 dark:text-zinc-300 dark:divide-white/10">
                     {filteredQCodes.map((item) => (
-                      <tr key={item.code} className="hover:bg-slate-50">
-                        <td className="p-3 font-bold text-purple-700 text-sm">{item.code}</td>
-                        <td className="p-3 italic text-slate-600">{locale === "en" ? item.questionEn : item.question}</td>
-                        <td className="p-3 font-medium text-slate-900">{locale === "en" ? item.answerEn : item.answer}</td>
+                      <tr key={item.code} className="hover:bg-slate-50 dark:hover:bg-zinc-900">
+                        <td className="p-3 font-bold text-purple-700 text-sm dark:text-purple-300 ">{item.code}</td>
+                        <td className="p-3 italic text-slate-600 dark:text-zinc-400">{locale === "en" ? item.questionEn : item.question}</td>
+                        <td className="p-3 font-medium text-slate-900 dark:text-white">{locale === "en" ? item.answerEn : item.answer}</td>
                       </tr>
                     ))}
                     {filteredQCodes.length === 0 && (
                       <tr>
-                        <td colSpan={3} className="p-4 text-center text-xs text-slate-500">
+                        <td colSpan={3} className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400">
                           {tr("Nu a fost găsit niciun cod Q conform căutării.", "No Q codes match your search.")}
                         </td>
                       </tr>
@@ -222,40 +222,40 @@ export default function QCodeAndTrafficPage() {
         {/* SUB-SECTIUNE 2: ALFABET FONETIC & CIFRE */}
         {activeTab === "phonetic" && (
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-sm">
+            <div className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-6 shadow-sm">
               <div>
-                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Volume2 className="text-purple-700" size={18} /> {tr("Alfabetul Fonetic Internațional (ICAO / ITU)", "International Phonetic Alphabet (ICAO / ITU)")}
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Volume2 className="text-purple-700 dark:text-purple-300 " size={18} /> {tr("Alfabetul Fonetic Internațional (ICAO / ITU)", "International Phonetic Alphabet (ICAO / ITU)")}
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">
                   {tr("Utilizat pentru deletarea clară a indicativelor și numelor pe frecvență.", "Used to spell callsigns and names clearly over the air.")}
                 </p>
               </div>
 
               {/* GRID LITERE */}
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">{tr("Litere (A – Z)", "Letters (A–Z)")}</h3>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wide">{tr("Litere (A – Z)", "Letters (A–Z)")}</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
                   {phonetics.map((p) => (
-                    <div key={p.letter} className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-center gap-2">
-                      <span className="font-black text-purple-700 text-sm w-4">{p.letter}</span>
-                      <span className="font-semibold text-slate-800">{p.word}</span>
+                    <div key={p.letter} className="bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] p-2.5 rounded-xl flex items-center gap-2">
+                      <span className="font-black text-purple-700 text-sm w-4 dark:text-purple-300 ">{p.letter}</span>
+                      <span className="font-semibold text-slate-800 dark:text-zinc-100">{p.word}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* GRID CIFRE */}
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">{tr("Pronunția Cifrelor (ICAO / ITU)", "Number Pronunciation (ICAO / ITU)")}</h3>
+              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wide">{tr("Pronunția Cifrelor (ICAO / ITU)", "Number Pronunciation (ICAO / ITU)")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
                   {digits.map((d) => (
-                    <div key={d.digit} className="bg-purple-50/60 border border-purple-200 p-3 rounded-xl space-y-0.5">
+                    <div key={d.digit} className="bg-purple-50/60 border border-purple-200 p-3 rounded-xl space-y-0.5 dark:bg-purple-950/30 dark:border-purple-400/25 ">
                       <div className="flex justify-between items-center">
-                        <span className="font-black text-slate-900 text-base">{d.digit}</span>
-                        <span className="text-[10px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded">{d.standard}</span>
+                        <span className="font-black text-slate-900 dark:text-white text-base">{d.digit}</span>
+                        <span className="text-[10px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded dark:text-purple-300 dark:bg-purple-950/30 ">{d.standard}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 italic">{tr("Varianta ITU:", "ITU pronunciation:")} <strong>{d.itu}</strong></p>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 italic">{tr("Varianta ITU:", "ITU pronunciation:")} <strong>{d.itu}</strong></p>
                     </div>
                   ))}
                 </div>
@@ -267,19 +267,19 @@ export default function QCodeAndTrafficPage() {
         {/* SUB-SECTIUNE 3: ABREVIERI INTERNATIONALE */}
         {activeTab === "abbreviations" && (
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="text-purple-700" size={18} /> {tr("Abrevieri Internaționale Uzuale (CW / Phone)", "Common International Abbreviations (CW / Voice)")}
+            <div className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-4 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <BookOpen className="text-purple-700 dark:text-purple-300 " size={18} /> {tr("Abrevieri Internaționale Uzuale (CW / Phone)", "Common International Abbreviations (CW / Voice)")}
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-zinc-400">
                 {tr("Abrevieri folosite frecvent în transmisiunile de telegrafie și fonie pentru eficientizarea comunicării.", "Common abbreviations used in Morse and voice communications to keep exchanges concise.")}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
                 {abbreviations.map((item) => (
-                  <div key={item.code} className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-1">
-                    <span className="text-sm font-black text-purple-700 block">{item.code}</span>
-                    <p className="text-xs text-slate-700 leading-normal">{locale === "en" ? item.meaningEn : item.meaning}</p>
+                  <div key={item.code} className="bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] p-3.5 rounded-xl space-y-1">
+                    <span className="text-sm font-black text-purple-700 block dark:text-purple-300 ">{item.code}</span>
+                    <p className="text-xs text-slate-700 dark:text-zinc-300 leading-normal">{locale === "en" ? item.meaningEn : item.meaning}</p>
                   </div>
                 ))}
               </div>
@@ -290,22 +290,22 @@ export default function QCodeAndTrafficPage() {
         {/* SUB-SECTIUNE 4: SISTEMUL RST */}
         {activeTab === "rst" && (
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-sm">
+            <div className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-6 shadow-sm">
               <div>
-                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Zap className="text-purple-700" size={18} /> {tr("Sistemul de Raportare RST", "RST Reporting System")}
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Zap className="text-purple-700 dark:text-purple-300 " size={18} /> {tr("Sistemul de Raportare RST", "RST Reporting System")}
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">
                   {tr("Sistem standardizat pentru evaluarea calității semnalului recepționat.", "A standard system for assessing the quality of a received signal.")}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* R - READABILITY */}
-                <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">R - Readability</span>
-                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 5", "Scale: 1–5")}</p>
-                  <ul className="text-xs text-slate-700 space-y-1">
+                <div className="border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 space-y-2 bg-slate-50 dark:bg-zinc-900">
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block dark:text-purple-300 ">R - Readability</span>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{tr("Scara 1 – 5", "Scale: 1–5")}</p>
+                  <ul className="text-xs text-slate-700 dark:text-zinc-300 space-y-1">
                     <li><strong>1:</strong> {tr("Unreadable (Neligibil)", "Unreadable")}</li>
                     <li><strong>2:</strong> {tr("Barely readable (Abia lizibil)", "Barely readable")}</li>
                     <li><strong>3:</strong> {tr("Readable with difficulty (Cu dificultate)", "Readable with difficulty")}</li>
@@ -315,28 +315,28 @@ export default function QCodeAndTrafficPage() {
                 </div>
 
                 {/* S - SIGNAL STRENGTH */}
-                <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">S - Signal Strength</span>
-                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 9", "Scale: 1–9")}</p>
-                  <ul className="text-xs text-slate-700 space-y-1">
+                <div className="border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 space-y-2 bg-slate-50 dark:bg-zinc-900">
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block dark:text-purple-300 ">S - Signal Strength</span>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{tr("Scara 1 – 9", "Scale: 1–9")}</p>
+                  <ul className="text-xs text-slate-700 dark:text-zinc-300 space-y-1">
                     <li><strong>1:</strong> {tr("Semnal abia perceptibil", "Barely perceptible signal")}</li>
                     <li><strong>5:</strong> {tr("Semnal moderat / bun", "Moderate / good signal")}</li>
                     <li><strong>9:</strong> {tr("Semnal extrem de puternic", "Extremely strong signal")}</li>
                   </ul>
-                  <p className="text-[11px] text-purple-900 bg-purple-100 p-2 rounded-lg italic">
+                  <p className="text-[11px] text-purple-900 bg-purple-100 p-2 rounded-lg italic dark:text-purple-300 dark:bg-purple-950/30 ">
                     {tr("Peste S9 se exprimă în dB (ex: S9 + 20dB).", "Readings above S9 are expressed in dB (e.g. S9 + 20 dB).")}
                   </p>
                 </div>
 
                 {/* T - TONE */}
-                <div className="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50">
-                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block">{tr("T - Tone (Calitate Ton)", "T - Tone Quality")}</span>
-                  <p className="text-[11px] text-slate-500">{tr("Scara 1 – 9 (Exclusiv Morse / CW)", "Scale: 1–9 (Morse / CW only)")}</p>
-                  <ul className="text-xs text-slate-700 space-y-1">
+                <div className="border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 space-y-2 bg-slate-50 dark:bg-zinc-900">
+                  <span className="text-xs font-bold text-purple-700 uppercase tracking-wide block dark:text-purple-300 ">{tr("T - Tone (Calitate Ton)", "T - Tone Quality")}</span>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{tr("Scara 1 – 9 (Exclusiv Morse / CW)", "Scale: 1–9 (Morse / CW only)")}</p>
+                  <ul className="text-xs text-slate-700 dark:text-zinc-300 space-y-1">
                     <li><strong>1:</strong> {tr("Ton brut, alternativ, cu zgomot", "Very rough, alternating tone with strong hum")}</li>
                     <li><strong>9:</strong> {tr("Ton pur de curent continuu (Pure DC)", "Pure, steady tone")}</li>
                   </ul>
-                  <p className="text-[11px] text-slate-600 bg-slate-200/60 p-2 rounded-lg">
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 bg-slate-200/60 p-2 rounded-lg dark:bg-zinc-800/60">
                     <em>{tr("Notă:", "Note:")}</em> {tr("În fonie se folosește doar", "For voice contacts, use only")} <strong>RS</strong> (e.g. the standard report <strong>59</strong>).
                   </p>
                 </div>
@@ -348,24 +348,24 @@ export default function QCodeAndTrafficPage() {
         {/* SUB-SECTIUNE 5: PROCEDURI QSO, REPETOARE SI URGENTA */}
         {activeTab === "procedures" && (
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-sm">
+            <div className="bg-white dark:bg-[#121215] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] rounded-2xl p-6 space-y-6 shadow-sm">
               {/* CQ CALL */}
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                  <PhoneCall size={16} className="text-purple-700" /> {tr("Inițierea unui Apel General (CQ)", "Making a General Call (CQ)")}
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wide flex items-center gap-2">
+                  <PhoneCall size={16} className="text-purple-700 dark:text-purple-300 " /> {tr("Inițierea unui Apel General (CQ)", "Making a General Call (CQ)")}
                 </h3>
-                <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2 text-xs">
-                  <p className="text-slate-700">
-                    {tr("Înainte de emisie, se ascultă frecvența și se întreabă dacă este liberă:", "Before transmitting, listen to the frequency and check whether it is in use:")} <strong className="text-purple-700">"Is the frequency in use?"</strong> {tr("sau", "or")} <strong className="text-purple-700">"QRL?"</strong>.
+                <div className="bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] p-4 rounded-xl space-y-2 text-xs">
+                  <p className="text-slate-700 dark:text-zinc-300">
+                    {tr("Înainte de emisie, se ascultă frecvența și se întreabă dacă este liberă:", "Before transmitting, listen to the frequency and check whether it is in use:")} <strong className="text-purple-700 dark:text-purple-300 ">"Is the frequency in use?"</strong> {tr("sau", "or")} <strong className="text-purple-700 dark:text-purple-300 ">"QRL?"</strong>.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    <div className="bg-white p-3 rounded-lg border border-slate-200">
-                      <strong className="block text-slate-900 mb-1">{tr("În Fonie (SSB/FM):", "Voice (SSB/FM):")}</strong>
-                      <code className="text-purple-800 text-[11px]">"CQ CQ CQ, this is YO3XXX, YO3XXX calling and standing by"</code>
+                    <div className="bg-white p-3 rounded-lg border border-slate-200 dark:border-white/[0.08] dark:bg-zinc-900">
+                      <strong className="block text-slate-900 dark:text-white mb-1">{tr("În Fonie (SSB/FM):", "Voice (SSB/FM):")}</strong>
+                      <code className="text-purple-800 text-[11px] dark:text-purple-300 ">"CQ CQ CQ, this is YO3XXX, YO3XXX calling and standing by"</code>
                     </div>
-                    <div className="bg-white p-3 rounded-lg border border-slate-200">
-                      <strong className="block text-slate-900 mb-1">{tr("În Telegrafie (CW):", "Morse (CW):")}</strong>
-                      <code className="text-purple-800 text-[11px]">CQ CQ CQ DE YO3XXX YO3XXX K</code>
+                    <div className="bg-white p-3 rounded-lg border border-slate-200 dark:border-white/[0.08] dark:bg-zinc-900">
+                      <strong className="block text-slate-900 dark:text-white mb-1">{tr("În Telegrafie (CW):", "Morse (CW):")}</strong>
+                      <code className="text-purple-800 text-[11px] dark:text-purple-300 ">CQ CQ CQ DE YO3XXX YO3XXX K</code>
                     </div>
                   </div>
                 </div>
@@ -373,45 +373,45 @@ export default function QCodeAndTrafficPage() {
 
               {/* REPETOARE & FRECVENTE APEL */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="border border-slate-200 p-4 rounded-xl space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase">{tr("Reguli Utilizare Repetoare (RPT)", "Repeater Operating Etiquette (RPT)")}</h4>
-                  <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                <div className="border border-slate-200 dark:border-white/[0.08] p-4 rounded-xl space-y-2">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">{tr("Reguli Utilizare Repetoare (RPT)", "Repeater Operating Etiquette (RPT)")}</h4>
+                  <ul className="text-xs text-slate-600 dark:text-zinc-400 space-y-1.5 list-disc list-inside">
                     <li>{tr("Destinate extinderii razei în VHF/UHF, nu conversațiilor locale lungi.", "Repeaters extend VHF/UHF range; keep local conversations brief.")}</li>
                     <li>{tr("Nu se lansează", "Don’t call")} "CQ"; {tr("se transmite indicativul propriu (ex:", "identify yourself by callsign (e.g.")} <em>"YO3XXX listening"</em>).</li>
                     <li>{tr("Se lasă o pauză de 1-2 secunde între schimburi (squelch tail) pentru apeluri de urgență.", "Leave a 1–2 second pause between transmissions so emergency stations can break in.")}</li>
                   </ul>
                 </div>
 
-                <div className="border border-slate-200 p-4 rounded-xl space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 uppercase">{tr("Frecvențe de Apel Internaționale", "Common Calling Frequencies")}</h4>
-                  <ul className="text-xs text-slate-600 space-y-2">
+                <div className="border border-slate-200 dark:border-white/[0.08] p-4 rounded-xl space-y-2">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">{tr("Frecvențe de Apel Internaționale", "Common Calling Frequencies")}</h4>
+                  <ul className="text-xs text-slate-600 dark:text-zinc-400 space-y-2">
                     <li>
-                      <strong className="text-purple-700">145.500 MHz FM</strong> – {tr("Banda VHF (2 metri). După contact, stațiile fac QSY pe un alt canal (ex: 145.525 MHz).", "VHF (2-meter) band. After making contact, move to another channel (e.g. 145.525 MHz).")}
+                      <strong className="text-purple-700 dark:text-purple-300 ">145.500 MHz FM</strong> – {tr("Banda VHF (2 metri). După contact, stațiile fac QSY pe un alt canal (ex: 145.525 MHz).", "VHF (2-meter) band. After making contact, move to another channel (e.g. 145.525 MHz).")}
                     </li>
                     <li>
-                      <strong className="text-purple-700">433.500 MHz FM</strong> – {tr("Banda UHF (70 cm).", "UHF (70-centimeter) band.")}
+                      <strong className="text-purple-700 dark:text-purple-300 ">433.500 MHz FM</strong> – {tr("Banda UHF (70 cm).", "UHF (70-centimeter) band.")}
                     </li>
                   </ul>
                 </div>
               </div>
 
               {/* PERICOL SI URGENTA */}
-              <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-3">
-                <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wide flex items-center gap-2">
-                  <ShieldAlert size={18} className="text-rose-600" /> {tr("Semnale de Pericol și Urgență", "Distress & Urgency Signals")}
+              <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-3 dark:bg-rose-950/30 dark:border-rose-400/25 ">
+                <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wide flex items-center gap-2 dark:text-rose-300 ">
+                  <ShieldAlert size={18} className="text-rose-600 dark:text-rose-300 " /> {tr("Semnale de Pericol și Urgență", "Distress & Urgency Signals")}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-rose-200">
-                    <strong className="text-rose-700 block text-sm">MAYDAY</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">{tr("Pericol extrem și iminent (salvarea vieții). Prioritate absolută.", "Grave and imminent danger; life is at risk. Absolute priority.")}</p>
+                  <div className="bg-white p-3 rounded-lg border border-rose-200 dark:bg-zinc-900 dark:border-rose-400/25 ">
+                    <strong className="text-rose-700 block text-sm dark:text-rose-300 ">MAYDAY</strong>
+                    <p className="text-slate-600 dark:text-zinc-400 text-[11px] mt-1">{tr("Pericol extrem și iminent (salvarea vieții). Prioritate absolută.", "Grave and imminent danger; life is at risk. Absolute priority.")}</p>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-rose-200">
-                    <strong className="text-amber-700 block text-sm">PAN PAN</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">{tr("Urgență privind siguranța unui vehicul/persoană, fără pericol iminent de moarte.", "Urgency concerning the safety of a person or vehicle, without immediate danger to life.")}</p>
+                  <div className="bg-white p-3 rounded-lg border border-rose-200 dark:bg-zinc-900 dark:border-rose-400/25 ">
+                    <strong className="text-amber-700 block text-sm dark:text-amber-300 ">PAN PAN</strong>
+                    <p className="text-slate-600 dark:text-zinc-400 text-[11px] mt-1">{tr("Urgență privind siguranța unui vehicul/persoană, fără pericol iminent de moarte.", "Urgency concerning the safety of a person or vehicle, without immediate danger to life.")}</p>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-rose-200">
-                    <strong className="text-rose-800 block text-sm">CQ EMERGENCY / SOS</strong>
-                    <p className="text-slate-600 text-[11px] mt-1">{tr("SOS (... --- ...) exclusiv în CW. Toate stațiile trebuie să oprească emisia și să acorde asistență.", "SOS (... --- ...) in CW only. All stations must stop transmitting and provide assistance.")}</p>
+                  <div className="bg-white p-3 rounded-lg border border-rose-200 dark:bg-zinc-900 dark:border-rose-400/25 ">
+                    <strong className="text-rose-800 block text-sm dark:text-rose-300 ">CQ EMERGENCY / SOS</strong>
+                    <p className="text-slate-600 dark:text-zinc-400 text-[11px] mt-1">{tr("SOS (... --- ...) exclusiv în CW. Toate stațiile trebuie să oprească emisia și să acorde asistență.", "SOS (... --- ...) in CW only. All stations must stop transmitting and provide assistance.")}</p>
                   </div>
                 </div>
               </div>

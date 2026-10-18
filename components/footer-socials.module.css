@@ -99,6 +99,15 @@
 
 .button:active .background { transform: scale(1); }
 
+:global(.dark) .button { color: #d4d4d8; }
+:global(.dark) .glass { background: #ffffff0d; border-color: #ffffff24; }
+:global(.dark) .glass img { filter: brightness(0) invert(1); opacity: .85; }
+:global(.dark) .button:focus-visible { color: white; outline-color: #facc15; }
+@media (hover: hover) {
+  :global(.dark) .button:hover { color: white; }
+  :global(.dark) .button:hover .glass { background: transparent; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button, .background, .glass, .glass img { transition: none; }
   .button:hover .background, .button:focus-visible .background,

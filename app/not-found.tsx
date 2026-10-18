@@ -57,7 +57,7 @@ export default function NotFound() {
 
   return (
     <div
-      className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] flex flex-col justify-between relative overflow-x-hidden selection:bg-[#facc15] selection:text-black"
+      className="min-h-screen bg-[#f5f5f7] dark:bg-[#09090b] text-[#1d1d1f] dark:text-white flex flex-col justify-between relative overflow-x-hidden selection:bg-[#facc15] selection:text-black"
       style={{ fontFamily: SYSTEM_FONT }}
     >
       {/* Accesibilitate: transparență redusă & contrast ridicat */}
@@ -78,7 +78,7 @@ export default function NotFound() {
         <div className="absolute w-[620px] h-[420px] rounded-full bg-[#facc15]/[0.14] blur-[150px]" />
         {/* 404 uriaș, foarte discret — se vede prin sticla cardului (adâncime) */}
         <span
-          className="text-[30vw] font-bold text-black/[0.035] leading-none -translate-y-[2vh]"
+          className="text-[30vw] font-bold text-black/[0.035] dark:text-white/[0.03] leading-none -translate-y-[2vh]"
           style={{ letterSpacing: "-0.06em" }}
         >
           404
@@ -94,9 +94,9 @@ export default function NotFound() {
           variants={card}
           aria-labelledby="nf-title"
           className="r-glass relative w-full max-w-[460px] rounded-[28px] px-8 py-12 sm:px-12 sm:py-14 text-center
-                     bg-white/70 backdrop-blur-2xl backdrop-saturate-[1.8]
-                     border border-white/60
-                     shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_rgba(0,0,0,0.04),0_30px_80px_-24px_rgba(0,0,0,0.14)]"
+                     bg-white/70 dark:bg-[#121215]/80 backdrop-blur-2xl backdrop-saturate-[1.8]
+                     border border-white/60 dark:border-white/[0.08]
+                     shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_rgba(0,0,0,0.04),0_30px_80px_-24px_rgba(0,0,0,0.14)] dark:shadow-none"
         >
           {/* Logo — singurul element de brand, discret */}
           <motion.div variants={item} className="flex justify-center mb-8">
@@ -154,7 +154,7 @@ export default function NotFound() {
           {/* Body: tracking ~0, leading mai relaxat */}
           <motion.p
             variants={item}
-            className="text-[15px] text-[#6e6e73] max-w-[320px] mx-auto mb-9"
+            className="text-[15px] text-[#6e6e73] dark:text-zinc-400 max-w-[320px] mx-auto mb-9"
             style={{ lineHeight: 1.5 }}
           >
             {tr(
@@ -185,7 +185,7 @@ export default function NotFound() {
               type="button"
               onClick={() => window.history.back()}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 h-12 rounded-full
-                         bg-black/[0.05] text-[#1d1d1f] text-[15px] font-semibold
+                         bg-black/[0.05] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white border border-transparent dark:border-white/[0.08] text-[15px] font-semibold
                          hover:bg-black/[0.08] active:scale-[0.97] active:bg-black/[0.11]
                          transition-[transform,background-color] duration-100 ease-out
                          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]"
@@ -198,8 +198,8 @@ export default function NotFound() {
           {/* Subsol: status static (fără puls în buclă), tracking pozitiv la text mic */}
           <motion.div
             variants={item}
-            className="mt-10 pt-5 border-t border-black/[0.06] flex items-center justify-between
-                       text-[11px] font-medium uppercase text-[#86868b]"
+            className="mt-10 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between
+                       text-[11px] font-medium uppercase text-[#86868b] dark:text-zinc-400"
             style={{ letterSpacing: "0.08em" }}
           >
             <span className="flex items-center gap-2">

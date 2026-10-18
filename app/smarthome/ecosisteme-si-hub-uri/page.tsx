@@ -433,7 +433,7 @@ export default function EcosistemeSiHuburiLesson() {
 
   return (
     <div
-      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}
     >
       {/* Background Accent */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center">
@@ -448,7 +448,7 @@ export default function EcosistemeSiHuburiLesson() {
         <motion.div initial="hidden" animate="visible" variants={fadeInScale} className="mb-6">
           <Link
             href="/smarthome"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-full shadow-xs"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors bg-white/80 dark:bg-[#121215]/80 border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-full shadow-xs"
           >
             <ArrowLeft size={14} />
             <span>{tr("Înapoi la toate ghidurile", "Back to all guides")}</span>
@@ -472,11 +472,11 @@ export default function EcosistemeSiHuburiLesson() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 leading-[1.1]">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-950 dark:text-white leading-[1.1]">
             {tr("Creierul casei: Home Assistant vs. Apple și Google", "The smart home hub: Home Assistant vs. Apple and Google")}
           </h1>
 
-          <p className="text-base sm:text-lg font-semibold text-zinc-600 leading-relaxed max-w-2xl">
+          <p className="text-base sm:text-lg font-semibold text-zinc-600 dark:text-zinc-400 dark:text-zinc-300 leading-relaxed max-w-2xl">
             {tr("Descoperă cine comandă cu adevărat dispozitivele tale: aplicațiile comerciale simple din cloud sau un server local dedicat care îți oferă mai multă intimitate și funcționare fără internet.", "Find out what really controls your devices: simple cloud apps or a dedicated local server that can keep your smart home private and running without internet access.")}
           </p>
         </motion.header>
@@ -487,17 +487,17 @@ export default function EcosistemeSiHuburiLesson() {
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeInScale}
-          className="mb-12 rounded-3xl bg-amber-500/10 border border-amber-500/20 p-6 sm:p-8 backdrop-blur-md relative overflow-hidden"
+          className="mb-12 rounded-3xl bg-amber-500/10 dark:bg-amber-950/20 border border-amber-500/20 dark:border-amber-500/20 p-6 sm:p-8 backdrop-blur-md relative overflow-hidden"
         >
           <div className="flex items-start gap-4">
             <div className="p-3 bg-[#facc15] text-black rounded-2xl shrink-0 hidden sm:block">
               <Sparkles size={24} />
             </div>
             <div className="space-y-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
                 {tr("Lecția într-o singură frază", "The lesson in one sentence")}
               </span>
-              <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug">
+              <p className="text-sm sm:text-base font-extrabold text-zinc-900 leading-snug dark:text-zinc-100">
                 {tr("\"Ecosistemele ca Apple, Google și Tuya sunt ca niște mașini de închiriat: ușor de folosit, dar nu le deții. Home Assistant este mașina ta, pe care o poți modifica și conduce chiar și când se întrerupe internetul.\"", "\"Platforms like Apple, Google, and Tuya are like rental cars: easy to use, but not yours to customize. Home Assistant is your own car—you can modify it and keep driving even when the internet goes down.\"")}
               </p>
             </div>
@@ -510,34 +510,34 @@ export default function EcosistemeSiHuburiLesson() {
           whileInView="visible"
           viewport={{ once: true }}
           variants={staggerList}
-          className="space-y-12 text-zinc-800 text-sm sm:text-base leading-relaxed"
+          className="space-y-12 text-zinc-800 dark:text-zinc-200 text-sm sm:text-base leading-relaxed"
         >
           
           {/* SECTIUNEA 1: ECOSISTEMELE COMMERCIAL PLUG & PLAY */}
           <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white tracking-tight flex items-center gap-2">
               <Smartphone className="text-zinc-400 stroke-[2.5]" size={22} />
               {tr("1. Ecosistemele marilor platforme (Apple Home, Google Home, Amazon Alexa, Tuya)", "1. Big tech ecosystems (Apple Home, Google Home, Amazon Alexa, Tuya)")}
             </h2>
-            <p className="font-medium text-zinc-600">
+            <p className="font-medium text-zinc-600 dark:text-zinc-400">
               {tr("Acestea sunt aplicațiile de pe telefon sau asistenții vocali din casă. Accentul cade pe simplitate: scanezi un cod QR și dispozitivul este gata de folosit.", "These are the apps on your phone and the voice assistants around your home. They focus on simplicity: scan a QR code and the device is ready to use.")}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
-                <span className="text-xs font-black uppercase text-emerald-900 flex items-center gap-1">
+                <span className="text-xs font-black uppercase text-emerald-900 flex items-center gap-1 dark:text-emerald-300 ">
                   <CheckCircle2 size={14} /> {tr("Avantaje", "The upsides")}
                 </span>
-                <p className="text-xs font-semibold text-zinc-700">
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   {tr("Configurare rapidă, interfețe simple și control vocal intuitiv de pe telefon, ceas sau boxe inteligente.", "Quick setup, simple interfaces, and easy voice control from your phone, watch, or smart speaker.")}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-1">
-                <span className="text-xs font-black uppercase text-rose-900 flex items-center gap-1">
+                <span className="text-xs font-black uppercase text-rose-900 flex items-center gap-1 dark:text-rose-300 ">
                   <AlertTriangle size={14} /> {tr("Limite și riscuri", "The trade-offs")}
                 </span>
-                <p className="text-xs font-semibold text-zinc-700">
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   {tr("Automatizările pot fi limitate la reguli simple, iar unele funcții depind de serverele companiei și de conexiunea la internet.", "Automations may be limited to simple rules, and some features rely on the provider’s servers and your internet connection.")}
                 </p>
               </div>
@@ -546,15 +546,15 @@ export default function EcosistemeSiHuburiLesson() {
 
           {/* SECTIUNEA 2: HOME ASSISTANT */}
           <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white tracking-tight flex items-center gap-2">
               <Server className="text-zinc-400 stroke-[2.5]" size={22} />
               {tr("2. Home Assistant: platforma pentru pasionați", "2. Home Assistant: the platform for enthusiasts")}
             </h2>
-            <p className="font-medium text-zinc-600">
+            <p className="font-medium text-zinc-600 dark:text-zinc-400">
               <strong>Home Assistant (HA)</strong> {tr("este o platformă open-source care rulează pe un computer mic instalat în locuință, precum un Raspberry Pi, un mini PC sau un Home Assistant Green.", "is an open-source platform that runs on a small computer in your home, such as a Raspberry Pi, mini PC, or Home Assistant Green.")}
             </p>
 
-            <div className="p-5 rounded-3xl bg-zinc-950 text-white space-y-3 shadow-md border border-zinc-800">
+            <div className="p-5 rounded-3xl bg-zinc-950 dark:bg-[#121215] text-white space-y-3 shadow-md border border-zinc-800 dark:border-white/[0.08]">
               <span className="text-xs font-black uppercase tracking-wider text-[#facc15] flex items-center gap-2">
                 <Workflow size={16} /> {tr("Ce îl face special?", "What makes it stand out?")}
               </span>
@@ -577,29 +577,29 @@ export default function EcosistemeSiHuburiLesson() {
 
           {/* SECTIUNEA 3: PROCESARE LOCALĂ VS CLOUD */}
           <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white dark:text-white tracking-tight flex items-center gap-2">
               <CloudOff className="text-zinc-400 stroke-[2.5]" size={22} />
               {tr("3. Control local sau în cloud?", "3. Local control or cloud?")}
             </h2>
-            <p className="font-medium text-zinc-600">
+            <p className="font-medium text-zinc-600 dark:text-zinc-400">
               {tr("Diferența dintre controlul local și cel prin cloud contează pentru viteza și confidențialitatea casei tale inteligente.", "Knowing the difference between local and cloud control matters for your smart home’s speed and privacy.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
+              <div className="p-5 rounded-2xl bg-white border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs space-y-2 dark:bg-zinc-900">
+                <span className="text-xs font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5 dark:text-rose-300 ">
                   <AlertTriangle size={14} /> {tr("Soluții în cloud (Tuya, Smart Life, Sonoff Cloud)", "Cloud services (Tuya, Smart Life, Sonoff Cloud)")}
                 </span>
-                <p className="text-xs text-zinc-600 leading-relaxed font-medium">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
                   {tr("Comanda pleacă din telefon către serverul furnizorului și apoi se întoarce la dispozitiv. Dacă internetul sau serviciul cloud nu este disponibil, unele comenzi și automatizări pot să nu funcționeze.", "A command travels from your phone to the provider’s server and back to the device. If your internet connection or the cloud service is unavailable, some controls and automations may stop working.")}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
+              <div className="p-5 rounded-2xl bg-white border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs space-y-2 dark:bg-zinc-900">
+                <span className="text-xs font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1.5 dark:text-emerald-300 ">
                   <Lock size={14} /> {tr("Soluții locale (Home Assistant, Zigbee local, Matter)", "Local setups (Home Assistant, local Zigbee, Matter)")}
                 </span>
-                <p className="text-xs text-zinc-600 leading-relaxed font-medium">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
                   {locale === "en" ? "Local commands stay on your Wi-Fi or Zigbee network. They can respond faster, and occupancy data can stay at home, depending on your setup." : "Comanda circulează exclusiv în rețeaua ta locală de Wi-Fi sau Zigbee. Reacția este instantanee (sub 50 milisecunde), iar datele tale personale despre când ești acasă nu părăsesc niciodată locuința."}
                 </p>
               </div>
@@ -608,42 +608,42 @@ export default function EcosistemeSiHuburiLesson() {
 
           {/* COMPARAȚIE TABELĂ STRUCTURATĂ */}
           <div className="space-y-4">
-            <h3 className="text-lg font-black text-zinc-950">{tr("Comparație directă între platforme", "Platform comparison")}</h3>
+            <h3 className="text-lg font-black text-zinc-950 dark:text-white">{tr("Comparație directă între platforme", "Platform comparison")}</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-medium border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-400 font-extrabold uppercase">
+                  <tr className="border-b border-zinc-200 dark:border-white/[0.08] text-zinc-400 font-extrabold uppercase">
                     <th className="py-3 px-2">{tr("Platformă", "Platform")}</th>
                     <th className="py-3 px-2">{tr("Nivel de dificultate", "Setup")}</th>
                     <th className="py-3 px-2">{tr("Execuție locală", "Local control")}</th>
                     <th className="py-3 px-2">{tr("Complexitatea automatizărilor", "Automation flexibility")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 text-zinc-700">
+                <tbody className="divide-y divide-zinc-100 text-zinc-700 dark:text-zinc-300 dark:divide-white/10">
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Apple Home (HomeKit)</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
-                    <td className="py-3 px-2 text-emerald-600 font-bold">{tr("Da (cu HomePod / Apple TV)", "Yes (with HomePod / Apple TV)")}</td>
+                    <td className="py-3 px-2 font-black text-zinc-950 dark:text-white">Apple Home (HomeKit)</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600 dark:text-emerald-300 ">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-emerald-600 font-bold dark:text-emerald-300 ">{tr("Da (cu HomePod / Apple TV)", "Yes (with HomePod / Apple TV)")}</td>
                     <td className="py-3 px-2">{tr("Medie", "Moderate")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Google Home / Alexa</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
-                    <td className="py-3 px-2 text-rose-600 font-bold">{tr("Parțial / în principal prin cloud", "Partial / mostly cloud-based")}</td>
+                    <td className="py-3 px-2 font-black text-zinc-950 dark:text-white">Google Home / Alexa</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600 dark:text-emerald-300 ">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-rose-600 font-bold dark:text-rose-300 ">{tr("Parțial / în principal prin cloud", "Partial / mostly cloud-based")}</td>
                     <td className="py-3 px-2">{tr("Redusă", "Basic")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Tuya / Smart Life</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Ușor", "Easy")}</td>
-                    <td className="py-3 px-2 text-rose-600 font-bold">{tr("Nu (cloud)", "No (cloud-based)")}</td>
+                    <td className="py-3 px-2 font-black text-zinc-950 dark:text-white">Tuya / Smart Life</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600 dark:text-emerald-300 ">{tr("Ușor", "Easy")}</td>
+                    <td className="py-3 px-2 text-rose-600 font-bold dark:text-rose-300 ">{tr("Nu (cloud)", "No (cloud-based)")}</td>
                     <td className="py-3 px-2">{tr("Medie", "Moderate")}</td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-2 font-black text-zinc-950">Home Assistant</td>
-                    <td className="py-3 px-2 font-bold text-amber-600">{tr("Mediu / avansat", "Intermediate / advanced")}</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("100% local", "100% local")}</td>
-                    <td className="py-3 px-2 font-bold text-emerald-600">{tr("Foarte flexibilă", "Highly flexible")}</td>
+                    <td className="py-3 px-2 font-black text-zinc-950 dark:text-white">Home Assistant</td>
+                    <td className="py-3 px-2 font-bold text-amber-600 dark:text-amber-300 ">{tr("Mediu / avansat", "Intermediate / advanced")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600 dark:text-emerald-300 ">{tr("100% local", "100% local")}</td>
+                    <td className="py-3 px-2 font-bold text-emerald-600 dark:text-emerald-300 ">{tr("Foarte flexibilă", "Highly flexible")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -651,23 +651,23 @@ export default function EcosistemeSiHuburiLesson() {
           </div>
 
           {/* SECȚIUNE DE ÎNTREBĂRI ȘI RĂSPUNSURI */}
-          <div className="space-y-4 pt-4 border-t border-zinc-200/80">
-            <h3 className="text-lg font-black text-zinc-950 flex items-center gap-2">
+          <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08]">
+            <h3 className="text-lg font-black text-zinc-950 dark:text-white flex items-center gap-2">
               <QuestionIcon className="text-zinc-400" size={20} />
               {tr("Întrebări frecvente și clarificări", "Frequently asked questions")}
             </h3>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">{tr("Am nevoie de cunoștințe de programare pentru Home Assistant?", "Do I need to know how to code to use Home Assistant?")}</h4>
-                <p className="text-xs text-zinc-600 font-medium">
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
+                <h4 className="text-xs font-black text-zinc-950 dark:text-white">{tr("Am nevoie de cunoștințe de programare pentru Home Assistant?", "Do I need to know how to code to use Home Assistant?")}</h4>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
                   <strong>{tr("Nu mai este cazul.", "Not anymore.")}</strong> {tr("În trecut necesita scrierea de cod, dar astăzi interfața sa grafică permite configurarea integrărilor și automatizărilor direct din interfața vizuală.", "Home Assistant used to require more coding. Today, you can set up integrations and automations directly through its visual interface.")}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/60 space-y-1">
-                <h4 className="text-xs font-black text-zinc-950">{tr("Pot folosi Apple Home sau Google Home împreună cu Home Assistant?", "Can I use Apple Home or Google Home with Home Assistant?")}</h4>
-                <p className="text-xs text-zinc-600 font-medium">
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
+                <h4 className="text-xs font-black text-zinc-950 dark:text-white">{tr("Pot folosi Apple Home sau Google Home împreună cu Home Assistant?", "Can I use Apple Home or Google Home with Home Assistant?")}</h4>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
                   <strong>{tr("Da, funcționează bine împreună.", "Yes, they work well together.")}</strong> {tr("Home Assistant poate gestiona dispozitivele local, iar cele compatibile pot fi conectate la Apple Home sau Google Home pentru comenzi rapide prin Siri sau Google Assistant.", "Home Assistant can manage devices locally, while compatible devices can also appear in Apple Home or Google Home for quick Siri or Google Assistant voice commands.")}
                 </p>
               </div>
@@ -693,13 +693,13 @@ export default function EcosistemeSiHuburiLesson() {
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeInScale}
-          className="mt-16 pt-10 border-t border-zinc-200/80 space-y-8"
+          className="mt-16 pt-10 border-t border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-8"
         >
           {/* NAVIGARE ANTERIOARĂ & HUB */}
           <div className="flex items-center justify-between">
             <Link
               href="/smarthome/asistenti-vocali-si-rutine"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200/80 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-zinc-200 dark:border-white/[0.08] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 font-bold text-xs hover:bg-zinc-100 transition-all dark:bg-zinc-900 dark:hover:bg-zinc-800"
             >
               <ArrowLeft size={14} />
               <span>{tr("Lecția anterioară", "Previous lesson")}</span>
@@ -707,7 +707,7 @@ export default function EcosistemeSiHuburiLesson() {
 
             <Link
               href="/smarthome"
-              className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
             >
               <span>{tr("Închide și revino la hub", "Back to the hub")}</span>
             </Link>
@@ -744,7 +744,7 @@ export default function EcosistemeSiHuburiLesson() {
                 <DownloadDiplomaButton userName={userName} />
               </div>
 
-              <p className="text-[11px] text-zinc-500 font-medium">
+              <p className="text-[11px] text-zinc-500 font-medium dark:text-zinc-400">
                 {tr("* Introdu-ți numele, iar certificatul se descarcă automat în format PDF A4.", "* Enter your name and the certificate will download as an A4 PDF.")}
               </p>
             </div>

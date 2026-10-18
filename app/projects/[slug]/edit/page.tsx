@@ -645,11 +645,11 @@ export default function EditProjectPage() {
 
   if (isLoading || authLoading) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100">
         <Navbar />
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 animate-pulse">
-          <div className="h-8 w-1/3 rounded-lg bg-zinc-200 mb-6" />
-          <div className="h-64 w-full rounded-2xl sm:rounded-3xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-400 text-sm font-medium shadow-xs">
+          <div className="h-8 w-1/3 rounded-lg bg-zinc-200 mb-6 dark:bg-zinc-800" />
+          <div className="h-64 w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-400 text-sm font-medium shadow-xs">
             {tr("Se încarcă detaliile proiectului...", "Loading project details…")}
           </div>
         </div>
@@ -658,7 +658,7 @@ export default function EditProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 font-sans antialiased selection:bg-[#c8f044] selection:text-black">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased selection:bg-[#c8f044] selection:text-black">
       <Navbar />
 
       <main className="relative pb-16 sm:pb-24">
@@ -667,32 +667,32 @@ export default function EditProjectPage() {
         <div className="mx-auto max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
           <Link
             href={`/projects/${slug}`}
-            className="group mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-600 shadow-xs transition-all hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
+            className="group mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] px-3.5 py-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/20 hover:bg-zinc-100 dark:hover:bg-[#18181b] hover:text-zinc-900 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             {tr("Înapoi la proiect", "Back to project")}
           </Link>
 
           {errors.submit && (
-            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-semibold text-red-700">
+            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-semibold text-red-700 dark:border-red-400/25 dark:bg-red-950/30 dark:text-red-300 ">
               {errors.submit}
             </div>
           )}
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl sm:rounded-3xl border border-zinc-200 bg-white p-4 sm:p-8 shadow-xl text-zinc-900"
+            className="rounded-2xl sm:rounded-3xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-4 sm:p-8 shadow-xl text-zinc-900 dark:text-zinc-100"
           >
-            <div className="mb-6 sm:mb-8 border-b border-zinc-100 pb-4 sm:pb-6">
-              <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-zinc-900 uppercase tracking-wider mb-0.5">
+            <div className="mb-6 sm:mb-8 border-b border-zinc-100 dark:border-white/[0.06] pb-4 sm:pb-6">
+              <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-zinc-900 dark:text-white uppercase tracking-wider mb-0.5">
                 <span className="w-2 h-2 rounded-full bg-[#c8f044]" />
                 <span>{tr("Editare proiect", "Edit project")}</span>
               </div>
-              <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-black text-zinc-950">
+              <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-black text-zinc-950 dark:text-white">
                 <Pencil className="h-5 w-5 text-zinc-400 shrink-0" />
                 <span className="truncate">{tr("Modifică", "Edit")} &quot;{title || tr("proiectul", "project")}&quot;</span>
               </h2>
-              <p className="mt-2 text-xs sm:text-sm font-medium text-zinc-500">
+              <p className="mt-2 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400">
                 {tr("Câmpurile marcate cu", "Fields marked with")} <span className="text-red-500">*</span> {tr("sunt obligatorii. Restul sunt opționale.", "are required. All other fields are optional.")}
               </p>
             </div>
@@ -703,7 +703,7 @@ export default function EditProjectPage() {
                 <FieldLabel required icon={ImagePlus}>
                   {tr("Imagini Proiect", "Project images")}
                 </FieldLabel>
-                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                <p className="mb-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {tr("Prima imagine rămâne cea principală. Poți adăuga fotografii noi sau le poți elimina pe cele curente.", "The first image remains the cover. Add new photos or remove existing ones.")}
                 </p>
 
@@ -721,16 +721,16 @@ export default function EditProjectPage() {
                   onClick={() => fileInputRef.current?.click()}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-xl sm:rounded-2xl border-2 border-dashed p-5 sm:p-8 text-center transition-all ${
                     isDraggingOver
-                      ? "border-zinc-900 bg-zinc-50"
+                      ? "border-zinc-900 bg-zinc-50 dark:bg-zinc-900 "
                       : errors.images
-                      ? "border-red-400 bg-red-50/20"
-                      : "border-zinc-200 bg-zinc-50/50 hover:border-zinc-400 hover:bg-zinc-50"
+                      ? "border-red-400 bg-red-50/20 dark:bg-red-950/30 "
+                      : "border-zinc-200 dark:border-white/[0.1] bg-zinc-50/50 dark:bg-[#18181b]/50 hover:border-zinc-400 hover:bg-zinc-50 dark:hover:bg-[#18181b]"
                   }`}
                 >
-                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white shadow-xs border border-zinc-200">
-                    <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700" />
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white dark:bg-zinc-800 shadow-xs border border-zinc-200 dark:border-white/10">
+                    <ImagePlus className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-700 dark:text-zinc-200" />
                   </div>
-                  <p className="mt-2.5 text-xs font-bold text-zinc-900">
+                  <p className="mt-2.5 text-xs font-bold text-zinc-900 dark:text-white">
                     {tr("Trage imagini noi aici sau apasă pentru selecție", "Drop new images here or click to browse")}
                   </p>
                   <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-zinc-400">
@@ -746,14 +746,14 @@ export default function EditProjectPage() {
                   />
                 </div>
 
-                {errors.images && <p className="mt-1.5 text-xs font-bold text-red-600">{errors.images}</p>}
+                {errors.images && <p className="mt-1.5 text-xs font-bold text-red-600 dark:text-red-300 ">{errors.images}</p>}
 
                 {images.length > 0 && (
                   <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {images.map((img, i) => (
                       <div
                         key={img.id}
-                        className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl border border-zinc-200 bg-zinc-100"
+                        className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl border border-zinc-200 bg-zinc-100 dark:border-white/10 dark:bg-zinc-800"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={img.url} alt="Proiect" className="h-full w-full object-cover" />
@@ -768,7 +768,7 @@ export default function EditProjectPage() {
                             e.stopPropagation();
                             removeImage(img.id);
                           }}
-                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-zinc-700 opacity-0 shadow-xs transition group-hover:opacity-100 hover:bg-white"
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-zinc-700 opacity-0 shadow-xs transition group-hover:opacity-100 hover:bg-white dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-900"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -793,11 +793,11 @@ export default function EditProjectPage() {
                       if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: undefined }));
                     }}
                     placeholder={tr("ex: Stație Meteo ESP32", "e.g. ESP32 weather station")}
-                    className={`w-full rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
-                      errors.title ? "border-red-300" : "border-zinc-200"
+                    className={`w-full rounded-xl sm:rounded-2xl border bg-white dark:bg-[#18181b] dark:border-white/[0.08] px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
+                      errors.title ? "border-red-300 dark:border-red-400/25 " : "border-zinc-200 dark:border-white/10 "
                     }`}
                   />
-                  {errors.title && <p className="mt-1 text-xs text-red-600 font-bold">{errors.title}</p>}
+                  {errors.title && <p className="mt-1 text-xs text-red-600 font-bold dark:text-red-300 ">{errors.title}</p>}
                 </div>
 
                 <div>
@@ -815,13 +815,13 @@ export default function EditProjectPage() {
                     }}
                     rows={2}
                     placeholder={tr("Scurtă prezentare a funcționalităților...", "Briefly describe what your project does…")}
-                    className={`w-full resize-none rounded-xl sm:rounded-2xl border bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
-                      errors.description ? "border-red-300" : "border-zinc-200"
+                    className={`w-full resize-none rounded-xl sm:rounded-2xl border bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 ${
+                      errors.description ? "border-red-300 dark:border-red-400/25 " : "border-zinc-200 dark:border-white/10 "
                     }`}
                   />
                   <div className="mt-1 flex items-center justify-between">
                     {errors.description ? (
-                      <p className="text-xs text-red-600 font-bold">{errors.description}</p>
+                      <p className="text-xs text-red-600 font-bold dark:text-red-300 ">{errors.description}</p>
                     ) : (
                       <span />
                     )}
@@ -832,7 +832,7 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              <div className="h-px bg-zinc-100" />
+              <div className="h-px bg-zinc-100 dark:bg-zinc-800" />
 
               {/* Categorie & Dificultate */}
               <div className="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2">
@@ -847,7 +847,7 @@ export default function EditProjectPage() {
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
                           category === cat
                             ? "bg-zinc-950 text-white shadow-xs"
-                            : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                            : "border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-white/20"
                         }`}
                       >
                         {category === cat && <Check className="h-3 w-3 text-[#c8f044]" />}
@@ -868,7 +868,7 @@ export default function EditProjectPage() {
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition ${
                           difficulty === level
                             ? "bg-zinc-950 text-white shadow-xs"
-                            : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                            : "border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-white/20"
                         }`}
                       >
                         {difficulty === level && <Check className="h-3 w-3 text-[#c8f044]" />}
@@ -882,7 +882,7 @@ export default function EditProjectPage() {
               {/* Schemă Electronică */}
               <div>
                 <FieldLabel icon={CircuitBoard}>{tr("Schemă Electronică / Diagramă", "Circuit schematic / diagram")}</FieldLabel>
-                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                <p className="mb-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {tr("Uploadează schema de conexiuni electronice (Fritzing, KiCad screenshot etc.).", "Upload your circuit schematic (for example, a Fritzing diagram or KiCad screenshot).")}
                 </p>
 
@@ -891,9 +891,9 @@ export default function EditProjectPage() {
                     <button
                       type="button"
                       onClick={() => diagramInputRef.current?.click()}
-                      className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-100 transition"
+                      className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 px-4 py-2.5 text-xs font-extrabold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10 transition"
                     >
-                      <ImagePlus className="h-4 w-4 text-zinc-500" />
+                      <ImagePlus className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                       {tr("Alege Schemă", "Choose schematic")}
                     </button>
                     <input
@@ -907,17 +907,17 @@ export default function EditProjectPage() {
                       <button
                         type="button"
                         onClick={removeDiagram}
-                        className="text-xs font-bold text-red-600 hover:text-red-500 transition"
+                        className="text-xs font-bold text-red-600 hover:text-red-500 transition dark:text-red-300 "
                       >
                         {tr("Elimină schema", "Remove schematic")}
                       </button>
                     )}
                   </div>
 
-                  {errors.diagram && <p className="text-xs text-red-600 font-bold">{errors.diagram}</p>}
+                  {errors.diagram && <p className="text-xs text-red-600 font-bold dark:text-red-300 ">{errors.diagram}</p>}
 
                   {diagramPreview && (
-                    <div className="relative max-w-lg aspect-video rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden">
+                    <div className="relative max-w-lg aspect-video rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden dark:border-white/10 dark:bg-zinc-900">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={diagramPreview} alt="Diagramă" className="h-full w-full object-contain" />
                     </div>
@@ -935,7 +935,7 @@ export default function EditProjectPage() {
                     value={newColName}
                     onChange={(e) => setNewColName(e.target.value)}
                     placeholder={tr("Nume coloană nouă (ex: Pin)", "New column name (e.g. Pin)")}
-                    className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400"
                   />
                   <button
                     type="button"
@@ -946,12 +946,12 @@ export default function EditProjectPage() {
                   </button>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50/50">
+                <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-white/10 dark:bg-zinc-900/50">
                   <table className="w-full text-left text-xs min-w-[300px]">
                     <thead>
-                      <tr className="border-b border-zinc-200 bg-zinc-100/80">
+                      <tr className="border-b border-zinc-200 bg-zinc-100/80 dark:border-white/10 dark:bg-zinc-800/80">
                         {tableColumns.map((col) => (
-                          <th key={col} className="p-2 font-bold text-zinc-800 min-w-[120px]">
+                          <th key={col} className="p-2 font-bold text-zinc-800 min-w-[120px] dark:text-zinc-200">
                             <div className="flex items-center justify-between gap-1">
                               <span className="truncate">{col}</span>
                               <button
@@ -969,7 +969,7 @@ export default function EditProjectPage() {
                     </thead>
                     <tbody>
                       {tableRows.map((row, rowIndex) => (
-                        <tr key={rowIndex} className="border-b border-zinc-200/60 bg-white last:border-0">
+                        <tr key={rowIndex} className="border-b border-zinc-200/60 bg-white last:border-0 dark:border-white/10 dark:bg-zinc-900">
                           {tableColumns.map((col) => (
                             <td key={col} className="p-1">
                               <input
@@ -977,7 +977,7 @@ export default function EditProjectPage() {
                                 value={row[col] || ""}
                                 onChange={(e) => updateRowValue(rowIndex, col, e.target.value)}
                                 placeholder={tr("Adaugă valoare...", "Enter a value…")}
-                                className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none"
+                                className="w-full border border-zinc-200 rounded-md bg-white px-2 py-1 text-xs text-zinc-900 outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
                               />
                             </td>
                           ))}
@@ -998,7 +998,7 @@ export default function EditProjectPage() {
                 <button
                   type="button"
                   onClick={addRow}
-                  className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline"
+                  className="mt-2 text-xs font-extrabold text-zinc-900 hover:underline dark:text-zinc-100"
                 >
                   + {tr("Adaugă rând", "Add row")}
                 </button>
@@ -1007,7 +1007,7 @@ export default function EditProjectPage() {
               {/* Atașamente */}
               <div>
                 <FieldLabel icon={Paperclip}>{tr("Atașamente cod complet / Arhivă proiect", "Source files / project archive")}</FieldLabel>
-                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                <p className="mb-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {tr("Poți încărca fișiere Gerber, binare, cod zipuit sau designuri 3D (Max.", "Upload Gerber files, firmware binaries, zipped source code, or 3D designs (max.")} {MAX_FILE_SIZE_MB}MB).
                 </p>
 
@@ -1015,9 +1015,9 @@ export default function EditProjectPage() {
                   <button
                     type="button"
                     onClick={() => attachmentInputRef.current?.click()}
-                    className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 hover:bg-zinc-50 shadow-xs"
+                    className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-xs font-extrabold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 shadow-xs dark:hover:bg-zinc-900"
                   >
-                    <FileCode className="h-4 w-4 text-zinc-500" />
+                    <FileCode className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                     {tr("Atașează fișiere", "Attach files")}
                   </button>
                   <input
@@ -1028,15 +1028,15 @@ export default function EditProjectPage() {
                     onChange={handleAttachmentSelect}
                   />
 
-                  {errors.attachments && <p className="text-xs text-red-600 font-bold">{errors.attachments}</p>}
+                  {errors.attachments && <p className="text-xs text-red-600 font-bold dark:text-red-300 ">{errors.attachments}</p>}
 
                   {attachments.length > 0 && (
-                    <div className="w-full max-w-md divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white p-2">
+                    <div className="w-full max-w-md divide-y divide-zinc-100 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-2 dark:divide-white/10">
                       {attachments.map((att) => (
                         <div key={att.id} className="flex items-center justify-between gap-2 py-1.5 px-2">
                           <div className="flex items-center gap-2 truncate">
                             <Paperclip className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-                            <span className="text-xs font-bold text-zinc-900 truncate max-w-[180px]">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-white truncate max-w-[180px]">
                               {att.name}
                             </span>
                             <span className="text-[10px] text-zinc-400 font-medium shrink-0">
@@ -1057,7 +1057,7 @@ export default function EditProjectPage() {
                 </div>
               </div>
 
-              <div className="h-px bg-zinc-100" />
+              <div className="h-px bg-zinc-100 dark:bg-zinc-800" />
               <p className="text-xs font-black uppercase tracking-wide text-zinc-400">
                 {tr("Componente & Tehnologii", "Components & technologies")}
               </p>
@@ -1121,7 +1121,7 @@ export default function EditProjectPage() {
               {/* Componente cu link de achiziție + preț */}
               <div>
                 <FieldLabel icon={ShoppingCart}>{tr("Unde pot fi cumpărate componentele", "Where to buy components")}</FieldLabel>
-                <p className="mb-2.5 text-xs font-medium text-zinc-500">
+                <p className="mb-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {tr("Adaugă componentele folosite împreună cu link-ul de unde le poate cumpăra oricine (magazin, AliExpress etc.) și, dacă vrei, un preț aproximativ. Vizitatorii vor putea da click direct pe fiecare componentă pentru a fi redirecționați la comerciant.", "List the components you used and add a link where people can buy each one (a shop, AliExpress, and so on). You can also include an approximate price. Visitors can follow each link to the seller.")}
                 </p>
                 <ComponentLinksInput
@@ -1145,7 +1145,7 @@ export default function EditProjectPage() {
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
                     placeholder={tr("ex: 2 ore, un weekend", "e.g. 2 hours, a weekend")}
-                    className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                    className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:border-white/10"
                   />
                 </div>
 
@@ -1157,28 +1157,28 @@ export default function EditProjectPage() {
                       value={linkGithub}
                       onChange={(e) => setLinkGithub(e.target.value)}
                       placeholder="Repository GitHub"
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400"
                     />
                     <input
                       type="url"
                       value={linkYoutube}
                       onChange={(e) => setLinkYoutube(e.target.value)}
                       placeholder="Link Demo YouTube"
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400"
                     />
                     <input
                       type="url"
                       value={linkWebsite}
                       onChange={(e) => setLinkWebsite(e.target.value)}
                       placeholder={tr("Website Proiect (opțional)", "Project website (optional)")}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400"
                     />
                     <input
                       type="url"
                       value={linkDocs}
                       onChange={(e) => setLinkDocs(e.target.value)}
                       placeholder={tr("Documentație (opțional)", "Documentation (optional)")}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400"
+                      className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-zinc-400"
                     />
                   </div>
                 </div>
@@ -1195,27 +1195,27 @@ export default function EditProjectPage() {
                   onChange={(e) => setCode(e.target.value)}
                   rows={6}
                   placeholder="// Lipește secvența principală de cod..."
-                  className="w-full resize-y rounded-xl sm:rounded-2xl border border-zinc-200 bg-zinc-950 p-3 sm:p-4 font-mono text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-zinc-700"
+                  className="w-full resize-y rounded-xl sm:rounded-2xl border border-zinc-200 bg-zinc-950 p-3 sm:p-4 font-mono text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-zinc-700 dark:border-white/10"
                 />
               </div>
             </div>
 
             {/* Footer Formular */}
-            <div className="mt-8 sm:mt-10 flex flex-col-reverse items-center gap-2.5 border-t border-zinc-100 pt-6 sm:pt-8 sm:flex-row sm:justify-end">
+            <div className="mt-8 sm:mt-10 flex flex-col-reverse items-center gap-2.5 border-t border-zinc-100 pt-6 sm:pt-8 sm:flex-row sm:justify-end dark:border-white/10">
               {errors.submit && (
-                <span className="w-full sm:w-auto sm:mr-auto text-xs font-black text-red-600 text-center sm:text-left">
+                <span className="w-full sm:w-auto sm:mr-auto text-xs font-black text-red-600 text-center sm:text-left dark:text-red-300 ">
                   {errors.submit}
                 </span>
               )}
               {success && !errors.submit && (
-                <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600">
+                <span className="w-full sm:w-auto sm:mr-auto inline-flex items-center justify-center gap-1.5 text-xs font-black text-emerald-600 dark:text-emerald-300 ">
                   <Check className="h-4 w-4" />
                   {tr("Modificările au fost salvate cu succes!", "Your changes have been saved.")}
                 </span>
               )}
               <Link
                 href={`/projects/${slug}`}
-                className="w-full text-center rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-black text-zinc-700 hover:bg-zinc-50 transition sm:w-auto"
+                className="w-full text-center rounded-full border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-5 py-2.5 text-xs font-black text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 transition sm:w-auto dark:hover:bg-zinc-900"
               >
                 {tr("Anulează", "Cancel")}
               </Link>
@@ -1230,15 +1230,15 @@ export default function EditProjectPage() {
           </form>
 
           {/* Zona de pericol */}
-          <div className="mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-rose-200 bg-rose-50/50 p-5 sm:p-8">
+          <div className="mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-rose-200 bg-rose-50/50 p-5 sm:p-8 dark:border-rose-400/25 dark:bg-rose-950/30 ">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 border border-rose-200">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 border border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-400/25 ">
                   <AlertTriangle className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-rose-900">{tr("Zonă de pericol", "Danger zone")}</h3>
-                  <p className="mt-1 text-xs sm:text-sm font-medium text-rose-600">
+                  <h3 className="text-sm sm:text-base font-black text-rose-900 dark:text-rose-300 ">{tr("Zonă de pericol", "Danger zone")}</h3>
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-300 ">
                     {tr("Odată ce ștergi acest proiect, toate fișierele atașate, codul sursă și imaginile sale vor fi eliminate definitiv.", "Deleting this project permanently removes it, including all attached files, source code, and images.")}
                   </p>
                 </div>
@@ -1299,7 +1299,7 @@ function ChipListInput({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className="w-full rounded-xl sm:rounded-2xl border border-zinc-200 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 dark:border-white/10 dark:placeholder:text-zinc-400"
         />
         <button
           type="button"
@@ -1315,13 +1315,13 @@ function ChipListInput({
           {values.map((value, index) => (
             <span
               key={`${value}-${index}`}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 py-1.5 pl-3 pr-1.5 text-xs font-bold text-zinc-800 leading-snug"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 py-1.5 pl-3 pr-1.5 text-xs font-bold text-zinc-800 leading-snug dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <span className="break-words">{value}</span>
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-600 hover:bg-zinc-950 hover:text-white transition"
+                className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-600 hover:bg-zinc-950 hover:text-white transition dark:bg-zinc-800 dark:text-zinc-400"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -1389,21 +1389,21 @@ function ComponentLinksInput({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={tr("Nume componentă (ex: ESP32 DevKit V1)", "Component name (e.g. ESP32 DevKit V1)")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400"
         />
         <input
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder={tr("Link de unde poate fi cumpărată", "Purchase link")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400"
         />
         <input
           type="text"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           placeholder={tr("Preț (opțional)", "Price (optional)")}
-          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400"
         />
         <button
           type="button"
@@ -1414,25 +1414,25 @@ function ComponentLinksInput({
         </button>
       </div>
 
-      {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+      {error && <p className="text-xs font-bold text-red-600 dark:text-red-300 ">{error}</p>}
 
       {values.length > 0 && (
-        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white overflow-hidden">
+        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#18181b] overflow-hidden dark:divide-white/10">
           {values.map((item) => (
             <div key={item.id} className="flex items-center justify-between gap-2 px-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-zinc-900">{item.name}</p>
+                <p className="truncate text-xs font-bold text-zinc-900 dark:text-white">{item.name}</p>
                 <p className="truncate text-[11px] font-medium text-zinc-400">
                   {item.url}
                   {item.price && (
-                    <span className="ml-1.5 font-bold text-zinc-600">· {item.price}</span>
+                    <span className="ml-1.5 font-bold text-zinc-600 dark:text-zinc-400">· {item.price}</span>
                   )}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onRemove(item.id)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-950 hover:text-white transition"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-950 hover:text-white transition dark:bg-zinc-800 dark:text-zinc-400"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -1463,9 +1463,9 @@ function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-zinc-950"
+      className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-zinc-950 dark:text-white"
     >
-      {Icon && <Icon className="h-3.5 w-3.5 text-zinc-500 shrink-0" />}
+      {Icon && <Icon className="h-3.5 w-3.5 text-zinc-500 shrink-0 dark:text-zinc-400" />}
       <span>{children}</span>
       {required && <span className="text-red-500">*</span>}
       {!required && <span className="ml-1 text-[10px] font-bold text-zinc-400">({locale === "en" ? "optional" : "opțional"})</span>}

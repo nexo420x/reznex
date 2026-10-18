@@ -667,7 +667,7 @@ export default function SimulareClasa4Page() {
   const results = examFinished ? calculateResults() : null;
 
   return (
-    <div className="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+    <div className="bg-slate-50 dark:bg-[#09090b] min-h-screen flex flex-col font-sans text-slate-800 dark:text-zinc-100 dark:text-zinc-100">
       <Navbar />
 
       <main className="max-w-5xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6 flex-grow">
@@ -675,7 +675,7 @@ export default function SimulareClasa4Page() {
         <div>
           <Link
             href="/radio/licenta-ancom"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-emerald-600 transition-colors dark:hover:text-emerald-300 "
           >
             <ArrowLeft className="w-4 h-4" />
             {tr("Înapoi la centrul de pregătire", "Back to the exam prep centre")}
@@ -684,42 +684,42 @@ export default function SimulareClasa4Page() {
 
         {/* ECRAN 1: START SIMULARE */}
         {!examStarted && !examFinished && (
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-8">
+          <div className="bg-white dark:bg-[#121215] rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-8">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
                 {tr("Simulare de practică — clasa a IV-a", "Practice exam — Class IV")}
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {tr("Simulare pentru certificatul de radioamator — clasa a IV-a", "Amateur radio certificate practice exam — Class IV")}
               </h1>
-              <p className="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+              <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base max-w-2xl leading-relaxed">
                 {tr("Simularea conține 40 de întrebări cu un singur răspuns, despre reguli, proceduri de operare, siguranță și noțiuni de radiotehnică.", "This practice exam has 40 single-answer questions on regulations, operating procedures, safety, and radio fundamentals.")}
               </p>
             </div>
 
             {/* Grilă Bareme Promovare */}
-            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
-              <span className="font-bold text-slate-900 text-sm block">
+            <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-3">
+              <span className="font-bold text-slate-900 dark:text-white text-sm block">
                 {tr("Praguri de promovare (clasa a IV-a):", "Passing thresholds (Class IV):")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">{tr("Reguli, operare și siguranță", "Regulations, operating procedures & safety")}</span>
-                  <span className="font-bold text-slate-900 text-base">{tr("Minimum 18 / 24 corecte", "At least 18 / 24 correct")}</span>
-                  <span className="text-slate-500 block text-[11px]">{tr("Noțiuni generale și reguli de siguranță", "General topics and safety rules")}</span>
+                <div className="p-4 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
+                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Reguli, operare și siguranță", "Regulations, operating procedures & safety")}</span>
+                  <span className="font-bold text-slate-900 dark:text-white text-base">{tr("Minimum 18 / 24 corecte", "At least 18 / 24 correct")}</span>
+                  <span className="text-slate-500 dark:text-zinc-400 block text-[11px]">{tr("Noțiuni generale și reguli de siguranță", "General topics and safety rules")}</span>
                 </div>
-                <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-slate-500 block">{tr("Radiotehnică și electronică", "Radio & electronics")}</span>
-                  <span className="font-bold text-slate-900 text-base">{tr("Minimum 12 / 16 corecte", "At least 12 / 16 correct")}</span>
-                  <span className="text-slate-500 block text-[11px]">{tr("Noțiuni de bază despre componente și unde", "Fundamentals of components and waves")}</span>
+                <div className="p-4 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
+                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Radiotehnică și electronică", "Radio & electronics")}</span>
+                  <span className="font-bold text-slate-900 dark:text-white text-base">{tr("Minimum 12 / 16 corecte", "At least 12 / 16 correct")}</span>
+                  <span className="text-slate-500 dark:text-zinc-400 block text-[11px]">{tr("Noțiuni de bază despre componente și unde", "Fundamentals of components and waves")}</span>
                 </div>
               </div>
             </div>
 
             <button
               onClick={handleStartExam}
-              className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
+              className="w-full py-4 bg-emerald-700 hover:bg-emerald-700 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
             >
               <Zap className="w-5 h-5" />
               {tr("Începe simularea (45 de minute · 40 de întrebări)", "Start practice exam (45 minutes · 40 questions)")}
@@ -731,14 +731,14 @@ export default function SimulareClasa4Page() {
         {examStarted && !examFinished && (
           <div className="space-y-6">
             {/* Header Simulare: Timer & Progress */}
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-white dark:bg-[#121215] rounded-2xl p-4 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl dark:bg-emerald-950/30 dark:text-emerald-300 ">
                   <Timer className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block font-medium">{tr("Timp rămas", "Time remaining")}</span>
-                  <span className="text-xl font-black text-slate-900 tracking-tight">
+                  <span className="text-xs text-slate-500 dark:text-zinc-400 block font-medium">{tr("Timp rămas", "Time remaining")}</span>
+                  <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                     {formatTime(timeLeft)}
                   </span>
                 </div>
@@ -747,8 +747,8 @@ export default function SimulareClasa4Page() {
               {/* Progres Întrebări */}
               <div className="flex items-center gap-4 w-full sm:w-auto">
                 <div className="text-right hidden sm:block">
-                  <span className="text-xs text-slate-500 block">{tr("Progres", "Progress")}</span>
-                  <span className="text-sm font-bold text-slate-800">
+                  <span className="text-xs text-slate-500 dark:text-zinc-400 block">{tr("Progres", "Progress")}</span>
+                  <span className="text-sm font-bold text-slate-800 dark:text-zinc-100">
                     {tr(`${Object.keys(userAnswers).length} din ${QUESTIONS_DATABASE.length}`, `${Object.keys(userAnswers).length} of ${QUESTIONS_DATABASE.length}`)}
                   </span>
                 </div>
@@ -762,9 +762,9 @@ export default function SimulareClasa4Page() {
             </div>
 
             {/* Card Întrebare Curentă */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+            <div className="bg-white dark:bg-[#121215] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-6">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/[0.06] pb-4">
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-400/25 ">
                   {tr(`Întrebarea ${currentIdx + 1} din ${QUESTIONS_DATABASE.length} • ${currentQ.categoryLabel}`, `Question ${currentIdx + 1} of ${QUESTIONS_DATABASE.length} • ${currentQ.categoryLabel}`)}
                 </span>
 
@@ -772,8 +772,8 @@ export default function SimulareClasa4Page() {
                   onClick={() => toggleFlag(currentQ.id)}
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full transition-all ${
                     flagged[currentQ.id]
-                      ? "bg-amber-100 text-amber-800 border border-amber-200"
-                      : "text-slate-400 hover:text-slate-600 bg-slate-100"
+                      ? "bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-400/25 "
+                      : "text-slate-400 hover:text-slate-600 dark:text-zinc-400 bg-slate-100 dark:hover:text-zinc-400 dark:bg-zinc-800 "
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />
@@ -782,7 +782,7 @@ export default function SimulareClasa4Page() {
               </div>
 
               {/* Text Întrebare */}
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
                 {currentQ.question}
               </h2>
 
@@ -796,15 +796,15 @@ export default function SimulareClasa4Page() {
                       onClick={() => handleSelectOption(currentQ.id, optIdx)}
                       className={`w-full p-4 rounded-2xl text-left text-sm transition-all flex items-start gap-3 border ${
                         isSelected
-                          ? "border-emerald-600 bg-emerald-50/60 font-semibold text-slate-900 ring-2 ring-emerald-500/20"
-                          : "border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-100/80 hover:border-slate-300"
+                          ? "border-emerald-600 bg-emerald-50/60 font-semibold text-slate-900 dark:text-white ring-2 ring-emerald-500/20 dark:bg-emerald-950/30 "
+                          : "border-slate-200 dark:border-white/[0.08] bg-slate-50/50 text-slate-700 dark:text-zinc-300 hover:bg-slate-100/80 hover:border-slate-300 dark:bg-zinc-900/50 dark:hover:bg-zinc-800/80 dark:hover:border-white/10 "
                       }`}
                     >
                       <span
                         className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                           isSelected
-                            ? "bg-emerald-600 text-white"
-                            : "bg-slate-200 text-slate-600"
+                            ? "bg-emerald-700 text-white"
+                            : "bg-slate-200 text-slate-600 dark:text-zinc-400 dark:bg-zinc-800 "
                         }`}
                       >
                         {String.fromCharCode(65 + optIdx)}
@@ -816,11 +816,11 @@ export default function SimulareClasa4Page() {
               </div>
 
               {/* Navigare Întrebări */}
-              <div className="flex items-center justify-between border-t border-slate-100 pt-6">
+              <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.06] pt-6">
                 <button
                   onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
                   disabled={currentIdx === 0}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white text-slate-700 dark:text-zinc-300 font-semibold text-sm disabled:opacity-40 hover:bg-slate-50 flex items-center gap-1 dark:bg-zinc-900 dark:hover:bg-zinc-900"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   {tr("Înapoi", "Back")}
@@ -829,7 +829,7 @@ export default function SimulareClasa4Page() {
                 <button
                   onClick={() => setCurrentIdx((prev) => Math.min(QUESTIONS_DATABASE.length - 1, prev + 1))}
                   disabled={currentIdx === QUESTIONS_DATABASE.length - 1}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm disabled:opacity-40 hover:bg-emerald-700 flex items-center gap-1 shadow-sm"
                 >
                   {tr("Următoarea", "Next")}
                   <ChevronRight className="w-4 h-4" />
@@ -838,8 +838,8 @@ export default function SimulareClasa4Page() {
             </div>
 
             {/* Paletă Navigare Rapidă Grilă */}
-            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-bold text-slate-700 block uppercase tracking-wider">
+            <div className="bg-white dark:bg-[#121215] rounded-3xl p-5 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+              <span className="text-xs font-bold text-slate-700 dark:text-zinc-300 block uppercase tracking-wider">
                 {tr("Harta întrebărilor", "Question navigator")}
               </span>
 
@@ -857,8 +857,8 @@ export default function SimulareClasa4Page() {
                         isCurrent
                           ? "ring-2 ring-slate-900 border-2 border-white bg-slate-800 text-white"
                           : isAnswered
-                          ? "bg-emerald-500 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          ? "bg-emerald-700 text-white"
+                          : "bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-800 "
                       }`}
                     >
                       {idx + 1}
@@ -880,11 +880,11 @@ export default function SimulareClasa4Page() {
             <div
               className={`rounded-3xl p-6 sm:p-8 border shadow-sm text-center space-y-4 ${
                 results.isOverallPassed
-                  ? "bg-emerald-500 text-white border-emerald-600"
+                  ? "bg-emerald-700 text-white border-emerald-600"
                   : "bg-rose-600 text-white border-rose-700"
               }`}
             >
-              <div className="w-16 h-16 rounded-full bg-white/20 mx-auto flex items-center justify-center backdrop-blur-md">
+              <div className="w-16 h-16 rounded-full bg-white/20 mx-auto flex items-center justify-center backdrop-blur-md dark:bg-zinc-900/20">
                 {results.isOverallPassed ? (
                   <CheckCircle2 className="w-10 h-10 text-white" />
                 ) : (
@@ -903,7 +903,7 @@ export default function SimulareClasa4Page() {
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-6 bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold">
+              <div className="inline-flex items-center gap-6 bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold dark:bg-zinc-900/10">
                 <div> {tr("Scor total", "Total score")}: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
                 <div> {tr("Nivel", "Level")}: {tr("Clasa a IV-a (începători)", "Class IV (beginner)")} </div>
               </div>
@@ -911,17 +911,17 @@ export default function SimulareClasa4Page() {
 
             {/* Detaliere Punctaj pe Categorii */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">{tr("Probă: reguli, operare și siguranță", "Section: regulations, operating procedures & safety")}</span>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 dark:border-white/[0.08] space-y-2 dark:bg-zinc-900">
+                <span className="text-xs text-slate-500 dark:text-zinc-400 block">{tr("Probă: reguli, operare și siguranță", "Section: regulations, operating procedures & safety")}</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-slate-900">
+                  <span className="text-lg font-bold text-slate-900 dark:text-white">
                     {tr(`${results.scoreOperareLegislatie} din 24 corecte`, `${results.scoreOperareLegislatie} of 24 correct`)}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       results.passedOperare
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-rose-100 text-rose-800"
+                        ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                        : "bg-rose-100 text-rose-800 dark:bg-rose-950/30 dark:text-rose-300 "
                     }`}
                   >
                     {results.passedOperare ? tr("Promovată (minimum 18)", "Passed (18 minimum)") : tr("Sub prag", "Below threshold")}
@@ -929,17 +929,17 @@ export default function SimulareClasa4Page() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-xs text-slate-500 block">{tr("Probă: radiotehnică și electronică", "Section: radio & electronics")}</span>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 dark:border-white/[0.08] space-y-2 dark:bg-zinc-900">
+                <span className="text-xs text-slate-500 dark:text-zinc-400 block">{tr("Probă: radiotehnică și electronică", "Section: radio & electronics")}</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-slate-900">
+                  <span className="text-lg font-bold text-slate-900 dark:text-white">
                     {tr(`${results.scoreRadiotehnica} din 16 corecte`, `${results.scoreRadiotehnica} of 16 correct`)}
                   </span>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       results.passedRadiotehnica
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-rose-100 text-rose-800"
+                        ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                        : "bg-rose-100 text-rose-800 dark:bg-rose-950/30 dark:text-rose-300 "
                     }`}
                   >
                     {results.passedRadiotehnica ? tr("Promovată (minimum 12)", "Passed (12 minimum)") : tr("Sub prag", "Below threshold")}
@@ -949,8 +949,8 @@ export default function SimulareClasa4Page() {
             </div>
 
             {/* Revizuire Detaliată Întrebări */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-              <h3 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">
+            <div className="bg-white dark:bg-[#121215] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] shadow-sm space-y-6">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-white/[0.06] pb-4">
                 {tr("Revizuirea răspunsurilor și explicațiilor", "Review answers & explanations")}
               </h3>
 
@@ -964,18 +964,18 @@ export default function SimulareClasa4Page() {
                       key={q.id}
                       className={`p-5 rounded-2xl border text-sm space-y-3 ${
                         isCorrect
-                          ? "bg-emerald-50/30 border-emerald-200"
-                          : "bg-rose-50/30 border-rose-200"
+                          ? "bg-emerald-50/30 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-400/25 "
+                          : "bg-rose-50/30 border-rose-200 dark:bg-rose-950/30 dark:border-rose-400/25 "
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-slate-900 dark:text-white">
                           {idx + 1}. {q.question}
                         </span>
                         {isCorrect ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 dark:text-emerald-300 " />
                         ) : (
-                          <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                          <XCircle className="w-5 h-5 text-rose-600 shrink-0 dark:text-rose-300 " />
                         )}
                       </div>
 
@@ -984,11 +984,11 @@ export default function SimulareClasa4Page() {
                           const isUserChoice = userAns === oIdx;
                           const isAnswerCorrect = q.correctIndex === oIdx;
 
-                          let btnStyle = "bg-white text-slate-600 border-slate-200";
+                          let btnStyle = "bg-white text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/[0.08] dark:bg-zinc-900 ";
                           if (isAnswerCorrect)
-                            btnStyle = "bg-emerald-100 text-emerald-900 border-emerald-300 font-bold";
+                            btnStyle = "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-400/10 dark:text-emerald-200 dark:border-emerald-400/25 font-bold";
                           if (isUserChoice && !isAnswerCorrect)
-                            btnStyle = "bg-rose-100 text-rose-900 border-rose-300 font-bold line-through";
+                            btnStyle = "bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-400/10 dark:text-rose-200 dark:border-rose-400/25 font-bold line-through";
 
                           return (
                             <div
@@ -999,7 +999,7 @@ export default function SimulareClasa4Page() {
                                 {String.fromCharCode(65 + oIdx)}. {opt}
                               </span>
                               {isAnswerCorrect && (
-                                <span className="text-[10px] uppercase font-bold text-emerald-700">
+                                <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300 ">
                                   {tr("Răspuns corect", "Correct answer")}
                                 </span>
                               )}
@@ -1009,8 +1009,8 @@ export default function SimulareClasa4Page() {
                       </div>
 
                       {q.explanation && (
-                        <div className="p-3 bg-white/80 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                          <strong className="text-slate-800 block">{tr("Explicație:", "Explanation:")}</strong>
+                        <div className="p-3 bg-white/80 rounded-xl border border-slate-200 dark:border-white/[0.08] text-xs text-slate-600 dark:text-zinc-400 space-y-1 dark:bg-zinc-900/80">
+                          <strong className="text-slate-800 dark:text-zinc-100 block">{tr("Explicație:", "Explanation:")}</strong>
                           {q.explanation}
                         </div>
                       )}

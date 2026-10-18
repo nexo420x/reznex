@@ -44,9 +44,9 @@ export default function AdminDeparture({ children }: { children: React.ReactNode
       <motion.div initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: .12 } : { type: 'spring', bounce: 0, duration: .35 }} className="text-center">
         <div className="mb-7 flex justify-center"><AdminPortrait size={88} /></div>
         <p className="admin-kicker">REZNEX ENGINEERING NETWORK</p>
-        <h1 id="admin-farewell-title" className="mt-4 text-[clamp(2rem,6vw,3.5rem)] font-semibold tracking-[-.045em] text-zinc-950">{t('admin.design.bye', 'Pe curând, Petru.')}</h1>
-        <p role="status" className="mt-4 text-sm text-zinc-500">{t('admin.design.byeHint', 'Ne întoarcem pe site.')}</p>
-        <button autoFocus type="button" onClick={() => finish(destination)} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm text-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900">{t('admin.design.continueSite', 'Continuă spre site')}<ArrowRight size={15} aria-hidden="true" /></button>
+        <h1 id="admin-farewell-title" className="mt-4 text-[clamp(2rem,6vw,3.5rem)] font-semibold tracking-[-.045em] text-zinc-950 dark:text-zinc-100">{t('admin.design.bye', 'Pe curând, Petru.')}</h1>
+        <p role="status" className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">{t('admin.design.byeHint', 'Ne întoarcem pe site.')}</p>
+        <button autoFocus type="button" onClick={() => finish(destination)} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm text-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-200">{t('admin.design.continueSite', 'Continuă spre site')}<ArrowRight size={15} aria-hidden="true" /></button>
       </motion.div>
     </div>}
   </div>;

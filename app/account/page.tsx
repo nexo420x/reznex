@@ -52,6 +52,7 @@ import Footer from "@/components/Footer";
 import HeroTraces from "@/components/HeroTraces";
 import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
 import NewsletterWidget from "@/components/NewsletterWidget";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useFavorites } from "@/context/FavoritesContext";
 import { supabase } from "@/lib/supabase";
 import { computeUserBadges } from "@/src/lib/badges";
@@ -88,14 +89,14 @@ const BTN_BASE =
   FOCUS;
 
 const PRIMARY_BTN = `${BTN_BASE} h-12 bg-[#facc15] px-7 text-[15px] text-zinc-950 [@media(hover:hover)]:hover:bg-[#eab308]`;
-const DARK_BTN = `${BTN_BASE} h-12 bg-zinc-950 px-6 text-[15px] text-white [@media(hover:hover)]:hover:bg-zinc-800`;
-const WHITE_BTN = `${BTN_BASE} h-12 bg-white px-6 text-[15px] text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-100`;
+const DARK_BTN = `${BTN_BASE} h-12 bg-zinc-950 px-6 text-[15px] text-white [@media(hover:hover)]:hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:[@media(hover:hover)]:hover:bg-zinc-200`;
+const WHITE_BTN = `${BTN_BASE} h-12 bg-white px-6 text-[15px] text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-100 dark:bg-[#18181b] dark:text-zinc-100 dark:border dark:border-white/10 dark:[@media(hover:hover)]:hover:bg-[#222225]`;
 
 const INPUT =
-  "h-12 w-full rounded-2xl bg-white pl-11 pr-4 text-base text-zinc-950 placeholder:text-zinc-400 " +
-  "outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950";
+  "h-12 w-full rounded-2xl bg-white pl-11 pr-4 text-base text-zinc-950 placeholder:text-zinc-400  dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 " +
+  "outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:bg-[#18181b] dark:text-white dark:border dark:border-white/[0.08] dark:placeholder:text-zinc-500 dark:focus:ring-white/20";
 
-const LABEL = "mb-2 block text-[13px] font-medium text-zinc-500";
+const LABEL = "mb-2 block text-[13px] font-medium text-zinc-500 dark:text-zinc-400";
 
 const heroContainer: Variants = {
   hidden: {},
@@ -168,7 +169,7 @@ function Shell({ children, footer = true }: { children: React.ReactNode; footer?
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black dark:bg-[#09090b] dark:text-zinc-100`}
         style={{
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
@@ -201,14 +202,14 @@ function SectionCard({
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-60px" }}
-      className="rounded-[28px] bg-[#f5f5f7] p-6 sm:rounded-[32px] sm:p-8"
+      className="rounded-[28px] bg-[#f5f5f7] p-6 sm:rounded-[32px] sm:p-8 dark:bg-[#121215] dark:border dark:border-white/[0.08]"
     >
       <div className="mb-6 flex items-center justify-between gap-4">
         <h2
           id={id}
-          className="flex items-center gap-2.5 text-[1.25rem] font-semibold leading-tight tracking-[-0.025em] text-zinc-950"
+          className="flex items-center gap-2.5 text-[1.25rem] font-semibold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white"
         >
-          <span className="text-zinc-900" aria-hidden="true">
+          <span className="text-zinc-900 dark:text-zinc-200" aria-hidden="true">
             {icon}
           </span>
           {title}
@@ -222,7 +223,7 @@ function SectionCard({
 
 function Pill({ children }: { children: React.ReactNode }) {
   return (
-    <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[13px] font-medium text-zinc-700">{children}</span>
+    <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[13px] font-medium text-zinc-700 dark:bg-[#18181b] dark:text-zinc-300 dark:border dark:border-white/[0.08]">{children}</span>
   );
 }
 
@@ -235,7 +236,7 @@ function Message({ message }: { message: { text: string; isError: boolean } }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
       className={`flex items-start gap-2.5 rounded-2xl p-4 text-[15px] leading-[1.4] ${
-        message.isError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-800"
+        message.isError ? "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300 " : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300 "
       }`}
     >
       {message.isError ? (
@@ -295,12 +296,12 @@ function UserFavoritesSection() {
       }
     >
       {favorites.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl bg-white px-6 py-10 text-center">
+        <div className="flex flex-col items-center rounded-2xl bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] px-6 py-10 text-center">
           <Bookmark size={28} strokeWidth={1.5} className="text-zinc-300" aria-hidden="true" />
-          <p className="mt-3 text-[17px] font-semibold tracking-[-0.01em] text-zinc-900">
+          <p className="mt-3 text-[17px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-white">
             {t("account.noSaved", "Nu ai nicio resursă salvată încă")}
           </p>
-          <p className="mt-1.5 max-w-sm text-[15px] leading-[1.45] text-zinc-500">
+          <p className="mt-1.5 max-w-sm text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
             {t(
               "account.savedHint",
               "Apasă pe steluța / bookmark-ul de pe lecțiile de electronică, pinout-uri sau calculatoarele radio pentru a le păstra aici."
@@ -310,12 +311,12 @@ function UserFavoritesSection() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {favorites.map((item) => (
-            <li key={item.id} className="flex flex-col justify-between rounded-2xl bg-white p-4">
+            <li key={item.id} className="flex flex-col justify-between rounded-2xl bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-4">
               <div>
-                <span className="text-[12px] font-medium text-zinc-500">{item.category}</span>
+                <span className="text-[12px] font-medium text-zinc-500 dark:text-zinc-400">{item.category}</span>
                 <Link
                   href={item.url}
-                  className={`mt-0.5 line-clamp-2 block rounded-sm text-[15px] font-semibold leading-snug tracking-[-0.01em] text-zinc-950 ${FOCUS}`}
+                  className={`mt-0.5 line-clamp-2 block rounded-sm text-[15px] font-semibold leading-snug tracking-[-0.01em] text-zinc-950  dark:text-zinc-100 ${FOCUS}`}
                 >
                   {item.title}
                 </Link>
@@ -323,7 +324,7 @@ function UserFavoritesSection() {
               <div className="mt-4 flex items-center justify-between">
                 <Link
                   href={item.url}
-                  className={`group inline-flex items-center rounded-sm text-[14px] font-medium text-zinc-950 ${FOCUS}`}
+                  className={`group inline-flex items-center rounded-sm text-[14px] font-medium text-zinc-950  dark:text-zinc-100 ${FOCUS}`}
                 >
                   {t("account.open", "Deschide")}
                   <ChevronRight
@@ -368,7 +369,7 @@ function UserBadgesSection({ profile, projectsCount }: { profile: any; projectsC
         </Pill>
       }
     >
-      <p className="-mt-3 mb-6 max-w-lg text-[15px] leading-[1.45] text-zinc-500">
+      <p className="-mt-3 mb-6 max-w-lg text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
         {t("account.badgesHint", "Insignele se deblochează automat când îți completezi profilul și publici proiecte.")}
       </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -872,10 +873,10 @@ export default function AccountPage() {
             <Loader2
               size={28}
               strokeWidth={1.75}
-              className="animate-spin text-zinc-900 motion-reduce:animate-none"
+              className="animate-spin text-zinc-900 motion-reduce:animate-none dark:text-zinc-100"
               aria-hidden="true"
             />
-            <p className="text-[15px] text-zinc-500">{t("account.loadingProfile", "Se încărcă profilul...")}</p>
+            <p className="text-[15px] text-zinc-500 dark:text-zinc-400">{t("account.loadingProfile", "Se încărcă profilul...")}</p>
           </div>
         </div>
       </Shell>
@@ -897,7 +898,7 @@ export default function AccountPage() {
         >
           <motion.span
             variants={heroItem}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 text-[13px] font-medium text-zinc-700"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 text-[13px] font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
           >
             <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
             {t("account.controlPanel", "Panou de Control Reznex")}
@@ -905,14 +906,14 @@ export default function AccountPage() {
 
           <motion.h1
             variants={heroItem}
-            className="mt-6 [font-size:clamp(2.25rem,5.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+            className="mt-6 [font-size:clamp(2.25rem,5.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
           >
             {t("account.settingsTitle", "Setările Contului Tău")}
           </motion.h1>
 
           <motion.p
             variants={heroItem}
-            className="mt-5 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+            className="mt-5 max-w-[34rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400"
           >
             {t("account.settingsDescription", "Gestionează datele publice, portofoliul de proiecte și securitatea parolei.")}
           </motion.p>
@@ -927,14 +928,14 @@ export default function AccountPage() {
           animate="visible"
           className="lg:sticky lg:top-24 lg:col-span-4"
         >
-          <div className="flex flex-col items-center rounded-[32px] bg-[#f5f5f7] px-6 py-10 text-center sm:px-8">
+          <div className="flex flex-col items-center rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] px-6 py-10 text-center sm:px-8">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
                 aria-label={t("account.adjustPhoto", "Apasă pe foto pentru ajustare & zoom")}
-                className={`group relative block h-28 w-28 overflow-hidden rounded-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white transition-transform duration-200 ease-out active:scale-[0.97] active:duration-75 sm:h-32 sm:w-32 ${FOCUS}`}
+                className={`group relative block h-28 w-28 overflow-hidden rounded-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-4 ring-white transition-transform duration-200 ease-out active:scale-[0.97] active:duration-75 sm:h-32 sm:w-32  dark:bg-zinc-900 ${FOCUS}`}
               >
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
@@ -945,11 +946,11 @@ export default function AccountPage() {
                 )}
 
                 {uploadingAvatar ? (
-                  <span className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm">
+                  <span className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-zinc-900/80">
                     <Loader2
                       size={26}
                       strokeWidth={1.75}
-                      className="animate-spin text-zinc-900 motion-reduce:animate-none"
+                      className="animate-spin text-zinc-900 motion-reduce:animate-none dark:text-zinc-100"
                       aria-hidden="true"
                     />
                   </span>
@@ -979,12 +980,12 @@ export default function AccountPage() {
               disabled={uploadingAvatar}
             />
 
-            <h2 className="mt-6 text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-zinc-950">
+            <h2 className="mt-6 text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-zinc-100">
               {username || t("account.user", "Utilizator")}
             </h2>
-            <p className="mt-1 max-w-full break-all text-[15px] text-zinc-500">{email}</p>
+            <p className="mt-1 max-w-full break-all text-[15px] text-zinc-500 dark:text-zinc-400">{email}</p>
 
-            <p className="mt-5 text-[13px] text-zinc-500">{t("account.adjustPhoto", "Apasă pe foto pentru ajustare & zoom")}</p>
+            <p className="mt-5 text-[13px] text-zinc-500 dark:text-zinc-400">{t("account.adjustPhoto", "Apasă pe foto pentru ajustare & zoom")}</p>
 
             <Link href={profileHref} className={`${DARK_BTN} mt-6 w-full`}>
               {t("account.viewPublic", "Vezi Profilul Public")}
@@ -1003,7 +1004,7 @@ export default function AccountPage() {
             aside={
               <Link
                 href={profileHref}
-                className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`}
+                className={`group inline-flex shrink-0 items-center rounded-md text-[15px] font-medium text-zinc-950  dark:text-zinc-100 ${FOCUS}`}
               >
                 {t("account.preview", "Previzualizare Profil")}
                 <ChevronRight
@@ -1017,17 +1018,17 @@ export default function AccountPage() {
           >
             <form onSubmit={handleUpdateProfile} className="space-y-5">
               {/* Confidențialitate */}
-              <div className="rounded-[22px] bg-white p-5">
+              <div className="rounded-[22px] bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-5">
                 <div className="flex items-start gap-3">
-                  <ShieldCheck size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900" aria-hidden="true" />
+                  <ShieldCheck size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-zinc-900 dark:text-zinc-200" aria-hidden="true" />
                   <div>
-                    <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                    <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                       {t("account.privacy", "Confidențialitate & Protecție Date")}
-                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600">
+                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         Safe Mode
                       </span>
                     </h3>
-                    <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500">
+                    <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
                       {t(
                         "account.privateDescription",
                         "Reznex pune securitatea ta pe primul loc. Profilul tău este Privat în mod prestabilit. Nimeni altcineva nu îți poate vedea biografia, rețelele sociale sau proiectele până când nu alegi explicit să îl schimbi în Public."
@@ -1036,10 +1037,10 @@ export default function AccountPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-4 border-t border-zinc-100 pt-4">
+                <div className="mt-4 flex items-center justify-between gap-4 border-t border-zinc-100 pt-4 dark:border-white/10">
                   <div
                     className={`flex items-center gap-2 text-[15px] font-medium ${
-                      isPrivate ? "text-zinc-900" : "text-emerald-700"
+                      isPrivate ? "text-zinc-900 dark:text-zinc-200" : "text-emerald-700 dark:text-emerald-400"
                     }`}
                   >
                     {isPrivate ? (
@@ -1132,7 +1133,7 @@ export default function AccountPage() {
                       id="acc-role"
                       value={communityRole}
                       onChange={(e) => setCommunityRole(e.target.value)}
-                      className="h-12 w-full appearance-none rounded-2xl bg-white pl-4 pr-11 text-base text-zinc-950 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950"
+                      className="h-12 w-full appearance-none rounded-2xl bg-white dark:bg-[#18181b] pl-4 pr-11 text-base text-zinc-950 dark:text-white dark:border dark:border-white/[0.08] outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20"
                     >
                       <option value="Maker">Maker</option>
                       <option value="Radioamator">{tr("Radioamator", "Amateur Radio Operator")}</option>
@@ -1164,7 +1165,7 @@ export default function AccountPage() {
                     "account.bioPlaceholder",
                     "Spune câteva cuvinte despre pasiunile tale în electronică, proiectele la care lucrezi sau domeniile tale de interes..."
                   )}
-                  className="w-full resize-y rounded-2xl bg-white p-4 text-base leading-[1.5] text-zinc-950 placeholder:text-zinc-400 outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950"
+                  className="w-full resize-y rounded-2xl bg-white dark:bg-[#18181b] p-4 text-base leading-[1.5] text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 dark:border dark:border-white/[0.08] outline-none transition-shadow duration-150 focus:ring-2 focus:ring-zinc-950 dark:focus:ring-white/20"
                 />
               </div>
 
@@ -1239,21 +1240,39 @@ export default function AccountPage() {
             }
           >
             <form onSubmit={handleUpdateAddressing} className="space-y-6">
-              <p className="text-[15px] leading-[1.5] text-zinc-600">
+              <p className="text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                 {tr(
                   "Configurează modul în care Reznex te întâmpină în Personal Home Dashboard: alege genul tău gramatical și stilul de salut preferat (clasic, amical, ingineresc sau colocvial slang).",
                   "Configure how Reznex greets you in the Personal Home Dashboard: select your grammatical gender and favorite addressing style (classic, friendly, engineering maker, or tech slang)."
                 )}
               </p>
 
+              {/* 0. Aspect & Temă Platformă */}
+              <div className="rounded-[22px] bg-white p-5 space-y-3 dark:bg-[#18181b] dark:border dark:border-white/[0.08]">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
+                      {tr("Aspect & Temă Platformă", "Appearance & Platform Theme")}
+                    </h3>
+                    <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
+                      {tr(
+                        "Comută între modurile Luminos, Întunecat (Apple Obsidian) sau sincronizează automat cu sistemul tău.",
+                        "Switch between Light, Dark (Apple Obsidian), or sync automatically with your system appearance."
+                      )}
+                    </p>
+                  </div>
+                  <ThemeToggle variant="segmented" />
+                </div>
+              </div>
+
               {/* 1. Selectare Gen Gramatical */}
-              <div className="rounded-[22px] bg-white p-5 space-y-3">
+              <div className="rounded-[22px] bg-white p-5 space-y-3 dark:bg-[#18181b] dark:border dark:border-white/[0.08]">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                   <div>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                       {tr("Gen & Formă Gramaticală", "Gender & Grammatical Form")}
                     </h3>
-                    <p className="text-[13px] text-zinc-500">
+                    <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
                       {tr(
                         "Adaptează terminațiile și formele de adresare (ex: meștere vs. meșteră).",
                         "Tailors grammar endings and informal titles."
@@ -1272,8 +1291,8 @@ export default function AccountPage() {
                         onClick={() => setGenderPreference(g.id)}
                         className={`group relative flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                           isSelected
-                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
-                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm dark:bg-white dark:text-zinc-950 dark:border-white"
+                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 dark:bg-zinc-900/60 dark:text-zinc-200 dark:border-white/10 dark:hover:bg-zinc-800/80 dark:hover:border-white/10 "
                         }`}
                       >
                         <div className="flex items-center justify-between w-full mb-1">
@@ -1284,7 +1303,7 @@ export default function AccountPage() {
                         </div>
                         <span
                           className={`text-[12px] leading-tight ${
-                            isSelected ? "text-zinc-300" : "text-zinc-500"
+                            isSelected ? "text-zinc-300 dark:text-zinc-700 font-medium" : "text-zinc-500 dark:text-zinc-400"
                           }`}
                         >
                           {locale === "en" ? g.descEn : g.descRo}
@@ -1296,12 +1315,12 @@ export default function AccountPage() {
               </div>
 
               {/* 2. Selectare Stil Adresare */}
-              <div className="rounded-[22px] bg-white p-5 space-y-3">
+              <div className="rounded-[22px] bg-white p-5 space-y-3 dark:bg-[#18181b] dark:border dark:border-white/[0.08]">
                 <div>
-                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                     {tr("Stilul Tău de Adresare Preferat", "Your Preferred Greeting Style")}
                   </h3>
-                  <p className="text-[13px] text-zinc-500">
+                  <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Alege cum dorești să înceapă mesajul de întâmpinare pe ecranul principal.",
                       "Choose how the greeting line opens on your main dashboard."
@@ -1324,8 +1343,8 @@ export default function AccountPage() {
                         onClick={() => setGreetingStyle(opt.id)}
                         className={`group relative flex flex-col justify-between p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                           isSelected
-                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
-                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm dark:bg-white dark:text-zinc-950 dark:border-white"
+                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 dark:bg-zinc-900/60 dark:text-zinc-200 dark:border-white/10 dark:hover:bg-zinc-800/80 dark:hover:border-white/10 "
                         }`}
                       >
                         <div>
@@ -1337,7 +1356,7 @@ export default function AccountPage() {
                           </div>
                           <p
                             className={`text-[12px] leading-[1.4] mb-3 ${
-                              isSelected ? "text-zinc-300" : "text-zinc-500"
+                              isSelected ? "text-zinc-300 dark:text-zinc-700" : "text-zinc-500 dark:text-zinc-400"
                             }`}
                           >
                             {locale === "en" ? opt.descEn : opt.descRo}
@@ -1348,8 +1367,8 @@ export default function AccountPage() {
                         <div
                           className={`mt-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-mono font-medium ${
                             isSelected
-                              ? "bg-white/10 text-amber-300 border border-white/10"
-                              : "bg-zinc-100 text-zinc-700 border border-zinc-200/60"
+                              ? "bg-white/10 text-amber-300 border border-white/10 dark:bg-black/10 dark:text-amber-700 dark:border-black/10"
+                              : "bg-zinc-100 text-zinc-700 border border-zinc-200/60 dark:bg-white/[0.06] dark:text-zinc-300 dark:border-white/10"
                           }`}
                         >
                           <span className="text-[10px] uppercase font-bold text-zinc-400">Exemplu:</span>
@@ -1362,10 +1381,10 @@ export default function AccountPage() {
               </div>
 
               {/* 3. Live Preview Card */}
-              <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-white via-zinc-50 to-amber-500/5 p-6 shadow-sm ring-1 ring-black/[0.05]">
+              <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-white via-zinc-50 to-amber-500/5 p-6 shadow-sm ring-1 ring-black/[0.05] dark:from-[#18181b] dark:via-[#141416] dark:to-amber-500/10 dark:ring-white/[0.08]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-[#facc15]/25 px-2.5 py-0.5 rounded-full border border-amber-400/40">
-                    <Sparkles size={12} className="text-amber-700" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-[#facc15]/25 px-2.5 py-0.5 rounded-full border border-amber-400/40 dark:text-amber-300 dark:border-amber-400/30">
+                    <Sparkles size={12} className="text-amber-700 dark:text-amber-400" />
                     {tr("Previzualizare Live în Dashboard", "Live Dashboard Preview")}
                   </span>
                   <span className="text-xs text-zinc-400 font-mono">Personal Home</span>
@@ -1375,7 +1394,7 @@ export default function AccountPage() {
                   <p className="text-[12px] font-medium text-zinc-400 mb-1">
                     {new Date().toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", { weekday: "long", day: "numeric", month: "long" })}
                   </p>
-                  <h4 className="text-[clamp(1.5rem,3.2vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-zinc-950">
+                  <h4 className="text-[clamp(1.5rem,3.2vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-zinc-950 dark:text-white">
                     {resolveGreeting({
                       style: greetingStyle,
                       gender: genderPreference,
@@ -1385,7 +1404,7 @@ export default function AccountPage() {
                       {fullName?.trim() || username || email?.split("@")[0] || "Maker"}.
                     </span>
                   </h4>
-                  <p className="mt-2 text-[13px] text-zinc-500">
+                  <p className="mt-2 text-[13px] text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Așa va apărea salutul tău pe prima pagină când ești autentificat.",
                       "This is how your greeting will display on the home screen when signed in."
@@ -1445,12 +1464,12 @@ export default function AccountPage() {
               </Pill>
             }
           >
-            <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-white p-5 text-center sm:flex-row sm:text-left">
+            <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-5 text-center sm:flex-row sm:text-left">
               <div>
-                <p className="text-[17px] font-semibold tracking-[-0.01em] text-zinc-950">
+                <p className="text-[17px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                   {t("account.downloadPortfolio", "Descarcă PDF Portofoliu")}
                 </p>
-                <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500">
+                <p className="mt-1 text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
                   {t("account.generatingPortfolio", "Generează documentul tehnic oficial cu toate proiectele tale Reznex.")}
                 </p>
               </div>
@@ -1473,7 +1492,7 @@ export default function AccountPage() {
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
           >
-            <h2 id="account-newsletter" className="mb-3 px-2 text-[13px] font-semibold text-zinc-500">
+            <h2 id="account-newsletter" className="mb-3 px-2 text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">
               {t("account.newsletterHeading", "Newsletter & Technical Updates")}
             </h2>
             <NewsletterWidget className="w-full" />
@@ -1511,15 +1530,15 @@ export default function AccountPage() {
 
                   {newPassword && (
                     <div className="mt-3 space-y-1.5">
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                         <div
                           className={`h-full rounded-full transition-[width] duration-300 ease-out ${passStrength.color}`}
                           style={{ width: `${passStrength.score}%` }}
                         />
                       </div>
-                      <p className="flex justify-between text-[13px] text-zinc-500">
+                      <p className="flex justify-between text-[13px] text-zinc-500 dark:text-zinc-400">
                         <span>{tr("Complexitate:", "Strength:")}</span>
-                        <span className="font-medium text-zinc-900">{passStrength.label}</span>
+                        <span className="font-medium text-zinc-900 dark:text-zinc-200">{passStrength.label}</span>
                       </p>
                     </div>
                   )}
@@ -1574,7 +1593,7 @@ export default function AccountPage() {
             icon={<Fingerprint size={22} strokeWidth={1.75} />}
           >
             <div className="space-y-4">
-              <p className="text-[15px] leading-[1.5] text-zinc-600">
+              <p className="text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                 {t(
                   "account.passwordHint",
                   "Loghează-te mai rapid și mai sigur folosind recunoașterea facială, amprenta sau codul PIN (Face ID, Touch ID, Windows Hello)."
@@ -1586,14 +1605,14 @@ export default function AccountPage() {
               {passkeys.length > 0 ? (
                 <ul className="space-y-2.5">
                   {passkeys.map((pk) => (
-                    <li key={pk.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4">
+                    <li key={pk.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] p-4">
                       <div className="flex min-w-0 items-center gap-3">
-                        <Fingerprint size={20} strokeWidth={1.75} className="shrink-0 text-zinc-900" aria-hidden="true" />
+                        <Fingerprint size={20} strokeWidth={1.75} className="shrink-0 text-zinc-900 dark:text-zinc-200" aria-hidden="true" />
                         <div className="min-w-0">
-                          <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                          <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                             {pk.friendly_name || "Dispozitiv Passkey"}
                           </p>
-                          <p className="mt-0.5 text-[13px] text-zinc-500">
+                          <p className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
                             {t("account.addedOn", "Adăugat pe")}: {new Date(pk.created_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -1611,8 +1630,8 @@ export default function AccountPage() {
                   ))}
                 </ul>
               ) : (
-                <div className="rounded-2xl bg-white px-4 py-6 text-center">
-                  <p className="text-[15px] text-zinc-500">{t("account.noPasskeys", "Nu ai niciun passkey salvat.")}</p>
+                <div className="rounded-2xl bg-white dark:bg-[#18181b] dark:border dark:border-white/[0.08] px-4 py-6 text-center">
+                  <p className="text-[15px] text-zinc-500 dark:text-zinc-400">{t("account.noPasskeys", "Nu ai niciun passkey salvat.")}</p>
                 </div>
               )}
 
@@ -1658,17 +1677,17 @@ export default function AccountPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-              className="w-full max-w-sm rounded-[32px] bg-[#fbfbfd]/95 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl"
+              className="w-full max-w-sm rounded-[32px] bg-[#fbfbfd]/95 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:bg-zinc-900/95"
             >
               <div className="mb-5 flex items-center justify-between">
-                <h3 id="crop-title" className="text-[17px] font-semibold tracking-[-0.01em] text-zinc-950">
+                <h3 id="crop-title" className="text-[17px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-white">
                   {t("account.adjustProfilePhoto", "Ajustează Poza de Profil")}
                 </h3>
                 <button
                   type="button"
                   onClick={closeCropModal}
                   aria-label={t("account.close", "Închide")}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-600 transition-[transform,background-color] duration-150 active:scale-[0.92] [@media(hover:hover)]:hover:bg-[#e8e8ed] ${FOCUS}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f7] dark:bg-white/10 text-zinc-600 dark:text-zinc-300 transition-[transform,background-color] duration-150 active:scale-[0.92] [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-white/20 ${FOCUS}`}
                 >
                   <X size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -1729,7 +1748,7 @@ export default function AccountPage() {
 
               {/* Zoom */}
               <div className="mt-6 px-1">
-                <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-zinc-500">
+                <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                   <span className="flex items-center gap-1.5">
                     <ZoomOut size={14} strokeWidth={2} aria-hidden="true" /> {t("account.zoomOut", "Micșorează")}
                   </span>
@@ -1744,17 +1763,17 @@ export default function AccountPage() {
                   step={0.01}
                   value={zoom}
                   onChange={(e) => setZoom(parseFloat(e.target.value))}
-                  className="h-2 w-full cursor-pointer rounded-lg bg-zinc-200 accent-[#facc15]"
+                  className="h-2 w-full cursor-pointer rounded-lg bg-zinc-200 accent-[#facc15] dark:bg-zinc-800"
                   aria-label="Zoom"
                 />
               </div>
 
-              <p className="mt-3 text-center text-[13px] text-zinc-500">
+              <p className="mt-3 text-center text-[13px] text-zinc-500 dark:text-zinc-400">
                 {t("account.dragPhoto", "Trage imaginea pentru încadrare")}
               </p>
 
               <div className="mt-6 flex gap-3">
-                <button type="button" onClick={closeCropModal} className={`${BTN_BASE} h-12 flex-1 bg-[#f5f5f7] text-[15px] text-zinc-950 [@media(hover:hover)]:hover:bg-[#e8e8ed]`}>
+                <button type="button" onClick={closeCropModal} className={`${BTN_BASE} h-12 flex-1 bg-[#f5f5f7] dark:bg-white/10 text-[15px] text-zinc-950 dark:text-white [@media(hover:hover)]:hover:bg-[#e8e8ed] dark:[@media(hover:hover)]:hover:bg-white/20`}>
                   {t("account.cancel", "Anulează")}
                 </button>
                 <button

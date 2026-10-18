@@ -13,6 +13,9 @@
 .halloween-brand-image { position: absolute; width: 111.628%; height: auto; max-width: none; left: -5.814%; top: 50%; transform: translateY(-46.875%); }
 .halloween-toggle { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; color: #86868b; cursor: pointer; touch-action: manipulation; transition: color .18s, background-color .18s, transform .18s; }
 .halloween-toggle svg { width: 25px; height: 25px; }
+.dark .halloween-toggle { color: #a1a1aa; }
+.dark .halloween-toggle[aria-pressed="true"] { color: #d4d4d8; background-color: #ffffff0f; box-shadow: inset 0 0 0 1px #ffffff14; }
+@media (hover: hover) { .dark .halloween-toggle:hover { color: #fafafa; background-color: #ffffff18; } }
 .halloween-toggle[aria-pressed="true"] { color: #45454b; background-color: #1d1d1f08; box-shadow: inset 0 0 0 1px #1d1d1f09; }
 @media (hover: hover) { .halloween-toggle:hover { background-color: #1d1d1f10; color: #1d1d1f; } }
 .halloween-toggle:active { transform: scale(.94); background-color: #1d1d1f16; transition-duration: 80ms; }

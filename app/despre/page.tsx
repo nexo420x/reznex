@@ -59,30 +59,7 @@ const badgePopAnim: Variants = {
 
 // ─── Background Subtil Reznex ──────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '28px 28px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
-        transition={{
-          rotate: { duration: 120, repeat: Infinity, ease: "linear" },
-          scale: { duration: 12, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[850px] h-[850px] sm:w-[1100px] sm:h-[1100px] relative opacity-[0.02] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Logo Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] bg-[#c8f044]/10 blur-[180px] rounded-full" />
-    </div>
-  );
-}
+
 
 // ─── Badge Liquid Glass ───────────────────────────────────────────────────
 
@@ -103,7 +80,7 @@ function ScatteredGlassBadge({
     lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
     pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
     dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
-    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white",
+    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white dark:bg-zinc-900/85 dark:text-zinc-100 ",
   };
 
   return (
@@ -204,8 +181,8 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#c8f044] selection:text-black relative`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#c8f044] selection:text-black relative`}>
+
       
       {/* INJECTARE DATE STRUCTURATE PENTRU ROBOȚII GOOGLE ȘI AI */}
       <StructuredData />
@@ -217,10 +194,10 @@ export default function AboutPage() {
           
           {/* HERO REZNEX */}
           <motion.section initial="hidden" animate="visible" variants={fadeInUp} className="relative mb-12 text-center sm:mb-14">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d9ed9b] bg-white/85 text-[#769b0c] shadow-[0_8px_24px_rgba(118,155,12,0.12)] backdrop-blur-xl"><Compass size={26} /></div>
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d9ed9b] dark:border-white/[0.08] bg-white/85 dark:bg-[#18181b] text-[#769b0c] shadow-[0_8px_24px_rgba(118,155,12,0.12)] backdrop-blur-xl"><Compass size={26} /></div>
             <span className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-[#789a16]">{t("about.reznexEyebrow", "Despre platformă")}</span>
-            <h1 className="mx-auto mb-4 max-w-3xl text-3xl font-black tracking-tight text-zinc-950 sm:text-5xl" style={{ fontFamily: "var(--font-sans)" }}>{t("about.platformTitle", "Reznex aduce ideile tehnice laolaltă.")}</h1>
-            <p className="mx-auto max-w-2xl text-sm font-semibold leading-relaxed text-zinc-600 sm:text-base">{t("about.platformIntro", "Un spațiu pentru cei pasionați de electronică, programare și tehnologie: înveți, construiești și îți împărtășești proiectele cu o comunitate care înțelege ce faci.")}</p>
+            <h1 className="mx-auto mb-4 max-w-3xl text-3xl font-black tracking-tight text-zinc-950 dark:text-white sm:text-5xl" style={{ fontFamily: "var(--font-sans)" }}>{t("about.platformTitle", "Reznex aduce ideile tehnice laolaltă.")}</h1>
+            <p className="mx-auto max-w-2xl text-sm font-semibold leading-relaxed text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 sm:text-base">{t("about.platformIntro", "Un spațiu pentru cei pasionați de electronică, programare și tehnologie: înveți, construiești și îți împărtășești proiectele cu o comunitate care înțelege ce faci.")}</p>
           </motion.section>
 
           {/* POVESTEA REZNEX */}
@@ -229,7 +206,7 @@ export default function AboutPage() {
             whileInView="visible"
             viewport={{ once: true }}
             variants={fadeInUp}
-            className="p-8 sm:p-12 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)] mb-16 relative"
+            className="p-8 sm:p-12 rounded-3xl bg-white/85 dark:bg-[#121215]/85 backdrop-blur-2xl border border-white dark:border-white/[0.08] shadow-[0_15px_45px_rgba(0,0,0,0.03)] dark:shadow-none mb-16 relative"
           >
             <ScatteredGlassBadge variant="lime" className="-top-5 -right-3 sm:right-6" rotateDeg={8} delay={0.2}>
               <Sparkles size={14} /> Open Source
@@ -238,31 +215,31 @@ export default function AboutPage() {
             <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
               {t("about.reznexWhy", "de ce reznex?")}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white mb-4 tracking-tight">
               {t("about.reznexWhyTitle", "we ditched old forums. am construit reznex")}
             </h2>
-            <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed max-w-3xl">
+            <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 leading-relaxed max-w-3xl">
               {t("about.reznexWhyText", "let s be real, forumurile vechi au un UI outdated și sunt greu de navigat. am lansat reznex ca să avem un spațiu clean unde să împărtășim scheme, cod sursă și proiecte fără tot spam-ul ăla obositor. un loc creat de builderi, pentru builderi.")}
             </p>
           </motion.section>
 
           {/* DESPRE FONDATOR */}
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="mb-16 flex flex-col items-center gap-6 rounded-3xl border border-white bg-white/80 p-6 shadow-[0_15px_45px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:flex-row sm:gap-8 sm:p-8">
-            <Image src="/petru2.png" alt={t("about.founderPhotoAlt", "Petru Hârjabă, fondatorul Reznex")} width={112} height={112} className="h-24 w-24 shrink-0 rounded-2xl border border-zinc-200 object-cover object-top shadow-sm sm:h-28 sm:w-28" />
+          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="mb-16 flex flex-col items-center gap-6 rounded-3xl border border-white dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 p-6 shadow-[0_15px_45px_rgba(0,0,0,0.04)] dark:shadow-none backdrop-blur-2xl sm:flex-row sm:gap-8 sm:p-8">
+            <Image src="/petru2.png" alt={t("about.founderPhotoAlt", "Petru Hârjabă, fondatorul Reznex")} width={112} height={112} className="h-24 w-24 shrink-0 rounded-2xl border border-zinc-200 object-cover object-top shadow-sm sm:h-28 sm:w-28 dark:border-white/10" />
             <div className="text-center sm:text-left">
               <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400">{t("about.founderEyebrow", "Fondatorul Reznex")}</span>
-              <h2 className="mb-2 text-xl font-black tracking-tight text-zinc-950 sm:text-2xl">{"Petru Hârjabă"}</h2>
-              <p className="mb-4 max-w-2xl text-sm font-medium leading-relaxed text-zinc-600">{t("about.founderShortBio", "Am pornit Reznex din pasiunea pentru electronică și tehnologie, ca să construiesc un loc practic în care ideile pot deveni proiecte și pot fi împărtășite mai departe.")}</p>
+              <h2 className="mb-2 text-xl font-black tracking-tight text-zinc-950 dark:text-white sm:text-2xl">{"Petru Hârjabă"}</h2>
+              <p className="mb-4 max-w-2xl text-sm font-medium leading-relaxed text-zinc-600 dark:text-zinc-400">{t("about.founderShortBio", "Am pornit Reznex din pasiunea pentru electronică și tehnologie, ca să construiesc un loc practic în care ideile pot deveni proiecte și pot fi împărtășite mai departe.")}</p>
               <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start">
-                <a href="https://www.linkedin.com/in/petru-h/" target="_blank" rel="noopener noreferrer" aria-label={t("about.founderLinkedIn", "Profilul lui Petru Hârjabă pe LinkedIn")} className="group inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-100 via-orange-100 to-amber-50 px-4 py-2.5 text-xs font-extrabold text-zinc-900 shadow-[0_5px_16px_rgba(234,138,36,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-[0_8px_22px_rgba(234,138,36,0.24)]">
+                <a href="https://www.linkedin.com/in/petru-h/" target="_blank" rel="noopener noreferrer" aria-label={t("about.founderLinkedIn", "Profilul lui Petru Hârjabă pe LinkedIn")} className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-100 via-orange-100 to-amber-50 px-4 py-2.5 text-[13px] font-semibold text-zinc-900 shadow-[0_5px_16px_rgba(234,138,36,0.14)] transition-[transform,border-color,box-shadow] duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-[0_8px_22px_rgba(234,138,36,0.24)] dark:text-zinc-950 dark:border-amber-400/25 ">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm transition-transform duration-300 group-hover:scale-110">
                     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.34H4.98V9.02h2.95v9.32ZM6.45 7.75a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.04 10.59h-2.94v-4.53c0-1.08-.02-2.47-1.51-2.47-1.51 0-1.74 1.18-1.74 2.39v4.61H9.36V9.02h2.82v1.27h.04c.39-.73 1.35-1.51 2.78-1.51 2.98 0 3.53 1.96 3.53 4.5v5.06Z" /></svg>
                   </span>
                   LinkedIn
-                  <ExternalLink size={12} className="text-orange-700" />
+                  <ExternalLink size={12} className="text-orange-700 dark:text-orange-300 " />
                 </a>
-                <a href="mailto:petru@reznex.ro" aria-label={t("about.founderEmail", "Trimite un e-mail la petru@reznex.ro")} className="group inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-4 py-2.5 text-xs font-extrabold text-zinc-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/80 hover:shadow-md">
-                  <Mail size={15} className="text-orange-600 transition-transform duration-300 group-hover:scale-110" />
+                <a href="mailto:petru@reznex.ro" aria-label={t("about.founderEmail", "Trimite un e-mail la petru@reznex.ro")} className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white/90 dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 px-4 py-2.5 text-[13px] font-semibold shadow-sm transition-[transform,background-color,border-color,box-shadow] duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/80 hover:shadow-md dark:hover:border-amber-400/25 dark:hover:bg-amber-950/30 ">
+                  <Mail size={15} className="text-orange-600 transition-transform duration-300 group-hover:scale-110 dark:text-orange-300 " />
                   petru@reznex.ro
                 </a>
               </div>
@@ -277,7 +254,7 @@ export default function AboutPage() {
   variants={fadeInUp}
   className="mb-16"
 >
-  <div className="p-8 sm:p-10 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white shadow-[0_15px_45px_rgba(0,0,0,0.03)]">
+  <div className="p-8 sm:p-10 rounded-3xl bg-white/85 dark:bg-[#121215]/85 backdrop-blur-2xl border border-white dark:border-white/[0.08] shadow-[0_15px_45px_rgba(0,0,0,0.03)] dark:shadow-none">
     <div className="flex items-center gap-2 mb-2">
       <Newspaper size={18} className="text-[#8cb808]" />
       <span className="text-xs font-black uppercase tracking-widest text-zinc-400 block">
@@ -285,15 +262,15 @@ export default function AboutPage() {
       </span>
     </div>
     
-    <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-3 tracking-tight">
+    <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white mb-3 tracking-tight">
       {t("about.mediaTitle", "Apariții în Media - Reznex")}
     </h2>
-    <Link href="/media" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+    <Link href="/media" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:text-blue-300 ">
       {t("media.aboutLink", "Descoperă partenerii media și toate aparițiile")}
       <ArrowRight size={16} aria-hidden="true" />
     </Link>
     
-    <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed mb-6 max-w-2xl">
+    <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 leading-relaxed mb-6 max-w-2xl">
       {t("about.mediaDescription", "Impactul platformei Reznex și misiunea de a aduce o alternativă modernă pentru comunitățile de electroniști și radioamatori din România au atras atenția presei locale și regionale.")}
     </p>
 
@@ -415,13 +392,13 @@ export default function AboutPage() {
                   key={v.title}
                   variants={fadeInUp}
                   whileHover={{ y: -5, scale: 1.02 }}
-                  className="p-6 rounded-2xl bg-white/85 backdrop-blur-xl border border-zinc-200/80 shadow-sm hover:shadow-md transition-all"
+                  className="p-6 rounded-2xl bg-white/85 backdrop-blur-xl border border-zinc-200/80 shadow-sm hover:shadow-md transition-all dark:bg-zinc-900/85 dark:border-white/10"
                 >
                   <div className="w-9 h-9 rounded-xl bg-[#c8f044] text-black font-extrabold flex items-center justify-center mb-3">
                     <v.Icon size={18} />
                   </div>
-                  <h3 className="text-sm font-black text-zinc-950 mb-1">{v.title}</h3>
-                  <p className="text-xs font-semibold text-zinc-500 leading-relaxed">{v.desc}</p>
+                  <h3 className="text-sm font-black text-zinc-950 mb-1 dark:text-zinc-100">{v.title}</h3>
+                  <p className="text-xs font-semibold text-zinc-500 leading-relaxed dark:text-zinc-400">{v.desc}</p>
                 </motion.div>
               ))}
             </motion.div>
@@ -435,10 +412,10 @@ export default function AboutPage() {
             variants={fadeInUp}
             className="text-center max-w-xl mx-auto pt-8"
           >
-            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 mb-4 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white mb-4 tracking-tight">
               {t("about.joinTitle", "Alătură-te comunității.")}
             </h2>
-            <p className="text-xs sm:text-sm font-semibold text-zinc-600 mb-8">
+            <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 mb-8">
               {t("about.joinDescription", "Contribuie la dezvoltarea primului ecosistem complet pentru makeri și radioamatori din România.")}
             </p>
             <Link

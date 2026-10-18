@@ -18,7 +18,7 @@ const APPLE_EASE: [number, number, number, number] = [0.28, 0.11, 0.32, 1];
 const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 const PRESS = `transition-[transform,background-color,box-shadow,color] duration-200 ${EASE} active:scale-[0.97] active:duration-75`;
-const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+const H2 = "text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100 ";
 
 const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
 const heroItem: Variants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: APPLE_EASE } } };
@@ -224,7 +224,7 @@ export default function LearnPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} relative flex min-h-screen flex-col justify-between overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} relative flex min-h-screen flex-col justify-between overflow-x-clip bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 antialiased selection:bg-[#facc15] selection:text-black`}
         style={{ fontFamily: "-apple-system, BlinkMacSystemFont, var(--font-sans), 'Segoe UI', system-ui, sans-serif" }}
       >
         <Navbar />
@@ -233,7 +233,7 @@ export default function LearnPage() {
           {/* Hero */}
           <motion.section variants={heroContainer} initial="hidden" animate="visible" className="mx-auto flex max-w-3xl flex-col items-center text-center">
             <motion.div variants={heroItem} className="flex items-center gap-3">
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500">{t("cyber.badge", "Reznex Knowledge Base")}</span>
+              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{t("cyber.badge", "Reznex Knowledge Base")}</span>
               <BookmarkButton
                 variant="badge"
                 item={{
@@ -245,24 +245,24 @@ export default function LearnPage() {
               />
             </motion.div>
 
-            <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">
+            <motion.h1 variants={heroItem} className="mt-3 [font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-zinc-950 dark:text-white [text-wrap:balance]">
               {isEnglish ? "Attacks & Networks." : "Atacuri & Rețele."}
-              <span className="block text-zinc-400">{isEnglish ? "Explained in plain English." : "Explicate pe românește."}</span>
+              <span className="block text-zinc-400 dark:text-zinc-400">{isEnglish ? "Explained in plain English." : "Explicate pe românește."}</span>
             </motion.h1>
 
-            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]">
+            <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
               {isEnglish ? "See how real-world network attacks work—and what a $2 chip has to do with your security." : "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta."}
             </motion.p>
 
             <motion.div variants={heroItem} className="relative mt-9 w-full max-w-lg">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400 dark:text-zinc-400" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label={isEnglish ? "Search lessons" : "Caută o lecție"}
                 placeholder={isEnglish ? "Search lessons (e.g. Wi-Fi, phishing, ESP32)" : "Caută o lecție (ex: Wi-Fi, Phishing, ESP32)"}
-                className="h-12 w-full rounded-full bg-[#f5f5f7] pl-11 pr-5 text-[16px] text-zinc-950 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950"
+                className="h-12 w-full rounded-full bg-[#f5f5f7] dark:bg-[#121215] border border-transparent dark:border-white/10 pl-11 pr-5 text-[16px] text-zinc-950 dark:text-zinc-100 outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#18181b] focus:ring-2 focus:ring-zinc-950 dark:focus:ring-amber-400"
               />
             </motion.div>
           </motion.section>
@@ -273,22 +273,22 @@ export default function LearnPage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: APPLE_EASE, delay: 0.35 }}
-            className="mx-auto mt-14 max-w-4xl rounded-[28px] bg-[#fffbeb] p-6 ring-1 ring-amber-200/70 sm:mt-20 sm:rounded-[32px] sm:p-8"
+            className="mx-auto mt-14 max-w-4xl rounded-[28px] bg-[#fffbeb] dark:bg-[#181612] p-6 ring-1 ring-amber-200/70 dark:ring-amber-500/20 sm:mt-20 sm:rounded-[32px] sm:p-8"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white text-amber-700 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white dark:bg-[#252016] text-amber-700 dark:text-amber-400 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
                 <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-zinc-950">
+                <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
                   {isEnglish ? "Legal Notice & Educational Purpose" : t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}
                 </h2>
-                <p className="mt-2 text-[15px] leading-[1.55] text-zinc-700">
-                  {isEnglish ? <>All information, hardware concepts (ESP32, BadUSB), and technical demonstrations on <strong className="font-semibold">Reznex</strong> are provided for <strong className="font-semibold">strictly educational and preventive purposes</strong>. Reznex does not encourage or support illegal use of this material. Testing or attacking networks and devices without the owner’s prior written permission is a serious offence.</> : <>Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong className="font-semibold">Reznex</strong> au un scop <strong className="font-semibold">strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constituie infracțiune gravă.</>}
+                <p className="mt-2 text-[15px] leading-[1.55] text-zinc-700 dark:text-zinc-300">
+                  {isEnglish ? <>All information, hardware concepts (ESP32, BadUSB), and technical demonstrations on <strong className="font-semibold text-zinc-900 dark:text-white">Reznex</strong> are provided for <strong className="font-semibold text-zinc-900 dark:text-white">strictly educational and preventive purposes</strong>. Reznex does not encourage or support illegal use of this material. Testing or attacking networks and devices without the owner’s prior written permission is a serious offence.</> : <>Toate informațiile, conceptele hardware (ESP32, BadUSB) și demonstrațiile tehnice prezentate pe platforma <strong className="font-semibold text-zinc-900 dark:text-white">Reznex</strong> au un scop <strong className="font-semibold text-zinc-900 dark:text-white">strict educațional și preventiv</strong>. Reznex nu încurajează, nu susține și nu își asumă răspunderea pentru utilizarea acestor noțiuni în scopuri ilegale. Testarea sau atacarea rețelelor și echipamentelor fără acordul prealabil și scris al proprietarului constituie infracțiune gravă.</>}
                 </p>
-                <p className="mt-3 text-[14px] leading-[1.5] text-zinc-600">
+                <p className="mt-3 text-[14px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
                   {isEnglish ? "By accessing and reading these materials, you agree to the " : "Prin accesarea și parcurgerea acestor materiale, confirmi că ești de acord cu "}
-                  <Link href="/terms" className={`rounded-sm font-medium text-zinc-950 underline decoration-zinc-400 underline-offset-4 transition-colors hover:decoration-zinc-950 ${FOCUS}`}>
+                  <Link href="/terms" className={`rounded-sm font-medium text-zinc-950 dark:text-zinc-200 underline decoration-zinc-400 dark:decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:hover:decoration-zinc-100 ${FOCUS}`}>
                     {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
                   </Link>.
                 </p>
@@ -307,14 +307,14 @@ export default function LearnPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 text-white" : "bg-[#f5f5f7] text-zinc-700 [@media(hover:hover)]:hover:bg-[#ebebef]"}`}
+                    className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-medium ${PRESS} ${FOCUS} ${active ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-xs" : "bg-[#f5f5f7] dark:bg-[#121215] text-zinc-700 dark:text-zinc-300 dark:border dark:border-white/[0.08] [@media(hover:hover)]:hover:bg-[#ebebef] dark:[@media(hover:hover)]:hover:bg-[#1c1c22]"}`}
                   >
                     {tab.label}
                   </button>
                 );
               })}
             </div>
-            <p role="status" className="mt-4 text-center text-[13px] text-zinc-500 tabular-nums">
+            <p role="status" className="mt-4 text-center text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
               {filteredLessons.length} {isEnglish ? (filteredLessons.length === 1 ? "lesson" : "lessons") : filteredLessons.length === 1 ? "lecție" : "lecții"}
             </p>
           </div>
@@ -325,13 +325,13 @@ export default function LearnPage() {
               <motion.div key={lesson.id} variants={cardIn} custom={i} initial="hidden" animate="visible">
                 <Link
                   href={`/cybersecurity/${lesson.slug}`}
-                  className={`group flex h-full flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06] transition-[transform,box-shadow] duration-300 ${EASE} active:scale-[0.99] [@media(hover:hover)]:hover:shadow-[0_24px_60px_-28px_rgba(24,24,27,0.3)] ${FOCUS}`}
+                  className={`group flex h-full flex-col justify-between rounded-[28px] bg-white dark:bg-[#121215] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)] ring-1 ring-black/[0.06] dark:ring-white/[0.08] dark:hover:ring-white/[0.18] transition-[transform,box-shadow,border-color] duration-300 ${EASE} active:scale-[0.99] [@media(hover:hover)]:hover:shadow-[0_24px_60px_-28px_rgba(24,24,27,0.3)] dark:[@media(hover:hover)]:hover:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)] ${FOCUS}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500">{lesson.categoryLabel}</span>
+                      <span className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-500 dark:text-zinc-400">{lesson.categoryLabel}</span>
                       <span className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
                           <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                           {lesson.durationMinutes} min
                         </span>
@@ -342,25 +342,25 @@ export default function LearnPage() {
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-[1.375rem] font-semibold leading-[1.18] tracking-[-0.025em] text-zinc-950 [text-wrap:balance]">{lesson.title}</h3>
+                    <h3 className="mt-4 text-[1.375rem] font-semibold leading-[1.18] tracking-[-0.025em] text-zinc-950 dark:text-white [text-wrap:balance] group-hover:text-zinc-900 dark:group-hover:text-amber-400 transition-colors">{lesson.title}</h3>
 
-                    <p className="mt-3 text-[16px] leading-[1.5] text-zinc-600 [text-wrap:pretty]">{lesson.analogy}</p>
+                    <p className="mt-3 text-[16px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">{lesson.analogy}</p>
 
-                    <div className="mt-5 rounded-[20px] bg-[#f5f5f7] p-4">
-                      <p className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-900">
+                    <div className="mt-5 rounded-[20px] bg-[#f5f5f7] dark:bg-[#18181e] p-4 dark:border dark:border-white/5">
+                      <p className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-100">
                         <Unlock className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                         {isEnglish ? "What you'll learn" : "Ce înveți din asta"}
                       </p>
-                      <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600">{lesson.unlockedSkill}</p>
+                      <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{lesson.unlockedSkill}</p>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4">
-                    <span className="inline-flex items-center gap-2 text-[13px] text-zinc-500">
+                  <div className="mt-6 flex items-center justify-between border-t border-zinc-100 dark:border-white/[0.08] pt-4">
+                    <span className="inline-flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400">
                       <LevelDots level={lesson.level} />
                       <span><span className="sr-only">{isEnglish ? "Level: " : "Nivel: "}</span>{lesson.difficulty}</span>
                     </span>
-                    <span className="inline-flex items-center text-[14px] font-medium text-zinc-950">
+                    <span className="inline-flex items-center text-[14px] font-medium text-zinc-950 dark:text-zinc-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                       {isEnglish ? "Read lesson" : "Citește lecția"}
                       <ChevronRight className={`ml-0.5 h-4 w-4 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} strokeWidth={2} aria-hidden="true" />
                     </span>
@@ -371,12 +371,12 @@ export default function LearnPage() {
           </div>
 
           {filteredLessons.length === 0 && (
-            <div className="mx-auto mt-4 flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7] px-8 py-14 text-center">
-              <p className="text-[17px] font-semibold tracking-[-0.015em]">{isEnglish ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
+            <div className="mx-auto mt-4 flex max-w-xl flex-col items-center rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/10 px-8 py-14 text-center">
+              <p className="text-[17px] font-semibold tracking-[-0.015em] text-zinc-950 dark:text-white">{isEnglish ? "No lessons match your search." : "Nu am găsit nicio lecție conform căutării."}</p>
               <button
                 type="button"
                 onClick={() => { setActiveTab("all"); setSearchQuery(""); }}
-                className={`mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-[14px] font-medium text-zinc-950 ring-1 ring-zinc-950/[0.08] [@media(hover:hover)]:hover:bg-zinc-50 ${PRESS} ${FOCUS}`}
+                className={`mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white dark:bg-zinc-800 px-5 text-[14px] font-medium text-zinc-950 dark:text-zinc-100 ring-1 ring-zinc-950/[0.08] dark:ring-white/[0.1] [@media(hover:hover)]:hover:bg-zinc-50 dark:[@media(hover:hover)]:hover:bg-zinc-700 ${PRESS} ${FOCUS}`}
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 {isEnglish ? "Reset filters" : "Resetează filtrele"}
@@ -385,27 +385,27 @@ export default function LearnPage() {
           )}
 
           {/* Cadrul legal */}
-          <section aria-labelledby="law-title" className="mt-20 rounded-[32px] bg-[#f5f5f7] p-6 sm:mt-28 sm:rounded-[40px] sm:p-12">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+          <section aria-labelledby="law-title" className="mt-20 rounded-[32px] bg-[#f5f5f7] dark:bg-[#121215] dark:border dark:border-white/[0.08] p-6 sm:mt-28 sm:rounded-[40px] sm:p-12">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white dark:bg-[#18181f] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:border dark:border-white/10">
               <Scale className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <h2 id="law-title" className={`${H2} mt-5`}>{isEnglish ? "Romanian Legal Framework (Criminal Code)" : "Cadrul legal din România (Codul Penal)"}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600">
-              {isEnglish ? <>Unauthorized hacking can lead to criminal liability under <strong className="font-semibold text-zinc-900">Law No. 161/2003</strong> and the <strong className="font-semibold text-zinc-900">Romanian Criminal Code</strong> (Title VII — Computer-related offences):</> : <>Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong className="font-semibold text-zinc-900">Legii nr. 161/2003</strong> și <strong className="font-semibold text-zinc-900">Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):</>}
+            <h2 id="law-title" className={`${H2} mt-5 dark:text-white`}>{isEnglish ? "Romanian Legal Framework (Criminal Code)" : "Cadrul legal din România (Codul Penal)"}</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-zinc-600 dark:text-zinc-400">
+              {isEnglish ? <>Unauthorized hacking can lead to criminal liability under <strong className="font-semibold text-zinc-900 dark:text-white">Law No. 161/2003</strong> and the <strong className="font-semibold text-zinc-900 dark:text-white">Romanian Criminal Code</strong> (Title VII — Computer-related offences):</> : <>Practicarea hacking-ului neautorizat atrage răspunderea penală conform <strong className="font-semibold text-zinc-900 dark:text-white">Legii nr. 161/2003</strong> și <strong className="font-semibold text-zinc-900 dark:text-white">Codului Penal Român</strong> (Titlul VII - Infracțiuni informatice):</>}
             </p>
 
             <ul className="mt-8 grid gap-3 md:grid-cols-2 md:gap-4">
               {laws.map((law) => (
-                <li key={law.title} className="rounded-[22px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">{law.title}</h3>
-                  <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600">{law.text}</p>
+                <li key={law.title} className="rounded-[22px] bg-white dark:bg-[#18181e] dark:border dark:border-white/5 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-zinc-100">{law.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-zinc-600 dark:text-zinc-400">{law.text}</p>
                 </li>
               ))}
             </ul>
 
-            <p className="mt-8 flex flex-col items-start gap-1.5 border-t border-zinc-200 pt-6 text-[14px] text-zinc-600 sm:flex-row sm:items-center sm:gap-2">
+            <p className="mt-8 flex flex-col items-start gap-1.5 border-t border-zinc-200 dark:border-white/[0.08] pt-6 text-[14px] text-zinc-600 dark:text-zinc-400 sm:flex-row sm:items-center sm:gap-2">
               <span>{isEnglish ? "Reznex promotes defensive security only. By using the platform, you fully agree to the" : "Reznex promovează exclusiv securitatea defensivă. Prin accesarea platformei, accepți integral"}</span>
-              <Link href="/terms" className={`group inline-flex items-center rounded-sm font-medium text-zinc-950 ${FOCUS}`}>
+              <Link href="/terms" className={`group inline-flex items-center rounded-sm font-medium text-zinc-950 dark:text-zinc-200 ${FOCUS}`}>
                 {isEnglish ? "Reznex Terms and Conditions" : "Termenii și Condițiile Reznex"}
                 <ChevronRight size={16} strokeWidth={2} className={`ml-0.5 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
               </Link>

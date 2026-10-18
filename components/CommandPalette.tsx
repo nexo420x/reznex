@@ -415,12 +415,12 @@ export default function CommandPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="relative w-full max-w-2xl bg-white/95 backdrop-blur-2xl rounded-3xl border border-white/90 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[80vh] z-10"
+            className="relative w-full max-w-2xl bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl rounded-3xl border border-white/90 dark:border-white/10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.5)] dark:shadow-[0_30px_70px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[80vh] z-10"
           >
             {/* HEADER INTRARE & INPUT CĂUTARE */}
-            <div className="p-4 sm:p-5 border-b border-zinc-100 space-y-3 shrink-0">
+            <div className="p-4 sm:p-5 border-b border-zinc-100 dark:border-zinc-800/80 space-y-3 shrink-0">
               <div className="relative flex items-center">
-                <Search className="absolute left-4 h-5 w-5 text-zinc-400 pointer-events-none" />
+                <Search className="absolute left-4 h-5 w-5 text-zinc-400 dark:text-zinc-400 pointer-events-none" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -432,17 +432,17 @@ export default function CommandPalette() {
                       ? t("command.searchAllPlaceholder", "Caută pinout-uri, lecții, calculatoare RF...")
                         : t("command.searchPagePlaceholder", "Caută secțiuni în pagina curentă...")
                   }
-                  className="w-full pl-12 pr-12 py-3.5 bg-zinc-100/80 border border-zinc-200/60 rounded-2xl text-sm font-bold text-zinc-950 placeholder:text-zinc-400 outline-none focus:border-[#c8f044] focus:ring-2 focus:ring-[#c8f044]/40 transition-all"
+                  className="w-full pl-12 pr-12 py-3.5 bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/60 dark:border-zinc-800 rounded-2xl text-sm font-bold text-zinc-950 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-[#c8f044] focus:ring-2 focus:ring-[#c8f044]/40 transition-all"
                 />
                 {query ? (
                   <button
                     onClick={() => setQuery("")}
-                    className="absolute right-4 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                    className="absolute right-4 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 ) : (
-                  <div className="absolute right-4 hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200/80 text-[10px] font-black text-zinc-500">
+                  <div className="absolute right-4 hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200/80 dark:bg-zinc-800 text-[10px] font-black text-zinc-500 dark:text-zinc-400">
                     <kbd>ESC</kbd>
                   </div>
                 )}
@@ -450,14 +450,14 @@ export default function CommandPalette() {
 
               {/* TOGGLE SCOPE (COMUTATOR: TOATĂ PLATFORMA VS PAGINA CURENTĂ) */}
               <div className="flex items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-1.5 bg-zinc-100/80 p-1 rounded-xl border border-zinc-200/60">
+                <div className="flex items-center gap-1.5 bg-zinc-100/80 dark:bg-zinc-900/80 p-1 rounded-xl border border-zinc-200/60 dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={() => setScope("all")}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
                       scope === "all"
                         ? "bg-[#c8f044] text-black shadow-xs"
-                        : "text-zinc-500 hover:text-zinc-900"
+                        : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 dark:text-zinc-400 "
                     }`}
                   >
                     <Globe className="h-3.5 w-3.5" />
@@ -470,7 +470,7 @@ export default function CommandPalette() {
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
                       scope === "page"
                         ? "bg-[#c8f044] text-black shadow-xs"
-                        : "text-zinc-500 hover:text-zinc-900"
+                        : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 dark:text-zinc-400 "
                     }`}
                   >
                     <FileText className="h-3.5 w-3.5" />
@@ -478,7 +478,7 @@ export default function CommandPalette() {
                   </button>
                 </div>
 
-                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 hidden sm:inline-block">
+                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-400 hidden sm:inline-block">
                   {filteredResults.length} {t("command.results", "Rezultate")}
                 </span>
               </div>
@@ -488,9 +488,9 @@ export default function CommandPalette() {
             <div className="overflow-y-auto p-3 space-y-1 flex-1 overscroll-contain touch-pan-y pointer-events-auto font-sans">
               {filteredResults.length === 0 ? (
                 <div className="text-center py-12 space-y-2">
-                  <Sparkles className="h-8 w-8 text-zinc-300 mx-auto" />
-                  <p className="text-xs font-bold text-zinc-700">{t("command.noResults", `Nu am găsit rezultate pentru „${query}”`).replace("{query}", query)}</p>
-                  <p className="text-[11px] font-medium text-zinc-400">
+                  <Sparkles className="h-8 w-8 text-zinc-300 dark:text-zinc-700 mx-auto" />
+                  <p className="text-xs font-bold text-zinc-700 dark:text-zinc-300">{t("command.noResults", `Nu am găsit rezultate pentru „${query}”`).replace("{query}", query)}</p>
+                  <p className="text-[11px] font-medium text-zinc-400 dark:text-zinc-400">
                     {t("command.tryAnother", "Încearcă un alt termen sau comută pe modul „Toată Platforma”.")}
                   </p>
                 </div>
@@ -507,8 +507,8 @@ export default function CommandPalette() {
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-all duration-150 ${
                         isSelected
-                          ? "bg-zinc-950 text-white shadow-md translate-x-1"
-                          : "hover:bg-zinc-100 text-zinc-900"
+                          ? "bg-zinc-950 dark:bg-[#1c1c22] text-white shadow-md translate-x-1 border border-transparent dark:border-white/10"
+                          : "hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-zinc-900 dark:text-zinc-200"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -516,7 +516,7 @@ export default function CommandPalette() {
                           className={`p-2.5 rounded-xl border shrink-0 ${
                             isSelected
                               ? "bg-zinc-800 border-zinc-700 text-[#c8f044]"
-                              : "bg-zinc-100 border-zinc-200 text-zinc-600"
+                              : "bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700/80 text-zinc-600 dark:text-zinc-300"
                           }`}
                         >
                           <Icon className="h-4 w-4" />
@@ -528,16 +528,16 @@ export default function CommandPalette() {
                               className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
                                 isSelected
                                   ? "bg-[#c8f044] text-black"
-                                  : "bg-zinc-100 text-zinc-600"
+                                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                               }`}
                             >
                               {item.category}
                             </span>
                           </div>
-                          <p className="text-xs font-black truncate">{item.title}</p>
+                          <p className="text-xs font-black truncate text-zinc-950 dark:text-zinc-100">{item.title}</p>
                           <p
                             className={`text-[11px] font-medium truncate ${
-                              isSelected ? "text-zinc-400" : "text-zinc-500"
+                              isSelected ? "text-zinc-400" : "text-zinc-500 dark:text-zinc-400"
                             }`}
                           >
                             {item.description}
@@ -554,7 +554,7 @@ export default function CommandPalette() {
                         )}
                         <ChevronRight
                           className={`h-4 w-4 ${
-                            isSelected ? "text-white" : "text-zinc-300"
+                            isSelected ? "text-white" : "text-zinc-300 dark:text-zinc-600"
                           }`}
                         />
                       </div>
@@ -565,21 +565,21 @@ export default function CommandPalette() {
             </div>
 
             {/* FOOTER NAVIGARE DIN TASTATURĂ */}
-            <div className="p-3 border-t border-zinc-100 bg-zinc-50/80 flex items-center justify-between text-[11px] font-bold text-zinc-500 shrink-0">
+            <div className="p-3 border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/60 flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400 shrink-0">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↑</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↓</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px]">↑</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px]">↓</kbd>
                   <span>{t("command.navigate", "Navighează")}</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px]">↵</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-[10px]">↵</kbd>
                   <span>{t("command.select", "Selectează")}</span>
                 </span>
               </div>
 
               <div className="flex items-center gap-1">
-                <Command className="h-3 w-3 text-zinc-400" />
+                <Command className="h-3 w-3 text-zinc-400 dark:text-zinc-400" />
                 <span>{t("command.quickSearch", "Reznex Quick Search")}</span>
               </div>
             </div>

@@ -117,7 +117,7 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
     return (
       <button
         disabled
-        className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-bold text-zinc-400 shadow-xs cursor-wait"
+        className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-400 shadow-xs cursor-wait"
       >
         <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500" />
         <span>{t("pdf.preparing", "Se pregătește PDF...")}</span>
@@ -204,25 +204,25 @@ export default function DownloadSpecPDFButton({ item }: DownloadSpecPDFButtonPro
         type="button"
         onClick={handleDownload}
         disabled={isGeneratingPdf}
-        className="inline-flex items-center gap-2 rounded-xl border border-amber-400/70 bg-amber-400/15 hover:bg-amber-400/25 text-amber-950 px-3.5 py-2 text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex items-center gap-2 rounded-xl border border-amber-400/70 dark:border-amber-400/30 bg-amber-400/15 dark:bg-amber-400/10 hover:bg-amber-400/25 dark:hover:bg-amber-400/20 text-amber-950 dark:text-amber-300 px-3.5 py-2 text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer disabled:cursor-wait disabled:opacity-70"
         title={t("pdf.downloadSpecTitle", "Descarcă fișa tehnică PDF cu cod QR către pagina antenei")}
       >
         {isGeneratingPdf ? (
-          <Loader2 className="h-4 w-4 animate-spin text-amber-700" />
+          <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-amber-300 " />
         ) : (
-          <FileText className="h-4 w-4 text-amber-700" />
+          <FileText className="h-4 w-4 text-amber-700 dark:text-amber-400" />
         )}
         <span>{isGeneratingPdf ? t("pdf.generating", "Se generează PDF...") : t("pdf.spec", "Fișă Tehnică PDF")}</span>
-        <Download className="h-3.5 w-3.5 text-amber-800 opacity-80" />
+        <Download className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300 opacity-80" />
       </button>
-      {pdfError && <span className="text-xs font-semibold text-rose-600">{pdfError}</span>}
+      {pdfError && <span className="text-xs font-semibold text-rose-600 dark:text-rose-300 ">{pdfError}</span>}
       {generatedPdfUrl && (
         <a
           href={generatedPdfUrl}
           download={fileName}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs font-bold text-amber-800 underline underline-offset-2"
+          className="text-xs font-bold text-amber-800 dark:text-amber-300 underline underline-offset-2"
         >
           {t("pdf.downloadFallback", "PDF-ul e pregătit. Apasă aici dacă descărcarea nu a pornit.")}
         </a>

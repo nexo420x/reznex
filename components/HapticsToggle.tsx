@@ -55,12 +55,12 @@ export default function HapticsToggle({
         aria-label={titleText}
         className={`relative inline-flex items-center justify-center p-2 rounded-full transition-all duration-200 active:scale-90 border backdrop-blur-md ${
           enabled
-            ? "bg-amber-400/15 border-amber-400/40 text-amber-700 hover:bg-amber-400/30 hover:text-amber-900 shadow-xs"
-            : "bg-zinc-100/60 border-zinc-200/80 text-zinc-400 hover:bg-zinc-200/80 hover:text-zinc-700"
+            ? "bg-amber-400/15 border-amber-400/40 text-amber-700 hover:bg-amber-400/30 hover:text-amber-900 shadow-xs dark:text-amber-300 dark:hover:text-amber-300 "
+            : "bg-zinc-100/60 border-zinc-200/80 text-zinc-400 hover:bg-zinc-200/80 hover:text-zinc-700 dark:bg-zinc-800/60 dark:border-white/10 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-200 "
         } ${className}`}
       >
         {enabled ? (
-          <Volume2 size={15} className="stroke-[2.3] text-amber-600" />
+          <Volume2 size={15} className="stroke-[2.3] text-amber-600 dark:text-amber-300 " />
         ) : (
           <VolumeX size={15} className="stroke-[2] text-zinc-400" />
         )}
@@ -77,13 +77,13 @@ export default function HapticsToggle({
         aria-label={titleText}
         className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-extrabold transition-all duration-200 active:scale-95 border ${
           enabled
-            ? "bg-amber-400/15 border-amber-400/30 text-amber-900 hover:bg-amber-400/25"
-            : "bg-zinc-100 border-zinc-200/80 text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800"
+            ? "bg-amber-400/15 border-amber-400/30 text-amber-900 hover:bg-amber-400/25 dark:text-amber-300 "
+            : "bg-zinc-100 border-zinc-200/80 text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200 "
         } ${className}`}
       >
         {enabled ? (
           <>
-            <Volume2 size={14} className="stroke-[2.3] text-amber-600 shrink-0" />
+            <Volume2 size={14} className="stroke-[2.3] text-amber-600 shrink-0 dark:text-amber-300 " />
             <span>{t("haptics.on", "Sunete UI: Pornit")}</span>
           </>
         ) : (
@@ -104,13 +104,13 @@ export default function HapticsToggle({
       aria-label={titleText}
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all duration-300 shadow-xs border backdrop-blur-md active:scale-95 select-none ${
         enabled
-          ? "bg-amber-500/10 border-amber-500/30 text-amber-900 hover:bg-amber-500/20"
-          : "bg-zinc-200/50 border-zinc-300/60 text-zinc-500 hover:bg-zinc-200/80 hover:text-zinc-800"
+          ? "bg-amber-500/10 border-amber-500/30 text-amber-900 hover:bg-amber-500/20 dark:text-amber-300 "
+          : "bg-zinc-200/50 border-zinc-300/60 text-zinc-500 hover:bg-zinc-200/80 hover:text-zinc-800 dark:bg-zinc-800/50 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-200 "
       } ${className}`}
     >
       {enabled ? (
         <>
-          <Volume2 size={13} className="text-amber-600 stroke-[2.5]" />
+          <Volume2 size={13} className="text-amber-600 stroke-[2.5] dark:text-amber-300 " />
           <span>{t("haptics.onFull", "Sunete & Haptics ON")}</span>
         </>
       ) : (

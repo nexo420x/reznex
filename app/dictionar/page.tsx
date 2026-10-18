@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -75,30 +74,7 @@ const badgePopAnim: Variants = {
 
 // ─── Background Logo Reznex ──────────────────────────────────────────────────
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, -360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 150, repeat: Infinity, ease: "linear" },
-          scale: { duration: 18, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[450px] bg-[#facc15]/8 blur-[170px] rounded-full" />
-    </div>
-  );
-}
+
 
 // ─── Badge Sticlă Plutitoare ──────────────────────────────────────────────
 
@@ -119,7 +95,7 @@ function ScatteredGlassBadge({
 }) {
   const bgStyles = {
     yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.35)] border border-[#fde047]",
-    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white",
+    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-white dark:bg-zinc-900/90 dark:text-zinc-100 ",
     dark: "bg-zinc-950 text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.4)] border border-zinc-800",
   };
 
@@ -467,8 +443,8 @@ export default function DictionaryPage() {
   });
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full flex-1">
@@ -506,7 +482,7 @@ export default function DictionaryPage() {
           </div>
 
           {/* Headline Titlu Scurt & Impactant */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 leading-[1.05] mb-4 max-w-3xl">
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-zinc-950 dark:text-white leading-[1.05] mb-4 max-w-3xl">
             {t("dictionary.title", "Dicționar Cyber.")} <br />
             {tr("Termeni Descifrați", "Cyber terms explained")} {" "}
             <span className="bg-zinc-950 text-white px-4 py-0.5 rounded-2xl inline-block -rotate-1 border border-zinc-800 shadow-md">
@@ -514,7 +490,7 @@ export default function DictionaryPage() {
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base font-extrabold text-zinc-500 max-w-md leading-relaxed mb-8">
+          <p className="text-sm sm:text-base font-extrabold text-zinc-500 dark:text-zinc-400 max-w-md leading-relaxed mb-8">
             {tr("Găsește rapid definiția pe înțelesul tău, urmată de detaliile tehnice exacte pe care le caută profesioniștii.", "Find a clear definition, followed by the technical details professionals look for.")}
           </p>
 
@@ -526,7 +502,7 @@ export default function DictionaryPage() {
               placeholder={t("dictionary.search", "Caută un termen (ex: Payload, VPN, ESP32, Firewall)...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200 text-xs sm:text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 shadow-xs transition-all"
+              className="w-full pl-11 pr-4 py-3 rounded-full bg-white/90 dark:bg-[#18181b]/90 backdrop-blur-md border border-zinc-200 dark:border-white/[0.08] text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-white/30 shadow-xs transition-all"
             />
           </div>
 
@@ -541,7 +517,7 @@ export default function DictionaryPage() {
                   className={`px-2.5 py-1 rounded-xl transition-all ${
                     isActive
                       ? "bg-zinc-950 text-[#facc15] shadow-xs"
-                      : "text-zinc-400 hover:text-zinc-950 hover:bg-zinc-200/50"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800"
                   }`}
                 >
                   {char === "all" ? tr("Toate", "All") : char}
@@ -556,25 +532,25 @@ export default function DictionaryPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-10 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950"
+          className="max-w-4xl mx-auto mb-10 rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5 sm:p-6 backdrop-blur-md relative overflow-hidden text-amber-950 dark:text-amber-200"
         >
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0">
+            <div className="p-3 bg-amber-500/20 text-amber-700 rounded-2xl shrink-0 dark:text-amber-300 ">
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div className="space-y-2 text-left">
-              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 flex items-center gap-2">
+              <h4 className="text-sm font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-2">
                 <span>{tr("Informații cu Caracter Informativ & Didactic", "For informational and educational use")}</span>
               </h4>
-              <p className="text-xs font-medium text-amber-900/90 leading-relaxed">
+              <p className="text-xs font-medium text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
                 {tr("Termenii tehnici și conceptele expuse în acest dictionar servesc strict la sprijinirea educației în securitate cibernetică defensivă. ", "The technical terms and concepts in this glossary support defensive cybersecurity education. ")}<strong>Reznex</strong>{tr(" oferă aceste explicații pentru a ajuta utilizatorii să înțeleagă arhitectura rețelelor și modul de funcționare al atacurilor, în vederea prevenirii lor.", " explains these concepts to help readers understand network architecture and how attacks work so they can prevent them.")}
               </p>
-              <p className="text-xs font-bold text-amber-950 pt-1 flex items-center gap-1.5">
+              <p className="text-xs font-bold text-amber-950 dark:text-amber-200 pt-1 flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
                 <span>{tr("Navigând prin dictionar, ești de acord cu ", "By browsing this glossary, you agree to the ")}</span>
                 <Link 
                   href="/terms" 
-                  className="underline font-black text-amber-950 hover:text-black transition-colors"
+                  className="underline font-black text-amber-950 dark:text-amber-300 hover:text-black dark:hover:text-white transition-colors"
                 >
                   {tr("Termenii și Condițiile Reznex", "Reznex Terms and Conditions")}
                 </Link>.
@@ -600,11 +576,11 @@ export default function DictionaryPage() {
                 onClick={() => setActiveCategory(tab.id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "bg-zinc-950 text-white shadow-md scale-105"
-                    : "bg-white/80 border border-zinc-200/80 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                    ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-md scale-105"
+                    : "bg-white/80 dark:bg-[#18181b]/80 border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500"}`} />
+                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#facc15]" : "text-zinc-500 dark:text-zinc-400 "}`} />
                 <span>{locale === "en" ? tab.label : tab.roLabel || tab.label}</span>
               </button>
             );
@@ -620,12 +596,12 @@ export default function DictionaryPage() {
         >
           {filteredTerms.map((item) => (
             <motion.div key={item.id} variants={cardPopAnim}>
-              <div className="group rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-xl hover:border-zinc-400 transition-all duration-300 relative overflow-hidden h-full">
+              <div className="group rounded-3xl bg-white/90 dark:bg-[#121215]/90 backdrop-blur-xl border border-zinc-200/80 dark:border-white/[0.08] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.02)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:shadow-xl dark:hover:shadow-2xl hover:border-zinc-400 dark:hover:border-white/[0.2] transition-all duration-300 relative overflow-hidden h-full">
                 <div className="space-y-4">
                   
                   {/* BADGES TOP */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-800 px-3 py-1 rounded-full border border-zinc-200/60">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-100 dark:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 px-3 py-1 rounded-full border border-zinc-200/60 dark:border-white/[0.08]">
                       {item.categoryLabel}
                     </span>
 
@@ -635,15 +611,15 @@ export default function DictionaryPage() {
                   </div>
 
                   {/* TERMEN */}
-                  <h3 className="text-xl font-black text-zinc-950 group-hover:text-black transition-colors leading-snug flex items-center justify-between">
+                  <h3 className="text-xl font-black text-zinc-950 dark:text-white group-hover:text-black dark:group-hover:text-amber-400 transition-colors leading-snug flex items-center justify-between">
                     <span>{item.term}</span>
-                    <span className="text-xs text-zinc-300 font-bold group-hover:text-zinc-950 transition-colors">
+                    <span className="text-xs text-zinc-300 font-bold group-hover:text-zinc-950 transition-colors dark:group-hover:text-zinc-100">
                       #{item.term.charAt(0).toUpperCase()}
                     </span>
                   </h3>
 
                   {/* DEFINIȚIA PE ROMÂNEȘTE */}
-                  <p className="text-xs text-zinc-600 font-bold leading-relaxed border-l-2 border-[#facc15] pl-3 py-0.5">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300 font-bold leading-relaxed border-l-2 border-[#facc15] pl-3 py-0.5">
                     "{item.simpleDefinition}"
                   </p>
 
@@ -662,11 +638,11 @@ export default function DictionaryPage() {
                 </div>
 
                 {/* EXEMPLU PRACTIC */}
-                <div className="pt-4 mt-6 border-t border-zinc-100 space-y-1">
+                <div className="pt-4 mt-6 border-t border-zinc-100 dark:border-white/[0.08] space-y-1">
                   <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">
                     {tr("Exemplu de utilizare:", "Example in context:")}
                   </span>
-                  <p className="text-xs font-semibold text-zinc-700 italic">
+                  <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 italic">
                     {item.example}
                   </p>
                 </div>
@@ -679,14 +655,14 @@ export default function DictionaryPage() {
         {/* FEEDBACK NICIUN REZULTAT */}
         {filteredTerms.length === 0 && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-sm font-bold text-zinc-500">{tr("Nu am găsit niciun termen conform căutării.", "No terms match your search.")}</p>
+            <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400">{tr("Nu am găsit niciun termen conform căutării.", "No terms match your search.")}</p>
             <button
               onClick={() => {
                 setActiveCategory("all");
                 setActiveLetter("all");
                 setSearchQuery("");
               }}
-              className="text-xs font-black text-zinc-950 underline cursor-pointer"
+              className="text-xs font-black text-zinc-950 dark:text-white underline cursor-pointer"
             >
               {tr("Resetează filtrele", "Reset filters")}
             </button>
@@ -694,7 +670,7 @@ export default function DictionaryPage() {
         )}
 
         {/* SECTIUNE INFORMARE JURIDICĂ (LEGISLAȚIE RO) */}
-        <section className="mt-20 border-t border-zinc-200/80 pt-12">
+        <section className="mt-20 border-t border-zinc-200/80 dark:border-white/[0.08] pt-12">
           <div className="rounded-3xl bg-zinc-950 text-white p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-[#facc15] text-black">

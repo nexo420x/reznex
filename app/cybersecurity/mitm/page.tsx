@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -40,30 +39,7 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-function ReznexBackgroundLogo() {
-  return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-      <div 
-        className="absolute inset-0 opacity-[0.015]" 
-        style={{
-          backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
-          backgroundSize: '32px 32px'
-        }}
-      />
-      <motion.div
-        animate={{ rotate: [0, 360], scale: [1, 1.04, 1] }}
-        transition={{
-          rotate: { duration: 140, repeat: Infinity, ease: "linear" },
-          scale: { duration: 16, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] relative opacity-[0.015] grayscale mix-blend-multiply"
-      >
-        <Image src="/vercel.svg" alt="Reznex Background" fill priority className="object-contain" />
-      </motion.div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#facc15]/8 blur-[160px] rounded-full" />
-    </div>
-  );
-}
+
 
 export default function LessonMitmPage() {
   const { locale } = useLocale();
@@ -85,8 +61,8 @@ export default function LessonMitmPage() {
   };
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
-      <ReznexBackgroundLogo />
+    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 pb-20 px-4 sm:px-6 max-w-4xl mx-auto w-full flex-1 space-y-10">
@@ -94,36 +70,36 @@ export default function LessonMitmPage() {
         {/* TOP BAR */}
         <Link 
           href="/cybersecurity" 
-          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{tr("Înapoi la toate lecțiile", "Back to all lessons")}</span>
         </Link>
 
         {/* HEADER LECȚIE */}
-        <div className="space-y-4 border-b border-zinc-200/80 pb-8">
+        <div className="space-y-4 border-b border-zinc-200/80 dark:border-white/[0.08] pb-8">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">
               {tr("Lecția 3 • Atacuri cibernetice", "Lesson 3 • Cyberattacks")}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <Clock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>{tr("10 minute • ghid practic", "10-minute practical guide")}</span>
             </div>
-            <span className="text-[10px] font-extrabold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200/80">
+            <span className="text-[10px] font-extrabold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-white/[0.06] px-2.5 py-0.5 rounded-full border border-zinc-200/80 dark:border-white/[0.08]">
               {tr("Interceptarea comunicațiilor", "Intercepted communications")}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1]">
+          <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 dark:text-white tracking-tight leading-[1.1]">
             {tr("Atacurile man-in-the-middle (MITM): cum pot fi interceptate datele", "Man-in-the-middle (MITM) attacks: how data can be intercepted")}
           </h1>
 
           {/* CONCEPTUL CENTRAL */}
-          <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs">
-            <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5" />
+          <div className="rounded-2xl bg-[#facc15]/20 border border-[#facc15]/60 p-4 text-xs sm:text-sm font-semibold text-zinc-950 flex items-start gap-3 shadow-2xs dark:text-zinc-100">
+            <Sparkles className="h-5 w-5 text-zinc-950 shrink-0 mt-0.5 dark:text-zinc-100" />
             <div>
-              <strong className="font-black text-zinc-950 block mb-0.5">{tr("Ce este un atac man-in-the-middle?", "What is a man-in-the-middle attack?")}</strong>
+              <strong className="font-black text-zinc-950 block mb-0.5 dark:text-zinc-100">{tr("Ce este un atac man-in-the-middle?", "What is a man-in-the-middle attack?")}</strong>
               {tr("Un atacator interceptează sau modifică comunicația dintre două părți care cred că schimbă date direct. Cât poate vedea depinde de criptare, validarea certificatelor și de aplicația folosită.", "An attacker intercepts or alters communication between two parties that believe they’re exchanging data directly. What the attacker can see depends on encryption, certificate validation, and the application.")}
             </div>
           </div>
@@ -132,8 +108,8 @@ export default function LessonMitmPage() {
         {/* MOC 1: SIMULATOR VIZUAL INTERACTIV MITM */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-              <Terminal className="h-5 w-5 text-zinc-900" />
+            <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+              <Terminal className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("1. Simulare interactivă a comunicației", "1. Interactive communication demo")}</h2>
             </div>
             <span className="text-xs font-bold text-zinc-400">{tr("Compară cele două scenarii", "Compare the two scenarios")}</span>
@@ -147,7 +123,7 @@ export default function LessonMitmPage() {
                   onClick={() => { setMitmActive(!mitmActive); setPacketStatus("idle"); }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-black transition-all ${
                     mitmActive 
-                      ? "bg-red-500 text-white" 
+                      ? "bg-red-600 text-white"
                       : "bg-emerald-500 text-zinc-950"
                   }`}
                 >
@@ -216,7 +192,7 @@ export default function LessonMitmPage() {
 
             {/* STATUS CONTEXTUAL PACHET */}
             <div className="bg-zinc-900/80 border border-zinc-800 p-4 rounded-xl font-mono text-xs">
-              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">{tr("Jurnal de simulare", "Simulation log")}</div>
+              <div className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1 dark:text-zinc-400">{tr("Jurnal de simulare", "Simulation log")}</div>
               {packetStatus === "idle" && (
                 <span className="text-zinc-400">{tr("Apasă pe „Simulează trimiterea” pentru a vedea exemplul.", "Select “Simulate sending” to view the example.")}</span>
               )}
@@ -241,52 +217,52 @@ export default function LessonMitmPage() {
 
         {/* MOC 2: DICȚIONARUL TEHNICILOR DE ATAC MITM */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <HelpCircle className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <HelpCircle className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("2. Cum poate fi interceptată comunicația?", "2. How can communication be intercepted?")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("Există mai multe scenarii de interceptare. Descrierile următoare sunt generale și se concentrează pe recunoaștere și prevenție.", "Interception can happen in several ways. The following high-level descriptions focus on awareness and prevention.")}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">ARP Spoofing</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <span className="text-xs font-black text-zinc-950 dark:text-white">ARP Spoofing</span>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Rețea locală", "Local network")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Un atacator conectat la aceeași rețea poate încerca să manipuleze rezolvarea adreselor locale pentru a devia traficul. Protecțiile sistemului și ale rețelei pot reduce riscul.", "An attacker on the same network may try to manipulate local address resolution to divert traffic. Network and system protections can reduce the risk.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">Rogue Access Point (Evil Twin)</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <span className="text-xs font-black text-zinc-950 dark:text-white">Rogue Access Point (Evil Twin)</span>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Punct de acces fals", "Fake access point")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Un hotspot cu un nume înșelător poate imita o rețea publică. Conectează-te la rețeaua confirmată de personal și evită paginile de autentificare neașteptate.", "A hotspot with a misleading name may imitate a public network. Use the network confirmed by staff and be wary of unexpected sign-in pages.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">DNS Spoofing / Poisoning</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <span className="text-xs font-black text-zinc-950 dark:text-white">DNS Spoofing / Poisoning</span>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Manipularea DNS", "DNS manipulation")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Manipularea DNS poate direcționa un domeniu către o adresă greșită. Verifică domeniul și respectă avertismentele browserului.", "DNS manipulation can point a domain to the wrong address. Check the domain and heed browser warnings.")}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-2 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <span className="text-xs font-black text-zinc-950">SSL / TLS Stripping</span>
+            <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.06] pb-2">
+                <span className="text-xs font-black text-zinc-950 dark:text-white">SSL / TLS Stripping</span>
                 <span className="text-[10px] font-mono text-zinc-400">{tr("Încercare de downgrade HTTPS → HTTP", "HTTPS-to-HTTP downgrade attempt")}</span>
               </div>
-              <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                 {tr("Un atac de downgrade încearcă să slăbească protecția conexiunii. HTTPS și HSTS pot preveni anumite scenarii, dar nu ignora niciodată avertismentele browserului.", "A downgrade attack tries to weaken connection security. HTTPS and HSTS can prevent some scenarios, but never ignore browser warnings.")}
               </p>
             </div>
@@ -295,41 +271,41 @@ export default function LessonMitmPage() {
 
         {/* MOC 3: ANATOMIA UNUI ATAC REAL PAS CU PAS */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <Layers className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <Layers className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("3. Cum poate evolua un incident MITM", "3. How a MITM incident can unfold")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("La nivel general, un incident poate implica accesul la o rețea, redirecționarea comunicației și încercarea de a exploata o conexiune nesigură. Pașii tehnici de interceptare nu sunt incluși.", "At a high level, an incident may involve access to a network, diverted communication, and an attempt to exploit an insecure connection. Operational interception steps are not included.")}
           </p>
 
-          <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-2xs space-y-3">
-            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
+          <div className="rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] p-5 shadow-2xs space-y-3">
+            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3 dark:border-white/10">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">{tr("Acces la rețea", "Network access")}</strong>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <strong className="text-xs font-black text-zinc-950 dark:text-white block">{tr("Acces la rețea", "Network access")}</strong>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                   {tr("Un actor rău intenționat poate avea acces la aceeași rețea publică sau la o infrastructură compromisă.", "A malicious actor may have access to the same public network or compromised infrastructure.")}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
+            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3 dark:border-white/10">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">2</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">{tr("Redirecționarea comunicației", "Communication redirection")}</strong>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <strong className="text-xs font-black text-zinc-950 dark:text-white block">{tr("Redirecționarea comunicației", "Communication redirection")}</strong>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                   {tr("În anumite condiții, comunicația poate fi redirecționată printr-un intermediar neautorizat.", "Under some conditions, communication may be redirected through an unauthorized intermediary.")}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3">
+            <div className="flex items-start gap-3 border-b border-zinc-100 pb-3 dark:border-white/10">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">3</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Expunerea datelor</strong>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <strong className="text-xs font-black text-zinc-950 dark:text-white block">Expunerea datelor</strong>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                   {tr("Datele pot fi expuse dacă serviciul folosește o conexiune nesigură sau dacă utilizatorul ignoră un avertisment de securitate.", "Data may be exposed if a service uses an insecure connection or a user ignores a security warning.")}
                 </p>
               </div>
@@ -338,8 +314,8 @@ export default function LessonMitmPage() {
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-xs font-black shrink-0">4</span>
               <div>
-                <strong className="text-xs font-black text-zinc-950 block">Comunicare prin intermediar</strong>
-                <p className="text-xs text-zinc-600 font-semibold leading-relaxed">
+                <strong className="text-xs font-black text-zinc-950 dark:text-white block">Comunicare prin intermediar</strong>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                   {tr("Un intermediar poate încerca să păstreze sesiunea activă pentru ca schimbul să pară normal.", "An intermediary may try to keep the session working so the exchange appears normal.")}
                 </p>
               </div>
@@ -349,12 +325,12 @@ export default function LessonMitmPage() {
 
         {/* MOC 4: CUM TE APERI DE ATACURILE MITM */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-zinc-950 font-black text-lg">
-            <ShieldCheck className="h-5 w-5 text-zinc-900" />
+          <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-black text-lg">
+            <ShieldCheck className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2>{tr("4. Cum reduci riscul atacurilor MITM", "4. How to reduce the risk of MITM attacks")}</h2>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {tr("Nicio măsură nu elimină orice risc, dar aceste obiceiuri pot îmbunătăți protecția comunicațiilor:", "No single measure removes every risk, but these habits can improve communication security:")}
           </p>
 
@@ -392,10 +368,10 @@ export default function LessonMitmPage() {
         </div>
 
         {/* BARA DE NAVIGARE LECȚIE URMĂTOARE */}
-        <div className="pt-6 border-t border-zinc-200/80 flex items-center justify-between">
+        <div className="pt-6 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-between">
           <Link
             href="/cybersecurity/dns-http"
-            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-black text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{tr("Lecția 2: DNS, TCP și HTTP", "Lesson 2: DNS, TCP, and HTTP")}</span>
@@ -403,7 +379,7 @@ export default function LessonMitmPage() {
           
           <Link
             href="/cybersecurity/phishing"
-            className="inline-flex items-center gap-2 bg-zinc-950 text-white px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 transition-all shadow-md hover:scale-105"
+            className="inline-flex items-center gap-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-3 rounded-full text-xs font-black hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-105"
           >
             <span>{tr("Lecția următoare: phishing", "Next lesson: phishing")}</span>
             <ChevronRight className="h-4 w-4 text-[#facc15]" />

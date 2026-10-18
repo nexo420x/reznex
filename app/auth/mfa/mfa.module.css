@@ -41,3 +41,51 @@
 @media (prefers-reduced-transparency: reduce) { .card { background: white; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .card { background: white; border-color: #757575; } .subtitle, .status, .hint, .brand, .protection { color: #424245; } }
 @media (prefers-reduced-motion: reduce) { .button, .digit { transition: none; } .button:active { transform: none; } }
+
+:global(.dark) .page {
+  background: #09090b;
+  color: #ededed;
+}
+
+:global(.dark) .halo {
+  background: radial-gradient(ellipse at 50% 35%, rgba(250, 204, 21, 0.12) 0, transparent 57%);
+}
+
+:global(.dark) .card {
+  background: rgba(18, 18, 21, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+:global(.dark) .subtitle,
+:global(.dark) .status,
+:global(.dark) .hint,
+:global(.dark) .brand,
+:global(.dark) .protection {
+  color: #a1a1aa;
+}
+
+:global(.dark) .digit {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+:global(.dark) .filled {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.1);
+  color: #ffffff;
+}
+
+:global(.dark) .qr {
+  background: white;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global(.dark) .eyebrow, :global(.dark) .label { color: #d4d4d8; }
+:global(.dark) .continue { color: #facc15; }
+:global(.dark) .button:disabled { background: #27272a; color: #a1a1aa; }
+:global(.dark) .button:focus-visible, :global(.dark) .continue:focus-visible { outline-color: #facc15; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :global(.dark) .card { background: #121215; backdrop-filter: none; border-color: #71717a; }
+}

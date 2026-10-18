@@ -20,6 +20,7 @@ import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
 import { DynamicIslandProvider } from "@/context/DynamicIslandContext";
 import ReznexDynamicIsland from "@/components/ReznexDynamicIsland";
 import { LocaleProvider } from "@/context/LocaleContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -201,55 +202,79 @@ export default async function RootLayout({
   ];
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script
           nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var stored;
+                  try { stored = localStorage.getItem('reznex_theme'); } catch (e) {}
+                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+                  if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.style.colorScheme = 'dark';
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.style.colorScheme = 'light';
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
       </head>
       <body className={inter.className}>
         <LocaleProvider initialLocale={locale}>
-          <HalloweenProvider season={halloweenSeason}>
-          <AuthProvider>
-            <ToastProvider>
-              <FavoritesProvider>
-                <DynamicIslandProvider>
-                <PWAProvider>
-                <AppPreferencesProvider>
-                <AppChrome />
-                {/* REZNEX DYNAMIC ISLAND WIDGET */}
-                <ReznexDynamicIsland />
+          <ThemeProvider>
+            <HalloweenProvider season={halloweenSeason}>
+            <AuthProvider>
+              <ToastProvider>
+                <FavoritesProvider>
+                  <DynamicIslandProvider>
+                  <PWAProvider>
+                  <AppPreferencesProvider>
+                  <AppChrome />
+                  {/* REZNEX DYNAMIC ISLAND WIDGET */}
+                  <ReznexDynamicIsland />
 
 
-                {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
-                <CommandPalette />
+                  {/* QUICK COMMAND PALETTE (Cmd+K / Ctrl+K) */}
+                  <CommandPalette />
 
-                {/* ANALYTICS SUPABASE (TIMP REAL) */}
-                <ConsentAnalytics nonce={nonce} />
+                  {/* ANALYTICS SUPABASE (TIMP REAL) */}
+                  <ConsentAnalytics nonce={nonce} />
 
-                {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
-                <AuthAuditListener />
+                  {/* AUDIT AUTH (LOG-URI/SCHIMBĂRI) */}
+                  <AuthAuditListener />
 
-                {children}
+                  {children}
 
 
-                {/* BANNER COOKIE */}
-                <CookieBanner />
+                  {/* BANNER COOKIE */}
+                  <CookieBanner />
 
-                {/* REZAI WIDGET FLOTANT */}
-                <RezAIWidget />
+                  {/* REZAI WIDGET FLOTANT */}
+                  <RezAIWidget />
 
-                {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
-                <RezAISelectionExplainer />
-                </AppPreferencesProvider>
-                </PWAProvider>
-                </DynamicIslandProvider>
-              </FavoritesProvider>
-            </ToastProvider>
-          </AuthProvider>
-          </HalloweenProvider>
+                  {/* REZAI SELECTION EXPLAINER (EXPLICĂ CU REZAI LA SELECȚIE TEXT) */}
+                  <RezAISelectionExplainer />
+                  </AppPreferencesProvider>
+                  </PWAProvider>
+                  </DynamicIslandProvider>
+                </FavoritesProvider>
+              </ToastProvider>
+            </AuthProvider>
+            </HalloweenProvider>
+          </ThemeProvider>
         </LocaleProvider>
 
       </body>

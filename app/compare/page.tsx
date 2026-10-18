@@ -82,9 +82,9 @@ function ScatteredGlassBadge({
 }) {
   const bgStyles = {
     yellow: "bg-[#facc15] text-black font-extrabold shadow-[0_10px_30px_rgba(250,204,21,0.4)] border border-[#fde047]",
-    glass: "bg-white/90 backdrop-blur-xl text-zinc-950 font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-white",
+    glass: "bg-white dark:bg-[#121215]/90 backdrop-blur-xl text-zinc-950 dark:text-white font-extrabold shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-white",
     dark: "bg-zinc-900/90 backdrop-blur-xl text-white font-extrabold shadow-[0_12px_35px_rgba(0,0,0,0.5)] border border-white/20",
-    pink: "bg-rose-400 text-white font-extrabold shadow-[0_10px_30px_rgba(251,113,133,0.35)] border border-rose-300",
+    pink: "bg-rose-400 text-white font-extrabold shadow-[0_10px_30px_rgba(251,113,133,0.35)] border border-rose-300 dark:border-rose-400/25 ",
   };
 
   return (
@@ -301,7 +301,7 @@ export default function ComparePage() {
 
   return (
     <div
-      className={`${inter.variable} min-h-screen bg-[#fcfcfd] text-zinc-950 font-sans selection:bg-[#facc15] selection:text-black relative`}
+      className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white dark:text-white font-sans selection:bg-[#facc15] selection:text-black relative`}
     >
       {/* Background Radial Dots */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
@@ -321,16 +321,16 @@ export default function ComparePage() {
       <main className="relative z-10 pt-20 sm:pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 mb-6">
+        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 mb-6 dark:text-zinc-400">
           <Link
             href="/resurse"
-            className="hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors"
+            className="hover:text-zinc-950 dark:text-white inline-flex items-center gap-1.5 transition-colors dark:hover:text-zinc-100"
           >
             <ArrowLeft size={14} />
             {tr("Resurse", "Resources")}
           </Link>
           <span>/</span>
-          <span className="text-zinc-950 font-black">{tr("Comparație Hardware", "Hardware comparison")}</span>
+          <span className="text-zinc-950 dark:text-white font-black">{tr("Comparație Hardware", "Hardware comparison")}</span>
         </div>
 
         {/* Hero Section */}
@@ -339,7 +339,7 @@ export default function ComparePage() {
           whileInView="visible"
           viewport={{ once: true }}
           variants={premiumScrollReveal}
-          className="relative mb-10 pb-8 border-b border-zinc-200/80"
+          className="relative mb-10 pb-8 border-b border-zinc-200 dark:border-white/[0.08]"
         >
           {/* Pastile Plutitoare Animate Ultra-Fluid */}
           <div className="hidden lg:block">
@@ -363,7 +363,7 @@ export default function ComparePage() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-5 shadow-sm cursor-default"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/15 backdrop-blur-md border border-[#facc15]/30 text-xs font-black text-amber-950 mb-5 shadow-sm cursor-default dark:text-amber-300 "
             >
               <span className="px-2.5 py-0.5 rounded-full bg-[#facc15] text-black text-[11px] uppercase font-black tracking-wider shadow-sm">
                 {tr("MATRICE HARDWARE", "HARDWARE MATRIX")}
@@ -372,7 +372,7 @@ export default function ComparePage() {
             </motion.div>
 
             <h1
-              className="text-4xl sm:text-6xl font-black tracking-tighter text-zinc-950 leading-[1.08] mb-4"
+              className="text-4xl sm:text-6xl font-black tracking-tighter text-zinc-950 dark:text-white leading-[1.08] mb-4"
               style={{ fontFamily: "var(--font-sans)" }}
             >
               {t("compare.title", "Comparație Hardware")}{" "}
@@ -381,7 +381,7 @@ export default function ComparePage() {
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-zinc-600 font-semibold leading-relaxed max-w-2xl tracking-tight">
+            <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed max-w-2xl tracking-tight">
               {tr("Analizează direct arhitectura, memoria, consumul de energie și perifericele pentru plăcile tale de dezvoltare favorite.", "Compare the architecture, memory, power draw, and peripherals of your favorite development boards.")}
             </p>
           </div>
@@ -392,16 +392,16 @@ export default function ComparePage() {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 p-4 sm:p-5 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.03)] flex flex-wrap items-center gap-3"
+            className="mb-8 p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#121215]/90 backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.03)] flex flex-wrap items-center gap-3"
           >
-            <span className="text-xs font-black uppercase tracking-wider text-zinc-950 mr-2 flex items-center gap-2">
+            <span className="text-xs font-black uppercase tracking-wider text-zinc-950 dark:text-white mr-2 flex items-center gap-2">
               <Plus size={16} className="text-amber-500 stroke-[3]" /> {tr("Adaugă în Tabel:", "Add to comparison:")}
             </span>
             {availableToAdd.map((board) => (
               <button
                 key={board.id}
                 onClick={() => handleAddBoard(board.id)}
-                className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-[#facc15] hover:text-black text-xs font-black text-zinc-900 border border-zinc-200 transition-all duration-200 shadow-sm flex items-center gap-1.5 hover:scale-105 active:scale-95"
+                className="px-4 py-2 rounded-full bg-zinc-100 dark:bg-white/10 hover:bg-[#facc15] dark:hover:bg-[#facc15] hover:text-black dark:hover:text-black text-xs font-black text-zinc-900 dark:text-zinc-200 border border-zinc-200 dark:border-white/[0.08] transition-all duration-200 shadow-sm flex items-center gap-1.5 hover:scale-105 active:scale-95"
               >
                 + {board.name}
               </button>
@@ -411,12 +411,12 @@ export default function ComparePage() {
 
         {/* DESKTOP: TABEL UNIFICAT */}
         <div className="hidden lg:block">
-          <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden p-2">
+          <div className="rounded-3xl bg-white dark:bg-[#121215]/90 backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden p-2">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-200/80">
-                    <th className="p-5 w-56 text-xs font-black text-zinc-400 uppercase tracking-widest bg-zinc-50/50 rounded-tl-2xl">
+                  <tr className="border-b border-zinc-200 dark:border-white/[0.08]">
+                    <th className="p-5 w-56 text-xs font-black text-zinc-400 uppercase tracking-widest bg-zinc-50/50 dark:bg-white/[0.03] rounded-tl-2xl">
                       {tr("Specificație", "Specification")}
                     </th>
                     {selectedBoards.map((board) => (
@@ -426,14 +426,14 @@ export default function ComparePage() {
                             <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#facc15] text-black shadow-sm">
                               {board.family}
                             </span>
-                            <h3 className="font-black text-zinc-950 text-lg mt-3 tracking-tight">
+                            <h3 className="font-black text-zinc-950 dark:text-white text-lg mt-3 tracking-tight">
                               {board.name}
                             </h3>
                           </div>
                           {selectedIds.length > 1 && (
                             <button
                               onClick={() => handleRemoveBoard(board.id)}
-                              className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 transition-all"
+                              className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-950 dark:text-white hover:bg-zinc-100 transition-all dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
                               title={tr("Șterge din tabel", "Remove from comparison")}
                             >
                               <X size={16} />
@@ -445,10 +445,10 @@ export default function ComparePage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-zinc-200/60 text-xs sm:text-[13.5px]">
+                <tbody className="divide-y divide-zinc-200/60 text-xs sm:text-[13.5px] dark:divide-white/10">
                   <TableRow label="Arhitectură & Nucleu">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-800">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-800 dark:text-zinc-200">
                         {b.architecture}
                       </td>
                     ))}
@@ -456,7 +456,7 @@ export default function ComparePage() {
 
                   <TableRow label="Frecvență Clock">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-black text-zinc-950 text-sm">
+                      <td key={b.id} className="p-5 font-black text-zinc-950 dark:text-white text-sm">
                         {b.clockSpeed}
                       </td>
                     ))}
@@ -464,7 +464,7 @@ export default function ComparePage() {
 
                   <TableRow label="Memorie Flash">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700 dark:text-zinc-200">
                         {b.flash}
                       </td>
                     ))}
@@ -472,7 +472,7 @@ export default function ComparePage() {
 
                   <TableRow label="SRAM / RAM">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700 dark:text-zinc-200">
                         {b.ram}
                       </td>
                     ))}
@@ -482,7 +482,7 @@ export default function ComparePage() {
                     {selectedBoards.map((b) => (
                       <td key={b.id} className="p-5">
                         {b.wifi ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-200 shadow-sm">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-200 shadow-sm dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-400/25 ">
                             <Check size={13} className="stroke-[3]" /> Da (2.4GHz)
                           </span>
                         ) : (
@@ -498,7 +498,7 @@ export default function ComparePage() {
                     {selectedBoards.map((b) => (
                       <td key={b.id} className="p-5">
                         {b.bluetooth !== "Nu" ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black border border-sky-200 shadow-sm">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-900 dark:bg-sky-400/10 dark:text-sky-300 dark:border-sky-400/25 text-xs font-black border border-sky-200 shadow-sm">
                             <Check size={13} className="stroke-[3]" /> {b.bluetooth}
                           </span>
                         ) : (
@@ -512,7 +512,7 @@ export default function ComparePage() {
 
                   <TableRow label="Pini GPIO Utili">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-black text-zinc-950">
+                      <td key={b.id} className="p-5 font-black text-zinc-950 dark:text-white">
                         {b.gpio} {tr("pini", "pins")}
                       </td>
                     ))}
@@ -520,7 +520,7 @@ export default function ComparePage() {
 
                   <TableRow label="ADC (Analog In)">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700 dark:text-zinc-200">
                         {b.adcResolution}
                       </td>
                     ))}
@@ -528,9 +528,9 @@ export default function ComparePage() {
 
                   <TableRow label="DAC (Analog Out)">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700 dark:text-zinc-200">
                         {b.dac ? (
-                          <span className="text-emerald-700 font-bold">{tr("Da (2 canale 8-bit)", "Yes (2 8-bit channels)")}</span>
+                          <span className="text-emerald-700 font-bold dark:text-emerald-300 ">{tr("Da (2 canale 8-bit)", "Yes (2 8-bit channels)")}</span>
                         ) : (
                           <span className="text-zinc-400">{tr("Nu", "No")}</span>
                         )}
@@ -540,9 +540,9 @@ export default function ComparePage() {
 
                   <TableRow label="USB Nativ">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-semibold text-zinc-700">
+                      <td key={b.id} className="p-5 font-semibold text-zinc-700 dark:text-zinc-200">
                         {b.usbNative ? (
-                          <span className="text-zinc-950 font-black">Da (CDC/HID/OTG)</span>
+                          <span className="text-zinc-950 dark:text-white font-black">Da (CDC/HID/OTG)</span>
                         ) : (
                           <span className="text-zinc-400">{tr("Cip USB-UART Extern", "External USB-to-UART chip")}</span>
                         )}
@@ -557,7 +557,7 @@ export default function ComparePage() {
                           {b.interfaces.map((i) => (
                             <span
                               key={i}
-                              className="px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800 shadow-sm"
+                              className="px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 dark:border-white/[0.08] text-zinc-800 shadow-sm dark:bg-zinc-800 dark:text-zinc-200"
                             >
                               {i}
                             </span>
@@ -569,7 +569,7 @@ export default function ComparePage() {
 
                   <TableRow label="Tensiune Logică">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-black text-zinc-950">
+                      <td key={b.id} className="p-5 font-black text-zinc-950 dark:text-white">
                         {b.voltage}
                       </td>
                     ))}
@@ -577,7 +577,7 @@ export default function ComparePage() {
 
                   <TableRow label="Consum Energie">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 text-xs text-zinc-600 font-semibold">
+                      <td key={b.id} className="p-5 text-xs text-zinc-600 dark:text-zinc-400 font-semibold">
                         {b.powerConsumption}
                       </td>
                     ))}
@@ -585,7 +585,7 @@ export default function ComparePage() {
 
                   <TableRow label="Preț Estimativ">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 font-black text-zinc-950 text-sm">
+                      <td key={b.id} className="p-5 font-black text-zinc-950 dark:text-white text-sm">
                         {b.priceEstimate}
                       </td>
                     ))}
@@ -593,7 +593,7 @@ export default function ComparePage() {
 
                   <TableRow label="Aplicații Recomandate">
                     {selectedBoards.map((b) => (
-                      <td key={b.id} className="p-5 text-xs text-zinc-600 font-semibold leading-relaxed">
+                      <td key={b.id} className="p-5 text-xs text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed">
                         {b.recommendedFor}
                       </td>
                     ))}
@@ -611,22 +611,22 @@ export default function ComparePage() {
               <motion.div
                 key={b.id}
                 whileHover={{ y: -4 }}
-                className="p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-zinc-200/80 shadow-[0_10px_35px_rgba(0,0,0,0.03)] flex flex-col justify-between"
+                className="p-6 rounded-3xl bg-white dark:bg-[#121215]/90 backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] shadow-[0_10px_35px_rgba(0,0,0,0.03)] flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-start justify-between pb-4 mb-4 border-b border-zinc-200">
+                  <div className="flex items-start justify-between pb-4 mb-4 border-b border-zinc-200 dark:border-white/[0.08]">
                     <div>
                       <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#facc15] text-black shadow-sm">
                         {b.family}
                       </span>
-                      <h3 className="font-black text-zinc-950 text-xl mt-2 tracking-tight">
+                      <h3 className="font-black text-zinc-950 dark:text-white text-xl mt-2 tracking-tight">
                         {b.name}
                       </h3>
                     </div>
                     {selectedIds.length > 1 && (
                       <button
                         onClick={() => handleRemoveBoard(b.id)}
-                        className="p-1 rounded-full text-zinc-400 hover:text-zinc-950"
+                        className="p-1 rounded-full text-zinc-400 hover:text-zinc-950 dark:text-white dark:hover:text-zinc-100"
                       >
                         <X size={18} />
                       </button>
@@ -634,45 +634,45 @@ export default function ComparePage() {
                   </div>
 
                   <div className="space-y-3 text-xs">
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">{tr("Frecvență:", "Clock speed:")}</span>
-                      <span className="font-black text-zinc-950">{b.clockSpeed}</span>
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">{tr("Frecvență:", "Clock speed:")}</span>
+                      <span className="font-black text-zinc-950 dark:text-white">{b.clockSpeed}</span>
                     </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">{tr("Arhitectură:", "Architecture:")}</span>
-                      <span className="font-semibold text-zinc-800 text-right">{b.architecture}</span>
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">{tr("Arhitectură:", "Architecture:")}</span>
+                      <span className="font-semibold text-zinc-800 text-right dark:text-zinc-200">{b.architecture}</span>
                     </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Flash / RAM:</span>
-                      <span className="font-semibold text-zinc-900">{b.flash} / {b.ram}</span>
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">Flash / RAM:</span>
+                      <span className="font-semibold text-zinc-900 dark:text-white">{b.flash} / {b.ram}</span>
                     </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">{tr("Tensiune Logică:", "Logic voltage:")}</span>
-                      <span className="font-black text-zinc-950">{b.voltage}</span>
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">{tr("Tensiune Logică:", "Logic voltage:")}</span>
+                      <span className="font-black text-zinc-950 dark:text-white">{b.voltage}</span>
                     </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">Wi-Fi / BT:</span>
-                      <span className="font-semibold text-zinc-800">
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">Wi-Fi / BT:</span>
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                         {b.wifi ? "Wi-Fi" : tr("Fără Wi-Fi", "No Wi-Fi")} · {b.bluetooth}
                       </span>
                     </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-100">
-                      <span className="text-zinc-500 font-bold">GPIO {tr("pini:", "pins:")}</span>
-                      <span className="font-black text-zinc-950">{b.gpio} {tr("pini", "pins")}</span>
+                    <div className="flex justify-between items-center py-1 border-b border-zinc-100 dark:border-white/10">
+                      <span className="text-zinc-500 font-bold dark:text-zinc-400">GPIO {tr("pini:", "pins:")}</span>
+                      <span className="font-black text-zinc-950 dark:text-white">{b.gpio} {tr("pini", "pins")}</span>
                     </div>
 
                     <div className="py-2">
-                      <span className="text-zinc-500 font-bold block mb-2">{tr("Interfețe:", "Interfaces:")}</span>
+                      <span className="text-zinc-500 font-bold block mb-2 dark:text-zinc-400">{tr("Interfețe:", "Interfaces:")}</span>
                       <div className="flex flex-wrap gap-1">
                         {b.interfaces.map((i) => (
                           <span
                             key={i}
-                            className="px-2.5 py-0.5 text-[10px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800"
+                            className="px-2.5 py-0.5 text-[10px] font-extrabold rounded-full bg-zinc-100 border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
                           >
                             {i}
                           </span>
@@ -680,18 +680,18 @@ export default function ComparePage() {
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-zinc-200">
-                      <span className="text-zinc-500 font-bold block mb-1">{tr("Recomandare:", "Recommended for:")}</span>
-                      <p className="text-zinc-600 text-[12px] font-semibold leading-relaxed">
+                    <div className="pt-2 border-t border-zinc-200 dark:border-white/[0.08]">
+                      <span className="text-zinc-500 font-bold block mb-1 dark:text-zinc-400">{tr("Recomandare:", "Recommended for:")}</span>
+                      <p className="text-zinc-600 dark:text-zinc-400 text-[12px] font-semibold leading-relaxed">
                         {b.recommendedFor}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-zinc-200 flex justify-between items-center">
-                  <span className="text-zinc-500 text-xs font-bold">{tr("Preț estimat:", "Estimated price:")}</span>
-                  <span className="font-black text-zinc-950 text-sm">{b.priceEstimate}</span>
+                <div className="mt-6 pt-4 border-t border-zinc-200 dark:border-white/[0.08] flex justify-between items-center">
+                  <span className="text-zinc-500 text-xs font-bold dark:text-zinc-400">{tr("Preț estimat:", "Estimated price:")}</span>
+                  <span className="font-black text-zinc-950 dark:text-white text-sm">{b.priceEstimate}</span>
                 </div>
               </motion.div>
             ))}
@@ -715,8 +715,8 @@ function TableRow({
   children: React.ReactNode;
 }) {
   return (
-    <tr className="hover:bg-zinc-50/60 transition-colors">
-      <td className="p-5 font-black text-xs text-zinc-500 uppercase tracking-wider bg-zinc-50/30 border-r border-zinc-200/50">
+    <tr className="hover:bg-zinc-50/60 dark:hover:bg-white/[0.03] transition-colors">
+      <td className="p-5 font-black text-xs text-zinc-500 uppercase tracking-wider bg-zinc-50/30 dark:bg-white/[0.02] border-r border-zinc-200 dark:border-white/[0.08] dark:text-zinc-400">
         {label}
       </td>
       {children}

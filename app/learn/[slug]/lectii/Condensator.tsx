@@ -24,13 +24,13 @@ export default function CondensatorPage() {
   const cutoffFreqHz = (1 / (2 * Math.PI * rOhms * cFarads)).toFixed(1); // Hz
 
   return (
-    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full text-zinc-900 dark:text-zinc-100">
       
       {/* Buton Înapoi Stil Apple */}
       <div className="mb-8">
         <Link
           href="/learn"
-          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 hover:text-black transition-all group"
+          className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 hover:text-black transition-all group"
         >
           <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
           <span>{tr('Înapoi la toate lecțiile', 'Back to all lessons')}</span>
@@ -39,16 +39,16 @@ export default function CondensatorPage() {
 
       {/* Header-ul ghidului */}
       <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 uppercase tracking-wider mb-4">
-          <Zap size={13} className="text-amber-800" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#facc15]/20 border border-[#facc15]/50 text-[11px] font-black text-amber-950 dark:text-amber-300 uppercase tracking-wider mb-4">
+          <Zap size={13} className="text-amber-800 dark:text-amber-300 " />
           <span>{tr('Componente Pasive Fundamentale', 'Passive Components Guide')}</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight leading-[1.1] mb-4">
+        <h1 className="text-3xl sm:text-5xl font-black text-zinc-950 dark:text-white tracking-tight leading-[1.1] mb-4">
           {tr('Condensatorul – Rezervorul și Filtrul de Energie', 'The Capacitor: Energy Buffer & Signal Filter')}
         </h1>
 
-        <p className="text-base sm:text-lg text-zinc-600 font-medium leading-relaxed max-w-2xl">
+        <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed max-w-2xl">
           {tr(
             'De ce este obligatoriu un condensator ceramic de 100nF lângă fiecare microcontroler și cum netezește haosul electric din sursele de alimentare.',
             'Why a 100nF ceramic decoupling capacitor is mandatory next to every microcontroller, and how capacitors smooth electrical ripples.'
@@ -56,15 +56,15 @@ export default function CondensatorPage() {
         </p>
       </div>
 
-      <div className="h-px bg-zinc-200/80 my-8" />
+      <div className="h-px bg-zinc-200/80 dark:bg-white/[0.08] my-8" />
 
       {/* SECȚIUNEA 1: PRINCIPIUL FIZIC */}
       <section className="mb-12 space-y-4">
-        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white tracking-tight">
           {tr('1. Cum funcționează? (Analogia rezervorului tampon)', '1. How it works: The buffer reservoir analogy')}
         </h2>
 
-        <p className="text-sm sm:text-base text-zinc-700 leading-relaxed font-normal">
+        <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
           {tr(
             'Dacă rezistorul este o strângere pe țeava de apă, condensatorul este un ',
             'If a resistor is a pinch in a water pipe, a capacitor is a '
@@ -78,38 +78,38 @@ export default function CondensatorPage() {
 
         {/* 3 Carduri Puncte Cheie */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold mb-2">
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold mb-2 dark:bg-amber-950/30 dark:text-amber-300 ">
               <Waves size={16} />
             </div>
-            <h4 className="font-black text-xs text-zinc-950 uppercase tracking-wider mb-1">
+            <h4 className="font-black text-xs text-zinc-950 dark:text-white uppercase tracking-wider mb-1">
               {tr('Decuplare (Bypass)', 'Decoupling (Bypass)')}
             </h4>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {tr('Filtrează paraziții de înaltă frecvență generați de comutarea ceasului digital.', 'Filters high-frequency parasitic noise generated by digital clock switching.')}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold mb-2">
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold mb-2 dark:bg-emerald-950/30 dark:text-emerald-300 ">
               <Zap size={16} />
             </div>
-            <h4 className="font-black text-xs text-zinc-950 uppercase tracking-wider mb-1">
+            <h4 className="font-black text-xs text-zinc-950 dark:text-white uppercase tracking-wider mb-1">
               {tr('Stocare Tranzitorie', 'Bulk Storage')}
             </h4>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {tr('Absoarbe vârfurile de consum la pornirea motoarelor sau a releelor inductive.', 'Absorbs inductive current spikes when motors, servos, or relays engage.')}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-2">
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold mb-2 dark:bg-blue-950/30 dark:text-blue-300 ">
               <Activity size={16} />
             </div>
-            <h4 className="font-black text-xs text-zinc-950 uppercase tracking-wider mb-1">
+            <h4 className="font-black text-xs text-zinc-950 dark:text-white uppercase tracking-wider mb-1">
               {tr('Filtrare Semnal (RC)', 'RC Filtering')}
             </h4>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {tr('Formează filtre trece-jos sau trece-sus pentru curățarea semnalelor analogice ADC.', 'Creates low-pass and high-pass filters to clean analog sensor readings for ADC.')}
             </p>
           </div>
@@ -117,13 +117,13 @@ export default function CondensatorPage() {
       </section>
 
       {/* SECȚIUNEA 2: SIMULATOR VIZUAL INTERACTIV DE STABILIZARE */}
-      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xs">
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-[#facc15]/20 border border-[#facc15]/40 px-2.5 py-0.5 rounded-full mb-1.5 inline-block">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-[#facc15]/20 border border-[#facc15]/40 px-2.5 py-0.5 rounded-full mb-1.5 inline-block dark:text-amber-300 ">
               {tr('LABORATOR INTERACTIV 1', 'INTERACTIVE LAB 1')}
             </span>
-            <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-black text-zinc-950 dark:text-white tracking-tight">
               {tr('Simulare: Efectul Condensatorului pe Linia de Alimentare', 'Simulation: Power Rail Smoothing Effect')}
             </h3>
           </div>
@@ -150,7 +150,7 @@ export default function CondensatorPage() {
               <span className={`w-2.5 h-2.5 rounded-full ${inCircuit ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
               {inCircuit ? tr('CANAL 1: Semnal Stabilizat (DC Curat)', 'CH1: Stabilized Rail (Clean DC)') : tr('CANAL 1: Zgomot & Căderi de Tensiune', 'CH1: Severe Noise & Rail Sag')}
             </span>
-            <span className="text-zinc-500">500mV / div • 10ms</span>
+            <span className="text-zinc-500 dark:text-zinc-400">500mV / div • 10ms</span>
           </div>
 
           {/* Formă de Undă SVG Simulată */}
@@ -177,17 +177,17 @@ export default function CondensatorPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 text-xs">
             <div>
-              <span className="text-zinc-500 block">{tr('Tensiune Medie', 'Average Voltage')}</span>
+              <span className="text-zinc-500 dark:text-zinc-400 block">{tr('Tensiune Medie', 'Average Voltage')}</span>
               <span className="font-bold text-zinc-200">3.30 V</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">{tr('Variație Ripple (Vpp)', 'Ripple Peak-to-Peak')}</span>
+              <span className="text-zinc-500 dark:text-zinc-400 block">{tr('Variație Ripple (Vpp)', 'Ripple Peak-to-Peak')}</span>
               <span className={`font-bold ${inCircuit ? 'text-emerald-400' : 'text-red-400'}`}>
                 {inCircuit ? '~15 mV (Excelent)' : '~950 mV (Pericol Reset)'}
               </span>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <span className="text-zinc-500 block">{tr('Stare Microcontroler', 'MCU Operating State')}</span>
+              <span className="text-zinc-500 dark:text-zinc-400 block">{tr('Stare Microcontroler', 'MCU Operating State')}</span>
               <span className={`font-bold ${inCircuit ? 'text-emerald-400' : 'text-amber-400'}`}>
                 {inCircuit ? tr('Stabil (100% Uptime)', 'Rock-Solid Uptime') : tr('Reset Brownout Iminent', 'Brownout Reset')}
               </span>
@@ -197,15 +197,15 @@ export default function CondensatorPage() {
       </section>
 
       {/* SECȚIUNEA 3: CALCULATOR DE LABORATOR FILTRU RC */}
-      <section className="mb-12 rounded-3xl border border-zinc-200/80 bg-zinc-50 p-6 sm:p-8">
+      <section className="mb-12 rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50 p-6 sm:p-8 dark:bg-zinc-900">
         <div className="mb-6">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 bg-white border border-zinc-200 px-2.5 py-0.5 rounded-full mb-1.5 inline-block">
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300 bg-white border border-zinc-200 px-2.5 py-0.5 rounded-full mb-1.5 inline-block dark:bg-zinc-900 dark:border-white/10">
             {tr('LABORATOR INTERACTIV 2', 'INTERACTIVE LAB 2')}
           </span>
-          <h3 className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">
+          <h3 className="text-lg sm:text-xl font-black text-zinc-950 dark:text-white tracking-tight">
             {tr('Calculator Filtru RC & Constanta de Timp (Tau)', 'RC Filter & Time Constant (Tau) Calculator')}
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-600 font-medium">
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-medium">
             {tr(
               'Ajustează valorile rezistenței și ale condensatorului pentru a calcula frecvența de tăiere a filtrului trece-jos (Low-Pass Filter) și timpul de încărcare.',
               'Adjust the resistance and capacitance sliders to calculate the Low-Pass cut-off frequency and RC charge timing.'
@@ -213,13 +213,13 @@ export default function CondensatorPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] shadow-xs dark:bg-zinc-900">
           {/* Slidere */}
           <div className="space-y-5">
             <div>
-              <div className="flex justify-between text-xs font-black text-zinc-900 mb-1.5">
+              <div className="flex justify-between text-xs font-black text-zinc-900 dark:text-zinc-100 mb-1.5">
                 <span>{tr('Rezistență (R):', 'Resistance (R):')}</span>
-                <span className="text-amber-800 font-mono text-sm">{resistorVal} kΩ</span>
+                <span className="text-amber-800 font-mono text-sm dark:text-amber-300 ">{resistorVal} kΩ</span>
               </div>
               <input
                 type="range"
@@ -233,9 +233,9 @@ export default function CondensatorPage() {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-black text-zinc-900 mb-1.5">
+              <div className="flex justify-between text-xs font-black text-zinc-900 dark:text-zinc-100 mb-1.5">
                 <span>{tr('Capacitate (C):', 'Capacitance (C):')}</span>
-                <span className="text-amber-800 font-mono text-sm">{capacitorVal} nF ({ (capacitorVal / 1000).toFixed(3) } µF)</span>
+                <span className="text-amber-800 font-mono text-sm dark:text-amber-300 ">{capacitorVal} nF ({ (capacitorVal / 1000).toFixed(3) } µF)</span>
               </div>
               <input
                 type="range"
@@ -251,27 +251,27 @@ export default function CondensatorPage() {
           </div>
 
           {/* Rezultate Fizice */}
-          <div className="flex flex-col justify-center gap-3 bg-zinc-50 p-4 rounded-xl border border-zinc-200/80">
+          <div className="flex flex-col justify-center gap-3 bg-zinc-50 p-4 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] dark:bg-zinc-900">
             <div>
-              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block">
                 {tr('Frecvență de Tăiere (fc = 1 / 2πRC):', 'Cut-off Frequency (fc = 1 / 2πRC):')}
               </span>
-              <span className="text-2xl font-black text-zinc-950 font-mono">
+              <span className="text-2xl font-black text-zinc-950 dark:text-white font-mono">
                 {Number(cutoffFreqHz) > 1000 ? `${(Number(cutoffFreqHz) / 1000).toFixed(2)} kHz` : `${cutoffFreqHz} Hz`}
               </span>
-              <span className="text-[10px] text-zinc-500 block">
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
                 {tr('Semnalele peste această frecvență sunt atenuate către masă.', 'Frequencies above this threshold are shunted to ground.')}
               </span>
             </div>
 
-            <div className="pt-2 border-t border-zinc-200">
-              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
+            <div className="pt-2 border-t border-zinc-200 dark:border-white/10">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block">
                 {tr('Constanta de Timp Tau (τ = R × C):', 'Time Constant Tau (τ = R × C):')}
               </span>
-              <span className="text-xl font-black text-zinc-950 font-mono">
+              <span className="text-xl font-black text-zinc-950 dark:text-white font-mono">
                 {tauMs} ms
               </span>
-              <span className="text-[10px] text-zinc-500 block">
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
                 {tr('Condensatorul ajunge la 63.2% din tensiunea sursei în acest interval.', 'Capacitor reaches 63.2% of input voltage in one Tau.')}
               </span>
             </div>
@@ -281,19 +281,19 @@ export default function CondensatorPage() {
 
       {/* SECȚIUNEA 4: TIPURI DE CONDENSATOARE & AVERTISMENT */}
       <section className="mb-12 space-y-4">
-        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white tracking-tight">
           {tr('2. Tipuri folosite în practică & reguli esențiale', '2. Standard Types in Practice')}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <span className="text-[10px] font-black uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md mb-2 inline-block">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs">
+            <span className="text-[10px] font-black uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md mb-2 inline-block dark:text-amber-300 dark:bg-amber-950/30 ">
               {tr('NEPOLARIZAT', 'NON-POLARIZED')}
             </span>
-            <h4 className="font-black text-sm text-zinc-950 mb-1.5">
+            <h4 className="font-black text-sm text-zinc-950 dark:text-white mb-1.5">
               {tr('Condensator Ceramic (100nF / 0.1µF)', 'Ceramic Capacitors (100nF / 0.1µF)')}
             </h4>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {tr(
                 'Nu are plus sau minus. Se montează fizic cât mai aproape de pinii VCC și GND ai microcontrolerului pentru a filtra zgomotul de înaltă frecvență.',
                 'No positive or negative terminals. Solder them as physically close as possible to the VCC and GND pins of your ICs.'
@@ -301,14 +301,14 @@ export default function CondensatorPage() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <span className="text-[10px] font-black uppercase text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md mb-2 inline-block">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/[0.08] dark:border-white/[0.08] shadow-xs">
+            <span className="text-[10px] font-black uppercase text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md mb-2 inline-block dark:text-blue-300 dark:bg-blue-950/30 ">
               {tr('POLARIZAT', 'POLARIZED')}
             </span>
-            <h4 className="font-black text-sm text-zinc-950 mb-1.5">
+            <h4 className="font-black text-sm text-zinc-950 dark:text-white mb-1.5">
               {tr('Condensator Electrolitic (10µF – 1000µF)', 'Electrolytic Capacitors (10µF – 1000µF)')}
             </h4>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {tr(
                 'Are capacitate mare de stocare, ideal la intrarea și ieșirea regulatoarelor de tensiune (ex: 7805, AMS1117). Atenție strictă la polaritate!',
                 'High capacitance reservoir, ideal for linear and switching voltage regulator rails (e.g. 7805, AMS1117). Watch polarity strictly!'
@@ -318,13 +318,13 @@ export default function CondensatorPage() {
         </div>
 
         {/* Casetă Avertisment Siguranță */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3">
-          <ShieldAlert size={20} className="text-amber-700 shrink-0 mt-0.5" />
+        <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 dark:text-amber-300 flex items-start gap-3 dark:bg-amber-950/30 dark:border-amber-400/25 ">
+          <ShieldAlert size={20} className="text-amber-700 shrink-0 mt-0.5 dark:text-amber-300 " />
           <div className="space-y-1">
-            <h5 className="font-black text-xs uppercase tracking-wider text-amber-950">
+            <h5 className="font-black text-xs uppercase tracking-wider text-amber-950 dark:text-amber-300">
               {tr('Atenție Critică la Polaritate:', 'Critical Safety: Watch Reverse Polarity')}
             </h5>
-            <p className="text-xs text-amber-900 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed dark:text-amber-300 ">
               {tr(
                 'Condensatoarele electrolitice au o bandă verticală albă marcată cu semnul minus (-) care indică pinul negativ (catodul). Dacă îl conectezi invers, electrolitul din interior fierbe, carcasa de aluminiu se umflă și se poate descărca exploziv! Verifică de două ori montajul.',
                 'Electrolytic capacitors have a visible stripe with minus (-) signs denoting the cathode. Connecting them backwards causes the internal electrolyte to boil and rupture the can violently! Always verify polarity.'

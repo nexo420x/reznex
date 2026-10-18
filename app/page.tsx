@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
+import { MotionConfig, motion, type Variants } from "framer-motion";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BookOpen, Check, ChevronRight, Copy, FolderOpen, Layers, Library } from "lucide-react";
@@ -41,9 +41,9 @@ const PRIMARY_BTN =
   FOCUS;
 
 const H2 =
-  "[font-size:clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]";
+  "[font-size:clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]";
 
-const LEDE = "text-[17px] leading-[1.5] text-zinc-600 [text-wrap:pretty]";
+const LEDE = "text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]";
 
 const CONTAINER = "mx-auto w-full max-w-[1120px]";
 
@@ -144,7 +144,6 @@ const TRACES: { d: string; pad: [number, number] }[] = [
 ];
 
 function HeroTraces() {
-  const reduce = useReducedMotion();
   const mask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
   return (
     <svg
@@ -158,27 +157,24 @@ function HeroTraces() {
         const delay = 0.35 + i * 0.12;
         return (
           <g key={trace.d}>
-            <motion.path
+            <path
               d={trace.d}
               fill="none"
-              stroke="#18181b"
+              stroke="currentColor"
+              className="home-trace-draw text-zinc-900 dark:text-zinc-400"
               strokeOpacity={0.16}
               strokeWidth={1.5}
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay }}
+              pathLength={1}
+              style={{ animationDelay: `${delay}s` }}
             />
-            <motion.circle
+            <circle
               cx={trace.pad[0]}
               cy={trace.pad[1]}
               r={4}
               fill={YELLOW}
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: delay + 1.4 }}
             />
           </g>
         );
@@ -204,17 +200,17 @@ function Hero() {
       >
         <motion.h1
           variants={heroItem}
-          className="[font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance]"
+          className="[font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100"
         >
           {t("home.heroTitle", "Construiește cu sens.")}
-          <span className="block text-zinc-400">
+          <span className="block text-zinc-500 dark:text-zinc-400">
             {t("home.heroTitleAccent", "Împărtășește pe Reznex.")}
           </span>
         </motion.h1>
 
         <motion.p
           variants={heroItem}
-          className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty]"
+          className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400"
         >
           {t(
             "home.heroDescriptionNew",
@@ -228,7 +224,7 @@ function Hero() {
           </Link>
           <Link
             href={user ? "/biblioteca" : "/projects"}
-            className={`group inline-flex items-center text-[15px] font-medium text-zinc-950 ${FOCUS} rounded-md`}
+            className={`group inline-flex items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS} rounded-md`}
           >
             {user ? t("home.openLibrary", "Deschide Biblioteca") : t("home.projects", "Explorează proiectele")}
             <ChevronRight
@@ -241,11 +237,11 @@ function Hero() {
         </motion.div>
 
         {!user && (
-          <motion.p variants={heroItem} className="mt-8 text-sm text-zinc-500">
+          <motion.p variants={heroItem} className="mt-8 text-sm text-zinc-500 dark:text-zinc-400">
             {t("home.alreadyMember", "Ai deja un cont?")}{" "}
             <Link
               href="/login"
-              className={`font-medium text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-950 ${FOCUS} rounded-sm`}
+              className={`font-medium text-zinc-950 dark:text-zinc-100 underline decoration-zinc-300 dark:decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:hover:decoration-zinc-100 ${FOCUS} rounded-sm`}
             >
               {t("home.signIn", "Intră în cont")}
             </Link>
@@ -299,7 +295,7 @@ function CardTraces() {
     <svg
       aria-hidden="true"
       viewBox="0 0 400 240"
-      className="pointer-events-none absolute right-0 top-0 hidden w-[64%] text-zinc-900/20 lg:block"
+      className="pointer-events-none absolute right-0 top-0 hidden w-[64%] text-zinc-900/20 lg:block dark:text-zinc-100/20"
     >
       <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
         <path d="M400 210H250L210 170H110" />
@@ -339,9 +335,9 @@ function StartSection() {
                 key={key}
                 href={big && user ? "/projects" : href}
                 className={[
-                  "group relative flex flex-col justify-between overflow-hidden bg-[#f5f5f7] p-7 sm:p-9",
+                  "group relative flex flex-col justify-between overflow-hidden bg-[#f5f5f7] dark:bg-[#161619] dark:ring-1 dark:ring-inset dark:ring-white/[0.08] p-7 sm:p-9",
                   "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75",
-                  "[@media(hover:hover)]:hover:bg-[#efeff2]",
+                  "[@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#1c1c20]",
                   big
                     ? "min-h-[20rem] rounded-[32px] lg:col-span-3 lg:row-span-2 lg:min-h-[32rem]"
                     : "min-h-[15rem] rounded-[28px] lg:col-span-2",
@@ -349,11 +345,11 @@ function StartSection() {
                 ].join(" ")}
               >
                 {big && <CardTraces />}
-                <Icon size={26} strokeWidth={1.75} className="relative text-zinc-900" aria-hidden="true" />
+                <Icon size={26} strokeWidth={1.75} className="relative text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
 
                 <div className="relative mt-12">
                   <h3
-                    className={`font-semibold text-zinc-950 [text-wrap:balance] ${
+                    className={`font-semibold text-zinc-950 dark:text-zinc-100 [text-wrap:balance] ${
                       big
                         ? "[font-size:clamp(1.75rem,3vw,2.5rem)] leading-[1.1] tracking-[-0.03em]"
                         : "text-[1.5rem] leading-[1.15] tracking-[-0.025em]"
@@ -362,7 +358,7 @@ function StartSection() {
                     {t(title, titleFallback)}
                   </h3>
                   <p className={`${LEDE} mt-3 ${big ? "max-w-md" : "max-w-sm"}`}>{t(desc, descFallback)}</p>
-                  <span className="mt-5 inline-flex items-center text-[15px] font-medium text-zinc-950">
+                  <span className="mt-5 inline-flex items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100">
                     {t(action, actionFallback)}
                     <ChevronRight
                       size={18}
@@ -407,28 +403,28 @@ function DomainsSection() {
           </p>
         </div>
 
-        <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
+        <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08] border-y border-zinc-200 dark:border-white/[0.08]">
           {HUB_ITEMS.map(({ key, href, Icon, title, desc }) => (
             <li key={key}>
               <Link
                 href={href}
-                className={`group -mx-4 flex items-start gap-4 rounded-2xl px-4 py-5 transition-colors duration-150 active:bg-zinc-200/70 [@media(hover:hover)]:hover:bg-zinc-100 ${FOCUS}`}
+                className={`group -mx-4 flex items-start gap-4 rounded-2xl px-4 py-5 transition-colors duration-150 active:bg-zinc-200/70 dark:active:bg-white/[0.08] [@media(hover:hover)]:hover:bg-zinc-100 dark:[@media(hover:hover)]:hover:bg-white/[0.05] ${FOCUS}`}
               >
-                <span className="mt-0.5 text-zinc-900">
+                <span className="mt-0.5 text-zinc-900 dark:text-zinc-100">
                   <Icon />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-medium leading-snug tracking-[-0.01em] text-zinc-950">
+                  <span className="block text-[17px] font-medium leading-snug tracking-[-0.01em] text-zinc-950 dark:text-white">
                     {t(`home.hub.${key}.title`, title)}
                   </span>
-                  <span className="mt-1 block text-[15px] leading-[1.45] text-zinc-500">
+                  <span className="mt-1 block text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
                     {t(`home.hub.${key}.desc`, desc)}
                   </span>
                 </span>
                 <ChevronRight
                   size={20}
                   strokeWidth={2}
-                  className="mt-1 shrink-0 text-zinc-300 transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-zinc-500"
+                  className="mt-1 shrink-0 text-zinc-300 dark:text-zinc-600 transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-zinc-500 dark:group-hover:text-zinc-300"
                   aria-hidden="true"
                 />
               </Link>
@@ -448,7 +444,7 @@ function LibraryBanner() {
   return (
     <section aria-labelledby="library-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
       <div className={CONTAINER}>
-        <div className="flex flex-col items-start justify-between gap-10 rounded-[32px] bg-zinc-950 px-7 py-12 sm:px-14 sm:py-16 md:flex-row md:items-end">
+        <div className="flex flex-col items-start justify-between gap-10 rounded-[32px] bg-zinc-950 dark:border dark:border-white/[0.08] px-7 py-12 sm:px-14 sm:py-16 md:flex-row md:items-end">
           <div>
             <h2
               id="library-title"
@@ -508,7 +504,7 @@ function CopyChip({
   };
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-2xl bg-zinc-950 py-1.5 pl-5 pr-1.5 font-mono text-[13px] text-zinc-100">
+    <div className="flex items-center justify-between gap-2 rounded-2xl bg-zinc-950 py-1.5 pl-5 pr-1.5 font-mono text-[13px] text-zinc-100 dark:border dark:border-white/10">
       <code className="min-w-0 select-all overflow-x-auto whitespace-nowrap py-2">
         <span className="mr-2 select-none text-[#facc15]">{prefix}</span>
         {text}
@@ -534,7 +530,7 @@ function DeveloperSection() {
   const copyLabel = tr("Copiază", "Copy");
   const copiedLabel = tr("Copiat", "Copied");
 
-  const linkClass = `group mt-6 inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 ${FOCUS}`;
+  const linkClass = `group mt-6 inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`;
   const chevron = (
     <ChevronRight
       size={18}
@@ -550,7 +546,7 @@ function DeveloperSection() {
         <div className="max-w-xl">
           <h2
             id="dev-title"
-            className="[font-size:clamp(1.75rem,3.4vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 [text-wrap:balance]"
+            className="[font-size:clamp(1.75rem,3.4vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]"
           >
             {tr("Când vrei să mergi mai departe", "When you're ready to go further")}
           </h2>
@@ -562,12 +558,12 @@ function DeveloperSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid border-t border-zinc-200 pt-10 md:grid-cols-2">
-          <div className="pb-10 md:border-r md:border-zinc-200 md:pb-0 md:pr-12">
-            <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950">
+        <div className="mt-10 grid border-t border-zinc-200 dark:border-white/[0.08] pt-10 md:grid-cols-2">
+          <div className="pb-10 md:border-r md:border-zinc-200 dark:md:border-white/[0.08] md:pb-0 md:pr-12">
+            <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
               {tr("Reznex în terminal", "Reznex in your terminal")}
             </h3>
-            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600">
+            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
               {tr(
                 "Pinout-uri pentru ESP32, STM32, Arduino și Pi Pico, plus calculatoare de antene, direct din linia de comandă.",
                 "Pinouts for ESP32, STM32, Arduino and Pi Pico, plus antenna calculators, right from the command line."
@@ -580,11 +576,11 @@ function DeveloperSection() {
             </Link>
           </div>
 
-          <div className="border-t border-zinc-200 pt-10 md:border-t-0 md:pl-12 md:pt-0">
-            <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950">
+          <div className="border-t border-zinc-200 dark:border-white/[0.08] pt-10 md:border-t-0 md:pl-12 md:pt-0">
+            <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
               {tr("API personal", "Personal API")}
             </h3>
-            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600">
+            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
               {tr(
                 "Preia proiectele publicate, antenele salvate și statisticile contului în propriul tău portofoliu, cu o cheie cu permisiuni limitate.",
                 "Pull your published projects, saved antennas and account stats into your own portfolio with a key that has limited scopes."
@@ -616,7 +612,7 @@ export default function HomePage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black`}
+        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black dark:bg-[#09090b] dark:text-zinc-100`}
         style={{
           fontFamily:
             "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
