@@ -161,7 +161,7 @@ function HeroTraces() {
               d={trace.d}
               fill="none"
               stroke="currentColor"
-              className="home-trace-draw text-zinc-900 dark:text-zinc-400"
+              className="home-trace-draw text-zinc-900 dark:text-zinc-300"
               strokeOpacity={0.16}
               strokeWidth={1.5}
               strokeLinecap="round"

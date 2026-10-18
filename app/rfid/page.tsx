@@ -55,7 +55,7 @@ function HeroTraces() {
         const delay = 0.35 + i * 0.12;
         return (
           <g key={trace.d}>
-            <motion.path d={trace.d} fill="none" stroke="#18181b" strokeOpacity={0.16} strokeWidth={1.5}
+            <motion.path d={trace.d} fill="none" stroke="currentColor" className="text-zinc-900 dark:text-zinc-300" strokeOpacity={0.16} strokeWidth={1.5}
               strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
               initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
               transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay }} />

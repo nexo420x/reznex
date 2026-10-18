@@ -2,63 +2,19 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import HeroTraces from "@/components/HeroTraces";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
-import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useLocale } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
 import BookmarkButton from "@/components/BookmarkButton";
-import {
-  BookOpen,
-  Clock,
-  ArrowRight,
-  Sparkles,
-  Zap,
-  CheckCircle2,
-  Search,
-  X,
-  Cpu,
-  Layers,
-  SlidersHorizontal,
-  Compass,
-} from "lucide-react";
+import { BookOpen, Clock, ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-sans",
 });
-
-// --- APPLE MOTION SPRING VARIANTS ---
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const cardSpringVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.98,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring",
-      damping: 24,
-      stiffness: 220,
-      mass: 0.8,
-    },
-  },
-};
 
 // --- DATA STRUCTURE ---
 export type CategoryKey = "all" | "discrete" | "mcu" | "protocols";
@@ -354,7 +310,6 @@ const LECTIE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export default function LearnIndex() {
-  const t = useTranslations();
   const { locale } = useLocale();
   const isEnglish = locale === "en";
 
@@ -383,251 +338,97 @@ export default function LearnIndex() {
     });
   }, [activeCategory, searchQuery]);
 
+  const categories: { id: CategoryKey; label: string }[] = [
+    { id: "all", label: isEnglish ? "All lessons" : "Toate lecțiile" },
+    { id: "discrete", label: isEnglish ? "Discrete components" : "Componente discrete" },
+    { id: "mcu", label: isEnglish ? "Microcontrollers & IoT" : "Microcontrolere & IoT" },
+    { id: "protocols", label: isEnglish ? "Protocols & PCB" : "Protocoale & cablaje" },
+  ];
+  const resetFilters = () => { setActiveCategory("all"); setSearchQuery(""); };
+
   return (
-    <div
-      className={`${inter.variable} min-h-screen flex flex-col bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#facc15] selection:text-black relative overflow-x-hidden`}
-    >
-      {/* BACKGROUND SUBTIL CARTOFIAT DE INGINERIE */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center select-none">
-        <div
-          className="absolute inset-0 opacity-[0.015] dark:opacity-[0.035]"
-          style={{
-            backgroundImage: `radial-gradient(currentColor 1.2px, transparent 1.2px)`,
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#facc15]/10 dark:bg-[#facc15]/5 blur-[150px] rounded-full pointer-events-none" />
-      </div>
-
+    <div className={`${inter.variable} flex min-h-screen flex-col bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black dark:bg-[#09090b] dark:text-zinc-100`} style={{ fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       <Navbar />
-
-      <main className="flex-1 relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
-        {/* HERO SECTION APPLE-STYLE */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#facc15]/20 dark:bg-[#facc15]/10 border border-[#facc15]/40 dark:border-[#facc15]/30 text-xs font-black text-amber-950 dark:text-amber-300 mb-5 shadow-sm">
-            <Compass className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
-            <span>
-              {isEnglish
-                ? "PRACTICAL HARDWARE ENGINEERING • REZNEX HUB"
-                : "INGINERIE HARDWARE PRACTICĂ • REZNEX HUB"}
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-[1.1] mb-5">
-            {isEnglish ? "Understand the physics" : "Înțelege electronica"}{" "}
-            <span className="text-black bg-[#facc15] px-3.5 py-0.5 rounded-2xl inline-block -rotate-1 shadow-[0_6px_20px_rgba(250,204,21,0.25)] border border-[#eab308]">
-              {isEnglish ? "behind your circuits." : "din spatele plăcilor."}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
-            {isEnglish
-              ? "No inutil theory. Real components, practical equations, interactive calculators, and laboratory schematics built specifically for makers and engineers."
-              : "Fără teorie inutilă. Componente reale, formule practice de laborator, calculatoare interactive și diagrame concepute special pentru makeri și ingineri."}
-          </p>
-
-          {/* STATS STRIP CONCIS */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs font-black text-zinc-800 dark:text-zinc-200">
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
-              <Sparkles size={13} className="text-amber-500" />
-              <span>{isEnglish ? "12 Core Modules" : "12 Module Fundamentale"}</span>
-            </div>
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
-              <SlidersHorizontal size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>{isEnglish ? "Simulators Included" : "Calculatoare Interactive"}</span>
-            </div>
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121215] border border-zinc-200/80 dark:border-white/10 shadow-xs">
-              <CheckCircle2 size={13} className="text-zinc-900 dark:text-zinc-100" />
-              <span>{isEnglish ? "Zero Blind Copying" : "Zero Copiat Orbeste"}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* CONTROALE NAVIGARE & CĂUTARE (APPLE SEGMENTED CONTROLS) */}
-        <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4 bg-white/80 dark:bg-[#121215]/80 p-2 sm:p-2.5 rounded-3xl border border-zinc-200/80 dark:border-white/10 backdrop-blur-xl shadow-xs">
-          {/* Segmented Filter Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-            <button
-              type="button"
-              onClick={() => setActiveCategory("all")}
-              className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
-                activeCategory === "all"
-                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
-                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {isEnglish ? "All Lessons" : "Toate Lecțiile"} ({LECTII.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveCategory("discrete")}
-              className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
-                activeCategory === "discrete"
-                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
-                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {isEnglish ? "Discrete & Passive" : "Componente Discrete"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveCategory("mcu")}
-              className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
-                activeCategory === "mcu"
-                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
-                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {isEnglish ? "MCU & IoT" : "Microcontrolere & IoT"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveCategory("protocols")}
-              className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
-                activeCategory === "protocols"
-                  ? "bg-zinc-950 text-white dark:bg-amber-400 dark:text-black shadow-sm"
-                  : "bg-zinc-100/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {isEnglish ? "Protocols & PCB" : "Protocoale & Cablaje"}
-            </button>
-          </div>
-
-          {/* Search Box Instantaneu */}
-          <div className="relative w-full md:w-72">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isEnglish ? "Search resistor, SPI, ESP32..." : "Caută rezistor, SPI, ESP32..."}
-              className="w-full bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl pl-10 pr-9 py-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#facc15] transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* GRID CARDURI LECTII APPLE-STYLE */}
-        {filteredLectii.length === 0 ? (
-          <div className="text-center py-20 bg-white/70 dark:bg-[#121215]/70 rounded-3xl border border-zinc-200 dark:border-white/10 p-8 shadow-xs">
-            <BookOpen className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" />
-            <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
-              {isEnglish
-                ? "No lessons match your search query."
-                : "Nicio lecție nu corespunde căutării tale."}
+      <main className="flex-1">
+        <section aria-labelledby="learn-title" className="relative isolate overflow-hidden px-5 pb-14 pt-24 text-center sm:px-8 sm:pb-20 sm:pt-32">
+          <HeroTraces />
+          <div className="mx-auto flex max-w-4xl flex-col items-center">
+            <p className="mb-5 flex items-center gap-2 text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              {isEnglish ? "Electronics, step by step" : "Electronică, pas cu pas"}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory("all");
-                setSearchQuery("");
-              }}
-              className="mt-3 px-4 py-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold"
-            >
-              {isEnglish ? "Reset Filters" : "Resetează Filtrele"}
-            </button>
+            <h1 id="learn-title" className="text-[clamp(2.5rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.045em] [text-wrap:balance]">
+              {isEnglish ? "Understand electronics." : "Înțelege electronica."}
+              <span className="mt-1 block text-zinc-500 dark:text-zinc-400">{isEnglish ? "Bring your ideas to life." : "Dă viață ideilor tale."}</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-zinc-600 [text-wrap:pretty] dark:text-zinc-400 sm:text-lg">
+              {isEnglish ? "From your first resistor to connected circuits. Explore real components, practical explanations, and interactive calculators at your own pace." : "De la primul rezistor la circuite conectate. Descoperă componente reale, explicații practice și calculatoare interactive, în ritmul tău."}
+            </p>
+            <div className="relative mt-9 w-full max-w-md">
+              <label htmlFor="learn-search" className="sr-only">{isEnglish ? "Search lessons" : "Caută lecții"}</label>
+              <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
+              <input id="learn-search" type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={isEnglish ? "Search: resistor, SPI, ESP32…" : "Caută: rezistor, SPI, ESP32…"} className="h-12 w-full rounded-full border border-zinc-200/80 bg-[#f5f5f7] pl-12 pr-5 text-base text-zinc-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-500 focus:border-zinc-400 focus:ring-4 focus:ring-zinc-950/5 dark:border-white/10 dark:bg-[#18181b] dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-white/30 dark:focus:ring-white/10" />
+            </div>
+            <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+              <span>{isEnglish ? `${LECTII.length} practical lessons` : `${LECTII.length} lecții practice`}</span>
+              <span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={13} aria-hidden="true" />{isEnglish ? "Interactive calculators" : "Calculatoare interactive"}</span>
+            </div>
           </div>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-          >
-            {filteredLectii.map((lectie) => {
-              const enData = LESSONS_EN[lectie.slug];
-              const title = isEnglish && enData ? enData.title : lectie.titlu;
-              const desc = isEnglish && enData ? enData.description : lectie.descriere;
-              const categoryLabel = isEnglish ? lectie.categorieEn : lectie.categorie;
-              const icon = LECTIE_ICONS[lectie.slug];
+        </section>
 
-              return (
-                <motion.div key={lectie.slug} variants={cardSpringVariants}>
-                  <Link
-                    href={`/learn/${lectie.slug}`}
-                    className="group block h-full no-underline"
-                  >
-                    <div className="relative flex flex-col justify-between h-full rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#121215] p-6 sm:p-7 shadow-xs hover:shadow-md dark:hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] hover:border-zinc-400/80 dark:hover:border-white/[0.18] transition-all duration-300 overflow-hidden active:scale-[0.98]">
-                      {/* Top Specular Line subtil */}
-                      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-zinc-200 dark:via-white/[0.15] to-transparent" />
+        <section aria-labelledby="learn-catalog" className="mx-auto max-w-[1200px] px-5 pb-24 sm:px-8 sm:pb-32">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="learn-catalog" className="text-2xl font-semibold tracking-tight sm:text-3xl">{isEnglish ? "Find your next lesson." : "Alege următoarea lecție."}</h2>
+            <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">{isEnglish ? `${filteredLectii.length} of ${LECTII.length} lessons` : `${filteredLectii.length} din ${LECTII.length} lecții`}</p>
+          </div>
+          <div role="group" aria-label={isEnglish ? "Filter lessons" : "Filtrează lecțiile"} className="-mx-5 mb-7 flex gap-2 overflow-x-auto px-5 py-2 sm:mx-0 sm:px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categories.map(category => (
+              <button key={category.id} type="button" aria-pressed={activeCategory === category.id} onClick={() => setActiveCategory(category.id)} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-medium transition-[color,background-color,transform] duration-200 active:scale-[0.97] motion-reduce:transform-none ${activeCategory === category.id ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950" : "bg-[#eeeef1] text-zinc-700 hover:bg-zinc-200 dark:bg-[#18181b] dark:text-zinc-300 dark:hover:bg-zinc-800"}`}>
+                {category.label}
+              </button>
+            ))}
+          </div>
 
-                      <div>
-                        {/* Header: Iconita Neagra/Galbena + Badges */}
-                        <div className="flex items-center justify-between gap-3 mb-5">
-                          <div className="w-11 h-11 rounded-2xl bg-zinc-950 dark:bg-[#18181f] text-[#facc15] border border-transparent dark:border-white/10 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
-                            {icon}
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            {lectie.hasCalculator && (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#facc15]/20 dark:bg-[#facc15]/15 text-amber-950 dark:text-amber-300 border border-[#facc15]/50 dark:border-[#facc15]/30">
-                                {isEnglish ? "Interactive" : "Simulator"}
-                              </span>
-                            )}
-                            <BookmarkButton
-                              variant="icon"
-                              item={{
-                                id: `learn-${lectie.slug}`,
-                                title: title,
-                                category: `Lecție ${categoryLabel}`,
-                                url: `/learn/${lectie.slug}`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Categorie Text */}
-                        <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-1.5">
-                          {categoryLabel}
-                        </span>
-
-                        {/* Titlu */}
-                        <h2 className="text-base sm:text-lg font-black text-zinc-950 dark:text-zinc-50 group-hover:text-black dark:group-hover:text-amber-400 mb-2 tracking-tight leading-snug transition-colors">
-                          {title}
-                        </h2>
-
-                        {/* Descriere */}
-                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed mb-6">
-                          {desc}
-                        </p>
-                      </div>
-
-                      {/* Footer Card */}
-                      <div className="pt-4 border-t border-zinc-100 dark:border-white/[0.08] flex items-center justify-between gap-2 mt-auto">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-mono">
-                          <Clock size={13} className="text-zinc-500 dark:text-zinc-400" />
-                          <span>
-                            {isEnglish
-                              ? `${lectie.timpCitire.replace(" min", " min read")}`
-                              : `${lectie.timpCitire} lectură`}
-                          </span>
-                        </div>
-
-                        <div className="inline-flex items-center gap-1 text-xs font-black text-zinc-950 dark:text-zinc-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all">
-                          <span>{isEnglish ? "Open Guide" : "Deschide Ghidul"}</span>
-                          <ArrowRight size={14} className="stroke-[3]" />
-                        </div>
-                      </div>
+          {filteredLectii.length === 0 ? (
+            <div className="rounded-[28px] border border-zinc-200 bg-white px-6 py-16 text-center dark:border-white/10 dark:bg-[#18181b]">
+              <BookOpen size={32} aria-hidden="true" className="mx-auto mb-4 text-zinc-500 dark:text-zinc-400" />
+              <h3 className="text-lg font-semibold">{isEnglish ? "No lessons found." : "Nu am găsit lecții."}</h3>
+              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{isEnglish ? "Try another search or explore all categories." : "Încearcă altă căutare sau explorează toate categoriile."}</p>
+              <button type="button" onClick={resetFilters} className="mt-6 min-h-11 rounded-full bg-zinc-950 px-6 text-sm font-medium text-white dark:bg-white dark:text-zinc-950">{isEnglish ? "Reset filters" : "Resetează filtrele"}</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {filteredLectii.map(lectie => {
+                const enData = LESSONS_EN[lectie.slug];
+                const title = isEnglish && enData ? enData.title : lectie.titlu;
+                const desc = isEnglish && enData ? enData.description : lectie.descriere;
+                const categoryLabel = isEnglish ? lectie.categorieEn : lectie.categorie;
+                return (
+                  <article key={lectie.slug} className="group relative flex h-full flex-col rounded-[28px] border border-zinc-200/80 bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.025)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-zinc-300 hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.2)] dark:border-white/10 dark:bg-[#18181b] dark:hover:border-white/20 dark:hover:bg-[#202024] sm:p-7">
+                    <div className="mb-6 flex items-center justify-between gap-3">
+                      <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">{LECTIE_ICONS[lectie.slug]}</span>
+                      <BookmarkButton variant="icon" className="relative z-10 min-h-11 min-w-11" item={{ id: `learn-${lectie.slug}`, title, category: `${isEnglish ? "Lesson" : "Lecție"} ${categoryLabel}`, url: `/learn/${lectie.slug}` }} />
                     </div>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        )}
+                    <p className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">{categoryLabel}</p>
+                    <h3 className="text-xl font-semibold leading-snug tracking-[-0.025em]">
+                      <Link href={`/learn/${lectie.slug}`} className="rounded-md after:absolute after:inset-0 after:rounded-[28px]">{title}</Link>
+                    </h3>
+                    <p className="mb-7 mt-3 text-[14px] leading-relaxed text-zinc-600 dark:text-zinc-400">{desc}</p>
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <span className="inline-flex items-center gap-1.5"><Clock size={13} aria-hidden="true" />{lectie.timpCitire}</span>
+                      {lectie.hasCalculator && <span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={13} aria-hidden="true" />{isEnglish ? "Interactive" : "Interactiv"}</span>}
+                    </div>
+                    <div aria-hidden="true" className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-sm font-medium dark:border-white/[0.08]">
+                      <span>{isEnglish ? "Explore lesson" : "Explorează lecția"}</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffad42] text-zinc-950"><ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" /></span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </main>
-
       <Footer />
     </div>
   );

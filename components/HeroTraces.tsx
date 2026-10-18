@@ -35,24 +35,24 @@ export default function HeroTraces() {
             <motion.path
               d={trace.d}
               fill="none"
-              stroke="#18181b"
+              stroke="currentColor" className="text-zinc-900 dark:text-zinc-300"
               strokeOpacity={0.16}
               strokeWidth={1.5}
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              initial={reduce ? false : { pathLength: 0 }}
+              initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay }}
+              transition={{ duration: reduce ? 0 : 1.5, ease: [0.65, 0, 0.35, 1], delay: reduce ? 0 : delay }}
             />
             <motion.circle
               cx={trace.pad[0]}
               cy={trace.pad[1]}
               r={4}
               fill={YELLOW}
-              initial={reduce ? false : { opacity: 0 }}
+              initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: delay + 1.4 }}
+              transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : delay + 1.4 }}
             />
           </g>
         );

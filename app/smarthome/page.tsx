@@ -83,7 +83,7 @@ function HeroTraces() {
             <motion.path
               d={trace.d}
               fill="none"
-              stroke="#18181b"
+              stroke="currentColor" className="text-zinc-900 dark:text-zinc-300"
               strokeOpacity={0.16}
               strokeWidth={1.5}
               strokeLinecap="round"
