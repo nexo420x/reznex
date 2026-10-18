@@ -35,7 +35,17 @@ import {
   Globe,
   Cpu,
   Award,
+  Sparkles,
 } from "lucide-react";
+import {
+  GenderPreference,
+  GreetingStyle,
+  GREETING_OPTIONS,
+  GENDER_OPTIONS,
+  resolveGreeting,
+  STORAGE_KEY_GREETING_STYLE,
+  STORAGE_KEY_GENDER,
+} from "@/lib/greeting";
 import { uploadVerifiedFile } from "@/lib/upload-client";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
@@ -406,6 +416,12 @@ export default function AccountPage() {
   const [profileMessage, setProfileMessage] = useState({ text: "", isError: false });
   const [passwordMessage, setPasswordMessage] = useState({ text: "", isError: false });
 
+  // Addressing & Personalization State
+  const [greetingStyle, setGreetingStyle] = useState<GreetingStyle>("auto");
+  const [genderPreference, setGenderPreference] = useState<GenderPreference>("neutru");
+  const [updatingAddressing, setUpdatingAddressing] = useState(false);
+  const [addressingMessage, setAddressingMessage] = useState({ text: "", isError: false });
+
   // Passkeys State
   const [passkeys, setPasskeys] = useState<any[]>([]);
   const [registeringPasskey, setRegisteringPasskey] = useState(false);
@@ -435,6 +451,17 @@ export default function AccountPage() {
 
         setUserId(session.user.id);
         setEmail(session.user.email || "");
+
+        const metaStyle = session.user.user_metadata?.greeting_style as GreetingStyle | undefined;
+        const metaGender = session.user.user_metadata?.gender as GenderPreference | undefined;
+        const localStyle = typeof window !== "undefined" ? (localStorage.getItem(STORAGE_KEY_GREETING_STYLE) as GreetingStyle | null) : null;
+        const localGender = typeof window !== "undefined" ? (localStorage.getItem(STORAGE_KEY_GENDER) as GenderPreference | null) : null;
+
+        if (metaStyle) setGreetingStyle(metaStyle);
+        else if (localStyle) setGreetingStyle(localStyle);
+
+        if (metaGender) setGenderPreference(metaGender);
+        else if (localGender) setGenderPreference(localGender);
 
         const { data, error } = await supabase
           .from("profiles")
@@ -529,12 +556,66 @@ export default function AccountPage() {
         });
 
       if (error) throw error;
+
+      // Sincronizăm și preferințele de adresare în user_metadata
+      await supabase.auth.updateUser({
+        data: {
+          greeting_style: greetingStyle,
+          gender: genderPreference,
+        },
+      });
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY_GREETING_STYLE, greetingStyle);
+        localStorage.setItem(STORAGE_KEY_GENDER, genderPreference);
+      }
+
       setUsername(trimmed);
       setProfileMessage({ text: "Profilul public a fost actualizat cu succes!", isError: false });
     } catch (err: any) {
       setProfileMessage({ text: getFriendlyProfileError(err, t), isError: true });
     } finally {
       setUpdatingProfile(false);
+    }
+  };
+
+  const handleUpdateAddressing = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setUpdatingAddressing(true);
+    setAddressingMessage({ text: "", isError: false });
+    try {
+      const { error } = await supabase.auth.updateUser({
+        data: {
+          greeting_style: greetingStyle,
+          gender: genderPreference,
+        },
+      });
+      if (error) throw error;
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY_GREETING_STYLE, greetingStyle);
+        localStorage.setItem(STORAGE_KEY_GENDER, genderPreference);
+      }
+      setAddressingMessage({
+        text: tr(
+          "Preferințele de adresare au fost salvate cu succes! Vor fi aplicate instant în dashboard.",
+          "Addressing preferences saved successfully! They will apply immediately on your dashboard."
+        ),
+        isError: false,
+      });
+    } catch (err: any) {
+      console.error("Error saving addressing preferences:", err);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY_GREETING_STYLE, greetingStyle);
+        localStorage.setItem(STORAGE_KEY_GENDER, genderPreference);
+      }
+      setAddressingMessage({
+        text: tr(
+          "Preferințele au fost salvate local pentru acest browser.",
+          "Preferences saved locally for this browser."
+        ),
+        isError: false,
+      });
+    } finally {
+      setUpdatingAddressing(false);
     }
   };
 
@@ -1135,6 +1216,197 @@ export default function AccountPage() {
                     <>
                       <Save size={18} strokeWidth={2} aria-hidden="true" />
                       {t("account.save", "Salvează Profilul")}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </SectionCard>
+
+          {/* Personalizare Experiență & Adresare */}
+          <SectionCard
+            id="account-addressing"
+            title={tr("Personalizare Experiență & Adresare", "Experience & Addressing Personalization")}
+            icon={<Sparkles size={22} strokeWidth={1.75} />}
+            aside={
+              <Pill>
+                {resolveGreeting({
+                  style: greetingStyle,
+                  gender: genderPreference,
+                  locale,
+                })}
+              </Pill>
+            }
+          >
+            <form onSubmit={handleUpdateAddressing} className="space-y-6">
+              <p className="text-[15px] leading-[1.5] text-zinc-600">
+                {tr(
+                  "Configurează modul în care Reznex te întâmpină în Personal Home Dashboard: alege genul tău gramatical și stilul de salut preferat (clasic, amical, ingineresc sau colocvial slang).",
+                  "Configure how Reznex greets you in the Personal Home Dashboard: select your grammatical gender and favorite addressing style (classic, friendly, engineering maker, or tech slang)."
+                )}
+              </p>
+
+              {/* 1. Selectare Gen Gramatical */}
+              <div className="rounded-[22px] bg-white p-5 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <div>
+                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                      {tr("Gen & Formă Gramaticală", "Gender & Grammatical Form")}
+                    </h3>
+                    <p className="text-[13px] text-zinc-500">
+                      {tr(
+                        "Adaptează terminațiile și formele de adresare (ex: meștere vs. meșteră).",
+                        "Tailors grammar endings and informal titles."
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {GENDER_OPTIONS.map((g) => {
+                    const isSelected = genderPreference === g.id;
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGenderPreference(g.id)}
+                        className={`group relative flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
+                          isSelected
+                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
+                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full mb-1">
+                          <span className="text-[14px] font-semibold tracking-[-0.01em]">
+                            {locale === "en" ? g.labelEn : g.labelRo}
+                          </span>
+                          {isSelected && <Check size={16} className="text-[#facc15]" />}
+                        </div>
+                        <span
+                          className={`text-[12px] leading-tight ${
+                            isSelected ? "text-zinc-300" : "text-zinc-500"
+                          }`}
+                        >
+                          {locale === "en" ? g.descEn : g.descRo}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. Selectare Stil Adresare */}
+              <div className="rounded-[22px] bg-white p-5 space-y-3">
+                <div>
+                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
+                    {tr("Stilul Tău de Adresare Preferat", "Your Preferred Greeting Style")}
+                  </h3>
+                  <p className="text-[13px] text-zinc-500">
+                    {tr(
+                      "Alege cum dorești să înceapă mesajul de întâmpinare pe ecranul principal.",
+                      "Choose how the greeting line opens on your main dashboard."
+                    )}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {GREETING_OPTIONS.map((opt) => {
+                    const isSelected = greetingStyle === opt.id;
+                    const sampleText = resolveGreeting({
+                      style: opt.id,
+                      gender: genderPreference,
+                      locale,
+                    });
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setGreetingStyle(opt.id)}
+                        className={`group relative flex flex-col justify-between p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
+                          isSelected
+                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
+                            : "bg-[#fbfbfd] text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[14px] font-semibold tracking-[-0.01em]">
+                              {locale === "en" ? opt.labelEn : opt.labelRo}
+                            </span>
+                            {isSelected && <Check size={16} className="text-[#facc15]" />}
+                          </div>
+                          <p
+                            className={`text-[12px] leading-[1.4] mb-3 ${
+                              isSelected ? "text-zinc-300" : "text-zinc-500"
+                            }`}
+                          >
+                            {locale === "en" ? opt.descEn : opt.descRo}
+                          </p>
+                        </div>
+
+                        {/* Exemplu dinamic în timp real */}
+                        <div
+                          className={`mt-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-mono font-medium ${
+                            isSelected
+                              ? "bg-white/10 text-amber-300 border border-white/10"
+                              : "bg-zinc-100 text-zinc-700 border border-zinc-200/60"
+                          }`}
+                        >
+                          <span className="text-[10px] uppercase font-bold text-zinc-400">Exemplu:</span>
+                          <span>„{sampleText}”</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Live Preview Card */}
+              <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-white via-zinc-50 to-amber-500/5 p-6 shadow-sm ring-1 ring-black/[0.05]">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-[#facc15]/25 px-2.5 py-0.5 rounded-full border border-amber-400/40">
+                    <Sparkles size={12} className="text-amber-700" />
+                    {tr("Previzualizare Live în Dashboard", "Live Dashboard Preview")}
+                  </span>
+                  <span className="text-xs text-zinc-400 font-mono">Personal Home</span>
+                </div>
+
+                <div className="py-2">
+                  <p className="text-[12px] font-medium text-zinc-400 mb-1">
+                    {new Date().toLocaleDateString(locale === "en" ? "en-US" : "ro-RO", { weekday: "long", day: "numeric", month: "long" })}
+                  </p>
+                  <h4 className="text-[clamp(1.5rem,3.2vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-zinc-950">
+                    {resolveGreeting({
+                      style: greetingStyle,
+                      gender: genderPreference,
+                      locale,
+                    })},{" "}
+                    <span className="text-zinc-400">
+                      {fullName?.trim() || username || email?.split("@")[0] || "Maker"}.
+                    </span>
+                  </h4>
+                  <p className="mt-2 text-[13px] text-zinc-500">
+                    {tr(
+                      "Așa va apărea salutul tău pe prima pagină când ești autentificat.",
+                      "This is how your greeting will display on the home screen when signed in."
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <Message message={addressingMessage} />
+
+              <div className="flex justify-end pt-1">
+                <button type="submit" disabled={updatingAddressing} className={PRIMARY_BTN}>
+                  {updatingAddressing ? (
+                    <>
+                      <Loader2 size={18} strokeWidth={2} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                      {tr("Se salvează...", "Saving...")}
+                    </>
+                  ) : (
+                    <>
+                      <Save size={18} strokeWidth={2} aria-hidden="true" />
+                      {tr("Salvează Adresarea", "Save Addressing Preferences")}
                     </>
                   )}
                 </button>

@@ -13,6 +13,13 @@ import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { supabase } from "@/lib/supabase";
 import { categoryLabel } from "@/lib/projects-shared";
 import HeroTraces from "@/components/HeroTraces";
+import {
+  resolveGreeting,
+  GenderPreference,
+  GreetingStyle,
+  STORAGE_KEY_GREETING_STYLE,
+  STORAGE_KEY_GENDER,
+} from "@/lib/greeting";
 
 type ProjectSummary = { id: string; slug: string; title: string; category: string | null; image_url: string | null; created_at: string };
 type ProfileSummary = { username: string | null; full_name: string | null; skills: string[] | string | null };
@@ -86,12 +93,6 @@ const PLATFORM_LINK_TITLES: Record<string, string> = {
   api: "API personal", compare: "Comparație hardware",
 };
 
-function getGreeting(hour: number, t: TFn) {
-  if (hour < 12) return t("home.dashboard.goodMorning", "Bună dimineața");
-  if (hour < 18) return t("home.dashboard.goodDay", "Bună ziua");
-  return t("home.dashboard.goodEvening", "Bună seara");
-}
-
 function getRecommendation(interest: InterestMatch | null, t: TFn) {
   const r = {
     rfid: { href: "/rfid", id: "Rfid", title: "Explorează RFID și NFC", detail: "Continuă cu protocoale și tehnologii pentru carduri contactless." },
@@ -133,15 +134,37 @@ export default function PersonalHomeDashboard() {
   const [editingInterests, setEditingInterests] = useState(false);
   const [savingInterests, setSavingInterests] = useState(false);
   const [interestMessage, setInterestMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [greetingStyle, setGreetingStyle] = useState<GreetingStyle>("auto");
+  const [gender, setGender] = useState<GenderPreference>("neutru");
 
   const userId = user?.id as string | undefined;
   const idsKey = useMemo(() => projects.map((project) => project.id).join("|"), [projects]);
   const skills = Array.isArray(profile?.skills) ? profile.skills.join(" ") : profile?.skills || "";
   const interest = detectInterest(skills, projects);
   const recommendation = getRecommendation(interest, t);
-  const greeting = now === null ? t("home.dashboard.welcome", "Bine ai revenit") : getGreeting(now.getHours(), t);
+  const greeting = now === null
+    ? t("home.dashboard.welcome", "Bine ai revenit")
+    : resolveGreeting({
+        style: greetingStyle,
+        gender,
+        hour: now.getHours(),
+        locale,
+      });
   const displayName = profile?.full_name?.trim() || profile?.username || user?.email?.split("@")[0] || t("home.dashboard.maker", "Maker");
   const dateLocale = locale === "en" ? "en-US" : "ro-RO";
+
+  useEffect(() => {
+    const metaStyle = user?.user_metadata?.greeting_style as GreetingStyle | undefined;
+    const metaGender = user?.user_metadata?.gender as GenderPreference | undefined;
+    const localStyle = typeof window !== "undefined" ? (localStorage.getItem(STORAGE_KEY_GREETING_STYLE) as GreetingStyle | null) : null;
+    const localGender = typeof window !== "undefined" ? (localStorage.getItem(STORAGE_KEY_GENDER) as GenderPreference | null) : null;
+
+    if (metaStyle) setGreetingStyle(metaStyle);
+    else if (localStyle) setGreetingStyle(localStyle);
+
+    if (metaGender) setGender(metaGender);
+    else if (localGender) setGender(localGender);
+  }, [user?.user_metadata]);
 
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -246,9 +269,19 @@ export default function PersonalHomeDashboard() {
           <motion.header initial="hidden" animate="visible" variants={reveal} custom={0} className="relative isolate overflow-hidden rounded-[36px] bg-white px-7 py-12 shadow-[0_1px_0_rgba(0,0,0,0.03),0_30px_80px_-40px_rgba(24,24,27,0.18)] ring-1 ring-black/[0.05] sm:rounded-[44px] sm:px-14 sm:py-16">
             <HeroTraces />
             <div className="relative max-w-3xl">
-              <p className="min-h-[1.5rem] text-[17px] text-zinc-500 first-letter:uppercase">
-                {now ? now.toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" }) : "\u00A0"}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="min-h-[1.5rem] text-[17px] text-zinc-500 first-letter:uppercase">
+                  {now ? now.toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" }) : "\u00A0"}
+                </p>
+                <Link
+                  href="/account#account-addressing"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-1 text-[12px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all duration-200 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+                  title={locale === "en" ? "Customize your greeting style in Account" : "Personalizează stilul de adresare în Cont"}
+                >
+                  <Sparkles size={13} className="text-[#eab308]" aria-hidden="true" />
+                  <span>{locale === "en" ? "Addressing Style" : "Stil Adresare"}</span>
+                </Link>
+              </div>
               <h1 className="mt-2 text-[clamp(2.25rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
                 {greeting},{" "}<span className="text-zinc-400">{displayName}.</span>
               </h1>
