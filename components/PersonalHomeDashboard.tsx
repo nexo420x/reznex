@@ -263,10 +263,10 @@ export default function PersonalHomeDashboard() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate min-h-[calc(100vh-5rem)] overflow-hidden bg-[#fbfbfd] px-5 pb-24 pt-28 text-zinc-950 dark:bg-[#09090b] dark:text-zinc-100 sm:px-8 sm:pt-36">
+      <div className="relative isolate min-h-[calc(100vh-5rem)] overflow-hidden bg-[#fbfbfd] px-5 pb-20 pt-10 text-zinc-950 dark:bg-[#09090b] dark:text-zinc-100 sm:px-8 sm:pb-24 sm:pt-20">
         <div className="mx-auto w-full max-w-[1280px]">
           {/* Salut */}
-          <motion.header initial="hidden" animate="visible" variants={reveal} custom={0} className="relative isolate overflow-hidden rounded-[36px] bg-white px-7 py-12 shadow-[0_1px_0_rgba(0,0,0,0.03),0_30px_80px_-40px_rgba(24,24,27,0.18)] ring-1 ring-black/[0.05] dark:bg-[#121215] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] dark:ring-white/[0.08] sm:rounded-[44px] sm:px-14 sm:py-16">
+          <motion.header initial="hidden" animate="visible" variants={reveal} custom={0} className="relative isolate overflow-hidden rounded-[28px] bg-white px-6 py-8 shadow-[0_1px_0_rgba(0,0,0,0.03),0_30px_80px_-40px_rgba(24,24,27,0.18)] ring-1 ring-black/[0.05] dark:bg-[#121215] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] dark:ring-white/[0.08] sm:rounded-[44px] sm:px-14 sm:py-16">
             <HeroTraces />
             <div className="relative max-w-3xl">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -275,14 +275,14 @@ export default function PersonalHomeDashboard() {
                 </p>
                 <Link
                   href="/account#account-addressing"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-1 text-[12px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all duration-200 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-white/[0.12] dark:hover:text-white dark:hover:border-white/10"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-1 text-[12px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all duration-200 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-white/[0.12] dark:hover:text-white dark:hover:border-white/10"
                   title={locale === "en" ? "Customize your greeting style in Account" : "Personalizează stilul de adresare în Cont"}
                 >
                   <Sparkles size={13} className="text-[#eab308]" aria-hidden="true" />
                   <span>{locale === "en" ? "Addressing Style" : "Stil Adresare"}</span>
                 </Link>
               </div>
-              <h1 className="mt-2 text-[clamp(2.25rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+              <h1 className="mt-2 text-[clamp(2.25rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere] [text-wrap:balance]">
                 {greeting},{" "}<span className="text-zinc-400 dark:text-zinc-400">{displayName}.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 sm:text-[19px] [text-wrap:pretty]">
@@ -293,7 +293,7 @@ export default function PersonalHomeDashboard() {
                   <FolderPlus size={17} aria-hidden="true" />
                   {t("home.dashboard.publishProject", "Publică un proiect")}
                 </Link>
-                <Link href="/biblioteca" className={`group inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}>
+                <Link href="/biblioteca" className={`group inline-flex min-h-11 items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}>
                   {t("home.dashboard.openLibrary", "Explorează biblioteca")}
                   <ArrowRight size={16} className={`ml-1 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`} aria-hidden="true" />
                 </Link>

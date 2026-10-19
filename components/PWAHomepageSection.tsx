@@ -88,7 +88,7 @@ export default function PWAHomepageSection() {
       : t("pwa.deviceDesktop", "Dispozitiv: Desktop / PWA Ready");
 
   return (
-    <section className="relative z-10 px-4 py-10 sm:px-6 sm:py-14">
+    <section className="relative z-10 px-5 pb-20 sm:px-8 sm:pb-28">
       <div className="mx-auto max-w-[1120px]">
         <div className="rounded-[28px] border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#121215] p-5 shadow-[0_12px_36px_rgba(24,24,27,0.045)] sm:rounded-[32px] sm:p-8">
           <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between md:gap-10">

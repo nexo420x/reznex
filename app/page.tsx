@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, type Variants } from "framer-motion";
 import Link from "next/link";
 import { Inter } from "next/font/google";
-import { BookOpen, Check, ChevronRight, Copy, FolderOpen, Layers, Library } from "lucide-react";
+import { BookOpen, Check, ChevronRight, Copy, FolderOpen, Layers, Library, SquareTerminal, Braces } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
 import { HalloweenHero } from "@/components/seasonal/Halloween";
 import Footer from "@/components/Footer";
@@ -21,24 +21,30 @@ const inter = Inter({
 });
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Design tokens (one place, so the page stays consistent)
-   - Yellow is used for ONE thing per screen: the primary action
-     (plus the solder pads in the hero trace art).
-   - Surfaces: page #fbfbfd, cards #f5f5f7, one dark block (the library).
-   - Type: tight tracking on big sizes, normal on body. Weights 400/500/600.
+   Principii (în ordinea importanței pe telefon, unde vine majoritatea vizitelor):
+   1. Prima vedere: titlu mare, o singură acțiune clară, iar rândul următor de carduri
+      "se vede pe jumătate" ca să invite la derulare.
+   2. Pe telefon: carduri late, rafturi orizontale cu snap, butoane de 56px pe toată lățimea.
+   3. Galbenul = acțiunea principală + pad-urile PCB. Nimic altceva.
+   4. Suprafețe: pagină #fbfbfd / #09090b, carduri #f5f5f7 / #161619, un singur bloc închis.
+   5. Tipografie: tracking strâns pe titluri mari, normal pe text, greutăți 400/500/600.
    ───────────────────────────────────────────────────────────────────────── */
 
 const YELLOW = "#facc15";
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE = "ease-[cubic-bezier(0.28,0.11,0.32,1)]";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:focus-visible:outline-white";
 
-const PRIMARY_BTN =
-  "inline-flex h-12 items-center justify-center rounded-full bg-[#facc15] px-7 text-[15px] font-medium tracking-[-0.01em] text-zinc-950 " +
-  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.97] active:duration-75 " +
+/* Dimensiunea se dă separat (h-/px-), ca să nu se bată cap în cap clasele pe mobil vs desktop */
+const PRIMARY_BASE =
+  "inline-flex items-center justify-center rounded-full bg-[#facc15] font-medium tracking-[-0.01em] text-zinc-950 " +
+  `transition-[transform,background-color] duration-200 ${EASE} active:scale-[0.97] active:duration-75 ` +
   "[@media(hover:hover)]:hover:bg-[#eab308] " +
   FOCUS;
+
+const PRIMARY_BTN = `${PRIMARY_BASE} h-12 px-7 text-[15px]`;
 
 const H2 =
   "[font-size:clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]";
@@ -47,7 +53,13 @@ const LEDE = "text-[17px] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-w
 
 const CONTAINER = "mx-auto w-full max-w-[1120px]";
 
-/* ─── Icons (outline, one stroke weight) ───────────────────────────────── */
+/* Suprafața unui card, în ambele teme */
+const SURFACE =
+  "bg-[#f5f5f7] dark:bg-[#161619] dark:ring-1 dark:ring-inset dark:ring-white/[0.08]";
+
+const CHEVRON_CLS = `ml-0.5 transition-transform duration-200 ${EASE} group-hover:translate-x-0.5`;
+
+/* ─── Icons (outline, o singură grosime de linie) ──────────────────────── */
 
 function Svg({ children, className = "h-6 w-6" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -134,8 +146,8 @@ const heroItem: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 };
 
-/* PCB traces that draw themselves once on load, then stay still.
-   This is the single orchestrated moment on the page. */
+/* Trasee PCB care se desenează o dată la încărcare, apoi stau liniștite (singurul moment orchestrat din pagină).
+   Desktop: două perechi de trasee pe laterale. */
 const TRACES: { d: string; pad: [number, number] }[] = [
   { d: "M-40 560H150L200 510H340L400 450H520", pad: [520, 450] },
   { d: "M-40 630H230L266 594H390", pad: [390, 594] },
@@ -143,18 +155,19 @@ const TRACES: { d: string; pad: [number, number] }[] = [
   { d: "M1480 590H1230L1194 554H1080", pad: [1080, 554] },
 ];
 
-function HeroTraces() {
-  const mask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
+/* Telefon: pe un ecran îngust traseele laterale ar fi tăiate complet, deci avem un set propriu,
+   desenat pe 390px lățime: două trasee intră din margini și duc privirea spre raftul de dedesubt. */
+const MOBILE_TRACES: { d: string; pad: [number, number] }[] = [
+  { d: "M-20 118H84L116 86H196", pad: [196, 86] },
+  { d: "M410 164H300L270 134H206", pad: [206, 134] },
+  { d: "M-20 196H62L86 174H138", pad: [138, 174] },
+];
+
+function TraceSet({ traces, delayStart = 0.35 }: { traces: { d: string; pad: [number, number] }[]; delayStart?: number }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 700"
-      preserveAspectRatio="xMidYMax slice"
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-      style={{ maskImage: mask, WebkitMaskImage: mask }}
-    >
-      {TRACES.map((trace, i) => {
-        const delay = 0.35 + i * 0.12;
+    <>
+      {traces.map((trace, i) => {
+        const delay = delayStart + i * 0.12;
         return (
           <g key={trace.d}>
             <path
@@ -162,7 +175,7 @@ function HeroTraces() {
               fill="none"
               stroke="currentColor"
               className="home-trace-draw text-zinc-900 dark:text-zinc-300"
-              strokeOpacity={0.16}
+              strokeOpacity={0.18}
               strokeWidth={1.5}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -170,16 +183,39 @@ function HeroTraces() {
               pathLength={1}
               style={{ animationDelay: `${delay}s` }}
             />
-            <circle
-              cx={trace.pad[0]}
-              cy={trace.pad[1]}
-              r={4}
-              fill={YELLOW}
-            />
+            <circle cx={trace.pad[0]} cy={trace.pad[1]} r={4} fill={YELLOW} />
           </g>
         );
       })}
-    </svg>
+    </>
+  );
+}
+
+function HeroTraces() {
+  const desktopMask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
+  const mobileMask = "linear-gradient(to bottom, transparent 0%, #000 55%)";
+  return (
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 700"
+        preserveAspectRatio="xMidYMax slice"
+        className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full sm:block"
+        style={{ maskImage: desktopMask, WebkitMaskImage: desktopMask }}
+      >
+        <TraceSet traces={TRACES} />
+      </svg>
+
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 390 224"
+        preserveAspectRatio="xMidYMax slice"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 w-full sm:hidden"
+        style={{ maskImage: mobileMask, WebkitMaskImage: mobileMask }}
+      >
+        <TraceSet traces={MOBILE_TRACES} />
+      </svg>
+    </>
   );
 }
 
@@ -188,7 +224,12 @@ function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="relative isolate overflow-hidden px-5 pb-28 pt-32 text-center sm:px-8 sm:pb-40 sm:pt-44">
+    <section className="relative isolate overflow-hidden px-5 pb-20 pt-28 text-center sm:px-8 sm:pb-36 sm:pt-44">
+      {/* Un singur punct de lumină în partea de sus: dă adâncime fără decor în plus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] [background:radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(24,24,27,0.05),transparent_70%)] dark:[background:radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(255,255,255,0.07),transparent_70%)]"
+      />
       <HeroTraces />
       <HalloweenHero />
 
@@ -200,17 +241,17 @@ function Hero() {
       >
         <motion.h1
           variants={heroItem}
-          className="[font-size:clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100"
+          className="[font-size:clamp(2.75rem,8.5vw,5.25rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100"
         >
           {t("home.heroTitle", "Construiește cu sens.")}
-          <span className="block text-zinc-500 dark:text-zinc-400">
+          <span className="block whitespace-nowrap [font-size:clamp(1.5rem,6.7vw,5.25rem)] text-zinc-500 dark:text-zinc-400">
             {t("home.heroTitleAccent", "Împărtășește pe Reznex.")}
           </span>
         </motion.h1>
 
         <motion.p
           variants={heroItem}
-          className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400"
+          className="mt-5 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.3125rem)] leading-[1.45] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400 sm:mt-6"
         >
           {t(
             "home.heroDescriptionNew",
@@ -218,30 +259,32 @@ function Hero() {
           )}
         </motion.p>
 
-        <motion.div variants={heroItem} className="mt-10 flex flex-col items-center gap-x-8 gap-y-4 sm:flex-row">
-          <Link href={user ? "/projects" : "/register?next=%2Fprojects"} className={PRIMARY_BTN}>
+        {/* Pe telefon: buton de 56px pe toată lățimea, cu linkul secundar dedesubt (zona de apăsare cu degetul mare) */}
+        <motion.div
+          variants={heroItem}
+          className="mt-8 flex w-full flex-col items-center gap-2 sm:mt-10 sm:w-auto sm:flex-row sm:gap-x-8"
+        >
+          <Link
+            href={user ? "/projects" : "/register?next=%2Fprojects"}
+            className={`${PRIMARY_BASE} h-14 w-full max-w-[22rem] px-7 text-[16px] sm:h-12 sm:w-auto sm:text-[15px]`}
+          >
             {user ? t("home.publishProject", "Intră în proiecte") : t("home.createAccount", "Creează-ți contul gratuit")}
           </Link>
           <Link
             href={user ? "/biblioteca" : "/projects"}
-            className={`group inline-flex items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS} rounded-md`}
+            className={`group inline-flex min-h-12 items-center rounded-md px-2 text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`}
           >
             {user ? t("home.openLibrary", "Deschide Biblioteca") : t("home.projects", "Explorează proiectele")}
-            <ChevronRight
-              size={18}
-              strokeWidth={2}
-              className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+            <ChevronRight size={18} strokeWidth={2} className={CHEVRON_CLS} aria-hidden="true" />
           </Link>
         </motion.div>
 
         {!user && (
-          <motion.p variants={heroItem} className="mt-8 text-sm text-zinc-500 dark:text-zinc-400">
+          <motion.p variants={heroItem} className="mt-4 text-sm text-zinc-500 dark:text-zinc-400 sm:mt-6">
             {t("home.alreadyMember", "Ai deja un cont?")}{" "}
             <Link
               href="/login"
-              className={`font-medium text-zinc-950 dark:text-zinc-100 underline decoration-zinc-300 dark:decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:hover:decoration-zinc-100 ${FOCUS} rounded-sm`}
+              className={`rounded-sm py-2 font-medium text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-950 dark:text-zinc-100 dark:decoration-zinc-600 dark:hover:decoration-zinc-100 ${FOCUS}`}
             >
               {t("home.signIn", "Intră în cont")}
             </Link>
@@ -252,7 +295,78 @@ function Hero() {
   );
 }
 
-/* ─── Start: three ways in (asymmetric, not three identical cards) ─────── */
+/* ─── Domenii: raft orizontal pe telefon, grilă pe desktop ───────────────
+   Pe telefon cardurile sunt late (78% din ecran), deci următorul se vede pe jumătate și arată
+   că se poate derula. Snap-ul e nativ CSS: inerție, rubber-band și gesturi de sistem gratis. */
+
+const HUB_ITEMS = [
+  { key: "radio", href: "/radio", Icon: RadioIcon, title: "Radioamatori & ANCOM", desc: "Grile examen ANCOM 2026, calculatoare propagare și ghiduri unde scurte." },
+  { key: "smart", href: "/smarthome", Icon: SmartHomeIcon, title: "Smart Home & Automatizări", desc: "Protocoale Zigbee/MQTT, senzori, relee în doze și rutine Home Assistant." },
+  { key: "cyber", href: "/cybersecurity", Icon: ShieldIcon, title: "Securitate Cibernetică", desc: "ESP32 deauth, atacuri MITM, vulnerabilități Wi-Fi și fortificarea rețelelor." },
+  { key: "rfid", href: "/rfid", Icon: ChipIcon, title: "Curs RFID & NFC", desc: "Cartele 125kHz vs 13.56MHz, Mifare, emulare Flipper Zero și diplome." },
+  { key: "portfolio", href: "/portofoliu", Icon: PdfIcon, title: "Portofoliu Tehnic PDF", desc: "Transformă automat proiectele și realizările tale într-un PDF profesional." },
+  { key: "antennas", href: "/antene", Icon: AntennaIcon, title: "Antene & Calculatoare RF", desc: "Calculatoare câștig antene, frecvențe, pinout-uri și postare de sisteme RF." },
+];
+
+function DomainsSection() {
+  const t = useTranslations();
+
+  return (
+    <section aria-labelledby="domains-title" className="pb-20 sm:pb-32">
+      <div className={`${CONTAINER} px-5 sm:px-8`}>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <h2 id="domains-title" className={`${H2} max-w-[16ch] lg:max-w-md`}>
+            {t("home.libraryTitle", "Alege de unde vrei să începi")}
+          </h2>
+          <p className={`${LEDE} max-w-md`}>
+            {t("home.libraryDescription", "Învață, construiește și găsește resursele potrivite pentru următorul tău proiect.")}
+          </p>
+        </div>
+      </div>
+
+      <div className={`${CONTAINER} sm:px-8`}>
+        <ul
+          className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-1 sm:mt-12 sm:scroll-px-0 sm:gap-4 sm:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
+          style={{ scrollbarWidth: "none" }}
+        >
+          {HUB_ITEMS.map(({ key, href, Icon, title, desc }) => (
+            <li key={key} className="w-[78%] max-w-[20rem] shrink-0 snap-start sm:w-[46%] sm:max-w-none lg:w-auto lg:shrink">
+              <Link
+                href={href}
+                className={`group relative flex h-full min-h-[18rem] flex-col justify-between overflow-hidden rounded-[28px] p-6 ${SURFACE} transition-[transform,background-color] duration-300 ${EASE} active:scale-[0.98] active:duration-75 [@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#1c1c20] sm:min-h-[19rem] sm:p-7 ${FOCUS}`}
+              >
+                <span className="flex items-start justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-white/[0.08] dark:text-zinc-100 dark:shadow-none">
+                    <Icon />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-500 transition-[transform,color] duration-200 ${EASE} group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:bg-white/[0.08] dark:text-zinc-400 dark:group-hover:text-white`}
+                  >
+                    <ChevronRight size={18} strokeWidth={2} />
+                  </span>
+                </span>
+
+                <span className="mt-10 block">
+                  <span className="block text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.025em] text-zinc-950 [text-wrap:balance] dark:text-white">
+                    {t(`home.hub.${key}.title`, title)}
+                  </span>
+                  <span className="mt-2 block text-[15px] leading-[1.45] text-zinc-600 dark:text-zinc-400">
+                    {t(`home.hub.${key}.desc`, desc)}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {/* Spațiu la capătul raftului, ca ultimul card să nu se lipească de margine la derulare */}
+          <li aria-hidden="true" className="w-px shrink-0 sm:hidden" />
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Start: trei intrări (asimetrice, nu trei carduri identice) ───────── */
 
 const START_CARDS = [
   {
@@ -290,14 +404,11 @@ const START_CARDS = [
   },
 ];
 
-function CardTraces() {
+/* Traseele din colțul cardului mare: vizibile și pe telefon, ca semnătura Reznex să existe peste tot */
+function CardTraces({ className, stroke }: { className: string; stroke: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 400 240"
-      className="pointer-events-none absolute right-0 top-0 hidden w-[64%] text-zinc-900/20 lg:block dark:text-zinc-100/20"
-    >
-      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
+    <svg aria-hidden="true" viewBox="0 0 400 240" className={`pointer-events-none absolute right-0 top-0 ${className}`}>
+      <g fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
         <path d="M400 210H250L210 170H110" />
         <path d="M400 140H310L280 110H200" />
         <path d="M400 70H350L330 50H290" />
@@ -316,7 +427,7 @@ function StartSection() {
   const { user } = useAuth();
 
   return (
-    <section aria-labelledby="start-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
+    <section aria-labelledby="start-title" className="px-5 pb-20 sm:px-8 sm:pb-32">
       <div className={CONTAINER}>
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="start-title" className={H2}>
@@ -327,7 +438,7 @@ function StartSection() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-4 lg:grid-cols-5">
+        <div className="mt-10 grid gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-5">
           {START_CARDS.map(({ Icon, key, href, title, titleFallback, desc, descFallback, action, actionFallback }) => {
             const big = key === "publish";
             return (
@@ -335,19 +446,19 @@ function StartSection() {
                 key={key}
                 href={big && user ? "/projects" : href}
                 className={[
-                  "group relative flex flex-col justify-between overflow-hidden bg-[#f5f5f7] dark:bg-[#161619] dark:ring-1 dark:ring-inset dark:ring-white/[0.08] p-7 sm:p-9",
-                  "transition-[transform,background-color] duration-200 ease-out active:scale-[0.985] active:duration-75",
+                  `group relative flex flex-col justify-between overflow-hidden ${SURFACE} p-6 sm:p-9`,
+                  `transition-[transform,background-color] duration-300 ${EASE} active:scale-[0.985] active:duration-75`,
                   "[@media(hover:hover)]:hover:bg-[#efeff2] dark:[@media(hover:hover)]:hover:bg-[#1c1c20]",
                   big
-                    ? "min-h-[20rem] rounded-[32px] lg:col-span-3 lg:row-span-2 lg:min-h-[32rem]"
-                    : "min-h-[15rem] rounded-[28px] lg:col-span-2",
+                    ? "min-h-[19rem] rounded-[28px] sm:rounded-[32px] lg:col-span-3 lg:row-span-2 lg:min-h-[32rem]"
+                    : "min-h-[14rem] rounded-[28px] lg:col-span-2",
                   FOCUS,
                 ].join(" ")}
               >
-                {big && <CardTraces />}
+                {big && <CardTraces className="w-[72%] sm:w-[60%]" stroke="rgba(113,113,122,0.35)" />}
                 <Icon size={26} strokeWidth={1.75} className="relative text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
 
-                <div className="relative mt-12">
+                <div className="relative mt-10 sm:mt-12">
                   <h3
                     className={`font-semibold text-zinc-950 dark:text-zinc-100 [text-wrap:balance] ${
                       big
@@ -358,14 +469,9 @@ function StartSection() {
                     {t(title, titleFallback)}
                   </h3>
                   <p className={`${LEDE} mt-3 ${big ? "max-w-md" : "max-w-sm"}`}>{t(desc, descFallback)}</p>
-                  <span className="mt-5 inline-flex items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100">
+                  <span className="mt-5 inline-flex min-h-6 items-center text-[15px] font-medium text-zinc-950 dark:text-zinc-100">
                     {t(action, actionFallback)}
-                    <ChevronRight
-                      size={18}
-                      strokeWidth={2}
-                      className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                    <ChevronRight size={18} strokeWidth={2} className={CHEVRON_CLS} aria-hidden="true" />
                   </span>
                 </div>
               </Link>
@@ -377,74 +483,16 @@ function StartSection() {
   );
 }
 
-/* ─── Domains: a calm list, not another grid of cards ──────────────────── */
-
-const HUB_ITEMS = [
-  { key: "radio", href: "/radio", Icon: RadioIcon, title: "Radioamatori & ANCOM", desc: "Grile examen ANCOM 2026, calculatoare propagare și ghiduri unde scurte." },
-  { key: "smart", href: "/smarthome", Icon: SmartHomeIcon, title: "Smart Home & Automatizări", desc: "Protocoale Zigbee/MQTT, senzori, relee în doze și rutine Home Assistant." },
-  { key: "cyber", href: "/cybersecurity", Icon: ShieldIcon, title: "Securitate Cibernetică", desc: "ESP32 deauth, atacuri MITM, vulnerabilități Wi-Fi și fortificarea rețelelor." },
-  { key: "rfid", href: "/rfid", Icon: ChipIcon, title: "Curs RFID & NFC", desc: "Cartele 125kHz vs 13.56MHz, Mifare, emulare Flipper Zero și diplome." },
-  { key: "portfolio", href: "/portofoliu", Icon: PdfIcon, title: "Portofoliu Tehnic PDF", desc: "Transformă automat proiectele și realizările tale într-un PDF profesional." },
-  { key: "antennas", href: "/antene", Icon: AntennaIcon, title: "Antene & Calculatoare RF", desc: "Calculatoare câștig antene, frecvențe, pinout-uri și postare de sisteme RF." },
-];
-
-function DomainsSection() {
-  const t = useTranslations();
-
-  return (
-    <section aria-labelledby="domains-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
-      <div className={`${CONTAINER} grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20`}>
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="domains-title" className={H2}>
-            {t("home.libraryTitle", "Alege de unde vrei să începi")}
-          </h2>
-          <p className={`${LEDE} mt-4 max-w-md`}>
-            {t("home.libraryDescription", "Învață, construiește și găsește resursele potrivite pentru următorul tău proiect.")}
-          </p>
-        </div>
-
-        <ul className="divide-y divide-zinc-200 dark:divide-white/[0.08] border-y border-zinc-200 dark:border-white/[0.08]">
-          {HUB_ITEMS.map(({ key, href, Icon, title, desc }) => (
-            <li key={key}>
-              <Link
-                href={href}
-                className={`group -mx-4 flex items-start gap-4 rounded-2xl px-4 py-5 transition-colors duration-150 active:bg-zinc-200/70 dark:active:bg-white/[0.08] [@media(hover:hover)]:hover:bg-zinc-100 dark:[@media(hover:hover)]:hover:bg-white/[0.05] ${FOCUS}`}
-              >
-                <span className="mt-0.5 text-zinc-900 dark:text-zinc-100">
-                  <Icon />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-medium leading-snug tracking-[-0.01em] text-zinc-950 dark:text-white">
-                    {t(`home.hub.${key}.title`, title)}
-                  </span>
-                  <span className="mt-1 block text-[15px] leading-[1.45] text-zinc-500 dark:text-zinc-400">
-                    {t(`home.hub.${key}.desc`, desc)}
-                  </span>
-                </span>
-                <ChevronRight
-                  size={20}
-                  strokeWidth={2}
-                  className="mt-1 shrink-0 text-zinc-300 dark:text-zinc-600 transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-zinc-500 dark:group-hover:text-zinc-300"
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Library: the one dark moment ─────────────────────────────────────── */
+/* ─── Bibliotecă: singurul bloc închis ─────────────────────────────────── */
 
 function LibraryBanner() {
   const t = useTranslations();
 
   return (
-    <section aria-labelledby="library-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
+    <section aria-labelledby="library-title" className="px-5 pb-20 sm:px-8 sm:pb-32">
       <div className={CONTAINER}>
-        <div className="flex flex-col items-start justify-between gap-10 rounded-[32px] bg-zinc-950 dark:border dark:border-white/[0.08] px-7 py-12 sm:px-14 sm:py-16 md:flex-row md:items-end">
+        <div className="relative isolate flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[28px] bg-zinc-950 px-6 py-10 dark:bg-[#1c1c20] dark:ring-1 dark:ring-inset dark:ring-white/[0.08] sm:rounded-[32px] sm:px-14 sm:py-16 md:flex-row md:items-end md:gap-10">
+          <CardTraces className="-z-10 w-[70%] sm:w-[46%]" stroke="rgba(255,255,255,0.12)" />
           <div>
             <h2
               id="library-title"
@@ -460,7 +508,10 @@ function LibraryBanner() {
             </p>
           </div>
 
-          <Link href="/biblioteca" className={`${PRIMARY_BTN} shrink-0 gap-2 focus-visible:outline-white`}>
+          <Link
+            href="/biblioteca"
+            className={`${PRIMARY_BASE} h-14 w-full shrink-0 gap-2 px-7 text-[16px] focus-visible:outline-white sm:h-12 sm:w-auto sm:text-[15px]`}
+          >
             <Library size={18} strokeWidth={2} aria-hidden="true" />
             {t("home.openLibrary", "Deschide Biblioteca")}
           </Link>
@@ -470,7 +521,7 @@ function LibraryBanner() {
   );
 }
 
-/* ─── Developer tools: one quiet panel, two columns ────────────────────── */
+/* ─── Unelte pentru dezvoltatori: un panou liniștit, două coloane ──────── */
 
 function CopyChip({
   prefix,
@@ -499,7 +550,7 @@ function CopyChip({
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard unavailable: fail silently, the text is still selectable */
+      /* clipboard indisponibil: textul rămâne selectabil */
     }
   };
 
@@ -513,7 +564,7 @@ function CopyChip({
         type="button"
         onClick={onCopy}
         aria-label={copied ? copiedLabel : copyLabel}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition-[transform,background-color] duration-150 ease-out active:scale-[0.92] active:duration-75 [@media(hover:hover)]:hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition-[transform,background-color] duration-150 ease-out active:scale-[0.92] active:duration-75 [@media(hover:hover)]:hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
       >
         {copied ? <Check size={16} className="text-emerald-400" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       </button>
@@ -529,24 +580,19 @@ function DeveloperSection() {
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const copyLabel = tr("Copiază", "Copy");
   const copiedLabel = tr("Copiat", "Copied");
+  const cardClass = `flex min-w-0 flex-col rounded-[28px] p-6 sm:rounded-[32px] sm:p-8 ${SURFACE}`;
+  const iconClass = "mb-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-white/[0.08] dark:text-zinc-100 dark:shadow-none sm:mb-9";
 
-  const linkClass = `group mt-6 inline-flex items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`;
-  const chevron = (
-    <ChevronRight
-      size={18}
-      strokeWidth={2}
-      className="ml-0.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-      aria-hidden="true"
-    />
-  );
+  const linkClass = `group mt-5 inline-flex min-h-11 items-center rounded-md text-[15px] font-medium text-zinc-950 dark:text-zinc-100 ${FOCUS}`;
+  const chevron = <ChevronRight size={18} strokeWidth={2} className={CHEVRON_CLS} aria-hidden="true" />;
 
   return (
-    <section aria-labelledby="dev-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
+    <section aria-labelledby="dev-title" className="px-5 pb-20 sm:px-8 sm:pb-32">
       <div className={CONTAINER}>
         <div className="max-w-xl">
           <h2
             id="dev-title"
-            className="[font-size:clamp(1.75rem,3.4vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 dark:text-white [text-wrap:balance]"
+            className="[font-size:clamp(1.75rem,3.4vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-950 [text-wrap:balance] dark:text-white"
           >
             {tr("Când vrei să mergi mai departe", "When you're ready to go further")}
           </h2>
@@ -558,12 +604,13 @@ function DeveloperSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid border-t border-zinc-200 dark:border-white/[0.08] pt-10 md:grid-cols-2">
-          <div className="pb-10 md:border-r md:border-zinc-200 dark:md:border-white/[0.08] md:pb-0 md:pr-12">
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-2">
+          <div className={cardClass}>
+            <span className={iconClass}><SquareTerminal size={24} strokeWidth={1.75} aria-hidden="true" /></span>
             <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
               {tr("Reznex în terminal", "Reznex in your terminal")}
             </h3>
-            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
+            <p className="mb-6 mt-3 flex-1 text-[15px] leading-[1.55] text-zinc-600 dark:text-zinc-400">
               {tr(
                 "Pinout-uri pentru ESP32, STM32, Arduino și Pi Pico, plus calculatoare de antene, direct din linia de comandă.",
                 "Pinouts for ESP32, STM32, Arduino and Pi Pico, plus antenna calculators, right from the command line."
@@ -576,11 +623,12 @@ function DeveloperSection() {
             </Link>
           </div>
 
-          <div className="border-t border-zinc-200 dark:border-white/[0.08] pt-10 md:border-t-0 md:pl-12 md:pt-0">
+          <div className={cardClass}>
+            <span className={iconClass}><Braces size={24} strokeWidth={1.75} aria-hidden="true" /></span>
             <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
               {tr("API personal", "Personal API")}
             </h3>
-            <p className="mb-6 mt-2 text-[15px] leading-[1.5] text-zinc-600 dark:text-zinc-400">
+            <p className="mb-6 mt-3 flex-1 text-[15px] leading-[1.55] text-zinc-600 dark:text-zinc-400">
               {tr(
                 "Preia proiectele publicate, antenele salvate și statisticile contului în propriul tău portofoliu, cu o cheie cu permisiuni limitate.",
                 "Pull your published projects, saved antennas and account stats into your own portfolio with a key that has limited scopes."
@@ -604,7 +652,7 @@ function DeveloperSection() {
   );
 }
 
-/* ─── Page ─────────────────────────────────────────────────────────────── */
+/* ─── Pagina ───────────────────────────────────────────────────────────── */
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -625,8 +673,8 @@ export default function HomePage() {
           ) : (
             <>
               <Hero />
-              <StartSection />
               <DomainsSection />
+              <StartSection />
               <LibraryBanner />
               <DeveloperSection />
               <PWAHomepageSection />

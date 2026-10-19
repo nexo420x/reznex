@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, Variants } from "framer-motion";
+import { motion, MotionConfig, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
@@ -13,8 +13,7 @@ import {
   Loader2, 
   ArrowLeft, 
   ArrowRight, 
-  KeyRound, 
-  Sparkles 
+  KeyRound
 } from "lucide-react";
 
 const inter = Inter({
@@ -26,73 +25,12 @@ const inter = Inter({
 // ─── ANIMAȚII FRAMER MOTION ───────────────────────────────────────────────
 
 const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 25 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
   },
 };
-
-const badgePopAnim: Variants = {
-  hidden: { opacity: 0, scale: 0, y: 20, rotate: -10 },
-  visible: (customDelay: number = 0) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    rotate: 0,
-    transition: { type: "spring", stiffness: 260, damping: 14, delay: customDelay },
-  }),
-};
-
-// ─── BACKGROUND SUBTIL REZNEX ──────────────────────────────────────────────
-
-
-
-// ─── BADGE LIQUID GLASS ───────────────────────────────────────────────────
-
-function ScatteredGlassBadge({
-  children,
-  className = "",
-  variant = "lime",
-  rotateDeg = 0,
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "lime" | "pink" | "dark" | "glass";
-  rotateDeg?: number;
-  delay?: number;
-}) {
-  const bgStyles = {
-    lime: "bg-[#c8f044] text-black font-extrabold shadow-[0_12px_35px_rgba(200,240,68,0.45)] border border-[#e1f88a]",
-    pink: "bg-[#ff9e99]/90 backdrop-blur-2xl text-black font-extrabold shadow-[0_12px_35px_rgba(255,158,153,0.35)] border border-[#ffc4c1]",
-    dark: "bg-zinc-900/90 backdrop-blur-2xl text-white font-extrabold shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-white/20",
-    glass: "bg-white/85 backdrop-blur-2xl text-zinc-950 font-extrabold shadow-[0_12px_35px_rgba(255,255,255,0.4)] border border-white dark:bg-zinc-900/85 dark:text-zinc-100 ",
-  };
-
-  return (
-    <motion.div
-      custom={delay}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-10px" }}
-      variants={badgePopAnim}
-      className={`absolute z-30 pointer-events-auto select-none cursor-pointer ${className}`}
-    >
-      <motion.div
-        animate={{ y: [0, -8, 0], rotate: [rotateDeg, rotateDeg + 3, rotateDeg] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay * 0.2 }}
-        whileHover={{ scale: 1.1, rotate: 0 }}
-        className={`px-4 py-2 rounded-full text-xs sm:text-sm flex items-center gap-2 ${bgStyles[variant]}`}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-// ─── COMPONENTA PRINCIPALĂ FORGOT PASSWORD ─────────────────────────────────
 
 export default function ForgotPasswordPage() {
   const t = useTranslations();
@@ -139,12 +77,13 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#c8f044] selection:text-black relative flex flex-col justify-between`}>
+    <MotionConfig reducedMotion="user">
+    <div className={`${inter.variable} min-h-screen bg-[#fbfbfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#facc15] selection:text-black relative flex flex-col justify-between`}>
 
       <Navbar />
 
-      <main className="relative z-10 pt-32 pb-16 px-4 sm:px-6 flex-1 flex items-center justify-center">
-        <div className="w-full max-w-[440px] mx-auto">
+      <main className="relative z-10 py-12 px-4 sm:px-8 sm:py-20 flex-1 flex items-center justify-center">
+        <div className="w-full max-w-[480px] mx-auto">
           
           {/* HEADER HERO */}
           <motion.div 
@@ -155,16 +94,16 @@ export default function ForgotPasswordPage() {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 shadow-sm backdrop-blur-md">
               <KeyRound className="h-4 w-4 text-zinc-900 dark:text-white" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+              <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                 {t("forgot.badge", "recuperare cont")}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white">
+            <h1 className="text-3xl sm:text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-zinc-950 dark:text-white">
               {t("forgot.title", "ai uitat parola?")}
             </h1>
 
-            <p className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
+            <p className="text-base font-normal text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm mx-auto">
               {t("forgot.subtitle", "introdu adresa de email asociată contului și îți vom trimite instrucțiunile de resetare.")}
             </p>
           </motion.div>
@@ -176,36 +115,34 @@ export default function ForgotPasswordPage() {
             variants={fadeInUp}
             className="relative"
           >
-            <ScatteredGlassBadge variant="lime" className="-top-5 -right-2 sm:-right-3" rotateDeg={6} delay={0.1}>
-              <Sparkles size={14} /> Forgot Password
-            </ScatteredGlassBadge>
 
-            <div className="rounded-3xl p-6 sm:p-8 bg-white/85 dark:bg-[#121215]/90 backdrop-blur-2xl border border-white dark:border-white/[0.08] shadow-[0_15px_45px_rgba(0,0,0,0.03)] dark:shadow-none space-y-5">
+            <div className="rounded-[28px] p-5 sm:rounded-[32px] sm:p-9 bg-white dark:bg-[#161619] border border-zinc-200/80 dark:border-white/10 shadow-[0_16px_64px_-32px_rgba(0,0,0,0.16)] dark:shadow-none space-y-5">
               
               <form onSubmit={handleReset} className="space-y-4">
                 
                 {/* Email Input */}
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="block text-[10px] font-black text-zinc-400 uppercase tracking-wider">
+                  <label htmlFor="email" className="block text-sm font-medium text-zinc-900 dark:text-zinc-200">
                     {t("forgot.labelEmail", "Adresă email")}
                   </label>
                   <div className="relative flex items-center">
                     <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-400" />
                     <input
                       id="email"
+                      autoComplete="email"
                       type="email"
                       placeholder={t("forgot.placeholderEmail", "nume@exemplu.com")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
-                      className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-xs font-bold text-zinc-900 dark:text-white placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 shadow-xs disabled:opacity-60 dark:border-white/10 dark:bg-zinc-900/80 dark:placeholder:text-zinc-400"
+                      className="w-full rounded-2xl border border-zinc-200/80 bg-white/80 py-3.5 pl-11 pr-4 text-base font-normal text-zinc-900 dark:text-white placeholder:text-zinc-400 outline-none transition-all focus:border-zinc-900 focus:ring-4 focus:ring-[#facc15]/25 dark:focus:border-white/30 shadow-xs disabled:opacity-60 dark:border-white/10 dark:bg-zinc-900/80 dark:placeholder:text-zinc-400"
                     />
                   </div>
                 </div>
 
                 {/* Eroare */}
                 {error && (
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs font-bold text-rose-600 animate-in fade-in dark:border-rose-400/25 dark:bg-rose-950/30 dark:text-rose-300 ">
+                  <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-sm font-medium text-rose-600  dark:border-rose-400/25 dark:bg-rose-950/30 dark:text-rose-300 ">
                     <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
                     <span>{error}</span>
                   </div>
@@ -213,7 +150,7 @@ export default function ForgotPasswordPage() {
 
                 {/* Mesaj Succes */}
                 {message && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs font-bold text-emerald-700 animate-in fade-in dark:border-emerald-400/25 dark:bg-emerald-950/30 dark:text-emerald-300 ">
+                  <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-sm font-medium text-emerald-700  dark:border-emerald-400/25 dark:bg-emerald-950/30 dark:text-emerald-300 ">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5 dark:text-emerald-300 " />
                     <span className="leading-relaxed">{message}</span>
                   </div>
@@ -223,7 +160,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#c8f044] hover:bg-[#b5db30] py-3.5 text-xs font-black text-black transition-all shadow-[0_10px_25px_rgba(200,240,68,0.35)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#facc15] hover:bg-[#eab308] min-h-12 px-4 py-3.5 text-[15px] font-medium text-black transition-[background-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 dark:focus-visible:outline-white motion-reduce:transform-none active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -243,7 +180,7 @@ export default function ForgotPasswordPage() {
               <div className="pt-4 border-t border-zinc-200/60 dark:border-white/[0.08] text-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 text-xs font-black text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors group"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors group"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
                   <span>{t("forgot.backToLogin", "Înapoi la Autentificare")}</span>
@@ -256,5 +193,6 @@ export default function ForgotPasswordPage() {
         </div>
       </main>
     </div>
+    </MotionConfig>
   );
 }

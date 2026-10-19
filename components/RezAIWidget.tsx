@@ -19,6 +19,7 @@ import {
   Lock,
   LogIn,
   RefreshCw,
+  MessageCircle,
   Plus,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
@@ -407,9 +408,9 @@ export default function RezAIWidget() {
       {isOpen && (
         <div data-rezai-panel role="dialog" aria-modal="true" aria-label="RezAI" className="rezai-panel rezai-redesign fixed inset-0 z-[99999] flex flex-col overflow-hidden bg-[#fbfbfd] dark:bg-[#0c0c0e] text-slate-900 dark:text-zinc-100 shadow-2xl">
           {/* Header */}
-          <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#121215] px-5 py-4 sm:px-6">
+          <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#161619] gap-3 px-4 py-3 sm:px-6 sm:py-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-black p-1.5 shadow-sm">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#222225] p-1.5 shadow-sm">
                 <Image
                   src="/logo-circle.png"
                   alt="RezAI Icon"
@@ -420,27 +421,24 @@ export default function RezAIWidget() {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="flex items-center text-[15px] font-black tracking-tight">
+                  <h3 className="flex items-center text-[15px] font-semibold tracking-[-0.02em]">
                     <span className="text-slate-950 dark:text-white">Rez</span>
-                    <span className="ml-0.5 text-zinc-950 dark:text-amber-400">
+                    <span className="ml-0.5 text-zinc-950 dark:text-zinc-100">
                       AI
                     </span>
                   </h3>
-                  <span className="rounded-full border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-800 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
-                    {t("rezai.badge", "Asistent AI")}
-                  </span>
                 </div>
-                <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                <p className="mt-0.5 truncate text-xs font-normal text-slate-500 dark:text-zinc-400">
                   {t("rezai.assistant", "Hardware & Electronics Assistant")}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-            <button type="button" disabled={isLoading || dictating} onClick={() => { setMessages([DEFAULT_INITIAL_MESSAGE]); setInput(''); setMode('chat'); }} aria-label={t('rezai.newChat', 'Conversație nouă')} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40"><Plus size={18} /></button>
+            <button type="button" disabled={isLoading || dictating} onClick={() => { setMessages([DEFAULT_INITIAL_MESSAGE]); setInput(''); setMode('chat'); }} aria-label={t('rezai.newChat', 'Conversație nouă')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-40"><Plus size={18} /></button>
             <button
               onClick={() => { setIsOpen(false); setDictating(false); }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1c1c22] text-slate-500 dark:text-zinc-300 shadow-sm transition hover:bg-slate-50 dark:hover:bg-zinc-800 hover:text-slate-950 dark:hover:text-white active:scale-95"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 transition-[background-color,transform] duration-200 hover:bg-zinc-200 dark:hover:bg-white/10 active:scale-95 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
               aria-label={t("rezai.close", "Închide")}
             >
               <X size={16} />
@@ -450,29 +448,29 @@ export default function RezAIWidget() {
 
           {/* Autentificare & Stări */}
           {isCheckingAuth ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-zinc-400 text-xs relative z-10 bg-white dark:bg-[#121215]">
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-zinc-400 text-xs relative z-10 bg-[#fbfbfd] dark:bg-[#0c0c0e]">
               <RefreshCw className="h-4 w-4 animate-spin text-amber-500" />
               <span className="font-medium">{t("rezai.checkingAccount", "Se verifică contul...")}</span>
             </div>
           ) : !user ? (
-            <div className="flex-1 p-6 flex flex-col items-center justify-center text-center relative z-10 bg-white dark:bg-[#121215]">
-              <div className="w-11 h-11 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center mb-3 shadow-md border border-slate-800">
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-10 flex flex-col items-center justify-center text-center relative z-10 bg-[#fbfbfd] dark:bg-[#0c0c0e]">
+              <div className="w-14 h-14 shrink-0 rounded-[20px] bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 flex items-center justify-center mb-6 border border-zinc-200/60 dark:border-white/[0.08]">
                 <Lock size={20} />
               </div>
 
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+              <h4 className="text-2xl font-semibold tracking-[-0.03em] leading-tight text-zinc-950 dark:text-zinc-100 mb-3">
                 {t("rezai.authRequired", "Autentificare Necesară")}
               </h4>
 
-              <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed mb-6 max-w-[240px]">
+              <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6 max-w-[300px]">
                 {t("rezai.authDescription", "Conectează-te pe Reznex pentru a accesa asistentul hardware.")}
               </p>
 
-              <div className="w-full max-w-xs space-y-3 pt-2">
-   <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-rezai", "1"); } catch {} }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f044] px-4 py-3 text-xs font-black text-zinc-950 transition hover:bg-[#b5db30]">
+              <div className="w-full max-w-xs space-y-4 pt-2">
+   <AuthActionLink intent="rezai" onContinue={() => { try { sessionStorage.setItem("reznex:resume-rezai", "1"); } catch {} }} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#facc15] px-5 py-3 text-sm font-medium text-zinc-950 transition-[background-color,transform] duration-200 hover:bg-[#eab308] active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 dark:focus-visible:outline-white">
      <LogIn size={14}/>{t("rezai.freeContinue", "Intră gratuit și continuă cu RezAI")}
    </AuthActionLink>
-   <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{t("rezai.freeNoCard", "Cont gratuit. Fără card.")}</p>
+   <p className="text-xs font-normal text-zinc-500 dark:text-zinc-400">{t("rezai.freeNoCard", "Cont gratuit. Fără card.")}</p>
  </div>
             </div>
           ) : (
@@ -715,31 +713,13 @@ export default function RezAIWidget() {
         <button
           onClick={() => setIsOpen(true)}
           aria-label={t("rezai.open", "Deschide RezAI")}
-          data-rezai-launcher className="fixed bottom-6 right-5 z-[99999] cursor-pointer select-none"
+          type="button"
+          aria-haspopup="dialog"
+          data-rezai-launcher
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-4 z-[99999] inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-zinc-200/80 bg-white px-5 text-zinc-900 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.12)] transition-[background-color,border-color,box-shadow,transform] duration-200 hover:bg-zinc-50 hover:shadow-[0_6px_24px_-4px_rgba(0,0,0,0.16)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 dark:border-white/15 dark:bg-[#1c1c1f] dark:text-zinc-100 dark:shadow-[0_4px_20px_rgba(0,0,0,0.25)] dark:hover:bg-[#262629] dark:focus-visible:outline-white motion-reduce:transform-none motion-reduce:transition-none sm:right-6"
         >
-          <div className="group relative flex items-center gap-2.5 rounded-full bg-slate-950 px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] border border-slate-800/80 backdrop-blur-md transition-transform hover:scale-105 active:scale-95">
-            {/* Ambient Glow */}
-            <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-amber-300/10 opacity-75 blur-xs group-hover:opacity-100 transition" />
-
-            <div className="relative flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 border border-slate-700/80 overflow-hidden shrink-0 p-0.5">
-              <Image
-                src="/logo-circle.png"
-                alt="RezAI Icon"
-                width={16}
-                height={16}
-                className="object-contain w-full h-full"
-              />
-            </div>
-
-            <div className="relative flex items-center text-xs font-bold tracking-wide">
-              <span className="text-slate-100">Rez</span>
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent ml-0.5 font-extrabold drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
-                AI
-              </span>
-            </div>
-
-            <span className="relative h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-pulse" />
-          </div>
+          <MessageCircle size={19} strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-[14px] font-medium tracking-[-0.01em]">Rez AI</span>
         </button>
       )}
     </div>

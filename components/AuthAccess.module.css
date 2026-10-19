@@ -1,0 +1,39 @@
+.access {
+  animation: arrive 420ms ease-out both;
+}
+
+.access button,
+.access input {
+  touch-action: manipulation;
+}
+
+.access button:not([type="submit"]) {
+  min-height: 44px;
+}
+
+.access a[href="/forgot-password"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.access button:focus-visible,
+.access a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.access p {
+  overflow-wrap: anywhere;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .access { animation: none; }
+  .access button,
+  .access input { transition: none; }
+}
