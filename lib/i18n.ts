@@ -2,6 +2,20 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "island.offline": "You're offline",
+    "island.offlineDetail": "Check your internet before saving or sending anything.",
+    "island.online": "Back online",
+    "island.onlineDetail": "Your internet connection is back.",
+    "island.expand": "Expand activity",
+    "island.collapse": "Collapse activity",
+    "island.dismiss": "Dismiss activity",
+    "island.switch": "Switch activity",
+    "island.thinking": "RezAI is working",
+    "island.thinkingDetail": "Preparing your explanation. You can keep browsing.",
+    "island.ready": "Your explanation is ready",
+    "island.readyDetail": "Return to the RezAI panel to read it.",
+    "island.failed": "RezAI couldn't finish",
+    "island.failedDetail": "Try again from the explanation panel.",
     "theme.light": "Light",
     "theme.dark": "Dark",
     "theme.system": "System",
