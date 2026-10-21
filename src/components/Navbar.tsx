@@ -13,9 +13,9 @@ import {
   BookOpen, GitCompare, Radio, Award,
   Layers, FileCode, Search, ArrowLeft, Smile, Lightbulb,
 } from "lucide-react";
-import HapticsToggle from "@/components/HapticsToggle";
-import ThemeToggle from "@/components/ThemeToggle";
-import { HalloweenToggle } from "@/components/seasonal/Halloween";
+import NavigationLanguageToggle from "@/components/NavigationLanguageToggle";
+import NavigationPreferences from "@/components/NavigationPreferences";
+import RezAILauncher from "@/components/RezAILauncher";
 import AuthActionLink from "@/components/AuthActionLink";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
@@ -384,7 +384,7 @@ const CTA_BTN =
 const CLOSE_DELAY = 140;
 const OPEN_INTENT_DELAY = 70;
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 
 function getInitial(label?: string | null) {
   if (!label) return "?";
@@ -568,7 +568,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const { user } = useAuth();
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
   const t = useTranslations();
   const pathname = usePathname();
 
@@ -837,7 +837,6 @@ export default function Navbar() {
 
   const t2 = (ro: string, en: string) => (locale === "en" ? en : ro);
 
-  const toggleLocale = () => setLocale(locale === "ro" ? "en" : "ro");
 
   return (
     <>
@@ -855,9 +854,9 @@ export default function Navbar() {
           if (e.pointerType === "mouse") scheduleClose();
         }}
       >
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+        <div className="site-navigation-inner mx-auto px-5 sm:px-8 2xl:px-10">
           <div
-            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ease-out xl:grid xl:grid-cols-[auto_1fr_auto] ${
+            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ease-out xl:grid xl:grid-cols-[auto_1fr_auto] xl:gap-6 2xl:gap-10 ${
               scrolled ? "h-[60px]" : "h-[68px]"
             }`}
           >
@@ -877,7 +876,6 @@ export default function Navbar() {
                 className="halloween-brand-image mix-blend-multiply"
               />
             </Link>
-            <div className="hidden xl:block"><HalloweenToggle /></div>
             </div>
 
             {/* Navigare desktop */}
@@ -885,7 +883,7 @@ export default function Navbar() {
               <Link
                 href={localizedHref("/")}
                 onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
-                className={`inline-flex h-9 items-center rounded-full px-2.5 text-[13px] xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
+                className={`inline-flex h-9 items-center rounded-full px-2.5 text-[13px] 2xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                   pathname === "/"
                     ? "bg-black/[0.06] text-zinc-950 dark:bg-white/[0.08] dark:text-white"
                     : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white"
@@ -914,7 +912,7 @@ export default function Navbar() {
                     aria-haspopup="true"
                     aria-expanded={isOpen}
                     aria-controls={isOpen ? "mega-menu" : undefined}
-                    className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
+                    className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] 2xl:px-3.5 font-medium tracking-[-0.01em] ${PRESS} ${FOCUS} ${
                       active || isOpen
                         ? "bg-black/[0.06] text-zinc-950 dark:bg-white/[0.08] dark:text-white"
                         : "text-zinc-600 [@media(hover:hover)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)]:hover:text-white"
@@ -933,21 +931,13 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni desktop */}
-            <div className="hidden items-center justify-self-end gap-2 xl:flex" onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}>
-              <button
-                type="button"
-                onClick={toggleLocale}
-                aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
-                title={locale === "ro" ? "English" : "Română"}
-                className={`flex h-9 min-w-9 items-center justify-center rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-zinc-800 [@media(hover:hover)]:hover:bg-black/[0.09] dark:bg-white/[0.08] dark:text-zinc-200 dark:[@media(hover:hover)]:hover:bg-white/[0.12] ${PRESS} ${FOCUS}`}
-              >
-                {locale === "ro" ? "EN" : "RO"}
-              </button>
-              <ThemeToggle variant="icon" />
-              <HapticsToggle variant="icon" />
+            <div data-rezai-navigation className="hidden items-center justify-self-end gap-2 xl:flex 2xl:gap-3" onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}>
+              <RezAILauncher compact />
+              <NavigationLanguageToggle />
+              <NavigationPreferences />
 
               {!user ? (
-                <AuthActionLink className={`${CTA_BTN} h-9 px-4 text-[13px]`}>
+                <AuthActionLink className={`${CTA_BTN} h-10 shrink-0 whitespace-nowrap px-4 text-[13px]`}>
                   <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
                   {locale === "en" ? "Join for free" : "Intră gratuit"}
                 </AuthActionLink>
@@ -1032,12 +1022,14 @@ export default function Navbar() {
             </div>
 
             {/* Acțiuni mobil */}
-            <div className="flex shrink-0 items-center gap-3 xl:hidden">
+            <div data-rezai-navigation className="flex shrink-0 items-center gap-1.5 sm:gap-3 xl:hidden">
+              <RezAILauncher compact />
+              <NavigationLanguageToggle />
               {user && (
                 <Link
                   href={localizedHref("/account")}
                   aria-label={localizeNavText("Contul meu")}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.96] ${FOCUS}`}
+                  className={`hidden min-[400px]:flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.96] ${FOCUS}`}
                 >
                   <Avatar avatarUrl={profile.avatarUrl} label={displayName} size={36} />
                 </Link>
@@ -1357,19 +1349,7 @@ export default function Navbar() {
 
             {/* Subsol: acțiunea principală mereu la îndemână */}
             <div className="shrink-0 border-t border-black/[0.06] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 dark:border-white/[0.08]">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={toggleLocale}
-                  aria-label={locale === "ro" ? "Switch to English" : "Schimbă limba în română"}
-                  className={`flex h-11 min-w-11 items-center justify-center rounded-full bg-black/[0.06] px-4 text-[13px] font-semibold text-zinc-800 dark:bg-white/[0.08] dark:text-zinc-200 ${PRESS} ${FOCUS}`}
-                >
-                  {locale === "ro" ? "EN" : "RO"}
-                </button>
-                <ThemeToggle variant="icon" className="h-11 w-11" />
-                <HapticsToggle variant="icon" className="h-11 w-11 shrink-0" />
-                <HalloweenToggle />
-              </div>
+              <div className="mb-4"><NavigationPreferences mobile /></div>
               {!user ? (
                 <AuthActionLink onContinue={() => setOpen(false)} className={`${CTA_BTN} h-12 w-full text-[15px]`}>
                   {locale === "en" ? "Join Reznex for free" : "Intră gratuit în Reznex"}

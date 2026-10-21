@@ -315,3 +315,13 @@ html.theme-transitioning *::after {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* Navigation owns the launcher space; headerless pages get an in-flow action. */
+body:has([data-rezai-navigation]) .rezai-inline-access {
+  display: none;
+}
+
+.site-navigation-inner {
+  width: 100%;
+  max-width: 1480px;
+}

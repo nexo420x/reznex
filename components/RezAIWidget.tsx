@@ -19,12 +19,12 @@ import {
   Lock,
   LogIn,
   RefreshCw,
-  MessageCircle,
   Plus,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import { safeRezaiUrl } from "@/lib/rezai-safety";
+import RezAILauncher from "@/components/RezAILauncher";
 import AuthActionLink from "@/components/AuthActionLink";
 
 interface Message {
@@ -708,19 +708,11 @@ export default function RezAIWidget() {
         </div>
       )}
 
-      {/* FLOATING BUTTON (FIXED NATURAL IN DREAPTA JOS) */}
+      {/* In-flow access for routes without site or app navigation. */}
       {!isOpen && pathname !== "/atelier" && (
-        <button
-          onClick={() => setIsOpen(true)}
-          aria-label={t("rezai.open", "Deschide RezAI")}
-          type="button"
-          aria-haspopup="dialog"
-          data-rezai-launcher
-          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-4 z-[99999] inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-zinc-200/80 bg-white px-5 text-zinc-900 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.12)] transition-[background-color,border-color,box-shadow,transform] duration-200 hover:bg-zinc-50 hover:shadow-[0_6px_24px_-4px_rgba(0,0,0,0.16)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 dark:border-white/15 dark:bg-[#1c1c1f] dark:text-zinc-100 dark:shadow-[0_4px_20px_rgba(0,0,0,0.25)] dark:hover:bg-[#262629] dark:focus-visible:outline-white motion-reduce:transform-none motion-reduce:transition-none sm:right-6"
-        >
-          <MessageCircle size={19} strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-[14px] font-medium tracking-[-0.01em]">Rez AI</span>
-        </button>
+        <div className="rezai-inline-access flex justify-end px-5 py-5 sm:px-8">
+          <RezAILauncher />
+        </div>
       )}
     </div>
   );

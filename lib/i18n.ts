@@ -2,6 +2,12 @@ import type { Locale } from "@/context/LocaleContext";
 
 const messages = {
   en: {
+    "nav.switchEnglish": "Switch to English",
+    "nav.switchRomanian": "Switch to Romanian",
+    "nav.preferences": "Preferences",
+    "nav.preferencesLanguage": "Language",
+    "nav.preferencesFeedback": "Sounds and haptics",
+    "nav.preferencesDecor": "Seasonal decor",
     "compare.resources": "Resources",
     "compare.eyebrow": "Microcontroller comparison",
     "compare.heading": "Compare boards.",

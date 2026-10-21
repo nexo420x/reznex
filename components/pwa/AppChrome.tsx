@@ -1,5 +1,6 @@
 "use client";
 
+import RezAILauncher from "@/components/RezAILauncher";
 import AppLogo from "./AppLogo";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -78,7 +79,8 @@ export default function AppChrome() {
         event.preventDefault(); history.pushState(null, "", `/atelier?tab=${id}`); window.dispatchEvent(new Event("reznex:tab")); window.scrollTo(0, 0);
       }} className={`app-tab ${active ? "is-active" : ""}`}><Icon size={20} strokeWidth={active ? 2.7 : 1.8}/>{translatedLabel}</a>;
     })}</nav>
-        <a href="/atelier?tab=profile&section=notifications" aria-label={tr("Notificări și setări", "Notifications and settings")} className="rounded-full border border-zinc-200 bg-white p-2.5 dark:border-white/10 dark:bg-zinc-900"><Bell size={18}/></a>
+        <div data-rezai-navigation className="flex shrink-0 items-center gap-2"><RezAILauncher compact />
+        <a href="/atelier?tab=profile&section=notifications" aria-label={tr("Notificări și setări", "Notifications and settings")} className="rounded-full border border-zinc-200 bg-white p-2.5 dark:border-white/10 dark:bg-zinc-900"><Bell size={18}/></a></div>
       </div>
     <div className="app-sidebar-extra"><a href="/atelier?tab=notebook" className="workshop-button">+ {tr("O idee nouă", "New idea")}</a><p>REZNEX ENGINEERING NETWORK</p><a href="/" target="_blank" rel="noopener noreferrer" className="app-website-link">{tr("Deschide site-ul", "Open website")} ↗</a></div>
       {!online && <p role="status" className="mt-2 flex items-center gap-2 text-xs font-bold text-zinc-500 dark:text-zinc-400"><WifiOff size={13}/>{tr("Offline · lecturile și uneltele salvate rămân aici.", "Offline · your saved lessons and tools are still here.")}</p>}

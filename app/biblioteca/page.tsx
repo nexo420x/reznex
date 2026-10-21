@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { MotionConfig, motion, AnimatePresence } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
@@ -26,7 +26,6 @@ import {
   Smile,
   ShieldAlert,
   Home as HomeIcon,
-  ChevronDown,
 } from "lucide-react";
 
 const inter = Inter({
@@ -159,57 +158,6 @@ const PublicProfileIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <path d="M17 6L19 6" stroke="#000" strokeWidth="1.2" strokeLinecap="round"/>
   </svg>
 );
-
-// ─── Indicator RezAI: arată unde e asistentul (colț dreapta-jos) ───────────
-
-interface OverlayProps {
-  isVisible: boolean;
-  onComplete: () => void;
-}
-
-function RezAIPointerOverlay({ isVisible, onComplete }: OverlayProps) {
-  useEffect(() => {
-    if (isVisible) {
-      const timer = setTimeout(() => {
-        onComplete();
-      }, 3500);
-      return () => clearTimeout(timer);
-    }
-  }, [isVisible, onComplete]);
-
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          role="status"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.4 } }}
-          transition={{ duration: 0.25 }}
-          className="pointer-events-none fixed inset-0 z-[200] overflow-hidden bg-zinc-950/30 backdrop-blur-sm"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.25, type: "spring", bounce: 0, duration: 0.5 }}
-            className="absolute bottom-6 right-5 flex select-none flex-col items-end gap-3 sm:bottom-10 sm:right-10"
-          >
-            <motion.div
-              animate={{ y: [-3, 3, -3] }}
-              transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-              className="flex items-center gap-3 rounded-full bg-white py-2.5 pl-5 pr-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:bg-zinc-900"
-            >
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950 dark:text-zinc-100">AICI! :)</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#facc15] text-zinc-950">
-                <ChevronDown size={20} strokeWidth={2.5} aria-hidden="true" />
-              </span>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
 
 // ─── Structură Date Funcționalități Reznex ───────────────────────────────
 
@@ -764,7 +712,6 @@ export default function BibliotecaPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [showAiOverlay, setShowAiOverlay] = useState(false);
 
   const localizedFeatures = useMemo(() => locale === "en" ? REZNEX_FEATURES.map((item) => {
     const copy = FEATURE_COPY_EN[item.id];
@@ -814,7 +761,6 @@ export default function BibliotecaPage() {
           fontFamily: "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
         }}
       >
-        <RezAIPointerOverlay isVisible={showAiOverlay} onComplete={() => setShowAiOverlay(false)} />
 
         <Navbar />
 
@@ -958,7 +904,7 @@ export default function BibliotecaPage() {
                     item={item}
                     index={index}
                     isAuthenticated={isAuthenticated}
-                    onShowAiPointer={() => setShowAiOverlay(true)}
+                    onShowAiPointer={() => window.dispatchEvent(new Event("reznex:open-ai"))}
                   />
                 ))}
               </div>
