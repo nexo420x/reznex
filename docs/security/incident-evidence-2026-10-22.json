@@ -1,0 +1,3069 @@
+{
+  "checkedAt": "2026-10-22T18:29:07.488Z",
+  "readOnlyProduction": true,
+  "vercel": [
+    {
+      "name": "reznex",
+      "id": "prj_ZOPWuCjAUjs1TqkPwfS05EcygaR3",
+      "framework": "nextjs",
+      "nodeVersion": "24.x",
+      "production": {
+        "id": "dpl_7dyFATRYdRJjm2xJvNWZV691zuJy",
+        "createdAt": 1792569233324,
+        "status": 200,
+        "url": "reznex-8hncr86iw-nexo420xs-projects.vercel.app",
+        "readyState": "READY",
+        "sha": "389972c3f705dcd9cd0d6fceaec162f93582843a",
+        "framework": "nextjs",
+        "nodeVersion": "24.x",
+        "runtimes": []
+      },
+      "firewall": {
+        "status": 404
+      },
+      "logDrains": {
+        "status": 403
+      }
+    }
+  ],
+  "supabase": {
+    "status": 200,
+    "projects": [
+      {
+        "name": "reznex",
+        "id": "xnbdiijvqcqoqaelsbum",
+        "region": "eu-west-1",
+        "status": "ACTIVE_HEALTHY",
+        "backups": {
+          "status": 200,
+          "pitrEnabled": false,
+          "physicalBackupData": {},
+          "backups": []
+        },
+        "network": {
+          "status": 200,
+          "config": {
+            "dbAllowedCidrs": [
+              "0.0.0.0/0"
+            ],
+            "dbAllowedCidrsV6": [
+              "::/0"
+            ]
+          },
+          "restrictionStatus": "applied",
+          "entitlement": "allowed"
+        },
+        "upgrade": {
+          "status": 200,
+          "eligible": true,
+          "current_app_version": "supabase-postgres-17.6.1.141",
+          "current_app_version_release_channel": "ga",
+          "latest_app_version": "supabase-postgres-17.11.0.003",
+          "target_upgrade_versions": [
+            {
+              "postgres_version": "17",
+              "release_channel": "ga",
+              "app_version": "supabase-postgres-17.11.0.003"
+            }
+          ],
+          "duration_estimate_hours": 1,
+          "legacy_auth_custom_roles": [],
+          "objects_to_be_dropped": [],
+          "unsupported_extensions": [],
+          "user_defined_objects_in_internal_schemas": [],
+          "validation_errors": [],
+          "warnings": []
+        },
+        "advisors": {
+          "status": 200,
+          "lints": [
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.accounts\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.content_translations\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.newsletter_subscribers\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.push_subscriptions\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.sessions\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.user_api_keys\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.users\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`public.verification_tokens\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`reznex_private.admin_owner\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`reznex_private.approved_uploads\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "rls_enabled_no_policy",
+              "level": "INFO",
+              "title": "RLS Enabled No Policy",
+              "detail": "Table \\`reznex_private.security_quotas\\` has RLS enabled, but no policies exist",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+            },
+            {
+              "name": "security_definer_view",
+              "level": "ERROR",
+              "title": "Security Definer View",
+              "detail": "View \\`public.public_profiles\\` is defined with the SECURITY DEFINER property",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view"
+            },
+            {
+              "name": "extension_in_public",
+              "level": "WARN",
+              "title": "Extension in Public",
+              "detail": "Extension \\`pg_net\\` is installed in the public schema. Move it to another schema.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public"
+            },
+            {
+              "name": "anon_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Public Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.get_total_users()` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_total_users`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+            },
+            {
+              "name": "anon_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Public Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.handle_new_user()` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/handle_new_user`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+            },
+            {
+              "name": "anon_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Public Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.reznex_is_admin()` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/reznex_is_admin`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+            },
+            {
+              "name": "authenticated_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.get_total_users()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_total_users`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+            },
+            {
+              "name": "authenticated_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.handle_new_user()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/handle_new_user`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+            },
+            {
+              "name": "authenticated_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.reznex_is_admin()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/reznex_is_admin`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+            },
+            {
+              "name": "authenticated_security_definer_function_executable",
+              "level": "WARN",
+              "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+              "detail": "Function `public.sync_workshop_note(note_id uuid, base_revision integer, note_document jsonb, is_deleted boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/sync_workshop_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+            },
+            {
+              "name": "auth_leaked_password_protection",
+              "level": "WARN",
+              "title": "Leaked Password Protection Disabled",
+              "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+              "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+            }
+          ]
+        },
+        "auth": {
+          "status": 200,
+          "jwt_exp": 3600,
+          "password_min_length": 12,
+          "password_hibp_enabled": false,
+          "security_captcha_enabled": false,
+          "mailer_autoconfirm": false,
+          "external_anonymous_users_enabled": false,
+          "mfa_totp_enroll_enabled": true,
+          "mfa_totp_verify_enabled": true
+        }
+      }
+    ]
+  },
+  "postgresVersion": [
+    {
+      "version": "PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+      "inspection_role": "postgres"
+    }
+  ],
+  "rls": {
+    "publicTables": 37,
+    "publicWithoutRls": [],
+    "adminMfa": {
+      "admins": 1,
+      "with_verified_factor": 1
+    },
+    "schemaCreate": [
+      {
+        "anon_create": false,
+        "member_create": false
+      }
+    ]
+  },
+  "auditWindow": [
+    {
+      "earliest": "2026-07-17T15:02:25.997Z",
+      "latest": "2026-10-22T08:38:49.330Z",
+      "retained": 1231,
+      "last_30_days": 303
+    }
+  ],
+  "auditIndicators": [
+    {
+      "failure_label": 0,
+      "privileged_label": 12,
+      "suspicious_text": 0
+    }
+  ],
+  "authTableWindow": [
+    {
+      "earliest": null,
+      "latest": null,
+      "retained": 0,
+      "last_30_days": 0
+    }
+  ],
+  "executableObjectCounts": [],
+  "storage": [
+    {
+      "id": "ANTENNA_BUCKET",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "antenna-images",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "antennas",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "assets",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "id": "avatars",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "meme-images",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "memes",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    },
+    {
+      "id": "project-attachments",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "id": "project-files",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "id": "project-images",
+      "public": true,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "id": "upload-quarantine",
+      "public": false,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "application/octet-stream"
+      ]
+    },
+    {
+      "id": "wip-photos",
+      "public": false,
+      "file_size_limit": "8388608",
+      "allowed_mime_types": [
+        "image/png"
+      ]
+    }
+  ],
+  "storagePolicies": [
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "approved_public_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "(bucket_id = ANY (ARRAY['avatars'::text, 'memes'::text, 'meme-images'::text, 'antennas'::text, 'antenna-images'::text, 'ANTENNA_BUCKET'::text, 'project-images'::text, 'project-files'::text, 'project-attachments'::text, 'projects'::text]))",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "owner_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = ANY (ARRAY['avatars'::text, 'memes'::text, 'meme-images'::text, 'antennas'::text, 'antenna-images'::text, 'ANTENNA_BUCKET'::text, 'project-images'::text, 'project-files'::text, 'project-attachments'::text, 'projects'::text])) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+      "with_check": null
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "wip_private_storage",
+      "permissive": "RESTRICTIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "ALL",
+      "qual": "(bucket_id <> 'wip-photos'::text)",
+      "with_check": "(bucket_id <> 'wip-photos'::text)"
+    }
+  ],
+  "http": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::6pmkt-1792693747815-4190e8d1bb5a",
+        "x-powered-by": "Next.js",
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/.env",
+      "status": 404,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::fvpnf-1792693748528-b6f20adf6b0a",
+        "x-powered-by": "Next.js",
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/.git/config",
+      "status": 404,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::7xv8w-1792693748956-1d5888ca229a",
+        "x-powered-by": "Next.js",
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/phpinfo.php",
+      "status": 403,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::gb9bv-1792693749383-477840e8e8b5",
+        "x-powered-by": null,
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "text/plain; charset=utf-8",
+        "x-content-type-options": null,
+        "strict-transport-security": null,
+        "x-frame-options": null
+      }
+    },
+    {
+      "path": "/server-status",
+      "status": 404,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::6n72h-1792693749621-d942a410d44d",
+        "x-powered-by": "Next.js",
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/backup.sql",
+      "status": 404,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::wv9br-1792693750003-ce3b5a61282b",
+        "x-powered-by": "Next.js",
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/admin/analytics",
+      "status": 403,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::69qr4-1792693750407-7fdbd326a799",
+        "x-powered-by": null,
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/chats",
+      "status": 401,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::2bfmg-1792693751792-7990ad9d13d4",
+        "x-powered-by": null,
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "path": "/api/user/api-keys",
+      "status": 401,
+      "headers": {
+        "server": "cloudflare",
+        "x-vercel-id": "fra1::iad1::4xtb9-1792693752136-531d256f9e3e",
+        "x-powered-by": null,
+        "cf-cache-status": "DYNAMIC",
+        "cache-control": "private, no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY"
+      }
+    }
+  ],
+  "auditBefore": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 6,
+      "critical": 1,
+      "total": 7
+    },
+    "dependencies": {
+      "prod": 342,
+      "dev": 440,
+      "optional": 96,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 826
+    }
+  },
+  "auditAfter": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    "dependencies": {
+      "prod": 342,
+      "dev": 440,
+      "optional": 96,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 826
+    }
+  },
+  "auditProductionAfter": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 342,
+      "dev": 440,
+      "optional": 96,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 826
+    }
+  },
+  "secretScan": {
+    "trackedPaths": 4012,
+    "clientBundleFiles": 141,
+    "privateVariablesChecked": 18,
+    "exactMatches": [],
+    "chatEncryptionKeyConfiguredLocally": true,
+    "limitation": "Current tracked files and existing client build only; does not detect unknown, split, encoded, historic or previously rotated secrets."
+  },
+  "historyScan": {
+    "commits": 405,
+    "variablesChecked": 18,
+    "findings": [
+      {
+        "commit": "06b8d412d49a9d8997ce63808759468e7a7c2c72",
+        "file": "a/app/admin/chats/page.tsx b/app/admin/chats/page.tsx",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      },
+      {
+        "commit": "06b8d412d49a9d8997ce63808759468e7a7c2c72",
+        "file": "a/app/api/chat/route.ts b/app/api/chat/route.ts",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      },
+      {
+        "commit": "32d68815492b8c18ab8f51595da31beae5b08d33",
+        "file": "a/app/admin/chats/page.tsx b/app/admin/chats/page.tsx",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      },
+      {
+        "commit": "32d68815492b8c18ab8f51595da31beae5b08d33",
+        "file": "a/app/api/chat/route.ts b/app/api/chat/route.ts",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      },
+      {
+        "commit": "a669a9f638b25f71f9bafa14eb283b1e72c215ee",
+        "file": "a/app/admin/chats/page.tsx b/app/admin/chats/page.tsx",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      },
+      {
+        "commit": "a669a9f638b25f71f9bafa14eb283b1e72c215ee",
+        "file": "a/app/api/chat/route.ts b/app/api/chat/route.ts",
+        "variable": "CHAT_LEGACY_ENCRYPTION_KEY"
+      }
+    ],
+    "gitWarnings": false,
+    "limitation": "Exact values in reachable textual Git diffs only; unknown/encoded secrets and unreachable objects not covered."
+  },
+  "hostedLogs": {
+    "checkedAt": "2026-10-22T18:27:07.604Z",
+    "windows": [
+      {
+        "since": "2026-10-21T18:21:00.000Z",
+        "until": "2026-10-22T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 14,
+            "earliest": "2026-10-22T08:37:19.000000",
+            "latest": "2026-10-22T16:04:08.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1485,
+            "earliest": "2026-10-21T18:21:31.077024",
+            "latest": "2026-10-22T18:19:31.076833",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 19,
+            "earliest": "2026-10-22T06:57:06.248000",
+            "latest": "2026-10-22T18:20:10.371000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 5,
+            "earliest": "2026-10-22T18:14:50.179000",
+            "latest": "2026-10-22T18:20:10.301000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 41,
+            "earliest": "2026-10-21T21:14:53.000000",
+            "latest": "2026-10-22T16:04:08.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "supavisor_logs",
+            "events": 33,
+            "earliest": "2026-10-22T18:12:25.364923",
+            "latest": "2026-10-22T18:20:36.895462",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 99,
+            "earliest": "2026-10-22T06:57:00.685721",
+            "latest": "2026-10-22T18:20:10.332535",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 6254,
+            "earliest": "2026-10-21T18:21:00.264000",
+            "latest": "2026-10-22T18:20:35.023000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3455,
+            "earliest": "2026-10-21T18:21:00.006000",
+            "latest": "2026-10-22T18:20:00.056000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-20T18:21:00.000Z",
+        "until": "2026-10-21T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 28,
+            "earliest": "2026-10-20T19:11:22.000000",
+            "latest": "2026-10-21T07:51:21.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3459,
+            "earliest": "2026-10-20T18:21:00.054000",
+            "latest": "2026-10-21T18:20:00.020000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 159,
+            "earliest": "2026-10-20T19:11:22.000000",
+            "latest": "2026-10-21T07:53:20.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 7665,
+            "earliest": "2026-10-20T18:21:00.464000",
+            "latest": "2026-10-21T18:20:00.760000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 36,
+            "earliest": "2026-10-20T19:11:45.962811",
+            "latest": "2026-10-20T22:05:00.009192",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 11,
+            "earliest": "2026-10-20T19:11:46.166000",
+            "latest": "2026-10-20T20:54:59.716000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1524,
+            "earliest": "2026-10-20T18:21:00.955797",
+            "latest": "2026-10-21T18:20:31.081715",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-19T18:21:00.000Z",
+        "until": "2026-10-20T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1530,
+            "earliest": "2026-10-19T18:21:00.953201",
+            "latest": "2026-10-20T18:20:30.958993",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 29,
+            "earliest": "2026-10-19T20:56:41.191000",
+            "latest": "2026-10-20T13:59:47.481000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 104,
+            "earliest": "2026-10-19T20:56:41.067212",
+            "latest": "2026-10-20T15:09:48.032738",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3457,
+            "earliest": "2026-10-19T18:21:00.001000",
+            "latest": "2026-10-20T18:20:00.037000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5154,
+            "earliest": "2026-10-19T18:21:00.149000",
+            "latest": "2026-10-20T18:20:01.225000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 1
+          }
+        ]
+      },
+      {
+        "since": "2026-10-18T18:21:00.000Z",
+        "until": "2026-10-19T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1472,
+            "earliest": "2026-10-18T18:21:00.836333",
+            "latest": "2026-10-19T18:20:00.665382",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 44,
+            "earliest": "2026-10-18T20:52:44.000000",
+            "latest": "2026-10-19T16:54:53.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 12,
+            "earliest": "2026-10-18T21:46:37.750340",
+            "latest": "2026-10-18T22:56:38.844485",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 2,
+            "earliest": "2026-10-18T21:46:37.906000",
+            "latest": "2026-10-18T21:46:38.541000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 6515,
+            "earliest": "2026-10-18T18:21:00.203000",
+            "latest": "2026-10-19T18:20:01.782000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 204,
+            "earliest": "2026-10-18T20:52:44.000000",
+            "latest": "2026-10-19T16:54:59.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3462,
+            "earliest": "2026-10-18T18:21:00.002000",
+            "latest": "2026-10-19T18:20:00.104000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-17T18:21:00.000Z",
+        "until": "2026-10-18T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 92,
+            "earliest": "2026-10-18T10:31:28.000000",
+            "latest": "2026-10-18T18:09:36.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 58,
+            "earliest": "2026-10-18T10:54:18.954000",
+            "latest": "2026-10-18T15:53:58.584000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1474,
+            "earliest": "2026-10-17T18:21:31.143000",
+            "latest": "2026-10-18T18:19:31.383251",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 1,
+            "earliest": "2026-10-18T13:37:41.465000",
+            "latest": "2026-10-18T13:37:41.465000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 560,
+            "earliest": "2026-10-18T10:31:00.000000",
+            "latest": "2026-10-18T18:09:36.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 213,
+            "earliest": "2026-10-17T18:25:21.280717",
+            "latest": "2026-10-18T17:03:58.867699",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 9719,
+            "earliest": "2026-10-17T18:21:00.551000",
+            "latest": "2026-10-18T18:20:01.586000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3468,
+            "earliest": "2026-10-17T18:21:00.011000",
+            "latest": "2026-10-18T18:20:00.071000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-16T18:21:00.000Z",
+        "until": "2026-10-17T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 40,
+            "earliest": "2026-10-16T20:34:46.000000",
+            "latest": "2026-10-17T14:35:24.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1474,
+            "earliest": "2026-10-16T18:21:01.150017",
+            "latest": "2026-10-17T18:18:31.356003",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 95,
+            "earliest": "2026-10-16T20:45:49.468000",
+            "latest": "2026-10-17T17:15:20.768000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 351,
+            "earliest": "2026-10-16T18:22:14.366703",
+            "latest": "2026-10-17T17:25:20.951059",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 154,
+            "earliest": "2026-10-16T20:34:46.000000",
+            "latest": "2026-10-17T14:52:19.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3457,
+            "earliest": "2026-10-16T18:21:00.011000",
+            "latest": "2026-10-17T18:20:00.025000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5987,
+            "earliest": "2026-10-16T18:21:00.209000",
+            "latest": "2026-10-17T18:20:13.180000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-15T18:21:00.000Z",
+        "until": "2026-10-16T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 49,
+            "earliest": "2026-10-15T18:42:38.000000",
+            "latest": "2026-10-16T17:11:29.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1493,
+            "earliest": "2026-10-15T18:21:31.158565",
+            "latest": "2026-10-16T18:19:31.147373",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 22,
+            "earliest": "2026-10-15T18:43:18.834000",
+            "latest": "2026-10-16T16:33:52.772000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "supavisor_logs",
+            "events": 16,
+            "earliest": "2026-10-15T19:03:08.932311",
+            "latest": "2026-10-15T19:08:40.395449",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 61,
+            "earliest": "2026-10-16T06:00:50.073369",
+            "latest": "2026-10-16T17:22:14.083469",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 12,
+            "earliest": "2026-10-16T06:00:50.359000",
+            "latest": "2026-10-16T17:12:13.988000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 189,
+            "earliest": "2026-10-15T18:42:31.000000",
+            "latest": "2026-10-16T17:11:57.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3466,
+            "earliest": "2026-10-15T18:21:00.059000",
+            "latest": "2026-10-16T18:20:55.711000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 6226,
+            "earliest": "2026-10-15T18:21:00.477000",
+            "latest": "2026-10-16T18:20:30.158000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-14T18:21:00.000Z",
+        "until": "2026-10-15T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 19,
+            "earliest": "2026-10-14T19:33:52.000000",
+            "latest": "2026-10-15T10:56:13.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1466,
+            "earliest": "2026-10-14T18:21:31.082823",
+            "latest": "2026-10-15T18:20:31.114443",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 11,
+            "earliest": "2026-10-14T19:49:14.744000",
+            "latest": "2026-10-15T09:27:47.363000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 52,
+            "earliest": "2026-10-14T19:49:14.581142",
+            "latest": "2026-10-15T10:37:47.814354",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 55,
+            "earliest": "2026-10-14T19:33:52.000000",
+            "latest": "2026-10-15T10:56:20.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3459,
+            "earliest": "2026-10-14T18:21:00.002000",
+            "latest": "2026-10-15T18:20:57.841000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5424,
+            "earliest": "2026-10-14T18:21:00.120000",
+            "latest": "2026-10-15T18:20:00.969000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-13T18:21:00.000Z",
+        "until": "2026-10-14T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 52,
+            "earliest": "2026-10-13T18:28:14.000000",
+            "latest": "2026-10-14T17:14:31.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1474,
+            "earliest": "2026-10-13T18:21:31.193902",
+            "latest": "2026-10-14T18:20:01.023750",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 1,
+            "earliest": "2026-10-14T14:26:04.058000",
+            "latest": "2026-10-14T14:26:04.058000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 125,
+            "earliest": "2026-10-13T18:28:14.000000",
+            "latest": "2026-10-14T17:14:35.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 10,
+            "earliest": "2026-10-14T14:26:03.945154",
+            "latest": "2026-10-14T15:36:04.551789",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 4954,
+            "earliest": "2026-10-13T18:21:00.228000",
+            "latest": "2026-10-14T18:20:03.776000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3457,
+            "earliest": "2026-10-13T18:21:00.003000",
+            "latest": "2026-10-14T18:20:00.060000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-12T18:21:00.000Z",
+        "until": "2026-10-13T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 23,
+            "earliest": "2026-10-12T18:41:19.000000",
+            "latest": "2026-10-13T11:30:07.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1353,
+            "earliest": "2026-10-12T18:22:00.868418",
+            "latest": "2026-10-13T18:18:31.174959",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 39,
+            "earliest": "2026-10-13T11:12:50.064000",
+            "latest": "2026-10-13T11:56:39.362000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 165,
+            "earliest": "2026-10-12T18:41:19.000000",
+            "latest": "2026-10-13T11:56:42.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 116,
+            "earliest": "2026-10-12T20:05:06.705964",
+            "latest": "2026-10-13T13:06:39.645007",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 4688,
+            "earliest": "2026-10-12T18:21:00.207000",
+            "latest": "2026-10-13T18:20:35.297000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3176,
+            "earliest": "2026-10-12T18:21:00.001000",
+            "latest": "2026-10-13T18:20:00.062000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-11T18:21:00.000Z",
+        "until": "2026-10-12T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 106,
+            "earliest": "2026-10-11T18:45:38.000000",
+            "latest": "2026-10-12T18:05:45.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1510,
+            "earliest": "2026-10-11T18:21:00.586869",
+            "latest": "2026-10-12T18:19:00.848078",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 21,
+            "earliest": "2026-10-11T18:49:13.580000",
+            "latest": "2026-10-12T14:24:12.629000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 30,
+            "earliest": "2026-10-11T18:49:13.743000",
+            "latest": "2026-10-11T20:44:52.467000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 98,
+            "earliest": "2026-10-11T18:49:13.650721",
+            "latest": "2026-10-11T21:54:53.119805",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 384,
+            "earliest": "2026-10-11T18:45:38.000000",
+            "latest": "2026-10-12T18:05:45.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 8185,
+            "earliest": "2026-10-11T18:21:00.643000",
+            "latest": "2026-10-12T18:20:57.909000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 1
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3468,
+            "earliest": "2026-10-11T18:21:00.019000",
+            "latest": "2026-10-12T18:20:00.060000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-10T18:21:00.000Z",
+        "until": "2026-10-11T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1553,
+            "earliest": "2026-10-10T18:21:31.100220",
+            "latest": "2026-10-11T18:20:30.572640",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 29,
+            "earliest": "2026-10-10T19:55:33.353000",
+            "latest": "2026-10-11T16:02:34.967000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 129,
+            "earliest": "2026-10-10T18:52:11.000000",
+            "latest": "2026-10-11T17:00:41.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 87,
+            "earliest": "2026-10-10T19:18:40.771000",
+            "latest": "2026-10-11T16:02:34.975000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 263,
+            "earliest": "2026-10-10T19:18:40.552955",
+            "latest": "2026-10-11T17:12:35.469580",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "supavisor_logs",
+            "events": 33,
+            "earliest": "2026-10-11T11:18:34.600436",
+            "latest": "2026-10-11T15:04:11.434494",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 12038,
+            "earliest": "2026-10-10T18:21:00.208000",
+            "latest": "2026-10-11T18:20:21.407000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3476,
+            "earliest": "2026-10-10T18:21:00.003000",
+            "latest": "2026-10-11T18:20:00.021000",
+            "suspicious_text": 0,
+            "auth_failures": 2,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 892,
+            "earliest": "2026-10-10T18:44:58.000000",
+            "latest": "2026-10-11T17:00:43.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-09T18:21:00.000Z",
+        "until": "2026-10-10T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "realtime_logs",
+            "events": 21,
+            "earliest": "2026-10-09T21:19:38.365000",
+            "latest": "2026-10-09T23:42:07.840000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 58,
+            "earliest": "2026-10-09T21:16:23.000000",
+            "latest": "2026-10-10T17:01:31.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1509,
+            "earliest": "2026-10-09T18:21:00.644177",
+            "latest": "2026-10-10T18:19:31.106050",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 26,
+            "earliest": "2026-10-10T11:37:24.947000",
+            "latest": "2026-10-10T11:37:57.511000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 68,
+            "earliest": "2026-10-09T19:17:05.301864",
+            "latest": "2026-10-10T12:47:57.905717",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 261,
+            "earliest": "2026-10-09T18:25:37.000000",
+            "latest": "2026-10-10T17:01:31.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 7552,
+            "earliest": "2026-10-09T18:21:00.220000",
+            "latest": "2026-10-10T18:20:14.535000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3466,
+            "earliest": "2026-10-09T18:21:00.004000",
+            "latest": "2026-10-10T18:20:00.049000",
+            "suspicious_text": 0,
+            "auth_failures": 1,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-08T18:21:00.000Z",
+        "until": "2026-10-09T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1438,
+            "earliest": "2026-10-08T18:21:00.161745",
+            "latest": "2026-10-09T18:20:00.627096",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 41,
+            "earliest": "2026-10-09T06:49:16.000000",
+            "latest": "2026-10-09T18:06:56.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 2,
+            "earliest": "2026-10-09T18:07:04.675000",
+            "latest": "2026-10-09T18:07:04.675000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 90,
+            "earliest": "2026-10-09T06:49:16.000000",
+            "latest": "2026-10-09T18:09:11.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 17,
+            "earliest": "2026-10-09T18:07:04.465753",
+            "latest": "2026-10-09T18:17:04.980250",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5431,
+            "earliest": "2026-10-08T18:21:00.521000",
+            "latest": "2026-10-09T18:20:00.944000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3458,
+            "earliest": "2026-10-08T18:21:00.004000",
+            "latest": "2026-10-09T18:20:00.047000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-07T18:21:00.000Z",
+        "until": "2026-10-08T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1436,
+            "earliest": "2026-10-07T18:21:00.620519",
+            "latest": "2026-10-08T18:19:31.098773",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 3,
+            "earliest": "2026-10-07T19:00:34.641000",
+            "latest": "2026-10-07T19:30:34.335000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 40,
+            "earliest": "2026-10-07T18:59:40.000000",
+            "latest": "2026-10-08T17:55:24.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 237,
+            "earliest": "2026-10-07T18:59:40.000000",
+            "latest": "2026-10-08T17:55:25.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 78,
+            "earliest": "2026-10-07T19:00:11.954000",
+            "latest": "2026-10-08T16:00:31.927000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 307,
+            "earliest": "2026-10-07T19:00:11.842571",
+            "latest": "2026-10-08T17:10:32.395501",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 7002,
+            "earliest": "2026-10-07T18:21:00.195000",
+            "latest": "2026-10-08T18:20:00.722000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3465,
+            "earliest": "2026-10-07T18:21:00.007000",
+            "latest": "2026-10-08T18:20:00.020000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-06T18:21:00.000Z",
+        "until": "2026-10-07T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 63,
+            "earliest": "2026-10-06T18:25:42.000000",
+            "latest": "2026-10-07T13:21:37.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 297,
+            "earliest": "2026-10-06T18:39:39.037000",
+            "latest": "2026-10-07T15:21:07.780000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1471,
+            "earliest": "2026-10-06T18:21:00.331050",
+            "latest": "2026-10-07T18:20:30.611523",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 2,
+            "earliest": "2026-10-06T18:39:38.894000",
+            "latest": "2026-10-06T18:39:39.071000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 625,
+            "earliest": "2026-10-06T18:27:46.568574",
+            "latest": "2026-10-07T16:31:08.151553",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 423,
+            "earliest": "2026-10-06T18:25:21.000000",
+            "latest": "2026-10-07T13:49:34.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 9172,
+            "earliest": "2026-10-06T18:21:00.100000",
+            "latest": "2026-10-07T18:20:00.942000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3467,
+            "earliest": "2026-10-06T18:21:00.001000",
+            "latest": "2026-10-07T18:20:12.119000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-05T18:21:00.000Z",
+        "until": "2026-10-06T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "realtime_logs",
+            "events": 3,
+            "earliest": "2026-10-05T19:56:43.519000",
+            "latest": "2026-10-05T19:56:48.288000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 10,
+            "earliest": "2026-10-05T19:26:08.000000",
+            "latest": "2026-10-06T18:12:52.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1444,
+            "earliest": "2026-10-05T18:21:30.770274",
+            "latest": "2026-10-06T18:18:30.323963",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 61,
+            "earliest": "2026-10-06T04:42:24.823000",
+            "latest": "2026-10-06T17:17:46.090000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 205,
+            "earliest": "2026-10-05T18:33:32.316741",
+            "latest": "2026-10-06T17:27:46.240898",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 56,
+            "earliest": "2026-10-05T19:25:49.000000",
+            "latest": "2026-10-06T18:12:57.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5718,
+            "earliest": "2026-10-05T18:21:00.125000",
+            "latest": "2026-10-06T18:20:00.539000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3457,
+            "earliest": "2026-10-05T18:21:00.001000",
+            "latest": "2026-10-06T18:20:00.054000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-04T18:21:00.000Z",
+        "until": "2026-10-05T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 40,
+            "earliest": "2026-10-04T19:03:50.000000",
+            "latest": "2026-10-05T17:51:40.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 19,
+            "earliest": "2026-10-05T17:23:31.529000",
+            "latest": "2026-10-05T18:08:49.339000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 20,
+            "earliest": "2026-10-04T19:04:03.707000",
+            "latest": "2026-10-05T17:23:39.799000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1471,
+            "earliest": "2026-10-04T18:21:00.641417",
+            "latest": "2026-10-05T18:20:00.775926",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 53,
+            "earliest": "2026-10-04T19:03:30.734956",
+            "latest": "2026-10-05T17:33:32.036425",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 7395,
+            "earliest": "2026-10-04T18:21:00.114000",
+            "latest": "2026-10-05T18:20:12.838000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3465,
+            "earliest": "2026-10-04T18:21:00.007000",
+            "latest": "2026-10-05T18:20:07.949000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 238,
+            "earliest": "2026-10-04T19:03:50.000000",
+            "latest": "2026-10-05T17:58:12.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-03T18:21:00.000Z",
+        "until": "2026-10-04T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "storage_logs",
+            "events": 24,
+            "earliest": "2026-10-03T20:17:58.731000",
+            "latest": "2026-10-04T17:53:30.409000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 36,
+            "earliest": "2026-10-03T18:23:33.000000",
+            "latest": "2026-10-04T17:53:22.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1497,
+            "earliest": "2026-10-03T18:21:30.831198",
+            "latest": "2026-10-04T18:19:31.342449",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 129,
+            "earliest": "2026-10-03T20:17:58.524634",
+            "latest": "2026-10-04T18:03:30.490597",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 320,
+            "earliest": "2026-10-03T18:21:00.000000",
+            "latest": "2026-10-04T17:54:26.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 8414,
+            "earliest": "2026-10-03T18:21:00.053000",
+            "latest": "2026-10-04T18:20:09.214000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3460,
+            "earliest": "2026-10-03T18:21:00.002000",
+            "latest": "2026-10-04T18:20:20.579000",
+            "suspicious_text": 0,
+            "auth_failures": 1,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-02T18:21:00.000Z",
+        "until": "2026-10-03T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "storage_logs",
+            "events": 129,
+            "earliest": "2026-10-02T19:56:48.426000",
+            "latest": "2026-10-03T16:38:27.967000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1498,
+            "earliest": "2026-10-02T18:21:00.933990",
+            "latest": "2026-10-03T18:20:30.814828",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 8,
+            "earliest": "2026-10-02T19:57:48.050000",
+            "latest": "2026-10-03T12:30:26.990000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 105,
+            "earliest": "2026-10-02T20:16:01.000000",
+            "latest": "2026-10-03T18:10:08.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 350,
+            "earliest": "2026-10-02T18:25:50.850205",
+            "latest": "2026-10-03T17:48:28.492014",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 819,
+            "earliest": "2026-10-02T19:58:36.000000",
+            "latest": "2026-10-03T18:21:00.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 11351,
+            "earliest": "2026-10-02T18:21:00.547000",
+            "latest": "2026-10-03T18:20:58.741000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3465,
+            "earliest": "2026-10-02T18:21:00.087000",
+            "latest": "2026-10-03T18:20:00.039000",
+            "suspicious_text": 0,
+            "auth_failures": 1,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-10-01T18:21:00.000Z",
+        "until": "2026-10-02T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 36,
+            "earliest": "2026-10-01T19:20:53.000000",
+            "latest": "2026-10-02T17:49:17.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 16,
+            "earliest": "2026-10-02T17:49:31.294000",
+            "latest": "2026-10-02T18:15:50.525000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1401,
+            "earliest": "2026-10-01T18:21:00.896414",
+            "latest": "2026-10-02T18:20:30.916935",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 33,
+            "earliest": "2026-10-02T11:55:03.025000",
+            "latest": "2026-10-02T18:15:50.602000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 101,
+            "earliest": "2026-10-01T19:14:42.000000",
+            "latest": "2026-10-02T17:50:14.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 84,
+            "earliest": "2026-10-02T11:55:02.854441",
+            "latest": "2026-10-02T18:16:50.601630",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3462,
+            "earliest": "2026-10-01T18:21:00.011000",
+            "latest": "2026-10-02T18:20:00.128000",
+            "suspicious_text": 0,
+            "auth_failures": 1,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5222,
+            "earliest": "2026-10-01T18:21:00.168000",
+            "latest": "2026-10-02T18:20:17.608000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-30T18:21:00.000Z",
+        "until": "2026-10-01T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 81,
+            "earliest": "2026-09-30T20:53:15.000000",
+            "latest": "2026-10-01T18:17:18.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1472,
+            "earliest": "2026-09-30T18:21:30.751734",
+            "latest": "2026-10-01T18:20:00.885212",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 17,
+            "earliest": "2026-09-30T20:57:17.406000",
+            "latest": "2026-10-01T13:28:26.379000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 75,
+            "earliest": "2026-09-30T20:57:17.147998",
+            "latest": "2026-10-01T14:38:26.952678",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 416,
+            "earliest": "2026-09-30T18:35:05.000000",
+            "latest": "2026-10-01T18:20:26.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 9264,
+            "earliest": "2026-09-30T18:21:00.113000",
+            "latest": "2026-10-01T18:20:25.795000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3460,
+            "earliest": "2026-09-30T18:21:00.001000",
+            "latest": "2026-10-01T18:20:49.708000",
+            "suspicious_text": 0,
+            "auth_failures": 3,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-29T18:21:00.000Z",
+        "until": "2026-09-30T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 131,
+            "earliest": "2026-09-29T18:24:09.000000",
+            "latest": "2026-09-30T17:55:56.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1425,
+            "earliest": "2026-09-29T18:21:30.785664",
+            "latest": "2026-09-30T18:20:00.750879",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 47,
+            "earliest": "2026-09-30T01:16:10.689000",
+            "latest": "2026-09-30T17:05:03.629000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 160,
+            "earliest": "2026-09-30T01:16:10.473715",
+            "latest": "2026-09-30T18:15:04.025011",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 10034,
+            "earliest": "2026-09-29T18:21:00.125000",
+            "latest": "2026-09-30T18:20:01.049000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 638,
+            "earliest": "2026-09-29T18:24:09.000000",
+            "latest": "2026-09-30T18:12:44.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3456,
+            "earliest": "2026-09-29T18:21:00.001000",
+            "latest": "2026-09-30T18:20:00.035000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-28T18:21:00.000Z",
+        "until": "2026-09-29T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "postgrest_logs",
+            "events": 1426,
+            "earliest": "2026-09-28T18:21:30.710335",
+            "latest": "2026-09-29T18:20:00.755881",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 1,
+            "earliest": "2026-09-29T07:53:28.841000",
+            "latest": "2026-09-29T07:53:28.841000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 172,
+            "earliest": "2026-09-28T18:39:04.000000",
+            "latest": "2026-09-29T17:25:35.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 11,
+            "earliest": "2026-09-28T19:13:41.192489",
+            "latest": "2026-09-29T09:03:29.476180",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 588,
+            "earliest": "2026-09-28T18:39:04.000000",
+            "latest": "2026-09-29T18:15:12.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3461,
+            "earliest": "2026-09-28T18:21:00.001000",
+            "latest": "2026-09-29T18:20:00.086000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 7895,
+            "earliest": "2026-09-28T18:21:00.170000",
+            "latest": "2026-09-29T18:20:01.224000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-27T18:21:00.000Z",
+        "until": "2026-09-28T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 69,
+            "earliest": "2026-09-27T18:32:07.000000",
+            "latest": "2026-09-28T17:25:03.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1444,
+            "earliest": "2026-09-27T18:21:31.099629",
+            "latest": "2026-09-28T18:20:30.708795",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 2,
+            "earliest": "2026-09-27T19:09:02.482000",
+            "latest": "2026-09-27T19:09:02.666000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 89,
+            "earliest": "2026-09-27T19:09:02.618000",
+            "latest": "2026-09-28T18:03:40.537000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 240,
+            "earliest": "2026-09-27T19:09:02.524490",
+            "latest": "2026-09-28T18:13:40.864763",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 8112,
+            "earliest": "2026-09-27T18:21:00.231000",
+            "latest": "2026-09-28T18:20:01.581000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3478,
+            "earliest": "2026-09-27T18:21:00.001000",
+            "latest": "2026-09-28T18:20:00.112000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 304,
+            "earliest": "2026-09-27T18:31:46.000000",
+            "latest": "2026-09-28T18:07:48.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-26T18:21:00.000Z",
+        "until": "2026-09-27T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 159,
+            "earliest": "2026-09-26T18:27:06.000000",
+            "latest": "2026-09-27T18:10:20.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 1453,
+            "earliest": "2026-09-26T18:21:31.082871",
+            "latest": "2026-09-27T18:20:31.097184",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 8,
+            "earliest": "2026-09-26T18:37:49.415000",
+            "latest": "2026-09-27T17:56:03.081000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 110,
+            "earliest": "2026-09-26T18:37:49.603000",
+            "latest": "2026-09-27T18:13:28.365000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 277,
+            "earliest": "2026-09-26T18:37:16.011257",
+            "latest": "2026-09-27T18:13:44.275725",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 1001,
+            "earliest": "2026-09-26T18:26:58.000000",
+            "latest": "2026-09-27T18:19:43.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 13415,
+            "earliest": "2026-09-26T18:21:00.202000",
+            "latest": "2026-09-27T18:20:18.378000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 1
+          },
+          {
+            "source": "postgres_logs",
+            "events": 3479,
+            "earliest": "2026-09-26T18:21:00.001000",
+            "latest": "2026-09-27T18:20:00.022000",
+            "suspicious_text": 0,
+            "auth_failures": 2,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-25T18:21:00.000Z",
+        "until": "2026-09-26T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "realtime_logs",
+            "events": 16,
+            "earliest": "2026-09-26T10:20:18.691000",
+            "latest": "2026-09-26T16:22:20.117000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 97,
+            "earliest": "2026-09-25T20:16:08.000000",
+            "latest": "2026-09-26T18:17:25.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 779,
+            "earliest": "2026-09-25T18:21:52.524240",
+            "latest": "2026-09-26T18:19:39.408512",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "function_edge_logs",
+            "events": 3,
+            "earliest": "2026-09-26T15:08:17.126000",
+            "latest": "2026-09-26T15:08:46.840000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 3
+          },
+          {
+            "source": "supavisor_logs",
+            "events": 79,
+            "earliest": "2026-09-26T13:23:37.422043",
+            "latest": "2026-09-26T17:34:50.002497",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 579,
+            "earliest": "2026-09-26T10:20:18.806153",
+            "latest": "2026-09-26T17:37:15.681014",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 221,
+            "earliest": "2026-09-26T10:20:18.890000",
+            "latest": "2026-09-26T17:27:15.437000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 10261,
+            "earliest": "2026-09-25T18:25:12.645000",
+            "latest": "2026-09-26T18:20:03.314000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 1070,
+            "earliest": "2026-09-25T18:35:29.684000",
+            "latest": "2026-09-26T18:20:00.103000",
+            "suspicious_text": 0,
+            "auth_failures": 57,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 734,
+            "earliest": "2026-09-25T20:16:08.000000",
+            "latest": "2026-09-26T18:18:48.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "function_logs",
+            "events": 6,
+            "earliest": "2026-09-26T15:08:17.109000",
+            "latest": "2026-09-26T15:10:01.664000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-24T18:21:00.000Z",
+        "until": "2026-09-25T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "storage_logs",
+            "events": 60,
+            "earliest": "2026-09-24T20:32:58.517000",
+            "latest": "2026-09-25T08:51:25.531000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 325,
+            "earliest": "2026-09-24T18:22:00.756608",
+            "latest": "2026-09-25T18:08:39.623053",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_audit_logs",
+            "events": 48,
+            "earliest": "2026-09-24T19:55:02.000000",
+            "latest": "2026-09-25T12:06:20.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 2449,
+            "earliest": "2026-09-24T18:21:03.258000",
+            "latest": "2026-09-25T18:20:52.028000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 66,
+            "earliest": "2026-09-24T19:51:09.676000",
+            "latest": "2026-09-25T18:05:30.166000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 101,
+            "earliest": "2026-09-24T19:54:56.000000",
+            "latest": "2026-09-25T12:06:22.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 217,
+            "earliest": "2026-09-24T20:32:58.231446",
+            "latest": "2026-09-25T10:01:25.982910",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-23T18:21:00.000Z",
+        "until": "2026-09-24T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 99,
+            "earliest": "2026-09-23T19:21:32.000000",
+            "latest": "2026-09-24T15:42:36.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 476,
+            "earliest": "2026-09-23T18:21:14.531247",
+            "latest": "2026-09-24T18:18:00.762004",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 39,
+            "earliest": "2026-09-23T22:08:24.305000",
+            "latest": "2026-09-24T08:42:13.882000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 248,
+            "earliest": "2026-09-23T19:21:32.000000",
+            "latest": "2026-09-24T15:48:42.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 181,
+            "earliest": "2026-09-23T22:08:24.145235",
+            "latest": "2026-09-24T09:52:14.402947",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 5693,
+            "earliest": "2026-09-23T18:21:17.259000",
+            "latest": "2026-09-24T18:17:06.213000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 159,
+            "earliest": "2026-09-23T18:21:04.429000",
+            "latest": "2026-09-24T18:06:08.940000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      },
+      {
+        "since": "2026-09-22T18:21:00.000Z",
+        "until": "2026-09-23T18:21:00.000Z",
+        "status": 200,
+        "queryError": false,
+        "rows": [
+          {
+            "source": "auth_audit_logs",
+            "events": 102,
+            "earliest": "2026-09-22T18:51:02.000000",
+            "latest": "2026-09-23T17:56:55.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "realtime_logs",
+            "events": 5,
+            "earliest": "2026-09-22T18:22:02.115000",
+            "latest": "2026-09-22T19:39:20.341000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgrest_logs",
+            "events": 389,
+            "earliest": "2026-09-22T18:21:01.094738",
+            "latest": "2026-09-23T18:19:30.802903",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "storage_logs",
+            "events": 39,
+            "earliest": "2026-09-22T18:21:49.404000",
+            "latest": "2026-09-22T21:06:29.474000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "pgbouncer_logs",
+            "events": 156,
+            "earliest": "2026-09-22T18:22:02.163779",
+            "latest": "2026-09-22T22:16:30.005048",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "auth_logs",
+            "events": 194,
+            "earliest": "2026-09-22T18:51:02.000000",
+            "latest": "2026-09-23T18:18:30.000000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "postgres_logs",
+            "events": 116,
+            "earliest": "2026-09-22T18:21:49.478000",
+            "latest": "2026-09-23T18:11:05.902000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          },
+          {
+            "source": "edge_logs",
+            "events": 4577,
+            "earliest": "2026-09-22T18:22:02.108000",
+            "latest": "2026-09-23T18:20:40.664000",
+            "suspicious_text": 0,
+            "auth_failures": 0,
+            "server_errors": 0
+          }
+        ]
+      }
+    ],
+    "limitation": "Aggregate indicators only; absence is not proof of integrity. Empty windows may reflect retention."
+  },
+  "errorDetails": [
+    {
+      "since": "2026-10-19T18:21:00.000Z",
+      "until": "2026-10-20T18:21:00.000Z",
+      "status": 200,
+      "error": false,
+      "rows": [
+        {
+          "authentication_failed": 0,
+          "bad_password": 0,
+          "earliest": "2026-10-19T21:31:00.953000",
+          "events": 1,
+          "http_status": 504,
+          "latest": "2026-10-19T21:31:00.953000",
+          "permission_denied": 0,
+          "source": "edge_logs",
+          "sqlstate": ""
+        }
+      ]
+    },
+    {
+      "since": "2026-10-11T18:21:00.000Z",
+      "until": "2026-10-12T18:21:00.000Z",
+      "status": 200,
+      "error": false,
+      "rows": [
+        {
+          "authentication_failed": 0,
+          "bad_password": 0,
+          "earliest": "2026-10-12T16:57:38.614000",
+          "events": 1,
+          "http_status": 502,
+          "latest": "2026-10-12T16:57:38.614000",
+          "permission_denied": 0,
+          "source": "edge_logs",
+          "sqlstate": ""
+        }
+      ]
+    },
+    {
+      "since": "2026-10-10T18:21:00.000Z",
+      "until": "2026-10-11T18:21:00.000Z",
+      "status": 200,
+      "error": false,
+      "rows": [
+        {
+          "authentication_failed": 0,
+          "bad_password": 0,
+          "earliest": "2026-10-10T18:52:12.268000",
+          "events": 2,
+          "http_status": 0,
+          "latest": "2026-10-11T11:49:07.820000",
+          "permission_denied": 2,
+          "source": "postgres_logs",
+          "sqlstate": "42501"
+        }
+      ]
+    },
+    {
+      "since": "2026-10-09T18:21:00.000Z",
+      "error": "TimeoutError"
+    }
+  ],
+  "errorClusterDetails": [
+    {
+      "since": "2026-09-25T18:21:00.000Z",
+      "until": "2026-09-26T18:21:00.000Z",
+      "status": 200,
+      "error": false,
+      "rows": [
+        {
+          "authentication_failed": 0,
+          "bad_password": 0,
+          "earliest": "2026-09-26T15:08:17.126000",
+          "events": 3,
+          "http_status": 500,
+          "latest": "2026-09-26T15:08:46.840000",
+          "permission_denied": 0,
+          "source": "function_edge_logs",
+          "sqlstate": ""
+        },
+        {
+          "authentication_failed": 0,
+          "bad_password": 0,
+          "earliest": "2026-09-26T12:57:57.749000",
+          "events": 57,
+          "http_status": 0,
+          "latest": "2026-09-26T18:06:23.493000",
+          "permission_denied": 57,
+          "source": "postgres_logs",
+          "sqlstate": "42501"
+        }
+      ]
+    }
+  ]
+}

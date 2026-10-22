@@ -8,6 +8,7 @@ type EnglishMetadata = {
 };
 
 const ENGLISH_METADATA: Record<string, EnglishMetadata> = {
+  "/radio/licenta-ancom": { title: "Amateur Radio School & ANCOM Exam Practice | Reznex", description: "Discover amateur radio with lessons, explained practice questions, and Class III and IV exam simulators. Find your starting point with Reznex.", keywords: ["amateur radio", "ANCOM exam preparation", "radio lessons", "Class IV practice exam", "Class III practice exam"] },
   "/media": { title: "Media & Press | Reznex", description: "Meet Reznex media partners Zenith Advertising and InstaPress, and explore coverage of the platform in the press and technology publications.", keywords: ["Reznex media", "Reznex press", "Zenith Advertising", "media partners"] },
   "/projects/wip": { title: "Work in Progress: Prototypes & Build Journals | Reznex", description: "Document your hardware, ESP32, Arduino, and IoT builds in progress. Share photos, components, and updates, and get help from Reznex members.", keywords: ["work in progress", "hardware prototypes", "ESP32 projects", "Arduino projects", "build journal", "maker community"] },
   "/learn": {

@@ -133,7 +133,7 @@ export default function PersonalHomeDashboard() {
   const [interestDraft, setInterestDraft] = useState("");
   const [editingInterests, setEditingInterests] = useState(false);
   const [savingInterests, setSavingInterests] = useState(false);
-  const [interestMessage, setInterestMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [interestMessage, setInterestMessage] = useState<{ error: boolean } | null>(null);
   const [greetingStyle, setGreetingStyle] = useState<GreetingStyle>("auto");
   const [gender, setGender] = useState<GenderPreference>("neutru");
 
@@ -217,10 +217,10 @@ export default function PersonalHomeDashboard() {
       if (!data) throw new Error("missing-profile");
       setProfile((current) => current ? { ...current, skills: parsedSkills } : current);
       setInterestDraft(parsedSkills.join(", "));
-      setInterestMessage({ text: t("home.dashboard.interestsSaved", "Interesele tale au fost actualizate."), error: false });
+      setInterestMessage({ error: false });
     } catch (error) {
       console.error("Dashboard interests could not be saved:", error);
-      setInterestMessage({ text: t("home.dashboard.interestsSaveError", "Nu am putut salva interesele. Verifică conexiunea și încearcă din nou."), error: true });
+      setInterestMessage({ error: true });
     } finally {
       setSavingInterests(false);
     }
@@ -401,7 +401,7 @@ export default function PersonalHomeDashboard() {
                       const selected = interestDraft.split(",").some((value) => value.trim().toLocaleLowerCase() === option.toLocaleLowerCase());
                       return (
                         <button key={option} type="button" onClick={() => toggleInterest(option)} aria-pressed={selected} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium ${PRESS} ${selected ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950" : "bg-white text-zinc-700 ring-1 ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-200 dark:ring-white/10 [@media(hover:hover)]:hover:ring-zinc-400"}`}>
-                          {selected && <Check size={13} aria-hidden="true" />}{option}
+                          {selected && <Check size={13} aria-hidden="true" />}{option === "Antene RF" ? t("home.dashboard.optionAntennas", "Antene RF") : option === "Radioamator" ? t("home.dashboard.optionRadio", "Radioamator") : option}
                         </button>
                       );
                     })}
@@ -412,7 +412,7 @@ export default function PersonalHomeDashboard() {
                     </button>
                     <button type="button" onClick={() => { setInterestDraft(Array.isArray(profile?.skills) ? profile.skills.join(", ") : profile?.skills || ""); setEditingInterests(false); setInterestMessage(null); }} className="h-10 rounded-md px-2 text-[14px] font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">{t("home.dashboard.cancel", "Anulează")}</button>
                   </div>
-                  {interestMessage && <p role="status" className={`mt-3 text-[13px] ${interestMessage.error ? "text-rose-700 dark:text-rose-300 " : "text-emerald-700 dark:text-emerald-300 "}`}>{interestMessage.text}</p>}
+                  {interestMessage && <p role="status" className={`mt-3 text-[13px] ${interestMessage.error ? "text-rose-700 dark:text-rose-300 " : "text-emerald-700 dark:text-emerald-300 "}`}>{interestMessage.error ? t("home.dashboard.interestsSaveError", "Nu am putut salva interesele. Verifică conexiunea și încearcă din nou.") : t("home.dashboard.interestsSaved", "Interesele tale au fost actualizate.")}</p>}
                 </div>
               )}
             </motion.section>

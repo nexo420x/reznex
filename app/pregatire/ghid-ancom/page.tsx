@@ -48,10 +48,10 @@ export default function GhidAncomPage() {
             {t("pregatire.officialGuide", "Ghid Oficial de Înscriere")}
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {t("pregatire.legislationTitle", "Cum te înscrii la Examenul ANCOM?")}
+            {t("radioPrep.registrationTitle", "Cum te înscrii la Examenul ANCOM?")}
           </h1>
           <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base max-w-3xl leading-relaxed">
-            {t("pregatire.legislationDescription", "Obținerea certificatului de operator radioamator se face în urma susținerii examenului organizat de Autoritatea Națională pentru Administrare și Reglementare în Comunicații (ANCOM). Urmează pașii de mai jos pentru a-ți pregăti dosarul de înscriere fără griji.")}
+            {t("radioPrep.registrationDescription", "Obținerea certificatului de operator radioamator se face în urma susținerii examenului organizat de Autoritatea Națională pentru Administrare și Reglementare în Comunicații (ANCOM). Urmează pașii de mai jos pentru a-ți pregăti dosarul de înscriere fără griji.")}
           </p>
         </div>
 

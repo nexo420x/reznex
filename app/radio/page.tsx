@@ -1,539 +1,126 @@
 "use client";
 
-import React, { useRef } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform, Variants } from "framer-motion";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Antenna, BookOpen, Calculator, Cpu, MapPin, Radio, RadioReceiver } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
-import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Footer from "@/components/Footer";
-import {
-  Radio,
-  RadioReceiver,
-  Cpu,
-  Calculator,
-  MapPin,
-  BookOpen,
-  ArrowRight,
-  Zap,
-  Activity,
-  Compass,
-  Signal,
-  Waves,
-  Wifi,
-  Sparkles,
-  Layers,
-  PlusCircle,
-  Antenna,
-} from "lucide-react";
+import { useTranslations } from "@/context/LocaleContext";
 
-// --- ANIMATION VARIANTS FOR GRID & CARDS ---
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
-    },
-  },
-};
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
+const BUTTON = `inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-medium transition-colors active:bg-yellow-400 ${FOCUS}`;
+const SURFACE = "rounded-[2rem] bg-[#f5f5f7] dark:bg-[#161619] dark:ring-1 dark:ring-inset dark:ring-white/[0.08]";
+const H2 = "text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em] [text-wrap:balance]";
 
-const cardPopAnim: Variants = {
-  hidden: { 
-    opacity: 0, 
-    y: 50, 
-    scale: 0.92,
-    filter: "blur(8px)",
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: {
-      type: "spring",
-      stiffness: 180,
-      damping: 20,
-      mass: 0.8,
-    },
-  },
-};
-
-// --- DATA STRUCTURE ---
-interface RadioSection {
-  title: string;
-  subtitle: string;
-  description: string;
-  href: string;
-  icon: React.ElementType;
-  buttonText: string;
-  badge?: string;
-  stats?: string;
-  accentGlow: string;
-  accentBadge: string;
-  accentText: string;
+/** Decorative receiver illustration, not a live signal or operating control. */
+function Receiver() {
+  return (
+    <svg viewBox="0 0 640 400" fill="none" aria-hidden="true" className="h-auto w-full text-zinc-900 dark:text-zinc-200">
+      <defs>
+        <linearGradient id="radio-metal" x1="100" y1="110" x2="540" y2="350" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#71717a" /><stop offset=".45" stopColor="#27272a" /><stop offset="1" stopColor="#18181b" />
+        </linearGradient>
+        <linearGradient id="radio-dial" x1="453" y1="202" x2="529" y2="288" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#d4d4d8" /><stop offset=".5" stopColor="#71717a" /><stop offset="1" stopColor="#3f3f46" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="322" cy="352" rx="224" ry="15" fill="currentColor" opacity=".06" />
+      <path d="M493 139 551 29" stroke="#a1a1aa" strokeWidth="7" strokeLinecap="round" />
+      <path d="m499 125 52-96" stroke="#e4e4e7" strokeWidth="2" strokeLinecap="round" />
+      <path d="M100 159a25 25 0 0 1 25-25h398a25 25 0 0 1 25 25v154a25 25 0 0 1-25 25H125a25 25 0 0 1-25-25Z" fill="url(#radio-metal)" stroke="#71717a" />
+      <rect x="115" y="149" width="418" height="174" rx="17" fill="#202023" stroke="#52525b" />
+      <rect x="139" y="171" width="270" height="104" rx="9" fill="#09090b" stroke="#3f3f46" />
+      {[190,215,240,260].map(y => <path key={y} d={`M153 ${y}H396`} stroke="#27272a" />)}
+      {[175,215,255,295,335,375].map(x => <path key={x} d={`M${x} 182V260`} stroke="#27272a" />)}
+      <path d="m153 245 22-3 15 2 12-8 12 4 15-12 10 9 11-38 9 43 10-14 11 8 12-7 12 15 12-6 14 5 11-17 12 14 14-4 15 7 17-3" stroke="#facc15" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M249 182v79" stroke="#facc15" strokeOpacity=".3" strokeDasharray="3 5" />
+      <circle cx="477" cy="225" r="43" fill="#09090b" stroke="#52525b" />
+      <circle cx="477" cy="225" r="35" fill="url(#radio-dial)" stroke="#a1a1aa" />
+      <circle cx="477" cy="225" r="28" fill="#27272a" stroke="#52525b" />
+      <path d="m477 203 0-6" stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
+      {[152,177,202,227].map(x => <rect key={x} x={x} y="291" width="14" height="7" rx="3.5" fill="#52525b" />)}
+      <circle cx="387" cy="295" r="5" fill="#facc15" />
+      <path d="M442 286h68m-68 7h68m-68 7h68" stroke="#52525b" strokeLinecap="round" />
+      <path d="M145 338v7m353-7v7" stroke="#3f3f46" strokeWidth="18" strokeLinecap="round" />
+      <path d="M151 111c70-52 159-52 229 0M185 87c49-33 111-33 161 0" stroke="currentColor" strokeOpacity=".12" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
 }
-
-const SECTIONS: RadioSection[] = [
-  {
-    title: "Calculator Antene DIY",
-    subtitle: "Radianți, Dipoli & Yagi",
-    description:
-      "Calcul de precizie pentru lungimile elementelor, stub-uri de acord și factorul de scurtare la antene Dipol, Yagi, Slim-Jim și J-Pole.",
-    href: "/radio/calculator-antene",
-    buttonText: "Calculează Antena",
-    icon: Calculator,
-    badge: "Tool Interactiv",
-    stats: "VHF / UHF / HF",
-    accentGlow: "from-amber-400/20 via-amber-300/10 to-transparent",
-    accentBadge: "bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-300",
-    accentText: "text-amber-800 dark:text-amber-300",
-  },
-  {
-    title: "Software Defined Radio",
-    subtitle: "SDR & Decodare Semnale",
-    description:
-      "Ghiduri practice RTL-SDR: recepția aviației civile (ADS-B), sateliți meteo NOAA/Meteor-M și interceptare pachete de date radio.",
-    href: "/radio/rtl-sdr",
-    buttonText: "Explorează Ghidul SDR",
-    icon: RadioReceiver,
-    badge: "Ghid Esențial",
-    stats: "24 MHz - 1.7 GHz",
-    accentGlow: "from-emerald-400/20 via-emerald-300/10 to-transparent",
-    accentBadge: "bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-300",
-    accentText: "text-emerald-800 dark:text-emerald-300",
-  },
-  {
-    title: "Radio + Microcontrollere",
-    subtitle: "ESP32, LoRa & Arduino",
-    description:
-      "Proiecte hardware: Noduri LoRa APRS, generatoare VFO cu cip Si5351, interfețe TNC digitale și decodificare CW direct pe microcontroler.",
-    href: "/radio/proiecte-esp32",
-    buttonText: "Vezi Proiectele DIY",
-    icon: Cpu,
-    stats: "Hardware DIY",
-    accentGlow: "from-lime-400/25 via-lime-300/10 to-transparent",
-    accentBadge:
-      "bg-[#c8f044] border-[#e1f88a] text-zinc-950 font-black shadow-[0_4px_15px_rgba(200,240,68,0.3)]",
-    accentText: "text-zinc-900 dark:text-zinc-200",
-  },
-  {
-    title: "Repetoare din România",
-    subtitle: "Rețea Națională VHF/UHF",
-    description:
-      "Hartă și bază de date cu repetoarele active: frecvențe RPT, tonuri CTCSS (PL), offset/shift, moduri digitale (DMR/C4FM) și acoperire.",
-    href: "/radio/repetoare",
-    buttonText: "Deschide Harta",
-    icon: MapPin,
-    stats: "Acoperire RO",
-    accentGlow: "from-orange-400/20 via-orange-300/10 to-transparent",
-    accentBadge: "bg-orange-500/10 border-orange-500/30 text-orange-900 dark:text-orange-300",
-    accentText: "text-orange-800 dark:text-orange-300",
-  },
-  {
-    title: "Pregătire Licență ANCOM",
-    subtitle: "Examen Radioamator",
-    description:
-      "Sinteza legislației, codul Q, proceduri de trafic radio, noțiuni electro-radio și chestionare grilă simulate pentru Clasele III și IV.",
-    href: "/radio/licenta-ancom",
-    buttonText: "Începe Pregătirea",
-    icon: BookOpen,
-    stats: "Clasa III & IV",
-    accentGlow: "from-stone-400/20 via-stone-300/10 to-transparent",
-    accentBadge: "bg-stone-500/10 border-stone-500/30 text-stone-900 dark:text-stone-300",
-    accentText: "text-stone-800 dark:text-stone-300",
-  },
-];
-
-const SECTIONS_EN: Record<string, Pick<RadioSection, "title" | "subtitle" | "description" | "buttonText" | "badge">> = {
-  "/radio/calculator-antene": { title: "DIY Antenna Calculator", subtitle: "Dipoles, Yagis & more", description: "Precisely calculate element lengths, matching stubs, and shortening factors for dipole, Yagi, Slim Jim, and J-pole antennas.", buttonText: "Calculate an antenna", badge: "Interactive tool" },
-  "/radio/rtl-sdr": { title: "Software-defined radio", subtitle: "SDR & signal decoding", description: "Practical RTL-SDR guides for receiving civil aviation (ADS-B), NOAA and Meteor-M weather satellites, and radio data packets.", buttonText: "Explore the SDR guide", badge: "Essential guide" },
-  "/radio/proiecte-esp32": { title: "Radio & microcontrollers", subtitle: "ESP32, LoRa & Arduino", description: "Hardware projects featuring LoRa APRS nodes, Si5351 VFO signal generators, digital TNC interfaces, and CW decoding on microcontrollers.", buttonText: "Explore DIY projects" },
-  "/radio/repetoare": { title: "Repeaters in Romania", subtitle: "National VHF/UHF network", description: "A map and directory of active repeaters, including frequencies, CTCSS tones, offsets, digital modes (DMR/C4FM), and coverage.", buttonText: "Open the map" },
-  "/radio/licenta-ancom": { title: "ANCOM licence preparation", subtitle: "Amateur radio exam", description: "Study Romanian regulations, Q codes, radio operating procedures, electronics fundamentals, and practice tests for Classes III and IV.", buttonText: "Start preparing" },
-};
 
 export default function RadioHubPage() {
   const t = useTranslations();
-  const { locale } = useLocale();
-  const isEnglish = locale === "en";
-  const containerRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  // --- PARALLAX & TILT ANIMATIONS ON SCROLL ---
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const heroRotateX = useTransform(scrollYProgress, [0, 1], [0, 8]);
+  const reducedMotion = useReducedMotion();
+  const resources = [
+    { icon: Calculator, number: "01", tag: "HF · VHF · UHF", title: t("radioHub.calc", "O antenă bună începe cu un calcul."), desc: t("radioHub.calcDesc", "Dimensionează dipoli, Yagi, Slim Jim și J-Pole. Transformă frecvența de lucru într-un punct de plecare pentru construcție."), href: "/radio/calculator-antene", action: t("radioHub.calcAction", "Deschide calculatorul") },
+    { icon: RadioReceiver, number: "02", tag: "SDR", title: t("radioHub.sdr", "Descoperă ce nu se vede."), desc: t("radioHub.sdrDesc", "Explorează recepția radio cu RTL-SDR. Înțelege echipamentele, semnalele și instrumentele de decodare."), href: "/radio/rtl-sdr", action: t("radioHub.sdrAction", "Explorează ghidul SDR") },
+    { icon: Cpu, number: "03", tag: "ESP32 · LoRa · Arduino", title: t("radioHub.build", "Idei care prind semnal."), desc: t("radioHub.buildDesc", "Conectează radiofrecvența cu microcontrolerele. Explorează proiecte DIY, noduri LoRa și experimente cu ESP32."), href: "/radio/proiecte-esp32", action: t("radioHub.buildAction", "Descoperă proiectele") },
+    { icon: MapPin, number: "04", tag: t("radioHub.romania", "ROMÂNIA"), title: t("radioHub.map", "Găsește următoarea conexiune."), desc: t("radioHub.mapDesc", "Explorează harta repetoarelor și consultă frecvențele, subtonurile și modurile de lucru din director."), href: "/radio/repetoare", action: t("radioHub.mapAction", "Deschide harta") },
+  ];
 
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen flex flex-col bg-[#edeee8] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased selection:bg-[#c8f044] selection:text-zinc-950 overflow-x-hidden perspective-1000"
-    >
-      {/* NAVBAR */}
-      <Navbar />
-
-      <main className="flex-1 relative pt-4 sm:pt-8 pb-28 px-4 sm:px-6 lg:px-8">
-        {/* AMBIENT DYNAMIC GLOWS */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-          <motion.div
-            animate={{
-              scale: [1, 1.15, 1],
-              opacity: [0.4, 0.6, 0.4],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="absolute -top-20 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-tr from-amber-200/40 via-[#c8f044]/30 to-orange-100/40 blur-[130px] rounded-full will-change-transform"
-          />
-          <div className="absolute top-1/3 -right-20 w-[550px] h-[550px] bg-gradient-to-bl from-emerald-200/30 via-teal-100/20 to-stone-200/40 blur-[140px] rounded-full" />
-        </div>
-
-        <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
-          {/* HERO SECTION WITH 3D PERSPECTIVE SCROLL */}
-          <motion.div
-            ref={heroRef}
-            style={{
-              scale: heroScale,
-              opacity: heroOpacity,
-              rotateX: heroRotateX,
-              transformStyle: "preserve-3d",
-            }}
-            className="relative rounded-[2rem] sm:rounded-[3rem] border border-white/80 dark:border-white/[0.08] bg-white/40 dark:bg-[#121215]/80 p-6 sm:p-12 lg:p-14 backdrop-blur-3xl shadow-[0_20px_50px_rgba(0,0,0,0.03)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden"
-          >
-            {/* Top Specular Line */}
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
-
-            {/* REZNEX LOGO: ROTIRE CONTINUĂ INFINITĂ */}
-
-
-            <div className="relative z-10 max-w-xl lg:max-w-2xl space-y-5 sm:space-y-6">
-              {/* BADGE */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] shadow-sm backdrop-blur-xl text-zinc-800 dark:text-zinc-200 text-[11px] sm:text-xs font-bold uppercase tracking-wider"
-              >
-                <div className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                </div>
-                <Radio size={14} className="text-amber-600 dark:text-amber-300 " />
-                {t("radio.badge", "Noul Modul Reznex RF")}
-              </motion.div>
-
-              {/* MAIN HERO TITLE */}
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-2xl sm:text-4xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-white leading-[1.1]"
-              >
-                {t("radio.title", "Reznex a devenit și casa")} <br />
-                <span className="bg-gradient-to-r from-zinc-900 via-amber-800 to-amber-600 dark:from-white dark:via-amber-300 dark:to-amber-500 bg-clip-text text-transparent">
-                  {t("radio.titleAccent", "pasionaților de radio.")}
-                </span>
-              </motion.h1>
-
-              {/* DESCRIPTION */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-zinc-600 dark:text-zinc-400 text-xs sm:text-base font-medium leading-relaxed max-w-lg"
-              >
-                {t("radio.description", "Sistemul tău complet pentru Radioamatorism, SDR și Microcontrollere. Calculatoare de precizie pentru antene, ghiduri interactive, proiecte DIY LoRa/ESP32 și baza de date cu repetoarele din România.")}
-              </motion.p>
-
-              {/* MINI HERO STATS STRIP */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="pt-1 flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
-              >
-                <div className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/80 dark:border-white/[0.08] backdrop-blur-md shadow-sm text-zinc-700 dark:text-zinc-200">
-                  <Sparkles size={14} className="text-amber-600 dark:text-amber-300 " />
-                  <span>{t("radio.antennas", "Calculatoare Antene DIY")}</span>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/70 dark:bg-white/[0.06] border border-white/80 dark:border-white/[0.08] backdrop-blur-md shadow-sm text-zinc-700 dark:text-zinc-200">
-                  <Layers size={14} className="text-emerald-600 dark:text-emerald-300 " />
-                  <span>{t("radio.sdr", "SDR & Decodare Semnale")}</span>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-
-          {/* MOBILE GLASS TICKER STRIP */}
-          <div className="flex lg:hidden overflow-x-auto no-scrollbar gap-2.5 py-1 -mx-4 px-4 select-none">
-            <div className="flex-none inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/90 bg-white/80 backdrop-blur-xl shadow-sm text-zinc-800 text-[11px] font-bold dark:bg-zinc-900/80 dark:text-zinc-200">
-              <Signal className="text-amber-600 animate-pulse dark:text-amber-300 " size={13} />
-              <span>VHF / UHF Live Monitor</span>
-            </div>
-            <div className="flex-none inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#e1f88a] bg-[#c8f044] shadow-sm text-zinc-950 text-[11px] font-black uppercase tracking-wider">
-              <Waves className="text-zinc-950" size={13} />
-              <span>LoRa & APRS Ready</span>
-            </div>
-            <div className="flex-none inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-zinc-700 bg-zinc-900 text-white shadow-sm text-[11px] font-semibold font-mono">
-              <Wifi className="text-emerald-400" size={13} />
-              <span>Hardware & DSP</span>
-            </div>
-          </div>
-
-          {/* ─── SECȚIUNE NOUĂ DEDICATĂ: CATALOGUL & PUBLICAREA DE ECHIPAMENTE RADIO ─── */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.6, type: "spring", stiffness: 160 }}
-            className="relative rounded-[2rem] sm:rounded-[2.5rem] border border-amber-300/60 dark:border-amber-400/20 bg-gradient-to-br from-amber-500/10 via-white/80 dark:via-[#121215]/90 to-lime-400/10 p-6 sm:p-10 backdrop-blur-3xl shadow-[0_15px_40px_rgba(200,240,68,0.12)] overflow-hidden"
-          >
-            {/* Ambient Glow Internal */}
-            <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#c8f044]/30 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent opacity-100" />
-
-            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-              <div className="space-y-4 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-widest">
-                  <Antenna size={14} className="text-amber-600 dark:text-amber-300 " />
-                  <span>{isEnglish ? "The Reznex RF community" : "Comunitatea RF Reznex"}</span>
-                </div>
-
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-900 dark:text-white tracking-tight leading-tight">
-                  {isEnglish ? "A dedicated space for" : "Secțiune dedicată"}{" "}
-                  <span className="bg-gradient-to-r from-amber-700 via-zinc-900 to-emerald-700 dark:from-amber-400 dark:via-white dark:to-emerald-400 bg-clip-text text-transparent">
-                    {isEnglish ? "radio equipment & antennas" : "echipamentelor și antenelor radio"}
-                  </span>
-                </h2>
-
-                <p className="text-zinc-700 dark:text-zinc-300 text-xs sm:text-sm font-medium leading-relaxed">
-                  {isEnglish ? "Discover field setups used by Romanian amateur radio operators, or share your own antennas, fixed and portable stations, and RF projects. Show the community how your equipment performs, where it operates, and what you have built." : "Descoperă configurațiile din teren folosite de radioamatorii din România sau publică-ți propriile antene, stații fixe ori portabile și proiecte RF. Împărtășește performanțele, frecvențele de lucru și fotografiile echipamentului cu întreaga comunitate!"}
-                </p>
-              </div>
-
-              {/* ACTIUNI BUTOANE */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
-                <Link
-                  href="/antene"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#c8f044] hover:bg-[#b5de38] text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-[0_6px_25px_rgba(200,240,68,0.45)] hover:shadow-[0_8px_30px_rgba(200,240,68,0.6)] transition-all duration-200 active:scale-95 group"
-                >
-                  <Antenna size={18} className="text-zinc-950" />
-                  <span>{isEnglish ? "Explore equipment" : "Explorează echipamentele"}</span>
-                  <ArrowRight
-                    size={16}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </Link>
-
-                <Link
-                  href="/antene"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-full bg-white dark:bg-white/[0.08] hover:bg-zinc-100 dark:hover:bg-white/[0.12] border border-zinc-300/80 dark:border-white/[0.1] text-zinc-900 dark:text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 active:scale-95"
-                >
-                  <PlusCircle size={16} className="text-amber-600 dark:text-amber-300 " />
-                  <span>{isEnglish ? "Share your equipment" : "Publică echipamentul tău"}</span>
-                </Link>
+    <MotionConfig reducedMotion="user" transition={{ type: "spring", bounce: 0, duration: 0.35 }}>
+      <div className="min-h-screen bg-[#fbfbfd] font-sans text-zinc-950 antialiased selection:bg-yellow-200 selection:text-zinc-950 dark:bg-[#09090b] dark:text-white">
+        <Navbar />
+        <main className="mx-auto w-full max-w-[1120px] px-5 pb-24 sm:px-8">
+          <section className="grid items-center gap-2 pb-10 pt-14 sm:pb-16 sm:pt-20 lg:grid-cols-[1fr_1fr] lg:gap-6">
+            <div className="relative z-10">
+              <p className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]"><Radio size={16} strokeWidth={1.5} aria-hidden="true" />{t("radioHub.eyebrow", "REZNEX RADIO")}</p>
+              <h1 className="text-[clamp(3rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.05em]">{t("radioHub.hero", "O lume întreagă.")}<br /><span className="text-zinc-500 dark:text-zinc-400">{t("radioHub.heroAccent", "Pe frecvența ta.")}</span></h1>
+              <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400">{t("radioHub.intro", "Ascultă, învață și construiește. Locul tău pentru radioamatorism, antene, SDR și proiecte care conectează oameni.")}</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a href="#exploreaza" className={`${BUTTON} bg-[#facc15] text-zinc-950 hover:bg-[#eab308]`}>{t("radioHub.explore", "Explorează radio")}<ArrowRight size={17} aria-hidden="true" /></a>
+                <Link href="/radio/licenta-ancom" className={`${BUTTON} hover:bg-zinc-100 dark:hover:bg-zinc-800`}>{t("radioHub.start", "Sunt la început")}<ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
             </div>
-          </motion.div>
+            <div className="relative -mx-4 sm:mx-0">
+              <Receiver />
+              <p className="-mt-4 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">{t("radioHub.caption", "Curiozitatea este cel mai bun receptor.")}</p>
+            </div>
+          </section>
 
-          {/* MAIN CONTAINER FOR CARDS & FLOATING BADGES */}
-          <div className="relative">
-            {/* FLOATING BADGE 1 */}
-            <motion.div
-              animate={{ y: [-6, 6, -6] }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{ willChange: "transform" }}
-              className="hidden lg:flex absolute -top-6 right-8 z-20 items-center gap-2 px-4 py-2 rounded-full border border-white/90 bg-white/80 backdrop-blur-xl shadow-lg text-zinc-800 text-xs font-bold pointer-events-none dark:bg-zinc-900/80 dark:text-zinc-200"
-            >
-              <Signal className="text-amber-600 animate-pulse dark:text-amber-300 " size={14} />
-              <span>VHF / UHF Live Monitor</span>
-            </motion.div>
+          <nav aria-label={t("radioHub.navigation", "Explorează resursele radio")} className="flex flex-wrap gap-x-6 gap-y-1 border-y border-zinc-200 py-4 text-sm dark:border-white/10 sm:gap-x-9">
+            {[{href:"#exploreaza",label:t("radioHub.tools", "Unelte și ghiduri")},{href:"#scoala-radio",label:t("radioHub.school", "Școala de radio")},{href:"#comunitate",label:t("radioHub.community", "Comunitate")},{href:"#asculta",label:t("radioHub.listen", "Ascultă online")}].map(item => <a key={item.href} href={item.href} className={`inline-flex min-h-11 items-center text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white ${FOCUS}`}>{item.label}</a>)}
+          </nav>
 
-            {/* FLOATING BADGE 2 */}
-            <motion.div
-              animate={{ y: [6, -6, 6] }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{ willChange: "transform" }}
-              className="hidden lg:flex absolute top-1/2 -left-5 -translate-y-1/2 z-20 items-center gap-2 px-4 py-2 rounded-full border border-[#e1f88a] bg-[#c8f044] text-zinc-950 shadow-xl text-xs font-black uppercase tracking-wider pointer-events-none"
-            >
-              <Waves className="text-zinc-950" size={14} />
-              <span>LoRa & APRS Ready</span>
-            </motion.div>
+          <section id="exploreaza" className="scroll-mt-28 py-16 sm:py-20">
+            <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><h2 className={H2}>{t("radioHub.resourcesTitle", "Mai puțină căutare.")}<br /><span className="text-zinc-500 dark:text-zinc-400">{t("radioHub.resourcesAccent", "Mai multă explorare.")}</span></h2><p className="max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t("radioHub.resourcesDesc", "De la prima recepție la antena construită de tine. Alege ce vrei să descoperi.")}</p></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {resources.map(({icon: Icon,...item}) => <motion.article key={item.href} whileHover={reducedMotion ? undefined : {y:-4}} className={`${SURFACE} flex flex-col p-7 sm:p-9`}>
+                <div className="mb-10 flex items-center justify-between"><Icon size={28} strokeWidth={1.35} aria-hidden="true" /><span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">{item.number}</span></div>
+                <p className="mb-3 text-[11px] font-medium tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{item.tag}</p>
+                <h3 className="max-w-sm text-[28px] font-semibold leading-[1.13] tracking-[-0.03em]">{item.title}</h3>
+                <p className="mb-8 mt-4 max-w-md flex-1 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{item.desc}</p>
+                <Link href={item.href} className={`inline-flex min-h-11 items-center justify-between gap-4 text-sm font-medium ${FOCUS}`}>{item.action}<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800"><ArrowUpRight size={18} aria-hidden="true" /></span></Link>
+              </motion.article>)}
+            </div>
+          </section>
 
-            {/* FLOATING BADGE 3 */}
-            <motion.div
-              animate={{ y: [-5, 5, -5] }}
-              transition={{
-                duration: 5.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{ willChange: "transform" }}
-              className="hidden lg:flex absolute -bottom-5 right-10 z-20 items-center gap-2 px-4 py-2 rounded-full border border-zinc-700 bg-zinc-900 text-white shadow-xl text-xs font-semibold font-mono pointer-events-none"
-            >
-              <Wifi className="text-emerald-400" size={13} />
-              <span>Hardware & DSP</span>
-            </motion.div>
+          <section id="scoala-radio" className="relative grid scroll-mt-28 gap-10 overflow-hidden rounded-[2rem] bg-[#161619] p-8 text-white sm:rounded-[2.5rem] sm:p-12 lg:grid-cols-[1.3fr_0.7fr] lg:p-14">
+            <div className="relative z-10"><p className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-zinc-400"><BookOpen size={16} aria-hidden="true" />{t("radioHub.school", "Școala de radio")}</p><h2 className={H2}>{t("radioHub.schoolTitle", "Primul pas spre") }<br /><span className="text-zinc-400">{t("radioHub.schoolAccent", "prima ta legătură.")}</span></h2><p className="mt-5 max-w-lg text-[17px] leading-relaxed text-zinc-400">{t("radioHub.schoolDesc", "Înțelege bazele, exersează cu explicații și pregătește-te pentru examenul ANCOM. Un traseu clar, în ritmul tău.")}</p><Link href="/radio/licenta-ancom" className={`${BUTTON} mt-8 w-full bg-[#facc15] text-zinc-950 hover:bg-[#eab308] sm:w-auto`}>{t("radioHub.schoolAction", "Intră în școala de radio")}<ArrowRight size={17} aria-hidden="true" /></Link></div>
+            <div className="relative flex flex-col justify-center gap-0 border-t border-white/10 pt-6 lg:border-t-0 lg:pt-0">
+              {[t("radioHub.step1", "Înțelege conceptele"),t("radioHub.step2", "Exersează pe capitole"),t("radioHub.step3", "Încearcă o simulare")].map((step,i)=><div key={step} className="flex items-center gap-4 border-b border-white/10 py-6 last:border-0"><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-xs text-zinc-400">0{i+1}</span><span className="text-base font-medium">{step}</span></div>)}
+            </div>
+          </section>
 
-            {/* GRID CARDURI */}
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 relative z-10"
-            >
-              {SECTIONS.map((sec, i) => {
-                const Icon = sec.icon;
-                const copy = isEnglish ? SECTIONS_EN[sec.href] : undefined;
-                return (
-                  <motion.div key={i} variants={cardPopAnim}>
-                    <motion.div
-                      whileHover={{ y: -6, scale: 1.015 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className="group relative flex flex-col justify-between h-full rounded-[2rem] sm:rounded-[2.2rem] border border-white/90 dark:border-white/[0.08] bg-white/60 dark:bg-[#121215]/90 p-6 sm:p-7 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.7)] hover:bg-white/90 dark:hover:bg-[#18181b] hover:border-white dark:hover:border-white/[0.15] transition-colors duration-300 overflow-hidden"
-                    >
-                      {/* Ambient Hover Gradient Glow */}
-                      <div
-                        className={`absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br ${sec.accentGlow} rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none`}
-                      />
+          <section id="comunitate" className="grid scroll-mt-28 items-center gap-10 py-20 lg:grid-cols-2 lg:gap-16">
+            <div className={`${SURFACE} relative flex min-h-72 items-center justify-center overflow-hidden p-10 sm:min-h-96`}>
+              <svg viewBox="0 0 400 290" fill="none" aria-hidden="true" className="w-full max-w-sm text-zinc-800 dark:text-zinc-300">
+                <path d="M20 250h360M200 50v200m-66 0 66-116 66 116m-105-48h78m-55-41h32M155 91l90-30m-120 5 150-50" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M145 116a78 78 0 0 1 0-99m110 99a78 78 0 0 0 0-99M118 136a110 110 0 0 1-20-105m184 105a110 110 0 0 0 20-105" stroke="currentColor" strokeOpacity=".15" strokeWidth="2" />
+                <circle cx="200" cy="75" r="7" fill="#facc15" />
+                <path d="M40 250v-25h38v25m244 0v-38h38v38" stroke="currentColor" strokeOpacity=".25" strokeWidth="2" />
+              </svg>
+            </div>
+            <div><p className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"><Antenna size={16} aria-hidden="true" />{t("radioHub.communityLabel", "CONSTRUIT DE COMUNITATE")}</p><h2 className={H2}>{t("radioHub.communityTitle", "Antene reale.")}<br /><span className="text-zinc-500 dark:text-zinc-400">{t("radioHub.communityAccent", "Idei pentru ale tale.")}</span></h2><p className="mt-5 text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400">{t("radioHub.communityDesc", "Descoperă antene, stații și experimente RF documentate de comunitate. Inspiră-te din construcțiile celorlalți sau împărtășește propriul proiect.")}</p><Link href="/antene" className={`${BUTTON} mt-7 bg-[#f5f5f7] hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700`}>{t("radioHub.communityAction", "Explorează antenele")}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          </section>
 
-                      {/* Top Specular Line */}
-                      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent opacity-100" />
-
-                      <div>
-                        {/* Header Card */}
-                        <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
-                          <div className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] shadow-sm text-zinc-900 dark:text-white group-hover:bg-zinc-950 dark:group-hover:bg-white group-hover:text-white dark:group-hover:text-zinc-950 transition-all duration-300">
-                            <Icon size={20} className="sm:w-[22px] sm:h-[22px]" />
-                          </div>
-
-                          <div className="flex flex-col items-end gap-1.5">
-                            {sec.badge && (
-                              <span
-                                className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] uppercase tracking-wider font-extrabold ${sec.accentBadge}`}
-                              >
-                                {copy?.badge || sec.badge}
-                              </span>
-                            )}
-                            {sec.stats && (
-                              <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-300 bg-white/80 dark:bg-white/[0.06] px-2.5 py-0.5 rounded-full border border-zinc-200/80 dark:border-white/[0.08] backdrop-blur-md">
-                                {sec.stats}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Titluri */}
-                        <div className="mb-2.5 sm:mb-3">
-                          <span
-                            className={`text-[10px] font-black uppercase tracking-widest block mb-1 ${sec.accentText}`}
-                          >
-                            {copy?.subtitle || sec.subtitle}
-                          </span>
-                          <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white">
-                            {copy?.title || sec.title}
-                          </h2>
-                        </div>
-
-                        {/* Descriere */}
-                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                          {copy?.description || sec.description}
-                        </p>
-                      </div>
-
-                      {/* BUTON LIME PILL */}
-                      <div className="mt-6 sm:mt-8 pt-4 border-t border-zinc-200/60 dark:border-white/[0.08] relative z-20">
-                        <Link
-                          href={sec.href}
-                          className="inline-flex items-center justify-between w-full px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-[#c8f044] hover:bg-[#b5de38] text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-[0_4px_20px_rgba(200,240,68,0.35)] hover:shadow-[0_6px_25px_rgba(200,240,68,0.5)] transition-all duration-200 active:scale-95 group/btn"
-                        >
-                          <span>{copy?.buttonText || sec.buttonText}</span>
-                          <ArrowRight
-                            size={16}
-                            className="group-hover/btn:translate-x-1 transition-transform"
-                          />
-                        </Link>
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                );
-              })}
-
-              {/* CARD SPECIAL: WEBSDR DIRECT LINK */}
-              <motion.div variants={cardPopAnim} className="h-full">
-                <motion.div
-                  whileHover={{ y: -6, scale: 1.015 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="relative flex flex-col justify-between h-full rounded-[2rem] sm:rounded-[2.2rem] border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-950 to-zinc-900 p-6 sm:p-7 text-white shadow-2xl overflow-hidden group"
-                >
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
-                  <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-100" />
-
-                  <div>
-                    <div className="flex items-center justify-between mb-5 sm:mb-6">
-                      <div className="p-3 sm:p-3.5 rounded-2xl bg-white/10 border border-white/15 text-amber-400 backdrop-blur-md dark:bg-zinc-900/10">
-                        <Zap size={20} className="sm:w-[22px] sm:h-[22px]" />
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                        <Activity size={12} className="animate-pulse" />
-                        Live WebSDR
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2">
-                      {isEnglish ? "Listen live across the bands" : "Ascultă benzile live"}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
-                      {isEnglish
-                        ? "Tune in to the radio spectrum right from your browser through connected WebSDR receivers across Romania and Europe."
-                        : "Recepționează spectrul radio direct din browser, prin receptoare WebSDR conectate din România și Europa."}
-                    </p>
-                  </div>
-
-                  {/* BUTON CARD ÎNCHIS */}
-                  <div className="mt-6 sm:mt-8 pt-4 border-t border-zinc-800 relative z-20">
-                    <a
-                      href="http://websdr.org/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between w-full px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-950 font-black text-xs sm:text-sm tracking-tight shadow-md transition-all duration-200 active:scale-95 group/btn dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-100"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Compass size={16} className="text-amber-600 dark:text-amber-300 " />
-                        {isEnglish ? "Open WebSDR" : "Deschide WebSDR"}
-                      </span>
-                      <ArrowRight
-                        size={16}
-                        className="group-hover/btn:translate-x-1 transition-transform"
-                      />
-                    </a>
-                  </div>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </div>
-      </main>
-
-      {/* FOOTER */}
-      <Footer />
-    </div>
+          <section id="asculta" className={`${SURFACE} flex scroll-mt-28 flex-col gap-7 p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between`}>
+            <div className="max-w-xl"><p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">WEBSDR</p><h2 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{t("radioHub.listenTitle", "Prima recepție? Direct din browser.")}</h2><p className="mt-3 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{t("radioHub.listenDesc", "Descoperă receptoare online în directorul WebSDR. Alege o stație și explorează benzile, fără un receptor propriu.")}</p></div>
+            <a href="http://websdr.org/" target="_blank" rel="noopener noreferrer" className={`${BUTTON} shrink-0 bg-white hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700`}>{t("radioHub.listenAction", "Deschide WebSDR")}<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only">{t("radioHub.newTab", "(site extern, filă nouă)")}</span></a>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }

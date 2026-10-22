@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLocale } from "@/context/LocaleContext";
+import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import {
@@ -460,6 +460,7 @@ const QUESTIONS_DATABASE: Question[] = [
 
 export default function SimulareExamenPage() {
   const { locale } = useLocale();
+  const t = useTranslations();
   const en = locale === "en";
   const tr = (ro: string, english: string) => en ? english : ro;
   const router = useRouter();
@@ -571,7 +572,7 @@ export default function SimulareExamenPage() {
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
-                {tr("Simulator Oficial ANCOM", "Official ANCOM Exam Simulator")}
+                {t("radioPrep.simulatorLabel", "Simulator de pregătire Reznex")}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {tr("Simulare Examen Certificat Radioamator", "Amateur Radio Licence Exam Practice")}
@@ -635,7 +636,7 @@ export default function SimulareExamenPage() {
             {/* Grilă Bareme Promovare Oficiale ANCOM */}
             <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-3">
               <span className="font-bold text-slate-900 dark:text-white text-sm block">
-                {tr("Bareme Oficiale de Promovare ANCOM:", "Official ANCOM pass marks:")}
+                {t("radioPrep.simulatorThresholds", "Praguri de evaluare în acest simulator:")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">

@@ -2,7 +2,12 @@
 // Regression tests: PASS now means the vulnerable behavior is blocked.
 // All user data, vendor calls, email and database responses are synthetic.
 const {test}=require('node:test');const assert=require('node:assert/strict');const {NextRequest}=require('next/server');
-const {harness,loader,request,env}=require('./security-test-helpers.cjs');
+const {harness:baseHarness,loader,request,env}=require('./security-test-helpers.cjs');
+// These handler regressions isolate public retrieval from chat authorization.
+// Never allow a live Supabase call in this suite.
+const harness=(results={},user=null,extra={})=>baseHarness(results,user,{
+ '@/lib/rezai-public-search':{searchPublicContent:async()=>({status:'ok',sources:[]})},...extra,
+});
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 const user={id:A,email:'a@example.invalid'};
 test('SEC-01/11: anonymous chat rejected before quota, DB or paid vendor',async t=>{
