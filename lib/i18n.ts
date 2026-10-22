@@ -999,7 +999,7 @@ const messages = {
     "about.reznexEyebrow": "About the platform",
     "about.platformTitle": "Reznex brings technical ideas together.",
     "about.platformIntro": "A space for people into electronics, programming, and technology: learn, build, and share your projects with a community that gets what you do.",
-    "about.founderPhotoAlt": "Petru Hârjabă, founder of Reznex",
+    "about.founderPhotoAlt": "Petru Hârjabă – founder of Reznex and creator of Tellnex",
     "about.founderEyebrow": "The founder",
     "about.founderShortBio": "I started Reznex out of a passion for electronics and technology, to create a practical place where ideas can become projects and be shared with others.",
     "about.founderLinkedIn": "Petru Hârjabă on LinkedIn",

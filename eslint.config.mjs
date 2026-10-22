@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Local audit artifacts and archived build caches are not source files.
+    ".tmp/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

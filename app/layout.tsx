@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { FOUNDER_ID, REZNEX_ORGANIZATION_ID } from "@/lib/founder-identity";
 import { cookies, headers } from 'next/headers';
 import { PWAProvider } from "@/context/PWAContext";
 import { AppPreferencesProvider } from "@/context/AppPreferencesContext";
@@ -146,6 +147,8 @@ export default async function RootLayout({
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": REZNEX_ORGANIZATION_ID,
+      "founder": { "@id": FOUNDER_ID },
       "name": "Reznex",
       "url": "https://www.reznex.ro",
       "logo": "https://www.reznex.ro/logo-circle.png",

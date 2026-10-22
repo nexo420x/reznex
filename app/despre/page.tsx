@@ -3,6 +3,7 @@
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { FOUNDER_IMAGE_PATH } from "@/lib/founder-identity";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
@@ -105,70 +106,6 @@ function ScatteredGlassBadge({
 }
 
 // ─── Componenta Principală ────────────────────────────────────────────────
-function StructuredData() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Petru Hârjabă",
-    "birthDate": "2009-10-17",
-    "gender": "Male",
-    "nationality": {
-      "@type": "Country",
-      "name": "România"
-    },
-    "birthPlace": {
-      "@type": "Place",
-      "name": "Bârlad, România"
-    },
-    "jobTitle": "Independent Full-Stack Software & Hardware Engineer",
-    "description": "Founder of Reznex and Tellnex. Independent developer specializing in Next.js, React, ESP32 microcontrollers, and conversational AI product engineering.",
-    "url": "https://reznex.ro",
-    "sameAs": [
-      "https://linkedin.com",
-      "https://reznex.ro",
-      "https://reznex.ro",
-      "https://playtech.ro",
-      "https://ziare.com",
-      "https://bacau.net"
-    ],
-    "contactPoint": [
-      {
-        "@type": "ContactPoint",
-        "email": "contact@reznex.ro",
-        "contactType": "technical support",
-        "availableLanguage": ["Romanian", "English"]
-      },
-      {
-        "@type": "ContactPoint",
-        "email": "tellnex.contact@gmail.com",
-        "contactType": "product inquiries",
-        "availableLanguage": ["Romanian", "English"]
-      }
-    ],
-    "brand": [
-      {
-        "@type": "Brand",
-        "name": "Reznex",
-        "url": "https://reznex.ro",
-        "description": "Full-scale engineering platform and open-source community for Romanian makers and radio amateurs featuring 50+ technical pages."
-      },
-      {
-        "@type": "Brand",
-        "name": "Tellnex",
-        "url": "https://tellnex.site",
-        "description": "Context-aware conversational Artificial Intelligence platform built from scratch."
-      }
-    ]
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
-  );
-}
-
 export default function AboutPage() {
   const t = useTranslations();
   const VALUES = [
@@ -184,8 +121,6 @@ export default function AboutPage() {
     <div className={`${inter.variable} min-h-screen bg-[#fcfcfd] dark:bg-[#09090b] text-zinc-950 dark:text-white font-sans selection:bg-[#c8f044] selection:text-black relative`}>
 
       
-      {/* INJECTARE DATE STRUCTURATE PENTRU ROBOȚII GOOGLE ȘI AI */}
-      <StructuredData />
       
       <Navbar />
       <main className="relative z-10 pt-32 pb-24 px-4 sm:px-6">
@@ -225,7 +160,7 @@ export default function AboutPage() {
 
           {/* DESPRE FONDATOR */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp} className="mb-16 flex flex-col items-center gap-6 rounded-3xl border border-white dark:border-white/[0.08] bg-white/80 dark:bg-[#121215]/80 p-6 shadow-[0_15px_45px_rgba(0,0,0,0.04)] dark:shadow-none backdrop-blur-2xl sm:flex-row sm:gap-8 sm:p-8">
-            <Image src="/petru2.png" alt={t("about.founderPhotoAlt", "Petru Hârjabă, fondatorul Reznex")} width={112} height={112} className="h-24 w-24 shrink-0 rounded-2xl border border-zinc-200 object-cover object-top shadow-sm sm:h-28 sm:w-28 dark:border-white/10" />
+            <Image src={FOUNDER_IMAGE_PATH} alt={t("about.founderPhotoAlt", "Petru Hârjabă – fondatorul Reznex și creatorul Tellnex")} width={112} height={112} className="h-24 w-24 shrink-0 rounded-2xl border border-zinc-200 object-cover object-top shadow-sm sm:h-28 sm:w-28 dark:border-white/10" />
             <div className="text-center sm:text-left">
               <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400">{t("about.founderEyebrow", "Fondatorul Reznex")}</span>
               <h2 className="mb-2 text-xl font-black tracking-tight text-zinc-950 dark:text-white sm:text-2xl">{"Petru Hârjabă"}</h2>
