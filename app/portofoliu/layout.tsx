@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 
 const romanianMetadata: Metadata = {
-  title: "Generator & Portofoliu Tehnic Verificat | Reznex Network",
+  title: "Portfolio Studio · Competențe și proiecte | Reznex",
   description:
-    "Creează, gestionează și descarcă portofoliul tău tehnic de proiecte hardware, inginerie și mecatronică. Generare PDF oficial cu atestare digitală și cod QR de verificare.",
+    "Construiește un portofoliu cu proiecte selectate, competențe susținute de dovezi, contribuții și rezultate. Personalizează și exportă PDF-ul cu identitate Reznex și cod QR.",
   keywords: [
     "Portofoliu Reznex",
     "Generator PDF portofoliu",
@@ -21,9 +21,9 @@ const romanianMetadata: Metadata = {
     canonical: "https://reznex.ro/portofoliu",
   },
   openGraph: {
-    title: "Generator & Portofoliu Tehnic Verificat | Reznex Network",
+    title: "Portfolio Studio · Competențe și proiecte | Reznex",
     description:
-      "Creează și descarcă portofoliul tău oficial de proiecte hardware. Generare PDF securizat cu cod QR și verificare online.",
+      "Alege proiectele, explică ce știi să faci și exportă un portofoliu PDF cu dovezi și identitate Reznex.",
     url: "https://reznex.ro/portofoliu",
     siteName: "Reznex Network",
     locale: "ro_RO",
@@ -33,7 +33,7 @@ const romanianMetadata: Metadata = {
     card: "summary_large_image",
     title: "Portofoliu Tehnic & Generator PDF | Reznex Network",
     description:
-      "Construiește-ți portofoliul oficial de proiecte cu verificare digitală prin Reznex.",
+      "Prezintă competențe, contribuții și proiecte într-un portofoliu PDF personalizat cu identitate Reznex.",
   },
   robots: {
     index: true,

@@ -1,7 +1,9 @@
 import type { Locale } from "@/context/LocaleContext";
+import { portfolioEnglish } from "@/lib/portfolio-messages";
 
 const messages = {
   en: {
+    ...portfolioEnglish,
     "home.dashboard.continue": "Pick up where you left off",
     "home.dashboard.openProject": "Open project",
     "home.dashboard.optionAntennas": "RF antennas",

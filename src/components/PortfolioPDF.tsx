@@ -1,5 +1,8 @@
 "use client";
 
+/* React-PDF Image renders PDF graphics rather than HTML images. */
+/* eslint-disable jsx-a11y/alt-text */
+
 import React from "react";
 import {
   Document,
@@ -8,9 +11,12 @@ import {
   View,
   StyleSheet,
   Image,
+  Link,
 } from "@react-pdf/renderer";
 import { translate } from "@/lib/i18n";
 import type { Locale } from "@/context/LocaleContext";
+import { exportedSkills, projectTechnologies, type PortfolioDraft, type PortfolioProject } from "@/lib/portfolio";
+import { portfolioMessages, type PortfolioMessageKey } from "@/lib/portfolio-messages";
 
 // Fontul Roboto este înregistrat în afara acestui fișier, ca PDF-urile generate să afișeze
 // corect diacriticele românești fără un CDN extern la momentul descărcării.
@@ -59,9 +65,9 @@ const createApprovedShortCode = (uuid: string) => {
   return `RZX-${compact.slice(0, 4)}-${compact.slice(-4)}`;
 };
 
-const formatDate = () =>
+const formatDate = (locale: Locale) =>
   new Date()
-    .toLocaleDateString("en-GB", {
+    .toLocaleDateString(locale === "en" ? "en-GB" : "ro-RO", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -246,16 +252,7 @@ const styles = StyleSheet.create({
    TYPES (neschimbate)
 ============================================================================ */
 
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  category?: string;
-  difficulty?: string;
-  tools?: string[];
-  languages?: string[];
-  libraries?: string[];
-}
+export type Project = PortfolioProject;
 
 export interface UserProfile {
   id: string;
@@ -267,6 +264,7 @@ export interface UserProfile {
 interface PortfolioPDFProps {
   user: UserProfile;
   projects: Project[];
+  draft?: PortfolioDraft;
   qrCodeUrl?: string;
 
   /*
@@ -295,13 +293,15 @@ export default function PortfolioPDF({
   locale,
   assetBaseUrl,
   assets,
+  draft,
 }: PortfolioPDFProps) {
   // React-PDF randează prin propriul reconciler, în afara provider-elor aplicației.
   // Traducerile se rezolvă din locale-ul explicit, nu printr-un hook.
   const t = (key: string, fallback: string) => translate(locale, key, fallback);
-  const displayName = user?.full_name || user?.username || "Utilizator Reznex";
+  const p = (key: PortfolioMessageKey) => t(`portfolioStudio.${key}`, portfolioMessages[key][0]);
+  const displayName = user?.full_name || user?.username || p("member");
 
-  const displayRole = user?.role || "Hardware Engineer · Systems · Electronics";
+  const displayRole = draft?.headline || user?.role || p("technicalProfile");
   const logoAsset = assets?.logo || `${assetBaseUrl}/logo-nobg.png`;
   const signatureAsset = assets?.signature || `${assetBaseUrl}/petru%20sign.png`;
   const stampAsset = assets?.stamp || `${assetBaseUrl}/reznex%20stamp.png`;
@@ -312,29 +312,24 @@ export default function PortfolioPDF({
   /* SINGURUL COD SCURT APROBAT */
   const shortCode = createApprovedShortCode(fullUUID);
 
-  const issueDate = formatDate();
+  const issueDate = formatDate(locale);
+  const skills = draft ? exportedSkills(draft) : [];
 
   /* Domenii tehnice din proiectele existente */
-  const technologies = projects
-    .flatMap((project) => [
-      ...(project.languages || []),
-      ...(project.tools || []),
-      ...(project.libraries || []),
-    ])
-    .filter(Boolean);
+  const technologies = projects.flatMap(projectTechnologies);
 
   const uniqueTechnologies = Array.from(new Set(technologies));
 
   const domains =
     uniqueTechnologies.length > 0
       ? uniqueTechnologies.slice(0, 5)
-      : ["Hardware", "Embedded", "Electronics", "Prototyping", "Engineering"];
+      : [];
 
   return (
     <Document
-      title={`${displayName} — Reznex`}
+      title={`${displayName} - Reznex`}
       author="Reznex"
-      subject="Verified Reznex Technical Record"
+      subject={p("documentTitle")}
       creator="Reznex"
       producer="Reznex"
     >
@@ -363,7 +358,7 @@ export default function PortfolioPDF({
         </Text>
 
         <Text fixed style={styles.microTopLeft}>
-          REZNEX // VERIFIED TECHNICAL RECORD // {shortCode}
+          {`REZNEX // IDENTITY RECORD // ${shortCode}`}
         </Text>
 
         <Text fixed style={styles.microTopRight}>
@@ -371,11 +366,11 @@ export default function PortfolioPDF({
         </Text>
 
         <Text fixed style={styles.microBottomLeft}>
-          AUTHENTICITY // {shortCode} // {fullUUID}
+          {`AUTHENTICITY // ${shortCode} // ${fullUUID}`}
         </Text>
 
         <Text fixed style={styles.microBottomRight}>
-          REZNEX // {shortCode} // VERIFIED
+          {`REZNEX // ${shortCode} // IDENTITY`}
         </Text>
 
         {/* FILIGRANE */}
@@ -428,36 +423,36 @@ export default function PortfolioPDF({
 
           {/* Panou de verificare: fără "PORT", fără ID generat */}
           <View style={styles.verificationPanel}>
-            <Text style={styles.verificationLabel}>Verification</Text>
+            <Text style={styles.verificationLabel}>{p("verification")}</Text>
 
             <Text style={styles.shortCode}>{shortCode}</Text>
 
             <View style={styles.verifiedRow}>
               <View style={styles.verifiedSquare} />
 
-              <Text style={styles.verifiedText}>VERIFIED RECORD</Text>
+              <Text style={styles.verifiedText}>REZNEX ID</Text>
             </View>
 
-            <Text style={styles.issuedText}>ISSUED {issueDate}</Text>
+            <Text style={styles.issuedText}>{p("issued")} {issueDate}</Text>
           </View>
         </View>
 
         {/* METADATE */}
         <View style={styles.metadataGrid}>
           <View style={styles.metadataA}>
-            <Text style={styles.metadataLabel}>Technical Record</Text>
+            <Text style={styles.metadataLabel}>{p("documentTitle")}</Text>
 
-            <Text style={styles.metadataValue}>{projects.length} registered projects</Text>
+            <Text style={styles.metadataValue}>{projects.length} {p("projectCount")}</Text>
           </View>
 
           <View style={styles.metadataB}>
-            <Text style={styles.metadataLabel}>Network Status</Text>
+            <Text style={styles.metadataLabel}>{p("skills")}</Text>
 
-            <Text style={styles.metadataValue}>Active / Verified</Text>
+            <Text style={styles.metadataValue}>{skills.length}</Text>
           </View>
 
           <View style={styles.metadataC}>
-            <Text style={styles.metadataLabel}>Canonical Identity</Text>
+            <Text style={styles.metadataLabel}>{p("identity")}</Text>
 
             <Text style={styles.metadataUUID} wrap={false}>
               {fullUUID}
@@ -465,21 +460,36 @@ export default function PortfolioPDF({
           </View>
 
           <View style={styles.metadataD}>
-            <Text style={styles.metadataLabel}>Verification Code</Text>
+            <Text style={styles.metadataLabel}>{p("code")}</Text>
 
             <Text style={styles.metadataValue}>{shortCode}</Text>
           </View>
         </View>
 
+        {draft?.summary && <Text style={[styles.projectDescription, { fontSize: 10, lineHeight: 1.6, marginBottom: 12 }]}>{draft.summary}</Text>}
+        {draft?.contact && <Text style={[styles.projectDescription, { color: INK, marginBottom: 18 }]}>{draft.contact}</Text>}
+        {skills.length > 0 && <View style={{ marginBottom: 22 }}>
+          <View style={styles.sectionHeader} minPresenceAhead={80}>
+            <Text style={styles.sectionTitle}>{p("skills")}</Text>
+          </View>
+          <Text style={[styles.projectDescription, { marginBottom: 10 }]}>{p("authorConfirmed")}</Text>
+          <View style={styles.sectionRule} />
+          {skills.map(skill => <View key={skill.id} style={{ marginBottom: 10, padding: 10, backgroundColor: SURFACE, borderLeftWidth: 2, borderLeftColor: YELLOW }}>
+            <Text minPresenceAhead={25} style={{ fontSize: 10, fontWeight: "bold", lineHeight: 1.4 }}>{skill.text}</Text>
+            <Text style={[styles.projectDescription, { fontSize: 7 }]}>{p("projectReference")}: {skill.projectIds.map(id => { const index = projects.findIndex(project => project.id === id); return index >= 0 ? `[${String(index + 1).padStart(2, "0")}] ${projects[index].title}` : ""; }).filter(Boolean).join(" · ")}</Text>
+          </View>)}
+        </View>}
+
         {/* SECȚIUNEA 01 */}
+        {(draft?.showStack ?? true) && domains.length > 0 && <View>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionLeft}>
             <Text style={styles.sectionNumber}>01</Text>
 
-            <Text style={styles.sectionTitle}>Technical Profile</Text>
+            <Text style={styles.sectionTitle}>{p("technologies")}</Text>
           </View>
 
-          <Text style={styles.sectionMeta}>Core domains</Text>
+          <Text style={styles.sectionMeta}>REZNEX</Text>
         </View>
 
         <View style={styles.sectionRule} />
@@ -498,34 +508,33 @@ export default function PortfolioPDF({
           })}
         </View>
 
+        </View>}
+
         {/* SECȚIUNEA 02 */}
-        <View style={styles.sectionHeader}>
+        <View style={styles.sectionHeader} minPresenceAhead={80}>
           <View style={styles.sectionLeft}>
             <Text style={styles.sectionNumber}>02</Text>
 
-            <Text style={styles.sectionTitle}>Project Register</Text>
+            <Text style={styles.sectionTitle}>{p("selectedWork")}</Text>
           </View>
 
-          <Text style={styles.sectionMeta}>{String(projects.length).padStart(2, "0")} records</Text>
+          <Text style={styles.sectionMeta}>{String(projects.length).padStart(2, "0")}</Text>
         </View>
 
         <View style={styles.sectionRule} />
 
         {projects.length > 0 ? (
           projects.map((project, index) => {
-            const projectTechnologies = [
-              ...(project.languages || []),
-              ...(project.tools || []),
-              ...(project.libraries || []),
-            ];
+            const technologies = projectTechnologies(project);
+            const note = draft?.notes[project.id];
 
             return (
-              <View key={project.id} style={styles.projectRow} wrap={false}>
+              <View key={project.id} style={styles.projectRow}>
                 <Text style={styles.projectIndex}>{String(index + 1).padStart(2, "0")}</Text>
 
                 <View style={styles.projectBody}>
-                  <View style={styles.projectTitleRow}>
-                    <Text style={styles.projectTitle}>{project.title || "Untitled Technical Project"}</Text>
+                  <View style={styles.projectTitleRow} minPresenceAhead={50}>
+                    <Text style={styles.projectTitle}>{project.title || p("untitled")}</Text>
 
                     {(project.category || project.difficulty) && (
                       <Text style={styles.projectTag}>
@@ -534,16 +543,19 @@ export default function PortfolioPDF({
                     )}
                   </View>
 
-                  <Text style={styles.projectDescription}>
-                    {project.description || "No description supplied."}
-                  </Text>
+                  {(draft?.showDescriptions ?? true) && <Text style={styles.projectDescription}>
+                    {project.description || p("noDescription")}
+                  </Text>}
+                  {note?.contribution && <View style={{ marginTop: 8 }}><Text minPresenceAhead={25} style={{ fontSize: 7, fontWeight: "bold" }}>{p("contribution")}</Text><Text style={styles.projectDescription}>{note.contribution}</Text></View>}
+                  {note?.outcome && <View style={{ marginTop: 8 }}><Text minPresenceAhead={25} style={{ fontSize: 7, fontWeight: "bold" }}>{p("outcome")}</Text><Text style={styles.projectDescription}>{note.outcome}</Text></View>}
 
-                  {projectTechnologies.length > 0 && (
+                  {(draft?.showStack ?? true) && technologies.length > 0 && (
                     <View style={styles.techRow}>
-                      <Text style={styles.techLabel}>STACK</Text>
-                      <Text style={styles.techValue}>{projectTechnologies.join(" · ")}</Text>
+                      <Text style={styles.techLabel}>{p("technologies")}</Text>
+                      <Text style={styles.techValue}>{technologies.join(" · ")}</Text>
                     </View>
                   )}
+                  {(draft?.showLinks ?? true) && project.slug && <Link src={`https://reznex.ro/projects/${encodeURIComponent(project.slug)}`} style={{ marginTop: 8, fontSize: 7, color: INK }}>{p("source")} ↗</Link>}
                 </View>
               </View>
             );
@@ -554,11 +566,11 @@ export default function PortfolioPDF({
 
             <View style={{ flex: 1, flexDirection: "column" }}>
               <Text style={{ fontSize: 11, color: INK, fontWeight: "bold", marginBottom: 3 }}>
-                No public projects registered
+                {p("empty")}
               </Text>
 
               <Text style={{ fontSize: 8, color: GRAY, lineHeight: 1.45 }}>
-                This technical record currently contains no public project entries.
+                {p("noSelection")}
               </Text>
             </View>
           </View>
@@ -575,12 +587,7 @@ export default function PortfolioPDF({
               </Text>
             </View>
 
-            <Text style={styles.authenticityDescription}>
-              {t(
-                "portfolio.authenticityDescription",
-                "Acest document este emis prin rețeaua de verificare Reznex. Identitatea canonică de mai jos trebuie verificată în serviciul oficial Reznex înainte de a te baza pe acest document."
-              )}
-            </Text>
+            <Text style={styles.authenticityDescription}>{p("securityNote")}</Text>
 
             <View style={styles.verificationDataRow}>
               <View style={styles.verificationData}>
@@ -687,9 +694,7 @@ export default function PortfolioPDF({
             <Text style={styles.footerText}>HARDWARE & ENGINEERING NETWORK</Text>
           </View>
 
-          <Text style={styles.footerCode}>
-            {shortCode} · {fullUUID}
-          </Text>
+          <Text style={styles.footerCode} render={({ pageNumber, totalPages }) => `${shortCode} · ${pageNumber} / ${totalPages}`} />
         </View>
       </Page>
     </Document>

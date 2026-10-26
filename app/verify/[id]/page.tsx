@@ -13,6 +13,8 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { cookies } from "next/headers";
+import { translate } from "@/lib/i18n";
+import { portfolioMessages } from "@/lib/portfolio-messages";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +71,7 @@ export default async function VerifyPage({ params }: Props) {
         {/* TITLU MATUR SI CURAT */}
         <div className="text-center mb-8">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            {tr("Verificare Certificat", "Certificate verification")}
+            {translate(locale, "portfolioStudio.verification", portfolioMessages.verification[0])}
           </h1>
           <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
             {tr("Validarea autenticității în registrul tehnic Reznex", "Verify this record against the Reznex technical registry")}
@@ -93,7 +95,7 @@ export default async function VerifyPage({ params }: Props) {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 ">
-                      {tr("Document Autentic & Validat", "Authentic & verified document")}
+                      {translate(locale, "portfolioStudio.identity", portfolioMessages.identity[0])}
                     </span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   </div>
@@ -104,7 +106,7 @@ export default async function VerifyPage({ params }: Props) {
               </div>
 
               <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-mono font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider">
-                VERIFIED RECORD
+                REZNEX ID
               </span>
             </div>
 
@@ -135,7 +137,7 @@ export default async function VerifyPage({ params }: Props) {
                     {tr("Specializare / Rol", "Specialty / Role")}
                   </p>
                   <p className="text-sm font-semibold text-slate-800 dark:text-zinc-200 truncate mt-0.5">
-                    {user.community_role || tr("Inginer / Maker", "Engineer / Maker")}
+                    {user.community_role || translate(locale, "portfolioStudio.member", portfolioMessages.member[0])}
                   </p>
                 </div>
               </div>
@@ -172,6 +174,7 @@ export default async function VerifyPage({ params }: Props) {
               </div>
             </div>
 
+            <p className="mt-5 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">{translate(locale, "portfolioStudio.securityNote", portfolioMessages.securityNote[0])}</p>
             {/* Subsol Card / UUID */}
             <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-500 dark:text-zinc-400 font-mono text-[11px]">
               <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto">

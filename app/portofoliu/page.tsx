@@ -8,7 +8,8 @@ import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
-import DownloadPortfolioButton from "@/src/components/DownloadPortfolioButton";
+import PortfolioStudio from "@/src/components/PortfolioStudio";
+import { portfolioMessages, type PortfolioMessageKey } from "@/lib/portfolio-messages";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 
@@ -105,6 +106,7 @@ function HeroTraces() {
 
 export default function PortofoliuPage() {
   const t = useTranslations();
+  const p = (key: PortfolioMessageKey) => t(`portfolioStudio.${key}`, portfolioMessages[key][0]);
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { user, loading } = useAuth();
@@ -116,7 +118,7 @@ export default function PortofoliuPage() {
           user.user_metadata?.full_name ||
           user.displayName ||
           user.email?.split("@")[0] ||
-          "Utilizator Reznex",
+          p("member"),
         email: user.email || "",
         avatar_url: user.user_metadata?.avatar_url || user.photoURL || "",
         bio: user.user_metadata?.bio || "",
@@ -126,27 +128,18 @@ export default function PortofoliuPage() {
   const FACTS = [
     {
       Icon: FileText,
-      title: tr("Tot ce ai publicat, într-un document", "Everything you published, in one document"),
-      desc: tr(
-        "Proiectele, schemele și articolele tale de pe Reznex, puse cap la cap într-un PDF.",
-        "Your Reznex projects, schematics and articles, assembled into a single PDF."
-      ),
+      title: p("skills"),
+      desc: p("skillHelp"),
     },
     {
       Icon: QrCode,
-      title: tr("Cod QR de verificare", "Verification QR code"),
-      desc: tr(
-        "Oricine are documentul îl poate scana și poate verifica de unde vine.",
-        "Anyone holding the document can scan it and check where it came from."
-      ),
+      title: p("verification"),
+      desc: p("securityNote"),
     },
     {
       Icon: ShieldCheck,
-      title: tr("Microtext de atestare", "Verification microtext"),
-      desc: tr(
-        "Un microtext securizat arată că proiectele sunt verificate de platforma Reznex.",
-        "A secure microtext shows the projects were verified by the Reznex platform."
-      ),
+      title: p("settings"),
+      desc: p("projectHelp"),
     },
   ];
 
@@ -163,7 +156,7 @@ export default function PortofoliuPage() {
 
         <main className="flex-1">
           {/* Hero + download */}
-          <section className="relative isolate overflow-hidden px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
+          <section className="relative isolate overflow-hidden px-5 pb-14 pt-32 sm:px-8 sm:pt-36">
             <HeroTraces />
 
             <motion.div
@@ -176,18 +169,14 @@ export default function PortofoliuPage() {
                 variants={heroItem}
                 className="[font-size:clamp(2.5rem,6.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-white [text-wrap:balance]"
               >
-                {t("portfolio.title", "Toate proiectele tale")}
-                <span className="block text-zinc-400">{tr("într-o singură imagine.", "all in one place.")}</span>
+                {p("title")}
               </motion.h1>
 
               <motion.p variants={heroItem} className="mt-6 max-w-[36rem] text-[clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
-                {tr(
-                  "Exportă proiectele, schemele și articolele tale de pe Reznex într-un PDF cu cod QR și microtext de atestare.",
-                  "Export your Reznex projects, schematics and articles as a PDF with a QR code and verification microtext."
-                )}
+                {p("intro")}
               </motion.p>
 
-              <motion.div
+              {!formattedUser && <motion.div
                 variants={heroItem}
                 className="mt-12 w-full max-w-2xl rounded-[32px] bg-[#f5f5f7] dark:bg-[#18181b] px-6 py-10 sm:px-12 sm:py-12"
               >
@@ -197,14 +186,6 @@ export default function PortofoliuPage() {
                     aria-label={tr("Se încarcă", "Loading")}
                     className="mx-auto h-12 w-full max-w-xs animate-pulse rounded-full bg-zinc-200 motion-reduce:animate-none dark:bg-zinc-800"
                   />
-                ) : formattedUser ? (
-                  <div className="flex flex-col items-center gap-6">
-                    <p className="text-[15px] text-zinc-500 dark:text-zinc-400">
-                      {tr("Conectat ca", "Signed in as")}{" "}
-                      <span className="font-medium text-zinc-950 dark:text-white">{formattedUser.full_name}</span>
-                    </p>
-                    <DownloadPortfolioButton user={formattedUser} />
-                  </div>
                 ) : (
                   <div className="flex flex-col items-center">
                     <Lock size={24} strokeWidth={1.75} className="text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
@@ -222,9 +203,11 @@ export default function PortofoliuPage() {
                     </Link>
                   </div>
                 )}
-              </motion.div>
+              </motion.div>}
             </motion.div>
           </section>
+
+          {formattedUser && <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8"><PortfolioStudio user={formattedUser} /></section>}
 
           {/* What's inside the PDF: a calm list, not floating badges */}
           <section aria-labelledby="inside-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
@@ -264,10 +247,7 @@ export default function PortofoliuPage() {
                     )}
                   </h2>
                   <p className="mt-4 max-w-md text-[17px] leading-[1.5] text-zinc-400">
-                    {tr(
-                      "Scanează codul QR de pe document sau introdu codul de identificare pentru a confirma dacă proiectele sunt verificate de platforma Reznex.",
-                      "Scan the document's QR code or enter its verification ID to confirm that the projects were verified by Reznex."
-                    )}
+                    {p("securityNote")}
                   </p>
                 </div>
 
