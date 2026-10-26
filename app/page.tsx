@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BookOpen, Check, ChevronRight, Copy, FolderOpen, Layers, Library, SquareTerminal, Braces } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
-import { HalloweenHero } from "@/components/seasonal/Halloween";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import PWAHomepageSection from "@/components/PWAHomepageSection";
@@ -231,7 +230,6 @@ function Hero() {
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] [background:radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(24,24,27,0.05),transparent_70%)] dark:[background:radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(255,255,255,0.07),transparent_70%)]"
       />
       <HeroTraces />
-      <HalloweenHero />
 
       <motion.div
         variants={heroContainer}

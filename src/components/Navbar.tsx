@@ -843,7 +843,7 @@ export default function Navbar() {
       <nav
         data-site-chrome
         ref={navRef}
-        className={`seasonal-navbar fixed left-0 right-0 top-0 z-[100] transition-[background-color,box-shadow] duration-300 ${BLUR} ${SOLID_IF_REDUCED} ${
+        className={`fixed left-0 right-0 top-0 z-[100] transition-[background-color,box-shadow] duration-300 ${BLUR} ${SOLID_IF_REDUCED} ${
           openCategory
             ? "bg-[#fbfbfd]/95 shadow-[0_1px_0_rgba(0,0,0,0.08)] dark:bg-zinc-900/95 "
             : scrolled
@@ -861,10 +861,10 @@ export default function Navbar() {
             }`}
           >
             {/* Logo */}
-            <div className="halloween-brand shrink-0 justify-self-start">
+            <div className="navbar-brand shrink-0 justify-self-start">
             <Link
               href={localizedHref("/")}
-              className={`halloween-brand-link rounded-md ${FOCUS}`}
+              className={`navbar-brand-link rounded-md ${FOCUS}`}
               aria-label="Reznex"
             >
               <Image
@@ -873,7 +873,7 @@ export default function Navbar() {
                 width={1536}
                 height={1024}
                 priority
-                className="halloween-brand-image mix-blend-multiply"
+                className="navbar-brand-image mix-blend-multiply"
               />
             </Link>
             </div>

@@ -5,7 +5,6 @@ import { ChevronDown, SlidersHorizontal, Sun, Moon, Laptop, type LucideIcon } fr
 import { useTranslations } from "@/context/LocaleContext";
 import { useTheme, type Theme } from "@/context/ThemeContext";
 import HapticsToggle from "@/components/HapticsToggle";
-import { HalloweenToggle } from "@/components/seasonal/Halloween";
 
 function PreferenceSegments({ label, value, options, onChange }: {
   label: string;
@@ -86,10 +85,6 @@ export default function NavigationPreferences({ mobile = false }: { mobile?: boo
         <div className="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
           <span className="text-[13px] font-medium text-zinc-700 dark:text-zinc-200">{t("nav.preferencesFeedback", "Sunete și vibrații")}</span>
           <HapticsToggle variant="icon" className="h-11 w-11 shrink-0" />
-        </div>
-        <div className="flex min-h-14 items-center justify-between gap-3 px-3 py-2 not-has-[button]:hidden">
-          <span className="text-[13px] font-medium text-zinc-700 dark:text-zinc-200">{t("nav.preferencesDecor", "Decor sezonier")}</span>
-          <HalloweenToggle />
         </div>
       </div>
     </details>

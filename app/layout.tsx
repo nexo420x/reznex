@@ -7,8 +7,6 @@ import AppChrome from "@/components/pwa/AppChrome";
 import "./workshop.css";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import "./halloween.css";
-import { HalloweenProvider } from "@/components/seasonal/Halloween";
 import { AuthProvider } from "@/context/AuthContext";
 import CookieBanner from "../components/CookieBanner";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
@@ -129,9 +127,6 @@ export default async function RootLayout({
   const nonce = (await headers()).get('x-nonce') || undefined;
   const localeCookie = (await cookies()).get('NEXT_LOCALE')?.value;
   const locale = localeCookie === 'en' ? 'en' : 'ro';
-  const seasonalDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", month: "2-digit", day: "2-digit" }).format(new Date());
-  const [seasonalDay, seasonalMonth] = seasonalDate.split("/").map(Number);
-  const halloweenSeason = seasonalMonth === 10 && seasonalDay >= 14;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -238,7 +233,6 @@ export default async function RootLayout({
       <body className={inter.className}>
         <LocaleProvider initialLocale={locale}>
           <ThemeProvider>
-            <HalloweenProvider season={halloweenSeason}>
             <AuthProvider>
               <ToastProvider>
                 <FavoritesProvider>
@@ -276,7 +270,6 @@ export default async function RootLayout({
                 </FavoritesProvider>
               </ToastProvider>
             </AuthProvider>
-            </HalloweenProvider>
           </ThemeProvider>
         </LocaleProvider>
 

@@ -80,7 +80,12 @@ html.dark,
 }
 
 /* ─── Apple Dark Mode Logo Invert ─── */
-.dark .halloween-brand-image,
+.navbar-brand { display: flex; align-items: center; gap: 8px; height: 100%; }
+.navbar-brand-link { position: relative; display: block; flex: 0 0 132px; width: 132px; height: 44px; overflow: hidden; }
+.navbar-brand-image { position: absolute; width: 111.628%; height: auto; max-width: none; left: -5.814%; top: 50%; transform: translateY(-46.875%); }
+@media (max-width: 640px) { .navbar-brand { gap: 4px; } .navbar-brand-link { flex-basis: 100px; width: 100px; } }
+
+.dark .navbar-brand-image,
 .dark img[alt="Reznex"],
 .dark img[alt="Reznex Logo"] {
   filter: brightness(0) invert(1);
