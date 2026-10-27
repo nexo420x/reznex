@@ -392,7 +392,7 @@ export default function ApiKeyPage() {
               <span className="block text-zinc-400 dark:text-zinc-400">{tr("site-ul tău.", "your website.")}</span>
             </motion.h1>
             <motion.p variants={heroItem} className="mt-6 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.25rem)] leading-[1.5] text-zinc-600 dark:text-zinc-400 [text-wrap:pretty]">
-              {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio—without entering everything twice.")}
+              {tr("Generează un API Key personal și afișează automat proiectele tale de electronică, antenele RF și profilul direct pe portofoliul tău, fără să le mai adaugi manual de două ori.", "Create a personal API key to automatically show your electronics projects, RF antennas, and profile on your own portfolio, without entering everything twice.")}
             </motion.p>
           </motion.div>
 
