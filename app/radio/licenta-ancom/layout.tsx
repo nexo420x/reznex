@@ -2,12 +2,12 @@
 
 export async function generateMetadata() {
   return localizedMetadata("/radio/licenta-ancom", {
-    title: "Școala de radio & pregătire examen ANCOM | Reznex",
-    description: "Descoperă radioamatorismul cu lecții, întrebări explicate și simulări pentru clasele a III-a și a IV-a. Găsește-ți punctul de start pe Reznex.",
-    keywords: ["radioamatorism", "pregătire examen ANCOM", "lecții radio", "simulare clasa IV", "simulare clasa III"],
+    title: "Examen Radioamator ANCOM: Subiecte, Grile și Simulare | Reznex",
+    description: "Pregătește examenul de radioamator ANCOM cu întrebări explicate pe capitole, lecții de radiotehnică și simulatoare pentru clasele a III-a și a IV-a. Consultă ANCOM pentru programa și calendarul oficial.",
+    keywords: ["examen radioamator ANCOM", "subiecte examen radioamator", "grile ANCOM", "simulare examen radioamator", "pregătire radioamator"],
     openGraph: {
-      title: "Școala de radio & pregătire examen ANCOM | Reznex",
-      description: "Din curiozitate, pe frecvență. Lecții, exerciții explicate și simulări pentru viitori radioamatori.",
+      title: "Examen Radioamator ANCOM: Practice Questions & Mock Tests | Reznex",
+      description: "Prepare for the Romanian amateur radio exam with explained topic questions, radio technology lessons, and Class III and IV practice simulators. Check ANCOM for the official syllabus and schedule.",
       locale: "ro_RO",
       type: "website",
     },

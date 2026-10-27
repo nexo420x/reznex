@@ -1,49 +1,28 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { localizedMetadata } from "@/lib/localized-metadata";
 
 const romanianMetadata: Metadata = {
-  title: "Ghid Pinouts & Diagrame Plăci de Dezvoltare | Dicționar Maker",
-  description: "Explorează diagrame interactive de pini (pinouts) pentru Arduino, ESP32, Raspberry Pi Pico și alte plăci populare. Identifică rapid pinii ADC, PWM, I2C și SPI.",
-  keywords: ["pinouts", "arduino pinout", "esp32 pinout", "pini plăci de dezvoltare", "gpio", "electronică"],
+  title: "Pinout ESP32 și Diagrame de Conectare Arduino | Reznex",
+  description: "Consultă diagrame interactive de pinout pentru ESP32, Arduino și Raspberry Pi Pico. Identifică pinii GPIO, alimentarea, GND, ADC, PWM, I2C, SPI și UART și verifică avertismentele înainte de conectare.",
+  keywords: ["ESP32 pinout", "pinout ESP32 diagramă", "schemă conectare ESP32", "pinout Arduino", "GPIO ESP32", "pini I2C SPI"],
+  alternates: { canonical: "/pinouts" },
   openGraph: {
-    title: "Ghid Pinouts & Diagrame Plăci de Dezvoltare",
-    description: "Diagrame interactive și documentație completă pentru pini plăci microcontroller.",
+    title: "Pinout ESP32: GPIO, ADC, I2C și SPI | Reznex",
+    description: "Diagramă interactivă pentru identificarea pinilor ESP32 și a funcțiilor lor înainte de conectarea componentelor.",
     type: "website",
     locale: "ro_RO",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ghid Pinouts & Diagrame Plăci",
-    description: "Află rapid funcțiile pinilor pentru ESP32, Arduino și altele.",
+    title: "Pinout ESP32 și Diagrame de Conectare | Reznex",
+    description: "Identifică GPIO, alimentare, GND, ADC, I2C și SPI pentru plăcile de dezvoltare populare.",
   },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await cookies()).get("NEXT_LOCALE")?.value;
-  if (locale !== "en") return romanianMetadata;
-
-  return {
-    title: "Interactive Pinouts & Development Board Diagrams | Reznex",
-    description: "Explore interactive pin diagrams for Arduino, ESP32, Raspberry Pi Pico, and other popular boards. Quickly identify ADC, PWM, I2C, and SPI pins.",
-    keywords: ["pinouts", "Arduino pinout", "ESP32 pinout", "development board pins", "GPIO", "electronics"],
-    openGraph: {
-      title: "Interactive Pinouts & Development Board Diagrams",
-      description: "Interactive diagrams and practical reference information for microcontroller pins.",
-      type: "website",
-      locale: "en_US",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Interactive Pinouts & Board Diagrams",
-      description: "Quickly look up pin functions for ESP32, Arduino, Raspberry Pi Pico, and more.",
-    },
-  };
+  return localizedMetadata("/pinouts", romanianMetadata);
 }
 
-export default function PinoutsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PinoutsLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

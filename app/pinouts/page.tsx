@@ -164,10 +164,10 @@ export default function PinoutsPage() {
               />
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-4">
-              {t("pinouts.title", "Ghid Pinouts & Microcontrolere")}
+              {locale === "en" ? "ESP32 Pinout and Wiring Diagrams" : "Pinout ESP32 și scheme de conectare"}
             </h1>
             <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base leading-relaxed">
-              {t("pinouts.description", "Explorează vizual configurația pinilor, funcțiile speciale și instrucțiunile de alimentare pentru cele mai utilizate plăci de dezvoltare.")}
+              {locale === "en" ? "Explore interactive pin diagrams for ESP32, Arduino, and Raspberry Pi Pico. Check GPIO, power, ground, ADC, PWM, I2C, SPI, and UART functions before wiring components." : "Explorează diagrame interactive pentru ESP32, Arduino și Raspberry Pi Pico. Verifică GPIO, alimentarea, GND, ADC, PWM, I2C, SPI și UART înainte să conectezi componentele."}
             </p>
           </motion.div>
 

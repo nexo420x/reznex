@@ -256,6 +256,27 @@ export default function WifiZigbeeLesson() {
             </p>
           </div>
 
+          <section className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200 dark:bg-zinc-900 dark:border-white/10 space-y-5">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white">
+                {tr("Cum configurezi Zigbee în Home Assistant cu ZHA", "How to set up Zigbee in Home Assistant with ZHA")}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {tr("Pentru o rețea Zigbee controlată local, ZHA conectează Home Assistant la un coordinator Zigbee compatibil. Ai nevoie de un singur coordinator pentru fiecare rețea.", "For a locally managed Zigbee network, ZHA connects Home Assistant to a compatible Zigbee coordinator. Use one coordinator for each network.")}
+              </p>
+            </div>
+            <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <li>{tr("Conectează un coordinator Zigbee compatibil la dispozitivul care rulează Home Assistant și repornește Home Assistant dacă adaptorul nu este detectat.", "Connect a compatible Zigbee coordinator to the device running Home Assistant. Restart Home Assistant if the adapter is not detected.")}</li>
+              <li>{tr("Deschide Setări → Dispozitive și servicii → Adaugă integrare și caută «Zigbee Home Automation» (ZHA). Dacă integrarea este descoperită automat, o poți configura de acolo.", "Open Settings → Devices & services → Add integration and search for “Zigbee Home Automation” (ZHA). If Home Assistant discovers it automatically, you can set it up from there.")}</li>
+              <li>{tr("Selectează portul serial al coordinatorului și urmează pașii de configurare. Dacă detectarea automată eșuează, verifică tipul radio și calea dispozitivului în documentația adaptorului.", "Select the coordinator’s serial device path and follow the setup prompts. If automatic detection fails, check the radio type and device path against the adapter documentation.")}</li>
+              <li>{tr("Adaugă dispozitivele din interfața ZHA și activează modul de asociere pe fiecare senzor, bec sau priză. Resetează-le conform instrucțiunilor producătorului dacă au fost conectate la altă rețea Zigbee.", "Add devices from the ZHA interface and enable pairing mode on each sensor, bulb, or plug. Reset a device using its manufacturer instructions if it was joined to another Zigbee network.")}</li>
+              <li>{tr("Așază dispozitivele alimentate permanent (de exemplu, prizele) astfel încât să extindă rețeaua mesh; senzorii pe baterie sunt de obicei dispozitive finale și nu retransmit semnalul.", "Place mains-powered devices (such as plugs) to extend the mesh; battery-powered sensors are usually end devices and do not relay messages.")}</li>
+            </ol>
+            <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              {tr("Păstrează canalul implicit la început și schimbă-l doar dacă ai o problemă concretă de interferență. Compatibilitatea și pașii pot diferi în funcție de coordinator și dispozitive.", "Keep the default channel initially and change it only to address a specific interference problem. Compatibility and setup details vary by coordinator and device.")} {tr("Consultă", "See the")} <a href="https://www.home-assistant.io/integrations/zha/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{tr("documentația oficială Home Assistant ZHA", "official Home Assistant ZHA documentation")}</a>.
+            </p>
+          </section>
+
         </motion.article>
 
         {/* BOTTOM NAVIGATION */}

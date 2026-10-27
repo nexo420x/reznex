@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 
 const romanianMetadata: Metadata = {
-  title: "Protocoale Smart Home: Wi-Fi, Zigbee, Z-Wave și Matter | Reznex",
-  description: "Ghid despre protocoalele de rețea în smart home. Află diferențele dintre Zigbee, Wi-Fi, Z-Wave și Matter pentru o rețea stabilă.",
-  keywords: ["zigbee vs wifi", "ce este matter smart home", "z-wave romania", "retea senzori smart home"],
+  title: "Cum Configurezi Zigbee în Home Assistant: Ghid ZHA | Reznex",
+  description: "Configurează o rețea Zigbee locală în Home Assistant cu integrarea ZHA: coordinator compatibil, detectarea adaptorului și asocierea senzorilor. Compară Zigbee cu Wi-Fi și Matter.",
+  keywords: ["cum configurezi Zigbee în Home Assistant", "Home Assistant ZHA", "configurare coordinator Zigbee", "Zigbee vs Wi-Fi", "Matter smart home"],
 };
 
 export async function generateMetadata(): Promise<Metadata> {

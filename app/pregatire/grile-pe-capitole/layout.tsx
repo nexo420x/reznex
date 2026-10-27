@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 
 const romanianMetadata: Metadata = {
-  title: "Grile pe Capitole | Exersare Interactive pe Reznex",
-  description:
-    "Exersează pe Reznex chestionarele de pregătire structurate pe categorii: legislație, proceduri de operare, radiotehnică și siguranță.",
-  keywords: ["grile pe capitole", "chestionare radioamatori pe categorii", "teste invatare reznex"],
-  alternates: {
-    canonical: "/pregatire/grile-pe-capitole",
-  },
+  title: "Subiecte și Grile Examen Radioamator ANCOM pe Capitole | Reznex",
+  description: "Recapitulează principalele subiecte pentru examenul de radioamator ANCOM prin grile pe capitole: legislație, proceduri de operare, radiotehnică și siguranță. Întrebările includ explicații; pentru programa și calendarul valabil în 2026, verifică informațiile oficiale ANCOM.",
+  keywords: ["subiecte examen radioamator ANCOM 2026", "grile examen radioamator ANCOM", "întrebări examen radioamator", "grile radioamator pe capitole", "pregătire ANCOM"],
+  alternates: { canonical: "/pregatire/grile-pe-capitole" },
   openGraph: {
-    title: "Grile pe Capitole pentru Radioamatori | Reznex",
-    description: "Fixează-ți cunoștințele pe domenii specifice cu ajutorul platformei Reznex.",
+    title: "Subiecte și Grile Examen Radioamator ANCOM | Reznex",
+    description: "Întrebări de pregătire pe legislație, operare, radiotehnică și siguranță, cu explicații pentru răspunsuri.",
     type: "website",
   },
 };
@@ -19,7 +16,6 @@ const romanianMetadata: Metadata = {
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata("/pregatire/grile-pe-capitole", romanianMetadata);
 }
-
 
 export default function GrilePeCapitoleLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

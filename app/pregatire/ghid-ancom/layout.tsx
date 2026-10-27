@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 
 const romanianMetadata: Metadata = {
-  title: "Ghid Examen Radioamator ANCOM | Sfaturi & Pași pe Reznex",
-  description:
-    "Află pe Reznex pașii necesari pentru înscriere, documentele solicitate și modul de desfășurare a examenului pentru certificatul de radioamator.",
-  keywords: ["ghid examen ancom", "certificat radioamator", "inscriere examen radioamator", "reznex ghid ancom"],
-  alternates: {
-    canonical: "/pregatire/ghid-ancom",
-  },
+  title: "Înscriere la Examenul ANCOM pentru Radioamatori: Ghid | Reznex",
+  description: "Ghid practic pentru înscrierea la examenul de radioamator ANCOM: documente, pașii de pregătire și ce să verifici înainte de examen. Pentru subiecte, exersează grilele pe capitole și consultă sursele oficiale ANCOM pentru cerințele actuale.",
+  keywords: ["înscriere examen radioamator", "acte examen ANCOM", "ghid examen ANCOM", "certificat radioamator"],
+  alternates: { canonical: "/pregatire/ghid-ancom" },
   openGraph: {
-    title: "Ghid de Îndrumare Examen Radioamator | Reznex",
-    description: "Informații utile și structurate pe Reznex pentru obținerea certificatului de radioamator.",
+    title: "Înscriere la Examenul ANCOM pentru Radioamatori | Reznex",
+    description: "Documente și pași pentru înscriere, cu trimiteri către grilele de pregătire și informațiile oficiale ANCOM.",
     type: "article",
   },
 };
@@ -19,7 +16,6 @@ const romanianMetadata: Metadata = {
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata("/pregatire/ghid-ancom", romanianMetadata);
 }
-
 
 export default function GhidAncomLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
