@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { authenticated, sameOrigin, json, text, email, escapeHtml, limit, failure } from '@/lib/security';
+import { authenticated, sameOrigin, json, text, email, limit, failure } from '@/lib/security';
+import { brandedEmail } from '@/lib/email-template';
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +30,15 @@ export async function POST(request: Request) {
     const { error: mailError } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Reznex <contact@reznex.ro>', to: recipient, subject,
       text: greeting + ', ' + name + '!\n\n' + lead + '\n\n' + action + ': ' + registrationUrl.href + '\n\n' + note + '\n\nREZNEX ENGINEERING NETWORK',
-      html: '<div style="max-width:560px;margin:auto;padding:40px 24px;font-family:Arial,sans-serif;color:#1d1d1f"><h1>' + greeting + ', ' + escapeHtml(name) + '!</h1><p>' + lead + '</p><p style="margin:32px 0"><a style="background:#1d1d1f;color:white;padding:14px 24px;border-radius:24px;text-decoration:none" href="' + escapeHtml(registrationUrl.href) + '">' + action + '</a></p><p>' + note + '</p><p style="margin-top:32px;font-size:11px;color:#6e6e73;letter-spacing:2px">REZNEX ENGINEERING NETWORK</p></div>',
+      html: brandedEmail({
+        preheader: lead,
+        eyebrow: english ? 'A personal invitation' : 'Invitație personală',
+        title: `${greeting}, ${name}!`,
+        content: `<p style="margin:0">${lead}</p><p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
+        action: { label: action, href: registrationUrl.href },
+        footer: 'REZNEX · ENGINEERING COMMUNITY',
+        locale: english ? 'en' : 'ro',
+      }),
     });
     if (mailError) throw new Error('Invitation delivery failed');
     // Invitations remain separate from both auth.users and public.profiles.

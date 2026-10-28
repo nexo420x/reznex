@@ -15,29 +15,29 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
+  const effectiveEmail = emailTouched ? email : email || authenticatedEmail || "";
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isAlreadySubscribed, setIsAlreadySubscribed] = useState(false);
+  const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
+  const isAlreadySubscribed = !!subscribedEmail && subscribedEmail.toLowerCase() === effectiveEmail.toLowerCase();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authenticatedEmail) {
-      setIsAlreadySubscribed(false);
       return;
     }
-    setEmail((current) => current || authenticatedEmail);
-
     fetch("/api/newsletter/subscribe")
       .then((res) => res.json())
       .then((data) => {
-        setIsAlreadySubscribed(Boolean(data.isSubscribed));
+        setSubscribedEmail(data.isSubscribed ? authenticatedEmail : null);
       })
       .catch(() => {});
   }, [authenticatedEmail]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!email.trim() || !email.includes("@")) {
+    if (!effectiveEmail.trim() || !effectiveEmail.includes("@")) {
       setErrorMsg(t("newsletter.invalid", "Introdu o adresă de e-mail validă."));
       return;
     }
@@ -50,14 +50,14 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
       const response = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: effectiveEmail.trim(), locale }),
       });
       const data = await response.json();
 
       if (response.ok && data.success) {
         triggerHaptic("success");
         if (data.isAlreadySubscribed || data.message?.includes("deja abonat")) {
-          setIsAlreadySubscribed(true);
+          setSubscribedEmail(effectiveEmail.trim());
         } else {
           setIsSuccess(true);
         }
@@ -118,7 +118,7 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                 </p>
                 <button
                   type="button"
-                  onClick={() => setIsAlreadySubscribed(false)}
+                  onClick={() => setSubscribedEmail(null)}
                   className="mt-3 rounded-sm text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:text-zinc-400 dark:hover:text-white"
                 >
                   {t("newsletter.subscribeAnother", "Vrei să abonezi o altă adresă de e-mail?")}
@@ -159,8 +159,8 @@ export default function NewsletterWidget({ className = "" }: { className?: strin
                 <input
                   type="email"
                   required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  value={effectiveEmail}
+                  onChange={(event) => { setEmailTouched(true); setEmail(event.target.value); }}
                   placeholder={tr("nume@domeniu.ro", "name@example.com")}
                   aria-invalid={Boolean(errorMsg)}
                   aria-describedby={errorMsg ? "newsletter-error" : undefined}

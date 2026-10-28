@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
@@ -8,7 +8,9 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactSendButton from "@/components/ui/contact-send-button";
 import { useTranslations } from "@/context/LocaleContext";
-import { Mail, ArrowLeft, AlertCircle, Clock, Check, Copy } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase";
+import { Mail, ArrowLeft, AlertCircle, Clock, Check, Copy, UserRound } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
 
@@ -42,11 +44,15 @@ const SUBJECTS = [
 const CONTACT_EMAIL = "contact@reznex.ro";
 
 export default function ContactPage() {
+  const { user } = useAuth();
   const t = useTranslations();
 
   const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0].id);
   const [customSubject, setCustomSubject] = useState<string>("");
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+  const [userProfile, setUserProfile] = useState<{ id: string; username?: string; avatar_url?: string; full_name?: string } | null>(null);
+  const nameTouched = useRef(false);
+  const emailTouched = useRef(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -56,6 +62,49 @@ export default function ContactPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const displayHandle = (userProfile && userProfile.id === user?.id ? userProfile.username : undefined) || formState.name;
+
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    let cancelled = false;
+    const fallbackName = user.email?.split("@")[0] || "";
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setFormState((current) => ({
+        ...current,
+        name: nameTouched.current ? current.name : current.name || fallbackName,
+        email: emailTouched.current ? current.email : user.email || "",
+      }));
+    });
+
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("username, avatar_url, full_name")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (cancelled) return;
+        if (data) {
+          setUserProfile({ ...data, id: user.id });
+          if (!nameTouched.current) {
+            setFormState((current) => ({ ...current, name: data.username || data.full_name || fallbackName }));
+          }
+        } else if (!nameTouched.current && fallbackName) {
+          setFormState((current) => ({ ...current, name: fallbackName }));
+        }
+      } catch {
+        if (!cancelled && !nameTouched.current && fallbackName) {
+          setFormState((current) => ({ ...current, name: fallbackName }));
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [user?.id, user?.email]);
 
   const subjectLabel = (id: string) => {
     const s = SUBJECTS.find((x) => x.id === id) ?? SUBJECTS[0];
@@ -65,7 +114,7 @@ export default function ContactPage() {
   const finishSendAnimation = useCallback(() => {
     setIsSuccess(true);
     setIsDelivered(false);
-    setFormState({ name: "", email: "", message: "" });
+    setFormState((current) => ({ ...current, message: "" }));
     setCustomSubject("");
     setSelectedSubject(SUBJECTS[0].id);
     submitLock.current = false;
@@ -87,9 +136,12 @@ export default function ContactPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formState, subject: finalSubject }),
       });
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        setErrorMessage(t("contact.sendError", "Mesajul nu a putut fi trimis. Te rugăm să încerci din nou."));
+        setErrorMessage(response.status === 429
+          ? t("contact.rateLimited", "Ai trimis prea multe mesaje într-un timp scurt. Te rugăm să revii mai târziu.")
+          : data.error || t("contact.sendError", "Mesajul nu a putut fi trimis. Te rugăm să încerci din nou."));
         submitLock.current = false;
         return;
       }
@@ -239,6 +291,43 @@ export default function ContactPage() {
                         </motion.div>
                       )}
 
+                      {user ? (
+                        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-[#f5f5f7] p-3.5 dark:bg-white/[0.05]">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-950 text-[15px] font-semibold text-white ring-2 ring-white dark:bg-zinc-800 dark:ring-[#121215]">
+                              {userProfile && userProfile.id === user.id && userProfile.avatar_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={userProfile.avatar_url} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                formState.name.charAt(0)
+                                  ? formState.name.charAt(0).toUpperCase()
+                                  : <UserRound size={19} aria-hidden="true" />
+                              )}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[14px] font-semibold tracking-[-0.01em]">
+                                {t("contact.connectedAs", "Conectat ca")} {displayHandle ? `@${displayHandle}` : user.email}
+                              </p>
+                              <p className="truncate text-[13px] text-zinc-500 dark:text-zinc-400">{formState.email || user.email}</p>
+                            </div>
+                          </div>
+                          <span className="hidden shrink-0 items-center gap-1.5 text-[12px] font-medium text-zinc-600 dark:text-zinc-300 sm:inline-flex">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#facc15]" />
+                            {t("contact.autocomplete", "Completat automat")}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-[#f5f5f7] p-3.5 dark:bg-white/[0.05]">
+                          <div className="flex min-w-0 items-center gap-3 text-zinc-600 dark:text-zinc-400">
+                            <UserRound size={19} className="shrink-0" aria-hidden="true" />
+                            <p className="text-[13px] leading-[1.4]">{t("contact.guestIntro", "Nu ești conectat? Completează numele și emailul mai jos.")}</p>
+                          </div>
+                          <Link href="/login" className={`shrink-0 rounded-md px-1 py-2 text-[14px] font-medium text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-950 dark:text-white dark:decoration-zinc-600 dark:hover:decoration-white ${FOCUS}`}>
+                            {t("auth.signIn", "Intră în cont")}
+                          </Link>
+                        </div>
+                      )}
+
                       <fieldset disabled={isSubmitting || isDelivered} className="min-w-0 space-y-7 border-0 p-0">
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                           <div>
@@ -250,7 +339,7 @@ export default function ContactPage() {
                               required
                               autoComplete="name"
                               value={formState.name}
-                              onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                              onChange={(e) => { nameTouched.current = true; setFormState((current) => ({ ...current, name: e.target.value })); }}
                               placeholder={t("contact.placeholderName", "Ex: Andrei Popa")}
                               className={`${FIELD} h-12`}
                             />
@@ -266,7 +355,7 @@ export default function ContactPage() {
                               autoComplete="email"
                               inputMode="email"
                               value={formState.email}
-                              onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                              onChange={(e) => { emailTouched.current = true; setFormState((current) => ({ ...current, email: e.target.value })); }}
                               placeholder={t("contact.placeholderEmail", "nume@exemplu.com")}
                               className={`${FIELD} h-12`}
                             />

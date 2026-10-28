@@ -6,6 +6,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { verifyAdminServer } from "@/lib/admin-auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
+import { brandedEmail, escapeEmailHtml } from '@/lib/email-template';
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: Request) {
@@ -37,6 +39,7 @@ export async function POST(req: Request) {
     const featuredUrl = typeof body.featuredUrl === 'string' ? text(body.featuredUrl, 2048, false) : '';
     const featuredTitle = typeof body.featuredTitle === 'string' ? text(body.featuredTitle, 200, false) : '';
     const customHtml = typeof body.customHtml === 'string' ? text(body.customHtml, 150000, false) : '';
+    const english = body.locale === 'en';
     if (featuredUrl && !featuredUrl.startsWith('https://')) throw new HttpError(400, 'Link invalid.');
 
 
@@ -83,6 +86,7 @@ export async function POST(req: Request) {
     }
 
     let sentCount = 0;
+    const failedRecipients: string[] = [];
 
     for (const sub of subscribers) {
       const unsubUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${unsubscribeToken(String(sub.id))}`;
@@ -201,22 +205,33 @@ export async function POST(req: Request) {
         `;
       }
 
+      if (!customHtml) {
+        const featured = featuredUrl && featuredTitle
+          ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f7f7f8;border:1px solid #e5e5e7;border-radius:16px"><tr><td style="padding:18px"><p style="margin:0 0 7px;color:#8a6400;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">${english ? 'EDITION HIGHLIGHT' : 'RECOMANDAREA EDIȚIEI'}</p><p style="margin:0 0 15px;color:#1d1d1f;font-size:16px;font-weight:650">${escapeEmailHtml(featuredTitle)}</p><a href="${escapeEmailHtml(featuredUrl)}" style="color:#1d1d1f;font-size:13px;font-weight:650;text-decoration:underline">${english ? 'Explore on Reznex' : 'Descoperă pe Reznex'} &#8594;</a></td></tr></table>`
+          : '';
+        emailHtml = brandedEmail({ preheader: title, eyebrow: 'Reznex Newsletter', title,
+          content: `<div style="white-space:pre-line">${escapeEmailHtml(message)}</div>${featured}<p style="margin:26px 0 0;padding-top:16px;border-top:1px solid #eeeef0;color:#86868b;font-size:12px"><a href="${escapeEmailHtml(unsubUrl)}" style="color:#6e6e73;text-decoration:underline">${english ? 'Unsubscribe with one click' : 'Deabonează-te cu un click'}</a></p>`,
+          footer: english ? 'REZNEX · ENGINEERING NETWORK' : 'REZNEX · REȚEAUA DE INGINERIE', locale: english ? 'en' : 'ro' });
+      }
+
       try {
         const { error: deliveryError } = await resend.emails.send({
           from: "Reznex <contact@reznex.ro>",
           to: [sub.email],
           subject: subject,
+          text: `${title || subject}\n\n${message}${featuredTitle && featuredUrl ? `\n\n${featuredTitle}: ${featuredUrl}` : ''}\n\n${english ? 'Unsubscribe with one click' : 'Deabonează-te cu un click'}: ${unsubUrl}`,
           html: emailHtml,
         });
         if (deliveryError) throw new Error('Delivery rejected');
         sentCount++;
       } catch (e) {
+        failedRecipients.push(sub.email);
         console.error(`Eroare la trimiterea către ${sub.email}:`, e);
       }
     }
 
-    return NextResponse.json({ success: true, count: sentCount }, { status: 200 });
-  } catch (err: any) {
+    return NextResponse.json({ success: failedRecipients.length === 0, count: sentCount, failedCount: failedRecipients.length, failedRecipients }, { status: failedRecipients.length ? 502 : 200 });
+  } catch (err: unknown) {
     console.error("Newsletter send error:", err);
     return failure(err);
   }

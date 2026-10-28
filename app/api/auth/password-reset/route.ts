@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sameOrigin, json, email, limit, failure } from "@/lib/security";
+import { brandedEmail } from "@/lib/email-template";
 
 const accepted = () => Response.json(
   { success: true },
@@ -56,7 +57,15 @@ export async function POST(request: Request) {
         to: recipient,
         subject,
         text: `${lead}\n\n${action}: ${recoveryUrl.toString()}\n\n${note}`,
-        html: `<div style="margin:0 auto;max-width:560px;padding:40px 24px;font-family:Arial,sans-serif;color:#18181b"><img src="https://www.reznex.ro/logo.png" alt="Reznex" width="150" style="display:block;margin:0 auto 32px"><h1 style="font-size:26px;line-height:1.2">${heading}</h1><p style="font-size:16px;line-height:1.6;color:#52525b">${lead}</p><p style="margin:32px 0"><a href="${recoveryUrl.toString()}" style="display:inline-block;border-radius:12px;background:#c8f044;padding:15px 24px;color:#111;text-decoration:none;font-weight:700">${action}</a></p><p style="font-size:13px;line-height:1.6;color:#71717a">${note}</p></div>`,
+        html: brandedEmail({
+          preheader: lead,
+          eyebrow: locale === "en" ? "Account security" : "Securitatea contului",
+          title: heading,
+          content: `<p style="margin:0">${lead}</p><p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
+          action: { label: action, href: recoveryUrl.toString() },
+          footer: "REZNEX · SECURITATE CONT",
+          locale,
+        }),
       });
       if (mailError) console.error("Password recovery email delivery failed:", mailError.name || "mail_error");
     } catch {

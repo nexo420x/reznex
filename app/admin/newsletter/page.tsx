@@ -11,9 +11,7 @@ import {
   Clock,
   Trash2,
   Zap,
-  Mail,
   RefreshCw,
-  Play,
   XCircle,
   Check,
   Globe,
@@ -27,6 +25,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale } from "@/context/LocaleContext";
+import { brandedEmail, escapeEmailHtml } from "@/lib/email-template";
 
 interface ScheduledEmail {
   id: string;
@@ -40,7 +39,6 @@ interface ScheduledEmail {
 export default function AdminNewsletterPage() {
   const { locale } = useLocale();
   const en = locale === "en";
-  const tr = (ro: string, english: string) => en ? english : ro;
   const [subject, setSubject] = useState(en ? "Reznex Newsletter ⚡ — Community updates" : "Reznex Newsletter ⚡ — Noutățile din comunitate");
   const [title, setTitle] = useState(en ? "New ESP32 Projects & Great RF Guides" : "Proiecte noi cu ESP32 și ghiduri RF de top");
   const [message, setMessage] = useState(
@@ -114,7 +112,7 @@ export default function AdminNewsletterPage() {
       } else {
         setErrorMsg("A apărut o eroare la salvarea stării în baza de date.");
       }
-    } catch (err) {
+    } catch {
       setErrorMsg("Eroare de conexiune la server.");
     } finally {
       setIsLoadingStatus(false);
@@ -127,13 +125,7 @@ export default function AdminNewsletterPage() {
       id: "sch-1",
       subject: "Reznex Newsletter #12 — Ultimele proiecte ESP32 & ANCOM",
       title: "Noutăți din Comunitate",
-      scheduledFor: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleString("ro-RO", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      scheduledFor: "",
       status: "scheduled",
       recipientCount: 124,
     },
@@ -141,11 +133,23 @@ export default function AdminNewsletterPage() {
 
   const [scheduleDate, setScheduleDate] = useState("");
 
-  const nextAutoDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString(en ? "en-GB" : "ro-RO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  const [nextAutoDate, setNextAutoDate] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const scheduledDate = new Date();
+      scheduledDate.setDate(scheduledDate.getDate() + 4);
+      setNextAutoDate(scheduledDate.toLocaleDateString(en ? "en-GB" : "ro-RO", {
+        weekday: "long", day: "numeric", month: "long",
+      }));
+      setScheduledList((items) => items.map((item) => item.id === "sch-1"
+        ? { ...item, scheduledFor: scheduledDate.toLocaleString(en ? "en-GB" : "ro-RO", {
+          day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+        }) }
+        : item));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [en]);
 
   // Generare HTML exact 1:1 cu ce primește abonatul (LUMINOS, PREMIUM, LOGO REAL REZNEX SAU CUSTOM HTML)
   const getExactHtmlPreview = () => {
@@ -163,104 +167,18 @@ export default function AdminNewsletterPage() {
       return processed;
     }
 
-    return `
-<!DOCTYPE html>
-<html lang="${en ? "en" : "ro"}">
-<head>
-  <meta charset="UTF-8">
-  <style>
-    body { margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; }
-  </style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 32px 10px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" max-width="580" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 24px; padding: 36px 32px; text-align: left; max-width: 580px; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
-          
-          <!-- LOGO REZNEX ADEVARAT -->
-          <tr>
-            <td align="center" style="padding-bottom: 24px;">
-              <a href="https://www.reznex.ro" target="_blank" style="text-decoration: none; display: inline-block;">
-                <img src="https://www.reznex.ro/logo.png" alt="REZNEX" width="160" style="display: block; width: 160px; max-width: 160px; height: auto; border: 0; margin: 0 auto;" />
-              </a>
-            </td>
-          </tr>
+    const featuredMarkup = featuredUrl.startsWith("https://") && featuredTitle
+      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f7f7f8;border:1px solid #e5e5e7;border-radius:16px"><tr><td style="padding:18px"><p style="margin:0 0 7px;color:#8a6400;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">${en ? "EDITION HIGHLIGHT" : "RECOMANDAREA EDIȚIEI"}</p><p style="margin:0 0 15px;color:#1d1d1f;font-size:16px;font-weight:650">${escapeEmailHtml(featuredTitle)}</p><a href="${escapeEmailHtml(featuredUrl)}" style="color:#1d1d1f;font-size:13px;font-weight:650;text-decoration:underline">${en ? "Explore on Reznex" : "Descoperă pe Reznex"} &#8594;</a></td></tr></table>`
+      : "";
 
-          <!-- HEADER BADGE -->
-          <tr>
-            <td style="padding-bottom: 12px;">
-              <span style="background-color: #fef9c3; color: #854d0e; border: 1px solid #fef08a; font-weight: 800; font-size: 10.5px; padding: 5px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block;">
-                REZNEX NEWSLETTER ⚡
-              </span>
-            </td>
-          </tr>
-
-          <!-- TITLU NOUĂ EDIȚIE -->
-          <tr>
-            <td style="padding-bottom: 18px;">
-              <h1 style="color: #0f172a; font-size: 24px; font-weight: 900; margin: 0; line-height: 1.3; letter-spacing: -0.5px;">
-                ${title || (en ? "Newsletter edition title" : "Titlu ediție newsletter")}
-              </h1>
-            </td>
-          </tr>
-
-          <!-- CONȚINUT MESAJ -->
-          <tr>
-            <td style="padding-bottom: 24px; color: #334155; font-size: 14.5px; font-weight: 500; line-height: 1.7; white-space: pre-line;">
-              ${message || (en ? "Your email content will appear here..." : "Conținutul e-mailului tău va apărea aici...")}
-            </td>
-          </tr>
-
-          <!-- FEATURED CARD (OPȚIONAL) -->
-          ${
-            featuredUrl && featuredTitle
-              ? `
-          <tr>
-            <td style="padding-bottom: 28px;">
-              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px;">
-                <p style="color: #d97706; font-size: 11px; font-weight: 900; text-transform: uppercase; margin: 0 0 6px 0; letter-spacing: 0.5px;">
-                  ${en ? "★ Editor’s pick" : "★ Recomandarea ediției"}
-                </p>
-                <h3 style="color: #0f172a; font-size: 16px; font-weight: 800; margin: 0 0 12px 0;">
-                  ${featuredTitle}
-                </h3>
-                <a href="${featuredUrl}" target="_blank" style="background-color: #0f172a; color: #facc15; font-weight: 900; font-size: 13px; text-decoration: none; padding: 10px 20px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);">
-                  ${en ? "View on Reznex →" : "Vezi proiectul pe Reznex →"}
-                </a>
-              </div>
-            </td>
-          </tr>
-          `
-              : ""
-          }
-
-          <!-- FOOTER & DEZABONARE -->
-          <tr>
-            <td style="padding-top: 24px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; line-height: 1.6;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td align="left" style="font-weight: 800; color: #0f172a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    REZNEX ENGINEERING NETWORK
-                  </td>
-                  <td align="right">
-                    <a href="${unsubUrl}" style="color: #64748b; font-weight: 600; text-decoration: underline; font-size: 11.5px;">
-                      ${en ? "Unsubscribe in one click" : "Dezabonează-te cu un singur clic"}
-                    </a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-    `;
-  };
+    return brandedEmail({
+      preheader: title || (en ? "Newsletter edition" : "Ediție newsletter"),
+      eyebrow: "Reznex Newsletter",
+      title: title || (en ? "Newsletter edition title" : "Titlu ediție newsletter"),
+      content: `<div style="white-space:pre-line">${escapeEmailHtml(message || (en ? "Your email content will appear here..." : "Conținutul e-mailului tău va apărea aici..."))}</div>${featuredMarkup}<p style="margin:26px 0 0;padding-top:16px;border-top:1px solid #eeeef0;color:#86868b;font-size:12px"><a href="${escapeEmailHtml(unsubUrl)}" style="color:#6e6e73;text-decoration:underline">${en ? "Unsubscribe with one click" : "Deabonează-te cu un click"}</a></p>`,
+      footer: en ? "REZNEX · ENGINEERING NETWORK" : "REZNEX · REȚEAUA DE INGINERIE",
+      locale: en ? "en" : "ro",
+    });  };
 
   // Trimitere imediată
   const handleSendNow = async (e: React.FormEvent) => {
@@ -297,6 +215,7 @@ export default function AdminNewsletterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subject,
+          locale,
           title: useCustomHtml ? subject : title,
           message: useCustomHtml ? "Conținut custom HTML" : message,
           featuredTitle,
@@ -311,9 +230,11 @@ export default function AdminNewsletterPage() {
         triggerHaptic("success");
         setSuccessMsg(`E-mailul a fost expediat cu succes către ${data.count} abonați activi!`);
       } else {
-        setErrorMsg(data.error || "Nu s-a putut trimite e-mailul.");
+        setErrorMsg(data.failedCount
+          ? `Au ajuns la ${data.count} abonați. ${data.failedCount} e-mailuri au eșuat: ${(data.failedRecipients || []).join(", ")}`
+          : data.error || "Nu s-a putut trimite e-mailul.");
       }
-    } catch (err) {
+    } catch {
       setErrorMsg("Eroare de conexiune la server.");
     } finally {
       setIsSubmitting(false);
