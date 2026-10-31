@@ -45,8 +45,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const paginiRadio = [
-    "calculator-antene", "licenta-ancom", "proiecte-esp32",
+    "calculator-antene", "licenta-ancom", "proiecte-esp32", "propagare",
     "repetoare", "rtl-sdr",
+  ];
+
+  const lectiiPropagareRadio = [
+    "undele-radio-pe-inteles", "benzi-hf-vhf-uhf", "cum-ajunge-semnalu-la-receptor",
+    "propagare-vhf-uhf", "ionosfera-si-hf", "antene-polarizare-si-directivitate",
+    "cablu-pierderi-si-swr", "db-si-bugetul-legaturii", "propagari-speciale-vhf-uhf",
+    "planificarea-unei-legaturi-radio", "squelch-ctcss-dcs",
+    "cum-functioneaza-un-repetor", "receptie-zgomot-si-sensibilitate",
+    "diagnosticarea-unei-legaturi-slabe", "termeni-esentiali-de-radio",
   ];
 
   const paths = [
@@ -82,6 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...lectiiCybersecurity.map((slug) => `/cybersecurity/${slug}`),
     ...paginiPregatire.map((slug) => `/pregatire/${slug}`),
     ...paginiRadio.map((slug) => `/radio/${slug}`),
+    ...lectiiPropagareRadio.map((slug) => `/radio/propagare/${slug}`),
   ];
   const entries = [
     ...paths.map((path) => ({ url: `${SITEMAP_ORIGIN}${path}` })),
