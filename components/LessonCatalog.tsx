@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
-import { Clock, ChevronRight, Search, AlertTriangle } from "lucide-react";
+import { Clock, ChevronRight, Search, AlertTriangle, Sparkles } from "lucide-react";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
@@ -105,6 +105,7 @@ export interface CatalogLesson {
   durationMinutes: number;
   difficulty: string;
   icon: React.ElementType;
+  isNew?: boolean;
 }
 
 type LessonCatalogProps = {
@@ -118,6 +119,7 @@ type LessonCatalogProps = {
   noticeTitle: string;
   noticeBody: React.ReactNode;
   noticeFooter: React.ReactNode;
+  newLessonNotice?: { eyebrow: string; title: string; description: string; href: string; action: string };
   rulesTitle: string;
   rulesDescription: React.ReactNode;
   rules: { title: string; desc: string }[];
@@ -125,7 +127,7 @@ type LessonCatalogProps = {
   renderLessonAction?: (lesson: CatalogLesson) => React.ReactNode;
 };
 
-type CardLabels = { learn: string; level: string; read: string; start: string };
+type CardLabels = { learn: string; level: string; read: string; start: string; new: string };
 
 function LessonCard({
   lesson,
@@ -143,7 +145,7 @@ function LessonCard({
   const Icon = lesson.icon;
 
   return (
-    <article className={`relative ${featured ? "lg:col-span-3" : ""}`}>
+    <article id={lesson.id === "10" ? "new-lessons" : undefined} className={`relative ${featured ? "lg:col-span-3" : ""}`}>
     <Link
       href={`${basePath}/${lesson.slug}`}
       className={[
@@ -160,6 +162,7 @@ function LessonCard({
             <span className="flex items-center gap-2.5 text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">
               <Icon size={22} strokeWidth={1.75} className="shrink-0 text-zinc-900 dark:text-white" aria-hidden="true" />
               {lesson.categoryLabel}
+              {lesson.isNew && <span className="rounded-full bg-[#facc15] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-zinc-950">{labels.new}</span>}
             </span>
             <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
               <Clock size={14} strokeWidth={2} aria-hidden="true" />
@@ -213,7 +216,7 @@ function LessonCard({
 
 export default function LessonCatalog({
   basePath, title, titleAccent, description, searchPlaceholder, lessons, tabs,
-  noticeTitle, noticeBody, noticeFooter, rulesTitle, rulesDescription, rules, rulesFooter, renderLessonAction,
+  noticeTitle, noticeBody, noticeFooter, newLessonNotice, rulesTitle, rulesDescription, rules, rulesFooter, renderLessonAction,
 }: LessonCatalogProps) {
   const t = useTranslations();
   const [activeTab, setActiveTab] = useState("all");
@@ -228,6 +231,7 @@ export default function LessonCatalog({
   const labels: CardLabels = {
     learn: t("catalog.learn", "Ce înveți"), level: t("catalog.level", "Nivel"),
     read: t("catalog.read", "Citește ghidul"), start: t("catalog.start", "Începe de aici"),
+    new: t("catalog.new", "Nou"),
   };
 
   return (
@@ -312,6 +316,20 @@ export default function LessonCatalog({
                 </div>
               </div>
             </aside>
+
+            {newLessonNotice && (
+              <aside className="mx-auto mb-10 max-w-5xl rounded-[26px] bg-[#f5f5f7] p-6 dark:bg-[#121215] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8" aria-labelledby="new-lessons-title">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#facc15] text-zinc-950"><Sparkles size={19} aria-hidden="true" /></span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{newLessonNotice.eyebrow}</p>
+                    <h2 id="new-lessons-title" className="mt-1 text-[20px] font-semibold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white sm:text-2xl">{newLessonNotice.title}</h2>
+                    <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{newLessonNotice.description}</p>
+                  </div>
+                </div>
+                <a href={newLessonNotice.href} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white transition-transform active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:bg-white dark:text-zinc-950 dark:focus-visible:outline-white sm:mt-0 sm:shrink-0">{newLessonNotice.action}<ChevronRight size={17} className="ml-1" aria-hidden="true" /></a>
+              </aside>
+            )}
 
             {/* Filters */}
             <div

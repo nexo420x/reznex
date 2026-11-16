@@ -154,6 +154,18 @@ const CYBERSECURITY_CATEGORY: NavCategory = {
       ],
     },
     {
+      title: "Traseu nou · 7 lecții",
+      links: [
+        { name: "MFA, passkeys și furtul conturilor", href: "/cybersecurity/mfa-passkeys", icon: BookOpen, badge: "NOU" },
+        { name: "Ransomware și copii de siguranță", href: "/cybersecurity/ransomware-backups", icon: BookOpen, badge: "NOU" },
+        { name: "Securitatea aplicațiilor web", href: "/cybersecurity/web-app-security", icon: BookOpen, badge: "NOU" },
+        { name: "Securitatea dispozitivelor Smart Home și IoT", href: "/cybersecurity/smart-home-iot", icon: BookOpen, badge: "NOU" },
+        { name: "Parole compromise și manageri de parole", href: "/cybersecurity/password-managers", icon: BookOpen, badge: "NOU" },
+        { name: "Atacuri SIM Swap și protecția numărului", href: "/cybersecurity/sim-swap", icon: BookOpen, badge: "NOU" },
+        { name: "Lanțul de aprovizionare software", href: "/cybersecurity/software-supply-chain", icon: BookOpen, badge: "NOU" },
+      ],
+    },
+    {
       title: "Vulnerabilități & Atacuri",
       links: [
         { name: "Social Engineering", href: "/cybersecurity/phishing", icon: PhishingLessonIcon },
@@ -269,6 +281,7 @@ const CATEGORIES: NavCategory[] = [
 
 // Opțiuni rapide pe mobil
 const QUICK_ACCES_LINKS: NavLink[] = [
+  { name: "Lecții noi Cybersecurity", href: "/cybersecurity", icon: CybersecurityDomainIcon, badge: "NOU" },
   { name: "Sugestii Platformă", href: "/sugestii", icon: Lightbulb, badge: "NOU" },
   { name: "Antene & Sisteme RF", href: "/antene", icon: AntennaRfIcon, badge: "NOU" },
   { name: "Reznex Vault", href: "/vault", icon: PortfolioGenerateIcon, badge: "NOU" },
@@ -288,6 +301,15 @@ const EN_LABELS: Record<string, string> = {
   "Comparație Hardware": "Hardware Comparison",
   "Dicționar Tehnic": "Technical Dictionary",
   "Cursuri Specializate": "Specialized Courses",
+  "Traseu nou · 7 lecții": "New learning path · 7 lessons",
+  "MFA, passkeys și furtul conturilor": "MFA, Passkeys, and Account Takeovers",
+  "Ransomware și copii de siguranță": "Ransomware and Backup Protection",
+  "Securitatea aplicațiilor web": "Web Application Security",
+  "Securitatea dispozitivelor Smart Home și IoT": "Smart Home and IoT Security",
+  "Parole compromise și manageri de parole": "Compromised Passwords and Password Managers",
+  "Atacuri SIM Swap și protecția numărului": "SIM Swap Attacks and Phone Number Security",
+  "Lanțul de aprovizionare software": "Software Supply Chain Security",
+  "Lecții noi Cybersecurity": "New Cybersecurity Lessons",
   "Curs RFID & NFC": "RFID & NFC Course",
   "Wi-Fi & Routere": "Wi-Fi & Routers",
   "Atacuri DDoS": "DDoS Attacks",

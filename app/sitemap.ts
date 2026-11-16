@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publicContentSitemap, SITEMAP_ORIGIN } from "@/lib/sitemap-content";
+import { NEW_CYBERSECURITY_LESSONS } from "@/data/cybersecurity-new-lessons";
 
 export const revalidate = 3600;
 
@@ -89,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...lectiiRFID.map((slug) => `/rfid/${slug}`),
     ...lectiiSmartHome.map((slug) => `/smarthome/${slug}`),
     ...lectiiCybersecurity.map((slug) => `/cybersecurity/${slug}`),
+    ...NEW_CYBERSECURITY_LESSONS.map(({ slug }) => `/cybersecurity/${slug}`),
     ...paginiPregatire.map((slug) => `/pregatire/${slug}`),
     ...paginiRadio.map((slug) => `/radio/${slug}`),
     ...lectiiPropagareRadio.map((slug) => `/radio/propagare/${slug}`),

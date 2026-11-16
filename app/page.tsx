@@ -154,14 +154,6 @@ const TRACES: { d: string; pad: [number, number] }[] = [
   { d: "M1480 590H1230L1194 554H1080", pad: [1080, 554] },
 ];
 
-/* Telefon: pe un ecran îngust traseele laterale ar fi tăiate complet, deci avem un set propriu,
-   desenat pe 390px lățime: două trasee intră din margini și duc privirea spre raftul de dedesubt. */
-const MOBILE_TRACES: { d: string; pad: [number, number] }[] = [
-  { d: "M-20 118H84L116 86H196", pad: [196, 86] },
-  { d: "M410 164H300L270 134H206", pad: [206, 134] },
-  { d: "M-20 196H62L86 174H138", pad: [138, 174] },
-];
-
 function TraceSet({ traces, delayStart = 0.35 }: { traces: { d: string; pad: [number, number] }[]; delayStart?: number }) {
   return (
     <>
@@ -192,7 +184,6 @@ function TraceSet({ traces, delayStart = 0.35 }: { traces: { d: string; pad: [nu
 
 function HeroTraces() {
   const desktopMask = "radial-gradient(ellipse 62% 72% at 50% 38%, transparent 34%, #000 86%)";
-  const mobileMask = "linear-gradient(to bottom, transparent 0%, #000 55%)";
   return (
     <>
       <svg
@@ -205,15 +196,6 @@ function HeroTraces() {
         <TraceSet traces={TRACES} />
       </svg>
 
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 390 224"
-        preserveAspectRatio="xMidYMax slice"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 w-full sm:hidden"
-        style={{ maskImage: mobileMask, WebkitMaskImage: mobileMask }}
-      >
-        <TraceSet traces={MOBILE_TRACES} />
-      </svg>
     </>
   );
 }
@@ -223,7 +205,7 @@ function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="relative isolate overflow-hidden px-5 pb-20 pt-28 text-center sm:px-8 sm:pb-36 sm:pt-44">
+    <section className="relative isolate overflow-hidden px-5 pb-24 pt-32 text-center sm:px-8 sm:pb-36 sm:pt-44">
       {/* Un singur punct de lumină în partea de sus: dă adâncime fără decor în plus */}
       <div
         aria-hidden="true"
@@ -239,17 +221,17 @@ function Hero() {
       >
         <motion.h1
           variants={heroItem}
-          className="[font-size:clamp(2.75rem,8.5vw,5.25rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100"
+          className="[font-size:clamp(2.625rem,8.5vw,5.25rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-zinc-950 [text-wrap:balance] dark:text-zinc-100"
         >
           {t("home.heroTitle", "Construiește cu sens.")}
-          <span className="block whitespace-nowrap [font-size:clamp(1.5rem,6.7vw,5.25rem)] text-zinc-500 dark:text-zinc-400">
+          <span className="mt-2 block whitespace-nowrap [font-size:clamp(1.375rem,6.7vw,5.25rem)] text-zinc-500 dark:text-zinc-400 sm:mt-0">
             {t("home.heroTitleAccent", "Împărtășește pe Reznex.")}
           </span>
         </motion.h1>
 
         <motion.p
           variants={heroItem}
-          className="mt-5 max-w-[34rem] [font-size:clamp(1.0625rem,2vw,1.3125rem)] leading-[1.45] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400 sm:mt-6"
+          className="mt-7 max-w-[32rem] [font-size:clamp(1.0625rem,2vw,1.3125rem)] leading-[1.5] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400 sm:mt-6"
         >
           {t(
             "home.heroDescriptionNew",
@@ -260,7 +242,7 @@ function Hero() {
         {/* Pe telefon: buton de 56px pe toată lățimea, cu linkul secundar dedesubt (zona de apăsare cu degetul mare) */}
         <motion.div
           variants={heroItem}
-          className="mt-8 flex w-full flex-col items-center gap-2 sm:mt-10 sm:w-auto sm:flex-row sm:gap-x-8"
+          className="mt-9 flex w-full flex-col items-center gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:gap-x-8"
         >
           <Link
             href={user ? "/projects" : "/register?next=%2Fprojects"}
@@ -278,7 +260,7 @@ function Hero() {
         </motion.div>
 
         {!user && (
-          <motion.p variants={heroItem} className="mt-4 text-sm text-zinc-500 dark:text-zinc-400 sm:mt-6">
+          <motion.p variants={heroItem} className="mt-6 text-sm text-zinc-500 dark:text-zinc-400 sm:mt-6">
             {t("home.alreadyMember", "Ai deja un cont?")}{" "}
             <Link
               href="/login"

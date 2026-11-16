@@ -61,6 +61,13 @@ const ENGLISH_METADATA: Record<string, EnglishMetadata> = {
     description: "Understand radio-frequency signals, the difference between fixed and rolling codes, and how remotes for cars and gates communicate.",
     keywords: ["radio frequency", "rolling code", "garage remote security", "gate remote"],
   },
+  "/cybersecurity/mfa-passkeys": { title: "MFA, Passkeys, and Account Takeovers | Reznex", description: "Learn how multi-factor authentication and passkeys protect accounts and how to respond to account takeover attempts.", keywords: ["MFA", "passkeys", "account security", "account takeover"] },
+  "/cybersecurity/ransomware-backups": { title: "Ransomware and Backup Protection | Reznex", description: "Understand ransomware, the 3-2-1 backup rule, and how to prepare for safe data recovery.", keywords: ["ransomware", "backup protection", "3-2-1 backup", "data recovery"] },
+  "/cybersecurity/web-app-security": { title: "Web Application Security: Injection and Access Control | Reznex", description: "Learn the basics of injection flaws, authentication, and access control through defensive web security examples.", keywords: ["web application security", "SQL injection", "access control", "OWASP"] },
+  "/cybersecurity/smart-home-iot": { title: "Smart Home and IoT Security | Reznex", description: "Learn how to reduce risks from connected cameras, sensors, and smart home devices with practical security steps.", keywords: ["IoT security", "smart home security", "network segmentation", "connected devices"] },
+  "/cybersecurity/password-managers": { title: "Compromised Passwords and Password Managers | Reznex", description: "Learn how password exposure happens and how password managers help you use unique credentials.", keywords: ["compromised passwords", "password manager", "credential stuffing", "account security"] },
+  "/cybersecurity/sim-swap": { title: "SIM Swap Attacks and Phone Number Security | Reznex", description: "Understand SIM swap attacks, warning signs, and steps to protect accounts tied to your phone number.", keywords: ["SIM swap", "phone number security", "SMS authentication", "account protection"] },
+  "/cybersecurity/software-supply-chain": { title: "Software Supply Chain Security | Reznex", description: "Explore software dependency risks, SBOMs, update integrity, and practical supply chain security measures.", keywords: ["software supply chain", "software dependencies", "SBOM", "software security"] },
   "/cybersecurity/wifi-router": {
     title: "How Wi-Fi and Routers Work | Reznex",
     description: "Understand IP and MAC addresses and how Wi-Fi uses radio waves to connect devices to your network.",

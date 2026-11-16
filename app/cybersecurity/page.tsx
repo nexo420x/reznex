@@ -2,10 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { Wifi, ShieldAlert, Cpu, ShieldCheck } from "lucide-react";
+import { Wifi, ShieldAlert, Cpu, ShieldCheck, Code2 } from "lucide-react";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import BookmarkButton from "@/components/BookmarkButton";
 import LessonCatalog from "@/components/LessonCatalog";
+import { NEW_CYBERSECURITY_LESSONS } from "@/data/cybersecurity-new-lessons";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:focus-visible:outline-white";
 
@@ -13,12 +14,13 @@ export interface Lesson {
   id: string;
   slug: string;
   title: string;
-  category: "retele" | "atacuri" | "hardware" | "securitate";
+  category: "retele" | "atacuri" | "hardware" | "securitate" | "software";
   categoryLabel: string;
   analogy: string;
   unlockedSkill: string;
   durationMinutes: number;
-  difficulty: "Ușor" | "Mediu" | "Avansat";
+  difficulty: string;
+  isNew?: boolean;
 }
 
 export const LESSONS_DATA: Lesson[] = [
@@ -140,8 +142,9 @@ export default function LearnPage() {
   const { locale } = useLocale();
   const isEnglish = locale === "en";
 
-  const icons = { retele: Wifi, atacuri: ShieldAlert, hardware: Cpu, securitate: ShieldCheck };
-  const localizedLessons = LESSONS_DATA.map((lesson) => {
+  const icons = { retele: Wifi, atacuri: ShieldAlert, hardware: Cpu, securitate: ShieldCheck, software: Code2 };
+  const localizedLessons = [
+    ...LESSONS_DATA.map((lesson) => {
     const icon = icons[lesson.category];
     const english = LESSONS_EN[lesson.slug];
     if (!isEnglish || !english) return { ...lesson, icon };
@@ -154,13 +157,25 @@ export default function LearnPage() {
       unlockedSkill: english.skill,
       difficulty: (lesson.difficulty === "Ușor" ? "Beginner" : lesson.difficulty === "Mediu" ? "Intermediate" : "Advanced") as string,
     };
-  });
+    }),
+    ...NEW_CYBERSECURITY_LESSONS.map((lesson) => ({
+      ...lesson,
+      title: isEnglish ? lesson.titleEn : lesson.title,
+      categoryLabel: isEnglish ? lesson.categoryLabelEn : lesson.categoryLabel,
+      analogy: isEnglish ? lesson.analogyEn : lesson.analogy,
+      unlockedSkill: isEnglish ? lesson.unlockedSkillEn : lesson.unlockedSkill,
+      difficulty: isEnglish ? lesson.difficultyEn : lesson.difficulty,
+      icon: icons[lesson.category],
+      isNew: true,
+    })),
+  ];
 
   const tabs = [
     { id: "all", label: isEnglish ? "All lessons" : "Toate lecțiile" },
     { id: "retele", label: isEnglish ? "How networks work" : "Cum funcționează rețelele" },
     { id: "atacuri", label: isEnglish ? "Types of attacks" : "Tipuri de atacuri" },
     { id: "hardware", label: "Hardware & ESP32" },
+    { id: "software", label: t("cyber.software", "Securitate software") },
     { id: "securitate", label: isEnglish ? "How to stay safe" : "Cum te protejezi" },
   ];
 
@@ -184,6 +199,13 @@ export default function LearnPage() {
     titleAccent={t("cyber.titleAccent", "Explicate pe românește.")}
     description={t("cyber.description", "Vezi cum se sparg rețelele în lumea reală și ce legătură are un cip de 20 lei cu securitatea ta.")}
     searchPlaceholder={t("cyber.search", "Caută o lecție (ex: Wi-Fi, Phishing, ESP32)")}
+    newLessonNotice={{
+      eyebrow: t("cyber.newLessons.eyebrow", "NOU · CYBERSECURITY REZNEX"),
+      title: t("cyber.newLessons.title", "7 lecții noi, mult mai aprofundate"),
+      description: t("cyber.newLessons.description", "Un traseu extins de securitate cibernetică, cu scenarii reale, exerciții practice și teste de verificare."),
+      href: "#new-lessons",
+      action: t("cyber.newLessons.action", "Vezi lecțiile noi"),
+    }}
     lessons={localizedLessons} tabs={tabs}
     noticeTitle={t("cyber.legalTitle", "Avertisment Legal & Scop Educațional")}
     noticeBody={<>
