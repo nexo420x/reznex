@@ -1534,6 +1534,13 @@ const messages = {
     "pregatire.returnCenter": "Back to learning center",
     "pregatire.startSimulation": "Start class IV simulation",
     "pregatire.simulationSummary": "The test includes 40 multiple-choice questions covering legislation, operating procedures, labor safety, and radio basics, ideal for beginners.",
+    "console.status": "[SYS] REZNEX_CORE :: ONLINE // Electronics, RF & Cyber",
+    "console.hint": "> Type reznex.animate() for cyber boot | reznex.help()",
+    "console.helpTitle": "REZNEX CONSOLE COMMANDS",
+    "console.helpAnimate": "Run the cybertech boot & icon assembly animation",
+    "console.helpLogo": "Display the Reznex hexagon soldering icon",
+    "console.helpHelp": "Show available console commands",
+    "console.animating": "Initializing REZNEX cybertech sequence...",
   },
   ro: {} as Record<string, string>,
 } as const;

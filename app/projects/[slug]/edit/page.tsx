@@ -8,6 +8,8 @@ import { supabase } from "@/lib/supabase";
 import Navbar from "@/src/components/Navbar";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { useToast } from "@/context/ToastContext";
 import {
   ArrowLeft,
   ImagePlus,
@@ -105,6 +107,8 @@ export default function EditProjectPage() {
   const router = useRouter();
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const confirm = useConfirm();
+  const toast = useToast();
 
   const { user, loading: authLoading } = useAuth() as any;
 
@@ -286,7 +290,7 @@ export default function EditProjectPage() {
     const col = newColName.trim();
     if (!col) return;
     if (tableColumns.includes(col)) {
-      alert("Această coloană există deja.");
+      toast.warning(tr("Această coloană există deja.", "This column already exists."));
       return;
     }
     setTableColumns((prev) => [...prev, col]);
@@ -604,7 +608,13 @@ export default function EditProjectPage() {
   const handleDelete = async () => {
     if (!projectId) return;
 
-    const confirmDelete = window.confirm("Sigur vrei să ștergi definitiv acest proiect?");
+    const confirmDelete = await confirm({
+      description: tr(
+        "Sigur vrei să ștergi definitiv acest proiect?",
+        "Are you sure you want to permanently delete this project?"
+      ),
+      tone: "danger",
+    });
     if (!confirmDelete) return;
 
     setIsDeleting(true);
@@ -629,7 +639,7 @@ export default function EditProjectPage() {
 
       if (error) throw error;
 
-      alert("Proiectul a fost șters!");
+      toast.success(tr("Proiectul a fost șters!", "Project deleted!"));
       router.push("/projects");
       router.refresh();
     } catch (err: any) {

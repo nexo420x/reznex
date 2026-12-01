@@ -5,6 +5,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from '@/lib/export-sheet';
 import { FileText, FileSpreadsheet } from 'lucide-react';
+import { useToast } from '@/context/ToastContext';
 
 interface ChatSession {
   id: string;
@@ -40,6 +41,7 @@ export default function ExportChatButtons({
   chats: ChatSession[];
   allMessagesDecrypted: ChatMessage[];
 }) {
+  const toast = useToast();
 
   const saveExportLog = async (format: 'PDF' | 'EXCEL') => {
     try {
@@ -58,7 +60,7 @@ export default function ExportChatButtons({
 
   const exportToPDF = async () => {
     if (!chats || chats.length === 0) {
-      alert('Nu există conversații de exportat!');
+      toast.info('Nu există conversații de exportat!');
       return;
     }
 
@@ -183,7 +185,7 @@ export default function ExportChatButtons({
 
   const exportToExcel = async () => {
     if (!chats || chats.length === 0) {
-      alert('Nu există conversații de exportat!');
+      toast.info('Nu există conversații de exportat!');
       return;
     }
 

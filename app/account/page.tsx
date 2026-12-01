@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Toggle } from "@/components/ui/liquid-toggle";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import {
@@ -386,6 +387,7 @@ function UserBadgesSection({ profile, projectsCount }: { profile: any; projectsC
 export default function AccountPage() {
   const t = useTranslations();
   const { locale } = useLocale();
+  const confirm = useConfirm();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const [loading, setLoading] = useState(true);
   const [updatingProfile, setUpdatingProfile] = useState(false);
@@ -851,7 +853,11 @@ export default function AccountPage() {
   };
 
   const handleDeletePasskey = async (id: string) => {
-    if (!window.confirm(t("account.deletePasskeyConfirm", "Ești sigur că vrei să ștergi acest passkey?"))) return;
+    const confirmed = await confirm({
+      description: t("account.deletePasskeyConfirm", "Ești sigur că vrei să ștergi acest passkey?"),
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       const { error } = await supabase.auth.passkey.delete({ passkeyId: id });
       if (!error) {

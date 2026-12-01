@@ -5,6 +5,14 @@ import Link from "next/link";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/context/LocaleContext";
+import FinishExamModal from "@/components/pregatire/FinishExamModal";
+import {
+  ANCOM_SIMULATOR_CLASSES,
+  clearSavedExamState,
+  loadSavedExamState,
+  saveExamState,
+  type SavedExamState,
+} from "@/lib/ancom-simulator-config";
 import {
   ArrowLeft,
   Timer,
@@ -579,16 +587,66 @@ const ENGLISH_QUESTIONS: Partial<Record<number, Omit<Question, "id" | "category"
   40: { categoryLabel: "Digital signal processors", question: "What is a digital signal processor (DSP)?", options: ["A digital signal-search system.", "A random signal-scanning system.", "An analogue signal-processing system.", "A processor designed for digital signal processing."], correctIndex: 3, explanation: "A DSP is a processor designed to efficiently perform mathematical operations used to process digitized signals." },
 };
 
+const CLASA4_CONFIG = ANCOM_SIMULATOR_CLASSES.clasa4;
+
 export default function SimulareClasa4Page() {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const localizedQuestions = QUESTIONS_DATABASE.map((question) => locale === "en" && ENGLISH_QUESTIONS[question.id] ? { ...question, ...ENGLISH_QUESTIONS[question.id] } : question);
   const [examStarted, setExamStarted] = useState(false);
   const [examFinished, setExamFinished] = useState(false);
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
-  const [timeLeft, setTimeLeft] = useState(45 * 60); // 45 minute în secunde
+  const [timeLeft, setTimeLeft] = useState(CLASA4_CONFIG.durationSeconds);
+  const [savedExam, setSavedExam] = useState<SavedExamState | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("fresh") === "1") {
+        clearSavedExamState(CLASA4_CONFIG.storageKey);
+        setSavedExam(null);
+        return;
+      }
+
+      const existing = loadSavedExamState(CLASA4_CONFIG.storageKey);
+      setSavedExam(existing);
+
+      if (existing && params.get("resume") === "1") {
+        setUserAnswers(existing.userAnswers);
+        setFlagged(existing.flagged);
+        setCurrentIdx(Math.min(existing.currentIdx, QUESTIONS_DATABASE.length - 1));
+        setTimeLeft(existing.timeLeft);
+        setExamFinished(false);
+        setExamStarted(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!examStarted || examFinished) return;
+    saveExamState(CLASA4_CONFIG.storageKey, {
+      currentIdx,
+      userAnswers,
+      flagged,
+      timeLeft,
+      updatedAt: Date.now(),
+    });
+  }, [examStarted, examFinished, currentIdx, userAnswers, flagged, timeLeft]);
+
+  const finishExam = () => {
+    clearSavedExamState(CLASA4_CONFIG.storageKey);
+    setSavedExam(null);
+    setConfirmFinishOpen(false);
+    setExamFinished(true);
+  };
 
   // Cronometru Examen
   useEffect(() => {
@@ -597,6 +655,9 @@ export default function SimulareClasa4Page() {
       timer = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
+            clearSavedExamState(CLASA4_CONFIG.storageKey);
+            setSavedExam(null);
+            setConfirmFinishOpen(false);
             setExamFinished(true);
             return 0;
           }
@@ -615,10 +676,24 @@ export default function SimulareClasa4Page() {
   };
 
   const handleStartExam = () => {
+    clearSavedExamState(CLASA4_CONFIG.storageKey);
+    setSavedExam(null);
     setUserAnswers({});
     setFlagged({});
     setCurrentIdx(0);
-    setTimeLeft(45 * 60);
+    setTimeLeft(CLASA4_CONFIG.durationSeconds);
+    setConfirmFinishOpen(false);
+    setExamFinished(false);
+    setExamStarted(true);
+  };
+
+  const handleResumeExam = () => {
+    if (!savedExam) return;
+    setUserAnswers(savedExam.userAnswers);
+    setFlagged(savedExam.flagged);
+    setCurrentIdx(Math.min(savedExam.currentIdx, QUESTIONS_DATABASE.length - 1));
+    setTimeLeft(savedExam.timeLeft);
+    setConfirmFinishOpen(false);
     setExamFinished(false);
     setExamStarted(true);
   };
@@ -698,32 +773,70 @@ export default function SimulareClasa4Page() {
               </p>
             </div>
 
-            {/* Grilă Bareme Promovare */}
-            <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-3">
-              <span className="font-bold text-slate-900 dark:text-white text-sm block">
-                {tr("Praguri de promovare (clasa a IV-a):", "Passing thresholds (Class IV):")}
-              </span>
+            {/* Grilă Bareme Promovare — din configurația comună */}
+            <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-900 dark:text-white text-sm">
+                  {tr("Praguri de promovare (clasa a IV-a):", "Passing thresholds (Class IV):")}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                  {CLASA4_CONFIG.totalQuestions} {tr("întrebări", "questions")} ·{" "}
+                  {CLASA4_CONFIG.durationMinutes} {tr("minute", "minutes")}
+                </span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Reguli, operare și siguranță", "Regulations, operating procedures & safety")}</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-base">{tr("Minimum 18 / 24 corecte", "At least 18 / 24 correct")}</span>
-                  <span className="text-slate-500 dark:text-zinc-400 block text-[11px]">{tr("Noțiuni generale și reguli de siguranță", "General topics and safety rules")}</span>
-                </div>
-                <div className="p-4 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Radiotehnică și electronică", "Radio & electronics")}</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-base">{tr("Minimum 12 / 16 corecte", "At least 12 / 16 correct")}</span>
-                  <span className="text-slate-500 dark:text-zinc-400 block text-[11px]">{tr("Noțiuni de bază despre componente și unde", "Fundamentals of components and waves")}</span>
-                </div>
+                {CLASA4_CONFIG.sections.map((section) => (
+                  <div
+                    key={section.id}
+                    className="p-4 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900"
+                  >
+                    <span className="text-slate-500 dark:text-zinc-400 block">
+                      {locale === "en" ? section.labelEn : section.labelRo}
+                    </span>
+                    <span className="font-bold text-slate-900 dark:text-white text-base">
+                      {tr(
+                        `Minimum ${section.minCorrect} / ${section.totalQuestions} corecte`,
+                        `At least ${section.minCorrect} / ${section.totalQuestions} correct`
+                      )}
+                    </span>
+                    <span className="text-slate-500 dark:text-zinc-400 block text-[11px]">
+                      {locale === "en" ? section.noteEn : section.noteRo}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <button
-              onClick={handleStartExam}
-              className="w-full py-4 bg-emerald-700 hover:bg-emerald-700 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
-            >
-              <Zap className="w-5 h-5" />
-              {tr("Începe simularea (45 de minute · 40 de întrebări)", "Start practice exam (45 minutes · 40 questions)")}
-            </button>
+            <div className="space-y-3">
+              {savedExam && (
+                <button
+                  onClick={handleResumeExam}
+                  className="w-full py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
+                >
+                  <Zap className="w-5 h-5" />
+                  {tr("Continuă simularea", "Continue simulation")} (
+                  {Object.keys(savedExam.userAnswers).length}/{CLASA4_CONFIG.totalQuestions} ·{" "}
+                  {formatTime(savedExam.timeLeft)})
+                </button>
+              )}
+
+              <button
+                onClick={handleStartExam}
+                className={`w-full py-4 font-bold rounded-2xl text-base transition-all flex items-center justify-center gap-2 ${
+                  savedExam
+                    ? "bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-white border border-slate-200 dark:border-white/[0.08]"
+                    : "bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-emerald-600/20"
+                }`}
+              >
+                <Zap className="w-5 h-5" />
+                {savedExam
+                  ? tr("Începe o simulare nouă", "Start a new simulation")
+                  : tr(
+                      `Începe simularea (${CLASA4_CONFIG.durationMinutes} de minute · ${CLASA4_CONFIG.totalQuestions} de întrebări)`,
+                      `Start practice exam (${CLASA4_CONFIG.durationMinutes} minutes · ${CLASA4_CONFIG.totalQuestions} questions)`
+                    )}
+              </button>
+            </div>
           </div>
         )}
 
@@ -753,7 +866,7 @@ export default function SimulareClasa4Page() {
                   </span>
                 </div>
                 <button
-                  onClick={() => setExamFinished(true)}
+                  onClick={() => setConfirmFinishOpen(true)}
                   className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all ml-auto sm:ml-0"
                 >
                   {tr("Încheie simularea", "Finish exam")}
@@ -1032,6 +1145,14 @@ export default function SimulareClasa4Page() {
           </div>
         )}
       </main>
+
+      <FinishExamModal
+        open={confirmFinishOpen}
+        unansweredCount={QUESTIONS_DATABASE.length - Object.keys(userAnswers).length}
+        locale={locale}
+        onCancel={() => setConfirmFinishOpen(false)}
+        onConfirm={finishExam}
+      />
 
       <Footer />
     </div>

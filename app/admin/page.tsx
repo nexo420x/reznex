@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase';
 import AdminPortrait from '@/components/admin/AdminPortrait';
 import MaintenanceControls from '@/src/components/MaintenanceControls'; 
 import { useLocale, useTranslations } from '@/context/LocaleContext';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { useToast } from '@/context/ToastContext';
 import {
   Users,
   FolderKanban,
@@ -23,6 +25,8 @@ export default function AdminDashboard() {
   const { locale } = useLocale();
   const t = useTranslations();
   const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+  const confirm = useConfirm();
+  const toast = useToast();
   // Optimizat: instanța Supabase creată cu useMemo
   const supabase = useMemo(() => createClient(), []);
   
@@ -72,7 +76,11 @@ export default function AdminDashboard() {
 
 
   const handleDeleteUser = async (userId: string, username: string) => {
-    if (!confirm(tr(`Ștergi definitiv profilul lui "${username}"?`, `Permanently delete ${username}'s profile?`))) return;
+    const confirmed = await confirm({
+      description: tr(`Ștergi definitiv profilul lui "${username}"?`, `Permanently delete ${username}'s profile?`),
+      tone: 'danger',
+    });
+    if (!confirmed) return;
 
     try {
       const { error } = await supabase.from('profiles').delete().eq('id', userId);
@@ -90,7 +98,7 @@ export default function AdminDashboard() {
         }),
       });
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

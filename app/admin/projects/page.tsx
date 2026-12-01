@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/context/LocaleContext';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { useToast } from '@/context/ToastContext';
 import { createClient } from '@/lib/supabase';
 import { FolderKanban, Eye, Trash2, Calendar, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -23,6 +25,8 @@ const clean = (text: string) => {
 export default function AdminProjectsPage() {
   const { locale } = useLocale();
   const en = locale === 'en';
+  const confirm = useConfirm();
+  const toast = useToast();
   const supabase = createClient();
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +79,7 @@ export default function AdminProjectsPage() {
 
   // ─── EXPORT PDF PROFESIONAL CU DISCLAIMER RETRO (COURIER) ───
   const exportToPDF = async () => {
-    if (projects.length === 0) return alert(en ? 'There is no data to export.' : 'Nu există date de exportat!');
+    if (projects.length === 0) return toast.info(en ? 'There is no data to export.' : 'Nu există date de exportat!');
 
     const doc = new jsPDF('p', 'mm', 'a4');
     const now = new Date();
@@ -196,7 +200,7 @@ export default function AdminProjectsPage() {
 
   // ─── EXPORT EXCEL ───
   const exportToExcel = async () => {
-    if (projects.length === 0) return alert(en ? 'There is no data to export.' : 'Nu există date de exportat!');
+    if (projects.length === 0) return toast.info(en ? 'There is no data to export.' : 'Nu există date de exportat!');
 
     const now = new Date();
     const dateStr = now.toLocaleDateString(en ? 'en-GB' : 'ro-RO');
@@ -238,7 +242,10 @@ export default function AdminProjectsPage() {
   };
 
   const handleDelete = async (projectId: string, projectTitle: string) => {
-    const confirmDelete = confirm(en ? `Permanently delete the project "${projectTitle}"?` : `Sigur vrei să ștergi definitiv proiectul "${projectTitle}"?`);
+    const confirmDelete = await confirm({
+      description: en ? `Permanently delete the project "${projectTitle}"?` : `Sigur vrei să ștergi definitiv proiectul "${projectTitle}"?`,
+      tone: 'danger',
+    });
     if (!confirmDelete) return;
 
     try {
@@ -260,9 +267,9 @@ export default function AdminProjectsPage() {
         }),
       });
 
-      alert(en ? 'The project was deleted successfully.' : 'Proiectul a fost șters cu succes!');
+      toast.success(en ? 'The project was deleted successfully.' : 'Proiectul a fost șters cu succes!');
     } catch (err: any) {
-      alert(en ? `Could not delete the project: ${err.message}` : `Eroare la ștergere: ${err.message}`);
+      toast.error(en ? `Could not delete the project: ${err.message}` : `Eroare la ștergere: ${err.message}`);
     }
   };
 

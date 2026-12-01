@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/context/ToastContext';
 import { Radio, ShieldAlert, Calendar, User, Key, Server, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -59,6 +60,7 @@ function getActionBadge(action: string) {
 
 export default function AuditLogsClient({ logs }: { logs: any[] }) {
   const router = useRouter();
+  const toast = useToast();
 
   // Funcție ajutătoare pentru trimiterea log-ului de export către baza de date
   const saveExportLog = async (format: 'PDF' | 'EXCEL') => {
@@ -81,7 +83,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
 
   // ─── EXPORT PDF AUDIT LOGS ───
   const exportToPDF = async () => {
-    if (!logs || logs.length === 0) return alert('Nu există date de exportat!');
+    if (!logs || logs.length === 0) return toast.info('Nu există date de exportat!');
 
     const doc = new jsPDF('p', 'mm', 'a4');
     const now = new Date();
@@ -203,7 +205,7 @@ export default function AuditLogsClient({ logs }: { logs: any[] }) {
 
   // ─── EXPORT EXCEL LOGS ───
   const exportToExcel = async () => {
-    if (!logs || logs.length === 0) return alert('Nu există date de exportat!');
+    if (!logs || logs.length === 0) return toast.info('Nu există date de exportat!');
 
     const now = new Date();
     const dateStr = now.toLocaleDateString('ro-RO');

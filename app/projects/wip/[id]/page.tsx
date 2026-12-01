@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CircuitBoard, LockKeyhole, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useWipCopy } from "@/lib/wip-copy";
 import { wipRequest, wipHref, type WipProject, type WipUpdate, type WipPhoto, type WipBuild, type BuildOrigin } from "@/lib/wip";
 import { prefetchContentTranslation, prefetchContentTranslations, useContentTranslations } from "@/lib/use-content-translations";
@@ -22,7 +23,7 @@ export default function WipDetail() {
 }
 
 function WipDetailContent({ reference }: { reference: string }) {
-  const router = useRouter(); const { user } = useAuth(); const { locale } = useLocale(); const c = useWipCopy();
+  const router = useRouter(); const { user } = useAuth(); const { locale } = useLocale(); const c = useWipCopy(); const confirm = useConfirm();
   const [data, setData] = useState<Detail | null>(null); const [error, setError] = useState(false);
   const id = data?.project.id || "";
   const [editing, setEditing] = useState(false); const [body, setBody] = useState("");
@@ -93,7 +94,12 @@ function WipDetailContent({ reference }: { reference: string }) {
     } catch { setNotice("saveError"); } finally { setBusy(false); }
   }
   async function remove(updateId?: string) {
-    if (busy || !window.confirm(c(updateId ? "confirmUpdate" : "confirmProject"))) return;
+    if (busy) return;
+    const confirmed = await confirm({
+      description: c(updateId ? "confirmUpdate" : "confirmProject"),
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusy(true); setNotice(null);
     try { await wipRequest(`/api/wip/${id}${updateId ? `/updates/${updateId}` : ""}`, "DELETE"); if (updateId) await load(); else router.replace("/projects/wip"); }
     catch { setNotice("deleteError"); } finally { setBusy(false); }

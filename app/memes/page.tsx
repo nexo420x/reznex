@@ -9,6 +9,8 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { useToast } from "@/context/ToastContext";
 import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
 import {
   Search, Plus, LogIn, UserPlus, ImagePlus, X, Smile, ShieldAlert, ImageOff, User, Loader2, Trash2, Bot, Ban,
@@ -311,6 +313,8 @@ function MemeCard({
 }) {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const confirm = useConfirm();
+  const toast = useToast();
   const [likesCount, setLikesCount] = useState(meme.likes_count || 0);
   const [voted, setVoted] = useState(initialVoted);
   const [isVoting, setIsVoting] = useState(false);
@@ -330,7 +334,7 @@ function MemeCard({
 
   async function handleToggleVote() {
     if (!currentUserId) {
-      alert(tr("Trebuie să fii autentificat pentru a vota o memă.", "Sign in to vote on a meme."));
+      toast.info(tr("Trebuie să fii autentificat pentru a vota o memă.", "Sign in to vote on a meme."));
       return;
     }
     if (isVoting) return;
@@ -361,21 +365,25 @@ function MemeCard({
   }
 
   async function handleDelete() {
-    if (!confirm(tr("Ești sigur că vrei să ștergi acest meme?", "Are you sure you want to delete this meme?"))) return;
+    const confirmed = await confirm({
+      description: tr("Ești sigur că vrei să ștergi acest meme?", "Are you sure you want to delete this meme?"),
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setIsDeleting(true);
 
     // Cerem înapoi rândurile șterse ca să confirmăm că s-a afectat ceva
     const { data, error } = await supabase.from("memes").delete().eq("id", meme.id).select();
 
     if (error) {
-      alert(`${tr("Eroare la ștergere", "Could not delete meme")}: ${error.message}`);
+      toast.error(`${tr("Eroare la ștergere", "Could not delete meme")}: ${error.message}`);
       setIsDeleting(false);
       return;
     }
 
     // Dacă RLS a blocat ștergerea, data este un tablou gol
     if (!data || data.length === 0) {
-      alert(tr("Nu ai permisiunea necesară pentru a șterge acest meme.", "You don't have permission to delete this meme."));
+      toast.error(tr("Nu ai permisiunea necesară pentru a șterge acest meme.", "You don't have permission to delete this meme."));
       setIsDeleting(false);
       return;
     }

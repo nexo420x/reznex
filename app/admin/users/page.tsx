@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from '@/context/LocaleContext';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { useToast } from '@/context/ToastContext';
 import { createClient } from '@/lib/supabase';
 import { Users, Trash2, ShieldCheck, User, Calendar, Mail, FileText, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -33,6 +35,8 @@ export default function AdminUsersPage() {
   const { locale } = useLocale();
   const t = useTranslations();
   const en = locale === 'en';
+  const confirm = useConfirm();
+  const toast = useToast();
   const supabase = createClient();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -77,7 +81,7 @@ export default function AdminUsersPage() {
   // 2. Export PDF
   const exportToPDF = async () => {
     if (!users || users.length === 0) {
-      alert(en ? 'There are no users to export.' : 'Nu există utilizatori de exportat!');
+      toast.info(en ? 'There are no users to export.' : 'Nu există utilizatori de exportat!');
       return;
     }
 
@@ -196,7 +200,7 @@ export default function AdminUsersPage() {
   // 3. Export Excel
   const exportToExcel = async () => {
     if (!users || users.length === 0) {
-      alert(en ? 'There are no users to export.' : 'Nu există utilizatori de exportat!');
+      toast.info(en ? 'There are no users to export.' : 'Nu există utilizatori de exportat!');
       return;
     }
 
@@ -239,7 +243,10 @@ export default function AdminUsersPage() {
   // 5. Ștergere Utilizator
   const handleDeleteUser = async (userId: string, username: string | null) => {
     const displayName = username || (en ? 'Unnamed user' : 'Utilizator fără nume');
-    const confirmDelete = confirm(en ? `⚠️ WARNING! Permanently delete ${displayName}'s profile? This action cannot be undone.` : `⚠️ ATENȚIE! Sigur vrei să ștergi definitiv profilul lui "${displayName}"? Această acțiune este ireversibilă.`);
+    const confirmDelete = await confirm({
+      description: en ? `Permanently delete ${displayName}'s profile? This action cannot be undone.` : `Sigur vrei să ștergi definitiv profilul lui "${displayName}"? Această acțiune este ireversibilă.`,
+      tone: 'danger',
+    });
     if (!confirmDelete) return;
 
     try {
@@ -261,10 +268,10 @@ export default function AdminUsersPage() {
         }),
       });
 
-      alert(en ? 'The user was removed successfully.' : 'Utilizatorul a fost eliminat cu succes!');
+      toast.success(en ? 'The user was removed successfully.' : 'Utilizatorul a fost eliminat cu succes!');
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : (en ? 'Unknown error' : 'Eroare necunoscută');
-      alert(en ? `Could not delete the user: ${message}` : `Eroare la ștergerea utilizatorului: ${message}`);
+      toast.error(en ? `Could not delete the user: ${message}` : `Eroare la ștergerea utilizatorului: ${message}`);
     }
   };
 

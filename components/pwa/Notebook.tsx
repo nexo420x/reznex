@@ -8,6 +8,7 @@ import { usePWA } from "@/context/PWAContext";
 import { dbRead, dbWrite, preparePhoto, type Note } from "@/lib/workshop-db";
 import { syncNotes } from "@/lib/workshop-sync";
 import { useLocale } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
 
 export default function Notebook() {
   const { user } = useAuth(); const { online } = usePWA();
@@ -16,6 +17,7 @@ export default function Notebook() {
 }
 function NotebookForOwner({ owner, online }: { owner: string; online: boolean }) {
   const { locale } = useLocale(); const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const confirm = useConfirm();
   const [notes, setNotes] = useState<Note[]>([]); const [active, setActive] = useState<Note | null>(null);
   const [status, setStatus] = useState(""); const [busy, setBusy] = useState(false); const [item, setItem] = useState("");
   const [dirtyEditor, setDirtyEditor] = useState(false); const [conflicts, setConflicts] = useState<string[]>([]);
@@ -49,7 +51,7 @@ function NotebookForOwner({ owner, online }: { owner: string; online: boolean })
     void dbWrite("notes", next).then(() => { if (activeRef.current?.updatedAt === next.updatedAt) { setDirtyEditor(false); setStatus(tr("Salvat pe dispozitiv.", "Saved on this device.")); } void reload(); }).catch(() => setStatus(tr("Salvarea nu a reușit. Păstrează pagina deschisă și reîncearcă.", "Couldn’t save. Keep this page open and try again.")));
   }
   async function close() { if (active) { try { await dbWrite("notes", active); setDirtyEditor(false); setActive(null); await reload(); if (online) void sync(); } catch { setStatus(tr("Salvarea nu a reușit. Păstrează această pagină deschisă.", "Couldn’t save. Keep this page open.")); } } }
-  async function remove(note: Note) { if (!confirm(tr("Ștergi această notiță? Ștergerea se va sincroniza cu contul tău.", "Delete this note? The deletion will sync with your account."))) return; try { await dbWrite("notes", { ...note, deleted: true, dirty: true, updatedAt: Date.now() }); setActive(null); await reload(); if (online) void sync(); } catch { setStatus(tr("Nu am putut șterge notița.", "Couldn’t delete the note.")); } }
+  async function remove(note: Note) { if (!(await confirm({ description: tr("Ștergi această notiță? Ștergerea se va sincroniza cu contul tău.", "Delete this note? The deletion will sync with your account."), tone: "danger" }))) return; try { await dbWrite("notes", { ...note, deleted: true, dirty: true, updatedAt: Date.now() }); setActive(null); await reload(); if (online) void sync(); } catch { setStatus(tr("Nu am putut șterge notița.", "Couldn’t delete the note.")); } }
   function exportNotes() {
     const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "reznex-caiet.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

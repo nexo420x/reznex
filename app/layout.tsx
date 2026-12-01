@@ -13,6 +13,7 @@ import ConsentAnalytics from "@/components/ConsentAnalytics";
 import AuthAuditListener from "@/components/AuthAuditListener";
 import RezAIWidget from "@/components/RezAIWidget";
 import { ToastProvider } from "@/context/ToastContext";
+import { ConfirmProvider } from "@/components/ConfirmDialog";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import CommandPalette from "@/components/CommandPalette";
 import RezAISelectionExplainer from "@/components/RezAISelectionExplainer";
@@ -20,6 +21,7 @@ import { DynamicIslandProvider } from "@/context/DynamicIslandContext";
 import ReznexDynamicIsland from "@/components/ReznexDynamicIsland";
 import { LocaleProvider } from "@/context/LocaleContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import ConsoleBanner from "@/components/ConsoleBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -232,9 +234,11 @@ export default async function RootLayout({
       </head>
       <body className={inter.className}>
         <LocaleProvider initialLocale={locale}>
+          <ConsoleBanner />
           <ThemeProvider>
             <AuthProvider>
               <ToastProvider>
+                <ConfirmProvider>
                 <FavoritesProvider>
                   <DynamicIslandProvider>
                   <PWAProvider>
@@ -268,6 +272,7 @@ export default async function RootLayout({
                   </PWAProvider>
                   </DynamicIslandProvider>
                 </FavoritesProvider>
+                </ConfirmProvider>
               </ToastProvider>
             </AuthProvider>
           </ThemeProvider>

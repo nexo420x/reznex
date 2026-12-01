@@ -20,7 +20,7 @@ import { useSessionDraft } from "@/lib/use-session-draft";
 import { prefetchContentTranslation } from "@/lib/use-content-translations";
 import { authHref } from "@/lib/auth-navigation";
 import { useLocale } from "@/context/LocaleContext";
-import { wipMaterials, type WipBuild } from "@/lib/wip";
+import { WIP_CATEGORIES, wipHref, wipMaterials, wipRequest, type WipBuild } from "@/lib/wip";
 import {
   DESCRIPTION_MAX,
   DIFFICULTIES,
@@ -482,6 +482,7 @@ export default function NewProjectForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingWip, setIsSavingWip] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -689,6 +690,78 @@ export default function NewProjectForm({
     return true;
   }
 
+  async function handleSaveAsWip() {
+    if (isSubmitting || isSavingWip || submitted) return;
+
+    const trimmedTitle = title.trim();
+    const trimmedDesc = description.trim();
+    if (trimmedTitle.length < 3 || trimmedDesc.length < 20) {
+      const next: FormErrors = {};
+      if (trimmedTitle.length < 3) {
+        next.title = tr(
+          "Adaugă un titlu de cel puțin 3 caractere pentru a salva ca proiect în lucru.",
+          "Add a title of at least 3 characters to save as work in progress."
+        );
+      }
+      if (trimmedDesc.length < 20) {
+        next.description = tr(
+          "Adaugă o descriere de cel puțin 20 de caractere pentru a salva ca proiect în lucru.",
+          "Add a description of at least 20 characters to save as work in progress."
+        );
+      }
+      setErrors((prev) => ({ ...prev, ...next }));
+      const targetId = next.title ? "project-title" : "project-description";
+      const el = document.getElementById(targetId);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (el as HTMLElement | null)?.focus({ preventScroll: true });
+      return;
+    }
+
+    setIsSavingWip(true);
+    setSubmitError(null);
+    try {
+      const normalizedCategory =
+        category === "Robotică"
+          ? "Robotics"
+          : category && (WIP_CATEGORIES as readonly string[]).includes(category)
+          ? category
+          : "Other";
+      let repositoryUrl = "";
+      if (linkGithub.trim()) {
+        try {
+          const parsed = new URL(linkGithub.trim());
+          if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
+            repositoryUrl = parsed.toString();
+          }
+        } catch {
+          repositoryUrl = "";
+        }
+      }
+      const id = crypto.randomUUID();
+      const created = await wipRequest<{ id: string }>("/api/wip", "POST", {
+        id,
+        title: trimmedTitle,
+        description: trimmedDesc,
+        category: normalizedCategory,
+        status: "building",
+        visibility: "draft",
+        materials: electronicComponents.join("\n"),
+        repository_url: repositoryUrl,
+      });
+      draft.clear();
+      setSubmitted(true);
+      router.push(wipHref({ id: created.id || id }));
+    } catch {
+      setSubmitError(
+        tr(
+          "Nu am putut salva proiectul în lucru acum. Poți încerca din nou sau merge direct la Proiecte în lucru.",
+          "Couldn't save your work-in-progress draft right now. Please try again or open Work in progress."
+        )
+      );
+      setIsSavingWip(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (isSubmitting || submitted) return;
@@ -867,7 +940,7 @@ export default function NewProjectForm({
     { id: "sec-links", label: tr("Linkuri", "Links"), required: false, done: false },
   ];
 
-  const busy = isSubmitting || submitted;
+  const busy = isSubmitting || isSavingWip || submitted;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
@@ -985,6 +1058,27 @@ export default function NewProjectForm({
                   e.target.value = "";
                 }}
               />
+
+              {errors.images && !initialWip && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-200 bg-[#f5f5f7] px-4 py-3 text-[13px] dark:border-white/[0.08] dark:bg-[#18181b]">
+                  <span className="text-zinc-600 dark:text-zinc-300">
+                    {tr(
+                      "N-ai poze încă? Poți salva tot ce ai scris ca proiect privat în lucru.",
+                      "No photos yet? You can save what you wrote as a private work-in-progress draft."
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleSaveAsWip}
+                    className={`font-semibold text-zinc-950 underline underline-offset-4 hover:text-zinc-700 disabled:opacity-50 dark:text-[#c8f044] dark:hover:text-[#d8f66d] ${FOCUS}`}
+                  >
+                    {isSavingWip
+                      ? tr("Se salvează...", "Saving...")
+                      : tr("Salvează ca proiect în lucru", "Save as work in progress")}
+                  </button>
+                </div>
+              )}
 
               {images.length > 0 && (
                 <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">

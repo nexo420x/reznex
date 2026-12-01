@@ -6,6 +6,7 @@ import { motion, Variants } from "framer-motion";
 import { Inter } from "next/font/google";
 import Navbar from "@/src/components/Navbar";
 import { useLocale } from "@/context/LocaleContext";
+import { useToast } from "@/context/ToastContext";
 import Footer from "@/components/Footer";
 import DiscordModal from "@/src/components/DiscordModal";
 import {
@@ -59,6 +60,7 @@ const staggerList: Variants = {
 function DownloadDiplomaButton({ userName }: { userName: string }) {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const toast = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
 
   const triggerConfetti = async () => {
@@ -111,7 +113,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
 
   const handleDownloadPDF = async () => {
     if (!userName.trim()) {
-      alert(tr("Te rugăm să îți introduci numele pentru a genera diploma!", "Enter your name to generate the certificate."));
+      toast.warning(tr("Te rugăm să îți introduci numele pentru a genera diploma!", "Enter your name to generate the certificate."));
       return;
     }
 
@@ -128,7 +130,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
       const element = document.getElementById("reznex-certificate-template");
 
       if (!element) {
-        alert(tr("Eroare la identificarea diplomei.", "Could not find the certificate template."));
+        toast.error(tr("Eroare la identificarea diplomei.", "Could not find the certificate template."));
         setIsGenerating(false);
         return;
       }
@@ -152,7 +154,7 @@ function DownloadDiplomaButton({ userName }: { userName: string }) {
       pdf.save(`${locale === "en" ? "SmartHome_Certificate_Reznex" : "Certificat_SmartHome_Reznex"}_${userName.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error("Eroare generare PDF:", err);
-      alert(tr("A apărut o eroare la descărcarea PDF-ului. Vă rugăm încercați din nou.", "Could not download the PDF. Please try again."));
+      toast.error(tr("A apărut o eroare la descărcarea PDF-ului. Vă rugăm încercați din nou.", "Could not download the PDF. Please try again."));
     } finally {
       setIsGenerating(false);
     }

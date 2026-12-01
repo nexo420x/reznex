@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase'; // clientul tău de supabase pentru frontend/browser[cite: 1]
 import { Power, Save } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
+import { useToast } from '@/context/ToastContext';
 
 export default function MaintenanceControls() {
   const { locale } = useLocale();
   const tr = (ro: string, en: string) => locale === 'en' ? en : ro;
+  const toast = useToast();
   const supabase = createClient();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -39,7 +41,7 @@ export default function MaintenanceControls() {
     if (!error) {
       setMaintenanceMode(nextState);
     } else {
-      alert(tr("Eroare la comutarea mentenanței.", "Couldn't update maintenance mode."));
+      toast.error(tr("Eroare la comutarea mentenanței.", "Couldn't update maintenance mode."));
     }
     setLoading(false);
   };
@@ -52,10 +54,10 @@ export default function MaintenanceControls() {
     const error = !response.ok;
 
     if (!error) {
-      alert(tr("Parola de deblocare a fost actualizată!", "Bypass password updated."));
+      toast.success(tr("Parola de deblocare a fost actualizată!", "Bypass password updated."));
       setNewPassword("");
     } else {
-      alert(tr("Eroare la actualizarea parolei.", "Couldn't update the password."));
+      toast.error(tr("Eroare la actualizarea parolei.", "Couldn't update the password."));
     }
     setLoading(false);
   };

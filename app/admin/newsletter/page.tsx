@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { brandedEmail, escapeEmailHtml } from "@/lib/email-template";
 
 interface ScheduledEmail {
@@ -39,6 +40,7 @@ interface ScheduledEmail {
 export default function AdminNewsletterPage() {
   const { locale } = useLocale();
   const en = locale === "en";
+  const confirm = useConfirm();
   const [subject, setSubject] = useState(en ? "Reznex Newsletter ⚡ — Community updates" : "Reznex Newsletter ⚡ — Noutățile din comunitate");
   const [title, setTitle] = useState(en ? "New ESP32 Projects & Great RF Guides" : "Proiecte noi cu ESP32 și ghiduri RF de top");
   const [message, setMessage] = useState(
@@ -83,9 +85,12 @@ export default function AdminNewsletterPage() {
     const newStatus = !isPaused;
 
     if (newStatus) {
-      const confirmStop = confirm(
-        "Ești sigur că vrei să OPREȘTI complet newsletter-ul? Niciun e-mail nu va mai fi expediat până când nu îl activezi din nou."
-      );
+      const confirmStop = await confirm({
+        description: en
+          ? "Are you sure you want to PAUSE the newsletter? No emails will be sent until you re-enable it."
+          : "Ești sigur că vrei să OPREȘTI complet newsletter-ul? Niciun e-mail nu va mai fi expediat până când nu îl activezi din nou.",
+        tone: "danger",
+      });
       if (!confirmStop) return;
     }
 

@@ -6,6 +6,15 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
+import FinishExamModal from "@/components/pregatire/FinishExamModal";
+import {
+  ANCOM_SIMULATOR_CLASSES,
+  clearSavedExamState,
+  loadSavedExamState,
+  saveExamState,
+  type SavedExamState,
+  type SimulatorClassId,
+} from "@/lib/ancom-simulator-config";
 import {
   ArrowLeft,
   Timer,
@@ -466,11 +475,46 @@ export default function SimulareExamenPage() {
   const router = useRouter();
   const [examStarted, setExamStarted] = useState(false);
   const [examFinished, setExamFinished] = useState(false);
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
-  const [timeLeft, setTimeLeft] = useState(45 * 60); // 45 minute în secunde
-  const [selectedClass, setSelectedClass] = useState<"clasa3" | "clasa4">("clasa3");
+  const [timeLeft, setTimeLeft] = useState(ANCOM_SIMULATOR_CLASSES.clasa3.durationSeconds);
+  const [selectedClass, setSelectedClass] = useState<SimulatorClassId>("clasa3");
+  const [savedByClass, setSavedByClass] = useState<Partial<Record<SimulatorClassId, SavedExamState>>>({});
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setSavedByClass({
+        clasa3: loadSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa3.storageKey) ?? undefined,
+        clasa4: loadSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa4.storageKey) ?? undefined,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [examStarted, examFinished]);
+
+  useEffect(() => {
+    if (!examStarted || examFinished || selectedClass !== "clasa3") return;
+    saveExamState(ANCOM_SIMULATOR_CLASSES.clasa3.storageKey, {
+      currentIdx,
+      userAnswers,
+      flagged,
+      timeLeft,
+      updatedAt: Date.now(),
+    });
+  }, [examStarted, examFinished, selectedClass, currentIdx, userAnswers, flagged, timeLeft]);
+
+  const finishExam = () => {
+    if (selectedClass === "clasa3") {
+      clearSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa3.storageKey);
+    }
+    setConfirmFinishOpen(false);
+    setExamFinished(true);
+  };
 
   // Cronometru Examen
   useEffect(() => {
@@ -479,6 +523,8 @@ export default function SimulareExamenPage() {
       timer = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
+            clearSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa3.storageKey);
+            setConfirmFinishOpen(false);
             setExamFinished(true);
             return 0;
           }
@@ -498,14 +544,33 @@ export default function SimulareExamenPage() {
 
   const handleStartExam = () => {
     if (selectedClass === "clasa4") {
-      router.push("/pregatire/simulare/clasa-4");
+      clearSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa4.storageKey);
+      router.push("/pregatire/simulare/clasa-4?fresh=1");
       return;
     }
 
+    clearSavedExamState(ANCOM_SIMULATOR_CLASSES.clasa3.storageKey);
     setUserAnswers({});
     setFlagged({});
     setCurrentIdx(0);
-    setTimeLeft(45 * 60);
+    setTimeLeft(ANCOM_SIMULATOR_CLASSES.clasa3.durationSeconds);
+    setConfirmFinishOpen(false);
+    setExamFinished(false);
+    setExamStarted(true);
+  };
+
+  const handleResumeExam = () => {
+    if (selectedClass === "clasa4") {
+      router.push("/pregatire/simulare/clasa-4?resume=1");
+      return;
+    }
+    const saved = savedByClass.clasa3;
+    if (!saved) return;
+    setUserAnswers(saved.userAnswers);
+    setFlagged(saved.flagged);
+    setCurrentIdx(Math.min(saved.currentIdx, QUESTIONS_DATABASE.length - 1));
+    setTimeLeft(saved.timeLeft);
+    setConfirmFinishOpen(false);
     setExamFinished(false);
     setExamStarted(true);
   };
@@ -588,33 +653,28 @@ export default function SimulareExamenPage() {
                 {tr("Selectează Clasa de Examen:", "Choose your exam class:")}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  onClick={() => setSelectedClass("clasa3")}
-                  className={`p-4 rounded-2xl border text-left transition-all ${
-                    selectedClass === "clasa3"
-                      ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20 dark:bg-emerald-950/30 "
-                      : "border-slate-200 dark:border-white/[0.08] bg-slate-50 hover:border-slate-300 dark:bg-zinc-900 dark:hover:border-white/10 "
-                  }`}
-                >
-                  <div className="font-bold text-slate-900 dark:text-white text-base">{tr("Clasa a III-a (Complet)", "Class III (Full syllabus)")}</div>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-                    {tr("Conține probe din Legislație, Proceduri de Operare, Protecția Muncii și Radiotehnică/Electronică.", "Covers regulations, operating procedures, workplace safety, and radio technology/electronics.")}
-                  </p>
-                </button>
-
-                <button
-                  onClick={() => setSelectedClass("clasa4")}
-                  className={`p-4 rounded-2xl border text-left transition-all ${
-                    selectedClass === "clasa4"
-                      ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20 dark:bg-emerald-950/30 "
-                      : "border-slate-200 dark:border-white/[0.08] bg-slate-50 hover:border-slate-300 dark:bg-zinc-900 dark:hover:border-white/10 "
-                  }`}
-                >
-                  <div className="font-bold text-slate-900 dark:text-white text-base">{tr("Clasa a IV-a (Debutanți)", "Class IV (Beginners)")}</div>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-                    {tr("Conține Legislație, Proceduri și Protecția Muncii (fără proba tehnică complexă de radiotehnică).", "Covers regulations, procedures, and workplace safety (without the advanced radio technology section).")}
-                  </p>
-                </button>
+                {(["clasa3", "clasa4"] as const).map((classId) => {
+                  const cfg = ANCOM_SIMULATOR_CLASSES[classId];
+                  const isSelected = selectedClass === classId;
+                  return (
+                    <button
+                      key={classId}
+                      onClick={() => setSelectedClass(classId)}
+                      className={`p-4 rounded-2xl border text-left transition-all ${
+                        isSelected
+                          ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20 dark:bg-emerald-950/30 "
+                          : "border-slate-200 dark:border-white/[0.08] bg-slate-50 hover:border-slate-300 dark:bg-zinc-900 dark:hover:border-white/10 "
+                      }`}
+                    >
+                      <div className="font-bold text-slate-900 dark:text-white text-base">
+                        {en ? cfg.titleEn : cfg.titleRo}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                        {en ? cfg.descriptionEn : cfg.descriptionRo}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -633,42 +693,76 @@ export default function SimulareExamenPage() {
               </div>
             </div>
 
-            {/* Grilă Bareme Promovare Oficiale ANCOM */}
-            <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] dark:border-white/[0.08] space-y-3">
-              <span className="font-bold text-slate-900 dark:text-white text-sm block">
-                {t("radioPrep.simulatorThresholds", "Praguri de evaluare în acest simulator:")}
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Legislație", "Regulations")}</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">Min. 20 / 25</span>
-                  <span className="text-rose-600 block text-[10px] dark:text-rose-300 ">{tr("Picat la 6 greșeli", "Fail after 6 mistakes")}</span>
-                </div>
-                <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Radiotehnică", "Radio technology")}</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">Min. 12 / 16</span>
-                  <span className="text-rose-600 block text-[10px] dark:text-rose-300 ">{tr("Picat la 5 greșeli", "Fail after 5 mistakes")}</span>
-                </div>
-                <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">Proceduri Operare</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">Min. 6 / 8</span>
-                  <span className="text-rose-600 block text-[10px] dark:text-rose-300 ">{tr("Picat la 3 greșeli", "Fail after 3 mistakes")}</span>
-                </div>
-                <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900">
-                  <span className="text-slate-500 dark:text-zinc-400 block">{tr("Protecția Muncii", "Workplace safety")}</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">Min. 7 / 10</span>
-                  <span className="text-rose-600 block text-[10px] dark:text-rose-300 ">{tr("Picat la 4 greșeli", "Fail after 4 mistakes")}</span>
-                </div>
+            {/* Grilă Bareme Promovare — sincronizată cu clasa selectată */}
+            <div className="bg-slate-50 dark:bg-[#18181b] rounded-2xl p-5 border border-slate-200 dark:border-white/[0.08] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-900 dark:text-white text-sm">
+                  {en
+                    ? `Passing thresholds (${ANCOM_SIMULATOR_CLASSES[selectedClass].titleEn}):`
+                    : `Praguri de evaluare (${ANCOM_SIMULATOR_CLASSES[selectedClass].titleRo}):`}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                  {ANCOM_SIMULATOR_CLASSES[selectedClass].totalQuestions}{" "}
+                  {tr("întrebări", "questions")} · {ANCOM_SIMULATOR_CLASSES[selectedClass].durationMinutes}{" "}
+                  {tr("minute", "minutes")}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {ANCOM_SIMULATOR_CLASSES[selectedClass].sections.map((section) => {
+                  const maxMistakes = section.totalQuestions - section.minCorrect;
+                  return (
+                    <div
+                      key={section.id}
+                      className="p-3.5 bg-white rounded-xl border border-slate-200 dark:border-white/[0.08] space-y-1 dark:bg-zinc-900"
+                    >
+                      <span className="text-slate-500 dark:text-zinc-400 block">
+                        {en ? section.labelEn : section.labelRo}
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white text-sm">
+                        Min. {section.minCorrect} / {section.totalQuestions}
+                      </span>
+                      <span className="text-rose-600 block text-[11px] dark:text-rose-300">
+                        {en
+                          ? `Fail after ${maxMistakes + 1} mistakes`
+                          : `Picat la ${maxMistakes + 1} greșeli`}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            <button
-              onClick={handleStartExam}
-              className="w-full py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
-            >
-              <Zap className="w-5 h-5" />
-              {tr("Începe Simularea (45 minute / 40 Întrebări)", "Start practice exam (45 minutes / 40 questions)")}
-            </button>
+            <div className="space-y-3">
+              {savedByClass[selectedClass] && (
+                <button
+                  onClick={handleResumeExam}
+                  className="w-full py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl text-base transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
+                >
+                  <Zap className="w-5 h-5" />
+                  {tr("Continuă simularea", "Continue simulation")} (
+                  {Object.keys(savedByClass[selectedClass]!.userAnswers).length}/
+                  {ANCOM_SIMULATOR_CLASSES[selectedClass].totalQuestions} ·{" "}
+                  {formatTime(savedByClass[selectedClass]!.timeLeft)})
+                </button>
+              )}
+
+              <button
+                onClick={handleStartExam}
+                className={`w-full py-4 font-bold rounded-2xl text-base transition-all flex items-center justify-center gap-2 ${
+                  savedByClass[selectedClass]
+                    ? "bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-white border border-slate-200 dark:border-white/[0.08]"
+                    : "bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-emerald-600/20"
+                }`}
+              >
+                <Zap className="w-5 h-5" />
+                {savedByClass[selectedClass]
+                  ? tr("Începe o simulare nouă", "Start a new simulation")
+                  : tr(
+                      `Începe Simularea (${ANCOM_SIMULATOR_CLASSES[selectedClass].durationMinutes} minute / ${ANCOM_SIMULATOR_CLASSES[selectedClass].totalQuestions} Întrebări)`,
+                      `Start practice exam (${ANCOM_SIMULATOR_CLASSES[selectedClass].durationMinutes} minutes / ${ANCOM_SIMULATOR_CLASSES[selectedClass].totalQuestions} questions)`
+                    )}
+              </button>
+            </div>
           </div>
         )}
 
@@ -698,7 +792,7 @@ export default function SimulareExamenPage() {
                   </span>
                 </div>
                 <button
-                  onClick={() => setExamFinished(true)}
+                  onClick={() => setConfirmFinishOpen(true)}
                   className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all ml-auto sm:ml-0"
                 >
                   {tr("Finalizează Examenul", "Finish exam")}
@@ -977,6 +1071,14 @@ export default function SimulareExamenPage() {
           </div>
         )}
       </main>
+
+      <FinishExamModal
+        open={confirmFinishOpen}
+        unansweredCount={QUESTIONS_DATABASE.length - Object.keys(userAnswers).length}
+        locale={locale}
+        onCancel={() => setConfirmFinishOpen(false)}
+        onConfirm={finishExam}
+      />
 
       <Footer />
     </div>

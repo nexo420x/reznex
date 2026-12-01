@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, FileText, Layers, Loader2, Plus, Save, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useContentTranslations } from "@/lib/use-content-translations";
 import { createPortfolioDraft, exportedSkills, projectTechnologies, readDrafts, reconcileDraft, suggestActivities, suggestSkills, type PortfolioDraft, type PortfolioProject, type PortfolioSkill } from "@/lib/portfolio";
 import { portfolioMessages, type PortfolioMessageKey } from "@/lib/portfolio-messages";
@@ -24,6 +25,7 @@ export default function PortfolioStudio({ user }: { user: UserProfile }) {
 function PortfolioStudioSession({ user }: { user: UserProfile }) {
   const { locale } = useLocale();
   const t = useTranslations();
+  const confirm = useConfirm();
   const p = (key: PortfolioMessageKey) => t(`portfolioStudio.${key}`, portfolioMessages[key][0]);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,12 +128,12 @@ function PortfolioStudioSession({ user }: { user: UserProfile }) {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); setVariants(next); setDraft(clean); setDirty(false); setNotice("saved"); }
     catch { setNotice("storageError"); }
   }
-  function loadVariant(value: PortfolioDraft) {
-    if (dirty && !window.confirm(p("unsaved"))) return;
+  async function loadVariant(value: PortfolioDraft) {
+    if (dirty && !(await confirm({ description: p("unsaved") }))) return;
     setDraft(reconcileDraft(value, projects)); setDirty(false); setNotice(null);
   }
-  function deleteVariant(name: string) {
-    if (!window.confirm(p("deleteConfirm"))) return;
+  async function deleteVariant(name: string) {
+    if (!(await confirm({ description: p("deleteConfirm"), tone: "danger" }))) return;
     const next = variants.filter(value => value.name !== name);
     try { localStorage.setItem(storageKey, JSON.stringify(next)); setVariants(next); }
     catch { setNotice("storageError"); }

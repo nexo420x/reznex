@@ -26,6 +26,9 @@ import {
   Smile,
   ShieldAlert,
   Home as HomeIcon,
+  Radio,
+  Compass,
+  Award,
 } from "lucide-react";
 
 const inter = Inter({
@@ -164,7 +167,8 @@ const PublicProfileIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export interface FeatureItem {
   id: string;
   title: string;
-  category: "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome" | "badge" | "passkey" | "github" | "bookmarks" | "app" | "dynamic" | "profile" | "antene" | "newsletter" | "sugestii";
+  group?: "core" | "account";
+  category: "radio" | "proiecte" | "portofoliu" | "ai" | "comunitate" | "securitate" | "invitatii" | "memes" | "cybersecurity" | "smarthome" | "badge" | "passkey" | "github" | "bookmarks" | "app" | "dynamic" | "profile" | "antene" | "newsletter" | "sugestii";
   categoryLabel: string;
   description: string;
   featuresList: string[];
@@ -176,7 +180,64 @@ export interface FeatureItem {
 
 export const REZNEX_FEATURES: FeatureItem[] = [
   {
+    id: "20",
+    group: "core",
+    title: "Simulator Examen Radioamator ANCOM",
+    category: "radio",
+    categoryLabel: "Radioamatorism & Pregătire",
+    description: "Simulează examenul oficial ANCOM pentru Clasa a IV-a și Clasa a III-a cu cronometru de 45 de minute, salvare automată a progresului și explicații tehnice detaliate.",
+    featuresList: [
+      "40 de întrebări pe simulare cu praguri exacte pe secțiuni",
+      "Salvare automată în browser ca să nu pierzi progresul la refresh",
+      "Confirmare înainte de încheierea prematură a testului",
+      "Explicații detaliate pentru fiecare răspuns după finalizare",
+    ],
+    tag: "Examen ANCOM",
+    icon: Award,
+    actions: [
+      { label: "Începe Clasa IV", href: "/pregatire/simulare/clasa-4", primary: true },
+      { label: "Toate Simulările", href: "/pregatire/simulare", primary: false },
+    ],
+  },
+  {
+    id: "21",
+    group: "core",
+    title: "Calculator Antene RF",
+    category: "radio",
+    categoryLabel: "Radiofrecvență & Construcții",
+    description: "Calculează rapid dimensiunile exacte pentru antene Dipol, Yagi, Slim Jim și J-Pole pornind de la frecvența de lucru dorită.",
+    featuresList: [
+      "Dimensionare instantanee pentru Dipol, Yagi, Slim Jim și J-Pole",
+      "Calcul automat pentru lungimea de undă și factorul de viteză",
+      "Ghiduri practice de acordaj și măsurare SWR",
+    ],
+    tag: "Instrument RF",
+    icon: Radio,
+    actions: [
+      { label: "Deschide Calculatorul", href: "/radio/calculator-antene", primary: true },
+    ],
+  },
+  {
+    id: "22",
+    group: "core",
+    title: "Hartă Repetoare Radio România",
+    category: "radio",
+    categoryLabel: "Radioamatorism & Rețea",
+    description: "Explorează harta interactivă a repetoarelor VHF/UHF din România, cu frecvențe de intrare/ieșire, tonuri CTCSS și moduri de lucru.",
+    featuresList: [
+      "Hartă interactivă cu acoperire și localizare pe județe",
+      "Frecvențe TX/RX, shift, ton CTCSS și moduri (FM, DMR, C4FM)",
+      "Căutare rapidă după indicativ sau localitate",
+    ],
+    tag: "Hartă Live",
+    icon: Compass,
+    actions: [
+      { label: "Deschide Harta", href: "/radio/repetoare", primary: true },
+    ],
+  },
+  {
     id: "1",
+    group: "core",
     title: "Publicare Proiecte Tech & Hardware",
     category: "proiecte",
     categoryLabel: "Creație & Documentație",
@@ -215,6 +276,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "18",
+    group: "account",
     title: "Reznex Newsletter (Double Opt-In & 0% Spam)",
     category: "newsletter",
     categoryLabel: "Comunicare & Update-uri Tehnice",
@@ -285,6 +347,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "4",
+    group: "account",
     title: "Hub de Memes Tech & Hardware",
     category: "memes",
     categoryLabel: "Divertism Tech",
@@ -339,6 +402,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "7",
+    group: "account",
     title: "Sistem de Apreciere, Comentarii & Raportare",
     category: "comunitate",
     categoryLabel: "Social & Feedback",
@@ -371,6 +435,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "9",
+    group: "account",
     title: "Sistem de Invitații pentru Prieteni",
     category: "invitatii",
     categoryLabel: "Access & Limite",
@@ -388,6 +453,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "10",
+    group: "account",
     title: "Sistem de Insigne & Achievements",
     category: "badge",
     categoryLabel: "Gamification & Cont",
@@ -406,6 +472,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "11",
+    group: "account",
     title: "Autentificare Rapidă prin Passkey",
     category: "passkey",
     categoryLabel: "Securitate Avansată",
@@ -424,6 +491,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "12",
+    group: "account",
     title: "Autentificare Simplificată cu GitHub",
     category: "github",
     categoryLabel: "Acces Facil",
@@ -441,6 +509,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "13",
+    group: "account",
     title: "Salvare Resurse & Lecții Favorite",
     category: "bookmarks",
     categoryLabel: "Organizare Personală",
@@ -458,6 +527,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "14",
+    group: "account",
     title: "Aplicația Reznex pe Ecranul Principal",
     category: "app",
     categoryLabel: "PWA & Mobil",
@@ -475,6 +545,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "15",
+    group: "account",
     title: "Animații Interactive Dynamic Island",
     category: "dynamic",
     categoryLabel: "Experiență VIZUALĂ",
@@ -489,6 +560,7 @@ export const REZNEX_FEATURES: FeatureItem[] = [
   },
   {
     id: "16",
+    group: "account",
     title: "Profil Public pentru Makeri",
     category: "profile",
     categoryLabel: "Identitate & Portofoliu",
@@ -509,6 +581,43 @@ export const REZNEX_FEATURES: FeatureItem[] = [
 type FeatureEnglishCopy = Pick<FeatureItem, "title" | "categoryLabel" | "description" | "featuresList" | "tag"> & { actionLabels?: string[] };
 
 const FEATURE_COPY_EN: Record<string, FeatureEnglishCopy> = {
+  "20": {
+    title: "ANCOM Amateur Radio Exam Simulator",
+    categoryLabel: "Amateur Radio & Exam Prep",
+    description: "Practice the official ANCOM Class IV and Class III exams with a 45-minute timer, automatic progress saving, and detailed technical explanations.",
+    featuresList: [
+      "40 questions per simulation with exact section pass thresholds",
+      "Automatic browser state saving so you never lose progress on reload",
+      "Confirmation prompt before ending an exam early",
+      "Detailed explanations for every question after submission",
+    ],
+    tag: "ANCOM Exam",
+    actionLabels: ["Start Class IV", "All simulations"],
+  },
+  "21": {
+    title: "RF Antenna Calculator",
+    categoryLabel: "RF & Antenna Design",
+    description: "Quickly size Dipole, Yagi, Slim Jim, and J-Pole antennas directly from your target operating frequency.",
+    featuresList: [
+      "Instant sizing for Dipole, Yagi, Slim Jim, and J-Pole builds",
+      "Automatic wavelength and velocity factor calculations",
+      "Practical tuning and SWR measurement guidance",
+    ],
+    tag: "RF Tool",
+    actionLabels: ["Open calculator"],
+  },
+  "22": {
+    title: "Romania Radio Repeater Map",
+    categoryLabel: "Amateur Radio & Network",
+    description: "Explore the interactive map of VHF/UHF radio repeaters across Romania with TX/RX frequencies, CTCSS tones, and operating modes.",
+    featuresList: [
+      "Interactive map with county coverage and coordinates",
+      "TX/RX frequencies, shift, CTCSS tones, and modes (FM, DMR, C4FM)",
+      "Fast search by callsign or city",
+    ],
+    tag: "Live Map",
+    actionLabels: ["Open map"],
+  },
   "1": { title: "Publish tech and hardware projects", categoryLabel: "Creation & documentation", description: "Anyone can publish their own projects with complete technical documentation and SEO-friendly URLs, such as `weather-station-arduino`.", featuresList: ["Title, detailed description, images, and source code", "Approximate material and component costs", "Built-in pinout and wiring table", "Attach files and archives (ZIP, RAR) needed to build the project", "Useful links and circuit diagrams"], tag: "Open knowledge", actionLabels: ["Browse projects"] },
   "17": { title: "Share antennas and RF systems", categoryLabel: "Amateur radio & DIY antennas", description: "A dedicated space where RF enthusiasts and amateur radio operators can publish, document, and share antennas they have built (dipole, Yagi, Moxon, MagLoop), along with schematics and MMANA-GAL simulation files.", featuresList: ["Publish antennas with SWR, gain (dBi), and frequency-band specifications", "Use antenna calculators built into the platform", "Attach simulation files, element dimensions, and HD photos", "Browse HF, VHF, UHF, LoRa, satellite, and repeater bands"], tag: "Antennas & RF", actionLabels: ["Explore antennas", "Post an antenna"] },
   "18": { title: "Reznex newsletter (double opt-in, no spam)", categoryLabel: "Updates & technical news", description: "A premium subscription to the Reznex technical newsletter. Get the latest hardware projects and RF and cybersecurity guides in your inbox, with confirmed double opt-in and no spam.", featuresList: ["Secure email confirmation with double opt-in", "Automatically use the email address on your Reznex account", "Unsubscribe at any time with one click", "A clear, polished design built for reliable delivery"], tag: "Double opt-in · No spam", actionLabels: ["Subscribe from your account"] },
@@ -538,27 +647,28 @@ interface TabConfig {
 
 const TABS: TabConfig[] = [
   { id: "all", label: "Toate Funcțiile", icon: Zap },
+  { id: "radio", label: "Radio & Simulator ANCOM", icon: Radio },
   { id: "antene", label: "Antene & RF", icon: AntennaCustomSvgIcon },
-  { id: "newsletter", label: "Reznex Newsletter", icon: NewsletterCustomSvgIcon },
-  { id: "sugestii", label: "Sugestii & Idei", icon: SuggestionsCustomSvgIcon },
   { id: "proiecte", label: "Publicare Proiecte", icon: FolderPlus },
   { id: "cybersecurity", label: "Cybersecurity & RFID", icon: ShieldAlert },
   { id: "smarthome", label: "Smart Home", icon: HomeIcon },
-  { id: "badge", label: "Insigne & Achievements", icon: BadgesIcon },
-  { id: "passkey", label: "Passkey & Auth", icon: PasskeyIcon },
-  { id: "profile", label: "Profil Public", icon: PublicProfileIcon },
-  { id: "dynamic", label: "Dynamic Island", icon: DynamicIslandIcon },
-  { id: "bookmarks", label: "Salvare Resurse", icon: SaveBookmarkIcon },
-  { id: "app", label: "Aplicație Reznex", icon: AppInstallIcon },
-  { id: "memes", label: "Memes Tech", icon: Smile },
   { id: "portofoliu", label: "Portofoliu PDF", icon: FileCheck2 },
   { id: "ai", label: "Asistent RezAI", icon: Bot },
-  { id: "comunitate", label: "Comunitate", icon: MessageSquare },
   { id: "securitate", label: "Scanner Malware", icon: ShieldCheck },
+  { id: "sugestii", label: "Sugestii & Idei", icon: SuggestionsCustomSvgIcon },
+  { id: "profile", label: "Profil Public", icon: PublicProfileIcon },
+  { id: "passkey", label: "Passkey & Auth", icon: PasskeyIcon },
+  { id: "badge", label: "Insigne & Achievements", icon: BadgesIcon },
+  { id: "bookmarks", label: "Salvare Resurse", icon: SaveBookmarkIcon },
+  { id: "newsletter", label: "Reznex Newsletter", icon: NewsletterCustomSvgIcon },
+  { id: "app", label: "Aplicație Reznex", icon: AppInstallIcon },
+  { id: "dynamic", label: "Dynamic Island", icon: DynamicIslandIcon },
+  { id: "comunitate", label: "Comunitate", icon: MessageSquare },
+  { id: "memes", label: "Memes Tech", icon: Smile },
 ];
 
 const TABS_EN: Record<string, string> = {
-  all: "All features", antene: "Antennas & RF", newsletter: "Newsletter", sugestii: "Ideas & feedback",
+  all: "All features", radio: "Radio & ANCOM", antene: "Antennas & RF", newsletter: "Newsletter", sugestii: "Ideas & feedback",
   proiecte: "Projects", cybersecurity: "Cybersecurity & RFID", smarthome: "Smart Home", badge: "Badges & achievements",
   passkey: "Passkeys & sign-in", profile: "Public profile", dynamic: "Dynamic Island", bookmarks: "Saved resources",
   app: "Reznex app", memes: "Tech memes", portofoliu: "PDF portfolio", ai: "RezAI assistant", comunitate: "Community", securitate: "Malware scanner",
@@ -727,7 +837,7 @@ export default function BibliotecaPage() {
   }) : REZNEX_FEATURES, [locale]);
 
   const filteredFeatures = useMemo(() => {
-    return localizedFeatures.filter((item) => {
+    const matches = localizedFeatures.filter((item) => {
       const matchesCat =
         selectedCategory === "all" || item.category === selectedCategory;
 
@@ -742,7 +852,23 @@ export default function BibliotecaPage() {
 
       return matchesCat && matchesSearch;
     });
+
+    return [...matches].sort((a, b) => {
+      const aRank = a.group === "account" ? 1 : 0;
+      const bRank = b.group === "account" ? 1 : 0;
+      return aRank - bRank;
+    });
   }, [searchQuery, selectedCategory, localizedFeatures]);
+
+  const showGrouped = selectedCategory === "all" && !searchQuery.trim();
+  const coreFeatures = useMemo(
+    () => filteredFeatures.filter((item) => item.group !== "account"),
+    [filteredFeatures]
+  );
+  const accountFeatures = useMemo(
+    () => filteredFeatures.filter((item) => item.group === "account"),
+    [filteredFeatures]
+  );
 
   const countLabel =
     locale === "en"
@@ -895,6 +1021,58 @@ export default function BibliotecaPage() {
                 >
                   {tr("Resetează Căutarea", "Reset search")}
                 </button>
+              </div>
+            ) : showGrouped ? (
+              <div className="space-y-16 pb-24 sm:pb-32">
+                <section aria-labelledby="biblioteca-core-heading" className="space-y-6">
+                  <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3 dark:border-white/[0.08]">
+                    <h2
+                      id="biblioteca-core-heading"
+                      className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white"
+                    >
+                      {tr("Instrumente Radio & Inginerie", "Radio & Engineering Tools")}
+                    </h2>
+                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      {coreFeatures.length}
+                    </span>
+                  </div>
+                  <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {coreFeatures.map((item, index) => (
+                      <FeatureCard
+                        key={item.id}
+                        item={item}
+                        index={index}
+                        isAuthenticated={isAuthenticated}
+                        onShowAiPointer={() => window.dispatchEvent(new Event("reznex:open-ai"))}
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                <section aria-labelledby="biblioteca-account-heading" className="space-y-6">
+                  <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3 dark:border-white/[0.08]">
+                    <h2
+                      id="biblioteca-account-heading"
+                      className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white"
+                    >
+                      {tr("Cont, Personalizare & Comunitate", "Account, UI & Community")}
+                    </h2>
+                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      {accountFeatures.length}
+                    </span>
+                  </div>
+                  <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {accountFeatures.map((item, index) => (
+                      <FeatureCard
+                        key={item.id}
+                        item={item}
+                        index={index}
+                        isAuthenticated={isAuthenticated}
+                        onShowAiPointer={() => window.dispatchEvent(new Event("reznex:open-ai"))}
+                      />
+                    ))}
+                  </div>
+                </section>
               </div>
             ) : (
               <div className="grid gap-5 pb-24 md:grid-cols-2 lg:grid-cols-3 sm:pb-32">

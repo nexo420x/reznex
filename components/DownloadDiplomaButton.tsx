@@ -5,6 +5,7 @@ import { Download, Loader2, Sparkles, CheckCircle } from "lucide-react";
 import confetti from "canvas-confetti";
 import { triggerHaptic } from "@/lib/audio-haptics";
 import { useLocale, useTranslations } from "@/context/LocaleContext";
+import { useToast } from "@/context/ToastContext";
 
 interface DownloadDiplomaButtonProps {
   userName: string;
@@ -14,6 +15,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
   const [isGenerating, setIsGenerating] = useState(false);
   const { locale } = useLocale();
   const t = useTranslations();
+  const toast = useToast();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
 
   const triggerConfetti = () => {
@@ -26,7 +28,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
 
   const handleDownloadPDF = async () => {
     if (!userName.trim()) {
-      alert(t("diploma.enterName", "Te rugăm să îți introduci numele pentru a genera diploma!"));
+      toast.warning(t("diploma.enterName", "Te rugăm să îți introduci numele pentru a genera diploma!"));
       return;
     }
 
@@ -45,7 +47,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
       const element = document.getElementById("reznex-certificate-template");
 
       if (!element) {
-        alert(t("diploma.identifyError", "Eroare la identificarea diplomei în pagina curentă."));
+        toast.error(t("diploma.identifyError", "Eroare la identificarea diplomei în pagina curentă."));
         setIsGenerating(false);
         return;
       }
@@ -69,7 +71,7 @@ export default function DownloadDiplomaButton({ userName }: DownloadDiplomaButto
       pdf.save(`Certificat_SmartHome_Reznex_${userName.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error("Eroare la generarea diplomei PDF:", err);
-      alert(t("diploma.downloadError", "A apărut o eroare la descărcarea PDF-ului."));
+      toast.error(t("diploma.downloadError", "A apărut o eroare la descărcarea PDF-ului."));
     } finally {
       setIsGenerating(false);
     }

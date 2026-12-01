@@ -5,11 +5,12 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { useWipCopy } from "@/lib/wip-copy";
 import { prepareWipPhoto, wipImage, wipRequest, type WipPhoto } from "@/lib/wip";
 import { useLocale } from "@/context/LocaleContext";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { prefetchContentTranslation, useContentTranslations } from "@/lib/use-content-translations";
 import { WIP_INPUT } from "./WipShell";
 
 export default function WipPhotos({ projectId, updateId, photos, editable, shared, featured = false, translationVersion = 0, onChange, onBusyChange }: { projectId: string; updateId?: string; photos: WipPhoto[]; editable: boolean; shared: boolean; featured?: boolean; translationVersion?: number; onChange: (photos: WipPhoto[]) => void; onBusyChange?: (busy: boolean) => void }) {
-  const c = useWipCopy(); const { locale } = useLocale();
+  const c = useWipCopy(); const { locale } = useLocale(); const confirm = useConfirm();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false); const [caption, setCaption] = useState(""); const [error, setError] = useState<"photoError" | "deleteError" | null>(null);
   const [revision, setRevision] = useState(0);
@@ -33,7 +34,12 @@ export default function WipPhotos({ projectId, updateId, photos, editable, share
     finally { setBusy(false); onBusyChange?.(false); if (input.current) input.current.value = ""; if (added.length) onChange([...photos, ...added]); }
   }
   async function remove(id: string) {
-    if (busy || !window.confirm(c("confirmPhoto"))) return;
+    if (busy) return;
+    const confirmed = await confirm({
+      description: c("confirmPhoto"),
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusy(true); onBusyChange?.(true); setError(null);
     try { await wipRequest(`/api/wip/photos/${id}`, "DELETE"); onChange(photos.filter(photo => photo.id !== id)); }
     catch { setError("deleteError"); } finally { setBusy(false); onBusyChange?.(false); }
