@@ -640,7 +640,7 @@ export default function HomePage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black dark:bg-[#09090b] dark:text-zinc-100`}
+        className={`${inter.variable} min-h-screen overflow-x-clip bg-[#fbfbfd] text-zinc-950 antialiased selection:bg-[#facc15] selection:text-black dark:bg-transparent dark:text-zinc-100`}
         style={{
           fontFamily:
             "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",

@@ -890,12 +890,12 @@ export default function Navbar() {
               aria-label="Reznex"
             >
               <Image
-                src="/logo.png"
+                src="/logo.svg"
                 alt="Reznex"
-                width={1536}
-                height={1024}
+                width={1425}
+                height={336}
                 priority
-                className="navbar-brand-image mix-blend-multiply"
+                className="navbar-brand-image"
               />
             </Link>
             </div>
@@ -1123,11 +1123,11 @@ export default function Navbar() {
                 <Link href={localizedHref("/")} onClick={closeSheet} className={`flex h-full items-center rounded-md ${FOCUS}`} aria-label="Reznex">
                   <div className="relative flex h-16 w-44 items-center justify-start">
                     <Image
-                      src="/logo.png"
+                      src="/logo.svg"
                       alt="Reznex"
                       fill
                       priority
-                      className="origin-left scale-125 object-contain object-left mix-blend-multiply"
+                      className="navbar-brand-image object-contain object-left"
                     />
                   </div>
                 </Link>

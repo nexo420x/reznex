@@ -179,7 +179,7 @@ export default function Footer({ logoWidth = 220, logoHeight = 64 }: FooterProps
         <div className="grid grid-cols-1 gap-12 lg:gap-16 border-b border-zinc-300/70 dark:border-white/10 pb-14 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <Link href="/" className={`relative -ml-3 block max-w-full ${FOCUS}`} style={{ width: logoWidth, height: logoHeight }} aria-label="Reznex">
-              <Image src="/logo.png" alt="Reznex Logo" fill sizes={`${logoWidth}px`} className="object-cover object-center mix-blend-multiply" priority />
+              <Image src="/logo.svg" alt="Reznex Logo" fill sizes={`${logoWidth}px`} className="object-contain object-center" priority />
             </Link>
             <p className="mt-4 max-w-sm text-[14px] leading-[1.55] tracking-[-0.01em] text-zinc-600 [text-wrap:pretty] dark:text-zinc-400">
               {t(

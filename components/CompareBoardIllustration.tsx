@@ -1,5 +1,26 @@
+import Image from "next/image";
+
+const BOARD_ARTWORK: Record<string, { src: string; width: number; height: number }> = {
+  "esp32-wroom": { src: "/esp32.svg", width: 787, height: 388 },
+  "arduino-uno-r3": { src: "/Arduino.svg", width: 285, height: 209 },
+};
+
 /** Decorative PCB illustration, not a product photograph or pinout. */
-export default function CompareBoardIllustration({ family }: { family: string }) {
+export default function CompareBoardIllustration({ family, boardId }: { family: string; boardId: string }) {
+  if (boardId === "pico-rp2040") {
+    return (
+      <svg aria-hidden="true" focusable="false" viewBox="1065 195 375 925">
+        <use href="/Raspberry-Pi-Pico.svg#Picoboard_Icon" />
+      </svg>
+    );
+  }
+
+  const artwork = BOARD_ARTWORK[boardId];
+
+  if (artwork) {
+    return <Image src={artwork.src} width={artwork.width} height={artwork.height} alt="" unoptimized />;
+  }
+
   const narrow = family === "RP2040" || family === "STM32";
   const width = narrow ? 62 : 90;
   const left = (160 - width) / 2;

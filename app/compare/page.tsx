@@ -12,7 +12,7 @@ import { useTranslations } from "@/context/LocaleContext";
 import { BOARDS_DATABASE, type Microcontroller } from "@/lib/compare-boards";
 import styles from "./compare.module.css";
 
-const DEFAULT_SELECTION = ["esp32-wroom", "pico-w", "arduino-uno-r3"];
+const DEFAULT_SELECTION = ["esp32-wroom", "pico-rp2040", "arduino-uno-r3"];
 type SpecKey = Exclude<keyof Microcontroller, "id" | "name" | "family">;
 const GROUPS: { key: string; label: string; rows: { key: SpecKey; label: string }[] }[] = [
   { key: "performance", label: "Procesor și memorie", rows: [
@@ -74,9 +74,15 @@ export default function ComparePage() {
     if (key === "dac") return value ? t("compare.dacYes", "Da · 2 canale, 8-bit") : t("compare.no", "Nu");
     if (key === "usbNative") return value ? t("compare.yes", "Da") : t("compare.usbExternal", "Cip USB–UART extern");
     if (key === "bluetooth" && value === "Nu") return t("compare.no", "Nu");
+    if (key === "gpio" && board.id === "esp32-wroom") return t("compare.board.esp32-wroom.gpio", "26 pini GPIO utilizabili (GPIO6–11 legați la flash)");
     if (key === "gpio") return String(value);
     if (key === "priceEstimate") return String(value).replace("lei", t("compare.currency", "lei"));
-    if (Array.isArray(value)) return value.map(item => item === "PIO (8 stări)" ? t("compare.pio", "PIO (8 stări)") : item).join(" · ");
+    if (Array.isArray(value)) return value.map(item => {
+      if (item === "PIO (8 stări)") return t("compare.pio", "PIO (8 stări)");
+      if (item === "SPI (2 utilizabile)") return t("compare.spiUsable", "SPI (2 utilizabile)");
+      if (item === "TWAI (necesită transceiver CAN extern)") return t("compare.twaiTransceiver", "TWAI (necesită transceiver CAN extern)");
+      return item;
+    }).join(" · ");
     return t(`compare.board.${board.id}.${key}`, String(value));
   }
 
@@ -120,7 +126,7 @@ export default function ComparePage() {
                       <div className={styles.productTop}><span className={styles.family}>{board.family}</span>
                         <button type="button" disabled={selectedIds.length === 1} onClick={() => removeBoard(board.id)} className={styles.remove} aria-label={t("compare.remove", "Elimină {name}").replace("{name}", board.name)}><X size={15} aria-hidden="true" /></button>
                       </div>
-                      <div className={styles.boardArt}><CompareBoardIllustration family={board.family} /></div>
+                      <div className={styles.boardArt}><CompareBoardIllustration family={board.family} boardId={board.id} /></div>
                       <span className={styles.boardName}>{board.name}</span>
                       <label className={styles.selectWrap}><span className="sr-only">{t("compare.replace", "Schimbă {name}").replace("{name}", board.name)}</span>
                         <select value={board.id} onChange={event => {
@@ -160,7 +166,7 @@ export default function ComparePage() {
             <label className={styles.search}><Search size={18} aria-hidden="true" /><span className="sr-only">{t("compare.searchLabel", "Caută o placă")}</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("compare.searchPlaceholder", "Nume sau familie de procesoare")} /></label>
             <div className={styles.options}>
               {filtered.map(board => <button type="button" key={board.id} className={styles.option} onClick={() => addBoard(board.id)}>
-                <span className={styles.optionArt}><CompareBoardIllustration family={board.family} /></span>
+                <span className={styles.optionArt}><CompareBoardIllustration family={board.family} boardId={board.id} /></span>
                 <span className={styles.optionText}><strong>{board.name}</strong><span>{board.family} · {board.clockSpeed} · {board.flash} Flash</span></span>
                 <Plus size={19} aria-hidden="true" />
               </button>)}

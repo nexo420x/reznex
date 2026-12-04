@@ -32,8 +32,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 const romanianMetadata: Metadata = {
   icons: {
     apple: "/icons/apple-180.png",
-    icon: { url: "/logo-circle.png", type: "image/png" },
-    shortcut: "/logo-circle.png",
+    icon: [
+      { url: "/favicon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico",
   },
   metadataBase: new URL("https://www.reznex.ro"),
   title: {

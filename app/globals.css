@@ -56,6 +56,37 @@ html.dark,
   color: #ededed;
 }
 
+.dark body {
+  background-image:
+    radial-gradient(circle 2px at 8% 17%, rgba(244, 247, 255, .72) 0 .8px, rgba(244, 247, 255, .18) 1.2px, transparent 2px),
+    radial-gradient(circle 1.5px at 19% 73%, rgba(244, 247, 255, .56) 0 .65px, transparent 1.5px),
+    radial-gradient(circle 1.8px at 28% 32%, rgba(244, 247, 255, .64) 0 .75px, transparent 1.8px),
+    radial-gradient(circle 1.5px at 38% 86%, rgba(244, 247, 255, .5) 0 .6px, transparent 1.5px),
+    radial-gradient(circle 2px at 49% 14%, rgba(244, 247, 255, .7) 0 .8px, rgba(244, 247, 255, .16) 1.2px, transparent 2px),
+    radial-gradient(circle 1.5px at 58% 62%, rgba(244, 247, 255, .52) 0 .65px, transparent 1.5px),
+    radial-gradient(circle 1.8px at 68% 26%, rgba(244, 247, 255, .6) 0 .75px, transparent 1.8px),
+    radial-gradient(circle 1.5px at 77% 79%, rgba(244, 247, 255, .48) 0 .6px, transparent 1.5px),
+    radial-gradient(circle 2px at 88% 38%, rgba(244, 247, 255, .68) 0 .8px, rgba(244, 247, 255, .16) 1.2px, transparent 2px),
+    radial-gradient(circle 1.5px at 94% 12%, rgba(244, 247, 255, .54) 0 .65px, transparent 1.5px),
+    radial-gradient(circle 1.5px at 14% 48%, rgba(244, 247, 255, .42) 0 .6px, transparent 1.5px),
+    radial-gradient(circle 1.5px at 33% 59%, rgba(244, 247, 255, .4) 0 .6px, transparent 1.5px),
+    radial-gradient(circle 1.5px at 71% 53%, rgba(244, 247, 255, .42) 0 .6px, transparent 1.5px),
+    radial-gradient(circle 1.5px at 83% 18%, rgba(244, 247, 255, .48) 0 .6px, transparent 1.5px),
+    radial-gradient(ellipse 66% 38% at 50% 0%, rgba(69, 86, 180, .16), transparent 100%),
+    radial-gradient(ellipse 34% 30% at 88% 18%, rgba(56, 189, 248, .07), transparent 100%),
+    radial-gradient(ellipse 52% 40% at 50% 25%, rgba(250, 204, 21, .035), transparent 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+.dark :where([class~="min-h-screen"], [class*="min-h-[calc"]) {
+  background-color: transparent !important;
+}
+
+.dark main {
+  background-color: transparent !important;
+}
+
 /* Translucent Frosted Glass Chrome in Dark Mode (WWDC material rule) */
 .dark nav[data-site-chrome] {
   background: rgba(18, 18, 21, 0.8) !important;
@@ -82,7 +113,7 @@ html.dark,
 /* ─── Apple Dark Mode Logo Invert ─── */
 .navbar-brand { display: flex; align-items: center; gap: 8px; height: 100%; }
 .navbar-brand-link { position: relative; display: block; flex: 0 0 132px; width: 132px; height: 44px; overflow: hidden; }
-.navbar-brand-image { position: absolute; width: 111.628%; height: auto; max-width: none; left: -5.814%; top: 50%; transform: translateY(-46.875%); }
+.navbar-brand-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 @media (max-width: 640px) { .navbar-brand { gap: 4px; } .navbar-brand-link { flex-basis: 100px; width: 100px; } }
 
 .dark .navbar-brand-image,
