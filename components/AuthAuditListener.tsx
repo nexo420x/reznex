@@ -55,8 +55,8 @@ export default function AuthAuditListener() {
           if (session?.user?.id) {
             const signInKey = `last_auth_notice:${session.user.id}`;
             const signInMarker = session.user.last_sign_in_at || String(session.expires_at || '');
-            if (signInMarker && sessionStorage.getItem(signInKey) !== signInMarker) {
-              sessionStorage.setItem(signInKey, signInMarker);
+            if (signInMarker && localStorage.getItem(signInKey) !== signInMarker) {
+              localStorage.setItem(signInKey, signInMarker);
               await triggerLog('auth_login', `Utilizatorul ${userEmail} s-a logat cu succes pe platformă.`);
               await reportAuthEmail('signed_in');
             }

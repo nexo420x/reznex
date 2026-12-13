@@ -1,10 +1,10 @@
 import { authenticated, sameOrigin, json, text, limit, failure, HttpError } from "@/lib/security";
-import { sendAuthSecurityEmail } from "@/lib/auth-security-email";
+import { sendAuthSecurityEmail, resolveSignInMethod } from "@/lib/auth-security-email";
 
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const { user } = await authenticated();
+    const { client, user } = await authenticated();
     await limit(request, "auth-security-email", 10, 60 * 1000, user.id);
     const body = await json(request, 1024);
     const event = text(body.event, 32);
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     const locale = body.locale === "en" ? "en" : "ro";
     const deviceId = typeof body.deviceId === "string" ? text(body.deviceId, 128) : "";
     if (!user.email) return Response.json({ success: true, sent: false });
+    const { data: sessionData } = await client.auth.getSession();
     const result = await sendAuthSecurityEmail({
       event,
       userId: user.id,
@@ -22,7 +23,8 @@ export async function POST(request: Request) {
       request,
       deviceId,
       userCreatedAt: user.created_at,
-      provider: typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : null,
+      provider: resolveSignInMethod(user, sessionData?.session?.access_token),
+      lastSignInAt: user.last_sign_in_at ?? null,
     });
     return Response.json({ success: true, ...result }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

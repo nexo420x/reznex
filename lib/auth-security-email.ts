@@ -56,11 +56,73 @@ export function describeDevice(userAgent: string) {
   return { browser, system };
 }
 
+type IdentityLike = {
+  provider?: string;
+  last_sign_in_at?: string;
+  updated_at?: string;
+};
+
+type UserLike = {
+  app_metadata?: Record<string, unknown>;
+  identities?: IdentityLike[];
+};
+
+function decodeJwtAmr(accessToken?: string | null): Array<{ method?: string; timestamp?: number }> {
+  if (!accessToken) return [];
+  const parts = accessToken.split(".");
+  if (parts.length < 2) return [];
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as {
+      amr?: Array<{ method?: string; timestamp?: number }>;
+    };
+    return Array.isArray(payload.amr) ? payload.amr : [];
+  } catch {
+    return [];
+  }
+}
+
+export function resolveSignInMethod(user: UserLike, accessToken?: string | null): string | null {
+  const identities = Array.isArray(user.identities) ? user.identities : [];
+  const byMostRecent = (list: IdentityLike[]) =>
+    [...list].sort((a, b) => {
+      const ta = Date.parse(a.last_sign_in_at || a.updated_at || "") || 0;
+      const tb = Date.parse(b.last_sign_in_at || b.updated_at || "") || 0;
+      return tb - ta;
+    });
+
+  const amr = decodeJwtAmr(accessToken);
+  if (amr.length > 0) {
+    const latest = [...amr].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
+    const method = (latest?.method || "").toLowerCase();
+    if (method === "oauth") {
+      const oauthIdentities = byMostRecent(
+        identities.filter((id) => id.provider && id.provider.toLowerCase() !== "email")
+      );
+      if (oauthIdentities[0]?.provider) return oauthIdentities[0].provider;
+      return "oauth";
+    }
+    if (method === "password") return "email";
+    if (method === "webauthn" || method === "passkey") return "passkey";
+    if (method === "otp" || method === "magiclink") return "otp";
+    if (method) return method;
+  }
+
+  const latestIdentity = byMostRecent(identities)[0];
+  if (latestIdentity?.provider) return latestIdentity.provider;
+
+  return typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : null;
+}
+
 function formatProvider(provider?: string | null, locale: "ro" | "en" = "ro"): string | null {
   if (!provider) return null;
   const normalized = provider.toLowerCase();
   if (normalized === "google") return "Google";
   if (normalized === "github") return "GitHub";
+  if (normalized === "passkey" || normalized === "webauthn") return "Passkey";
+  if (normalized === "otp" || normalized === "magiclink") {
+    return locale === "en" ? "Email magic link" : "Link securizat (email)";
+  }
+  if (normalized === "oauth") return "OAuth";
   if (normalized === "email") return locale === "en" ? "Email & password" : "Email și parolă";
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
@@ -405,6 +467,7 @@ export async function sendAuthSecurityEmail(params: {
   deviceId: string;
   userCreatedAt?: string | null;
   provider?: string | null;
+  lastSignInAt?: string | null;
 }) {
   const details = authRequestDetails(params.request, params.locale, params.provider);
   const { ip, userAgent, device } = details;
@@ -520,23 +583,41 @@ export async function sendAuthSecurityEmail(params: {
     }
   }
 
-  // 2. Existing accounts: send exactly ONE login email per sign-in (atomic dedup).
-  const loginKey = `login:${params.userId}`;
-  if (!claimInMemory(loginKey, LOGIN_DEDUP_SECONDS * 1000)) {
+  // 2. Existing accounts: send ONE login email per distinct sign-in (last_sign_in_at),
+  //    not per tab/refocus/refresh. Works even if a duplicate fires 1-2+ minutes later.
+  const signInToken = params.lastSignInAt
+    ? `signin:${createHash("sha256").update(`${params.userId}:${params.lastSignInAt}`).digest("hex").slice(0, 24)}`
+    : null;
+  const loginKey = signInToken ? `login:${signInToken}` : `login:${params.userId}`;
+  const memoryTtlMs = signInToken ? 60 * 60 * 1000 : LOGIN_DEDUP_SECONDS * 1000;
+
+  if (!claimInMemory(loginKey, memoryTtlMs)) {
     return { sent: false };
   }
 
   try {
+    if (signInToken) {
+      const alreadyNotified = await alreadySent(params.userId, "login", signInToken, 0);
+      if (alreadyNotified) {
+        return { sent: false };
+      }
+    }
+
     const claim = await claimEmailSlot({
       userId: params.userId,
       eventType: "login",
       recipient: params.recipient,
-      fingerprint,
+      fingerprint: signInToken || fingerprint,
       ip,
       userAgent,
       locale: params.locale,
-      withinSeconds: LOGIN_DEDUP_SECONDS,
-      payload: { device, location: details.location, provider: params.provider || null },
+      withinSeconds: signInToken ? 10 : LOGIN_DEDUP_SECONDS,
+      payload: {
+        device,
+        location: details.location,
+        provider: params.provider || null,
+        lastSignInAt: params.lastSignInAt || null,
+      },
     });
 
     if (!claim.claimed) {
@@ -573,12 +654,17 @@ export async function sendAuthSecurityEmail(params: {
         userId: params.userId,
         eventType: "login",
         recipient: params.recipient,
-        fingerprint,
+        fingerprint: signInToken || fingerprint,
         ip,
         userAgent,
         locale: params.locale,
         providerMessageId,
-        payload: { device, location: details.location, provider: params.provider || null },
+        payload: {
+          device,
+          location: details.location,
+          provider: params.provider || null,
+          lastSignInAt: params.lastSignInAt || null,
+        },
       });
     }
 

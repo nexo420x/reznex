@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { ensureUserProfile } from "@/lib/ensure-user-profile";
 import { safeNextPath } from "@/lib/auth-navigation";
-import { sendAuthSecurityEmail } from "@/lib/auth-security-email";
+import { sendAuthSecurityEmail, resolveSignInMethod } from "@/lib/auth-security-email";
 import type { EmailOtpType } from "@supabase/supabase-js";
 
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
@@ -74,16 +74,19 @@ export async function GET(request: Request) {
     );
 
     let authError = null;
+    let accessToken: string | null = null;
 
     if (code) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      const { data: sessionData, error } = await supabase.auth.exchangeCodeForSession(code);
       authError = error;
+      accessToken = sessionData?.session?.access_token ?? null;
     } else if (token_hash && type) {
-      const { error } = await supabase.auth.verifyOtp({
+      const { data: sessionData, error } = await supabase.auth.verifyOtp({
         token_hash,
         type: type as EmailOtpType,
       });
       authError = error;
+      accessToken = sessionData?.session?.access_token ?? null;
     }
 
     if (authError) {
@@ -117,7 +120,8 @@ export async function GET(request: Request) {
             request,
             deviceId: "",
             userCreatedAt: user.created_at,
-            provider: typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : null,
+            provider: resolveSignInMethod(user, accessToken),
+            lastSignInAt: user.last_sign_in_at ?? null,
           });
         } catch (err) {
           console.error("Security login email failed in auth callback:", err instanceof Error ? err.message : "unknown_error");
