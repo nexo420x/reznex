@@ -328,6 +328,20 @@ export default function ResetPasswordPage() {
     setPassword("");
     setConfirm("");
 
+    try {
+      await fetch("/api/auth/security-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "password_changed",
+          deviceId: localStorage.getItem("reznex_auth_device_id") || crypto.randomUUID(),
+          locale: document.documentElement.lang === "en" ? "en" : "ro",
+        }),
+      });
+    } catch {
+      // Password reset remains successful even if the notification cannot be delivered.
+    }
+
     await supabase.auth.signOut();
   };
 

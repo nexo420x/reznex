@@ -3,6 +3,33 @@
 import { useEffect } from 'react';
 import { createClient } from '@/lib/supabase'; // Clientul tău de browser
 
+function getDeviceId() {
+  const key = 'reznex_auth_device_id';
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
+async function reportAuthEmail(event: 'signed_in' | 'password_changed') {
+  try {
+    const response = await fetch('/api/auth/security-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event,
+        deviceId: getDeviceId(),
+        locale: document.documentElement.lang === 'en' ? 'en' : 'ro',
+      }),
+    });
+    if (!response.ok) console.error('Eroare la trimiterea notificării de securitate:', response.status);
+  } catch {
+    console.error('Eroare de rețea la trimiterea notificării de securitate.');
+  }
+}
+
 export default function AuthAuditListener() {
   const supabase = createClient();
 
@@ -25,20 +52,19 @@ export default function AuthAuditListener() {
 
       switch (event) {
         case 'SIGNED_IN':
-          // Verificăm în localStorage sau într-un state dacă am logat deja această sesiune 
-          // ca să nu trimitem log dublu la fiecare refresh de pagină
-          const lastLoggedSession = sessionStorage.getItem('last_logged_in_user');
-          if (lastLoggedSession !== session?.user?.id) {
-            await triggerLog('auth_login', `Utilizatorul ${userEmail} s-a logat cu succes pe platformă.`);
-            if (session?.user?.id) {
-              sessionStorage.setItem('last_logged_in_user', session.user.id);
+          if (session?.user?.id) {
+            const signInKey = `last_auth_notice:${session.user.id}`;
+            const signInMarker = session.user.last_sign_in_at || String(session.expires_at || '');
+            if (signInMarker && sessionStorage.getItem(signInKey) !== signInMarker) {
+              sessionStorage.setItem(signInKey, signInMarker);
+              await triggerLog('auth_login', `Utilizatorul ${userEmail} s-a logat cu succes pe platformă.`);
+              await reportAuthEmail('signed_in');
             }
           }
           break;
 
         case 'SIGNED_OUT':
           await triggerLog('auth_logout', 'Un utilizator s-a deconectat de pe cont.');
-          sessionStorage.removeItem('last_logged_in_user');
           break;
 
         case 'USER_UPDATED':

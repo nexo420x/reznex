@@ -642,6 +642,20 @@ export default function AccountPage() {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
 
+      try {
+        await fetch("/api/auth/security-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "password_changed",
+            deviceId: localStorage.getItem("reznex_auth_device_id") || crypto.randomUUID(),
+            locale: document.documentElement.lang === "en" ? "en" : "ro",
+          }),
+        });
+      } catch {
+        // Password update remains successful even if the notification cannot be delivered.
+      }
+
       setPasswordMessage({ text: t("account.passwordChanged", "Parola a fost modificată cu succes!"), isError: false });
       setNewPassword("");
       setConfirmPassword("");

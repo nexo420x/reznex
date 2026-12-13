@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sameOrigin, json, email, limit, failure } from "@/lib/security";
 import { brandedEmail } from "@/lib/email-template";
+import { authRequestDetails } from "@/lib/auth-security-email";
 
 const accepted = () => Response.json(
   { success: true },
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
     const note = locale === "en"
       ? "If you didn't request this, you can safely ignore this email."
       : "Dacă nu ai cerut resetarea, poți ignora acest email.";
+    const activityDetails = authRequestDetails(request, locale);
 
     try {
       const { error: mailError } = await new Resend(process.env.RESEND_API_KEY).emails.send({
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
           preheader: lead,
           eyebrow: locale === "en" ? "Account security" : "Securitatea contului",
           title: heading,
-          content: `<p style="margin:0">${lead}</p><p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
+          content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
           action: { label: action, href: recoveryUrl.toString() },
           footer: "REZNEX · SECURITATE CONT",
           locale,
