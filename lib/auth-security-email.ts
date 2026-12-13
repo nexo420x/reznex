@@ -140,8 +140,8 @@ export function authRequestDetails(
     .map(
       ([label, value], index) =>
         `<tr>` +
-        `<td style="padding:${index ? "12px" : "0"} 14px ${index < rows.length - 1 ? "12px" : "0"} 0;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#86868b;font-size:13px;line-height:18px;white-space:nowrap">${escapeEmailHtml(label)}</td>` +
-        `<td align="right" style="padding:${index ? "12px" : "0"} 0 ${index < rows.length - 1 ? "12px" : "0"} 14px;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(value)}</td>` +
+        `<td class="rz-muted${index < rows.length - 1 ? " rz-divider" : ""}" style="padding:${index ? "12px" : "0"} 14px ${index < rows.length - 1 ? "12px" : "0"} 0;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#86868b;font-size:13px;line-height:18px;white-space:nowrap">${escapeEmailHtml(label)}</td>` +
+        `<td class="rz-strong${index < rows.length - 1 ? " rz-divider" : ""}" align="right" style="padding:${index ? "12px" : "0"} 0 ${index < rows.length - 1 ? "12px" : "0"} 14px;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(value)}</td>` +
         `</tr>`
     )
     .join("");
@@ -157,7 +157,7 @@ export function authRequestDetails(
     locationLabel,
     time,
     textSummary,
-    markup: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f5f5f7;border-radius:16px"><tr><td style="padding:18px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${markup}</table></td></tr></table>`,
+    markup: `<table class="rz-panel" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f5f5f7;border-radius:16px"><tr><td style="padding:18px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${markup}</table></td></tr></table>`,
   };
 }
 
@@ -233,18 +233,18 @@ function buildFeatureListMarkup(locale: "ro" | "en") {
     .map(
       (item, index) => `
       <tr>
-        <td style="padding:${index ? "14px" : "0"} 0 ${index < items.length - 1 ? "14px" : "0"};${index < items.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}">
-          <p style="margin:0 0 3px;color:#1d1d1f;font-size:14px;font-weight:600;line-height:20px">${escapeEmailHtml(item.title)}</p>
-          <p style="margin:0 0 6px;color:#6e6e73;font-size:13px;line-height:19px">${escapeEmailHtml(item.desc)}</p>
-          <a href="${escapeEmailHtml(item.href)}" style="color:#1d1d1f;font-size:12px;font-weight:600;text-decoration:none">${escapeEmailHtml(item.cta)} &#8594;</a>
+        <td class="${index < items.length - 1 ? "rz-divider" : ""}" style="padding:${index ? "14px" : "0"} 0 ${index < items.length - 1 ? "14px" : "0"};${index < items.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}">
+          <p class="rz-strong" style="margin:0 0 3px;color:#1d1d1f;font-size:14px;font-weight:600;line-height:20px">${escapeEmailHtml(item.title)}</p>
+          <p class="rz-muted" style="margin:0 0 6px;color:#6e6e73;font-size:13px;line-height:19px">${escapeEmailHtml(item.desc)}</p>
+          <a class="rz-link" href="${escapeEmailHtml(item.href)}" style="color:#1d1d1f;font-size:12px;font-weight:600;text-decoration:none">${escapeEmailHtml(item.cta)} &#8594;</a>
         </td>
       </tr>`
     )
     .join("");
 
   return `
-    <p style="margin:26px 0 12px;color:#86868b;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">${en ? "What you can do on Reznex" : "Ce poți face pe Reznex"}</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f5f7;border-radius:16px">
+    <p class="rz-muted" style="margin:26px 0 12px;color:#86868b;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">${en ? "What you can do on Reznex" : "Ce poți face pe Reznex"}</p>
+    <table class="rz-panel" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f5f7;border-radius:16px">
       <tr>
         <td style="padding:18px 20px">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows}</table>
@@ -266,11 +266,11 @@ function buildSecurityNoteMarkup(locale: "ro" | "en", context: "login" | "passwo
       : "Dacă nu recunoști această conectare, schimbă parola imediat și ia în considerare activarea unui Passkey pentru protecție suplimentară.";
 
   return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;border:1px solid #e5e5ea;border-radius:14px">
+    <table class="rz-note-box" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;border:1px solid #e5e5ea;border-radius:14px">
       <tr>
         <td style="padding:14px 18px">
-          <p style="margin:0 0 4px;color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(heading)}</p>
-          <p style="margin:0;color:#6e6e73;font-size:13px;line-height:19px">${escapeEmailHtml(body)}</p>
+          <p class="rz-strong" style="margin:0 0 4px;color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(heading)}</p>
+          <p class="rz-muted" style="margin:0;color:#6e6e73;font-size:13px;line-height:19px">${escapeEmailHtml(body)}</p>
         </td>
       </tr>
     </table>`;

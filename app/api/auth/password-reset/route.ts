@@ -65,7 +65,7 @@ export async function POST(request: Request) {
             : `Cerere resetare parolă de pe ${activityDetails.deviceLabel}.`,
           eyebrow: locale === "en" ? "Account security" : "Securitate cont",
           title: heading,
-          content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p style="margin:20px 0 0;color:#86868b;font-size:13px;line-height:1.6">${note}</p>`,
+          content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p class="rz-muted" style="margin:20px 0 0;color:#86868b;font-size:13px;line-height:1.6">${note}</p>`,
           action: { label: action, href: recoveryUrl.toString() },
           footer: "REZNEX ENGINEERING NETWORK",
           locale,
