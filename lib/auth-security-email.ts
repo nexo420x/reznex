@@ -159,7 +159,10 @@ async function sendEmail(params: {
       locale: params.locale,
     }),
   });
-  if (result.error) throw new Error("Mail unavailable");
+  if (result.error) {
+    console.error("Resend email delivery failed:", result.error.name, result.error.message);
+    throw new Error("Mail unavailable");
+  }
   return result.data?.id;
 }
 
@@ -204,6 +207,11 @@ export async function sendAuthSecurityEmail(params: {
       footer: en ? "REZNEX · ENGINEERING NETWORK" : "REZNEX · REȚEAUA DE INGINERIE",
     });
     await recordSent({ userId: params.userId, eventType: "welcome", recipient: params.recipient, fingerprint: null, ip, userAgent, locale: params.locale, providerMessageId, payload: {} });
+  }
+
+  // Prevent duplicate login emails if both /auth/callback and AuthAuditListener fire for the same sign-in.
+  if (await alreadySent(params.userId, "login", null, 30)) {
+    return { sent: false };
   }
 
   const subject = en ? "New sign-in to Reznex" : "Conectare nouă pe Reznex";

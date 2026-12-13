@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { ensureUserProfile } from "@/lib/ensure-user-profile";
 import { safeNextPath } from "@/lib/auth-navigation";
+import { sendAuthSecurityEmail } from "@/lib/auth-security-email";
 import type { EmailOtpType } from "@supabase/supabase-js";
 
 const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
@@ -102,6 +103,23 @@ export async function GET(request: Request) {
         await ensureUserProfile(supabase, user);
       } catch {
         return NextResponse.redirect(`${origin}/login?error=profile_failed&next=${encodeURIComponent(nextPath)}`);
+      }
+
+      if (user.email) {
+        const localeCookie = cookieStore.get("NEXT_LOCALE")?.value;
+        const locale = localeCookie === "en" ? "en" : "ro";
+        try {
+          await sendAuthSecurityEmail({
+            event: "signed_in",
+            userId: user.id,
+            recipient: user.email,
+            locale,
+            request,
+            deviceId: "",
+          });
+        } catch (err) {
+          console.error("Security login email failed in auth callback:", err instanceof Error ? err.message : "unknown_error");
+        }
       }
     }
   }
