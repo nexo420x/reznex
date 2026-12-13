@@ -116,6 +116,7 @@ export async function GET(request: Request) {
             locale,
             request,
             deviceId: "",
+            userCreatedAt: user.created_at,
           });
         } catch (err) {
           console.error("Security login email failed in auth callback:", err instanceof Error ? err.message : "unknown_error");

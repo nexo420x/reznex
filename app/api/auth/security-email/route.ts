@@ -21,6 +21,7 @@ export async function POST(request: Request) {
       locale,
       request,
       deviceId,
+      userCreatedAt: user.created_at,
     });
     return Response.json({ success: true, ...result }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

@@ -211,7 +211,7 @@ export async function POST(req: Request) {
           : '';
         emailHtml = brandedEmail({ preheader: title, eyebrow: 'Reznex Newsletter', title,
           content: `<div style="white-space:pre-line">${escapeEmailHtml(message)}</div>${featured}<p style="margin:26px 0 0;padding-top:16px;border-top:1px solid #eeeef0;color:#86868b;font-size:12px"><a href="${escapeEmailHtml(unsubUrl)}" style="color:#6e6e73;text-decoration:underline">${english ? 'Unsubscribe with one click' : 'Deabonează-te cu un click'}</a></p>`,
-          footer: english ? 'REZNEX · ENGINEERING NETWORK' : 'REZNEX · REȚEAUA DE INGINERIE', locale: english ? 'en' : 'ro' });
+          footer: 'REZNEX ENGINEERING NETWORK', locale: english ? 'en' : 'ro' });
       }
 
       try {

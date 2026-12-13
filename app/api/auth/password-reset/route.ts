@@ -65,7 +65,7 @@ export async function POST(request: Request) {
           title: heading,
           content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
           action: { label: action, href: recoveryUrl.toString() },
-          footer: "REZNEX · SECURITATE CONT",
+          footer: "REZNEX ENGINEERING NETWORK",
           locale,
         }),
       });

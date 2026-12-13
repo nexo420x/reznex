@@ -87,14 +87,14 @@ export function authRequestDetails(request: Request, locale: "ro" | "en") {
     [en ? "Time" : "Ora", time],
   ];
   const markup = rows.map(([label, value], index) =>
-    `<tr><td style="padding:${index ? "11px" : "0"} 0 0;color:#85858c;font-size:11px;line-height:16px">${escapeEmailHtml(label)}</td></tr><tr><td style="padding:3px 0 0;color:#242429;font-size:13px;font-weight:600;line-height:19px">${escapeEmailHtml(value)}</td></tr>`
+    `<tr><td style="padding:${index ? "11px" : "0"} 12px ${index < rows.length - 1 ? "11px" : "0"} 0;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#86868b;font-size:13px;line-height:18px;white-space:nowrap">${escapeEmailHtml(label)}</td><td align="right" style="padding:${index ? "11px" : "0"} 0 ${index < rows.length - 1 ? "11px" : "0"} 12px;${index < rows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(value)}</td></tr>`
   ).join("");
   return {
     userAgent,
     ip,
     device,
     location: location?.label || null,
-    markup: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:22px;background:#f7f7f8;border:1px solid #e6e6e9;border-radius:14px"><tr><td style="padding:17px 19px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${markup}</table></td></tr></table>`,
+    markup: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f5f5f7;border-radius:16px"><tr><td style="padding:16px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${markup}</table></td></tr></table>`,
   };
 }
 
@@ -142,7 +142,8 @@ async function sendEmail(params: {
   eyebrow: string;
   title: string;
   content: string;
-  footer: string;
+  action?: { label: string; href: string };
+  footer?: string;
 }) {
   if (!process.env.RESEND_API_KEY) throw new Error("Mail unavailable");
   const result = await new Resend(process.env.RESEND_API_KEY).emails.send({
@@ -155,7 +156,8 @@ async function sendEmail(params: {
       eyebrow: params.eyebrow,
       title: params.title,
       content: params.content,
-      footer: params.footer,
+      action: params.action,
+      footer: params.footer || "REZNEX ENGINEERING NETWORK",
       locale: params.locale,
     }),
   });
@@ -166,6 +168,13 @@ async function sendEmail(params: {
   return result.data?.id;
 }
 
+function isRecentlyCreatedAccount(createdAt?: string | null) {
+  if (!createdAt) return false;
+  const createdMs = Date.parse(createdAt);
+  if (!Number.isFinite(createdMs)) return false;
+  return Date.now() - createdMs < 24 * 60 * 60 * 1000;
+}
+
 export async function sendAuthSecurityEmail(params: {
   event: AuthSecurityEvent;
   userId: string;
@@ -173,6 +182,7 @@ export async function sendAuthSecurityEmail(params: {
   locale: "ro" | "en";
   request: Request;
   deviceId: string;
+  userCreatedAt?: string | null;
 }) {
   const details = authRequestDetails(params.request, params.locale);
   const { ip, userAgent, device } = details;
@@ -187,26 +197,43 @@ export async function sendAuthSecurityEmail(params: {
     const lead = en ? "The password for your Reznex account was changed successfully." : "Parola contului tău Reznex a fost schimbată cu succes.";
     const warning = en ? "If you did not make this change, secure your account immediately." : "Dacă nu ai făcut această schimbare, securizează-ți imediat contul.";
     const providerMessageId = await sendEmail({
-      recipient: params.recipient, locale: params.locale, subject, preheader: lead,
-      eyebrow: en ? "Account security" : "Securitatea contului", title,
-      content: `<p style="margin:0">${lead}</p>${details.markup}<p style="margin:16px 0 0;color:#8a5a00;font-size:13px">${warning}</p>`,
-      footer: en ? "REZNEX · ACCOUNT SECURITY" : "REZNEX · SECURITATE CONT",
+      recipient: params.recipient,
+      locale: params.locale,
+      subject,
+      preheader: lead,
+      eyebrow: en ? "Account security" : "Securitate cont",
+      title,
+      content: `<p style="margin:0">${lead}</p>${details.markup}<p style="margin:20px 0 0;color:#86868b;font-size:13px;line-height:1.55">${warning}</p>`,
+      action: {
+        label: en ? "Open account settings" : "Deschide setările contului",
+        href: "https://www.reznex.ro/account",
+      },
+      footer: "REZNEX ENGINEERING NETWORK",
     });
     await recordSent({ userId: params.userId, eventType: "password_changed", recipient: params.recipient, fingerprint, ip, userAgent, locale: params.locale, providerMessageId, payload: { device, location: details.location } });
     return { sent: true };
   }
 
   const en = params.locale === "en";
-  if (!(await alreadySent(params.userId, "welcome", null))) {
+  if (isRecentlyCreatedAccount(params.userCreatedAt) && !(await alreadySent(params.userId, "welcome", null))) {
     const subject = en ? "Welcome to Reznex" : "Bine ai venit în Reznex";
     const lead = en ? "Your Reznex account is ready." : "Contul tău Reznex este pregătit.";
     const providerMessageId = await sendEmail({
-      recipient: params.recipient, locale: params.locale, subject, preheader: lead,
-      eyebrow: en ? "Account activated" : "Cont activat", title: en ? "Welcome to Reznex" : "Bine ai venit în Reznex",
-      content: `<p style="margin:0">${en ? "You can now save resources, publish projects, and build your technical portfolio." : "Acum poți salva resurse, publica proiecte și construi portofoliul tehnic."}</p><p style="margin:16px 0 0"><a href="https://www.reznex.ro/account" style="color:#6e6e73;text-decoration:underline">${en ? "Open account settings" : "Deschide setările contului"} &#8594;</a></p>`,
-      footer: en ? "REZNEX · ENGINEERING NETWORK" : "REZNEX · REȚEAUA DE INGINERIE",
+      recipient: params.recipient,
+      locale: params.locale,
+      subject,
+      preheader: lead,
+      eyebrow: en ? "Welcome" : "Bun venit",
+      title: en ? "Welcome to Reznex" : "Bine ai venit în Reznex",
+      content: `<p style="margin:0">${en ? "Your account is active. You can now publish hardware projects, explore RF tools, prepare for ANCOM exams, and build your technical portfolio." : "Contul tău este activ. Acum poți publica proiecte hardware, explora uneltele RF, te poți pregăti pentru examenul ANCOM și îți poți construi portofoliul tehnic."}</p>`,
+      action: {
+        label: en ? "Open your account" : "Deschide contul tău",
+        href: "https://www.reznex.ro/account",
+      },
+      footer: "REZNEX ENGINEERING NETWORK",
     });
     await recordSent({ userId: params.userId, eventType: "welcome", recipient: params.recipient, fingerprint: null, ip, userAgent, locale: params.locale, providerMessageId, payload: {} });
+    return { sent: true };
   }
 
   // Prevent duplicate login emails if both /auth/callback and AuthAuditListener fire for the same sign-in.
@@ -215,13 +242,21 @@ export async function sendAuthSecurityEmail(params: {
   }
 
   const subject = en ? "New sign-in to Reznex" : "Conectare nouă pe Reznex";
-  const title = en ? "Sign-in detected" : "Conectare detectată";
+  const title = en ? "New sign-in detected" : "Conectare detectată";
   const lead = en ? "Your Reznex account was just signed into." : "Tocmai a avut loc o conectare la contul tău Reznex.";
   const providerMessageId = await sendEmail({
-    recipient: params.recipient, locale: params.locale, subject, preheader: lead,
-    eyebrow: en ? "Account activity" : "Activitatea contului", title,
-    content: `<p style="margin:0">${lead}</p>${details.markup}<p style="margin:16px 0 0;color:#8a5a00;font-size:13px">${en ? "If this wasn't you, change your password and review your account." : "Dacă nu ai fost tu, schimbă parola și verifică contul."}</p>`,
-    footer: en ? "REZNEX · ACCOUNT SECURITY" : "REZNEX · SECURITATE CONT",
+    recipient: params.recipient,
+    locale: params.locale,
+    subject,
+    preheader: lead,
+    eyebrow: en ? "Account activity" : "Activitate cont",
+    title,
+    content: `<p style="margin:0">${lead}</p>${details.markup}<p style="margin:20px 0 0;color:#86868b;font-size:13px;line-height:1.55">${en ? "If this wasn't you, change your password immediately and review your account." : "Dacă nu ai fost tu, schimbă parola imediat și verifică setările contului."}</p>`,
+    action: {
+      label: en ? "Review account" : "Verifică contul",
+      href: "https://www.reznex.ro/account",
+    },
+    footer: "REZNEX ENGINEERING NETWORK",
   });
   await recordSent({ userId: params.userId, eventType: "login", recipient: params.recipient, fingerprint, ip, userAgent, locale: params.locale, providerMessageId, payload: { device, location: details.location } });
   return { sent: true };
