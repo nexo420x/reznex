@@ -79,5 +79,51 @@ $$;
 revoke all on function public.reznex_record_auth_email(uuid,text,text,text,text,text,text,text,jsonb) from public,anon,authenticated;
 grant execute on function public.reznex_record_auth_email(uuid,text,text,text,text,text,text,text,jsonb) to service_role;
 
+create or replace function public.reznex_claim_auth_email(
+  p_user_id uuid,
+  p_event_type text,
+  p_recipient text,
+  p_device_fingerprint text,
+  p_ip_address text,
+  p_user_agent text,
+  p_locale text,
+  p_within_seconds integer default 60,
+  p_payload jsonb default '{}'::jsonb
+) returns bigint
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_id bigint;
+begin
+  perform pg_advisory_xact_lock(hashtext(p_user_id::text || ':' || p_event_type));
+
+  if exists (
+    select 1
+    from reznex_private.auth_email_events e
+    where e.user_id = p_user_id
+      and e.event_type = p_event_type
+      and (p_within_seconds <= 0 or e.sent_at >= now() - make_interval(secs => p_within_seconds))
+  ) then
+    return null;
+  end if;
+
+  insert into reznex_private.auth_email_events(
+    user_id,event_type,recipient,device_fingerprint,ip_address,user_agent,
+    locale,payload
+  ) values (
+    p_user_id,p_event_type,p_recipient,p_device_fingerprint,p_ip_address,p_user_agent,
+    p_locale,coalesce(p_payload,'{}'::jsonb)
+  )
+  on conflict do nothing
+  returning id into v_id;
+
+  return v_id;
+end;
+$$;
+revoke all on function public.reznex_claim_auth_email(uuid,text,text,text,text,text,text,integer,jsonb) from public,anon,authenticated;
+grant execute on function public.reznex_claim_auth_email(uuid,text,text,text,text,text,text,integer,jsonb) to service_role;
+
 notify pgrst,'reload schema';
 commit;

@@ -117,6 +117,7 @@ export async function GET(request: Request) {
             request,
             deviceId: "",
             userCreatedAt: user.created_at,
+            provider: typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : null,
           });
         } catch (err) {
           console.error("Security login email failed in auth callback:", err instanceof Error ? err.message : "unknown_error");

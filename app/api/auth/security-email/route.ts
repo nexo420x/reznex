@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       request,
       deviceId,
       userCreatedAt: user.created_at,
+      provider: typeof user.app_metadata?.provider === "string" ? user.app_metadata.provider : null,
     });
     return Response.json({ success: true, ...result }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

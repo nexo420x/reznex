@@ -58,12 +58,14 @@ export async function POST(request: Request) {
         from: "Reznex <contact@reznex.ro>",
         to: recipient,
         subject,
-        text: `${lead}\n\n${action}: ${recoveryUrl.toString()}\n\n${note}`,
+        text: `${lead}\n\n${activityDetails.textSummary}\n\n${action}: ${recoveryUrl.toString()}\n\n${note}\n\nREZNEX ENGINEERING NETWORK`,
         html: brandedEmail({
-          preheader: lead,
-          eyebrow: locale === "en" ? "Account security" : "Securitatea contului",
+          preheader: locale === "en"
+            ? `Password reset requested from ${activityDetails.deviceLabel}.`
+            : `Cerere resetare parolă de pe ${activityDetails.deviceLabel}.`,
+          eyebrow: locale === "en" ? "Account security" : "Securitate cont",
           title: heading,
-          content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p style="margin:20px 0 0;color:#6e6e73;font-size:13px;line-height:1.6">${note}</p>`,
+          content: `<p style="margin:0">${lead}</p>${activityDetails.markup}<p style="margin:20px 0 0;color:#86868b;font-size:13px;line-height:1.6">${note}</p>`,
           action: { label: action, href: recoveryUrl.toString() },
           footer: "REZNEX ENGINEERING NETWORK",
           locale,

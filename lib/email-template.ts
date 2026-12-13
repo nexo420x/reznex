@@ -12,17 +12,39 @@ type BrandedEmailOptions = {
   title: string;
   content: string;
   action?: { label: string; href: string };
+  secondaryAction?: { label: string; href: string };
   footer?: string;
   locale?: 'ro' | 'en';
 };
 
+// Padding prevents Gmail/Apple Mail from pulling body table labels into the inbox preview snippet.
+const PREHEADER_PAD = '&#847;&zwnj;&nbsp;'.repeat(28);
+
 /** Email-client-safe, Apple-inspired minimalist Reznex frame. Content must already be escaped HTML. */
-export function brandedEmail({ preheader, eyebrow, title, content, action, footer, locale = 'ro' }: BrandedEmailOptions) {
+export function brandedEmail({
+  preheader,
+  eyebrow,
+  title,
+  content,
+  action,
+  secondaryAction,
+  footer,
+  locale = 'ro',
+}: BrandedEmailOptions) {
   const safePreheader = escapeEmailHtml(preheader);
   const safeEyebrow = escapeEmailHtml(eyebrow);
   const safeTitle = escapeEmailHtml(title);
   const actionMarkup = action
-    ? `<tr><td style="padding:28px 0 0"><a href="${escapeEmailHtml(action.href)}" style="display:inline-block;background:#1d1d1f;border-radius:999px;padding:13px 26px;color:#ffffff;font-size:14px;font-weight:600;line-height:18px;letter-spacing:-0.01em;text-decoration:none">${escapeEmailHtml(action.label)}</a></td></tr>`
+    ? `<tr><td style="padding:28px 0 0">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+          <tr>
+            <td style="padding-right:${secondaryAction ? '16px' : '0'}">
+              <a href="${escapeEmailHtml(action.href)}" style="display:inline-block;background:#1d1d1f;border-radius:999px;padding:13px 26px;color:#ffffff;font-size:14px;font-weight:600;line-height:18px;letter-spacing:-0.01em;text-decoration:none">${escapeEmailHtml(action.label)}</a>
+            </td>
+            ${secondaryAction ? `<td><a href="${escapeEmailHtml(secondaryAction.href)}" style="display:inline-block;color:#1d1d1f;font-size:13px;font-weight:500;line-height:18px;text-decoration:underline;text-underline-offset:3px">${escapeEmailHtml(secondaryAction.label)}</a></td>` : ''}
+          </tr>
+        </table>
+      </td></tr>`
     : '';
   const safeFooter = footer ? escapeEmailHtml(footer) : 'REZNEX ENGINEERING NETWORK';
   const safetyNote = locale === 'en'
@@ -31,15 +53,15 @@ export function brandedEmail({ preheader, eyebrow, title, content, action, foote
 
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${safeTitle}</title></head>
 <body style="margin:0;padding:0;background:#f5f5f7;color:#1d1d1f;font-family:${FONT_STACK};-webkit-font-smoothing:antialiased">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${safePreheader}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px">${safePreheader}${PREHEADER_PAD}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5f5f7">
   <tr>
     <td align="center" style="padding:40px 16px 48px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:580px">
         <tr>
           <td align="center" style="padding:0 0 28px">
             <a href="https://www.reznex.ro" style="display:inline-block;text-decoration:none">
-              <img src="https://www.reznex.ro/email-logo.png" width="128" height="30" alt="Reznex" style="display:block;width:128px;height:auto;border:0">
+              <img src="https://www.reznex.ro/email-logo.png" width="132" height="31" alt="Reznex" style="display:block;width:132px;height:auto;border:0">
             </a>
           </td>
         </tr>
