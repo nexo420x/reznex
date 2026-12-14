@@ -6,6 +6,7 @@ import Navbar from "@/src/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLocale } from "@/context/LocaleContext";
 import FinishExamModal from "@/components/pregatire/FinishExamModal";
+import ShareExamResultButton from "@/components/pregatire/ShareExamResultButton";
 import {
   ANCOM_SIMULATOR_CLASSES,
   clearSavedExamState,
@@ -1019,6 +1020,17 @@ export default function SimulareClasa4Page() {
               <div className="inline-flex items-center gap-6 bg-white/10 px-6 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold dark:bg-zinc-900/10">
                 <div> {tr("Scor total", "Total score")}: {results.totalCorrect} / {QUESTIONS_DATABASE.length} </div>
                 <div> {tr("Nivel", "Level")}: {tr("Clasa a IV-a (începători)", "Class IV (beginner)")} </div>
+              </div>
+
+              <div>
+                <ShareExamResultButton
+                  classLabel={tr("Clasa a IV-a", "Class IV")}
+                  score={results.totalCorrect}
+                  total={QUESTIONS_DATABASE.length}
+                  passed={results.isOverallPassed}
+                  shareUrl="https://www.reznex.ro/pregatire/simulare/clasa-4"
+                  locale={locale}
+                />
               </div>
             </div>
 

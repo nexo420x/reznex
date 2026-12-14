@@ -351,7 +351,7 @@ async function alreadySent(userId: string, eventType: string, fingerprint: strin
 
 async function recordSent(params: {
   userId: string;
-  eventType: "welcome" | "login" | "login_new_device" | "password_changed";
+  eventType: "welcome" | "login" | "login_new_device" | "password_changed" | "first_project_published";
   recipient: string;
   fingerprint: string | null;
   ip: string;
@@ -381,7 +381,7 @@ async function recordSent(params: {
  */
 async function claimEmailSlot(params: {
   userId: string;
-  eventType: "welcome" | "login" | "password_changed";
+  eventType: "welcome" | "login" | "password_changed" | "first_project_published";
   recipient: string;
   fingerprint: string | null;
   ip: string;
@@ -671,6 +671,142 @@ export async function sendAuthSecurityEmail(params: {
     return { sent: true };
   } catch (err) {
     releaseMemoryClaim(loginKey);
+    throw err;
+  }
+}
+
+export async function sendFirstProjectPublishedEmail(params: {
+  userId: string;
+  recipient: string;
+  locale: "ro" | "en";
+  project: {
+    id: string;
+    title: string;
+    slug: string;
+    imageUrl?: string | null;
+    category?: string | null;
+    difficulty?: string | null;
+    duration?: string | null;
+  };
+}) {
+  const key = `first_project:${params.userId}`;
+  if (!claimInMemory(key, 24 * 60 * 60 * 1000)) {
+    return { sent: false };
+  }
+
+  try {
+    let claim: { claimed: boolean; usedAtomicRpc: boolean } = { claimed: true, usedAtomicRpc: false };
+    try {
+      claim = await claimEmailSlot({
+        userId: params.userId,
+        eventType: "first_project_published",
+        recipient: params.recipient,
+        fingerprint: null,
+        ip: "internal",
+        userAgent: "reznex-projects",
+        locale: params.locale,
+        withinSeconds: 0,
+        payload: { projectId: params.project.id, slug: params.project.slug },
+      });
+    } catch {
+      // If DB constraint hasn't been updated yet, proceed once using in-memory lock.
+    }
+
+    if (!claim.claimed) {
+      return { sent: false };
+    }
+
+    const en = params.locale === "en";
+    const projectUrl = `https://www.reznex.ro/projects/${encodeURIComponent(params.project.slug)}`;
+    const safeCover =
+      params.project.imageUrl && params.project.imageUrl.startsWith("https://")
+        ? params.project.imageUrl
+        : null;
+
+    const coverMarkup = safeCover
+      ? `<div style="margin-top:22px;border-radius:16px;overflow:hidden;border:1px solid #e5e5ea;background:#f5f5f7" class="rz-note-box"><img src="${escapeEmailHtml(safeCover)}" alt="${escapeEmailHtml(params.project.title)}" width="508" style="display:block;width:100%;max-height:280px;object-fit:cover;border:0"></div>`
+      : "";
+
+    const detailRows: Array<[string, string]> = [
+      [en ? "Project" : "Proiect", params.project.title],
+    ];
+    if (params.project.category) {
+      detailRows.push([en ? "Category" : "Categorie", params.project.category]);
+    }
+    if (params.project.difficulty) {
+      detailRows.push([en ? "Difficulty" : "Dificultate", params.project.difficulty]);
+    }
+    if (params.project.duration) {
+      detailRows.push([en ? "Duration" : "Durată", params.project.duration]);
+    }
+    detailRows.push([en ? "Public link" : "Link public", `reznex.ro/projects/${params.project.slug}`]);
+
+    const rowsHtml = detailRows
+      .map(
+        ([label, value], index) =>
+          `<tr>` +
+          `<td class="rz-muted${index < detailRows.length - 1 ? " rz-divider" : ""}" style="padding:${index ? "12px" : "0"} 14px ${index < detailRows.length - 1 ? "12px" : "0"} 0;${index < detailRows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#86868b;font-size:13px;line-height:18px;white-space:nowrap">${escapeEmailHtml(label)}</td>` +
+          `<td class="rz-strong${index < detailRows.length - 1 ? " rz-divider" : ""}" align="right" style="padding:${index ? "12px" : "0"} 0 ${index < detailRows.length - 1 ? "12px" : "0"} 14px;${index < detailRows.length - 1 ? "border-bottom:1px solid #e5e5ea;" : ""}color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(value)}</td>` +
+          `</tr>`
+      )
+      .join("");
+
+    const detailsMarkup = `<table class="rz-panel" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:20px;background:#f5f5f7;border-radius:16px"><tr><td style="padding:18px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rowsHtml}</table></td></tr></table>`;
+
+    const portfolioNote = `<table class="rz-note-box" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;border:1px solid #e5e5ea;border-radius:14px"><tr><td style="padding:14px 18px"><p class="rz-strong" style="margin:0 0 4px;color:#1d1d1f;font-size:13px;font-weight:600;line-height:18px">${escapeEmailHtml(en ? "Next step: generate your PDF portfolio" : "Următorul pas: generează Portofoliul PDF")}</p><p class="rz-muted" style="margin:0;color:#6e6e73;font-size:13px;line-height:19px">${escapeEmailHtml(en ? "Your published project is now ready to be included in a verifiable PDF technical portfolio with a unique QR code." : "Proiectul tău publicat poate fi inclus acum într-un portofoliu tehnic PDF verificabil, cu serie și cod QR unic.")}</p></td></tr></table>`;
+
+    const subject = en
+      ? `Your first project is live: ${params.project.title}`
+      : `Primul tău proiect este publicat: ${params.project.title}`;
+    const title = en ? "First project published" : "Primul tău proiect e live";
+    const lead = en
+      ? "Congratulations! Your project is now live on Reznex and ready to share with the community."
+      : "Felicitări! Proiectul tău este acum publicat pe Reznex și gata de împărtășit cu comunitatea.";
+    const preheader = en
+      ? `${params.project.title} is now live on Reznex.`
+      : `${params.project.title} este acum public pe Reznex.`;
+
+    const providerMessageId = await sendEmail({
+      recipient: params.recipient,
+      locale: params.locale,
+      subject,
+      preheader,
+      eyebrow: en ? "Maker milestone" : "Primul proiect",
+      title,
+      content: `<p style="margin:0">${lead}</p>${coverMarkup}${detailsMarkup}${portfolioNote}`,
+      text: `${title}\n\n${lead}\n\n${detailRows.map(([l, v]) => `${l}: ${v}`).join("\n")}\n\n${projectUrl}\nhttps://www.reznex.ro/portofoliu\n\nREZNEX ENGINEERING NETWORK`,
+      action: {
+        label: en ? "View published project" : "Vezi proiectul publicat",
+        href: projectUrl,
+      },
+      secondaryAction: {
+        label: en ? "Generate PDF portfolio" : "Generează Portofoliu PDF",
+        href: "https://www.reznex.ro/portofoliu",
+      },
+      footer: "REZNEX ENGINEERING NETWORK",
+    });
+
+    if (!claim.usedAtomicRpc) {
+      try {
+        await recordSent({
+          userId: params.userId,
+          eventType: "first_project_published",
+          recipient: params.recipient,
+          fingerprint: null,
+          ip: "internal",
+          userAgent: "reznex-projects",
+          locale: params.locale,
+          providerMessageId,
+          payload: { projectId: params.project.id, slug: params.project.slug },
+        });
+      } catch {
+        // Ignore if DB constraint hasn't been migrated yet.
+      }
+    }
+
+    return { sent: true };
+  } catch (err) {
+    releaseMemoryClaim(key);
     throw err;
   }
 }

@@ -903,7 +903,17 @@ export default function NewProjectForm({
         return;
       }
 
-      if (createdProject?.id) void prefetchContentTranslation("projects", createdProject.id);
+      if (createdProject?.id) {
+        void prefetchContentTranslation("projects", createdProject.id);
+        void fetch("/api/projects/published-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: String(createdProject.id),
+            locale: locale === "en" ? "en" : "ro",
+          }),
+        }).catch(() => {});
+      }
 
       draft.clear();
       setSubmitted(true);
