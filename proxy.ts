@@ -3,6 +3,43 @@ import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+const MAINTENANCE_CACHE_TTL_MS = 15_000;
+let cachedMaintenance: { value: boolean; expiresAt: number } | null = null;
+
+async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
+  const now = Date.now();
+  if (cachedMaintenance && cachedMaintenance.expiresAt > now) {
+    return cachedMaintenance.value;
+  }
+
+  const supabaseCheck = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll() {},
+      },
+    }
+  )
+
+  const { data: settings, error } = await supabaseCheck
+    .from('site_settings')
+    .select('maintenance_mode')
+    .eq('id', 'global')
+    .single()
+
+  if (error) {
+    return cachedMaintenance?.value ?? false;
+  }
+
+  const value = settings?.maintenance_mode || false;
+  cachedMaintenance = { value, expiresAt: now + MAINTENANCE_CACHE_TTL_MS };
+  return value;
+}
+
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl
   // Public offline shell: no server-side user data or dependency on Supabase availability.
@@ -53,30 +90,10 @@ async function handleRequest(request: NextRequest) {
     return redirectResponse
   }
 
-  // 3. Dacă utilizatorul are bypass, ignorăm verificarea de mentenanță și trecem direct la Supabase Auth
-  if (!hasBypass) {
+  // 3. Verificăm mentenanța doar pe rutele care chiar depind de ea, cu cache de 15s
+  if (!hasBypass && (!isExcludedFromMaintenance || appPathname === '/maintenance-login')) {
     try {
-      // Inițializare rapidă pentru verificarea mentenanței
-      const supabaseCheck = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-          cookies: {
-            getAll() {
-              return request.cookies.getAll()
-            },
-            setAll() {},
-          },
-        }
-      )
-
-      const { data: settings } = await supabaseCheck
-        .from('site_settings')
-        .select('maintenance_mode')
-        .eq('id', 'global')
-        .single()
-
-      const isMaintenanceOn = settings?.maintenance_mode || false
+      const isMaintenanceOn = await getMaintenanceMode(request)
 
       // SITUAȚIA A: Site-ul e LIVE, dar cineva accesează manual /maintenance-login
       if (!isMaintenanceOn && appPathname === '/maintenance-login') {
