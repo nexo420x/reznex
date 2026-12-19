@@ -3,7 +3,8 @@ import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const MAINTENANCE_CACHE_TTL_MS = 15_000;
+// 1. Mărit de la 15s la 60s (sau 300_000 pentru 5 minute)
+const MAINTENANCE_CACHE_TTL_MS = 60_000;
 let cachedMaintenance: { value: boolean; expiresAt: number } | null = null;
 
 async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
@@ -32,7 +33,9 @@ async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
     .single()
 
   if (error) {
-    return cachedMaintenance?.value ?? false;
+    // Dacă DB-ul e offline, nu mai încerca din nou în fiecare secundă — pune în cache eroarea scurt
+    cachedMaintenance = { value: cachedMaintenance?.value ?? false, expiresAt: now + 30_000 };
+    return cachedMaintenance.value;
   }
 
   const value = settings?.maintenance_mode || false;
@@ -42,13 +45,16 @@ async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
 
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl
-  // Public offline shell: no server-side user data or dependency on Supabase availability.
-  if (["/atelier", "/sw.js", "/manifest.json", "/offline.html"].includes(pathname)) return NextResponse.next({ request: { headers: request.headers } })
+  if (["/atelier", "/sw.js", "/manifest.json", "/offline.html"].includes(pathname)) {
+    return NextResponse.next({ request: { headers: request.headers } })
+  }
+
   const localeMatch = pathname.match(/^\/(ro|en)(?=\/|$)/)
   const locale = localeMatch?.[1] as 'ro' | 'en' | undefined
   const appPathname = localeMatch
     ? pathname.replace(/^\/(ro|en)(?=\/|$)/, '') || '/'
     : pathname
+
   if (locale) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = appPathname
@@ -61,10 +67,8 @@ async function handleRequest(request: NextRequest) {
     return redirectResponse
   }
 
-  // 1. Verificăm mai întâi dacă utilizatorul are deja cookie-ul de bypass valid
   const hasBypass = validBypass(request.cookies.get('maintenance_bypass')?.value)
 
-  // 2. Rute excluse complet de la verificările de mentenanță
   const isExcludedFromMaintenance =
     appPathname.startsWith('/_next') ||
     appPathname.startsWith('/api') ||
@@ -80,7 +84,6 @@ async function handleRequest(request: NextRequest) {
     },
   })
 
-  // Helper pentru păstrarea cookie-urilor de sesiune în caz de redirecționare (previne deconectarea)
   const redirectWithCookies = (url: string | URL) => {
     const targetUrl = typeof url === 'string' ? new URL(url, request.url) : url
     const redirectResponse = NextResponse.redirect(targetUrl)
@@ -90,17 +93,14 @@ async function handleRequest(request: NextRequest) {
     return redirectResponse
   }
 
-  // 3. Verificăm mentenanța doar pe rutele care chiar depind de ea, cu cache de 15s
   if (!hasBypass && (!isExcludedFromMaintenance || appPathname === '/maintenance-login')) {
     try {
       const isMaintenanceOn = await getMaintenanceMode(request)
 
-      // SITUAȚIA A: Site-ul e LIVE, dar cineva accesează manual /maintenance-login
       if (!isMaintenanceOn && appPathname === '/maintenance-login') {
         return redirectWithCookies('/')
       }
 
-      // SITUAȚIA B: Mentenanța e PORNITĂ și ruta NU este exclusă
       if (isMaintenanceOn && !isExcludedFromMaintenance) {
         return redirectWithCookies('/maintenance-login')
       }
@@ -109,32 +109,31 @@ async function handleRequest(request: NextRequest) {
     }
   }
 
-  // 4. Inițializare Supabase Client cu gestionare corectă a cookie-urilor de sesiune pe Server Response
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          )
-        },
-      },
-    }
-  )
-
-  // 5. Verificare protecție panou /admin securizat
+  // 2. Inițializăm Supabase doar dacă suntem pe /admin
   if (appPathname.startsWith('/admin')) {
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll()
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+            response = NextResponse.next({
+              request: {
+                headers: request.headers,
+              },
+            })
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options)
+            )
+          },
+        },
+      }
+    )
+
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
     if (authError || !user) {
@@ -182,6 +181,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?|ico)$).*)',
   ],
 }
