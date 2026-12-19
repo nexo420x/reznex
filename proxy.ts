@@ -3,11 +3,15 @@ import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-// 1. Mărit de la 15s la 60s (sau 300_000 pentru 5 minute)
 const MAINTENANCE_CACHE_TTL_MS = 60_000;
 let cachedMaintenance: { value: boolean; expiresAt: number } | null = null;
 
 async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
+  // Dacă ai setat FORCE_MAINTENANCE=true în Vercel, returnează direct true fără să atingă Supabase
+  if (process.env.FORCE_MAINTENANCE === 'true') {
+    return true;
+  }
+
   const now = Date.now();
   if (cachedMaintenance && cachedMaintenance.expiresAt > now) {
     return cachedMaintenance.value;
@@ -33,7 +37,6 @@ async function getMaintenanceMode(request: NextRequest): Promise<boolean> {
     .single()
 
   if (error) {
-    // Dacă DB-ul e offline, nu mai încerca din nou în fiecare secundă — pune în cache eroarea scurt
     cachedMaintenance = { value: cachedMaintenance?.value ?? false, expiresAt: now + 30_000 };
     return cachedMaintenance.value;
   }
@@ -109,7 +112,6 @@ async function handleRequest(request: NextRequest) {
     }
   }
 
-  // 2. Inițializăm Supabase doar dacă suntem pe /admin
   if (appPathname.startsWith('/admin')) {
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
